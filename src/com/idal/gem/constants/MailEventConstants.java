@@ -1,0 +1,25 @@
+/*
+ * Copyright (c) Intellect Design Arena.
+ * Government E MarketPlace (GeM) - Managed Service Partner (MSP)
+ * All rights reserved.
+ *
+ * No parts of this source code can be reproduced without written consent from
+ * Intellect Design Arena.
+ */
+package com.idal.gem.constants;
+
+/**
+ * 
+ * @author amit1.k
+ * @since 1.0
+ * @version 1.0
+ *
+ */
+public class MailEventConstants {
+	public static final String AMC_PAYMENT_PENDING_EMAIL_EVENT_ID = "1302";
+	public static final String AMC_PAYMENT_SUCCESS_EMAIL_EVENT_ID = "1303";
+	public static final String AMC_PAYMENT_FAILURE_EMAIL_EVENT_ID = "1304";
+	public static final String CM_ACCOUNT_CREATION_EMAIL_EVENT_ID = "1349";
+	public static final String DP_REFIXATION_EMAIL_EVENT_ID = "1370";
+	public static final String DP_PERFORMANCE_CUM_EXTENSION_EMAIL_EVENT_ID = "1371";
+}

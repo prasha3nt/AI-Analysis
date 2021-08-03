@@ -1,0 +1,142 @@
+/*
+ * Copyright (c) Intellect Design Arena.
+ * Government E MarketPlace (GeM) - Managed Service Partner (MSP)
+ * All rights reserved.
+ *
+ * No parts of this source code can be reproduced without written consent from
+ * Intellect Design Arena.
+ */
+package com.idal.gem.interfaces;
+
+import java.io.FileOutputStream;
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import com.idal.gem.entities.Buyer;
+import com.idal.gem.entities.ConsumableUnitData;
+import com.idal.gem.entities.Order;
+import com.idal.gem.entities.OrderItem;
+import com.idal.gem.entities.ServiceAggregateCycle;
+import com.idal.gem.entities.ServiceBillingCycle;
+import com.idal.gem.entities.ServiceLog;
+import com.idal.gem.exception.SystemException;
+
+/**
+ * 
+ * @author amit1.k
+ * @since 1.0
+ * @version 1.0
+ *
+ */
+public interface IOrderService {
+	public JSONObject createOrder(Order pOrder, String pJsonOrder) throws SystemException, JSONException;
+
+	public JSONObject updateOrder(Order pOrder) throws SystemException, JSONException;
+
+	public Order getOrder(String pOrderDetails) throws SystemException, JSONException;
+
+	public JSONObject getOrderJson(String pOrderDetails) throws SystemException, JSONException;
+
+	public JSONObject updateAndRoute(Order lOrder) throws SystemException, JSONException;
+
+	public JSONObject getOrders(String pOrderDetails) throws SystemException, JSONException;
+
+	public JSONObject expireOrder(Order pOrder) throws SystemException, JSONException;
+
+	public JSONObject rejectOrder(Order pOrder) throws SystemException, JSONException;
+
+	public JSONObject acceptOrder(Order pOrder) throws SystemException, JSONException;
+
+	public void updateOrderItems(Order pOrder) throws SystemException, JSONException;
+
+	public JSONObject cancelOrder(Order pOrder);
+
+	public JSONObject adhocRoute(Order pOrderDetails);
+
+	public Order getOrderOrNull(String pOrderNumber);
+
+	public JSONObject createServiceLog(ServiceLog pSericeLog);
+
+	public JSONArray getBillingCycles(String pOrderItemId, String pConsigneeArxId) throws SystemException;
+
+	public JSONArray getAggregateCycles(String pBillingCycleId, String pConsumer) throws SystemException;
+
+	public JSONObject getLogCycles(String pLogCycleDetails) throws SystemException, JSONException;
+
+	public JSONObject getTpParams(String pOrderItemId);
+
+	public JSONObject createServiceBillingCycle(ServiceBillingCycle pServiceBillingCycle);
+
+	public JSONObject updateServiceLogSellerData(List<ServiceLog> pServiceLogList);
+
+	public JSONObject updateServiceLogConsigneeData(List<ServiceLog> pServiceLogList) throws SystemException;
+
+	public JSONObject updateAggregateCycleSellerData(ServiceAggregateCycle pServiceAggregateCycle);
+
+	public JSONObject updateAggregateCycleConsigneeData(ServiceAggregateCycle pServiceAggregateCycle);
+
+	public JSONObject createConsumableUnitData(ConsumableUnitData lConsumableUnitData);
+
+	public JSONObject createAggregateCycle(ServiceAggregateCycle pServiceAggregateCycle);
+
+	public JSONObject getConsumableUnitData(JSONObject pOrderItemId);
+
+	public JSONObject getLogDetails(JSONObject pJsonObject) throws SystemException, JSONException;
+
+	public JSONObject viewLogDiary(JSONObject pInputJson);
+
+	public JSONObject updateConsumableUnitIFields(List<ConsumableUnitData> pConsumableUnitData, String pContractNumber,
+			String pOrderItemId, String pConsigneeArxId);
+
+	public JSONObject getTaxPercentage(String pContractNumber, String pState) throws Exception;
+
+	public JSONObject updateOrderPaymentStatus(Order pOrder) throws SystemException, JSONException;
+
+	public JSONObject initiateOrderPayment(String pContractNumber, JSONObject pAddress);
+
+	public JSONObject updateOrderPaymentStatus(JSONObject pPaymentResponse);
+
+	public void updateOrderItem(OrderItem pOrderItem) throws Exception;
+
+	public FileOutputStream getOrderPaymentPdf(String contractNumber, FileOutputStream fileOutputStream);
+
+	public int getOrderPaymentReceiptNumber() throws Exception;
+
+	public JSONObject orderCancellationBuyerRequest(String pOrderNumber, String pRejectionReason,
+			String pNewContractEndDate, String pInputDetails);
+
+	public JSONObject orderCancellationSellerResponse(String orderNumber, String response, String reason);
+
+	public JSONObject approveOrRejectConsumableDataByConsignee(String pContractNumber, String pOrderItemId,
+			String pConsigneeArxId, JSONArray pConsumableData);
+
+	public JSONObject submitSellerAggregateCycle(String pAggregationCycleNumber);
+
+	public JSONObject submitConsigneeAggregateCycle(String pAggregationCycleNumber);
+
+	public JSONObject getOrderStatsForSeller(String pOrganizationId);
+
+	public JSONObject getTransactionPaymentDetails(String pInputDetails) throws SystemException;
+
+	public JSONObject regeneratePaymentReceipt(String pContractNumber) throws SystemException;
+
+	public JSONObject cancelOrderPayment(String pContractNumber);
+
+	public JSONObject updateServiceStartDate(String pServiceStartDate, String contractNumber);
+
+	public void updateBuyerRating(Buyer pBuyer) throws Exception;
+
+	public JSONObject getOrderMeta(String contractNumber);
+
+	public String getLeftTimeByDate(Date pCreateOnDate);
+
+	public BigDecimal getTotalInvoiceTypeQtyShipped(String parentShipmentNumber, String orderItemId, String invoiceType)
+			throws SystemException;
+
+	public JSONObject getContractPreview(String pOrderNumber);
+}

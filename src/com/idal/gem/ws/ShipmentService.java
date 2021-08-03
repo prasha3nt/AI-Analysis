@@ -1,0 +1,938 @@
+/*
+ * Copyright (c) Intellect Design Arena.
+ * Government E MarketPlace (GeM) - Managed Service Partner (MSP)
+ * All rights reserved.
+ *
+ * No parts of this source code can be reproduced without written consent from
+ * Intellect Design Arena.
+ */
+package com.idal.gem.ws;
+
+import java.io.File;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.GregorianCalendar;
+
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.Response.ResponseBuilder;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import com.idal.gem.entities.ServiceBillingCycle;
+import com.idal.gem.entities.Shipment;
+import com.idal.gem.exception.SystemException;
+import com.idal.gem.interfaces.IServicesService;
+import com.idal.gem.interfaces.IShipmentService;
+import com.idal.gem.interfaces.IWorkflowEvent;
+import com.idal.gem.service.ServicesServiceImpl;
+import com.idal.gem.service.ShipmentServiceImpl;
+import com.idal.gem.tools.AESUtility;
+import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.EncryptionUtility;
+import com.idal.gem.tools.ServiceUtil;
+import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
+
+/**
+ * 
+ * @author amit1.k
+ * @since 1.0
+ * @version 1.0
+ *
+ */
+@Path("/shipmentws")
+public class ShipmentService {
+
+	private static final Logger logger = LogManager.getLogger(ShipmentService.class.getName());
+
+	@POST
+	@Path("/getShipmentByNumber")
+	public String getShipmentByNumber(String pShipmentDetail) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getShipmentByNumber :: pShipmentDetail :: " + pShipmentDetail);
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentDetail != null) {
+			try {
+				JSONObject lJsonObject = new JSONObject(pShipmentDetail);
+				String lShipmentNumber = lJsonObject.getString("shipmentNumber");
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				Shipment lShipment = lShipmentService.getShipmentByNumber(lShipmentNumber);
+				if (lShipment != null) {
+					String lShipmentString = StringUtils.convertEntityToJson(lShipment, Shipment.class);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put("data", lShipmentString);
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
+				}
+			} catch (Exception ex) {
+				logger.fatal("Exception in getShipmentByNumber :: ", ex);
+				logger.fatal("Exception in getShipmentByNumber :: " + pShipmentDetail);
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving getShipmentByNumber :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/shipmentDispatch")
+	public String shipmentDispatch(String pShipmentDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in shipmentDispatch :: pShipmentDetails :: " + pShipmentDetails);			
+		}
+
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentDetails != null) {
+			try {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipmentDetails, Shipment.class); 
+				lResponse = lShipmentService.shipmentDispatch(lShipment);
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in Shipment Dispatch :: ", syex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService shipmentDispatch ",e);
+				}
+
+			} catch (Exception ex) {
+				logger.fatal("Exception in ShipmentDispatch :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService shipmentDispatch ",e);
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving shipmentDispatch :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/shipmentDelivered")
+	public String shipmentDelivered(String pShipmentDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in shipmentDelivered :: pShipmentDetails :: " + pShipmentDetails);			
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentDetails != null) {
+			try {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipmentDetails, Shipment.class); 
+				lResponse = lShipmentService.shipmentDelivered(lShipment);
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in shipmentDelivered :: ", syex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService ShipmentDelivered ",e);
+				}
+			} catch (Exception ex) {
+				logger.fatal("Exception in shipmentDelivered :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService ShipmentDelivered ",e);
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving shipmentDelivered :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/shipmentReceived")
+	public String shipmentReceived(String pShipmentDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in shipmentReceived :: pShipmentDetails :: " + pShipmentDetails);			
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentDetails != null) {
+			try {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipmentDetails, Shipment.class);
+				lResponse = lShipmentService.shipmentReceived(lShipment);
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in ShipmentReceived :: ", syex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService ShipmentReceived ",e);
+				}
+			} catch (Exception ex) {
+				logger.fatal("Exception in shipmentReceived :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService ShipmentReceived ",e);
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving shipmentReceived :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/shipmentAccepted")
+	public String shipmentAccepted(String pShipmentDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in shipmentAccepted :: pShipmentDetails :: " + pShipmentDetails);			
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentDetails != null) {
+			try {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipmentDetails, Shipment.class);
+				lResponse = lShipmentService.shipmentAccepted(lShipment);
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in shipmentAccepted :: ", syex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService ShipmentAccepted ",e);
+				}
+			} catch (Exception ex) {
+				logger.fatal("Exception in shipmentAccepted :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService ShipmentAccepted ",e);
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving shipmentAccepted :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/updateAndRoute")
+	public String updateAndRoute(String pShipmentDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in updateAndRoute :: pShipmentDetails :: " + pShipmentDetails);			
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentDetails != null) {
+			try {
+				IShipmentService lShipmenetService = new ShipmentServiceImpl();
+				Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipmentDetails, Shipment.class);
+				lResponse = lShipmenetService.updateAndRoute(lShipment);
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in updateAndRoute :: ", syex);
+			} catch (Exception ex) {
+				logger.fatal("Exception in updateAndRoute :: ", ex);
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving updateAndRoute :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/InvoicePayment")
+	public String orderPayment(String pShipmentPaymentDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in Invoice Payment :: pOrderDetails :: " + pShipmentPaymentDetails);			
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentPaymentDetails != null) {
+			try {
+				IShipmentService shipmentSrv = new ShipmentServiceImpl();
+				lResponse = shipmentSrv.shipmentPayment(pShipmentPaymentDetails);
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in Invoice Payment :: ", syex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentPayment ",e);
+				}
+			} catch (Exception ex) {
+				logger.fatal("Exception in Invoice Payment :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentPayment ",e);
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving Invoice Payment :: lResponse :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+	
+	@GET
+	@Produces("application/pdf")
+	@Path("{shipmentnumber}")
+	public Response generateInvoicePDF(@PathParam("shipmentnumber") String shipmentNumber) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getInvoice PDF for " + shipmentNumber);
+		}
+		ResponseBuilder lResponse;
+		if (shipmentNumber != null) {
+			try {
+				IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
+				Shipment lDBShipment = shipmentServiceImpl.getShipmentByNumber(shipmentNumber);
+				if (lDBShipment == null) {
+					shipmentNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(shipmentNumber),
+							ConfigReader.getProperty("FMT_SECRET_KEY"));
+					lDBShipment = shipmentServiceImpl.getShipmentByNumber(shipmentNumber);
+				} else {
+					LocalDate lInvoiceEncryptionCutOffDate = StringUtils
+							.getDateFromString(ConfigReader.getProperty("INVOICE_ENCRYPTION_CUTOFF")).toInstant()
+							.atZone(ZoneId.systemDefault()).toLocalDate();
+					if (lDBShipment.getInvoiceDate() != null
+							&& lDBShipment.getInvoiceDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
+									.compareTo(lInvoiceEncryptionCutOffDate) >= 0) {
+						if (logger.isDebugEnabled())
+							logger.debug("Not Authorized to access the file");
+						lResponse = Response.serverError();
+						return lResponse.build();
+					}
+				}
+				String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
+				Date lInvoiceDate = lDBShipment.getInvoiceDate();
+				Calendar calendar = new GregorianCalendar();
+				calendar.setTime(lInvoiceDate);
+				String year = String.valueOf(calendar.get(Calendar.YEAR));
+				String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
+				String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
+				String pdfFilePath = pdfstorepath + year + File.separator + month + File.separator + day
+						+ File.separator + shipmentNumber + ".pdf";
+				File pdfFile = new File(pdfFilePath);
+				boolean fileExists = pdfFile.exists();
+				if (fileExists && pdfFile.length() != 0) {
+					lResponse = Response.ok((Object) pdfFile);
+					lResponse.header("Content-Disposition", "attachment; " + pdfFile);
+					return lResponse.build();
+				} else {
+					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
+							.getBean("GenerateInvoice");
+					lWorkflowEvent.execute(lDBShipment);
+					pdfFile = new File(pdfFilePath);
+					fileExists = pdfFile.exists();
+					if (fileExists) {
+						lResponse = Response.ok((Object) pdfFile);
+						lResponse.header("Content-Disposition", "attachment; " + pdfFile);
+						return lResponse.build();
+
+					} else
+						return null;
+				}
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in createInvoicePDF :: ", syex);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			} catch (Exception ex) {
+				logger.fatal("Exception in createInvoicePDF :: ", ex);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			}
+		}
+		lResponse = Response.status(404);
+		return lResponse.build();
+	}
+	
+	@POST
+	@Path("/generateDuplicateInvoice")
+	public String generateDuplicateInvoice(String pShipmentDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in Generate Duplicate Invoice :: pShipmentDetails :: " + pShipmentDetails);			
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentDetails != null) {
+			try {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipmentDetails, Shipment.class);
+				lResponse = lShipmentService.generateDuplicateInvoice(lShipment);
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in Generate Duplicate Invoice :: ", syex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in Generate Duplicate Invoice ",e);
+				}
+			} catch (Exception ex) {
+				logger.fatal("Exception in Generate Duplicate Invoice :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in Generate Duplicate Invoice ",e);
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving Generate Duplicate Invoice :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/generateInvoicePreview")
+	public String getnerateInvoicePreview(String pShipment) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getnerateInvoicePreview in service class with shipment number " + pShipment);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			IShipmentService shipmentService = new ShipmentServiceImpl();
+			Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipment, Shipment.class);
+			lResponse = shipmentService.generateShipmentPreview(lShipment);
+		} catch (Exception exc) {
+			logger.fatal("Exception while getting data :: " + exc);
+		}
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/editShipment")
+	public String updateShipment(String pShipment) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Enter in updateShipment with values  ::  " + pShipment);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			IShipmentService iShipmentService = new ShipmentServiceImpl();
+			Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipment, Shipment.class);
+			lResponse = iShipmentService.shipmentEdit(lShipment);
+		} catch (Exception exception) {
+			logger.fatal("Exception in Service Class :: ", exception);
+		}
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/generateServiceInvoice")
+	public String generateServiceInvoice(String pServiceBillingCycle) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in generateServiceInvoice "+ pServiceBillingCycle);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			ServiceBillingCycle lServiceBillingCycle = (ServiceBillingCycle) StringUtils.convertJsonToEntity(pServiceBillingCycle, ServiceBillingCycle.class);
+			IServicesService servicesService = new ServicesServiceImpl();
+			lResponse = servicesService.generateServiceInvoice(lServiceBillingCycle);
+		} catch (SystemException systemException) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Input");
+			} catch (JSONException jsonException) {
+
+			}
+		}
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/generateServiceInvoicePreview")
+	public String generateServiceInvoicePreview(String pServiceBillingCycle) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in generateServiceInvoicePreview "+ pServiceBillingCycle);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			ServiceBillingCycle lServiceBillingCycle = (ServiceBillingCycle) StringUtils.convertJsonToEntity(pServiceBillingCycle, ServiceBillingCycle.class);
+			IServicesService servicesService = new ServicesServiceImpl();
+			lResponse = servicesService.serviceInvoicePreview(lServiceBillingCycle);
+		} catch (SystemException systemException) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Input");
+			} catch (JSONException jsonException) {
+
+			}
+		}
+		return lResponse.toString();
+	}
+
+	@GET
+	@Produces("application/pdf")
+	@Path("/serviceinvoice/{billingCycleId}")
+	public Response getServiceInvoicePdf(@PathParam("billingCycleId") String pBillingCycleId) {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getServiceInvoicePdf : billingCycleId : " + pBillingCycleId);
+		try {
+			IServicesService iServicesService = new ServicesServiceImpl();
+			return iServicesService.getServiceInvoicePdf(pBillingCycleId);
+		} catch (Exception e) {
+			logger.fatal("Exception in getServiceInvoicePdf : ", e);
+			ResponseBuilder lResponse = Response.serverError();
+			return lResponse.build();
+		}
+	}
+
+	@POST
+	@Path("/checkPrcCracByShipment")
+	public String checkPrcCracByShipment(String pShipmentDetails) {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in checkPrcCracByShipment : pShipmentDetails : " + pShipmentDetails);
+
+		JSONObject lResponse = new JSONObject();
+		if (StringUtils.isNotBlank(pShipmentDetails)) {
+			try {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				lResponse = lShipmentService.checkPrcCracByShipment(pShipmentDetails);
+			} catch (Exception ex) {
+				logger.fatal("Exception in checkPrcCracByShipment : ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService checkPrcCracByShipment ", e);
+				}
+			}
+		}
+
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving checkPrcCracByShipment : response : " + lResponse);
+
+		return lResponse.toString();
+	}
+
+	@GET
+	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
+	@Path("sellertaxinvoice/{shipmentnumber}")
+	public Response getSellerTaxInvoice(@PathParam("shipmentnumber") String shipmentNumber) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getSellerTaxInvoice : " + shipmentNumber);
+		}
+		try {
+			IShipmentService lShipmentService = new ShipmentServiceImpl();
+			return lShipmentService.getSellerTaxInvoice(shipmentNumber);
+		} catch (Exception e) {
+			logger.fatal("Exception in getSellerTaxInvoice : ", e);
+			ResponseBuilder lResponse = Response.serverError();
+
+			return lResponse.build();
+		}
+	}
+
+	@GET
+	@Produces("application/pdf")
+	@Path("/dispatchslip/{shipmentnumber}")
+	public Response generateDispatchSlipPdf(@PathParam("shipmentnumber") String pShipmentNumber) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in generateDispatchSlipPdf : " + pShipmentNumber);
+		}
+		ResponseBuilder lResponse;
+		if (StringUtils.isNotBlank(pShipmentNumber)) {
+			try {
+				IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
+				String lEncodedString = EncryptionUtility.doBase64Decode(pShipmentNumber);
+				String lShipmentNumber = AESUtility.doDecrypt(lEncodedString, ConfigReader.getProperty("FMT_SECRET_KEY"));
+				Shipment lDBShipment = shipmentServiceImpl.getShipmentByNumber(lShipmentNumber);
+				String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
+				Date lInvoiceDate = lDBShipment.getInvoiceDate();
+				Calendar lCalendar = new GregorianCalendar();
+				lCalendar.setTime(lInvoiceDate);
+				String lYear = String.valueOf(lCalendar.get(Calendar.YEAR));
+				String lMonth = String.valueOf(lCalendar.get(Calendar.MONTH) + 1);
+				String lDay = String.valueOf(lCalendar.get(Calendar.DAY_OF_MONTH));
+				String lPdfFilePath = lDispatchSlipFilePath + lYear + File.separator + lMonth + File.separator + lDay
+						+ File.separator + lShipmentNumber + ".pdf";
+				File lPdfFile = new File(lPdfFilePath);
+				boolean isFileExists = lPdfFile.exists();
+				if (isFileExists && lPdfFile.length() != 0) {
+					lResponse = Response.ok((Object) lPdfFile);
+					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+					return lResponse.build();
+				} else {
+					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
+							.getBean("GenerateDispatchSlip");
+					lWorkflowEvent.execute(lDBShipment);
+					lPdfFile = new File(lPdfFilePath);
+					isFileExists = lPdfFile.exists();
+					if (isFileExists) {
+						lResponse = Response.ok((Object) lPdfFile);
+						lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+						return lResponse.build();
+					} else
+						return null;
+				}
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in generateDispatchSlipPdf : ", syex);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			} catch (Exception ex) {
+				logger.fatal("Exception in generateDispatchSlipPdf : ", ex);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			}
+		}
+		lResponse = Response.status(404);
+		return lResponse.build();
+	}
+
+	@GET
+	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
+	@Path("sellerDeliveryProof/{shipmentnumber}")
+	public Response getSellerDeliveryProof(@PathParam("shipmentnumber") String shipmentNumber) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getSellerDeliveryProof : " + shipmentNumber);
+		}
+		try {
+			IShipmentService lShipmentService = new ShipmentServiceImpl();
+			return lShipmentService.getSellerDeliveryProof(shipmentNumber);
+		} catch (Exception e) {
+			logger.fatal("Exception in getSellerDeliveryProof : ", e);
+			ResponseBuilder lResponse = Response.serverError();
+			return lResponse.build();
+		}
+	}
+
+	@POST
+	@Path("/updateSupplementaryInvoiceDetails")
+	public String updateSupplementaryInvoiceDetails(String pShipmentItemDetails) throws SystemException, JSONException {
+		JSONObject inputJson = new JSONObject(pShipmentItemDetails);
+		IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
+		JSONObject lResponse = shipmentServiceImpl.updateSupplementaryInvoiceDetails(inputJson);
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/serviceShipmentDispatch")
+	public String serviceShipmentDispatch(String pShipmentDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in shipmentDispatch :: pShipmentDetails :: " + pShipmentDetails);
+		}
+
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentDetails != null) {
+			try {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipmentDetails, Shipment.class);
+				lResponse = lShipmentService.serviceShipmentDispatch(lShipment);
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in Shipment Dispatch :: ", syex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService shipmentDispatch ", e);
+				}
+
+			} catch (Exception ex) {
+				logger.fatal("Exception in ShipmentDispatch :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService shipmentDispatch ", e);
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving shipmentDispatch :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/generateServiceShipmentPreview")
+	public String generateServiceShipmentPreview(String pShipment) {
+		if (logger.isDebugEnabled()) {
+			logger.debug(
+					"Entering in getnerateServiceInvoicePreview in service class with shipment number " + pShipment);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			IShipmentService shipmentService = new ShipmentServiceImpl();
+			Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipment, Shipment.class);
+			lResponse = shipmentService.generateServiceShipmentPreview(lShipment);
+		} catch (Exception exc) {
+			logger.fatal("Exception while getting data :: " + exc);
+		}
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/getTotalForFulfilment")
+	public String getTotalForFulfilment(String pInput) throws SystemException, JSONException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getTotalForFulfilment : " + pInput);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject pInputJson = new JSONObject(pInput);
+			IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
+			lResponse = shipmentServiceImpl.getTotalForFulfilment(pInputJson);
+		} catch (Exception e) {
+			logger.fatal("Exception in getTotalForFulfilment : ", e);
+		}
+		return lResponse.toString();
+	}
+
+	@GET
+	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
+	@Path("sellerSupportingDoc/{shipmentnumber}")
+	public Response getSellerSupportingDoc(@PathParam("shipmentnumber") String shipmentNumber) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getSellerSupportingDoc : " + shipmentNumber);
+		}
+		try {
+			IShipmentService lShipmentService = new ShipmentServiceImpl();
+			return lShipmentService.getSellerSupportingDoc(shipmentNumber);
+		} catch (Exception e) {
+			logger.fatal("Exception in getSellerTaxInvoice : ", e);
+			ResponseBuilder lResponse = Response.serverError();
+			return lResponse.build();
+		}
+	}
+
+	@POST
+	@Path("/serviceShipmentAccepted")
+	public String serviceShipmentAccepted(String pShipmentDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in serviceShipmentAccepted :: pShipmentDetails :: " + pShipmentDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentDetails != null) {
+			try {
+				JSONObject IShipmentJson = new JSONObject(pShipmentDetails);
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				lResponse = lShipmentService.serviceShipmentAccepted(IShipmentJson);
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in serviceShipmentAccepted :: ", syex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService serviceShipmentAccepted ", e);
+				}
+			} catch (Exception ex) {
+				logger.fatal("Exception in serviceShipmentAccepted :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService serviceShipmentAccepted ", e);
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving serviceShipmentAccepted :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/serviceShipmentRejected")
+	public String serviceShipmentRejected(String pShipmentDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in serviceShipmentRejected :: pShipmentDetails :: " + pShipmentDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentDetails != null) {
+			try {
+				JSONObject IShipmentJson = new JSONObject(pShipmentDetails);
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				lResponse = lShipmentService.serviceShipmentRejected(IShipmentJson);
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in serviceShipmentRejected :: ", syex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService serviceShipmentRejected ", e);
+				}
+			} catch (Exception ex) {
+				logger.fatal("Exception in serviceShipmentRejected :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService serviceShipmentRejected ", e);
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving serviceShipmentRejected :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+
+	@GET
+	@Produces({ "application/pdf" })
+	@Path("servicesellertaxinvoice/{billingcyclenumber}")
+	public Response getServiceSellerTaxInvoice(@PathParam("billingcyclenumber") String billingCycleNumber) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getServiceSellerTaxInvoice : " + billingCycleNumber);
+		}
+		try {
+			IServicesService lServicesService = new ServicesServiceImpl();
+			return lServicesService.getServiceSellerTaxInvoice(billingCycleNumber);
+		} catch (Exception e) {
+			logger.fatal("Exception in getServiceSellerTaxInvoice : ", e);
+			ResponseBuilder lResponse = Response.serverError();
+			return lResponse.build();
+		}
+	}
+
+	@POST
+	@Path("/getInvoiceEntity")
+	public String getInvoiceEntity(String pEntityDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getInvoiceEntity :: " + pEntityDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pEntityDetails != null) {
+			try {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				lResponse = lShipmentService.getInvoiceEntity(pEntityDetails);
+			} catch (Exception ex) {
+				logger.fatal("Exception in getInvoiceEntity :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService getInvoiceEntity " + e.getMessage());
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving getInvoiceEntity :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+
+	@GET
+	@Produces({ "application/pdf" })
+	@Path("sellerEwayBillDocument/{shipmentnumber}")
+	public Response getEwayBillDocument(@PathParam("shipmentnumber") String shipmentNumber) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getEwayBillDocument : " + shipmentNumber);
+		}
+		try {
+			IShipmentService lShipmentService = new ShipmentServiceImpl();
+			return lShipmentService.getEwayBillDocument(shipmentNumber);
+		} catch (Exception e) {
+			logger.fatal("Exception in getEwayBillDocument : ", e);
+			ResponseBuilder lResponse = Response.serverError();
+			return lResponse.build();
+		}
+	}
+
+	@POST
+	@Path("/raisePaymentRequest")
+	public String raisePaymentRequest(String pShipmentNumber) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in raisePaymentRequest :: " + pShipmentNumber);
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentNumber != null) {
+			try {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				JSONObject lJsonObject = new JSONObject(pShipmentNumber);
+				String lShipmentNumber = lJsonObject.getString("shipment_number");
+				lResponse = lShipmentService.raisePaymentRequest(lShipmentNumber);
+			} catch (Exception ex) {
+				logger.fatal("Exception in raisePaymentRequest :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService raisePaymentRequest " + e.getMessage());
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving raisePaymentRequest :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/paymentReleaseResponse")
+	public String paymentReleaseResponse(String pShipmentDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in paymentReleaseResponse :: pShipmentDetails :: " + pShipmentDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentDetails != null) {
+			try {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				lResponse = lShipmentService.paymentReleaseResponse(pShipmentDetails);
+			} catch (Exception ex) {
+				logger.fatal("Exception in paymentReleaseResponse :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService paymentReleaseResponse ", e);
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving paymentReleaseResponse :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/generateDuplicateDispatchSlip")
+	public String generateDuplicateDispatchSlip(String pShipmentNumber) throws JSONException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in Generate Duplicate Dispatch Slip :: pShipmentNumber :: " + pShipmentNumber);
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentNumber != null) {
+			JSONObject lShipmentNumberJson = new JSONObject(pShipmentNumber);
+			IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
+			lResponse = shipmentServiceImpl.generateDuplicateDispatchSlip(lShipmentNumberJson.optString("number"));
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving Generate Duplicate Dispatch Slip :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+
+	@GET
+	@Produces({ "application/pdf" })
+	@Path("sellerPVCDocument/{shipmentitemnumber}")
+	public Response getPVCDocument(@PathParam("shipmentitemnumber") String shipmentItemNumber) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getPVCDocument : " + shipmentItemNumber);
+		}
+		try {
+			IShipmentService lShipmentService = new ShipmentServiceImpl();
+			return lShipmentService.getPVCDocument(shipmentItemNumber);
+		} catch (Exception e) {
+			logger.fatal("Exception in getPVCDocument : ", e);
+			ResponseBuilder lResponse = Response.serverError();
+			return lResponse.build();
+		}
+	}
+}

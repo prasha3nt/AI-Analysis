@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title> GEM Invoice </title>
+		<style type="text/css">
+			#gem-invoice-body table{border-collapse:collapse;}
+			#gem-invoice-body .table-with-border{border:1px solid black;width:100%;}
+			#gem-invoice-body .table-with-border tr{border:1px solid black;}
+			#gem-invoice-body .table-with-border td{border:1px solid black;}
+			#gem-invoice-body .table-with-border th{border:1px solid black;}
+			#gem-invoice-body table th{font-size:12px;}
+			#gem-invoice-body table td{font-size:12px;}
+			#gem-invoice-body p{line-height: 14px;}
+			#gem-invoice-body span{padding-bottom: 4px;}
+			.gem-invoice-table{border-collapse:collapse;}
+            .gem-invoice-table th{font-size:12px;}
+            .gem-invoice-table td{font-size:12px;}
+		</style>
+	</head>
+	<body id="gem-invoice-body" style ="font-family:'Arial',sans-serif;">
+         <div id="gem-invoice-body">
+		<table class="gem-invoice-table" width='100%' border='0'>
+			<tr>
+				<td>
+					<table width='100%' border='0'>
+						<tr>
+							<td><img alt='GEM Logo' src=${invoiceTemplate.gemImageLogoPath}/></td>
+							<#if invoiceTemplate.qrCodePath?? && invoiceTemplate.qrCodePath!="">
+								<td align="right"><img alt='QR Code' src=${invoiceTemplate.qrCodePath}/></td>
+							</#if>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td style='text-align: center;'>
+					<#if invoiceTemplate.shipment.invoice_type?? && invoiceTemplate.shipment.invoice_type!="" && invoiceTemplate.shipment.invoice_type == "RECTIFICATION">
+						<h1>Rectification Invoice</h1>
+					<#else>
+						<h1>Invoice</h1>
+					</#if>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<table class="gem-invoice-table" border='0' width='100%' cellpadding='4'>
+						<tr>
+							<td>
+								<strong>SELLER DETAILS:</strong><br />
+								<#if invoiceTemplate.seller.organizationName??>
+									Address: <span><strong>${invoiceTemplate.seller.organizationName}</strong></span><br />
+								</#if>
+								<span>
+									<#if invoiceTemplate.billingAddress.flatDoorBlock?? && invoiceTemplate.billingAddress.flatDoorBlock!="">
+										${invoiceTemplate.billingAddress.flatDoorBlock}, 
+									</#if>
+									<#assign addr=invoiceTemplate.billingAddress?eval>
+									<#if addr.building?? && addr.building!="">
+										${invoiceTemplate.billingAddress.building}, 
+									</#if>
+									<#if invoiceTemplate.billingAddress.roadStreetPost?? && invoiceTemplate.billingAddress.roadStreetPost!="">
+										${invoiceTemplate.billingAddress.roadStreetPost}, 
+									</#if>
+									<#if invoiceTemplate.billingAddress.areaLocality?? && invoiceTemplate.billingAddress.areaLocality!="">
+										${invoiceTemplate.billingAddress.areaLocality}, 
+									</#if>
+									<#if invoiceTemplate.billingAddress.townCityDistrict?? && invoiceTemplate.billingAddress.townCityDistrict!="">
+										${invoiceTemplate.billingAddress.townCityDistrict}, 
+									</#if>
+									<#if invoiceTemplate.billingAddress.state?? && invoiceTemplate.billingAddress.state!="">
+										${invoiceTemplate.billingAddress.state}, 
+									</#if>
+									<#if invoiceTemplate.billingAddress.pinCode?? && invoiceTemplate.billingAddress.pinCode!="">
+										${invoiceTemplate.billingAddress.pinCode}<br/>
+									</#if>
+									<#if invoiceTemplate.billingAddress.emailId?? && invoiceTemplate.billingAddress.emailId!="">
+										Email Id: ${invoiceTemplate.billingAddress.emailId}
+									</#if>
+								</span><br />
+								<#if invoiceTemplate.sellerRegMobileNo?? && invoiceTemplate.sellerRegMobileNo!="">
+									<span>Contact No : ${invoiceTemplate.sellerRegMobileNo}</span><br />
+								</#if>
+								<#if invoiceTemplate.billingAddress.Gstin?? && invoiceTemplate.billingAddress.Gstin!="">
+									<span>GSTIN: ${invoiceTemplate.billingAddress.Gstin}</span><br />
+								<#elseif invoiceTemplate.seller.gstin??>
+									<span>GSTIN: ${invoiceTemplate.seller.gstin}</span><br />
+								</#if>
+								<!-- <#if invoiceTemplate.seller.is_msme_verified?? && invoiceTemplate.seller.isIs_msme_verified()>
+									<span>MSME Verified : Yes</span><br />
+								</#if>
+								<#if invoiceTemplate.seller.isStartupVerified?? && invoiceTemplate.seller.isStartupVerified()>
+									<span>Startup Verified : Yes</span><br />
+								</#if> -->
+							</td>
+							<td align='right' width='50%'>
+								<#if invoiceTemplate.parentGemInvoiceNo?? && invoiceTemplate.parentGemInvoiceNo!="">
+									<br />Parent GeM Invoice No: <span style='text-align:right;margin-right:0%; margin-top:50px;'>${invoiceTemplate.parentGemInvoiceNo}</span>
+								</#if>
+								<br />GeM Invoice No: <span style='text-align:right;margin-right:0%; margin-top:50px;'>${invoiceTemplate.shipment.gemInvoiceNo}</span>
+								<br />GeM Invoice Date: <span style='text-align:right;margin-right:0%; margin-top:50px;'>${invoiceTemplate.gemInvoiceDate}</span>
+								<br /><br />
+								<span>Order No: ${invoiceTemplate.order.number}</span> <br />
+								<span>Order Date: ${invoiceTemplate.orderDate}</span><br/><br/><br/>
+								<#if invoiceTemplate.shipment.seller_invoice_document_path?? && invoiceTemplate.shipment.seller_invoice_document_path!=""
+									&& invoiceTemplate.shipment.seller_invoice_document_path!="-1">
+									<span><a href='${invoiceTemplate.sellerTaxInvoiceUrl}'>Click here to download seller invoice</a></span><br/><br/><br/>
+								</#if>
+							</td>
+						</tr>
+						<tr><td colspan='2' style='border-bottom:1px solid #ccc;'></td></tr>
+						<tr><td colspan='2'></td></tr>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td colspan='2'>
+					<table class="gem-invoice-table" border='0'  width='100%' cellpadding='4'>
+						<tr>
+							<td width='50%'>
+								<span><strong>SHIPPING TO:</strong></span><br />
+								<#if invoiceTemplate.consignee??>
+									<#if invoiceTemplate.consignee.shipping_address??>
+										<#if invoiceTemplate.consignee.shipping_address.name??>
+											Consignee Name: <span>${invoiceTemplate.consignee.shipping_address.name}</span><br />
+										</#if>
+										<#if invoiceTemplate.consignee.shipping_address.address??>
+											Address: <span>${invoiceTemplate.consignee.shipping_address.address} 
+											<#if invoiceTemplate.consignee.shipping_address.city??>
+												${invoiceTemplate.consignee.shipping_address.city}
+											</#if>
+											</span><br />
+										</#if>
+										<#if invoiceTemplate.consignee.shipping_address.state??>	
+											<span>${invoiceTemplate.consignee.shipping_address.state} 
+											<#if invoiceTemplate.consignee.shipping_address.zip??>
+												${invoiceTemplate.consignee.shipping_address.zip}
+											</#if>
+											</span><br /><br />
+										</#if>
+										<#if invoiceTemplate.consignee.shipping_address.landline??>
+											<span>Contact No: ${invoiceTemplate.consignee.shipping_address.landline}</span><br />
+										</#if>
+										<#if invoiceTemplate.consignee.gstin??>
+											<span>GSTIN: ${invoiceTemplate.consignee.gstin}</span><br />
+										</#if>
+									</#if>
+								</#if>
+							</td>
+							<td width='50%'>
+								<span><strong>BILL TO:</strong></span><br />
+								<#if invoiceTemplate.buyer.name??>
+									Buyer Name: <span>${invoiceTemplate.buyer.name}</span>
+								</#if>
+								<#if invoiceTemplate.buyer.buyerDesignation?? && invoiceTemplate.buyer.buyerDesignation != "">
+									,<span> ${invoiceTemplate.buyer.buyerDesignation}</span>
+								</#if>
+								<span>
+									<br />
+									<#if invoiceTemplate.buyer.address??>
+										Address: ${invoiceTemplate.buyer.address}
+									</#if>
+									<#if invoiceTemplate.buyer.city??>
+										${invoiceTemplate.buyer.city}
+									</#if>
+									<#if invoiceTemplate.buyer.state??>
+										${invoiceTemplate.buyer.state}
+									</#if>
+									<#if invoiceTemplate.buyer.zip??>
+										${invoiceTemplate.buyer.zip}
+									</#if>
+									<#if invoiceTemplate.buyer.departmentName??>
+										${invoiceTemplate.buyer.departmentName}
+									</#if>
+									<#if invoiceTemplate.buyer.organizationName??>
+										${invoiceTemplate.buyer.organizationName}
+									</#if>
+								</span><br />
+								<#if invoiceTemplate.buyer.gstin??>
+									<span>GSTIN: ${invoiceTemplate.buyer.gstin}</span><br />
+								</#if>
+								<#if invoiceTemplate.buyer.departmentName??>
+									<span>Department: ${invoiceTemplate.buyer.departmentName}</span><br />
+								</#if>
+								<#if invoiceTemplate.buyer.buyerOfficeZone??>
+									<span>Office Zone:${invoiceTemplate.buyer.buyerOfficeZone}</span><br />
+								</#if>
+								<#if invoiceTemplate.buyer.organizationName??>
+									<span>Organisation: ${invoiceTemplate.buyer.organizationName}</span><br />
+								</#if>
+								<#if invoiceTemplate.buyer.buyerMinistry??>
+									<span>Ministry: ${invoiceTemplate.buyer.buyerMinistry}</span><br />
+								</#if>
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td colspan='2'></td>
+			</tr>
+			<tr>
+				<td colspan='2'>
+					<table class='table-with-border'  cellpadding='8' style='margin-bottom: 20px !important;border:1px solid black !important;width:100% !important;'>
+						<tr style="border:1px solid black !important;">
+							<th style="border:1px solid black !important;padding:5px !important;">Seller Tax Invoice Number</th>
+							<th style="border:1px solid black !important;padding:5px !important;">Seller Tax Invoice Date</th>
+							<th style="border:1px solid black !important;padding:5px !important;">Dispatch Mode</th>
+							<th style="border:1px solid black !important;padding:5px !important;">Dispatch Date</th>
+						</tr>
+						<tr style="border:1px solid black !important;">
+							<#if invoiceTemplate.shipment.sellerInvoiceNo??>
+								<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.shipment.sellerInvoiceNo}</td>
+							</#if>
+							<#if invoiceTemplate.invoiceDate??>
+								<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.invoiceDate}</td>
+							</#if>
+							<#if invoiceTemplate.shipment.dispatchMode??>
+								<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.shipment.dispatchMode}</td>
+							</#if>
+							<#if invoiceTemplate.dispatchDate??>
+								<td style="border:1px solid black !important;padding:5px !important;" >${invoiceTemplate.dispatchDate}</td>
+							</#if>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			<#if invoiceTemplate.shipment.dispatchMode?? && invoiceTemplate.shipment.dispatchMode != "" && invoiceTemplate.shipment.dispatchMode != "Manual" && invoiceTemplate.shipment.dispatchMode != "Online">
+				<tr>
+					<td colspan='2'>
+						<table class='table-with-border'  cellpadding='8' style='margin-bottom: 20px !important;border:1px solid black !important;width:100% !important;'>
+							<tr style="border:1px solid black !important;">
+								<th style="border:1px solid black !important;padding:5px !important;">Type of Transport</th>
+								<th style="border:1px solid black !important;padding:5px !important;">Tracking No</th>
+								<th style="border:1px solid black !important;padding:5px !important;">Tracking URL</th>
+								<th style="border:1px solid black !important;padding:5px !important;">Type & No of Packages</th>
+							</tr>
+							<tr style="border:1px solid black !important;">
+								<#if invoiceTemplate.shipment.typeOfTransport?? && invoiceTemplate.shipment.typeOfTransport != "">
+									<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.shipment.typeOfTransport}</td>
+								<#else>
+									<td>-</td>
+								</#if>
+								<#if invoiceTemplate.shipment.tracking_code?? && invoiceTemplate.shipment.tracking_code != "">
+									<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.shipment.tracking_code}</td>
+								<#else>
+									<td>-</td>
+								</#if>
+								<#if invoiceTemplate.shipment.tracking_url?? && invoiceTemplate.shipment.tracking_url != "">
+									<td style="border:1px solid black !important;padding:5px !important;">
+										<span>
+											<#if invoiceTemplate.shipment.tracking_url?starts_with("http") || invoiceTemplate.shipment.tracking_url?starts_with("https")>
+												<a href='${invoiceTemplate.shipment.tracking_url}' target="_blank">Click here for tracking</a>
+											<#else>
+												<a href='http://${invoiceTemplate.shipment.tracking_url}' target="_blank">Click here for tracking</a>
+											</#if>
+										</span>
+									</td>
+								<#else>
+									<td>-</td>
+								</#if>
+								<#if invoiceTemplate.shipment.typeOfPackages?? && invoiceTemplate.shipment.typeOfPackages != "" && invoiceTemplate.shipment.numberOfPackages?? && invoiceTemplate.shipment.numberOfPackages != "">
+									<td style="border:1px solid black !important;padding:5px !important;" >${invoiceTemplate.shipment.typeOfPackages} ${invoiceTemplate.shipment.numberOfPackages}</td>
+								<#else>
+									<td>-</td>
+								</#if>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</#if>
+			<#if invoiceTemplate.shipment.placeOfSupply?? && invoiceTemplate.shipment.placeOfSupply != "">
+				<tr>
+					<td colspan='2'>
+						<table class='table-with-border'  cellpadding='8' style='margin-bottom: 20px !important;border:1px solid black !important;width:100% !important;'>
+							<tr style="border:1px solid black !important;">
+								<th style="border:1px solid black !important;padding:5px !important;">Place of Supply</th>
+								<th style="border:1px solid black !important;padding:5px !important;">Place of Supply State (State/UT Code)</th>
+								<th style="border:1px solid black !important;padding:5px !important;">Supply Type</th>
+									<#if invoiceTemplate.shipment.placeOfSupply?? && invoiceTemplate.shipment.placeOfSupply=="Buyer Location">
+										<th style="border:1px solid black !important;padding:5px !important;">Buyer GSTIN Number</th>
+									<#elseif invoiceTemplate.shipment.placeOfSupply?? && invoiceTemplate.shipment.placeOfSupply=="Consignee Location">
+										<th style="border:1px solid black !important;padding:5px !important;">Consignee GSTIN Number</th>
+									</#if>
+							</tr>
+							<tr style="border:1px solid black !important;">
+								<#if invoiceTemplate.shipment.placeOfSupply??>
+									<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.shipment.placeOfSupply}</td>
+								</#if>
+								<#if invoiceTemplate.shipment.placeOfSupplyState??>
+									<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.shipment.placeOfSupplyState}</td>
+								</#if>
+								<#if invoiceTemplate.shipment.supplyType??>
+									<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.shipment.supplyType}</td>
+								</#if>
+								<#if invoiceTemplate.shipment.pos_Gstin??  >
+									<td style="border:1px solid black !important;padding:5px !important;" >${invoiceTemplate.shipment.pos_Gstin}</td>
+								</#if>
+							</tr>					
+						</table>
+					</td>
+				</tr>
+			</#if>
+			<tr>
+				<td colspan='2'></td>
+			</tr>
+			<tr>
+				<td>
+					<table class='table-with-border' cellpadding='4' style="border:1px solid black !important;width:100% !important;table-layout: fixed;word-wrap: break-word;">
+						<tr style='border:1px solid black !important;'>
+							<td width='28%' style='border:1px solid black !important;padding:5px !important;'>Product Description</td>
+							<td width='10%' style='border:1px solid black !important;padding:5px !important;'>HSN Code</td>
+							<#assign colspanValue = 3>
+							<#if invoiceTemplate.displayLotNo?string == 'true'>
+							<td width='4%' style='border:1px solid black !important;padding:5px !important;'>Lot No.</td>
+							<#assign colspanValue = colspanValue + 1>
+							</#if>
+							<#list itemList as item>
+							<#if item.itemUom?? && item.itemUom !="">
+							<td width='10%' style="border:1px solid black !important;padding:5px !important;">Measurement Unit</td>
+							<#assign colspanValue = colspanValue + 1>
+							</#if>
+							<#if item.itemUQCCode?? && item.itemUQCCode !="">							
+							<td width='8%' style="border:1px solid black !important;padding:5px !important;">GST UQ Name</td>
+							<#assign colspanValue = colspanValue + 1>
+							</#if>
+							<#break>
+							</#list>
+							<td width='9%' style='border:1px solid black !important;padding:5px !important;'>Supplied Qty</td>
+							<td width='14%' style='border:1px solid black !important;padding:5px !important;'>Unit Price</td>
+							<td width='17%' style='border:1px solid black !important;padding:5px !important;'>Total Price <small>inclusive all Taxes</small>
+							</td>
+						</tr>
+						<#list itemList as item>
+							<tr style='border:1px solid black !important;'>
+								<td style='border:1px solid black !important;padding:5px !important;'>${item.description}</td>
+								<td style='border:1px solid black !important;padding:5px !important;'>${item.hsnCode}</td>
+								<#if invoiceTemplate.displayLotNo?string == 'true'>
+								<td style='border:1px solid black !important;padding:5px !important;'>${item.slotId}</td>
+								</#if>
+								<#if item.itemUom?? && item.itemUom !="">
+									<td style='border:1px solid black !important;padding:5px !important;'>${item.itemUom}</td>
+								</#if>
+								<#if item.itemUQCCode?? && item.itemUQCCode !="">
+									<td style='border:1px solid black !important;padding:5px !important;'>${item.itemUQCCode}</td>
+								</#if>
+								<td style='border:1px solid black !important;padding:5px !important;'>${item.suppliedQty}</td>
+								<td style='border:1px solid black !important;padding:5px !important;'>Rs. ${item.unitPrice}</td>							
+								<td style='border:1px solid black !important;padding:5px !important;'>Rs. ${item.totalPrice}</td>
+							</tr>
+							<tr style='border:1px solid black !important;'>
+								<td colspan='${colspanValue}' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
+									<#if item.itemTaxableAmount?? && item.itemTaxableAmount !="">
+										Taxable Amount<br />
+									</#if>
+									<#if item.itemTaxRate?? && item.itemTaxRate !="">
+										Tax Rate (%)<br />
+									</#if>
+									<#if invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Intra-State" && invoiceTemplate.isNormalTaxPayer>
+										CGST<br />
+										SGST/UTGST <br />
+									<#elseif invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Inter-State" && invoiceTemplate.isNormalTaxPayer>
+										IGST <br />
+									<#else>
+										<#if invoiceTemplate.isNormalTaxPayer>
+										CGST<br />
+										<#if item.itemIGST == '-1'>
+											SGST/UTGST/IGST<br />
+										<#else>
+											SGST <br />
+											IGST <br />
+											UTGST <br />
+										</#if>
+										</#if>
+									</#if>
+									<#if invoiceTemplate.isNormalTaxPayer>
+									<#if item.itemCessRate?? && item.itemCessRate !="">
+										Cess Rate (%)<br />
+									</#if>
+									<#if item.itemCessAmount?? && item.itemCessAmount !="">
+										Cess Amount<br />
+									</#if>	
+									<#if item.itemCessInQuantum?? && item.itemCessInQuantum !="">
+										Cess in Quantum<br />
+									</#if>
+									</#if>
+									<#if item.roundingOff?? && item.roundingOff !="" && item.roundingOff !="0">
+										Rounding Off<br />
+									</#if>
+								</td>
+								<td style='border:1px solid black !important;padding:5px !important;'>
+									<#if item.itemTaxableAmount?? && item.itemTaxableAmount !="">
+										Rs. ${item.itemTaxableAmount}<br />
+									</#if>
+									<#if item.itemTaxRate?? && item.itemTaxRate !="">
+										${item.itemTaxRate}<br />
+									</#if>
+									<#if invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Intra-State" && invoiceTemplate.isNormalTaxPayer>
+										Rs. ${item.itemCGST}<br />
+										<#if item.itemSGST?? && item.itemSGST !="0.00">
+											Rs. ${item.itemSGST}<br />
+										<#elseif item.itemUTGST?? && item.itemUTGST !="0.00">
+											Rs. ${item.itemUTGST}<br />
+										<#else>
+											Rs. 0.00<br />
+										</#if>
+									<#elseif invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Inter-State" && invoiceTemplate.isNormalTaxPayer>
+										Rs. ${item.itemIGST}<br />
+									<#else>
+										<#if invoiceTemplate.isNormalTaxPayer>
+										Rs. ${item.itemCGST}<br />
+										<#if item.itemIGST == '-1'>
+											Rs. ${item.itemSGST_IGST_UTGST}<br />
+										<#else>
+											Rs. ${item.itemSGST}<br />
+											Rs. ${item.itemIGST}<br />
+											Rs. ${item.itemUTGST}<br />
+										</#if>
+										</#if>
+									</#if>
+									<#if invoiceTemplate.isNormalTaxPayer>
+									<#if item.itemCessRate?? && item.itemCessRate !="">
+										${item.itemCessRate}<br />
+									</#if>
+									<#if item.itemCessAmount?? && item.itemCessAmount !="">
+										Rs. ${item.itemCessAmount}<br />
+									</#if>
+									<#if item.itemCessInQuantum?? && item.itemCessInQuantum !="">
+										Rs. ${item.itemCessInQuantum}<br />
+									</#if>
+									</#if>
+									<#if item.roundingOff?? && item.roundingOff !="" && item.roundingOff !="0">
+										Rs. ${item.roundingOff}<br />
+									</#if>
+								</td>
+								<td></td>
+							</tr>
+							<#if item.freightIntensive && item.directFreightIntensive>
+								<tr style='border:1px solid black !important;'>
+									<td colspan='${colspanValue}' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
+										<strong>Freight </strong><br />
+										Freight Price<br />
+										<#if invoiceTemplate.isNormalTaxPayer>
+										CGST<br />
+										<#if item.itemIGST == '-1'>
+										SGST/UTGST/IGST<br />
+										<#else>
+										SGST<br />
+										IGST<br />
+										UTGST<br />
+										</#if>
+										Cess<br />
+										</#if>
+										<strong>Freight SubTotal</strong><br />
+									</td>
+									<td style='border:1px solid black !important;padding:5px !important;'>
+										Rs. ${item.itemfreightValue}<br />
+										<#if invoiceTemplate.isNormalTaxPayer>
+										Rs. ${item.itemfreightCGST}<br />
+										<#if item.itemIGST == '-1'>
+										Rs. ${item.itemfreightSGST_UGST_IGST}<br />
+										<#else>
+										Rs. ${item.itemfreightSGST}<br />
+										Rs. ${item.itemfreightIGST}<br />
+										Rs. ${item.itemfreightUTGST}<br />
+										</#if>
+										Rs. ${item.itemfreightCESS}<br />
+										</#if>
+										</td>
+									<td style='border:1px solid black !important;padding:5px !important;'>
+										<#if invoiceTemplate.isNormalTaxPayer>
+										<#if item.itemIGST == '-1'>
+										<br><br><br><br><br>
+										<#else>
+										<br><br><br><br><br><br><br><br>
+										</#if>
+										</#if>
+										Rs. ${item.itemFreightTotalFee}<br />
+									</td>
+								</tr>
+							</#if>
+						</#list>
+						<tr>
+							<#list itemList as item>
+								<td colspan='${colspanValue + 1}' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
+							<#break>
+							</#list>
+							<font size = '3'><strong>Grand Total</strong><br />
+							</td>
+							<td style='border:1px solid black !important;padding:5px !important;'>
+								<#if invoiceTemplate.totalPrice??>
+									<font size = '3'>Rs. <strong>${invoiceTemplate.totalPrice}</strong><br />
+								</#if>
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+				<tr>
+					<td>
+						<br/>
+						<#switch invoiceTemplate.declarationType>
+							<#case "1">
+								I/We hereby declare that we are covered under the ambit of GST e-invoicing provisions and therefore the invoices, debit notes, credit notes or any other prescribed document under e-invoicing issued/raised by us duly complies with the notified e-invoicing provisions<br/>
+								Further, any invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/>
+								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/omission of us in this regard, we shall be liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/>
+							<#break>
+							<#case "2">
+								I /We hereby declarethatour firm/company has been specifically excluded from the requirement to comply with GST e-invoicing provisions vide Notification number 13/2020-Central Tax dated 21 March 2020, as amended up to date. Accordingly, at present, we are not covered under the ambit of GST e-invoicing provisions. We do hereby declare that once the said provisions are made applicable to us, we shall issue the duly complied e-Invoice under GST Law.<br/>
+								All GST invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/>
+								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/ omission of us in this regard, we shall be liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/>
+							<#break>
+							<#case "3">
+								I /We hereby declare that our maximum turn over during last three years is only Rs. ${invoiceTemplate.turnoverAmount} and hence we arenotcovered under the ambit of GST e-invoicing provisions. We do hereby declare that once the said provisions are made applicable to us, we shall issue the duly complied e-Invoice under GST Law.<br/>
+								All GST invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/>
+								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/ omission of us in this regard, we shallbe liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/>
+							<#break>
+							<#case "4">
+								I /We hereby declare that our firm/company has been specifically excluded from the requirement to comply with GST e-invoicing provisions vide Notification number 13/2020-Central Tax dated 21 March 2020, as amended up to date. Accordingly, at present, we are not covered under the ambit of GST e-invoicing provisions. We do hereby declare that once the said provisions are made applicable to us, we shall issue the duly complied e-Invoice under GST Law.<br/>
+								All GST invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/>
+								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/ omission of us in this regard, we shall be liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/>
+							<#break>
+						</#switch>
+					</td>
+				</tr>
+			<#if invoiceTemplate.isCompositionScheme>
+				<tr>
+					<td colspan='2'></td>
+				</tr>
+				<tr>
+					<td><br/><b>Note: Composition taxable person, not eligible to collect tax on supplies.</b></td>
+				</tr>
+			</#if>		
+				<tr>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>	
+						<b>INK SIGNED SIGNATURES ARE NOT REQUIRED IN SYSTEM GENERATED DOCUMENTS</b>
+					</td>
+				</tr>			
+		</table>
+        </div>
+	</body>
+</html>

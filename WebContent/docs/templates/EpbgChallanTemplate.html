@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Payment Challan</title>
+		<style>
+			table,td,tr,th{
+				border-collapse : collapse;
+				font-size : 13px;
+				border:1px solid;
+				border-left-color:#000000;
+				border-right-color:#000000;
+				border-top-color:#000000;
+				border-bottom-color:#000000;
+			}
+			td.max{
+				max-width:130px;
+			}
+			tr{
+				max-width:900px !important;
+			}
+			tr.header td{
+				font-weight :bold;
+			}
+		</style>
+	</head>
+	<body style="max-width:900px !important;margin:auto;">
+		<table cellspacing="0" border="1" style="max-width:900px !important;">
+			<tbody style="border: 1px solid transparent;">
+				<tr style="height:31px;">
+					<td class="max"  colspan="6" rowspan="2">
+						<img alt='GEM Logo' width='145' height='42'  src="${invoiceTemplate.gemImageLogoPath}" />
+					</td>
+					<td class="max" style="font-family:Calibri;text-align:right;font-size:18px;color:#000000;" colspan="8">
+						Payment Challan
+					</td>
+				</tr>
+				<tr style="height:20px;">
+					<td class="max" style="text-align:right;" colspan="8">
+						Challan Number: ${invoiceTemplate.challanNumber}
+					</td>
+				</tr>
+				<tr style="height:20px;">
+					<td class="max"  colspan="6" ></td>
+					<td class="max" style="text-align:right;" colspan="8">
+						Date : ${invoiceTemplate.challanDate}
+					</td>
+				</tr>
+				<tr style="height:20px;">
+					<td class="max"  colspan="6" rowspan="4">
+						GOVERNMENT EMARKETPLACE<br />
+						5, JEEVAN TARA BUILDING, SANSAD MARG, NEW DELHI,<br />
+						Central Delhi, Delhi, 110001<br />
+						GSTIN : 07AAGCG8384A1ZL<br />
+					</td>
+					<td class="max"  colspan="8" rowspan="4">
+						&nbsp;
+					</td>
+				</tr>
+				<tr style="height:0px;width:0px;border:1px solid transparent !important;">
+					<td colspan="14" style="border:1px solid transparent !important;"> &nbsp; </td>
+				</tr>
+				<tr style="height:0px;width:0px;border:1px solid transparent !important;">
+					<td colspan="14" style="border:1px solid transparent !important;"> &nbsp; </td> 
+				</tr>
+				<tr style="height:0px;width:0px;border:1px solid transparent !important;">
+					<td colspan="14" style="border:1px solid transparent !important;"> &nbsp; </td> 						
+				</tr>
+				<tr style="height:20px;">
+					<td class="max"  colspan="14">
+						&nbsp;
+					</td>
+				</tr>
+				<tr style="height:41px;">
+					<td class="max"  colspan="14" rowspan="3">
+						<#assign addr=invoiceTemplate.billingAddress?eval>
+						<#if addr.name?? && addr.name!="">
+							Billing Address: ${invoiceTemplate.billingAddress.name}
+						</#if>	
+						<br />
+						<#if addr.address?? && addr.address!="">
+							${invoiceTemplate.billingAddress.address}
+						</#if>
+						<br />
+						<#if addr.city?? && addr.city!="">
+							${invoiceTemplate.billingAddress.city}
+						</#if> ,
+						<#if addr.state?? && addr.state!="">
+							${invoiceTemplate.billingAddress.state}
+						</#if>, 
+						<#if addr.country?? && addr.country!="">
+							${invoiceTemplate.billingAddress.country}
+						</#if>
+						<br />
+						<#if addr.zip?? && addr.zip!="">
+							${invoiceTemplate.billingAddress.zip}
+						</#if>
+						<br />
+						<#if addr.email?? && addr.email!="">
+							${invoiceTemplate.billingAddress.email}
+						</#if>
+						<br />
+						Contact no : <#if addr.mobile?? && addr.mobile!="">${invoiceTemplate.billingAddress.mobile}</#if>
+						<br />
+						GSTIN: <#if addr.gstin?? && addr.gstin!="">${invoiceTemplate.billingAddress.gstin} </#if> 
+					</td>
+				</tr>
+				<tr style="height:0px;width:0px;border:1px solid transparent !important;">
+					<td colspan="14" style="border:1px solid transparent !important;"> &nbsp; </td> 						
+				</tr>
+				<tr style="height:0px;width:0px;border:1px solid transparent !important;">
+					<td colspan="14" style="border:1px solid transparent !important;"> &nbsp; </td> 
+				</tr>
+				<tr style="height:20px;">
+					<td class="max" > &nbsp; </td>
+					<td class="max" colspan="3"> &nbsp; </td>
+					<td class="max" > &nbsp; </td>
+					<td class="max" > &nbsp; </td>
+					<td class="max" > &nbsp; </td>
+					<td class="max" colspan="2"> &nbsp; </td>
+					<td class="max" > &nbsp; </td>
+				</tr>
+				<tr style="height:20px;">
+					<td class="max" style="text-align:center;" rowspan="2">
+						S.No
+					</td>
+					<td class="max" style="text-align:center;" colspan="3" rowspan="2">
+						Description
+					</td>
+					<td class="max" style="text-align:center;" rowspan="2">
+						Quantity
+					</td>
+					<td class="max" style="text-align:center;" rowspan="2">
+						SAC code
+					</td>
+					<td class="max" style="text-align:center;" rowspan="2">
+						Taxable Amount
+					</td>
+					<td class="max" style="text-align:center;" colspan="2">
+						GST
+					</td>
+					<td class="max" style="font-family:Calibri;font-size:11px;color:#000000;font-weight:bold;" rowspan="2">
+						Total transaction charges
+					</td>
+				</tr>
+				<tr style="height:20px;">
+					<td class="max" >
+						%
+					</td>
+					<td class="max" >
+						Amount
+					</td>
+				</tr>
+				<#list itemList as item>
+					<tr style="height:47px;">
+						<td class="max" >
+							${item.serial_number}
+						</td>
+						<td class="max"  colspan=3>
+							${item.description}
+						</td>
+						<td class="max" >
+							${item.quantity}
+						</td>
+						<td class="max" >
+							998599
+						</td>
+						<td class="max" >
+							${item.transactionChargeWithoutTax}
+						</td>
+						<td class="max" >
+							${item.percentageGST}
+						</td>
+						<td class="max" >
+							${item.GST}
+						</td>
+						<td class="max">
+							${item.transaction_charge}
+						</td>
+					</tr>
+				</#list>
+				<tr style="height:20px;">
+					<td class="max" colspan="9"><b> Total Amount Payable (in INR) </b></td>
+					<td class="max" style="font-family:Calibri;font-size:11px;color:#000000;font-weight:bold;">
+						${invoiceTemplate.totalAmount}
+					</td>
+				</tr>
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="14"> &nbsp; </td>
+				</tr>
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="14">
+						<b>THIS IS SYSTEM GENERATED DOCUMENT AND DOES NOT REQUIRE SIGNATURES</b>
+					</td>
+				</tr>
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="14"> &nbsp; </td>
+				</tr>
+			</tbody>
+		</table>
+	</body>
+</html>

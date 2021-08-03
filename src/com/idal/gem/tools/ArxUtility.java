@@ -1,0 +1,104 @@
+/*
+ * Copyright (c) Intellect Design Arena.
+ * Government E MarketPlace (GeM) - Managed Service Partner (MSP)
+ * All rights reserved.
+ *
+ * No parts of this source code can be reproduced without written consent from
+ * Intellect Design Arena.
+ */
+package com.idal.gem.tools;
+
+import java.net.UnknownHostException;
+
+import javax.ws.rs.core.MediaType;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import com.idal.gem.exception.SystemException;
+import com.idal.gem.service.OrderServiceImpl;
+import com.polaris.tools.WebServiceUtil;
+import com.sun.jersey.api.client.ClientResponse;
+import com.sun.jersey.api.client.ClientResponse.Status;
+
+/**
+ * 
+ * @author amit1.k
+ * @since 1.0
+ * @version 1.0
+ * 
+ */
+public class ArxUtility {
+	private static final Logger logger = LogManager.getLogger(ArxUtility.class.getName());
+
+	private ArxUtility() {
+		/* Private Constructor will prevent the instantiation of this class directly */
+	}
+
+	/**
+	 * 
+	 * @param pArxUserId
+	 * @return {@code JSONObject}
+	 */
+	public static JSONObject getUserDetailsByArxUserId(String pArxUserId) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getUserDetailsByArxUserId : pArxUserId : " + pArxUserId);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			if (StringUtils.isNotBlank(pArxUserId)) {
+				OrderServiceImpl lOrderServiceImpl = new OrderServiceImpl();
+				JSONObject lRequestJSON = new JSONObject();
+				lRequestJSON.put("ticket", lOrderServiceImpl.getUserTicket());
+				lRequestJSON.put("userId", pArxUserId);
+				ClientResponse response = WebServiceUtil.getClientResponse(
+						ConfigReader.getProperty("ArxLoggedInUserInfo"), lRequestJSON.toString(),
+						MediaType.APPLICATION_JSON);
+				if (response.getStatus() == Status.OK.getStatusCode()) {
+					JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
+					JSONObject lServiceStatusResponseJSON = (JSONObject) lResponseJSON.get("serviceStatusResponse");
+					int lResponseCode = (Integer) lServiceStatusResponseJSON.get("responseCode");
+					String lResponseMsg = (String) lServiceStatusResponseJSON.get("responseMsg");
+					if (lResponseCode == 0) {
+						lResponse.put("userId", lResponseJSON.optString("userId", "-"));
+						lResponse.put("firstName", lResponseJSON.optString("firstName", "-"));
+						lResponse.put("lastName", lResponseJSON.optString("lastName", "-"));
+						lResponse.put("mobileNumber", lResponseJSON.optString("mobileNumber", "-"));
+						lResponse.put("emailAddress", lResponseJSON.optString("emailAddress", "-"));
+						lResponse.put("arx_data", lResponseJSON);
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+					} else if (lResponseCode > 0) {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
+						SystemException systemExceptionStatus = new SystemException("249", lResponseMsg);
+						logger.fatal("Error while getting user information from ARX : " + lResponseCode + " : "
+								+ lResponseMsg);
+						throw systemExceptionStatus;
+					}
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Arx user id");
+			}
+		} catch (UnknownHostException | JSONException | SystemException e) {
+			logger.fatal("Exception in getUserDetailsByArxUserId : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in getUserDetailsByArxUserId : ", e1);
+			}
+		}
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving getUserDetailsByArxUserId : lResponse : " + lResponse);
+		}
+		return lResponse;
+	}
+}

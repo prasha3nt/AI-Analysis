@@ -1,0 +1,158 @@
+/*
+ * Copyright (c) Intellect Design Arena.
+ * Government E MarketPlace (GeM) - Managed Service Partner (MSP)
+ * All rights reserved.
+ *
+ * No parts of this source code can be reproduced without written consent from
+ * Intellect Design Arena.
+ */
+package com.idal.gem.events;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.json.JSONObject;
+
+import com.idal.gem.entities.Shipment;
+import com.idal.gem.entities.WFEntity;
+import com.idal.gem.exception.SystemException;
+import com.idal.gem.interfaces.IWorkflowEvent;
+import com.idal.gem.mq.MessageProducerUtility;
+import com.idal.gem.tools.AESUtility;
+import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.EncryptionUtility;
+import com.idal.gem.tools.QueryHelper;
+import com.idal.gem.tools.StringUtils;
+import com.polaris.tools.LMDataAccessObject;
+
+/**
+ * 
+ * @author amit1.k
+ * @since 1.0
+ * @version 1.0
+ *
+ */
+public class ShipmentDelivered implements IWorkflowEvent {
+
+	private static final Logger logger = LogManager.getLogger(ShipmentDelivered.class.getName());
+
+	@Override
+	public void execute(WFEntity pEntity) throws SystemException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in execute :: WFEntity Details :: " + pEntity);
+		}
+		if (pEntity.getWfAction().equalsIgnoreCase("ShipmentEdit")) {
+			this.shipmentEdit(pEntity);
+		}
+		if (pEntity.getWfAction().equalsIgnoreCase("ShipmentDelivered")) {
+			this.shipmentDelivered(pEntity);
+		}
+	}
+
+	private void shipmentEdit(WFEntity pEntity) throws SystemException {
+		Shipment lShipment = (Shipment) pEntity;
+		try {
+			if (logger.isDebugEnabled()) {
+				logger.debug("Enter in Shipment Edit in Shipment Delivered Event Class ");
+			}
+
+			LMDataAccessObject accessObject = new LMDataAccessObject();
+			JSONObject dataToSend = new JSONObject();
+
+			JSONObject invoice = new JSONObject();
+			JSONObject payload = new JSONObject();
+
+			invoice.put("url", ConfigReader.getProperty("serverBaseURL") + lShipment.getEncryptedShipmentNumber());
+			invoice.put("number", lShipment.getGemInvoiceNo());
+			invoice.put("invoiced_at", StringUtils.getDateAsString(lShipment.getInvoiceDate()));
+			invoice.put("dispatch_mode", lShipment.getDispatchMode());
+			invoice.put("tracking_code", lShipment.getTracking_code());
+			invoice.put("tracking_url", lShipment.getTracking_url());
+			invoice.put("seller_invoice_number", lShipment.getSellerInvoiceNo());
+			payload.put("consignee_post_id", lShipment.getPost_id());
+			payload.put("shipment_id", lShipment.getNumber());
+			payload.put("contract_number", lShipment.getOrder_number());
+			payload.put("account_details", new JSONObject(lShipment.getAccountDetails()));
+			payload.put("billing_address", new JSONObject(lShipment.getBillingAddress()));
+			payload.put("invoice", invoice);
+
+			dataToSend.put("payload", payload);
+			dataToSend.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
+
+			String url = ConfigReader.getProperty("infiShipmentEditUrl");
+			String query = "insert into shipmentNotification(shipment_number, url, input,status, action) values (?,?,?,?,?)";
+			List queryParams = new ArrayList<>();
+
+			queryParams.add(lShipment.getNumber());
+			queryParams.add(url);
+			queryParams.add(dataToSend.toString());
+			queryParams.add("New");
+			queryParams.add("ShipmentEditWhileDelivered");
+
+			int insertedRow = accessObject.executeUpdate(query, queryParams);
+			if (insertedRow == 0)
+				throw new SystemException("309", "");
+			logger.debug("Row added in shipmentNotification " + queryParams);
+
+			ArrayList<Object> message = new ArrayList<>();
+			message.add("GenerateInvoice");
+			message.add(pEntity);
+			MessageProducerUtility.sendMessage(message);
+			message = new ArrayList<>();
+			message.add("GenerateDispatchSlip");
+			message.add(pEntity);
+			MessageProducerUtility.sendMessage(message);
+		} catch (Exception e) {
+			logger.fatal("Exception while update invoice ::  ", e);
+		}
+	}
+
+	private void shipmentDelivered(WFEntity pEntity) throws SystemException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in ShipmentDelivered Event :: WFEntity Details :: " + pEntity);
+		}
+		try {
+			Shipment lShipment = (Shipment) pEntity;
+			JSONObject lJsonInfoRequest = new JSONObject();
+			lJsonInfoRequest.put("contract_number", lShipment.getOrder_number());
+			lJsonInfoRequest.put("consignee_post_id", lShipment.getPost_id());
+			lJsonInfoRequest.put("shipment_id", lShipment.getNumber());
+			lJsonInfoRequest.put("delivered_at", StringUtils.getDateAsString(lShipment.getDeliveryDate()));
+			lShipment.setEncryptedShipmentNumber(EncryptionUtility.doBase64Encode(AESUtility
+					.doEncrypt(String.valueOf(lShipment.getNumber()), ConfigReader.getProperty("FMT_SECRET_KEY"))));
+			String lSellerDeliveryProofFilePath = ConfigReader.getProperty("FulfilmentBaseURL")
+					+ ConfigReader.getProperty("FMT_SELLER_DELIVERY_PROOF_URL")
+					+ lShipment.getEncryptedShipmentNumber();
+			lJsonInfoRequest.put("seller_delivery_proof_url", lSellerDeliveryProofFilePath);
+			JSONObject lJsonDeliverShipment = new JSONObject();
+			String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
+			lJsonDeliverShipment.put("auth_token", infiAuthToken);
+			lJsonDeliverShipment.put("payload", lJsonInfoRequest);
+			if (logger.isDebugEnabled()) {
+				logger.debug("Infibeam JSON for shipment delivered" + lJsonDeliverShipment);
+			}
+			String infiShipmentDeliverURL = ConfigReader.getProperty("infiShipmentDeliverURL");
+
+			String queryNofityDispatched = QueryHelper.getQueryByName("insert_shipmentNotification");
+			List<String> queryParam = new ArrayList<String>();
+			queryParam.add(lShipment.getNumber());
+			queryParam.add(infiShipmentDeliverURL);
+			queryParam.add(lJsonDeliverShipment.toString());
+			queryParam.add("");
+			queryParam.add("NEW");
+			queryParam.add("ShipmentDelivered");
+			queryParam.add("1");
+
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			int addedRow = lmDataAccessObject.executeUpdate(queryNofityDispatched, queryParam);
+			if (addedRow != 1) {
+				throw new SystemException("304", new Throwable());
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in ShipmentDelivered Event" + e.getMessage());
+			throw new SystemException("304", e);
+		}
+	}
+}

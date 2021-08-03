@@ -1,0 +1,1 @@
+ant -verbose -buildfile "build.xml" -logfile build.log

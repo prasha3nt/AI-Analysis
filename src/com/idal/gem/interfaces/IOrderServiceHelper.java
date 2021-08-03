@@ -1,0 +1,51 @@
+/*
+ * Copyright (c) Intellect Design Arena.
+ * Government E MarketPlace (GeM) - Managed Service Partner (MSP)
+ * All rights reserved.
+ *
+ * No parts of this source code can be reproduced without written consent from
+ * Intellect Design Arena.
+ */
+package com.idal.gem.interfaces;
+
+import java.util.List;
+
+import javax.ws.rs.core.Response;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import com.idal.gem.entities.Order;
+import com.idal.gem.exception.SystemException;
+import com.polaris.tools.LMDataAccessObject;
+
+/**
+ * 
+ * @author amit1.k
+ * @since 1.0
+ * @version 1.0
+ *
+ */
+public interface IOrderServiceHelper {
+	public void insertOrderAcceptancePush(List<String> pOrderList) throws SystemException;
+
+	public JSONObject raiseAmendmentRequest(String pAmendmentDetails) throws SystemException, JSONException;
+
+	public JSONObject orderAmendmentSellerResponse(String orderNumber, String response);
+
+	public JSONObject orderAmendmentRequest(String pAmendmentDetails) throws SystemException, JSONException;
+
+	public JSONObject raiseAmendmentRequestBySeller(String pAmendmentDetails) throws SystemException, JSONException;
+
+	public JSONObject cancelAmendmentRequest(String pAmendmentDetails) throws JSONException;
+
+	public void rollBackOrders(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear) throws Exception;
+	
+	public JSONObject getQuaterlyTdsDetails(String pRequestData);
+
+	public JSONObject updateTdsCertificatePath(String pRequestData);
+
+	public Response getTdsCertificate(String pContractNumber);
+
+	public void rollBackOrders(Order pOrder, LMDataAccessObject pLMDataAccessObject) throws Exception;
+}

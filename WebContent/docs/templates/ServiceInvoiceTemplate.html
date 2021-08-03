@@ -1,0 +1,528 @@
+<html>
+	<body>
+		<table width="100%" border = "0">
+			<tr>
+				<td>
+					<table width="98%" border="0" style="border: 0px solid #000;font-family:Helvetica,Arial,sans-serif; font-size:12px;">
+						<tr>
+							<td style="padding-left:8px;padding-top: 10px;"><img alt='GEM Logo' width='242' height='70'  src=${invoiceTemplate.gemImageLogoPath}/></td>
+						</tr>
+						<tr>
+							<td style="font-size: 20px;text-align: center;">Invoice</td>
+						</tr>
+						<tr>
+							<td colspan="2">
+								<table width="100%" border="0" cellpadding="6" style="border-collapse: collapse;margin-bottom: 10px;font-size:12px;">
+									<tr>
+										<td width="50%" valign="top">
+											<p style="margin: 0px;"><b>Service Provider:</b>
+												<span><br>
+													<#if invoiceTemplate.seller.organizationName??>
+														${invoiceTemplate.seller.organizationName} 
+													</#if>
+													<#if invoiceTemplate.billingAddress.flatDoorBlock?? && invoiceTemplate.billingAddress.flatDoorBlock!="">
+														${invoiceTemplate.billingAddress.flatDoorBlock}, 
+													</#if>
+													<#if invoiceTemplate.billingAddress.building?? && invoiceTemplate.billingAddress.building!="">
+														${invoiceTemplate.billingAddress.building}, 
+													</#if>
+													<#if invoiceTemplate.billingAddress.roadStreetPost?? && invoiceTemplate.billingAddress.roadStreetPost!="">
+														${invoiceTemplate.billingAddress.roadStreetPost}, 
+													</#if>
+													<#if invoiceTemplate.billingAddress.areaLocality?? && invoiceTemplate.billingAddress.areaLocality!="">
+														${invoiceTemplate.billingAddress.areaLocality}, 
+													</#if>
+													<#if invoiceTemplate.billingAddress.townCityDistrict?? && invoiceTemplate.billingAddress.townCityDistrict!="">
+														${invoiceTemplate.billingAddress.townCityDistrict}, 
+													</#if>
+													<#if invoiceTemplate.billingAddress.state?? && invoiceTemplate.billingAddress.state!="">
+														${invoiceTemplate.billingAddress.state}, 
+													</#if>
+													<#if invoiceTemplate.billingAddress.pinCode?? && invoiceTemplate.billingAddress.pinCode!="">
+														${invoiceTemplate.billingAddress.pinCode} 
+													</#if>
+													<#if invoiceTemplate.billingAddress.emailId?? && invoiceTemplate.billingAddress.emailId!="">
+														${invoiceTemplate.billingAddress.emailId} 
+													</#if>
+													<#if invoiceTemplate.sellerRegMobileNo?? && invoiceTemplate.sellerRegMobileNo!=""> 
+														Contact No: ${invoiceTemplate.sellerRegMobileNo} 
+													</#if>
+													<#if invoiceTemplate.billingAddress.Gstin?? && invoiceTemplate.billingAddress.Gstin!=""> 
+														GSTIN: ${invoiceTemplate.billingAddress.Gstin} 
+													<#elseif invoiceTemplate.seller.gstin??> 
+														GSTIN: ${invoiceTemplate.seller.gstin}
+													</#if>
+												</span>
+											</p>
+										</td>
+										<td width="50%" valign="top">
+											<#if invoiceTemplate.gemInvoiceNumber?? && invoiceTemplate.gemInvoiceNumber != "">
+												<p style="margin: 0px;">GeM Invoice: <span>${invoiceTemplate.gemInvoiceNumber}</span></p>
+											</#if>
+											<#if invoiceTemplate.contract_number?? && invoiceTemplate.contract_number != "">
+												<p style="margin: 0px;">Order No: <span>${invoiceTemplate.contract_number}</span></p>
+											</#if>
+											<#if invoiceTemplate.contract_generate_date?? && invoiceTemplate.contract_generate_date != "">
+												<p style="margin: 0px;">Order Date: <span>${invoiceTemplate.contract_generate_date}</span></p>
+											</#if>
+											<#if invoiceTemplate.contract_start_date?? && invoiceTemplate.contract_start_date != "">
+												<p style="margin: 0px;">Contract Start Date: <span>${invoiceTemplate.contract_start_date}</span></p>
+											</#if>
+											<#if invoiceTemplate.contract_end_date?? && invoiceTemplate.contract_end_date != "">
+												<p style="margin: 0px;">Contract End Date: <span>${invoiceTemplate.contract_end_date}</span></p>
+											</#if>
+											<#if invoiceTemplate.billing_cycle_start_date?? && invoiceTemplate.billing_cycle_start_date != "" && invoiceTemplate.billing_cycle_end_date?? && invoiceTemplate.billing_cycle_end_date != "">
+												<p style="margin: 0px;">Billing Period: <span>${invoiceTemplate.billing_cycle_start_date} </span>  To <span>${invoiceTemplate.billing_cycle_end_date}</span></p>
+											</#if>
+										</td>
+									</tr>
+								</table>
+								<table width="100%" border="0" cellpadding="6" style="border-collapse: collapse;margin-bottom: 10px;font-size:12px;border-top: 1px solid #ccc;">
+									<tr>
+										<td width="50%" valign="top">
+											<p style="margin: 0px;"><b>Bill To:</b></p>
+											<p style="margin: 0px;">
+												<#if invoiceTemplate.buyer.name??>
+													${invoiceTemplate.buyer.name} 
+												</#if>
+												<#if invoiceTemplate.buyer.address??>
+													${invoiceTemplate.buyer.address} 
+												</#if>
+												<#if invoiceTemplate.buyer.city??>
+													${invoiceTemplate.buyer.city} 
+												</#if>
+												<#if invoiceTemplate.buyer.state??>
+													${invoiceTemplate.buyer.state} 
+												</#if>
+												<#if invoiceTemplate.buyer.zip??>
+													${invoiceTemplate.buyer.zip} 
+												</#if>
+											</p>
+											<#if invoiceTemplate.buyer.gstin?? && invoiceTemplate.buyer.gstin != "">
+												<p style="margin: 0px;">GSTIN: <span>${invoiceTemplate.buyer.gstin}</span></p>
+											</#if>
+											<#if invoiceTemplate.buyer.organizationName?? && invoiceTemplate.buyer.organizationName != "">
+												<p style="margin: 0px;">Organization: <span>${invoiceTemplate.buyer.organizationName}</span></p>
+											</#if>
+										</td>
+										<td width="50%" valign="top">
+											<p style="margin: 0px;"><b>Service Delivered To:</b></p>
+											<p style="margin: 0px;">
+												<#if invoiceTemplate.consignee.shipping_address.name??>
+													${invoiceTemplate.consignee.shipping_address.name} 
+												</#if>
+												<#if invoiceTemplate.consignee.shipping_address.address??>
+													${invoiceTemplate.consignee.shipping_address.address} 
+												</#if>
+												<#if invoiceTemplate.consignee.shipping_address.city??>
+													${invoiceTemplate.consignee.shipping_address.city} 
+												</#if>
+												<#if invoiceTemplate.consignee.shipping_address.state??>
+													${invoiceTemplate.consignee.shipping_address.state} 
+												</#if>
+												<#if invoiceTemplate.consignee.shipping_address.zip??>
+													${invoiceTemplate.consignee.shipping_address.zip} 
+												</#if>
+											</p>
+											<#if invoiceTemplate.consignee.shipping_address.landline?? && invoiceTemplate.consignee.shipping_address.landline != "">
+												<p style="margin: 0px;">Contact No: <span>${invoiceTemplate.consignee.shipping_address.landline}</span></p>
+											</#if>
+										</td>
+									</tr>
+								</table>
+								<table width="100%" cellpadding="4" style="border-collapse: collapse;font-size:12px;border: 1px solid black;margin-top:15px;">
+									<tr style = "border: 1px solid black">
+										<td style = "border: 1px solid black">
+											<p>Seller Invoice No</p>
+										</td>
+										<td style = "border: 1px solid black">
+											<p>Invoice Date</p>
+										</td>
+										<td style = "border: 1px solid black">
+											<p>Place of Supply</p>
+										</td>
+										<td style = "border: 1px solid black">
+											<p>Place of Supply State (State/UT code)</p>
+										</td>
+										<#if invoiceTemplate.supply_type?? && invoiceTemplate.supply_type != "">
+											<td style = "border: 1px solid black">
+												<p>Supply Type</p>
+											</td>
+										</#if>										
+										<#if invoiceTemplate.place_of_supply?? && invoiceTemplate.place_of_supply=="Buyer Location">
+											<td style = "border: 1px solid black">
+												<p>Buyer GSTIN Number</p>
+											</td>											
+										<#elseif invoiceTemplate.place_of_supply?? && invoiceTemplate.place_of_supply=="Consignee Location">
+											<td style = "border: 1px solid black">
+												<p>Consignee GSTIN Number</p>
+											</td>											
+										</#if>										
+									</tr>
+									<tr style = "border: 1px solid black">
+										<td style = "border: 1px solid black">
+											<p>
+												<#if invoiceTemplate.seller_invoice_number?? && invoiceTemplate.seller_invoice_number != "">
+													${invoiceTemplate.seller_invoice_number}
+												</#if>
+											</p>
+										</td>
+										<td style = "border: 1px solid black">
+											<p>
+												<#if invoiceTemplate.invoice_date?? && invoiceTemplate.invoice_date != "">
+													${invoiceTemplate.invoice_date}
+												</#if>
+											</p>
+										</td>
+										<td style = "border: 1px solid black">
+											<p>
+												<#if invoiceTemplate.place_of_supply?? && invoiceTemplate.place_of_supply != "">
+													${invoiceTemplate.place_of_supply}
+												</#if>
+											</p>
+										</td>										
+										<td style = "border: 1px solid black">
+											<p>
+												<#if invoiceTemplate.place_of_supply_state?? && invoiceTemplate.place_of_supply_state != "">
+													${invoiceTemplate.place_of_supply_state}
+												</#if>
+											</p>
+										</td>
+										<td style = "border: 1px solid black">
+											<p>
+												<#if invoiceTemplate.supply_type?? && invoiceTemplate.supply_type != "">
+													${invoiceTemplate.supply_type}
+												</#if>
+											</p>
+										</td>
+										<td style = "border: 1px solid black">
+											<p>
+												<#if invoiceTemplate.pos_gstin?? && invoiceTemplate.pos_gstin != "">
+													${invoiceTemplate.pos_gstin}
+												</#if>
+											</p>
+										</td>
+									</tr>
+								</table>
+								<table width="100%" cellpadding="4" style="border-collapse: collapse;font-size:12px;border: 1px solid black;margin-top:15px;">
+									<tr style = "border: 1px solid black">
+										<td style = "border: 1px solid black">
+											<p>Description</p>
+										</td>
+										<td style = "border: 1px solid black">
+											<p>SAC Code</p>
+										</td>
+										<#if invoiceTemplate.itemUom?? && invoiceTemplate.itemUom != "">
+											<td style = "border: 1px solid black">
+												<p>Measurement Unit</p>
+											</td>
+										</#if>
+										<td style = "border: 1px solid black">
+											<p>Sub Total</p>
+										</td>
+										<td style = "border: 1px solid black">
+											<p>Non Delivery Deduction</p>
+										</td>
+									</tr>
+									<tr style = "border: 1px solid black">
+										<td style = "border: 1px solid black">
+											<p>
+												<#if invoiceTemplate.title?? && invoiceTemplate.title != "">
+													${invoiceTemplate.title}
+												</#if>
+											</p>
+										</td>										
+										<td style = "border: 1px solid black">
+											<p>
+												<#if invoiceTemplate.pro_rata_sac_code_value?? && invoiceTemplate.pro_rata_sac_code_value != ""> 
+													${invoiceTemplate.pro_rata_sac_code_value}
+												</#if>
+											</p>
+										</td>
+										<#if invoiceTemplate.itemUom?? && invoiceTemplate.itemUom != "">
+										<td style = "border: 1px solid black">
+											<p>
+												${invoiceTemplate.itemUom}
+											</p>
+										</td>
+										</#if>
+										<td style = "border: 1px solid black">
+											<p>
+												<#if invoiceTemplate.pro_rata_value??>
+													Rs. ${invoiceTemplate.pro_rata_value}
+												</#if>
+											</p>
+										</td>
+										<td style = "border: 1px solid black">
+											<p>
+												<#if invoiceTemplate.crac_deduction_amount??>
+													Rs. ${invoiceTemplate.crac_deduction_amount}
+												</#if>
+											</p>
+										</td>
+									</tr>
+								</table>
+								<#if invoiceTemplate.isMinWageRequired?? && invoiceTemplate.isMinWageRequired ! false>
+									<table width="100%" cellpadding="4" style="border-collapse: collapse;font-size:12px;border: 1px solid black;margin-top:15px;">
+										<tr>
+											<td colspan="4" style = "border: 1px solid black; text-align:center">
+												<p>Minimum Wage Components Break up</p>
+											</td>
+										</tr>
+										<tr style = "border: 1px solid black">
+											<td align="right" colspan="2" style = "border: 1px solid black;width: 50%;"><b>Total Minimum Wage Per Day exclusive of GST</b></td>
+											<td style = "border: 1px solid black">
+												<#if invoiceTemplate.total_min_wage_per_day??>
+													Rs. ${invoiceTemplate.total_min_wage_per_day}
+												</#if>
+											</td>
+										</tr>
+										<tr style = "border: 1px solid black">
+											<td align="right" colspan="2" style = "border: 1px solid black"><b>ESI</b></td>
+											<td style = "border: 1px solid black">
+												<#if invoiceTemplate.esi??>
+													Rs. ${invoiceTemplate.esi}
+												</#if>
+											</td>
+										</tr>
+										<tr style = "border: 1px solid black">
+											<td align="right" colspan="2" style = "border: 1px solid black"><b>EPF</b></td>
+											<td style = "border: 1px solid black">
+												<#if invoiceTemplate.epf??>
+													Rs. ${invoiceTemplate.epf}
+												</#if>
+											</td>
+										</tr>
+										<tr style = "border: 1px solid black">
+											<td align="right" colspan="2" style = "border: 1px solid black"><b>ELDI</b></td>
+											<td style = "border: 1px solid black">
+												<#if invoiceTemplate.eldi??>
+													Rs. ${invoiceTemplate.eldi}
+												</#if>
+											</td>
+										</tr>
+										<tr style = "border: 1px solid black">
+											<td align="right" colspan="2" style = "border: 1px solid black"><b>PF Admin Charge</b></td>
+											<td style = "border: 1px solid black">
+												<#if invoiceTemplate.pf_admin_charge??>
+													Rs. ${invoiceTemplate.pf_admin_charge}
+												</#if>
+											</td>
+										</tr>
+										<tr style = "border: 1px solid black">
+											<td align="right" colspan="2" style = "border: 1px solid black"><b>Any other Allowance If Any</b></td>
+											<td style = "border: 1px solid black">
+												<#if invoiceTemplate.other_allowance??>
+													Rs. ${invoiceTemplate.other_allowance}
+												</#if>
+											</td>
+										</tr>
+										<tr style = "border: 1px solid black">
+											<td colspan="2" align="right" style = "border: 1px solid black"><b>Gross Wage Per Day exclusive of GST</b></td>
+											<td style = "border: 1px solid black">
+												<#if invoiceTemplate.gross_wage_amount??>
+													Rs. ${invoiceTemplate.gross_wage_amount}
+												</#if>
+											</td>
+										</tr>
+									</table>
+								</#if>
+								<table width="100%" cellpadding="4" style="border-collapse: collapse;font-size:12px;border: 1px solid black;margin-top:15px;">
+									<tr>
+										<td colspan="2" style = "border: 1px solid black;width: 50%;">
+											<p>Description</p>
+										</td>
+										<td colspan="2" style = "border: 1px solid black">
+											<#if invoiceTemplate.title?? && invoiceTemplate.title != "">
+												${invoiceTemplate.title}
+											</#if>
+										</td>
+									</tr>
+									<tr style = "border: 1px solid black">
+										<td align="right" colspan="2" style = "border: 1px solid black">
+											<p><b>Total Price</b> <small>inclusive all Taxes</small></p>
+										</td>
+										<td colspan="2" style = "border: 1px solid black">
+											<#if invoiceTemplate.pro_rata_value??>
+												Rs. ${invoiceTemplate.pro_rata_value}
+											</#if>
+										</td>
+									</tr>
+									<#if invoiceTemplate.pro_rata_taxable_amount_name_value??>
+									<tr style = "border: 1px solid black">
+										<td align="right" colspan="2" style = "border: 1px solid black"><b>Taxable Amount</b> </td>
+										<td colspan="2" style = "border: 1px solid black">											
+											Rs. ${invoiceTemplate.pro_rata_taxable_amount_name_value}											
+										</td>
+									</tr>
+									</#if>
+									<#if invoiceTemplate.pro_rata_tax_rate_name_value??>
+									<tr style = "border: 1px solid black">
+										<td align="right" colspan="2" style = "border: 1px solid black"><b>Tax Rate (%)</b> </td>
+										<td colspan="2" style = "border: 1px solid black">											
+											${invoiceTemplate.pro_rata_tax_rate_name_value}											
+										</td>
+									</tr>
+									</#if>
+									<#if invoiceTemplate.supply_type?? && invoiceTemplate.supply_type != "" && invoiceTemplate.supply_type == "Intra-State" && invoiceTemplate.isNormalTaxPayer>
+										<tr style = "border: 1px solid black">
+											<td align="right" colspan="2" style = "border: 1px solid black"><b>CGST</b> </td>
+											<td style = "border: 1px solid black">
+												<#if invoiceTemplate.pro_rata_cgst_value??>
+													Rs. ${invoiceTemplate.pro_rata_cgst_value}
+												</#if>
+											</td>
+										</tr>
+										<tr style = "border: 1px solid black">
+											<td align="right" colspan="2" style = "border: 1px solid black"><b>SGST/UTGST</b> </td>
+											<td style = "border: 1px solid black">
+												<#if invoiceTemplate.pro_rata_sgst_value?? && invoiceTemplate.pro_rata_sgst_value !="0.00">
+													Rs. ${invoiceTemplate.pro_rata_sgst_value}
+												<#else>
+													Rs. 0.00<br />
+												</#if>
+											</td>
+										</tr>
+									<#elseif invoiceTemplate.supply_type?? && invoiceTemplate.supply_type != "" && invoiceTemplate.supply_type == "Inter-State" && invoiceTemplate.isNormalTaxPayer>
+										<tr style = "border: 1px solid black">
+											<td align="right" colspan="2" style = "border: 1px solid black"><b>IGST</b> </td>
+											<td style = "border: 1px solid black">
+												<#if invoiceTemplate.pro_rata_igst_value??>
+													Rs. ${invoiceTemplate.pro_rata_igst_value}
+												</#if>
+											</td>
+										</tr>
+									<#else>
+										<#if invoiceTemplate.isNormalTaxPayer>
+										<tr style = "border: 1px solid black">
+											<td align="right" colspan="2" style = "border: 1px solid black"><b>CGST</b> </td>
+											<td style = "border: 1px solid black">
+												<#if invoiceTemplate.pro_rata_cgst_value??>
+													Rs. ${invoiceTemplate.pro_rata_cgst_value}
+												</#if>
+											</td>
+										</tr>
+										<tr style = "border: 1px solid black">
+											<td align="right" colspan="2" style = "border: 1px solid black"><b>SGST/UTGST</b> </td>
+											<td style = "border: 1px solid black">
+												<#if invoiceTemplate.pro_rata_sgst_value??>
+													Rs. ${invoiceTemplate.pro_rata_sgst_value}
+												</#if>
+											</td>
+										</tr>
+										<tr style = "border: 1px solid black">
+											<td align="right" colspan="2" style = "border: 1px solid black"><b>IGST</b> </td>
+											<td style = "border: 1px solid black">
+												<#if invoiceTemplate.pro_rata_igst_value??>
+													Rs. ${invoiceTemplate.pro_rata_igst_value}
+												</#if>
+											</td>
+										</tr>
+										</#if>	
+									</#if>				
+									<#if invoiceTemplate.isNormalTaxPayer>									
+									<#if invoiceTemplate.pro_rata_cess_rate_name_value??>
+									<tr style = "border: 1px solid black">
+										<td align="right" colspan="2" style = "border: 1px solid black"><b>Cess Rate (%)</b></td>
+										<td style = "border: 1px solid black">											
+											${invoiceTemplate.pro_rata_cess_rate_name_value}											
+										</td>
+									</tr>
+									</#if>
+									<#if invoiceTemplate.pro_rata_cess_amount??>
+									<tr style = "border: 1px solid black">
+										<td align="right" colspan="2" style = "border: 1px solid black"><b>Cess Amount</b></td>
+										<td style = "border: 1px solid black">											
+											Rs. ${invoiceTemplate.pro_rata_cess_amount}											
+										</td>
+									</tr>
+									</#if>
+									<#if invoiceTemplate.pro_rata_cess_in_quantum_name_value??>
+									<tr style = "border: 1px solid black">
+										<td align="right" colspan="2" style = "border: 1px solid black"><b>Cess in Quantum</b></td>
+										<td style = "border: 1px solid black">											
+											Rs. ${invoiceTemplate.pro_rata_cess_in_quantum_name_value}										
+										</td>
+									</tr>
+									</#if>
+									</#if>
+									<#if invoiceTemplate.pro_rata_rounding_off_value?? && invoiceTemplate.pro_rata_rounding_off_value !="" && invoiceTemplate.pro_rata_rounding_off_value !="0.00">
+										<tr style = "border: 1px solid black">
+											<td align="right" colspan="2" style = "border: 1px solid black"><b>Rounding Off</b></td>
+											<td style = "border: 1px solid black">											
+												Rs. ${invoiceTemplate.pro_rata_rounding_off_value}										
+											</td>
+										</tr>
+									</#if>
+								</table>
+								<table width="100%" cellpadding="4" style="border-collapse: collapse;font-size:12px;border: 1px solid black;margin-top:15px;">
+									<tr style = "border: 1px solid black">
+										<td colspan="2" align="right" style = "border: 1px solid black;width: 50%;"><b>Non Delivery Deduction</b></td>
+										<td style = "border: 1px solid black">
+											<#if invoiceTemplate.crac_deduction_amount??>
+												Rs. ${invoiceTemplate.crac_deduction_amount}
+											</#if>
+										</td>
+									</tr>
+								</table>
+								<table width="100%" cellpadding="4" style="border-collapse: collapse;font-size:12px;border: 1px solid black;margin-top:15px;">
+									<tr style = "border: 1px solid black">
+										<td colspan="2" align="right" style = "border: 1px solid black;width: 50%;"><b>Grand Total</b></td>
+										<td style = "border: 1px solid black">
+											<#if invoiceTemplate.total_amount_due??>
+												Rs. ${invoiceTemplate.total_amount_due}
+											</#if>
+										</td>
+									</tr>
+								</table>
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+				<tr>
+					<td>
+						<br/>
+						<#switch invoiceTemplate.declarationType>
+							<#case "1">
+								I/We hereby declare that we are covered under the ambit of GST e-invoicing provisions and therefore the invoices, debit notes, credit notes or any other prescribed document under e-invoicing issued/raised by us duly complies with the notified e-invoicing provisions<br/>
+								Further, any invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/>
+								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/omission of us in this regard, we shall be liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/>
+							<#break>
+							<#case "2">
+								I /We hereby declarethatour firm/company has been specifically excluded from the requirement to comply with GST e-invoicing provisions vide Notification number 13/2020-Central Tax dated 21 March 2020, as amended up to date. Accordingly, at present, we are not covered under the ambit of GST e-invoicing provisions. We do hereby declare that once the said provisions are made applicable to us, we shall issue the duly complied e-Invoice under GST Law.<br/>
+								All GST invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/>
+								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/ omission of us in this regard, we shall be liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/>
+							<#break>
+							<#case "3">
+								I /We hereby declare that our maximum turn over during last three years is only Rs. ${invoiceTemplate.turnoverAmount} and hence we arenotcovered under the ambit of GST e-invoicing provisions. We do hereby declare that once the said provisions are made applicable to us, we shall issue the duly complied e-Invoice under GST Law.<br/>
+								All GST invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/>
+								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/ omission of us in this regard, we shallbe liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/>
+							<#break>
+							<#case "4">
+								I /We hereby declare that our firm/company has been specifically excluded from the requirement to comply with GST e-invoicing provisions vide Notification number 13/2020-Central Tax dated 21 March 2020, as amended up to date. Accordingly, at present, we are not covered under the ambit of GST e-invoicing provisions. We do hereby declare that once the said provisions are made applicable to us, we shall issue the duly complied e-Invoice under GST Law.<br/>
+								All GST invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/>
+								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/ omission of us in this regard, we shall be liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/>
+							<#break>
+						</#switch>
+					</td>
+				</tr>
+			<#if invoiceTemplate.isCompositionScheme>
+				<tr>
+					<td colspan='2'></td>
+				</tr>
+				<tr>
+					<td><br/><b>Note: Composition taxable person, not eligible to collect tax on supplies.</b></td>
+				</tr>
+			</#if>
+				<tr>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>	
+						<b>INK SIGNED SIGNATURES ARE NOT REQUIRED IN SYSTEM GENERATED DOCUMENTS</b>
+					</td>
+				</tr>
+		</table>
+	</body>
+</html>

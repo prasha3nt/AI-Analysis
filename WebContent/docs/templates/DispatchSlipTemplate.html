@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>GeM Dispatch Slip</title>
+		<style type="text/css">
+			#gem-dispatch-slip-body table{border-collapse:collapse;}
+			#gem-dispatch-slip-body .table-with-border{border:1px solid black;width:100%;}
+			#gem-dispatch-slip-body .table-with-border tr{border:1px solid black;}
+			#gem-dispatch-slip-body .table-with-border td{border:1px solid black;}
+			#gem-dispatch-slip-body .table-with-border th{border:1px solid black;}
+		</style>
+	</head>
+	<body id="gem-dispatch-slip-body" style="margin: 1%;">
+		<div id="gem-dispatch-slip-body-div" class="container">
+			<table id="gem-dispatch-slip-body-table" width='100%' border='0'>
+				<tr>
+					<td colspan='2'>
+						<table width='100%' border='0'>
+							<tr>
+								<td><img alt='GEM Logo' src=${invoiceTemplate.gemImageLogoPath} /></td>
+								<td style='text-align: right;'>
+									<h3>Dispatch Slip</h3>
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<#if invoiceTemplate.qrCodePath?? && invoiceTemplate.qrCodePath!="">
+						<td colspan='2' align="center" width="100%"><img alt='QR Code' src=${invoiceTemplate.qrCodePath} /></td>
+					</#if>
+				</tr>
+				<tr>
+					<td style="width:50%; vertical-align: text-top;">
+						<table>
+							<tr>
+								<td><strong>Seller Details:</strong></td>
+							</tr>
+							<tr>
+								<td>Company Name: ${invoiceTemplate.seller.organizationName}</td>
+							</tr>
+							<tr>
+								<td>Address: 
+								<span>
+									<#if invoiceTemplate.billingAddress.flatDoorBlock?? && invoiceTemplate.billingAddress.flatDoorBlock!="">
+										${invoiceTemplate.billingAddress.flatDoorBlock}, 
+									</#if>
+									<#assign addr=invoiceTemplate.billingAddress?eval>
+										<#if addr.building?? && addr.building!="">
+											${invoiceTemplate.billingAddress.building}, 
+										</#if>
+										<#if invoiceTemplate.billingAddress.roadStreetPost?? && invoiceTemplate.billingAddress.roadStreetPost!="">
+											${invoiceTemplate.billingAddress.roadStreetPost}, 
+										</#if>
+										<#if invoiceTemplate.billingAddress.areaLocality?? && invoiceTemplate.billingAddress.areaLocality!="">
+											${invoiceTemplate.billingAddress.areaLocality}, 
+										</#if>
+										<#if invoiceTemplate.billingAddress.townCityDistrict?? && invoiceTemplate.billingAddress.townCityDistrict!="">
+											${invoiceTemplate.billingAddress.townCityDistrict}, 
+										</#if>
+										<#if invoiceTemplate.billingAddress.state?? && invoiceTemplate.billingAddress.state!="">
+											${invoiceTemplate.billingAddress.state}, 
+										</#if>
+										<#if invoiceTemplate.billingAddress.pinCode?? && invoiceTemplate.billingAddress.pinCode!="">
+											${invoiceTemplate.billingAddress.pinCode}<br/>
+										</#if>
+									</span>
+								</td>
+							</tr>
+							<tr>
+								<#if invoiceTemplate.billingAddress.emailId??>
+									<td>Email Id: ${invoiceTemplate.billingAddress.emailId}</td>
+								</#if>
+							</tr>
+							<tr>
+								<#if invoiceTemplate.sellerRegMobileNo??>
+									<td>Contact No: ${invoiceTemplate.sellerRegMobileNo}</td>
+								</#if>
+							</tr>
+						</table>
+					</td>
+					<td style="width:50%; vertical-align: text-top;">
+						<table>
+							<tr>
+								<td><strong>Shipping Details:</strong></td>
+							</tr>
+							<tr>
+								<#if invoiceTemplate.consignee.shipping_address.name??>
+									<td>Shipping To: ${invoiceTemplate.consignee.shipping_address.name}</td>
+								</#if>
+							</tr>
+							<tr>
+								<td>
+									Address: 
+									<#if invoiceTemplate.consignee.shipping_address.address??>
+										${invoiceTemplate.consignee.shipping_address.address},
+									</#if>
+									<#if invoiceTemplate.consignee.shipping_address.city??>
+										${invoiceTemplate.consignee.shipping_address.city},
+									</#if>
+									<#if invoiceTemplate.consignee.shipping_address.state??> 
+										${invoiceTemplate.consignee.shipping_address.state},
+									</#if>
+									<#if invoiceTemplate.consignee.shipping_address.zip??> 
+										${invoiceTemplate.consignee.shipping_address.zip}
+									</#if>
+								</td>
+							</tr>
+							<tr>
+								<#if invoiceTemplate.consignee.shipping_address.email??>
+									<td>Email Id: ${invoiceTemplate.consignee.shipping_address.email}</td>
+								</#if>
+							</tr>
+							<tr>
+								<#if invoiceTemplate.consignee.shipping_address.landline??>
+									<td>Contact No: ${invoiceTemplate.consignee.shipping_address.landline}</td>
+								</#if>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td colspan='2'></td>
+				</tr>
+				<tr>
+					<td style="width:50%; vertical-align: text-top;">
+						<table>
+							<tr>
+								<td><strong>Order Details:</strong></td>
+							</tr>
+							<tr>
+								<td>Order Number: ${invoiceTemplate.order.number}</td>
+							</tr>
+							<tr>
+								<td>Order Date: ${invoiceTemplate.orderDate}</td>
+							</tr>
+						</table>
+					</td>
+					<td style="width:50%; vertical-align: text-top;">
+						<table>
+							<tr>
+								<td><strong>Invoice Details:</strong></td>
+							</tr>
+							<tr>
+								<td>GeM Invoice No: ${invoiceTemplate.shipment.gemInvoiceNo}</td>
+							</tr>
+							<tr>
+								<td>GeM Invoice Date: ${invoiceTemplate.invoiceDate}</td>
+							</tr>
+							<tr>
+								<td>Seller Invoice Number: ${invoiceTemplate.shipment.sellerInvoiceNo}</td>
+							</tr>
+							<tr>
+								<td>Dispatch Mode: ${invoiceTemplate.shipment.dispatchMode}</td>
+							</tr>
+							<#if invoiceTemplate.shipment.dispatchMode?? && invoiceTemplate.shipment.dispatchMode != "" && invoiceTemplate.shipment.dispatchMode != "Manual" && invoiceTemplate.shipment.dispatchMode != "Online" && invoiceTemplate.shipment.numberOfPackages?? && invoiceTemplate.shipment.numberOfPackages!="">
+								<tr>
+									<td>No of Packages: ..... of ${invoiceTemplate.shipment.numberOfPackages}</td>
+								</tr>
+							</#if>
+							<tr>
+								<td>Dispatch Date: ${invoiceTemplate.dispatchDate}</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td colspan='2'></td>
+				</tr>
+				<tr>
+					<td colspan='2'>
+						<table class='table-with-border' cellpadding='4' style="border:1px solid black !important;width:100% !important;table-layout: fixed;word-wrap: break-word;">
+							<tr style='border:1px solid black !important;'>
+								<td width='60%' style='border:1px solid black !important;padding:5px !important;'><strong>Description</strong></td>
+								<td width='20%' style='border:1px solid black !important;padding:5px !important;'><strong>Supplied Qty</strong></td>
+								<td width='20%' style='border:1px solid black !important;padding:5px !important;'><strong>Total Price</strong></td>
+							</tr>
+							<#list itemList as item>
+								<tr style='border:1px solid black !important;'>
+									<td style='border:1px solid black !important;padding:5px !important;'>${item.description}</td>
+									<td style='border:1px solid black !important;padding:5px !important;'>${item.suppliedQty}</td>
+									<td style='border:1px solid black !important;padding:5px !important;'>Rs. ${item.totalPrice}</td>
+								</tr>
+							</#list>
+						</table>
+					</td>
+				</tr>
+			</table>
+		</div>
+	</body>
+</html>

@@ -1,0 +1,209 @@
+/*
+ * Copyright (c) Intellect Design Arena.
+ * Government E MarketPlace (GeM) - Managed Service Partner (MSP)
+ * All rights reserved.
+ *
+ * No parts of this source code can be reproduced without written consent from
+ * Intellect Design Arena.
+ */
+package com.idal.gem.ws;
+
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.Response.ResponseBuilder;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import com.idal.gem.entities.OemSubscriptionDetails;
+import com.idal.gem.exception.SystemException;
+import com.idal.gem.interfaces.IOemService;
+import com.idal.gem.service.OemServiceImpl;
+import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
+
+/**
+ * 
+ * @author amit1.k
+ * @since 1.0
+ * @version 1.0
+ *
+ */
+@Path("/oemws")
+public class OemService {
+
+	private static final Logger logger = LogManager.getLogger(OemService.class.getName());
+
+	@POST
+	@Path("/getOemSubscriptionDetails")
+	public String getOemSubscriptionDetails(String pInputDetails) {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getOemSubscriptionDetails : pInputDetails : " + pInputDetails);
+
+		JSONObject lResponse = new JSONObject();
+		IOemService lIOemService = new OemServiceImpl();
+		lResponse = lIOemService.getOemSubscriptionDetails(pInputDetails);
+
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving getOemSubscriptionDetails : lResponse : " + lResponse);
+
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/getTaxPercentageBySubscription")
+	public String getTaxPercentageBySubscription(String pInputDetails) {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getTaxPercentageBySubscription : pInputDetails : " + pInputDetails);
+
+		JSONObject lResponse = new JSONObject();
+		if (StringUtils.isNotBlank(pInputDetails)) {
+			try {
+				IOemService lIOemService = new OemServiceImpl();
+				lResponse = lIOemService.getTaxPercentageBySubscription(pInputDetails);
+			} catch (Exception e1) {
+				logger.fatal("Exception in getTaxPercentageBySubscription : ", e1);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e1.getMessage());
+				} catch (JSONException e2) {
+					logger.fatal("JSONException in getTaxPercentageBySubscription : ", e2);
+				}
+			}
+		}
+
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving getTaxPercentageBySubscription : lResponse : " + lResponse);
+
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/initiateSubscriptionPayment")
+	public String initiateSubscriptionPayment(String pInputDetails) {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in initiateSubscriptionPayment : pInputDetails : " + pInputDetails);
+
+		JSONObject lResponse = new JSONObject();
+		if (StringUtils.isNotBlank(pInputDetails)) {
+			try {
+				IOemService lIOemService = new OemServiceImpl();
+				lResponse = lIOemService.initiateSubscriptionPayment(pInputDetails);
+			} catch (Exception e1) {
+				logger.fatal("Exception in initiateSubscriptionPayment : ", e1);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e1.getMessage());
+				} catch (JSONException e2) {
+					logger.fatal("JSONException in initiateSubscriptionPayment : ", e2);
+				}
+			}
+		}
+
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving initiateSubscriptionPayment : lResponse : " + lResponse);
+
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/updateSubscriptionPaymentStatusByJsonResponse")
+	public String updateSubscriptionPaymentStatusByJsonResponse(String pInputDetails) {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in updateSubscriptionPaymentStatusByJsonResponse : pInputDetails : " + pInputDetails);
+
+		JSONObject lResponse = new JSONObject();
+		if (StringUtils.isNotBlank(pInputDetails)) {
+			try {
+				IOemService lIOemService = new OemServiceImpl();
+				lResponse = lIOemService.updateSubscriptionPaymentStatusByJsonResponse(pInputDetails);
+			} catch (Exception e1) {
+				logger.fatal("Exception in updateSubscriptionPaymentStatusByJsonResponse : ", e1);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e1.getMessage());
+				} catch (JSONException e2) {
+					logger.fatal("JSONException in updateSubscriptionPaymentStatusByJsonResponse : ", e2);
+				}
+			}
+		}
+
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving updateSubscriptionPaymentStatusByJsonResponse : lResponse : " + lResponse);
+
+		return lResponse.toString();
+	}
+
+	@POST
+	@Path("/getOemSubscriptionDetailsById")
+	public String getOemSubscriptionDetailsById(String pOemSubscriptionDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getOemSubscriptionDetailsById :: pOemSubscriptionDetails :: "
+					+ pOemSubscriptionDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pOemSubscriptionDetails != null) {
+			try {
+				IOemService lIOemService = new OemServiceImpl();
+				JSONObject lJsonObject = new JSONObject(pOemSubscriptionDetails);
+				String lOemSubscriptionDetailsId = lJsonObject.getString("oem_subscription_details_id");
+				OemSubscriptionDetails lOemSubscriptionDetails = null;
+				if (lOemSubscriptionDetailsId != null) {
+					lOemSubscriptionDetails = lIOemService.getOemSubscriptionDetailsById(lOemSubscriptionDetailsId);
+				}
+				if (lOemSubscriptionDetails != null) {
+					String lStrOemSubscriptionDetails = StringUtils.convertEntityToJson(lOemSubscriptionDetails,
+							OemSubscriptionDetails.class);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put("data", lStrOemSubscriptionDetails);
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "oem_subscription_details_id not found");
+				}
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in getOemSubscriptionDetailsById : ", syex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in getOemSubscriptionDetailsById : ", e);
+				}
+			} catch (Exception ex) {
+				logger.fatal("Exception in getOemSubscriptionDetailsById : ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in getOemSubscriptionDetailsById : ", e);
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving getOemSubscriptionDetailsById : response : " + lResponse.toString());
+		}
+		return lResponse.toString();
+	}
+
+	@GET
+	@Produces("application/pdf")
+	@Path("/oemsubscriptionpaymentreceipt/{id}")
+	public Response getOemSubscriptionPaymentReceipt(@PathParam("id") String pOemSubscriptionDetailsId) {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getOemSubscriptionPaymentReceipt : id : " + pOemSubscriptionDetailsId);
+
+		try {
+			IOemService lIOemService = new OemServiceImpl();
+			return lIOemService.getOemSubscriptionPaymentReceipt(pOemSubscriptionDetailsId);
+		} catch (Exception e) {
+			logger.fatal("Exception in getOemSubscriptionPaymentReceipt : ", e);
+			ResponseBuilder lResponse = Response.serverError();
+			return lResponse.build();
+		}
+	}
+}

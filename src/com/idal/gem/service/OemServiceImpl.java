@@ -1,0 +1,1186 @@
+/*
+ * Copyright (c) Intellect Design Arena.
+ * Government E MarketPlace (GeM) - Managed Service Partner (MSP)
+ * All rights reserved.
+ *
+ * No parts of this source code can be reproduced without written consent from
+ * Intellect Design Arena.
+ */
+package com.idal.gem.service;
+
+import java.io.File;
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.text.SimpleDateFormat;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.Response.ResponseBuilder;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import com.idal.gem.entities.OemSubscriptionDetails;
+import com.idal.gem.exception.SystemException;
+import com.idal.gem.interfaces.IOemService;
+import com.idal.gem.interfaces.IWorkflowEvent;
+import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.EncryptionUtility;
+import com.idal.gem.tools.JSONUtility;
+import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.MessageConstants;
+import com.idal.gem.tools.ServiceUtil;
+import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.TransactionManager;
+import com.idal.gem.tools.WorkflowConstants;
+import com.idal.gem.ws.WorkflowService;
+import com.polaris.tools.LMDataAccessObject;
+
+/**
+ * 
+ * @author amit1.k
+ * @since 1.0
+ * @version 1.0
+ *
+ */
+public class OemServiceImpl implements IOemService {
+
+	private static final Logger logger = LogManager.getLogger(OemServiceImpl.class.getName());
+	
+	public static enum Subscriptions {
+		BASIC("BASIC", ConfigReader.getProperty("OEM_BASIC_PLAN_VALUE")), 
+		ADVANCED("ADVANCED", ConfigReader.getProperty("OEM_ADVANCED_PLAN_VALUE")), 
+		PREMIUM("PREMIUM", ConfigReader.getProperty("OEM_PREMIUM_PLAN_VALUE"));
+
+		private String subscriptionName;
+		private String subscriptionValue;
+
+		private Subscriptions(String pSubscriptionName, String pSubscriptionValue) {
+			this.subscriptionName = pSubscriptionName;
+			this.subscriptionValue = pSubscriptionValue;
+		}
+	}
+
+	private Subscriptions getSubscriptionFor(String pSubscriptionName) throws SystemException {
+		try {
+			return Subscriptions.valueOf(pSubscriptionName);
+		} catch (IllegalArgumentException e) {
+			throw new SystemException("The parameter provided '" + pSubscriptionName
+					+ "' is not a valid subscription supported by Fulfilment", e);
+		}
+	}
+
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	@Override
+	public JSONObject getOemSubscriptionDetails(String pInputDetails) {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getOemSubscriptionDetails : " + pInputDetails);
+
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lValidatedJson = this.validateGetOemSubscriptionDetailsJson(pInputDetails);
+			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
+				JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				StringBuilder lOemSubscriptionDetailsQuery = new StringBuilder();
+				lOemSubscriptionDetailsQuery.append("select * from oem_subscription_details ");
+				lOemSubscriptionDetailsQuery.append("where arx_seller_id = ? and isActive = ? order by subscription_end_date");
+				List lOemSubscriptionDetailsQueryParam = new ArrayList<>();
+				lOemSubscriptionDetailsQueryParam.add(lRequestJson.getString("arx_seller_id"));
+				lOemSubscriptionDetailsQueryParam.add(true);
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject
+						.fetchValues(lOemSubscriptionDetailsQuery.toString(), lOemSubscriptionDetailsQueryParam);
+				boolean isDataAlreadyExist = false;
+				JSONObject lDataJson = new JSONObject();
+				if (StringUtils.isNotEmpty(lDataList)) {
+					isDataAlreadyExist = true;
+					HashMap<String, Object> lDataMap;
+					JSONObject lRenewDataJson = new JSONObject();
+					for (int index = 0; index < lDataList.size(); index++) {
+						lDataMap = lDataList.get(index);
+						if (index == 0) {
+							lDataJson.put("subscription_type", lDataMap.get("subscription_type"));
+							lDataJson.put("subscription_categories", lDataMap.get("subscription_categories"));
+							lDataJson.put("subscription_amount", lDataMap.get("subscription_amount"));
+							lDataJson.put("subscription_start_date",
+									StringUtils.getDateAsString((Date) lDataMap.get("subscription_start_date")));
+							String subscriptionEndDate = StringUtils
+									.getDateAsString((Date) lDataMap.get("subscription_end_date"));
+							lDataJson.put("subscription_end_date", subscriptionEndDate);
+							lDataJson.put("isActive", lDataMap.get("isActive"));
+							lDataJson.put("payment_id", lDataMap.get("payment_id"));
+							lDataJson.put("transaction_charges", lDataMap.get("transaction_charges"));
+							lDataJson.put("wfStage", lDataMap.get("wfStage"));
+							lDataJson.put("wfStatus", lDataMap.get("wfStatus"));
+							lDataJson.put("isDataAlreadyExist", isDataAlreadyExist);
+							int indexOfT = subscriptionEndDate.indexOf("T");
+							LocalDate currentDate = LocalDate.now();
+							LocalDate expiryDate = LocalDate.parse(subscriptionEndDate.substring(0, indexOfT));
+							Duration diff = Duration.between(currentDate.atStartOfDay(), expiryDate.atStartOfDay());
+							long diffDays = diff.toDays();
+							if (diffDays <= 30) {
+								lDataJson.put("renew", "true");
+								lDataJson.put("renew_data", lRenewDataJson);
+							} else {
+								lDataJson.put("renew", "false");
+							}
+						}
+						if (index == 1) {
+							if (("SubscriptionPaid").equalsIgnoreCase(lDataMap.get("wfStage").toString())
+									&& ("SubscriptionPaid").equalsIgnoreCase(lDataMap.get("wfStatus").toString())) {
+								lDataJson.put("renew", "false");
+							}
+							lRenewDataJson.put("subscription_type", lDataMap.get("subscription_type"));
+							lRenewDataJson.put("subscription_categories", lDataMap.get("subscription_categories"));
+							lRenewDataJson.put("subscription_amount", lDataMap.get("subscription_amount"));
+							lRenewDataJson.put("subscription_start_date",
+									StringUtils.getDateAsString((Date) lDataMap.get("subscription_start_date")));
+							lRenewDataJson.put("subscription_end_date",
+									StringUtils.getDateAsString((Date) lDataMap.get("subscription_end_date")));
+							lRenewDataJson.put("isActive", lDataMap.get("isActive"));
+							lRenewDataJson.put("payment_id", lDataMap.get("payment_id"));
+							lRenewDataJson.put("transaction_charges", lDataMap.get("transaction_charges"));
+							lRenewDataJson.put("wfStage", lDataMap.get("wfStage"));
+							lRenewDataJson.put("wfStatus", lDataMap.get("wfStatus"));
+							lRenewDataJson.put("isDataAlreadyExist", isDataAlreadyExist);
+							lDataJson.put("renew_data", lRenewDataJson);
+						}
+					}
+					lResponse.put("data", lDataJson);
+					lResponse.put("meta", lValidatedJson.getJSONObject("meta"));
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+				} else {
+					lDataJson.put("isDataAlreadyExist", isDataAlreadyExist);
+					lResponse.put("data", lDataJson);
+					lResponse.put("meta", lValidatedJson.getJSONObject("meta"));
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No data exist");
+				}
+			} else {
+				lResponse = lValidatedJson;
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in getOemSubscriptionDetails : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in getOemSubscriptionDetails : ", e1);
+			}
+		}
+
+		return lResponse;
+	}
+
+	private JSONObject validateGetOemSubscriptionDetailsJson(String pInputDetails) {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in validateGetOemSubscriptionDetailsJson : " + pInputDetails);
+
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lRequestJson = new JSONObject(pInputDetails);
+			if (lRequestJson != null && lRequestJson.has("auth_token")) {
+				if (StringUtils.isNotBlank(lRequestJson.getString("auth_token")) && lRequestJson.getString("auth_token")
+						.equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
+					if (lRequestJson.has("arx_seller_id")
+							&& StringUtils.isNotBlank(lRequestJson.getString("arx_seller_id"))) {
+						JSONObject lDataJsonArray = new JSONObject();
+						JSONObject lMetaJson = new JSONObject();
+						lMetaJson.put("request", lRequestJson);
+						lResponse.put("data", lDataJsonArray);
+						lResponse.put("meta", lMetaJson);
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+					} else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid arx_seller_id");
+					}
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid auth_token");
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "auth_token not found");
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in validateGetOemSubscriptionDetailsJson : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException j) {
+				logger.fatal("JSONException in validateGetOemSubscriptionDetailsJson : ", j);
+			}
+		}
+
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving validateGetOemSubscriptionDetailsJson : lResponse : " + lResponse);
+
+		return lResponse;
+	}
+
+	@Override
+	public JSONObject getTaxPercentageBySubscription(String pInputDetails) {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getTaxPercentageBySubscription : pInputDetails : " + pInputDetails);
+
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lValidatedJson = this.validateGetTaxPercentageBySubscriptionJson(pInputDetails);
+			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
+				JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
+				JSONObject lOemDetails = this.getOemSubscriptionDetails(pInputDetails);
+				if (JSONUtility.isSuccessResponse(lOemDetails)) {
+					if (!lOemDetails.getJSONObject("data").getBoolean("isDataAlreadyExist")
+							|| lOemDetails.getJSONObject("data").optBoolean("renew")) {
+						String lOfferingType = WorkflowConstants.ORDER_OFFERING_TYPE_GOODS;
+						String lRuleType = "INTERSTATE";
+						String lState = lRequestJson.getString("state");
+						String lSubscriptionType = lRequestJson.getString("subscription_type");
+						Subscriptions lSubscriptions = this.getSubscriptionFor(lSubscriptionType.toUpperCase());
+						String lSubscriptionValueStr = lSubscriptions.subscriptionValue;
+						String lSubscriptionsName = lSubscriptions.subscriptionName;
+						BigDecimal lAmount = new BigDecimal(lSubscriptionValueStr);
+						if (StringUtils.isNotBlank(lState)
+								&& (lState.equalsIgnoreCase("Delhi") || lState.equalsIgnoreCase("New Delhi"))) {
+							lRuleType = "INTRASTATE";
+						}
+						StringBuilder lPercentageQuery = new StringBuilder();
+						lPercentageQuery.append("SELECT RULE_ID,MIN_AMOUNT,MAX_AMOUNT,TRANSACTION_CHARGES_PERCENTAGE,CGST,SGST,IGST,CESS,OFFERING_TYPE ");
+						lPercentageQuery.append("FROM ORDER_PAYMENT_TRANSACTION_CHARGES_RULE ");
+						lPercentageQuery.append("WHERE OFFERING_TYPE = ? AND ? >=  MIN_AMOUNT AND ? <= MAX_AMOUNT AND RULE_TYPE = ? AND IS_NEW_RULE = ?");
+
+						LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+						List<String> lQueryParam = new ArrayList<>();
+						lQueryParam.add(lOfferingType);
+						lQueryParam.add(lAmount.toString());
+						lQueryParam.add(lAmount.toString());
+						lQueryParam.add(lRuleType);
+						lQueryParam.add("N");
+						List<HashMap<String, Object>> lPercentageQueryResult = lmDataAccessObject
+								.fetchValues(lPercentageQuery.toString(), lQueryParam);
+
+						BigDecimal lPercentageCharge = new BigDecimal(lPercentageQueryResult.get(0).get("TRANSACTION_CHARGES_PERCENTAGE").toString());
+						BigDecimal lPercentageCGST = new BigDecimal(lPercentageQueryResult.get(0).get("CGST").toString());
+						BigDecimal lPercentageSGST = new BigDecimal(lPercentageQueryResult.get(0).get("SGST").toString());
+						BigDecimal lPercentageIGST = new BigDecimal(lPercentageQueryResult.get(0).get("IGST").toString());
+						BigDecimal lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString());
+
+//						BigDecimal lTransactionCharge = lAmount.multiply(lPercentageCharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+
+						BigDecimal lCGST = lAmount.multiply(lPercentageCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						BigDecimal lSGST = lAmount.multiply(lPercentageSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						BigDecimal lIGST = lAmount.multiply(lPercentageIGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						BigDecimal lCESS = lAmount.multiply(lPercentageCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+
+						BigDecimal lNetTransactionCharge = lAmount.add(lCGST).add(lSGST).add(lIGST)
+								.add(lCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+
+						lResponse.put("PERCENTAGE_CHARGE", lPercentageCharge);
+						lResponse.put("PERCENTAGE_CSGT", lPercentageCGST);
+						lResponse.put("PERCENTAGE_SGST", lPercentageSGST);
+						lResponse.put("PERCENTAGE_IGST", lPercentageIGST);
+						lResponse.put("PERCENTAGE_CESS", lPercentageCESS);
+
+						lResponse.put("TRANSACTION_CHARGE", lAmount);
+						lResponse.put("TOTAL_TRANSACTION_CHARGE", lNetTransactionCharge);
+						lResponse.put("TRANSACTION_CGST", lCGST);
+						lResponse.put("TRANSACTION_SGST", lSGST);
+						lResponse.put("TRANSACTION_IGST", lIGST);
+						lResponse.put("TRANSACTION_CESS", lCESS);
+					} else {
+						String lPaymentId = lOemDetails.getJSONObject("data").getString("payment_id");
+						StringBuilder lPercentageQuery = new StringBuilder();
+						lPercentageQuery.append("select BANK_TRANSACTION_ID,AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,");
+						lPercentageQuery.append("PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS ");
+						lPercentageQuery.append("FROM OEM_PAYMENT_TRANSACTION where PAYMENT_ID = ?");
+
+						LMDataAccessObject lAccessObject = new LMDataAccessObject();
+						List<String> lQueryParam = new ArrayList<>();
+						lQueryParam.add(lPaymentId);
+
+						List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject
+								.fetchValues(lPercentageQuery.toString(), lQueryParam);
+
+						BigDecimal lPercentageCharge = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_CHARGE").toString());
+						BigDecimal lPercentageCGST = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_CGST").toString());
+						BigDecimal lPercentageSGST = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_SGST").toString());
+						BigDecimal lPercentageIGST = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_IGST").toString());
+						BigDecimal lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_CESS").toString());
+						BigDecimal lTransactionCharge = new BigDecimal(lPercentageQueryResult.get(0).get("AMOUNT_WITHOUT_TAX").toString());
+						BigDecimal lCGST = new BigDecimal(lPercentageQueryResult.get(0).get("CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						BigDecimal lSGST = new BigDecimal(lPercentageQueryResult.get(0).get("SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						BigDecimal lIGST = new BigDecimal(lPercentageQueryResult.get(0).get("IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						BigDecimal lCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						BigDecimal lNetTransactionCharge = new BigDecimal(lPercentageQueryResult.get(0).get("AMOUNT").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						String lBankTransactionId = "";
+						if (lPercentageQueryResult.get(0).get("BANK_TRANSACTION_ID") != null)
+							lBankTransactionId = lPercentageQueryResult.get(0).get("BANK_TRANSACTION_ID").toString();
+
+						lResponse.put("BANK_TRANSACTION_ID", lBankTransactionId);
+						lResponse.put("PERCENTAGE_CHARGE", lPercentageCharge);
+						lResponse.put("PERCENTAGE_CSGT", lPercentageCGST);
+						lResponse.put("PERCENTAGE_SGST", lPercentageSGST);
+						lResponse.put("PERCENTAGE_IGST", lPercentageIGST);
+						lResponse.put("PERCENTAGE_CESS", lPercentageCESS);
+
+						lResponse.put("TRANSACTION_CHARGE", lTransactionCharge);
+						lResponse.put("TOTAL_TRANSACTION_CHARGE", lNetTransactionCharge);
+						lResponse.put("TRANSACTION_CGST", lCGST);
+						lResponse.put("TRANSACTION_SGST", lSGST);
+						lResponse.put("TRANSACTION_IGST", lIGST);
+						lResponse.put("TRANSACTION_CESS", lCESS);
+					}
+				} else {
+					lResponse = lOemDetails;
+				}
+			} else {
+				lResponse = lValidatedJson;
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in getTaxPercentageBySubscription : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in getTaxPercentageBySubscription : ", e1);
+			}
+		}
+
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving getTaxPercentageBySubscription : lResponse : " + lResponse);
+
+		return lResponse;
+	}
+
+	private JSONObject validateGetTaxPercentageBySubscriptionJson(String pInputDetails) {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in validateGetTaxPercentageBySubscriptionJson : " + pInputDetails);
+
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lRequestJson = new JSONObject(pInputDetails);
+			if (lRequestJson != null && lRequestJson.has("auth_token")) {
+				if (StringUtils.isNotBlank(lRequestJson.getString("auth_token")) && lRequestJson.getString("auth_token")
+						.equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
+					if (lRequestJson.has("arx_seller_id")
+							&& StringUtils.isNotBlank(lRequestJson.getString("arx_seller_id"))) {
+						if (lRequestJson.has("state") && StringUtils.isNotBlank(lRequestJson.getString("state"))) {
+							if (lRequestJson.has("subscription_type")
+									&& StringUtils.isNotBlank(lRequestJson.getString("subscription_type"))) {
+								JSONObject lDataJsonArray = new JSONObject();
+								JSONObject lMetaJson = new JSONObject();
+								lMetaJson.put("request", lRequestJson);
+								lResponse.put("data", lDataJsonArray);
+								lResponse.put("meta", lMetaJson);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+							} else {
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid subscription_type");
+							}
+						} else {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid state");
+						}
+					} else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid arx_seller_id");
+					}
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid auth_token");
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "auth_token not found");
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in validateGetTaxPercentageBySubscriptionJson : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException j) {
+				logger.fatal("JSONException in validateGetTaxPercentageBySubscriptionJson : ", j);
+			}
+		}
+
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving validateGetTaxPercentageBySubscriptionJson : lResponse : " + lResponse);
+
+		return lResponse;
+	}
+
+	@Override
+	public OemSubscriptionDetails getOemSubscriptionDetailsById(String pOemSubscriptionDetailsId) throws SystemException {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getOemSubscriptionDetailsById : pOemSubscriptionDetailsId : " + pOemSubscriptionDetailsId);
+
+		if (StringUtils.isNotBlank(pOemSubscriptionDetailsId))
+			return this.fetchOemSubscriptionDetailsFromDB(pOemSubscriptionDetailsId);
+		else
+			return null;
+	}
+
+	private OemSubscriptionDetails fetchOemSubscriptionDetailsFromDB(String pOemSubscriptionDetailsId) throws SystemException {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in fetchOemSubscriptionDetailsFromDB : pOemSubscriptionDetailsId : " + pOemSubscriptionDetailsId);
+
+		OemSubscriptionDetails lOemSubscriptionDetails = null;
+		try {
+			StringBuilder lOemSubscriptionDetailsQuery = new StringBuilder();
+			lOemSubscriptionDetailsQuery.append("select * ");
+			lOemSubscriptionDetailsQuery.append("from oem_subscription_details ");
+			lOemSubscriptionDetailsQuery.append("where oem_subscription_details_id = ?");
+			List<String> lOemSubscriptionDetailsQueryParam = new ArrayList<>();
+			lOemSubscriptionDetailsQueryParam.add(pOemSubscriptionDetailsId);
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOemSubscriptionDetailsQuery.toString(), lOemSubscriptionDetailsQueryParam);
+			if (StringUtils.isNotEmpty(lDataList)) {
+				Map<String, OemSubscriptionDetails> lOemSubscriptionDetailsMap = new HashMap<>();
+				lOemSubscriptionDetails = new OemSubscriptionDetails();
+				for (HashMap<String, Object> lDataMap : lDataList) {
+					String lOemSubscriptionDetailsId = lDataMap.get("oem_subscription_details_id").toString();
+					if (lOemSubscriptionDetailsMap.get(lOemSubscriptionDetailsId) == null) {
+						lOemSubscriptionDetails.setOemSubscriptionDetailsId(lOemSubscriptionDetailsId);
+						if (lDataMap.get("arx_seller_id") != null)
+							lOemSubscriptionDetails.setArxSellerId(lDataMap.get("arx_seller_id").toString());
+						if (lDataMap.get("subscription_type") != null)
+							lOemSubscriptionDetails.setSubscriptionType(lDataMap.get("subscription_type").toString());
+						if (lDataMap.get("subscription_categories") != null)
+							lOemSubscriptionDetails.setSubscriptionCategories(lDataMap.get("subscription_categories").toString());
+						if (lDataMap.get("subscription_amount") != null)
+							lOemSubscriptionDetails.setSubscriptionAmount(new BigDecimal(lDataMap.get("subscription_amount").toString()));
+						if (lDataMap.get("subscription_start_date") != null)
+							lOemSubscriptionDetails.setSubscriptionStartDate((Date) lDataMap.get("subscription_start_date"));
+						if (lDataMap.get("subscription_end_date") != null)
+							lOemSubscriptionDetails.setSubscriptionEndDate((Date) lDataMap.get("subscription_end_date"));
+						if (lDataMap.get("isActive") != null) {
+							if (lDataMap.get("isActive").toString().equalsIgnoreCase("Y")) {
+								lOemSubscriptionDetails.setActive(true);
+							} else if (lDataMap.get("isActive").toString().equalsIgnoreCase("N")) {
+								lOemSubscriptionDetails.setActive(false);
+							} 
+						}
+						if (lDataMap.get("payment_id") != null)
+							lOemSubscriptionDetails.setPaymentId(lDataMap.get("payment_id").toString());
+						if (lDataMap.get("transaction_charges") != null)
+							lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lDataMap.get("transaction_charges").toString()));
+						if (lDataMap.get("wfStage") != null)
+							lOemSubscriptionDetails.setWfStage(lDataMap.get("wfStage").toString());
+						if (lDataMap.get("wfStatus") != null)
+							lOemSubscriptionDetails.setWfStatus(lDataMap.get("wfStatus").toString());
+						if (lDataMap.get("wfAction") != null)
+							lOemSubscriptionDetails.setWfAction(lDataMap.get("wfAction").toString());
+						if (lDataMap.get("stageCaption") != null)
+							lOemSubscriptionDetails.setStageCaption(lDataMap.get("stageCaption").toString());
+						if (lDataMap.get("statusCaption") != null)
+							lOemSubscriptionDetails.setStatusCaption(lDataMap.get("statusCaption").toString());
+						if (lDataMap.get("project") != null)
+							lOemSubscriptionDetails.setProject(lDataMap.get("project").toString());
+						if (lDataMap.get("comments") != null)
+							lOemSubscriptionDetails.setComments(lDataMap.get("comments").toString());
+						if (lDataMap.get("createOn") != null)
+							lOemSubscriptionDetails.setCreateOn((Date) lDataMap.get("createOn"));
+						if (lDataMap.get("lastUpdatedOn") != null)
+							lOemSubscriptionDetails.setLastUpdatedOn((Date) lDataMap.get("lastUpdatedOn"));
+						if (lDataMap.get("makerId") != null)
+							lOemSubscriptionDetails.setMakerId(lDataMap.get("makerId").toString());
+						if (lDataMap.get("checkerId") != null)
+							lOemSubscriptionDetails.setCheckerId(lDataMap.get("checkerId").toString());
+					} else
+						lOemSubscriptionDetails = lOemSubscriptionDetailsMap.get(lOemSubscriptionDetailsId);
+				}
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in fetchOemSubscriptionDetailsFromDB : ", e);
+			throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
+		}
+		return lOemSubscriptionDetails;
+	}
+
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	@Override
+	public JSONObject initiateSubscriptionPayment(String pInputDetails) {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in initiateSubscriptionPayment : pInputDetails : " + pInputDetails);
+
+		JSONObject lResponse = new JSONObject();
+		TransactionManager lTransactionManager = new TransactionManager();
+		try {
+			JSONObject lValidatedJson = this.validateInitiateSubscriptionPaymentJson(pInputDetails);
+			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
+				JSONObject lRequestedJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
+				JSONObject lRequestData = new JSONObject();
+				JSONObject lAddressJson = lRequestedJson.getJSONObject("address");
+				JSONObject lTransactionChargeDetails = this.getTaxPercentageBySubscription(pInputDetails);
+
+				String lClientId = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_ID");
+				String lClientToken = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_TOKEN");
+				String lBankIfscCode = ConfigReader.getProperty("GEM_BANK_ACCOUNT_IFSC");
+				String lBankAccountNumber = ConfigReader.getProperty("GEM_BANK_ACCOUNT_NUMBER");
+				String lBankAccountHolderName = ConfigReader.getProperty("GEM_BANK_ACCOUNT_NAME");
+				String lRedirectURL = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_REDIRECT_URL");
+				String lPaymentGatewayURL = ConfigReader.getProperty("PAYMENT_GATEWAY_URL");
+
+				Date lDateRequest = new Date();
+				Long lCurrentTimeInMillSeconds = lDateRequest.getTime();
+
+				String lRequestDate = lCurrentTimeInMillSeconds.toString();
+				String lBillNumber = lCurrentTimeInMillSeconds.toString();
+				String lPaymentId = lCurrentTimeInMillSeconds.toString();
+
+				BigDecimal lBigDecimalTransactionCharge = new BigDecimal(lTransactionChargeDetails.get("TOTAL_TRANSACTION_CHARGE").toString());
+				String lTransactionCharge = lBigDecimalTransactionCharge.toString();
+
+				lTransactionManager.begin();
+				LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+
+				StringBuilder lInsertOemSubDetailQuery = new StringBuilder("insert into oem_subscription_details(");
+				lInsertOemSubDetailQuery.append("arx_seller_id, subscription_type, subscription_categories, subscription_amount, ");
+				lInsertOemSubDetailQuery.append("subscription_start_date, subscription_end_date, isActive, wfStage, wfStatus, wfAction, ");
+				lInsertOemSubDetailQuery.append("stageCaption, statusCaption, project) values (?,?,?,?,?,?,?,?,?,?,?,?,?)");
+				List lOemSubDetailQueryParamList = new ArrayList();
+				lOemSubDetailQueryParamList.add(lRequestedJson.getString("arx_seller_id"));
+				lOemSubDetailQueryParamList.add(lRequestedJson.getString("subscription_type"));
+				lOemSubDetailQueryParamList.add(lRequestedJson.getString("subscription_categories"));
+				String lSubscriptionType = lRequestedJson.getString("subscription_type");
+				Subscriptions lSubscriptions = this.getSubscriptionFor(lSubscriptionType.toUpperCase());
+				lOemSubDetailQueryParamList.add(lSubscriptions.subscriptionValue);
+				lOemSubDetailQueryParamList.add(lRequestedJson.getString("subscription_start_date"));
+				lOemSubDetailQueryParamList.add(lRequestedJson.getString("subscription_end_date"));
+				lOemSubDetailQueryParamList.add(true);
+				lOemSubDetailQueryParamList.add("SubscriptionCreated");
+				lOemSubDetailQueryParamList.add("SubscriptionCreated");
+				lOemSubDetailQueryParamList.add("created");
+				lOemSubDetailQueryParamList.add("Subscription Created");
+				lOemSubDetailQueryParamList.add("Subscription Created");
+				lOemSubDetailQueryParamList.add("GEMOemSubscription");
+
+				int lInsertOemSubDetailQueryStatus = lMDataAccessObject.executeUpdateWithAutoGeneratedKeys(
+						lInsertOemSubDetailQuery.toString(), lOemSubDetailQueryParamList);
+				if (lInsertOemSubDetailQueryStatus <= 0) {
+					throw new SystemException("1000", "Unable to insert in oem_subscription_details");
+				} else if (lInsertOemSubDetailQueryStatus > 0) {
+					String lOemSubscriptionDetailsId = String.valueOf(lInsertOemSubDetailQueryStatus);
+					String lBuyerId = lRequestedJson.getString("arx_seller_id");
+
+					String lAuthenticationData = "";
+
+					if (ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED") != null
+							&& ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED").equalsIgnoreCase("No")) {
+						// Old authenticationtoken
+						lAuthenticationData = lPaymentId + ":" + lClientId + ":" + lRequestDate + ":" + lBillNumber + ":"
+								+ lTransactionCharge + ":" + lClientToken + ":" + lRedirectURL;
+					} else {
+						// New authenticationtoken
+						lAuthenticationData = lPaymentId + ":" + lClientId + ":" + lRequestDate + ":" + lBillNumber + ":"
+								+ lTransactionCharge + ":" + lClientToken + ":" + lRedirectURL + ":" + lBankIfscCode + ":"
+								+ lBankAccountNumber + ":" + lBankAccountHolderName + ":" + lOemSubscriptionDetailsId;
+					}
+					// paymentid:clientid:request_date:token_no:amount:client_token:redirect_url:bank_ifsc_code:sbank_acc_no:sbank_acc_name:orderid
+
+					String lAuthenticationToken = EncryptionUtility.generateMD5(lAuthenticationData);
+
+					lRequestData.put("client_id", lClientId);
+					lRequestData.put("payment_id", lPaymentId);
+					lRequestData.put("redirect_url", lRedirectURL);
+					lRequestData.put("request_date", lRequestDate);
+					lRequestData.put("authentication", lAuthenticationToken);
+					lRequestData.put("category", "Fulfilment-Oem-Transaction");
+
+					JSONObject lPayload = new JSONObject();
+					lPayload.put("bill_number", lBillNumber);
+					lPayload.put("bank_ifsc_code", lBankIfscCode);
+					lPayload.put("bank_acc_number", lBankAccountNumber);
+					lPayload.put("bank_acc_name", lBankAccountHolderName);
+					lPayload.put("amount", lTransactionCharge);
+					lPayload.put("order_id", lOemSubscriptionDetailsId);
+					lPayload.put("buyer_id", lBuyerId);
+					// CCAvenue
+					lPayload.put("billing_name", "");//lOrder.getSeller().getOrganizationName());//need to discuss //TODO
+					lPayload.put("billing_address", lAddressJson.optString("flatDoorBlock", "") + lAddressJson.optString("building", "")
+							+ lAddressJson.optString("roadStreetPost", "") + lAddressJson.optString("areaLocality", ""));
+					lPayload.put("billing_city", lAddressJson.optString("townCityDistrict", ""));
+					lPayload.put("billing_state", lAddressJson.optString("state", ""));
+					lPayload.put("billing_zip", lAddressJson.optString("pinCode", ""));
+					lPayload.put("billing_country", lAddressJson.optString("country", ""));
+					lPayload.put("billing_tel", lAddressJson.optString("mobileNo", ""));
+					lPayload.put("billing_email", lAddressJson.optString("emailId", ""));
+					// CCAvenue
+					// lPayload.put("request_type","OF");
+					// lPayload.put("seller_name",lOrder.getSeller().getOrganizationName());
+					// lPayload.put("request_ip","-");
+					lRequestData.put("payload", lPayload);
+
+					StringBuilder lInsertPaymentTransactionQuery = new StringBuilder("insert into oem_payment_transaction(");
+					lInsertPaymentTransactionQuery.append("payment_id, bill_number, oem_subscription_details_id, request_date, amount, buyer_id, cgst, sgst, igst, cess, amount_without_tax, ");
+					lInsertPaymentTransactionQuery.append("percentage_charge, percentage_cgst, percentage_sgst, percentage_igst, percentage_cess, transaction_status, ");
+					lInsertPaymentTransactionQuery.append("request_data, seller_address) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+					List lPaymentTransactionParamList = new ArrayList();
+					lPaymentTransactionParamList.add(lPaymentId);
+					lPaymentTransactionParamList.add(lBillNumber);
+					lPaymentTransactionParamList.add(lOemSubscriptionDetailsId);
+					lPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateRequest));
+					lPaymentTransactionParamList.add(lBigDecimalTransactionCharge);
+					lPaymentTransactionParamList.add(lBuyerId);
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_CGST").toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_SGST").toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_IGST").toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_CESS").toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_CHARGE").toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_CHARGE").toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_CSGT").toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_SGST").toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_IGST").toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_CESS").toString());
+					lPaymentTransactionParamList.add("Pending");
+					lPaymentTransactionParamList.add(lRequestData.toString());
+					lPaymentTransactionParamList.add(lAddressJson.toString());
+
+					int lQueryStatus = lMDataAccessObject.executeUpdate(lInsertPaymentTransactionQuery.toString(),
+							lPaymentTransactionParamList);
+					if (lQueryStatus != 1)
+						throw new SystemException("1000", "Unable to intitiate oem payment transaction");
+					else if (lQueryStatus == 1) {
+						OemSubscriptionDetails lOemSubscriptionDetails = this.fetchOemSubscriptionDetailsFromDB(lOemSubscriptionDetailsId);
+						lOemSubscriptionDetails.setWfAction("paymentPending");
+						lOemSubscriptionDetails.setPaymentId(lPaymentId);
+						lOemSubscriptionDetails.setTransactionCharges(lBigDecimalTransactionCharge);
+						this.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
+
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put("data", lRequestData);
+						lResponse.put("payment_gateway_url", lPaymentGatewayURL);
+						lTransactionManager.commit();
+					}
+				}
+			} else {
+				lResponse = lValidatedJson;
+			}
+		} catch (SystemException e) {
+			logger.fatal("Error while inititating payment for subscription : " + pInputDetails, e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+
+			}
+		} catch (Exception e) {
+			logger.fatal("Error while inititating payment for subscription : " + pInputDetails, e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+
+			}
+		} finally {
+			lTransactionManager.rollback();
+		}
+		return lResponse;
+	}
+
+	private JSONObject validateInitiateSubscriptionPaymentJson(String pInputDetails) {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in validateInitiateSubscriptionPaymentJson : " + pInputDetails);
+
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lRequestJson = new JSONObject(pInputDetails);
+			if (lRequestJson != null && lRequestJson.has("auth_token")) {
+				if (StringUtils.isNotBlank(lRequestJson.getString("auth_token")) && lRequestJson.getString("auth_token")
+						.equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
+					if (lRequestJson.has("arx_seller_id")
+							&& StringUtils.isNotBlank(lRequestJson.getString("arx_seller_id"))) {
+						if (lRequestJson.has("state") && StringUtils.isNotBlank(lRequestJson.getString("state"))) {
+							if (lRequestJson.has("subscription_type")
+									&& StringUtils.isNotBlank(lRequestJson.getString("subscription_type"))) {
+								if (lRequestJson.has("subscription_categories")
+										&& StringUtils.isNotBlank(lRequestJson.getString("subscription_categories"))) {
+									if (lRequestJson.has("subscription_start_date") && StringUtils
+											.isNotBlank(lRequestJson.getString("subscription_start_date"))) {
+										if (lRequestJson.has("subscription_end_date") && StringUtils
+												.isNotBlank(lRequestJson.getString("subscription_end_date"))) {
+											JSONObject lDataJsonArray = new JSONObject();
+											JSONObject lMetaJson = new JSONObject();
+											lMetaJson.put("request", lRequestJson);
+											lResponse.put("data", lDataJsonArray);
+											lResponse.put("meta", lMetaJson);
+											lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+											lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+													WorkflowConstants.SUCCESS);
+										} else {
+											lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+											lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+													"Invalid subscription_end_date");
+										}
+									} else {
+										lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+										lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+												"Invalid subscription_start_date");
+									}
+								} else {
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											"Invalid subscription_categories");
+								}
+							} else {
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid subscription_type");
+							}
+						} else {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid state");
+						}
+					} else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid arx_seller_id");
+					}
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid auth_token");
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "auth_token not found");
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in validateInitiateSubscriptionPaymentJson : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException j) {
+				logger.fatal("JSONException in validateInitiateSubscriptionPaymentJson : ", j);
+			}
+		}
+
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving validateInitiateSubscriptionPaymentJson : lResponse : " + lResponse);
+
+		return lResponse;
+	}
+
+	@Override
+	public JSONObject updateSubscriptionPaymentStatusBySubscription(OemSubscriptionDetails pOemSubscriptionDetails)
+			throws SystemException, JSONException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in updateSubscriptionPaymentStatusBySubscription : pOemSubscriptionDetails : "
+					+ pOemSubscriptionDetails);
+		}
+		TransactionManager lTransactionManager = new TransactionManager();
+		JSONObject lResponse = new JSONObject();
+		try {
+			lTransactionManager.begin();
+			OemSubscriptionDetails lDBOemSubscriptionDetails = this
+					.fetchOemSubscriptionDetailsFromDB(pOemSubscriptionDetails.getOemSubscriptionDetailsId());
+			lDBOemSubscriptionDetails.setWfAction(pOemSubscriptionDetails.getWfAction());
+			lDBOemSubscriptionDetails.setPaymentId(pOemSubscriptionDetails.getPaymentId());
+			lDBOemSubscriptionDetails.setTransactionCharges(pOemSubscriptionDetails.getTransactionCharges());
+			lResponse = updateAndRoute(lDBOemSubscriptionDetails);
+			lTransactionManager.commit();
+		} catch (Exception e) {
+			logger.fatal("Exception in updateSubscriptionPaymentStatusBySubscription : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error while updating oem subscription payment status");
+		} finally {
+			try {
+				lTransactionManager.rollback();
+			} catch (Exception e) {
+				logger.fatal("Failed to rollback transaction", e);
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving updateSubscriptionPaymentStatusBySubscription : lResponse : " + lResponse);
+		}
+		return lResponse;
+	}
+
+	private JSONObject updateAndRoute(OemSubscriptionDetails pOemSubscriptionDetails)
+			throws SystemException, JSONException {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in updateAndRoute : pOemSubscriptionDetails : " + pOemSubscriptionDetails);
+
+		JSONObject response = new JSONObject();
+		OemSubscriptionDetails lDBOemSubscriptionDetails = null;
+		try {
+			lDBOemSubscriptionDetails = this.fetchOemSubscriptionDetailsFromDB(pOemSubscriptionDetails.getOemSubscriptionDetailsId());
+			pOemSubscriptionDetails.setWfStage(lDBOemSubscriptionDetails.getWfStage());
+			pOemSubscriptionDetails.setWfStatus(lDBOemSubscriptionDetails.getWfStatus());
+			pOemSubscriptionDetails.setProject(lDBOemSubscriptionDetails.getProject());
+
+			WorkflowService lWFservice = WorkflowService.getInstance();
+			lWFservice.route(pOemSubscriptionDetails);
+			// updateOemSubscriptionDetailsTableAudit(lDBOemSubscriptionDetails);
+			response = updateOemSubscriptionDetails(pOemSubscriptionDetails);
+			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+			response.put(WorkflowConstants.RESPONSE_MESSAGE, "OemSubscriptionDetails modified successfully");
+			response.put("oemSubscriptionDetailsId", pOemSubscriptionDetails.getOemSubscriptionDetailsId());
+		} catch (Exception e) {
+			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			response.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			logger.fatal("Exception in updateAndRoute : ", e);
+			throw new SystemException("100", e);
+		}
+
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving updateAndRoute : response : " + response);
+
+		return response;
+	}
+
+	@Override
+	public JSONObject updateOemSubscriptionDetails(OemSubscriptionDetails pOemSubscriptionDetails)
+			throws SystemException {
+		JSONObject lResponse = new JSONObject();
+		Connection lConnection = null;
+		try {
+			ServiceUtil lServiceUtil = ServiceUtil.getInstance();
+			lConnection = lServiceUtil.getConnection();
+			lResponse = this.updateOemSubscriptionDetails(pOemSubscriptionDetails, lConnection);
+		} catch (Exception e) {
+			throw new SystemException("100", e);
+		} finally {
+			try {
+				if (lConnection != null) {
+					lConnection.close();
+					lConnection = null;
+				}
+			} catch (Exception e) {
+				logger.fatal("Exception in updateOemSubscriptionDetails while closing connection ", e);
+			}
+		}
+		return lResponse;
+	}
+
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private JSONObject updateOemSubscriptionDetails(OemSubscriptionDetails pOemSubscriptionDetails,
+			Connection pConnnection) throws SystemException, JSONException {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in updateOemSubscriptionDetails : pOemSubscriptionDetails : " + pOemSubscriptionDetails);
+
+		JSONObject lResponse = new JSONObject();
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		lmDataAccessObject.setConnection(pConnnection);
+		try {
+			StringBuilder lUpdateOemSubDetailQuery = new StringBuilder("update oem_subscription_details set ");
+			lUpdateOemSubDetailQuery.append("arx_seller_id=?, subscription_type=?, subscription_categories = ?, subscription_amount=?, ");
+			lUpdateOemSubDetailQuery.append("subscription_start_date=?, subscription_end_date=?, isActive=?, payment_id=?, transaction_charges=?, ");
+			lUpdateOemSubDetailQuery.append("wfStage=?, wfStatus = ?, wfAction=?, stageCaption=?, statusCaption=?, project=?, comments=? ");
+			lUpdateOemSubDetailQuery.append("where oem_subscription_details_id=?");
+			List lUpdatePram = new ArrayList();
+			lUpdatePram.add(pOemSubscriptionDetails.getArxSellerId());
+			lUpdatePram.add(pOemSubscriptionDetails.getSubscriptionType());
+			lUpdatePram.add(pOemSubscriptionDetails.getSubscriptionCategories());
+			lUpdatePram.add(pOemSubscriptionDetails.getSubscriptionAmount());
+			lUpdatePram.add(StringUtils.getDateAsString(pOemSubscriptionDetails.getSubscriptionStartDate()));
+			lUpdatePram.add(StringUtils.getDateAsString(pOemSubscriptionDetails.getSubscriptionEndDate()));
+			lUpdatePram.add(pOemSubscriptionDetails.isActive());
+			lUpdatePram.add(pOemSubscriptionDetails.getPaymentId());
+			lUpdatePram.add(pOemSubscriptionDetails.getTransactionCharges());
+			lUpdatePram.add(pOemSubscriptionDetails.getWfStage());
+			lUpdatePram.add(pOemSubscriptionDetails.getWfStatus());
+			lUpdatePram.add(pOemSubscriptionDetails.getWfAction());
+			lUpdatePram.add(pOemSubscriptionDetails.getStageCaption());
+			lUpdatePram.add(pOemSubscriptionDetails.getStatusCaption());
+			lUpdatePram.add(pOemSubscriptionDetails.getProject());
+			lUpdatePram.add(pOemSubscriptionDetails.getComments());
+			lUpdatePram.add(pOemSubscriptionDetails.getOemSubscriptionDetailsId());
+
+			int lQueryStatus = lmDataAccessObject.executeUpdate(lUpdateOemSubDetailQuery.toString(), lUpdatePram);
+			if (lQueryStatus == 0) {
+				throw new SystemException("1206", "");
+			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "OemSubscriptionDetails saved successfully");
+			lResponse.put("oemSubscriptionDetailsId", pOemSubscriptionDetails.getOemSubscriptionDetailsId());
+		} catch (SQLException e) {
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			logger.fatal("SQLException in updateOemSubscriptionDetails :: ", e);
+			throw new SystemException(MessageConstants.SYS_SQL_EXCEPTION, e);
+		} catch (Exception e) {
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			logger.fatal("Exception in updateOemSubscriptionDetails :: ", e);
+			throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
+		}
+
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving updateOemSubscriptionDetails :: lResponse :: " + lResponse);
+
+		return lResponse;
+	}
+
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	@Override
+	public JSONObject updateSubscriptionPaymentStatusByJsonResponse(String pInputDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in updateSubscriptionPaymentStatusByJsonResponse : pInputDetails : "
+					+ pInputDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		TransactionManager lTransactionManager = new TransactionManager();
+		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+		try {
+			lTransactionManager.begin();
+			JSONObject lJsonResponseData = new JSONObject(pInputDetails);
+			String lResponseCode = "";
+			String lResponseStatus = "";
+			String lResponseMessage = "";
+			String lClientToken = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_TOKEN");
+			if (lJsonResponseData.has("response_code")) {
+				lResponseCode = lJsonResponseData.getString("response_code");
+				if (lJsonResponseData.has("response_status"))
+					lResponseStatus = lJsonResponseData.getString("response_status");
+				if (lJsonResponseData.has("response_message"))
+					lResponseMessage = lJsonResponseData.getString("response_message");
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put("data", "Error while processing payment. Kindly try again.");
+			} else if (lJsonResponseData.has("payload")) {
+				String lStrTransactionDate = "";
+				Date lDateTransactionDate = null;
+				String lBankReferenceId = "";
+				String lAmountPaid = "";
+				String lBillNumber = "";
+				String lPaymentStatus = "";
+				String lPaymentGatewayName = "";
+				String lOrderId = "";
+				String lResponseAuthenticationToken = "";
+				String lGemReceiptNumber = "";
+				if (lJsonResponseData.has("trans_date")) {
+					try {
+						lStrTransactionDate = lJsonResponseData.getString("trans_date");
+						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+						lDateTransactionDate = lTransactionDateFormat.parse(lStrTransactionDate);
+					} catch (Exception e) {
+						logger.fatal("OemSubscriptionTransactionDataParseIssue", e);
+						lDateTransactionDate = new Date();
+					}
+				}
+				if (lJsonResponseData.has("authentication"))
+					lResponseAuthenticationToken = lJsonResponseData.getString("authentication");
+				JSONObject lPayloadData = lJsonResponseData.getJSONObject("payload");
+				if (lPayloadData.has("bank_reference_id"))
+					lBankReferenceId = lPayloadData.getString("bank_reference_id");
+				if (lPayloadData.has("amount_paid"))
+					lAmountPaid = lPayloadData.getString("amount_paid");
+				if (lPayloadData.has("bill_number"))
+					lBillNumber = lPayloadData.getString("bill_number");
+				if (lPayloadData.has("payment_status"))
+					lPaymentStatus = lPayloadData.getString("payment_status");
+				if (lPayloadData.has("paymentgateway_name"))
+					lPaymentGatewayName = lPayloadData.getString("paymentgateway_name");
+				if (lPayloadData.has("order_id"))
+					lOrderId = lPayloadData.getString("order_id");
+
+				StringBuilder lAuthenticationTokenData = new StringBuilder();
+				lAuthenticationTokenData.append(lBankReferenceId);
+				lAuthenticationTokenData.append(":");
+				lAuthenticationTokenData.append(lAmountPaid);
+				lAuthenticationTokenData.append(":");
+				lAuthenticationTokenData.append(lBillNumber);
+				lAuthenticationTokenData.append(":");
+				lAuthenticationTokenData.append(lClientToken);
+
+				String lAuthenticationToken = EncryptionUtility.generateMD5(lAuthenticationTokenData.toString());
+
+				if (!lAuthenticationToken.equals(lResponseAuthenticationToken)) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+							"Error while processing payment. Kindly try again.");
+				}
+
+				if (lPaymentStatus.equalsIgnoreCase("Success")) {
+					int lReceiptNumber = this.getOemSubscriptionInvoiceNumber();
+					Calendar now = Calendar.getInstance();
+					int year = now.get(Calendar.YEAR);
+					String yearInString = String.valueOf(year);
+					lGemReceiptNumber = "GEM-OEM-" + yearInString + "-" + lReceiptNumber;
+				}
+
+				String lInsertOemPaymentTransactionQuery = "update oem_payment_transaction set bank_transaction_id = ?, payment_gateway_name = ?, transaction_date = ?, response = ?, TRANSACTION_STATUS = ?, invoice_number = ? where payment_id = ?";
+				List lOemPaymentTransactionParamList = new ArrayList();
+				lOemPaymentTransactionParamList.add(lBankReferenceId);
+				lOemPaymentTransactionParamList.add(lPaymentGatewayName);
+				lOemPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateTransactionDate));
+				lOemPaymentTransactionParamList.add(lJsonResponseData.toString());
+				lOemPaymentTransactionParamList.add(lPaymentStatus);
+				lOemPaymentTransactionParamList.add(lGemReceiptNumber);
+				lOemPaymentTransactionParamList.add(lBillNumber);
+
+				int lQueryStatus = lMDataAccessObject.executeUpdate(lInsertOemPaymentTransactionQuery,
+						lOemPaymentTransactionParamList);
+				if (lQueryStatus != 1)
+					throw new SystemException("1000", "Unable to update payment transaction");
+
+				if (lPaymentStatus.equalsIgnoreCase("Success")) {
+					OemSubscriptionDetails lOemSubscriptionDetails = this.fetchOemSubscriptionDetailsFromDB(lOrderId);
+					lOemSubscriptionDetails.setWfAction("paymentSuccessful");
+					lOemSubscriptionDetails.setPaymentId(lBillNumber);
+					lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmountPaid));
+					this.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
+					/*
+					 * IOrderService lIOrderService = new OrderServiceImpl(); Order lOrder =
+					 * lIOrderService.getOrder(lOrderId); lOrder.setPaymentId(lBillNumber);
+					 * lOrder.setPaymentTransactionCharge(new BigDecimal(lAmountPaid));
+					 * lOrder.setWfAction("paymentPending");
+					 * lIOrderService.updateOrderPaymentStatus(lOrder);
+					 */
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "PENDING");
+				} else if (lPaymentStatus.equalsIgnoreCase("Failure") || lPaymentStatus.equalsIgnoreCase("Aborted")
+						|| lPaymentStatus.equalsIgnoreCase("Cancelled") || lPaymentStatus.equalsIgnoreCase("Invalid")
+						|| lPaymentStatus.equalsIgnoreCase("Unsuccessful")
+						|| lPaymentStatus.equalsIgnoreCase("Fraud")) {
+					OemSubscriptionDetails lOemSubscriptionDetails = this.fetchOemSubscriptionDetailsFromDB(lOrderId);
+					lOemSubscriptionDetails.setWfAction("paymentFailed");
+					this.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
+					if (lPayloadData.has("payment_remarks"))
+						lResponseMessage = lPayloadData.getString("payment_remarks");
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				}
+
+				lResponse.put("data", lPayloadData);
+				lTransactionManager.commit();
+
+				JSONObject lMailDetailJson = new JSONObject();
+				lMailDetailJson.put("oem_subscription_details_id", lOrderId);
+				lMailDetailJson.put("reference_number", lBankReferenceId);
+				lMailDetailJson.put("gem_reference_number", lBillNumber);
+				lMailDetailJson.put("payment_date", lStrTransactionDate);
+				lMailDetailJson.put("amount_in_inr", lAmountPaid);
+				MailNotificationUtility.oemSubscriptionPaymentStatusNotification(lMailDetailJson, lPaymentStatus,
+						"OEM-Subscription-Payment");
+			}
+		} catch (SystemException e) {
+			logger.fatal("SystemException in updateSubscriptionPaymentStatusByJsonResponse : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in updateSubscriptionPaymentStatusByJsonResponse : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+
+			}
+		} finally {
+			lTransactionManager.rollback();
+		}
+		return lResponse;
+	}
+
+	@Override
+	public Response getOemSubscriptionPaymentReceipt(String pOemSubscriptionDetailsId) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getOemSubscriptionPaymentReceipt : pOemSubscriptionDetailsId : "
+					+ pOemSubscriptionDetailsId);
+		}
+
+		ResponseBuilder lResponse;
+		if (StringUtils.isNotBlank(pOemSubscriptionDetailsId)) {
+			try {
+				OemSubscriptionDetails lOemSubscriptionDetails = this
+						.getOemSubscriptionDetailsById(pOemSubscriptionDetailsId);
+				String lPdfStorePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+				String lPaymentId = lOemSubscriptionDetails.getPaymentId();
+
+				String lQuery = "select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM OEM_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
+
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<String> lQueryParam = new ArrayList<String>();
+				lQueryParam.add(lPaymentId);
+
+				List<HashMap<String, Object>> lQueryResult = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+
+				String lTransactionDate = lQueryResult.get(0).get("TRANSACTION_DATE").toString();
+				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
+				Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
+				String lPdfFilePath = lPdfStorePath + StringUtils.getDirectoryStructureByDate(lDateTransactionDate)
+						+ lPaymentId + ".pdf";
+				File lPdfFile = new File(lPdfFilePath);
+				boolean isFileExists = lPdfFile.exists();
+				if (isFileExists) {
+					lResponse = Response.ok((Object) lPdfFile);
+					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+					return lResponse.build();
+				} else {
+					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
+							.getBean("GenerateOemSubscriptionPaymentReceipt");
+					lWorkflowEvent.execute(lOemSubscriptionDetails);
+					lPdfFile = new File(lPdfFilePath);
+					isFileExists = lPdfFile.exists();
+					if (isFileExists) {
+						lResponse = Response.ok((Object) lPdfFile);
+						lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+						return lResponse.build();
+					} else {
+						return null;
+					}
+				}
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in getOemSubscriptionPaymentReceipt : ", syex);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			} catch (Exception ex) {
+				logger.fatal("Exception in getOemSubscriptionPaymentReceipt : ", ex);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			}
+		}
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving in getOemSubscriptionPaymentReceipt : ");
+		}
+
+		lResponse = Response.status(404);
+		return lResponse.build();
+	}
+
+	@Override
+	public int getOemSubscriptionInvoiceNumber() throws Exception {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getOemSubscriptionInvoiceNumber");
+
+		int lOemSubscriptionInvoiceNumber = 0;
+		String lSelectForUpdateQuery = "select `value` from configproperties where `key` = ? FOR UPDATE";
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<String> lInputParamList = new ArrayList<>();
+		lInputParamList.add("GEM_OEM_SUBSCRIPTION_INVOICE_NUMBER");
+		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lSelectForUpdateQuery, lInputParamList);
+		if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null && lDataList.get(0).get("value") != null) {
+			lOemSubscriptionInvoiceNumber = Integer.parseInt(lDataList.get(0).get("value").toString());
+			if (logger.isDebugEnabled())
+				logger.debug("lOemSubscriptionInvoiceNumber : " + lOemSubscriptionInvoiceNumber);
+			String lUpdateReceiptNumberQuery = "update configproperties set `value` = ? where `key` = ? limit 1";
+			List<String> lInputParamReceiptNumbeList = new ArrayList<>();
+			lOemSubscriptionInvoiceNumber += 1;
+			lInputParamReceiptNumbeList.add("" + lOemSubscriptionInvoiceNumber);
+			lInputParamReceiptNumbeList.add("GEM_OEM_SUBSCRIPTION_INVOICE_NUMBER");
+			LMDataAccessObject lAccessObject = new LMDataAccessObject();
+			int lResult = lAccessObject.executeUpdate(lUpdateReceiptNumberQuery, lInputParamReceiptNumbeList);
+			if (lResult != 1)
+				throw new SystemException("925", "");
+		}
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving getOemSubscriptionInvoiceNumber : lReceiptNumber : " + lOemSubscriptionInvoiceNumber);
+
+		return lOemSubscriptionInvoiceNumber;
+	}
+}

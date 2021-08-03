@@ -1,0 +1,1278 @@
+/*
+ * Copyright (c) Intellect Design Arena.
+ * Government E MarketPlace (GeM) - Managed Service Partner (MSP)
+ * All rights reserved.
+ *
+ * No parts of this source code can be reproduced without written consent from
+ * Intellect Design Arena.
+ */
+package com.idal.gem.tools;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import com.google.gson.JsonArray;
+import com.idal.gem.constants.MailEventConstants;
+import com.idal.gem.entities.ChallanMaster;
+import com.idal.gem.entities.OemSubscriptionDetails;
+import com.idal.gem.entities.Order;
+import com.idal.gem.entities.OrderItem;
+import com.idal.gem.entities.Seller;
+import com.idal.gem.entities.Shipment;
+import com.idal.gem.entities.ShipmentItem;
+import com.idal.gem.exception.SystemException;
+import com.idal.gem.interfaces.IEpbgService;
+import com.idal.gem.interfaces.IOemService;
+import com.idal.gem.interfaces.IOrderService;
+import com.idal.gem.service.EpbgServiceImpl;
+import com.idal.gem.service.OemServiceImpl;
+import com.idal.gem.service.OrderServiceImpl;
+import com.polaris.tools.LMDataAccessObject;
+import com.polaris.tools.WebServiceUtil;
+
+/**
+ * 
+ * @author amit1.k
+ * @since 1.0
+ * @version 1.0
+ *
+ */
+public class MailNotificationUtility {
+	private static final Logger LOGGER = LogManager.getLogger(MailNotificationUtility.class.getName());
+
+	private MailNotificationUtility() {
+		/* Private Constructor will prevent the instantiation of this class directly */
+	}
+
+	public static void bidEpbgEnableMailToSeller(Order pOrder)
+	{
+		try
+		{
+			if(LOGGER.isDebugEnabled())
+			{
+				LOGGER.debug("Entering in module for bidEpbgEnableMailToSeller+ ");
+			}
+			String contractNumber = "";
+			if(pOrder.getIsBidEpbgEnable().equals("Yes"))
+			{
+				contractNumber = pOrder.getContract().getNumber();
+			}
+//			if(!pOrder.getTender_details().isJsonNull() && (ConfigReader.getProperty("bid_epbg_flag") != null && ConfigReader.getProperty("bid_epbg_flag").equalsIgnoreCase("True")))
+//			{
+//				JSONObject tenderDetails = new JSONObject(pOrder.getTender_details().toString());
+//				if(tenderDetails != null && tenderDetails.has("epbg_details") && tenderDetails.getString("epbg_details") != null 
+//						&& !tenderDetails.getString("epbg_details").equals("") && !tenderDetails.getString("epbg_details").equals("null"))
+//				{
+//					JSONObject epbgDetails = tenderDetails.getJSONObject("epbg_details");
+//					if(epbgDetails != null && epbgDetails.has("epbg_required"))
+//					{
+//						String isEpBgReqired = epbgDetails.getString("epbg_required");
+//						if(isEpBgReqired.equals("1"))
+//						{
+//							contractNumber = pOrder.getContract().getNumber();
+//						}
+//					}
+//				}
+//			}
+			JSONObject payload = new JSONObject();
+			payload.put("contract_number", contractNumber);
+			
+			sendMail(payload, getRecipientArray(pOrder, WorkflowConstants.SELLER), WorkflowConstants.BID_EPBG_ENABLE_MAIL_TO_SELLER, "bidEpbgEnableMailToSeller", pOrder.getContract().getNumber());
+		}
+		catch(Exception exception)
+		{
+			LOGGER.debug("Exception while sending bid epbg enable mail to seller ", exception);
+		}
+	}
+	public static void sendCancelOrderMail(Order pOrder) {
+		try {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Entering in module for sending notification to seller for order cancelled + ");
+			}
+
+			JSONObject payLoadData = new JSONObject();
+			payLoadData.put("order_number", pOrder.getContract().getNumber());
+			payLoadData.put("order_create_date", StringUtils.getDateAsString(pOrder.getCreateOn()));
+			payLoadData.put("buyer_office", pOrder.getBuyer().getOrganizationName());
+			payLoadData.put("cancellation_date", StringUtils.getDateAsString(pOrder.getRejectionDate()));
+
+			sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), WorkflowConstants.SELLER_CANCELLED_ORDER_EMAIL_TO_SELLER_EVENT_ID, "CancelOrderNotification", pOrder.getContract().getNumber());
+		} catch (Exception e) {
+			LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
+		}
+	}
+	public static void buyerCancellationRequestMailToSeller(Order pOrder)
+	{
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in module for sending notification to seller for buyerCancellationRequestMailToSeller + ");
+		}
+		JSONObject payloadData = new JSONObject();
+		try
+		{
+			payloadData.put("buyer_office", pOrder.getBuyer().getOrganizationName());
+			payloadData.put("order_number", pOrder.getContract().getNumber());
+			payloadData.put("order_create_date", pOrder.getCreateOn());
+			
+			sendMail(payloadData, getRecipientArray(pOrder, WorkflowConstants.SELLER),
+					WorkflowConstants.ORDER_CANCELLATION_REQUEST_BY_BUYER_EMAIL_EVENT_ID, WorkflowConstants.BUYER_CANCELLATION_REQUEST, pOrder.getContract().getNumber());
+		}
+		catch(JSONException jsonException)
+		{
+			
+		}
+	}
+	
+	public static void autoRejectionOfBuyerCancellationRequest(Order pOrder)
+	{
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in module for sending notification to seller for autoRejectionOfBuyerCancellationRequest");
+		}
+		JSONObject payloadData = new JSONObject();
+		try
+		{
+			payloadData.put("seller_name", pOrder.getSeller().getOrganizationName());
+			payloadData.put("order_number", pOrder.getContract().getNumber());
+			payloadData.put("order_create_date", pOrder.getCreateOn());
+			payloadData.put("days", ConfigReader.getProperty("BuyerCancelltionRequestAutoRejectionPeriodInDays"));
+			
+			sendMail(payloadData, getRecipientArray(pOrder, WorkflowConstants.SELLER),
+					WorkflowConstants.AUTO_REJECTION_OF_BUYER_CANCELLATION_REQUEST_EMAIL_EVENT_ID, WorkflowConstants.AUTO_REJECTION_OF_BUYER_CANCELLATION_REQUEST, pOrder.getContract().getNumber());
+		}
+		catch(JSONException jsonException)
+		{
+			
+		}
+	}
+	
+	public static void orderCancelledByBuyerMailToSeller(Order pOrder) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in module for sending notification to seller for orderCancelledByBuyerMailToSeller");
+		}
+		JSONObject payloadData = new JSONObject();
+		try {
+			payloadData.put("buyer_office", pOrder.getBuyer().getOrganizationName());
+			payloadData.put("order_number", pOrder.getContract().getNumber());
+			payloadData.put("order_create_date", pOrder.getCreateOn());
+			payloadData.put("cancellation_date", StringUtils.getDateAsString(new Date()));
+
+			sendMail(payloadData, getRecipientArray(pOrder, WorkflowConstants.SELLER),
+					WorkflowConstants.ORDER_CANCELLATION_BY_BUYER_WITHOUT_SELLER_CONFIRMATION_EMAIL_EVENT_ID,
+					WorkflowConstants.ORDER_CANCELLATION_BY_BUYER, pOrder.getContract().getNumber());
+		} catch (JSONException jsonException) {
+
+		}
+	}
+
+	public static String notifySellerForOrderPlaced(String pContractNumber, String eventId, String timeLeft,
+			String notificationAction) {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in notifySellerForOrderPlaced : ");
+		try {
+			IOrderService iOrderService = new OrderServiceImpl();
+			Order lDbOrder = iOrderService.getOrder(pContractNumber);
+			boolean isMaskedValueNeedToDisplay = false;
+			if (StringUtils.isNotBlank(lDbOrder.getBuying_mode())
+					&& StringUtils.isNotBlank(lDbOrder.getBuyer().getBuyerMinistry())
+					&& lDbOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)
+					&& lDbOrder.getBuyer().getBuyerMinistry().equalsIgnoreCase("Ministry of Defence")) {
+				isMaskedValueNeedToDisplay = true;
+			}
+			JSONObject payLoadData = new JSONObject();
+			payLoadData.put("order_number", StringUtils.getValueOrHyphen(lDbOrder.getContract().getNumber()));
+			payLoadData.put("order_date", StringUtils.getValueOrHyphen(lDbOrder.getConfirmedAt().toString()));
+			payLoadData.put("order_value", StringUtils.getValueOrHyphen(lDbOrder.getTotal().getValue().toString()));
+			payLoadData.put("buyer_name",
+					isMaskedValueNeedToDisplay
+							? StringUtils.getMaskedvalue(StringUtils.getValueOrHyphen(lDbOrder.getBuyer().getName()))
+							: StringUtils.getValueOrHyphen(lDbOrder.getBuyer().getName()));
+			payLoadData.put("buyer_office", StringUtils.getValueOrHyphen(lDbOrder.getBuyer().getOrganizationName()));
+			payLoadData.put("buyer_dept", StringUtils.getValueOrHyphen(lDbOrder.getBuyer().getDepartmentName()));
+			payLoadData.put("time_left", StringUtils.getValueOrHyphen(timeLeft));
+			StringBuilder buyerLocation = new StringBuilder();
+			if (lDbOrder.getBuyer().getAddress() != null) {
+				buyerLocation.append(
+						isMaskedValueNeedToDisplay ? StringUtils.getMaskedvalue(lDbOrder.getBuyer().getAddress())
+								: lDbOrder.getBuyer().getAddress());
+				buyerLocation.append(", ");
+			}
+			if (lDbOrder.getBuyer().getCity() != null) {
+				buyerLocation.append(lDbOrder.getBuyer().getCity());
+				buyerLocation.append(", ");
+			}
+			if (lDbOrder.getBuyer().getState() != null) {
+				buyerLocation.append(lDbOrder.getBuyer().getState());
+				buyerLocation.append(", ");
+			}
+			if (lDbOrder.getBuyer().getZip() != null) {
+				buyerLocation.append(lDbOrder.getBuyer().getZip());
+			}
+			payLoadData.put("buyer_location", StringUtils.getValueOrHyphen(buyerLocation.toString()));
+			payLoadData.put("total_consignee",
+					StringUtils.getValueOrHyphen(String.valueOf(lDbOrder.getConsignees().size())));
+			JSONArray consignees = new JSONArray();
+			BigDecimal order_total_quantity = new BigDecimal(WorkflowConstants.GEM_ZERO);
+			JSONArray product_per_consignee = new JSONArray();
+			for (int i = 0; i < lDbOrder.getConsignees().size(); i++) {
+				JSONObject consignee = new JSONObject();
+				String consignee_name = isMaskedValueNeedToDisplay
+						? StringUtils.getMaskedvalue(lDbOrder.getConsignees().get(i).getShipping_address().getName())
+						: lDbOrder.getConsignees().get(i).getShipping_address().getName();
+				StringBuilder consignee_location = new StringBuilder();
+				if (lDbOrder.getConsignees().get(i).getShipping_address().getAddress() != null) {
+					consignee_location.append(isMaskedValueNeedToDisplay
+							? StringUtils
+									.getMaskedvalue(lDbOrder.getConsignees().get(i).getShipping_address().getAddress())
+							: lDbOrder.getConsignees().get(i).getShipping_address().getAddress());
+					consignee_location.append(",");
+				}
+				if (lDbOrder.getConsignees().get(i).getShipping_address().getArea() != null) {
+					consignee_location.append(lDbOrder.getConsignees().get(i).getShipping_address().getArea());
+					consignee_location.append(",");
+				}
+				if (lDbOrder.getConsignees().get(i).getShipping_address().getCity() != null) {
+					consignee_location.append(lDbOrder.getConsignees().get(i).getShipping_address().getCity());
+					consignee_location.append(",");
+				}
+				if (lDbOrder.getConsignees().get(i).getShipping_address().getState() != null) {
+					consignee_location.append(lDbOrder.getConsignees().get(i).getShipping_address().getState());
+				}
+				String consignee_contact_number = isMaskedValueNeedToDisplay
+						? StringUtils.getMaskedvalue(lDbOrder.getConsignees().get(i).getShipping_address().getMobile())
+						: lDbOrder.getConsignees().get(i).getShipping_address().getMobile();
+				product_per_consignee = new JSONArray();
+				for (int j = 0; j < lDbOrder.getConsignees().get(i).getParentShipment().getShipment_items()
+						.size(); j++) {
+					ShipmentItem lShipmentItem = lDbOrder.getConsignees().get(i).getParentShipment().getShipment_items()
+							.get(j);
+					OrderItem itemToShip = new OrderItem();
+					JSONObject product = new JSONObject();
+					order_total_quantity = order_total_quantity.add(lDbOrder.getConsignees().get(i).getParentShipment()
+							.getShipment_items().get(j).getQuantity());
+					for (int v = 0; v < lDbOrder.getOrderItems().size(); v++) {
+						if (lDbOrder.getConsignees().get(i).getParentShipment().getShipment_items().get(j)
+								.getOrder_item_id().equals(lDbOrder.getOrderItems().get(v).getItemId())) {
+							itemToShip = lDbOrder.getOrderItems().get(v);
+							break;
+						}
+					}
+					String product_title = itemToShip.getTitle();
+					String product_qty = String.valueOf(lShipmentItem.getQuantity());
+					String product_price = String.valueOf(itemToShip.getUnitPrice().getValue());
+					String product_expected_delivery_date = StringUtils.getDateAsString(lDbOrder.getConsignees().get(i)
+							.getParentShipment().getShipment_items().get(j).getExpected_delivery_date());
+					product.put("product_title", StringUtils.getValueOrHyphen(product_title));
+					product.put("qty", StringUtils.getValueOrHyphen(product_qty));
+					product.put("price", StringUtils.getValueOrHyphen(product_price));
+					product.put("expected_delivery_date", StringUtils.getValueOrHyphen(product_expected_delivery_date));
+					product_per_consignee.put(product);
+				}
+				consignee.put("consignee_name", StringUtils.getValueOrHyphen(consignee_name));
+				consignee.put("location", StringUtils.getValueOrHyphen(consignee_location.toString()));
+				consignee.put("contact", StringUtils.getValueOrHyphen(consignee_contact_number));
+				consignee.put("products", product_per_consignee);
+				consignees.put(consignee);
+			}
+			payLoadData.put("consignees", consignees);
+			payLoadData.put("order_qty", StringUtils.getValueOrHyphen(String.valueOf(order_total_quantity)));
+			sendMail(payLoadData, getRecipientArray(lDbOrder, WorkflowConstants.SELLER), eventId, notificationAction,
+					pContractNumber);
+			return "Success";
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in notifySellerForOrderPlaced : ", e);
+			return "failure";
+		}
+	}
+
+	public static void overDueEDDMail(Order pOrder) throws JSONException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering overDueEDDMail method");
+
+		JSONObject payLoadData = new JSONObject();
+		payLoadData.put("order_number", pOrder.getContract().getNumber() != null ? pOrder.getContract().getNumber() : "");
+		payLoadData.put("date", pOrder.getCreateOn() != null ? StringUtils.getDateAsString(pOrder.getCreateOn()) : "");
+		payLoadData.put("buyer_org", pOrder.getBuyer().getOrganizationName() != null ? pOrder.getBuyer().getOrganizationName() : "");
+		payLoadData.put("buyer_office", pOrder.getBuyer().getDepartmentName() != null ? pOrder.getBuyer().getDepartmentName() : "");
+
+		sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), WorkflowConstants.OVER_DUE_EDD_EVENT_ID, "OverDueEDDNotification",
+				pOrder.getContract().getNumber());
+	}
+
+	public static void everyThirdDayOfDueEDDMail(Order pOrder) throws JSONException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering everyThirdDayOfDueEDDMail method");
+
+		JSONObject payLoadData = new JSONObject();
+		payLoadData.put("order_number", pOrder.getContract().getNumber() != null ? pOrder.getContract().getNumber() : "");
+		payLoadData.put("date", pOrder.getCreateOn() != null ? String.valueOf(pOrder.getCreateOn()) : "");
+		payLoadData.put("buyer_org", pOrder.getBuyer().getOrganizationName() != null ? pOrder.getBuyer().getOrganizationName() : "");
+		payLoadData.put("buyer_office", pOrder.getBuyer().getOrganizationName() != null ? pOrder.getBuyer().getOrganizationName() : "");
+		payLoadData.put("reminder_date", addOrSubtractDaysFromDate(new Date(), -3));
+
+		sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), WorkflowConstants.EVERY_THIRD_DAY_OF_DUE_EDD_EVENT_ID, "EveryThirdDayOfDueEDDNotification",
+				pOrder.getContract().getNumber());
+	}
+
+	public static void generationOfCRACMail(Shipment pShipment) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering generationOfCRACMail method");
+
+		IOrderService iOrderService = new OrderServiceImpl();
+		Order lDbOrder = iOrderService.getOrder(pShipment.getOrder_number());
+		JSONObject payLoadData = new JSONObject();
+		payLoadData.put("order_number", lDbOrder.getContract().getNumber() != null ? lDbOrder.getContract().getNumber() : "");
+		payLoadData.put("order_create_date", lDbOrder.getCreateOn() != null ? StringUtils.getDateAsString(lDbOrder.getCreateOn()) : "");
+		payLoadData.put("invoice_number", pShipment.getGemInvoiceNo() != null ? pShipment.getGemInvoiceNo() : "");
+		payLoadData.put("crac_number", pShipment.getCrac_id() != null ? pShipment.getCrac_id() : "");
+		payLoadData.put("crac_date", pShipment.getAcceptanceDate() != null ? StringUtils.getDateAsString(pShipment.getAcceptanceDate()) : StringUtils.getDateAsString(new Date()));
+		
+		JSONArray shipmentItemJSONArray = new JSONArray();
+		List<ShipmentItem> shipmentItemList = pShipment.getShipment_items();
+		List<OrderItem> orderItemList = lDbOrder.getOrderItems();
+		
+		shipmentItemList.forEach(shipmentItem -> orderItemList.stream()
+				.filter(orderItem -> orderItem.getItemId().equals(shipmentItem.getOrder_item_id()))
+				.forEach(orderItem -> {
+					try {
+						JSONObject shipmentItemJSON = new JSONObject();
+						shipmentItemJSON.put("product_title", orderItem.getTitle() != null ? orderItem.getTitle() : "");
+						shipmentItemJSON.put("ordered_qty", String.valueOf(orderItem.getQuantity()));
+						shipmentItemJSON.put("dispatched_qty", String.valueOf(shipmentItem.getDispatchedQty()));
+						shipmentItemJSON.put("received_qty", String.valueOf(shipmentItem.getReceivedQty()));
+						shipmentItemJSON.put("accepted_qty", String.valueOf(shipmentItem.getAcceptedQty()));
+						shipmentItemJSONArray.put(shipmentItemJSON);
+					} catch (JSONException e) {
+						LOGGER.fatal("Can't prepare data of generationOfCRACMail: ", e);
+					}
+				}));
+
+//		JSONObject shipmentItemJSON = null;
+		/*for(ShipmentItem shipmentItem : shipmentItemList) {
+			for(OrderItem orderItem : orderItemList) {
+				if(shipmentItem.getOrder_item_id().equals(orderItem.getItemId())) {
+					shipmentItemJSON = new JSONObject();
+					shipmentItemJSON.put("product_title", orderItem.getTitle() != null ? orderItem.getTitle() : "");
+					shipmentItemJSON.put("ordered_qty", String.valueOf(orderItem.getQuantity()));
+					shipmentItemJSON.put("dispatched_qty", String.valueOf(shipmentItem.getDispatchedQty()));
+					shipmentItemJSON.put("received_qty", String.valueOf(shipmentItem.getReceivedQty()));
+					shipmentItemJSON.put("accepted_qty", String.valueOf(shipmentItem.getAcceptedQty()));
+					shipmentItemJSONArray.put(shipmentItemJSON);
+				}
+			}
+		}*/
+		payLoadData.put("products", shipmentItemJSONArray);
+
+		sendMail(payLoadData, getRecipientArray(lDbOrder, WorkflowConstants.SELLER), WorkflowConstants.GENERATION_OF_CRAC_EVENT_ID, "GenerationOfCRACNotification",
+				lDbOrder.getContract().getNumber());
+	}
+	
+	public static void sendCancelOrderMailToBuyer(Order pOrder) throws JSONException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering generationOfCRACMail method");
+
+		JSONObject payLoadData = new JSONObject();
+		payLoadData.put("order_number", pOrder.getContract().getNumber());
+		payLoadData.put("qty", pOrder.getOrderItems().get(0).getQuantity());
+		payLoadData.put("product_name1", pOrder.getOrderItems().get(0).getTitle());
+		List<OrderItem> orderItemList = pOrder.getOrderItems();
+		if (CollectionUtils.isNotEmpty(orderItemList)) {
+			if (orderItemList.size() == 1)
+				payLoadData.put("remaning_product_count_others", " ");
+			else if (orderItemList.size() > 1)
+				payLoadData.put("remaning_product_count_others", "and " + (orderItemList.size()-1) + " others");
+		}
+		IOrderService lIOrderService = new OrderServiceImpl();
+		String lLeftTime = lIOrderService.getLeftTimeByDate(pOrder.getCreateOn());
+		payLoadData.put("time_left", lLeftTime);
+		
+		sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.BUYER), WorkflowConstants.SELLER_CANCELLED_ORDER_EMAIL_TO_BUYER_EVENT_ID, "CancelOrderNotificationToBuyer", pOrder.getContract().getNumber());
+	}
+
+	/**
+	 * This method is used to get the array of recipient from the provided
+	 * {@code Order} object
+	 * 
+	 * @param pOrder
+	 * @param pTypeOfRecipient
+	 * @return {@code JSONArray} of Recipient
+	 * @throws JSONException
+	 */
+	private static JSONArray getRecipientArray(Order pOrder, String pTypeOfRecipient) throws JSONException {
+		JSONArray lRecipientArray = new JSONArray();
+		if (pOrder != null && StringUtils.isNotBlank(pTypeOfRecipient)) {
+			JSONObject lObjInRecipients = new JSONObject();
+			JSONArray lRecipients = new JSONArray();
+			if (pTypeOfRecipient.equals(WorkflowConstants.SELLER) && pOrder.getSeller() != null) {
+				if (pOrder.getSeller().getSecondarySellerDetails() != null
+						&& pOrder.getSeller().getSecondarySellerDetails().size() > 0) {
+					JsonArray lSecondrySellerDetailsJsonArray = new JsonArray();
+					lSecondrySellerDetailsJsonArray = pOrder.getSeller().getSecondarySellerDetails();
+					for (int i = 0; i < lSecondrySellerDetailsJsonArray.size(); i++) {
+						JSONObject lObjInRecipientsSecondarySeller = new JSONObject();
+						JSONObject lSecondarySeller = new JSONObject(lSecondrySellerDetailsJsonArray.get(i).toString());
+						lObjInRecipientsSecondarySeller.put("firstName", "");
+						lObjInRecipientsSecondarySeller.put("lastName", "");
+						if (lSecondarySeller.has("email")) {
+							lObjInRecipientsSecondarySeller.put("emailId", lSecondarySeller.get("email") != null ? lSecondarySeller.get("email") : "");
+						}
+						if (lSecondarySeller.has("mobile")) {
+							lObjInRecipientsSecondarySeller.put("mobileNumber", lSecondarySeller.get("mobile") != null ? lSecondarySeller.get("mobile") : "");
+						}
+						lRecipients.put(lObjInRecipientsSecondarySeller);
+					}
+				} else {
+					lObjInRecipients.put("firstName", pOrder.getSeller().getOrganizationName() != null ? pOrder.getSeller().getOrganizationName() : "");
+					lObjInRecipients.put("lastName", "");
+					lObjInRecipients.put("mobileNumber", pOrder.getSeller().getMobile() != null ? pOrder.getSeller().getMobile() : "");
+					lObjInRecipients.put("emailId", pOrder.getSeller().getEmail() != null ? pOrder.getSeller().getEmail() : "");
+					lRecipients.put(lObjInRecipients);
+				}
+			} else if (pTypeOfRecipient.equals(WorkflowConstants.BUYER) && pOrder.getBuyer() != null) {
+				lObjInRecipients.put("firstName", pOrder.getBuyer().getOrganizationName() != null ? pOrder.getBuyer().getOrganizationName() : "");
+				lObjInRecipients.put("lastName", "");
+				lObjInRecipients.put("mobileNumber", pOrder.getBuyer().getMobile() != null ? pOrder.getBuyer().getMobile() : "");
+				lObjInRecipients.put("emailId", pOrder.getBuyer().getEmail() != null ? pOrder.getBuyer().getEmail() : "");
+				lRecipients.put(lObjInRecipients);
+			}
+			JSONObject lObjInMainArray = new JSONObject();
+			lObjInMainArray.put("recipients", lRecipients);
+			lObjInMainArray.put("recipientCategory", "GEM");
+
+			lRecipientArray.put(lObjInMainArray);
+		}
+		return lRecipientArray;
+	}
+
+	/**
+	 * This method is used to send the notifications
+	 * @param pPayLoadData
+	 * @param pRecipientArray
+	 * @param pEventId
+	 * @param pNotificationAction
+	 * @param pContractNumber
+	 * @return true or false
+	 */
+	private static boolean sendMail(JSONObject pPayLoadData, JSONArray pRecipientArray, String pEventId,
+			String pNotificationAction, String pContractNumber) {
+		try {
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			JSONObject lDataToSendJson = new JSONObject();
+			String lCorrelationId = "CR-" + String.valueOf(new Date().getTime());
+			lDataToSendJson.put("correlationId", lCorrelationId);
+			lDataToSendJson.put("eventId", pEventId);
+			lDataToSendJson.put("notificationData", pPayLoadData);
+			lDataToSendJson.put("recipientDetails", pRecipientArray);
+			lDataToSendJson.put("referenceNumber", "GEM-" + lCorrelationId);
+			lDataToSendJson.put("initiatingAppId", "Fulfilment");
+			lDataToSendJson.put("initiatingUser", "Fulfilment");
+
+			String lNotificationUrl = ConfigReader.getProperty("notificationURL");
+			String lStrResponse = WebServiceUtil.getResponse(lNotificationUrl, lDataToSendJson.toString(),
+					WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
+			JSONObject lResponseJson = new JSONObject();
+			if (!lStrResponse.equals("")) {
+				lResponseJson = new JSONObject(lStrResponse);
+			}
+			String lStatus = "failure";
+			if (lResponseJson.has("status")) {
+				lStatus = lResponseJson.getString("status");
+			}
+			List<String> lQueryParams = new ArrayList<>();
+			lQueryParams.add(pContractNumber);
+			lQueryParams.add(lCorrelationId);
+			lQueryParams.add(lNotificationUrl);
+			lQueryParams.add(lDataToSendJson.toString());
+			lQueryParams.add(lStrResponse);
+			lQueryParams.add(lStatus);
+			lQueryParams.add(pNotificationAction);
+
+			if (lStatus.equalsIgnoreCase("success")) {
+				String lQueryToInsertMailNotificationHistory = QueryHelper
+						.getQueryByName("insert_mailNotificationHistory");
+				lmDataAccessObject.executeUpdate(lQueryToInsertMailNotificationHistory, lQueryParams);
+			}
+			if (lStatus.equalsIgnoreCase("failure") || lStatus.equals("")) {
+				String lQueryToInsertPendingMailNotification = QueryHelper
+						.getQueryByName("insert_pendingMailNotification");
+				lmDataAccessObject.executeUpdate(lQueryToInsertPendingMailNotification, lQueryParams);
+			}
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Mail send successfully : ");
+				LOGGER.debug("Exit form sendMail : ");
+			}
+			return true;
+		} catch (Exception exception) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Exception in sendMail : ", exception);
+				LOGGER.debug("Exit form sendMail : ");
+			}
+			return false;
+		}
+	}
+	
+	/**
+	 * This method is used to add or subtract number of days from the provided date
+	 * @param pDate
+	 * @param pDays
+	 * @return {@code Date}
+	 */
+	private static Date addOrSubtractDaysFromDate(Date pDate, int pDays) {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering addOrSubtractDaysFromDate method");
+		Date calculatedDate = null;
+		if (pDate != null) {
+			Calendar cal = Calendar.getInstance();
+			cal.setTime(pDate);
+			cal.add(Calendar.DATE, pDays);
+			calculatedDate = cal.getTime();
+		}
+		return calculatedDate;
+	}
+
+	public static void paymentStatusNotification(JSONObject pInputParams, String paymentStatus,
+			String pNotificationAction) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in SuccessPaymentStatusNotification + ", pInputParams);
+		}
+
+		try {
+			JSONObject paymentDetails = new JSONObject();
+			paymentDetails.put("order_id", pInputParams.getString("contract_number"));
+			paymentDetails.put("order_number", pInputParams.getString("contract_number"));
+			paymentDetails.put("reference_number", pInputParams.getString("reference_number"));
+			paymentDetails.put("payment_date", pInputParams.getString("payment_date"));
+			paymentDetails.put("amount_in_inr", pInputParams.getString("amount_in_inr"));
+
+			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+			Order lOrder = orderServiceImpl.getOrder(pInputParams.getString("contract_number"));
+			JSONArray recipientArray = getRecipientArray(lOrder, WorkflowConstants.SELLER);
+			String eventId = "";
+			if (paymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_SUCCESS))
+				eventId = WorkflowConstants.PAYMENT_SUCCESS_EMAIL_EVENT_ID;
+			if (paymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_PENDING))
+				eventId = WorkflowConstants.PAYMENT_PENDING_EMAIL_EVENT_ID;
+			if (paymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_FAILURE))
+				eventId = WorkflowConstants.PAYMENT_FAILURE_EMAIL_EVENT_ID;
+
+			sendMail(paymentDetails, recipientArray, eventId, pNotificationAction,
+					pInputParams.getString("contract_number"));
+		} catch (Exception exception) {
+			LOGGER.debug("Exception while creation of data for payment cuccess :: ", exception);
+		}
+	}
+
+	public static void sendBlindMail(JSONArray recipentDetails, JSONObject notificationData, String contract_number,
+			String notificationAction) throws SystemException
+	{
+		if(LOGGER.isDebugEnabled()){
+			LOGGER.debug("Entering in send blind mail :: ", notificationData);
+		}
+		JSONObject dataToSend = new JSONObject();
+		Long currentTime = new Date().getTime();
+		String lStatus = "";
+		String url = "";
+		String lStrResponse = "";
+		try
+		{
+			dataToSend.put("eventId", WorkflowConstants.BLIND_MAIL_EVENT_ID);
+			dataToSend.put("channel", "mail");
+			dataToSend.put("correlationId", "CR-"+currentTime);
+			dataToSend.put("initiatingAppId", " ");
+			dataToSend.put("locale", " ");
+			dataToSend.put("initiatingUser", "IDA");
+			dataToSend.put("tenantId", "IDA");
+			dataToSend.put("referenceNumber", currentTime);
+			dataToSend.put("recipientDetails", recipentDetails);
+			dataToSend.put("notificationData", notificationData);
+
+			url = ConfigReader.getProperty("blindEmailSenderUrl");
+			lStrResponse = WebServiceUtil.getResponse(url, dataToSend.toString(), "application/json", "POST");
+			JSONObject responseJson = null;
+			if (!lStrResponse.equals("")) {
+				responseJson = new JSONObject(lStrResponse);
+			}
+			lStatus = "failure";
+			if (responseJson.has("status")) {
+				lStatus = responseJson.getString("status");
+			}
+		}
+		catch(JSONException exception)
+		{
+			LOGGER.fatal("Exception while putting data into json object :: ", exception);
+			throw new SystemException("","Exception while putting data into JSON object for sending to notification services");
+		}
+		List<String> queryParams = new ArrayList<>();
+		queryParams.add(contract_number);
+		queryParams.add("CR-" + currentTime);
+		queryParams.add(url);
+		queryParams.add(dataToSend.toString());
+		queryParams.add(lStrResponse);
+		queryParams.add(lStatus);
+		queryParams.add(notificationAction);
+
+		try
+		{
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			if (lStatus.equals("success") || lStatus.equals("SUCCESS")) {
+				String queryToInsertMailNotificationHistory = QueryHelper.getQueryByName("insert_mailNotificationHistory");
+				lmDataAccessObject.executeUpdate(queryToInsertMailNotificationHistory, queryParams);
+			}
+			if (lStatus.equals("failure") || lStatus.equals("FAILURE") || lStatus.equals("")) {
+				String queryToInsertMailNotificationHistory = QueryHelper.getQueryByName("insert_pendingMailNotification");
+				lmDataAccessObject.executeUpdate(queryToInsertMailNotificationHistory, queryParams);
+			}
+			if (LOGGER.isDebugEnabled()) {
+				//LOGGER.debug("Mail send successfully  :: ");
+				LOGGER.debug("Exit form sendMail Method :: ");
+			}
+		}
+		catch(Exception exception)
+		{
+			LOGGER.fatal("Exception while saving data into notification table for success or failure case :: ");
+		}
+	}
+
+	public static void serviceStartDateReminderMailToSeller(Order pOrder) throws JSONException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in serviceStartDateReminderMailToSeller");
+
+		JSONObject payLoadData = new JSONObject();
+		payLoadData.put("order_number", pOrder.getContract().getNumber() != null ? pOrder.getContract().getNumber() : "");
+		// payLoadData.put("sla_days", ""); //as of now, not considering sla_days
+		payLoadData.put("order_date", pOrder.getCreateOn());
+
+		sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER),
+				WorkflowConstants.SERVICE_START_DATE_REMINDER_EVENT_ID, "ServiceStartDateReminder",
+				pOrder.getContract().getNumber());
+	}
+
+	public static void serviceStartDateReachedResourcesNotAssignedReminderMailToSeller(Order pOrder) throws JSONException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in serviceStartDateReachedResourcesNotAssignedReminderMailToSeller");
+
+		JSONObject payLoadData = new JSONObject();
+		payLoadData.put("order_number", pOrder.getContract().getNumber() != null ? pOrder.getContract().getNumber() : "");
+		payLoadData.put("order_date", pOrder.getCreateOn());
+		payLoadData.put("consignee_name_location", pOrder.getConsignees().get(0).getShipping_address().getName());
+
+		sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER),
+				WorkflowConstants.SERVICE_START_DATE_REACHED_RESOURCE_NOT_ASSIGNED_EVENT_ID,
+				"ServiceStartDateReachedResourcesNotAssignedReminder", pOrder.getContract().getNumber());
+	}
+
+	public static void resourceProvidedBySellerMailToBuyer(Order pOrder, String pOrderItemId) throws JSONException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in resourceProvidedBySellerMailToBuyer");
+
+		JSONObject payLoadData = new JSONObject();
+		payLoadData.put("order_number", pOrder.getContract().getNumber() != null ? pOrder.getContract().getNumber() : "");
+		String lServiceName = "";
+		if (pOrder != null && pOrder.getOrderItems() != null) {
+			for (OrderItem lOrderItem : pOrder.getOrderItems()) {
+				if (pOrderItemId.equalsIgnoreCase(lOrderItem.getItemId())) {
+					lServiceName = lOrderItem.getTitle();
+					break;
+				}
+			}
+		}
+		payLoadData.put("service_name", lServiceName);
+		payLoadData.put("order_date", pOrder.getCreateOn());
+
+		sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.BUYER),
+				WorkflowConstants.SERVICE_RESOURCE_PROVIDED_BY_SELLER_EVENT_ID,
+				"ResourceProvidedBySeller", pOrder.getContract().getNumber());
+	}
+
+	public static void resourceRejectedByConsigneeMailToSeller(Order pOrder, int pNoOfRejectedResource, JSONArray pResourceJSONArray) throws JSONException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in resourceRejectedByConsigneeMailToSeller");
+
+		JSONObject payLoadData = new JSONObject();
+		payLoadData.put("order_number", pOrder.getContract().getNumber() != null ? pOrder.getContract().getNumber() : "");
+		payLoadData.put("no_of_res_rejected", pNoOfRejectedResource);
+		payLoadData.put("resource_names", pResourceJSONArray);
+		payLoadData.put("consignee_name_location", pOrder.getConsignees().get(0).getShipping_address().getName());
+
+		sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER),
+				WorkflowConstants.SERVICE_RESOURCE_REJECTED_BY_CONSIGNEE_EVENT_ID,
+				"ResourceRejectedByConsignee", pOrder.getContract().getNumber());
+	}
+
+	public static void afterGenerationOfLogSheetMailToConsignee(String pContractNumber, String pLogVerificationCycle, String pDateTime) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in afterGenerationOfLogSheetMailToConsignee");
+
+		IOrderService lIOrderService = new OrderServiceImpl();
+		Order lOrder = lIOrderService.getOrder(pContractNumber);
+		JSONObject payLoadData = new JSONObject();
+		payLoadData.put("order_number", lOrder.getContract().getNumber() != null ? lOrder.getContract().getNumber() : "");
+		payLoadData.put("log_verification_cycle", pLogVerificationCycle);
+		payLoadData.put("date_time", pDateTime);
+
+		sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.BUYER),
+				WorkflowConstants.SERVICE_AFTER_GENERATION_OF_LOG_SHEET_EVENT_ID,
+				"AfterGenerationOfLogSheet", lOrder.getContract().getNumber());
+	}
+
+	public static void afterVerificationAndSubmissionOfLogSheetMailToSeller(String pContractNumber, String pDateTime) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in afterVerificationAndSubmissionOfLogSheetMailToSeller");
+
+		IOrderService lIOrderService = new OrderServiceImpl();
+		Order lOrder = lIOrderService.getOrder(pContractNumber);
+		JSONObject payLoadData = new JSONObject();
+		payLoadData.put("order_number", lOrder.getContract().getNumber() != null ? lOrder.getContract().getNumber() : "");
+		payLoadData.put("consignee_name_location", lOrder.getConsignees().get(0).getShipping_address().getName());
+		payLoadData.put("date_time", pDateTime);
+
+		sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+				WorkflowConstants.SERVICE_AFTER_VERIFICATION_AND_SUBMISSION_OF_LOG_SHEET_EVENT_ID,
+				"AfterVerificationAndSubmissionOfLogSheet", lOrder.getContract().getNumber());
+	}
+
+	public static void serviceLevelViolationsRecordedMailToSeller(String pContractNumber, JSONArray pSlaDataJSONArray, String pDateTime) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in serviceLevelViolationsRecordedMailToSeller");
+
+		IOrderService lIOrderService = new OrderServiceImpl();
+		Order lOrder = lIOrderService.getOrder(pContractNumber);
+		JSONObject payLoadData = new JSONObject();
+		payLoadData.put("order_number", lOrder.getContract().getNumber() != null ? lOrder.getContract().getNumber() : "");
+		payLoadData.put("consignee_name_location", lOrder.getConsignees().get(0).getShipping_address().getName());
+		payLoadData.put("sla_data", pSlaDataJSONArray);
+		payLoadData.put("date_time", pDateTime);
+
+		sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+				WorkflowConstants.SERVICE_VIOLATIONS_RECORDER_BY_CONSIGNEE_EVENT_ID,
+				"ServiceLevelViolationsRecorded", lOrder.getContract().getNumber());
+	}
+	
+	public static void orderAmendmentNotification(String newContractNumber, String oldContractNumber) throws JSONException, SystemException
+	{
+		if(LOGGER.isDebugEnabled())
+		{
+			LOGGER.debug("Entering in orderAmendmentNotification with new contract number :- " + newContractNumber + ", old contract number :- " + oldContractNumber);
+		}
+		
+		IOrderService lOrderService = new OrderServiceImpl();
+		Order lDbOrder = lOrderService.getOrder(newContractNumber);
+		JSONObject lPayload = new JSONObject();
+		lPayload.put("old_contract_number", oldContractNumber);
+		lPayload.put("new_contract_number", newContractNumber);
+		
+		
+		sendMail(lPayload, getRecipientArray(lDbOrder, WorkflowConstants.SELLER), WorkflowConstants.AMENDMENT_CONTRACT_CREATION_EMAIL_TEMPLATE, "CreationOfAmendmentOrder", lDbOrder.getContract().getNumber());
+	}
+
+	public static void startupMailToSeller(JSONObject pInputDetails) throws JSONException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in startupMailToSeller");
+
+		JSONObject lPayload = new JSONObject();
+		lPayload.put("startup_name", pInputDetails.getString("startup_name"));
+		lPayload.put("product_name", pInputDetails.getString("product_name"));
+		lPayload.put("sector", pInputDetails.getString("sector"));
+
+		Seller lSeller = new Seller();
+		lSeller.setOrganizationName("");
+		lSeller.setMobile("");
+		lSeller.setEmail(pInputDetails.getString("seller_email"));
+		Order lOrder = new Order();
+		lOrder.setSeller(lSeller);
+
+		sendMail(lPayload, getRecipientArray(lOrder, WorkflowConstants.SELLER), WorkflowConstants.STARTUP_EVENT_ID,
+				"Startup", pInputDetails.getString("arx_seller_id"));
+	}
+
+	/**
+	 * On the basis of payment status, this method is used to send the notification
+	 * for OEM subscription payment
+	 * 
+	 * @param pInputParams
+	 * @param pPaymentStatus
+	 * @param pNotificationAction
+	 */
+	public static void oemSubscriptionPaymentStatusNotification(JSONObject pInputParams, String pPaymentStatus,
+			String pNotificationAction) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in oemSubscriptionPaymentStatusNotification : " + pInputParams);
+		}
+
+		try {
+			IOemService lIOemService = new OemServiceImpl();
+			OemSubscriptionDetails lOemSubscriptionDetails = lIOemService
+					.getOemSubscriptionDetailsById(pInputParams.getString("oem_subscription_details_id"));
+			JSONObject lPaymentDetailJson = new JSONObject();
+			lPaymentDetailJson.put("subscription_type", lOemSubscriptionDetails.getSubscriptionType().toUpperCase());
+			lPaymentDetailJson.put("reference_number", pInputParams.getString("reference_number"));
+			lPaymentDetailJson.put("payment_date", pInputParams.getString("payment_date"));
+			lPaymentDetailJson.put("amount_in_inr", pInputParams.getString("amount_in_inr"));
+
+			JSONObject lUserDetailJSON = ArxUtility.getUserDetailsByArxUserId(lOemSubscriptionDetails.getArxSellerId());
+			Seller lSeller = new Seller();
+			lSeller.setOrganizationName("");
+			lSeller.setMobile(lUserDetailJSON.getString("mobileNumber"));
+			lSeller.setEmail(lUserDetailJSON.getString("emailAddress"));
+			Order lOrder = new Order();
+			lOrder.setSeller(lSeller);
+
+			JSONArray lRecipientArray = getRecipientArray(lOrder, WorkflowConstants.SELLER);
+			String lEventId = "";
+			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_SUCCESS))
+				lEventId = WorkflowConstants.OEM_PAYMENT_SUCCESS_EMAIL_EVENT_ID;
+			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_PENDING))
+				lEventId = WorkflowConstants.OEM_PAYMENT_PENDING_EMAIL_EVENT_ID;
+			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_FAILURE))
+				lEventId = WorkflowConstants.OEM_PAYMENT_FAILURE_EMAIL_EVENT_ID;
+
+			sendMail(lPaymentDetailJson, lRecipientArray, lEventId, pNotificationAction,
+					lOemSubscriptionDetails.getArxSellerId());
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in oemSubscriptionPaymentStatusNotification ", e);
+		}
+
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving oemSubscriptionPaymentStatusNotification : ");
+		}
+	}
+
+	/**
+	 * On the basis of payment status, this method is used to send the notification
+	 * for epbg challan payment
+	 * 
+	 * @param pInputParams
+	 * @param pPaymentStatus
+	 * @param pNotificationAction
+	 */
+	public static void epbgChallanPaymentStatusNotification(JSONObject pInputParams, String pPaymentStatus,
+			String pNotificationAction) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in epbgChallanPaymentStatusNotification : " + pInputParams);
+		}
+
+		try {
+			IEpbgService lIEpbgService = new EpbgServiceImpl();
+			ChallanMaster lChallanMaster = lIEpbgService.getChallan(pInputParams.getString("challan_number"));
+			JSONObject lPaymentDetailJson = new JSONObject();
+			lPaymentDetailJson.put("challan_number", lChallanMaster.getGemChallanNumber());
+			lPaymentDetailJson.put("reference_number", pInputParams.getString("reference_number"));
+			lPaymentDetailJson.put("payment_date", pInputParams.getString("payment_date"));
+			lPaymentDetailJson.put("amount_in_inr", pInputParams.getString("amount_in_inr"));
+
+			IOrderService lIOrderService = new OrderServiceImpl();
+			Order lOrder = lIOrderService.getOrder(lChallanMaster.getLedgerMasters().get(0).getContractNumber());
+			JSONArray lRecipientArray = getRecipientArray(lOrder, WorkflowConstants.SELLER);
+			String lEventId = "";
+			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_SUCCESS))
+				lEventId = WorkflowConstants.EPBG_CHALLAN_PAYMENT_SUCCESS_EMAIL_EVENT_ID;
+			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_PENDING))
+				lEventId = WorkflowConstants.EPBG_CHALLAN_PAYMENT_PENDING_EMAIL_EVENT_ID;
+			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_FAILURE))
+				lEventId = WorkflowConstants.EPBG_CHALLAN_PAYMENT_FAILURE_EMAIL_EVENT_ID;
+
+			sendMail(lPaymentDetailJson, lRecipientArray, lEventId, pNotificationAction,
+					lChallanMaster.getGemChallanNumber());
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in epbgChallanPaymentStatusNotification ", e);
+		}
+
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving epbgChallanPaymentStatusNotification : ");
+		}
+	}
+
+	/**
+	 * this method is used to send the notification to seller on generation of epbg
+	 * challan
+	 * 
+	 * @param pInputParams
+	 * @throws JSONException
+	 */
+	public static void epbgChallanGenerationMailToSeller(JSONObject pInputParams) throws JSONException {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in epbgChallanGenerationMailToSeller : " + pInputParams);
+		}
+
+		try {
+			IEpbgService lIEpbgService = new EpbgServiceImpl();
+			ChallanMaster lChallanMaster = lIEpbgService.getChallan(pInputParams.getString("challan_number"));
+			IOrderService lIOrderService = new OrderServiceImpl();
+			Order lOrder = lIOrderService.getOrder(lChallanMaster.getLedgerMasters().get(0).getContractNumber());
+			JSONArray lRecipientArray = getRecipientArray(lOrder, WorkflowConstants.SELLER);
+			JSONObject lPayloadData = new JSONObject();
+			lPayloadData.put("challan_number", lChallanMaster.getGemChallanNumber());
+			lPayloadData.put("amount_in_inr", lChallanMaster.getChallanAmount().toString());
+			lPayloadData.put("payment_due_date", lChallanMaster.getPaymentDueDate());
+			sendMail(lPayloadData, lRecipientArray, WorkflowConstants.EPBG_GENERATE_CHALLAN_EMAIL_EVENT_ID,
+					"EpbgChallanGeneration", lChallanMaster.getGemChallanNumber());
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in epbgChallanGenerationMailToSeller : ", e);
+		}
+
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving epbgChallanGenerationMailToSeller : ");
+		}
+	}
+
+	public static void cancellationRequestAcceptedBySellerMailToBuyer(Order pOrder) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in cancellationRequestAcceptedBySellerMailToBuyer");
+		}
+
+		try {
+			JSONObject payloadData = new JSONObject();
+			payloadData.put("order_number", pOrder.getContract().getNumber());
+			payloadData.put("qty", pOrder.getOrderItems().get(0).getQuantity());
+			payloadData.put("product_name1", pOrder.getOrderItems().get(0).getTitle());
+			List<OrderItem> orderItemList = pOrder.getOrderItems();
+			if (CollectionUtils.isNotEmpty(orderItemList)) {
+				if (orderItemList.size() == 1)
+					payloadData.put("remaning_product_count_others", " ");
+				else if (orderItemList.size() > 1)
+					payloadData.put("remaning_product_count_others", "and " + (orderItemList.size() - 1) + " others");
+			}
+
+			sendMail(payloadData, getRecipientArray(pOrder, WorkflowConstants.BUYER),
+					WorkflowConstants.ORDER_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_EMAIL_TO_BUYER_EVENT_ID,
+					WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER,
+					pOrder.getContract().getNumber());
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in cancellationRequestAcceptedBySellerMailToBuyer : ", e);
+		}
+
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving cancellationRequestAcceptedBySellerMailToBuyer");
+		}
+	}
+
+	public static void cancellationRequestAcceptedBySellerMailToSeller(Order pOrder) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in cancellationRequestAcceptedBySellerMailToSeller");
+		}
+
+		try {
+			JSONObject payloadData = new JSONObject();
+			payloadData.put("order_number", pOrder.getContract().getNumber());
+			payloadData.put("order_create_date", pOrder.getCreateOn());
+			payloadData.put("cancellation_date", pOrder.getRejectionDate());
+
+			sendMail(payloadData, getRecipientArray(pOrder, WorkflowConstants.SELLER),
+					WorkflowConstants.ORDER_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_EMAIL_TO_SELLER_EVENT_ID,
+					WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER,
+					pOrder.getContract().getNumber());
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in cancellationRequestAcceptedBySellerMailToSeller : ", e);
+		}
+
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving cancellationRequestAcceptedBySellerMailToSeller");
+		}
+	}
+
+	public static void sellerCancelledOrderMailToBuyer(Order pOrder) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in sellerCancelledOrderMailToBuyer");
+		}
+
+		try {
+			JSONObject payloadData = new JSONObject();
+			payloadData.put("order_number", pOrder.getContract().getNumber());
+			payloadData.put("qty", pOrder.getOrderItems().get(0).getQuantity());
+			payloadData.put("product_name1", pOrder.getOrderItems().get(0).getTitle());
+			List<OrderItem> orderItemList = pOrder.getOrderItems();
+			if (CollectionUtils.isNotEmpty(orderItemList)) {
+				if (orderItemList.size() == 1)
+					payloadData.put("remaning_product_count_others", " ");
+				else if (orderItemList.size() > 1)
+					payloadData.put("remaning_product_count_others", "and " + (orderItemList.size() - 1) + " others");
+			}
+			payloadData.put("reason", pOrder.getRejectionReason());
+			IOrderService lIOrderService = new OrderServiceImpl();
+			String lLeftTime = lIOrderService.getLeftTimeByDate(pOrder.getCreateOn());
+			payloadData.put("time_left", lLeftTime);
+
+			sendMail(payloadData, getRecipientArray(pOrder, WorkflowConstants.BUYER),
+					WorkflowConstants.CANCEL_ORDER_EVENT_ID, "sellerCancelledOrderNotificationToBuyer",
+					pOrder.getContract().getNumber());
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in sellerCancelledOrderMailToBuyer : ", e);
+		}
+
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving sellerCancelledOrderMailToBuyer");
+		}
+	}
+
+	public static void sellerCancelledOrderMailToSeller(Order pOrder) throws JSONException {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in sellerCancelledOrderMailToSeller");
+		}
+
+		try {
+			JSONObject payloadData = new JSONObject();
+			payloadData.put("order_number", pOrder.getContract().getNumber());
+			payloadData.put("order_create_date", StringUtils.getDateAsString(pOrder.getCreateOn()));
+			payloadData.put("cancellation_date", StringUtils.getDateAsString(pOrder.getRejectionDate()));
+
+			sendMail(payloadData, getRecipientArray(pOrder, WorkflowConstants.SELLER),
+					WorkflowConstants.CANCEL_ORDER_BUYER_EVENT_ID, "sellerCancelledOrderNotificationToSeller",
+					pOrder.getContract().getNumber());
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in sellerCancelledOrderMailToSeller : ", e);
+		}
+
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving sellerCancelledOrderMailToSeller");
+		}
+	}
+
+	public static void quantityIncresingAmendmentNotification(Order pOrder) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in quantityIncresingAmendmentNotification with new contract number :- "
+					+ pOrder.getContract().getNumber() + ", parent contract number :- "
+					+ pOrder.getAmendment().getAmended_purchase_number());
+		}
+		JSONObject lPayload = new JSONObject();
+		lPayload.put("buyer_office", StringUtils.getValueOrHyphen(pOrder.getBuyer().getOrganizationName()));
+		lPayload.put("number", StringUtils.getValueOrHyphen(pOrder.getContract().getNumber()));
+		JSONObject lBidJson = new JSONObject(pOrder.getTender_details().toString());
+		lPayload.put("BidNo", StringUtils.getValueOrHyphen(lBidJson.getString("bid_no")));
+
+		JSONArray lProductJson = new JSONArray();
+		List<OrderItem> lOrderItemList = pOrder.getOrder_items();
+		for (OrderItem lOrderItem : lOrderItemList) {
+			JSONObject lProductObject = new JSONObject();
+			lProductObject.put("product_title", StringUtils.getValueOrHyphen(lOrderItem.getTitle()));
+			lProductObject.put("qty", StringUtils.getValueOrHyphen(String.valueOf(lOrderItem.getQuantity())));
+			lProductObject.put("unit_price",
+					StringUtils.getValueOrHyphen(String.valueOf(lOrderItem.getUnitPrice().getValue())));
+			lProductJson.put(lProductObject);
+		}
+		lPayload.put("products", lProductJson);
+		sendMail(lPayload, getRecipientArray(pOrder, WorkflowConstants.SELLER),
+				WorkflowConstants.QUANTITY_INCRESING_AMENDMENT_CONTRACT_CREATION_EVENT_ID,
+				"CreationOfQuantityIncresingOrder", pOrder.getContract().getNumber());
+	}
+
+	public static void oemExpirationNotification(List<HashMap<String, Object>> lOemNotificationList,
+			String pContractExpiration) throws JSONException {
+		JSONObject lUserDetailJSON = new JSONObject();
+		Seller lSeller = new Seller();
+		lSeller.setOrganizationName("");
+		Order lOrder = new Order();
+		JSONArray lRecipientArray = new JSONArray();
+		JSONObject lOemDetailJson = new JSONObject();
+		String lEventId = "";
+		String lArxId = "";
+		for (HashMap<String, Object> lOemData : lOemNotificationList) {
+			lArxId = lOemData.get("arx_seller_id").toString();
+			lUserDetailJSON = ArxUtility.getUserDetailsByArxUserId(lArxId);
+			lSeller.setMobile(lUserDetailJSON.getString("mobileNumber"));
+			lSeller.setEmail(lUserDetailJSON.getString("emailAddress"));
+			lOrder.setSeller(lSeller);
+			lRecipientArray = getRecipientArray(lOrder, WorkflowConstants.SELLER);
+			String subscriptionEndDate = lOemData.get("subscription_end_date").toString();
+			subscriptionEndDate = subscriptionEndDate.split(" ")[0];
+			lOemDetailJson.put("subscription_end_date", subscriptionEndDate);
+			if (pContractExpiration.equalsIgnoreCase(WorkflowConstants.GEM_PRE_OEM_SUBSCRIPTION_EXPIRATAION)) {
+				lEventId = WorkflowConstants.PRE_OEM_SUBSCRIPTION_EXPIRATION_EVENT_ID;
+			} else if (pContractExpiration.equalsIgnoreCase(WorkflowConstants.GEM_POST_OEM_SUBSCRIPTION_EXPIRATAION)) {
+				lEventId = WorkflowConstants.POST_OEM_SUBSCRIPTION_EXPIRATION_EVENT_ID;
+			}
+			sendMail(lOemDetailJson, lRecipientArray, lEventId, pContractExpiration, lArxId);
+		}
+	}
+
+	public static void amcPaymentStatusNotification(JSONObject pInputParams, String pPaymentStatus,
+			String pNotificationAction) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in amcPaymentStatusNotification + ", pInputParams);
+		}
+		try {
+			JSONObject lPaymentDetailJson = new JSONObject();
+			lPaymentDetailJson.put("order_number", pInputParams.getString("contract_number"));
+			lPaymentDetailJson.put("reference_number", pInputParams.getString("reference_number"));
+			lPaymentDetailJson.put("payment_date", pInputParams.getString("payment_date"));
+			lPaymentDetailJson.put("amount_in_inr", pInputParams.getString("amount_in_inr"));
+			lPaymentDetailJson.put("amcFY", pInputParams.getString("amcFY"));
+
+			JSONArray lRecipientArray = getRecipientArray(
+					new OrderServiceImpl().getOrder(pInputParams.getString("contract_number")),
+					WorkflowConstants.SELLER);
+			String lEventId = "";
+			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_PENDING))
+				lEventId = MailEventConstants.AMC_PAYMENT_PENDING_EMAIL_EVENT_ID;
+			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_SUCCESS))
+				lEventId = MailEventConstants.AMC_PAYMENT_SUCCESS_EMAIL_EVENT_ID;
+			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_FAILURE))
+				lEventId = MailEventConstants.AMC_PAYMENT_FAILURE_EMAIL_EVENT_ID;
+
+			sendMail(lPaymentDetailJson, lRecipientArray, lEventId, pNotificationAction,
+					pInputParams.getString("contract_number"));
+		} catch (Exception exception) {
+			LOGGER.debug("Exception in amcPaymentStatusNotification : ", exception);
+		}
+	}
+
+	public static void cmAccountCreationNotification(JSONObject pInputParams) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in cmAccountCreationNotification : " + pInputParams);
+		}
+		try {
+			JSONObject lPayloadJson = new JSONObject();
+			lPayloadJson.put("account_number", pInputParams.getString("seller_account_no"));
+			lPayloadJson.put("ifsc_code", pInputParams.getString("ifsc_code"));
+
+			Seller lSeller = new Seller();
+			lSeller.setOrganizationName("");
+			lSeller.setMobile("");
+			lSeller.setEmail(pInputParams.getString("seller_email_id"));
+			Order lOrder = new Order();
+			lOrder.setSeller(lSeller);
+
+			sendMail(lPayloadJson, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+					MailEventConstants.CM_ACCOUNT_CREATION_EMAIL_EVENT_ID, "CmCreateAccount",
+					pInputParams.getString("seller_email_id"));
+		} catch (Exception exception) {
+			LOGGER.debug("Exception in cmAccountCreationNotification : ", exception);
+		}
+	}
+
+	public static void notifySellerForServiceQuantityIncreases(String pContractNumber) {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in notifySellerForServiceQuantityIncreases : ");
+		try {
+			IOrderService iOrderService = new OrderServiceImpl();
+			Order lDbOrder = iOrderService.getOrder(pContractNumber);
+			JSONObject lPayload = new JSONObject();
+			lPayload.put("quantity", StringUtils.getValueOrHyphen(String.valueOf(lDbOrder.getTotalQuantity())));
+			lPayload.put("contract_number",
+					StringUtils.getValueOrHyphen(lDbOrder.getAmendment().getAmended_purchase_number()));
+			lPayload.put("child_contract_number", StringUtils.getValueOrHyphen(pContractNumber));
+			lPayload.put("start_date", StringUtils.getValueOrHyphen(lDbOrder.getContract().getStart_date().toString()));
+			lPayload.put("end_date", StringUtils.getValueOrHyphen(lDbOrder.getContract().getEnd_date().toString()));
+			sendMail(lPayload, getRecipientArray(lDbOrder, WorkflowConstants.SELLER),
+					WorkflowConstants.SERVICE_QUANTITY_INCRESING_EVENT_ID, "notifySellerForSeriviceQtyIncrease",
+					pContractNumber);
+
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in notifySellerForServiceQuantityIncreases : ", e);
+		}
+	}
+
+	public static void notifySellerForCancellationRequestedByBuyerForEpbgOrTransaction(String pContractNumber) {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in notifySellerForCancellationRequestedByBuyerForEpbgOrTransaction : ");
+		try {
+			IOrderService iOrderService = new OrderServiceImpl();
+			Order lDbOrder = iOrderService.getOrder(pContractNumber);
+			JSONObject lPayload = new JSONObject();
+			lPayload.put("reason", StringUtils.getValueOrHyphen(lDbOrder.getRejectionReason()));
+			lPayload.put("contract_number", StringUtils.getValueOrHyphen(pContractNumber));
+			lPayload.put("date", StringUtils.getValueOrHyphen(lDbOrder.getNewContractEndDate().toString()));
+			sendMail(lPayload, getRecipientArray(lDbOrder, WorkflowConstants.SELLER),
+					WorkflowConstants.CANCELLATION_REQUEST_BY_BUYER_EVENT_ID, "fulfilment", pContractNumber);
+
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in notifySellerForCancellationRequestedByBuyerForEpbgOrTransaction : ", e);
+		}
+	}
+
+	public static void notifySellerForCancellationRequestedByBuyerForNotEpbgAndTransaction(String pContractNumber) {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in notifySellerForCancellationRequestedByBuyerForNotEpbgAndTransaction : ");
+		try {
+			IOrderService iOrderService = new OrderServiceImpl();
+			Order lDbOrder = iOrderService.getOrder(pContractNumber);
+			JSONObject lPayload = new JSONObject();
+			lPayload.put("reason", StringUtils.getValueOrHyphen(lDbOrder.getRejectionReason()));
+			lPayload.put("contract_number", StringUtils.getValueOrHyphen(pContractNumber));
+			lPayload.put("date", StringUtils.getValueOrHyphen(lDbOrder.getNewContractEndDate().toString()));
+			sendMail(lPayload, getRecipientArray(lDbOrder, WorkflowConstants.SELLER),
+					WorkflowConstants.CANCELLATION_REQUEST_BY_BUYER_NOT_EPBG_OR_TRANSACTION_EVENT_ID, "fulfilment",
+					pContractNumber);
+
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in notifySellerForCancellationRequestedByBuyerForNotEpbgAndTransaction : ", e);
+		}
+	}
+
+	public static void reminderSellerForCancellationRequestedByBuyerForNotEpbgAndTransaction(String pContractNumber) {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in reminderSellerForCancellationRequestedByBuyerForNotEpbgAndTransaction : ");
+		try {
+			IOrderService iOrderService = new OrderServiceImpl();
+			Order lDbOrder = iOrderService.getOrder(pContractNumber);
+			JSONObject lPayload = new JSONObject();
+			lPayload.put("contract_number", StringUtils.getValueOrHyphen(pContractNumber));
+			Calendar c = Calendar.getInstance();
+			c.setTime(lDbOrder.getBuyerCancellationrequestDate());
+			c.add(Calendar.DAY_OF_MONTH, 5);
+			LocalDate lBuyerCancellationrequestDate = lDbOrder.getBuyerCancellationrequestDate().toInstant()
+					.atZone(ZoneId.systemDefault()).toLocalDate();
+			LocalDate lBuyerCancellationDate = lBuyerCancellationrequestDate.plusDays(5);
+			lPayload.put("date", StringUtils.getValueOrHyphen(lBuyerCancellationDate.toString()));
+
+			sendMail(lPayload, getRecipientArray(lDbOrder, WorkflowConstants.SELLER),
+					WorkflowConstants.SELLER_REMINDER_FOR_CANCELLATION_REQUEST_BY_BUYER_EVENT_ID, "fulfilment",
+					pContractNumber);
+
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in reminderSellerForCancellationRequestedByBuyerForNotEpbgAndTransaction : ", e);
+		}
+	}
+
+	public static void notifySellerForCancellationOrderDuetoNonpayment(String pContractNumber) {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering seller notification method");
+		try {
+			IOrderService iOrderService = new OrderServiceImpl();
+			Order lDbOrder = iOrderService.getOrder(pContractNumber);
+			JSONObject lPayload = new JSONObject();
+			lPayload.put("contract_number", StringUtils.getValueOrHyphen(pContractNumber));
+			sendMail(lPayload, getRecipientArray(lDbOrder, WorkflowConstants.SELLER),
+					WorkflowConstants.NOTIFICATION_FOR_PENDING_TRANSACTION_EVENT_ID, "fulfilment", pContractNumber);
+
+		} catch (Exception e) {
+			LOGGER.fatal("Failed to send notification Seller", e);
+		}
+	}
+
+	public static void notifySellerForAmendment(String pContractNumber, String pAmendmentType, String pAmendmentUrl,
+			String pAmendmentNumber) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in notifySellerForAmendment" + pContractNumber);
+		try {
+			IOrderService lIOrderService = new OrderServiceImpl();
+			Order lOrder = lIOrderService.getOrder(pContractNumber);
+			JSONObject payLoadData = new JSONObject();
+			payLoadData.put("contract_number", pContractNumber);
+			payLoadData.put("buyer_org_name", lOrder.getBuyer().getOrganizationName());
+			payLoadData.put("amendment_number", pAmendmentNumber);
+			payLoadData.put("amendment_url", pAmendmentUrl);
+
+			if (pAmendmentType.equalsIgnoreCase("DPRefixation"))
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+						MailEventConstants.DP_REFIXATION_EMAIL_EVENT_ID, "DPRefixation",
+						lOrder.getContract().getNumber());
+			else if (pAmendmentType.equalsIgnoreCase("DPPerformanceCumExtension"))
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+						MailEventConstants.DP_PERFORMANCE_CUM_EXTENSION_EMAIL_EVENT_ID, "DPPerformanceCumExtension",
+						lOrder.getContract().getNumber());
+		} catch (Exception ex) {
+			LOGGER.fatal("Exception in notifySellerForAmendment: ", ex);
+		}
+	}
+}

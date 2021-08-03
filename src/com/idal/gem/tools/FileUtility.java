@@ -1,0 +1,113 @@
+/*
+ * Copyright (c) Intellect Design Arena.
+ * Government E MarketPlace (GeM) - Managed Service Partner (MSP)
+ * All rights reserved.
+ *
+ * No parts of this source code can be reproduced without written consent from
+ * Intellect Design Arena.
+ */
+package com.idal.gem.tools;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.StringReader;
+import java.io.StringWriter;
+import java.io.Writer;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.allcolor.yahp.converter.CYaHPConverter;
+import org.allcolor.yahp.converter.IHtmlToPdfTransformer;
+import org.allcolor.yahp.converter.IHtmlToPdfTransformer.CConvertException;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import com.idal.gem.exception.SystemException;
+
+import freemarker.template.Configuration;
+import freemarker.template.Template;
+import freemarker.template.TemplateException;
+
+/**
+ * 
+ * @author amit1.k
+ * @since 1.0
+ * @version 1.0
+ *
+ */
+public class FileUtility {
+
+	private static final Logger logger = LogManager.getLogger(FileUtility.class.getName());
+
+	private FileUtility() {
+		/* Private Constructor will prevent the instantiation of this class directly */
+	}
+
+	public static String applyTemplate(String templatePath, String templateName, Map rootMap) throws SystemException {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering applyTemplate");
+		if (rootMap == null)
+			return null;
+		String updatedTemplateContent = null;
+		try (InputStreamReader lInputStreamReader = new InputStreamReader(new FileInputStream(templatePath), "UTF-8")) {
+			String tempString = "";
+			StringBuilder sb = new StringBuilder();
+			BufferedReader br = new BufferedReader(lInputStreamReader);
+			while ((tempString = br.readLine()) != null) {
+				sb.append(tempString);
+			}
+			br.close();
+			Configuration config = new Configuration(Configuration.VERSION_2_3_23);
+			Template template = new Template(templateName, new StringReader(sb.toString()), config);
+			Writer out = new StringWriter();
+			template.process(rootMap, out);
+			updatedTemplateContent = out.toString();
+			if (logger.isDebugEnabled())
+				logger.debug("Leaving applyTemplate: ");
+		} catch (IOException | TemplateException e) {
+			logger.debug("Exception in applyTemplate: " + e.getMessage());
+			throw new SystemException("300", e);
+		}
+		return updatedTemplateContent;
+	}
+
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	public static boolean generatePDF(String content, String folderPath, String fileName)
+			throws CConvertException, SystemException {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering generatePDF: ");
+		boolean isPdfGenerated = false;
+		String fontPath = ConfigReader.getProperty("pdffontpath");
+		String fileBaseURL = ConfigReader.getProperty("fileBaseURL");
+		CYaHPConverter converter = null;
+		List headerFooterList = new ArrayList();
+		Map properties = new HashMap();
+		properties.put(IHtmlToPdfTransformer.PDF_RENDERER_CLASS, IHtmlToPdfTransformer.FLYINGSAUCER_PDF_RENDERER);
+		properties.put(IHtmlToPdfTransformer.FOP_TTF_FONT_PATH, fontPath);
+		File dir = new File(folderPath);
+		if (!dir.exists())
+			dir.mkdirs();
+
+		try (OutputStream outpdf = new FileOutputStream(new File(folderPath + fileName));) {
+			converter = new CYaHPConverter();
+			converter.convertToPdf(content, IHtmlToPdfTransformer.A4P, headerFooterList, fileBaseURL, outpdf,
+					properties);
+			outpdf.flush();
+			if (logger.isDebugEnabled())
+				logger.debug("PDF file successfully created and saved at : " + folderPath + fileName);
+			isPdfGenerated = true;
+		} catch (IOException e) {
+			logger.debug("Exception in generatePDF: " + e.getMessage());
+			throw new SystemException("300", e);
+		}
+		return isPdfGenerated;
+	}
+
+}
