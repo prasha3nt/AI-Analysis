@@ -3078,6 +3078,10 @@ public class OrderServiceImpl implements IOrderService {
 			SystemException systemExceptionStatus = new SystemException("205", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
 		}
+		if(pOrder.getSeller() != null && (pOrder.getSeller().getPanNumber() == null  || pOrder.getSeller().getPanNumber().isEmpty())) {
+			SystemException systemExceptionStatus = new SystemException("258", new Throwable());
+			systemExceptionObj.addException(systemExceptionStatus);			
+		}
 		if (pOrder.getTotal() == null || pOrder.getTotal().getValue() == null
 				|| pOrder.getTotal().getCurrency().isEmpty()) {
 			SystemException systemExceptionStatus = new SystemException("206", new Throwable());
@@ -3339,12 +3343,6 @@ public class OrderServiceImpl implements IOrderService {
 								if(lJsonEntity.has("entityEnv"))
 								{
 									JSONObject entityEnv = lJsonEntity.getJSONObject("entityEnv");
-									if(entityEnv.has("COMPANY_PAN_NO")) {
-										seller.setPanNumber(entityEnv.getString("COMPANY_PAN_NO"));
-									}
-									if(entityEnv.has("is_pan_verified")) {
-										seller.setIsPanVerified(entityEnv.getString("is_pan_verified"));
-									}
 									if(entityEnv.has("is_msme_verified"))
 									{
 										if(entityEnv.get("is_msme_verified").equals("Yes"))
@@ -5395,7 +5393,6 @@ public class OrderServiceImpl implements IOrderService {
 				}
 			}
 			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(), lFinancialYear);
-			
 			if (!isSellerPaidAmc) {
 				boolean isSellerAmcPending = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);
 				if (isSellerAmcPending) {
@@ -5414,12 +5411,6 @@ public class OrderServiceImpl implements IOrderService {
 				isTcRequired = true;
 				//lAmount = lOrder.getTotal().getValue(); < 5L and order is not AMENDMENT_TYPE_QUANTITY_INCREASE
 			}
-			
-			boolean isDuplicateTrsanction = lIRevenueService.isTransactionInitiated(pContractNumber);
-			if(isDuplicateTrsanction) {
-				throw new SystemException("258", "Transaction already initiated for the current contract"); 
-			}
-			
 			String lOfferingType = lOrder.getOffering_type();
 			String lRuleType = "INTERSTATE";
 			if (pState != null && (pState.equalsIgnoreCase("Delhi") || pState.equalsIgnoreCase("New Delhi"))) {
@@ -5667,7 +5658,7 @@ public class OrderServiceImpl implements IOrderService {
 									lDBOrder.getSeller().getOrganizationId(), pOrder.getNumber(),
 									WorkflowConstants.TDS_PAYMENT_STATUS_FAILURE, lDBOrder.getPaymentId(),
 									lDBOrder.getPanNumber(),lFinancialYear);
-						}
+						}						
 					}
 					
 				} else {
@@ -5989,18 +5980,11 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setWfAction("paymentSuccessful");
 					lOrder.setPaymentId(lBillNumber);
 					lOrder.setPaymentTransactionCharge(new BigDecimal(lAmountPaid));
-					JSONObject lOrderPaymentResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
-					
+					lIOrderService.updateOrderPaymentStatus(lOrder);
+
 					lFinancialYear =  DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 					
-					if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
-						lTransactionManager.rollback();		
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
-						lPaymentStatus = WorkflowConstants.PENDING;
-					} else {
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					}
-					
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
 					/*IOrderService lIOrderService = new OrderServiceImpl();
 					Order lOrder = lIOrderService.getOrder(lOrderId);
@@ -6008,7 +5992,7 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setPaymentTransactionCharge(new BigDecimal(lAmountPaid));
 					lOrder.setWfAction("paymentPending");
 					lIOrderService.updateOrderPaymentStatus(lOrder);*/
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "PENDING");
 				} else if (lPaymentStatus.equalsIgnoreCase("Failure") || lPaymentStatus.equalsIgnoreCase("Aborted")
 						|| lPaymentStatus.equalsIgnoreCase("Cancelled") || lPaymentStatus.equalsIgnoreCase("Invalid")
 						|| lPaymentStatus.equalsIgnoreCase("Unsuccessful")
@@ -6016,18 +6000,13 @@ public class OrderServiceImpl implements IOrderService {
 					IOrderService lIOrderService = new OrderServiceImpl();
 					Order lOrder = lIOrderService.getOrder(lOrderId);
 					lOrder.setWfAction("paymentFailed");
-					JSONObject lOrderPaymentResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
+					lIOrderService.updateOrderPaymentStatus(lOrder);
 					if (lPayloadData.has("payment_remarks"))
 						lResponseMessage = lPayloadData.getString("payment_remarks");
 
 					lFinancialYear =  DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
-					if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
-						lTransactionManager.rollback();		
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
-						lPaymentStatus = WorkflowConstants.PENDING;
-					} else {
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					}
+					
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				}
 				lResponse.put("data", lPayloadData);
 				lTransactionManager.commit();
