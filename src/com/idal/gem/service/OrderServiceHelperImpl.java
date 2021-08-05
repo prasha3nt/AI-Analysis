@@ -140,14 +140,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					if (lRecordId == 0) {
 						throw new Exception("Error while inserting/updating order amendment details");
 					}
-
+					JSONObject lConsigneesJSON = new JSONObject();
+					JSONArray lConsigneesOrderItemsArray = new JSONArray();
+					JSONArray lConsigneesJSONArray = lAmendmentJSON.getJSONArray("consignees");
+				if(!allowSlotInvoicing) {
 					List<List> lShipmentItemUpdateParamsList = new ArrayList<List>();
 					List lShipmentItemUpdateParams = null;
 					List<Consignee> lConsignees = lOrder.getConsignees();
-					JSONArray lConsigneesJSONArray = lAmendmentJSON.getJSONArray("consignees");
-					JSONObject lConsigneesJSON = new JSONObject();
-					JSONArray lConsigneesOrderItemsArray = new JSONArray();
-
 					for (int i = 0; i < lConsigneesJSONArray.length(); i++) {
 						lConsigneesJSON = lConsigneesJSONArray.getJSONObject(i);
 						lConsigneesOrderItemsArray = lConsigneesJSON.getJSONArray("order_items");
@@ -182,6 +181,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							}
 						}
 					}
+					
 					if (!lShipmentItemUpdateParamsList.isEmpty()) {
 						String lUpdateShipmentItemQuery = QueryHelper
 								.getQueryByName("update_shipment_item_with_delivery_date");
@@ -194,7 +194,48 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						}
 					} else {
 						throw new Exception("No record found to update shipment item");
+						}
 					}
+					else if(allowSlotInvoicing) {
+					JSONArray lDeliverySlotsArray = new JSONArray();
+					JSONObject lDeliveryObject =  new JSONObject();
+					List<List> lDeliverySlotsUpdateParamsList = new ArrayList<List>();
+					List lDeliverySlotsUpdateParams = null;
+					 lConsigneesJSON = new JSONObject();
+					 lConsigneesOrderItemsArray = new JSONArray();
+					for (int i = 0; i < lConsigneesJSONArray.length(); i++) {
+						lConsigneesJSON = lConsigneesJSONArray.getJSONObject(i);
+						lConsigneesOrderItemsArray = lConsigneesJSON.getJSONArray("order_items");
+						for (int lOrderItemCount = 0; lOrderItemCount < lConsigneesOrderItemsArray.length(); lOrderItemCount++) {
+							if(lConsigneesOrderItemsArray.getJSONObject(lOrderItemCount).has("delivery_slots")){
+								lDeliverySlotsArray = lConsigneesOrderItemsArray.getJSONObject(lOrderItemCount).getJSONArray("delivery_slots");
+								for(int lDeliveryCount = 0; lDeliveryCount< lDeliverySlotsArray.length();lDeliveryCount++) {
+									lDeliveryObject = lDeliverySlotsArray.getJSONObject(lDeliveryCount);
+									lDeliverySlotsUpdateParams =  new ArrayList<List>();
+									lDeliverySlotsUpdateParams.add(StringUtils.getDateFromString(lDeliveryObject.getString("min_delivery_date")));
+									lDeliverySlotsUpdateParams.add(StringUtils.getDateFromString(lDeliveryObject.getString("max_delivery_date")));
+									lDeliverySlotsUpdateParams.add(lDeliveryObject.getString("slot_id"));
+									lDeliverySlotsUpdateParams.add(lConsigneesJSON.getString("post_id"));
+									lDeliverySlotsUpdateParams.add(lOrder.getContract().getNumber());
+									lDeliverySlotsUpdateParamsList.add(lDeliverySlotsUpdateParams);
+								}
+							}							
+						}						
+					}
+					if (!lDeliverySlotsUpdateParamsList.isEmpty()) {
+						String lUpdateDeliverySlots = QueryHelper
+								.getQueryByName("update_delivery_slots");
+						int[] lUpdateRecordCount = lmDataAccessObject.batchExecution(lUpdateDeliverySlots,
+								lDeliverySlotsUpdateParamsList);
+						for (int count : lUpdateRecordCount) {
+							if (count == 0) {
+								throw new Exception("Exception while updating delivery slots");
+							}
+						}
+					} else {
+						throw new Exception("No record found to updating delivery slots");
+					}
+				}
 					lTransactionManager.commit();
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order amendment updated successfully");
@@ -621,7 +662,167 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 	}
 	
+	@Override
+	public JSONObject getTimeBasedOrderReport(String pTimeFrame) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getTimeBasedOrderReport pTimeFrame : " + pTimeFrame);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			boolean isValidTimeFrame = false;
+			JSONArray lDataArray = new JSONArray();
+			if (StringUtils.isNotBlank(pTimeFrame)) {
+				JSONObject lRequestJson = new JSONObject(pTimeFrame);
+				String lFromDt = lRequestJson.optString("from");
+				String lToDt = lRequestJson.optString("to");
+				if (StringUtils.isNotBlank(lFromDt) && StringUtils.isNotBlank(lToDt)) {
+					String lTimeFrameRange = ConfigReader.getProperty("ORDER_TIME_BASED_REPORT_MAX_RANGE");
+					double lTimeRangeHour = 0;
+					if (StringUtils.isNotBlank(lTimeFrameRange)) {
+						isValidTimeFrame = true;
+						lTimeRangeHour = Double.valueOf(lTimeFrameRange);
+					}
+					Date lFromDate = StringUtils.getDateFromString(lFromDt);
+					Date lToDate = StringUtils.getDateFromString(lToDt);
+					if (lFromDate != null && lToDate != null) {
+						double lDifference = (double) lToDate.getTime() - (double) lFromDate.getTime();
+						double lHours = lDifference / (1000 * 60 * 60);
+						if (lHours > 0 && lHours <= lTimeRangeHour) {
+							String lOrganizationId = ConfigReader.getProperty("ORDER_TIME_BASED_REPORT_ORG_ID");
+							String lQuery = QueryHelper.getQueryByName("get_time_org_based_order_report");
+							List<String> lInputParam = new ArrayList<String>();
+							lInputParam.add(lOrganizationId);
+							lInputParam.add(lFromDt.replace("T", " "));
+							lInputParam.add(lToDt.replace("T", " "));
+							lInputParam.add(lFromDt.replace("T", " "));
+							lInputParam.add(lToDt.replace("T", " "));
+							LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+							List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery,
+									lInputParam);
+							if (StringUtils.isNotEmpty(lDataList)) {
+								JSONObject lOrderObject, lOrderItem;
+								JSONArray lOrderItemArray;
+								HashMap<String, JSONObject> lOrders = new HashMap<String, JSONObject>();
+								for (HashMap<String, Object> lResultRow : lDataList) {
+									if (lOrders.get(lResultRow.get("contract_number")) == null) {
+										lOrderObject = new JSONObject();
+										lOrderObject.put("order_number", lResultRow.get("contract_number"));
+										switch (lResultRow.get("wfStage").toString()) {
+										case WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED:
+											lOrderObject.put("order_status", "Order Placed");
+											break;
+										case WorkflowConstants.GEMORDER_STAGE_ORDER_CANCELLED:
+											lOrderObject.put("order_status", "Order Cancelled");
+											break;
+										case WorkflowConstants.ORDER_STAGE_CONTRACT_CHANGE_REQUESTED:
+											lOrderObject.put("order_status", "");
+											break;
+										default:
+											lOrderObject.put("order_status", "Order Accepted");
+											break;
+										}
+										lOrderObject.put("order_creation_date", lResultRow.get("createOn"));
+										lOrderObject.put("order_rejection_date",
+												lResultRow.get("rejectedDate") == null ? ""
+														: lResultRow.get("rejectedDate"));
+										lOrderItemArray = new JSONArray();
+										lOrderItem = new JSONObject();
+										lOrderItem.put("title", lResultRow.get("title"));
+										lOrderItem.put("quantity", lResultRow.get("quantity"));
+										if (lResultRow.get("additional_details") != null) {
+											JSONObject lAdditionalDetailsJson = new JSONObject(
+													lResultRow.get("additional_details").toString());
+											lOrderItem.put("sku_id", lAdditionalDetailsJson.optString("sku_id", "-1"));
+										} else {
+											lOrderItem.put("sku_id", "-1");
+										}
+										lOrderItemArray.put(lOrderItem);
+										lOrderObject.put("order_items", lOrderItemArray);
+									} else {
+										lOrderObject = lOrders.get(lResultRow.get("contract_number"));
+										lOrderItemArray = lOrderObject.getJSONArray("order_items");
+										lOrderItem = new JSONObject();
+										lOrderItem.put("title", lResultRow.get("title"));
+										lOrderItem.put("quantity", lResultRow.get("quantity"));
+										if (lResultRow.get("additional_details") != null) {
+											JSONObject lAdditionalDetailsJson = new JSONObject(
+													lResultRow.get("additional_details").toString());
+											lOrderItem.put("sku_id", lAdditionalDetailsJson.optString("sku_id", "-1"));
+										} else {
+											lOrderItem.put("sku_id", "-1");
+										}
+										lOrderItemArray.put(lOrderItem);
+										lOrderObject.put("order_items", lOrderItemArray);
+									}
+									lOrders.put(lResultRow.get("contract_number").toString(), lOrderObject);
+								}
+								lOrders.values().forEach(val -> lDataArray.put(val));
+							}
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.STATUS_SUCCESS);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.STATUS_SUCCESS);
+						} else {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Exceeded Time Range");
+						}
+					} else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid date time format");
+					}
+				}
+				lResponse.put("data", lDataArray);
+				lResponse.put("meta", new JSONObject().put("request", lRequestJson));
+			} else {
+				lResponse.put("meta", new JSONObject().put("request", pTimeFrame));
+			}
+			if (!isValidTimeFrame) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid time frame");
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in getTimeBasedOrderReport : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
+			} catch (JSONException ex) {
+				logger.fatal("Exception in getTimeBasedOrderReport :: ", ex);
+			}
+		}
+		return lResponse;
+	}
+	
+	@Override
+	public JSONObject validateOrderNumber(String pOrderNumber, String pEncodedOrderNumber) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in validateOrderNumber pOrderNumber : " + pOrderNumber + " pEncodedOrderNumber : " + pEncodedOrderNumber);
+		}
+		
+		JSONObject lResponse = new JSONObject();
+		String lDecryptedOrderNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pEncodedOrderNumber),
+				ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
+		try {
+			if (lDecryptedOrderNumber != null && pOrderNumber.equals(lDecryptedOrderNumber)) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Cannot Proceed, Data tampered");
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in validateOrderNumber ::  " + e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in validateOrderNumber ::  " + e1);
+			}
+		}
+		
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving validateOrderNumber lResponse : " + lResponse);
+		}
 
+		return lResponse;
+	}
+	
 	@Override
 	public JSONObject getQuaterlyTdsDetails(String pRequestData) {
 		if (logger.isDebugEnabled()) {

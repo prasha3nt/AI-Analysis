@@ -67,14 +67,14 @@ public class ServiceLogVerificationStatus extends HttpServlet {
 			logger.debug("Entering in verifyServiceLogStatus");
 		try {
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			String lWaitingForConsigneeReviewQuery = "select aggregate_cycle_id from service_aggregate_cycle where wfStatus = ? and last_updated_on <= (now() - INTERVAL 72 HOUR)";
+			String lWaitingForConsigneeReviewQuery = "select aggregate_cycle_id from service_aggregate_cycle where wfStatus = ? and last_updated_on <= (now() - INTERVAL 72 HOUR) and is_active = 'Y'";
 			List<String> lWaitingForConsigneeReviewInputParam = new ArrayList<>();
 			lWaitingForConsigneeReviewInputParam.add(WorkflowConstants.AGGRIGATE_CYCLE_STATUS_WAITING_FOR_CONSIGNEE_REVIEW);
 			List<HashMap<String, Object>> lWaitingForConsigneeReviewData = lmDataAccessObject.fetchValues(lWaitingForConsigneeReviewQuery, lWaitingForConsigneeReviewInputParam);
 			if (StringUtils.isNotEmpty(lWaitingForConsigneeReviewData)) {
 				for(HashMap<String, Object> lDataRow : lWaitingForConsigneeReviewData) {
 					String lAggregateCycleId = lDataRow.get("aggregate_cycle_id").toString();
-					String lUpdateAggregateQuery = "update service_aggregate_cycle set wfStatus = ? where aggregate_cycle_id = ?";
+					String lUpdateAggregateQuery = "update service_aggregate_cycle set wfStatus = ? where aggregate_cycle_id = ? and is_active = 'Y'";
 					List<String> lUpdateAggregateInputParam = new ArrayList<>();
 					lUpdateAggregateInputParam.add(WorkflowConstants.AGGRIGATE_CYCLE_STATUS_CONSIGNEE_REVIEWED);
 					lUpdateAggregateInputParam.add(lAggregateCycleId);
@@ -84,7 +84,7 @@ public class ServiceLogVerificationStatus extends HttpServlet {
 				}
 			}
 
-			String lConsigneeReviewedQuery = "select aggregate_cycle_id from service_aggregate_cycle where wfStatus = ? and last_updated_on <= (now() - INTERVAL 72 HOUR)";
+			String lConsigneeReviewedQuery = "select aggregate_cycle_id from service_aggregate_cycle where wfStatus = ? and last_updated_on <= (now() - INTERVAL 72 HOUR) and is_active = 'Y'";
 			List<String> lConsigneeReviewedInputParam = new ArrayList<>();
 			lConsigneeReviewedInputParam.add(WorkflowConstants.AGGRIGATE_CYCLE_STATUS_CONSIGNEE_REVIEWED);
 			List<HashMap<String, Object>> lConsigneeReviewedData = lmDataAccessObject.fetchValues(lConsigneeReviewedQuery, lConsigneeReviewedInputParam);
@@ -101,14 +101,14 @@ public class ServiceLogVerificationStatus extends HttpServlet {
 				}
 			}
 
-			String lSellerReviewedQuery = "select aggregate_cycle_id, wfStatus, last_updated_on from service_aggregate_cycle where wfStatus = ? and create_date <= (now() - INTERVAL 144 HOUR)";
+			String lSellerReviewedQuery = "select aggregate_cycle_id, wfStatus, last_updated_on from service_aggregate_cycle where wfStatus = ? and create_date <= (now() - INTERVAL 144 HOUR) is_active = 'Y' ";
 			List<String> lSellerReviewedInputParam = new ArrayList<>();
 			lSellerReviewedInputParam.add(WorkflowConstants.AGGRIGATE_CYCLE_STATUS_SELLER_REVIEWED);
 			List<HashMap<String, Object>> lSellerReviewedData = lmDataAccessObject.fetchValues(lSellerReviewedQuery, lSellerReviewedInputParam);
 			if (StringUtils.isNotEmpty(lSellerReviewedData)) {
 				for (HashMap<String, Object> lDataRow : lSellerReviewedData) {
 					String lAggregateCycleId = lDataRow.get("aggregate_cycle_id").toString();
-					String lUpdateAggregateQuery = "update service_aggregate_cycle set wfStatus = ? where aggregate_cycle_id = ?";
+					String lUpdateAggregateQuery = "update service_aggregate_cycle set wfStatus = ? where aggregate_cycle_id = ? and is_active = 'Y' ";
 					List<String> lUpdateAggregateInputParam = new ArrayList<>();
 					lUpdateAggregateInputParam.add(WorkflowConstants.AGGRIGATE_CYCLE_STATUS_CONSIGNEE_APPROVED);
 					lUpdateAggregateInputParam.add(lAggregateCycleId);
@@ -118,7 +118,7 @@ public class ServiceLogVerificationStatus extends HttpServlet {
 				}
 			}
 
-			String lCurrentBillingQuery = "select billing_cycle_id from service_billing_cycle where isNextCreated = ? and wf_stage = ? and date(billing_cycle_end_date) < date(now())";
+			String lCurrentBillingQuery = "select billing_cycle_id from service_billing_cycle where isNextCreated = ? and wf_stage = ? and date(billing_cycle_end_date) < date(now()) and is_active = 'Y' ";
 			List<String> lCurrentBillingInputParam = new ArrayList<>();
 			lCurrentBillingInputParam.add("Y");
 			lCurrentBillingInputParam.add(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_CURRENT);

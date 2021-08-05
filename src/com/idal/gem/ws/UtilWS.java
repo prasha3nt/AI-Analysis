@@ -9,28 +9,26 @@
 package com.idal.gem.ws;
 
 import java.net.UnknownHostException;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Set;
 
 import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import com.idal.gem.database.DatabaseRequest;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.service.UtilityWsImpl;
+import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;;
 
@@ -379,86 +377,66 @@ public class UtilWS {
 	}
 	
 	@POST
-	  @Path("/getOrderDetailsByOrderNumber")
-	  public String getOrderDetailsByOrderNumber(String pInputDetails)
-	  {
-	    if (logger.isDebugEnabled()) {
-	      logger.debug("Entering in getOrderDetailsByOrderNumber : " + pInputDetails);
-	    }
-	    JSONObject lResponse = new JSONObject();
-	    try
-	    {
-	      JSONObject lRequest = new JSONObject(pInputDetails);
-	      String lQuery = lRequest.getString("contract_number");
-	      String lAction = lRequest.getString("wfAction");
-	      String lAuthToken = lRequest.getString("auth_token");
-	      String lDSName = lRequest.getString("ds_name");
-	      String lSecretKey = StringUtils.getDateAsString(new Date(), "dd-MM-yyyy") + "&&&&&" + ConfigReader.getProperty("FMT_SECRET_KEY");
-	      if ((StringUtils.isNotBlank(lQuery)) && (StringUtils.isNotBlank(lAction)) && (StringUtils.isNotBlank(lAuthToken)) &&
-	        (lAuthToken.equals(lSecretKey)) && (StringUtils.isNotBlank(lDSName)))
-	      {
-	        if (lAction.contains("select"))
-	        {
-	          DatabaseRequest lDatabaseRequest = new DatabaseRequest();
-	          lDatabaseRequest.setDataSource(ConfigReader.getProperty(lDSName));
-	          List<HashMap<String, Object>> lDataList = lDatabaseRequest.fetchValues(lQuery, null);
-	          if (StringUtils.isNotEmpty(lDataList))
-	          {
-	            JSONArray lJSONArray = new JSONArray();
-	            HashMap<String, Object> lDataMap = (HashMap)lDataList.get(0);
-	            Set<String> lKeys = lDataMap.keySet();
-	            for (HashMap<String, Object> dataMap : lDataList)
-	            {
-	              JSONObject lJsonObject = new JSONObject();
-	              for (String key : lKeys) {
-	                lJsonObject.put(key, dataMap.get(key));
-	              }
-	              lJSONArray.put(lJsonObject);
-	            }
-	            lResponse.put("data", lJSONArray);
-	            lResponse.put("responseCode", "SUCCESS");
-	          }
-	        }
-	        else if ((lAction.contains("insert")) || (lAction.contains("update")) || (lAction.contains("delete")))
-	        {
-	          String lToken = lRequest.getString("token");
-	          if (lToken.equals(lSecretKey))
-	          {
-	            DatabaseRequest lDatabaseRequest = new DatabaseRequest();
-	            lDatabaseRequest.setDataSource(ConfigReader.getProperty(lDSName));
-	            int lNoOfRows = lDatabaseRequest.executeUpdate(lQuery, null);
-	            if (lNoOfRows > 0)
-	            {
-	              lResponse.put("data", lNoOfRows);
-	              lResponse.put("responseCode", "SUCCESS");
-	            }
-	          }
-	          else
-	          {
-	            lResponse.put("responseCode", "FAIL");
-	            lResponse.put("message", "Please check requested payload");
-	          }
-	        }
-	      }
-	      else
-	      {
-	        lResponse.put("responseCode", "FAIL");
-	        lResponse.put("message", "Please check requested payload");
-	      }
-	    }
-	    catch (Exception e)
-	    {
-	      logger.fatal("Exception in getOrderDetailsByOrderNumber : ", e);
-	      try
-	      {
-	        lResponse.put("responseCode", "FAIL");
-	        lResponse.put("message", "Unable to get the data");
-	      }
-	      catch (JSONException j)
-	      {
-	        logger.fatal("JSONException : ", j);
-	      }
-	    }
-	    return lResponse.toString();
-	  }
+	@Path("/dashboardNotification")
+	public String insertDashboardNotification(String pNotificationDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in insertDashboardNotification : " + pNotificationDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		IUtlityWS iUtlityWS = new UtilityWsImpl();
+		try {
+			JSONObject inputJson = new JSONObject(pNotificationDetails);
+			lResponse = iUtlityWS.insertDashboardNotification(inputJson);
+		} catch (Exception e) {
+			logger.fatal("Exception in insertDashboardNotification : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Unable to insert Dashboard Notification");
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in insertDashboardNotification : ", e1);
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Exiting in insertDashboardNotification : " + lResponse);
+		}
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/updateArxSahayConcent")
+	public String updateArxSahayConcent(String pArxDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in updateArxSahayConcent : " + pArxDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		IUtlityWS iUtlityWS = new UtilityWsImpl();
+		try {
+			JSONObject inputJson = new JSONObject(pArxDetails);
+			lResponse = iUtlityWS.updateArxSahayConcent(inputJson);
+		} catch (Exception e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Unable to update seller concent");
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in updateSellerSahayConcent : ", e1);
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Exiting updateArxSahayConcent : " + lResponse);
+		}
+		return lResponse.toString();
+	}
+	
+	@GET
+	@Path("/getEncryptedValue/{id}")
+	public String getEncryptedValue(@PathParam("id") String id) {
+		return EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(id, ConfigReader.getProperty("FMT_SECRET_KEY")));
+	}
+	
+	@GET
+	@Path("/getDecryptedValue/{id}")
+	public String getDecryptedValue(@PathParam("id") String pEncryptedVaue) {
+		String decString = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pEncryptedVaue),ConfigReader.getProperty("FMT_SECRET_KEY")); 
+		return decString;
+	}
 }

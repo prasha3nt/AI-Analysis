@@ -101,4 +101,48 @@ public class ArxUtility {
 		}
 		return lResponse;
 	}
+	
+	public static JSONObject updateSellerSahayConcent(String pSeqId, String pSellerConcent) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in updateSellerSahayConcent : pSeqId: " + pSeqId + " , pSellerConcent: "
+					+ pSellerConcent);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			OrderServiceImpl lOrderServiceImpl = new OrderServiceImpl();
+			String lUserTicket = lOrderServiceImpl.getUserTicket();
+			JSONObject lRequestJSON = new JSONObject();
+			lRequestJSON.put("userTicket", lUserTicket);
+			lRequestJSON.put("seqId", pSeqId);
+			lRequestJSON.put("entityEnv", new JSONObject().put("seller_consent_sahay", pSellerConcent));
+			ClientResponse response = WebServiceUtil.getClientResponse(
+					ConfigReader.getProperty("ArxUpdateSellerSahayConcent"), lRequestJSON.toString(),
+					MediaType.APPLICATION_JSON);
+			if (response.getStatus() == Status.OK.getStatusCode()) {
+				JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
+				if (lResponseJSON.optString("responseCode") != null
+						&& lResponseJSON.optString("responseCode").equalsIgnoreCase("0")) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Seller Consent Updated Successfully");
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lRequestJSON.getString("responseMsg"));
+				}
+			}
+		} catch (UnknownHostException | JSONException | SystemException e) {
+			logger.fatal("Exception in updateSellerSahayConcent : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in updateSellerSahayConcent : ", e1);
+			}
+		}
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving updateSellerSahayConcent : lResponse : " + lResponse);
+		}
+		return lResponse;
+
+	}
 }

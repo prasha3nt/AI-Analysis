@@ -10,8 +10,8 @@
 		payAuthorityId,paymentFlag,acceptanceDate,expireDate,extensionDate,rejectedDate,rejectedReason,wfStage,wfStatus,wfAction,stageCaption,
 		statusCaption,project,createOn,lastUpdatedOn,makerId,checkerId,offering_type,start_date,end_date,tender_details,version,is_bid_epbg_enable,
 		is_bidEpbg_issuer_Detail_filled,amended_purchase_number, original_contract_url, service_start_date, is_treds_eligible,amendment_type,
-		is_slab_wise_tc_applicable) 
-		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		is_slab_wise_tc_applicable,railway_extra_params,order_source) 
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>	
 	
@@ -27,8 +27,8 @@
 		rejectedQty,receivedQty,HSNCode,PDPUrl,frieght_intensive,offering_type,offer_params,search_data,billing_cycle,
 		service_start_date,service_end_date, rate_sheet,technical_params,is_fulfilment_required,logging_frequency_value,logging_frequency_unit,
 		aggregation_frequency_value,aggregation_frequency_unit,billing_frequency_value,billing_frequency_unit,log_level,log_params,consumable_unit_fields,
-		version,product_category_id,is_decimal_qty_enabled,additional_details)
-		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+		version,product_category_id,is_decimal_qty_enabled,additional_details,railway_extra_params)
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
 	]]>
 	</query>	
 	 
@@ -43,7 +43,7 @@
 	
 	<query name="insert_consignee">
 	<![CDATA[
-		INSERT INTO `consignee`(`consignee_arx_id`,`consignee_post_id`,`contract_number`,`consignee_name`,`consignee_email`,`consignee_nick_name`,`consignee_address`,`consignee_area`,`consignee_city`,`consignee_state`,`consignee_zip`,`consignee_country`,`consignee_landmark`,`consignee_landline`,`consignee_mobile`,`consignee_gstin`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		INSERT INTO `consignee`(`consignee_arx_id`,`consignee_post_id`,`contract_number`,`consignee_name`,`consignee_email`,`consignee_nick_name`,`consignee_address`,`consignee_area`,`consignee_city`,`consignee_state`,`consignee_zip`,`consignee_country`,`consignee_landmark`,`consignee_landline`,`consignee_mobile`,`consignee_gstin`,`railway_extra_params`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	
 	</query>
@@ -57,7 +57,7 @@
 	
 	<query name="insert_shipment">
 	<![CDATA[
-		INSERT INTO `shipment`(`consignee_post_id`,`consignee_arx_id`,`contract_number`,`parentShipmentNumber`,`gemInvoiceNo`,`sellerInvoiceNo`,`invoiceDate`,`dispatchMode`,`tracking_code`,`receivedDateTime`,`totalvalue`,`totalCurrency`,`invoiceFileName`,`wfStage`,`wfStatus`,`wfAction`,`project`,`stageCaption`,`statusCaption`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		INSERT INTO `shipment`(`consignee_post_id`,`consignee_arx_id`,`contract_number`,`parentShipmentNumber`,`gemInvoiceNo`,`sellerInvoiceNo`,`invoiceDate`,`dispatchMode`,`tracking_code`,`receivedDateTime`,`totalvalue`,`totalCurrency`,`invoiceFileName`,`wfStage`,`wfStatus`,`wfAction`,`project`,`stageCaption`,`statusCaption`,`railway_extra_params`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	
@@ -69,7 +69,7 @@
 	  
 	<query name="insert_shipmentItem">
 	<![CDATA[
-		INSERT INTO `shipmentitem`(`order_item_id`,`shipment_number`,`quantity`,`unitPriceValue`,`unitPriceCurrency`,`totalValue`,`totalCurrency`,`HSNCode`,`expected_delivery_date`, `offering_type`, freight_intensive, service_params, rate_sheet_item_id,additional_details) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		INSERT INTO `shipmentitem`(`order_item_id`,`shipment_number`,`quantity`,`unitPriceValue`,`unitPriceCurrency`,`totalValue`,`totalCurrency`,`HSNCode`,`expected_delivery_date`, `offering_type`, freight_intensive, service_params, rate_sheet_item_id,additional_details,railway_extra_params) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	
@@ -93,7 +93,7 @@
 		F.service_accepted_data as shipment_service_accepted_data,G.service_accepted_data as shipment_item_service_accepted_data,
 		A.additional_details as order_additional_details, B.additional_details AS orderitem_additional_details,
 		I.id as order_amendment_details_id, I.amendment_type as order_amendment_type,I.reject_reason as amendment_rejected_reason,
-		I.is_amendment_accepted_by_buyer as amendment_accepted_by_buyer 
+		I.is_amendment_accepted_by_buyer as amendment_accepted_by_buyer,A.order_source as order_source,B.railway_extra_params as orderitem_railway_extra_params  
 		from `order` A 
 		INNER JOIN orderItem B ON A.contract_number = B.contract_number 
 		INNER JOIN buyer C ON A.contract_number = C.contract_number 
@@ -101,7 +101,7 @@
 		INNER JOIN consignee E ON E.contract_number = A.contract_number 
 		INNER JOIN shipment F ON F.contract_number = A.contract_number AND F.consignee_arx_id = E.consignee_arx_id 
 		INNER JOIN shipmentItem G ON G.shipment_number = F.shipment_number AND B.id = G.order_item_id 
-		LEFT JOIN order_amendment_details I ON I.contract_number = A.contract_number 
+		LEFT JOIN order_amendment_details I ON I.contract_number = A.contract_number
 		WHERE A.contract_number = ?
 	]]>
 	</query>
@@ -733,6 +733,11 @@
 		select count(1) as recordCount from ot_seller_amc_ledger_master where contract_number = ?
 	]]>
 	</query>
+	<query name="get_time_org_based_order_report">
+	<![CDATA[
+		SELECT A.contract_number, A.wfStage, A.createOn, A.rejectedDate,B.title,B.additional_details, B.quantity from orderitem B INNER JOIN (select contract_number, wfStage, createOn, rejectedDate from `order` where organization_id = ? and ((createOn >= ? and createOn <= ?) || (rejectedDate >= ? and rejectedDate <= ?))) A ON A.contract_number = B.contract_number
+	]]>
+	</query>
 	<query name="select_ot_seller_tds_ledger_master_quater_details">
 	<![CDATA[
 		select a.reference_number, a.tds_certificate_document_path , opt.invoice_number from ot_seller_tds_ledger_master a inner join (select contract_number from seller where arx_seller_id = ?) s on s.contract_number = a.reference_number inner join order_payment_transaction opt on opt.payment_id = a.PAYMENT_ID where month(a.createdOn) between ? and ? and a.transaction_status=? and a.tds_fy = ? and a.is_tds_applicable = ? and a.is_active = ?
@@ -743,6 +748,31 @@
 		select tds_certificate_document_path from ot_seller_tds_ledger_master where reference_number = ?
 	]]>
 	</query>
+	<query name="update_delivery_slots">
+	<![CDATA[
+		UPDATE `order_delivery_slot_details` SET `min_delivery_date` = ?,`max_delivery_date`=? WHERE `slot_id` = ? AND `consignee_post_id`=? AND `contract_number` = ?
+	]]>
+	</query>
+	<query name="insert_ct_bulletin_mb">
+	<![CDATA[
+		insert into ct_bulletin_mb (`bulletin_id`,`language`,`bulletin_type`,`bulletin_priority`,`bulletin_title`,`bulletin_msg`,`bulletin_enabled_ind`,`bulletin_todate`,`maker_date`) values (?, ?, ?, ?, ?, ?, ?, ?, ?);
+	]]>
+	</query>
+	<query name="select_max_id_ct_bulletin_mb">
+	<![CDATA[
+		select max(bulletin_id) as id from ct_bulletin_mb
+	]]>
+	</query>
+	<query name="insert_into_seller_penalty_ledger_master">
+	<![CDATA[
+		insert into cm_seller_penalty_ledger_master (`organization_id`,`contract_number`,`amount`,`reason`,`request`, transaction_status) values (?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="update_seller_penalty_ledger_master">
+	<![CDATA[
+		update cm_seller_penalty_ledger_master set response = ?, transaction_status = ?, is_repush_required = ? where id = ?
+	]]>
+	</query>	
 	<query name="tds_documnet_upload_row_count_check">
 	<![CDATA[
 		select count(1) as rowCount from ot_seller_tds_ledger_master where pan_number = ? and tds_certificate_document_path is null and month(createdOn) between ? and ? and transaction_status=? and tds_fy = ? and is_tds_applicable = ? and is_active = ?
@@ -753,4 +783,24 @@
 		SELECT SUM(a.AMOUNT_WITHOUT_TAX) as tc_amount, SUM(a.tds_amount) as tds_amount FROM order_payment_transaction a inner join `order` b on b.contract_number = a.contract_number WHERE b.pan_number = ? AND (CASE WHEN MONTH(b.createOn) <= 3 THEN CONCAT(YEAR(b.createOn) - 1, '-', YEAR(b.createOn)) ELSE CONCAT(YEAR(b.createOn), '-', YEAR(b.createOn) + 1) END) = ? and a.TRANSACTION_STATUS = ?
 	]]>
 	</query>
-</queries>
+	<query name="select_order_for_payment_reminder">
+	<![CDATA[
+        SELECT o.contract_number, createOn, 10-(DATEDIFF(NOW(), createOn))  AS leftDays  
+        FROM `order` AS o
+        WHERE wfStage =?
+        AND wfStatus = ?
+        AND ((DATE(NOW()) - INTERVAL 5 DAY )>= DATE(createOn) AND (DATE(NOW()) - INTERVAL  6 DAY) < DATE(createOn)  
+        OR (DATE(NOW()) - INTERVAL 8 DAY )>= DATE(createOn) AND (DATE(NOW()) - INTERVAL 10 DAY) <= DATE(createOn) )
+        AND DATE(createOn) > ?
+	]]>
+	</query>
+	<query name="select_aggregate_cycle_count_by_billing_cycle_number_and_status">
+	<![CDATA[
+		SELECT COUNT(1) AS totalNoOfRecords FROM `service_aggregate_cycle` WHERE billing_cycle_id = ? AND wfStatus = ? and is_active = 'Y'
+	]]>
+	</query>
+	<query name="update_billing_cycle_by_billing_cycle_number">
+	<![CDATA[
+		update service_billing_cycle set is_user_notified = 'Y' where billing_cycle_id = ? and is_active = 'Y'
+	]]>
+	</query></queries>

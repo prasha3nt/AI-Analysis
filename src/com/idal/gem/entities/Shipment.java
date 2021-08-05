@@ -115,6 +115,8 @@ public class Shipment extends WFEntity {
 	private String isIctVariant;
 	private String declarationType;
 	private String eInvoiceData;
+	@SerializedName("railway_extra_params")
+	private JsonElement railwayExtraParams;
 
 	public Date getVerification_date() {
 		return verification_date;
@@ -749,6 +751,14 @@ public class Shipment extends WFEntity {
 
 	public void seteInvoiceData(String eInvoiceData) {
 		this.eInvoiceData = eInvoiceData;
+	}
+
+	public JsonElement getRailwayExtraParams() {
+		return railwayExtraParams;
+	}
+
+	public void setRailwayExtraParams(JsonElement railwayExtraParams) {
+		this.railwayExtraParams = railwayExtraParams;
 	}
 
 	@Override

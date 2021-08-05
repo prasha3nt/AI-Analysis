@@ -9,6 +9,7 @@
 package com.idal.gem.service;
 
 import java.io.File;
+import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -27,13 +28,18 @@ import javax.ws.rs.core.Response.ResponseBuilder;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOemService;
 import com.idal.gem.interfaces.IWorkflowEvent;
+import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.JSONUtility;
@@ -1094,10 +1100,12 @@ public class OemServiceImpl implements IOemService {
 		}
 
 		ResponseBuilder lResponse;
-		if (StringUtils.isNotBlank(pOemSubscriptionDetailsId)) {
-			try {
-				OemSubscriptionDetails lOemSubscriptionDetails = this
-						.getOemSubscriptionDetailsById(pOemSubscriptionDetailsId);
+		try {
+			String lDecryptedOemSubscriptionDetailsId = AESUtility.doDecrypt(
+					EncryptionUtility.doBase64Decode(pOemSubscriptionDetailsId),
+					ConfigReader.getProperty("FMT_SECRET_KEY"));
+			if (StringUtils.isNotBlank(lDecryptedOemSubscriptionDetailsId)) {
+				OemSubscriptionDetails lOemSubscriptionDetails = this.getOemSubscriptionDetailsById(lDecryptedOemSubscriptionDetailsId);
 				String lPdfStorePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String lPaymentId = lOemSubscriptionDetails.getPaymentId();
 
@@ -1134,15 +1142,16 @@ public class OemServiceImpl implements IOemService {
 						return null;
 					}
 				}
-			} catch (SystemException syex) {
-				logger.fatal("SystemException in getOemSubscriptionPaymentReceipt : ", syex);
-				lResponse = Response.serverError();
-				return lResponse.build();
-			} catch (Exception ex) {
-				logger.fatal("Exception in getOemSubscriptionPaymentReceipt : ", ex);
-				lResponse = Response.serverError();
-				return lResponse.build();
+
 			}
+		} catch (SystemException syex) {
+			logger.fatal("SystemException in getOemSubscriptionPaymentReceipt : ", syex);
+			lResponse = Response.serverError();
+			return lResponse.build();
+		} catch (Exception ex) {
+			logger.fatal("Exception in getOemSubscriptionPaymentReceipt : ", ex);
+			lResponse = Response.serverError();
+			return lResponse.build();
 		}
 
 		if (logger.isDebugEnabled()) {
@@ -1182,5 +1191,134 @@ public class OemServiceImpl implements IOemService {
 			logger.debug("Leaving getOemSubscriptionInvoiceNumber : lReceiptNumber : " + lOemSubscriptionInvoiceNumber);
 
 		return lOemSubscriptionInvoiceNumber;
+	}
+	
+	@Override
+	public JSONObject getOemSubscriptionDetailsByArxId(String pOemSubscriptionDetailsId) throws JSONException {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getOemSubscriptionDetailsByArxId : pOemSubscriptionDetailsId : " + pOemSubscriptionDetailsId);
+		JSONObject lResponse = new JSONObject();
+		if (StringUtils.isNotBlank(pOemSubscriptionDetailsId)) {
+			try {
+				List<OemSubscriptionDetails> lOemSubscriptionDetails = this.fetchOemSubscriptionDetailsByArxIdFromDB(pOemSubscriptionDetailsId);
+				if(StringUtils.isNotEmpty(lOemSubscriptionDetails)) {
+					Type listType = new TypeToken<List<OemSubscriptionDetails>>() {
+					}.getType();
+					GsonBuilder gsonBuilder = new GsonBuilder();
+					Gson lgson = gsonBuilder.setDateFormat(WorkflowConstants.DATE_FORMAT).create();
+					String orderStr = lgson.toJson(lOemSubscriptionDetails, listType);
+					JSONArray lJsonArray = new JSONArray(orderStr);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);					
+					lResponse.put("data", lJsonArray);	
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Data Found for the seller");	
+					lResponse.put("data", new JSONArray());
+				}
+			} catch (SystemException e) {
+				logger.fatal("Exception while fetching oem subscription details");
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error while fetching oem subscription details");
+			}
+		} else {
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid oem subscription details id");
+		}
+		return lResponse;
+	}
+
+	private List<OemSubscriptionDetails> fetchOemSubscriptionDetailsByArxIdFromDB(String pSellerArxId)
+			throws SystemException {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in fetchOemSubscriptionDetailsByArxIdFromDB : pOemSubscriptionDetailsId : "
+					+ pSellerArxId);
+
+		OemSubscriptionDetails lOemSubscriptionDetails = null;
+		List<OemSubscriptionDetails> lOemSubscriptionDetailsList = new ArrayList<>();
+		try {
+
+			String lOemSubscriptionDetailsQuery = "select * from oem_subscription_details where arx_seller_id = ? ORDER BY lastUpdatedOn DESC LIMIT 5";
+			List<String> lOemSubscriptionDetailsQueryParam = new ArrayList<>();
+			lOemSubscriptionDetailsQueryParam.add(pSellerArxId);
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOemSubscriptionDetailsQuery,
+					lOemSubscriptionDetailsQueryParam);
+			if (StringUtils.isNotEmpty(lDataList)) {
+				Map<String, OemSubscriptionDetails> lOemSubscriptionDetailsMap = new HashMap<>();
+
+				for (HashMap<String, Object> lResultRow : lDataList) {
+					String lOemSubscriptionDetailsId = lResultRow.get("arx_seller_id").toString();
+					lOemSubscriptionDetails = new OemSubscriptionDetails();
+					if (lOemSubscriptionDetailsMap.get(lOemSubscriptionDetailsId) == null) {
+						if (lResultRow.get("oem_subscription_details_id") != null)
+							lOemSubscriptionDetails.setOemSubscriptionDetailsId(EncryptionUtility.doBase64Encode(
+									AESUtility.doEncrypt(lResultRow.get("oem_subscription_details_id").toString(),
+											ConfigReader.getProperty("FMT_SECRET_KEY"))));
+
+						if (lResultRow.get("arx_seller_id") != null)
+							lOemSubscriptionDetails.setArxSellerId(lResultRow.get("arx_seller_id").toString());
+						if (lResultRow.get("subscription_type") != null)
+							lOemSubscriptionDetails.setSubscriptionType(lResultRow.get("subscription_type").toString());
+						if (lResultRow.get("subscription_categories") != null)
+							lOemSubscriptionDetails
+									.setSubscriptionCategories(lResultRow.get("subscription_categories").toString());
+						if (lResultRow.get("subscription_amount") != null)
+							lOemSubscriptionDetails.setSubscriptionAmount(
+									new BigDecimal(lResultRow.get("subscription_amount").toString()));
+						if (lResultRow.get("subscription_start_date") != null)
+							lOemSubscriptionDetails
+									.setSubscriptionStartDate((Date) lResultRow.get("subscription_start_date"));
+						if (lResultRow.get("subscription_end_date") != null)
+							lOemSubscriptionDetails
+									.setSubscriptionEndDate((Date) lResultRow.get("subscription_end_date"));
+						if (lResultRow.get("isActive") != null) {
+							if (lResultRow.get("isActive").toString().equalsIgnoreCase("Y")) {
+								lOemSubscriptionDetails.setActive(true);
+							} else if (lResultRow.get("isActive").toString().equalsIgnoreCase("N")) {
+								lOemSubscriptionDetails.setActive(false);
+							}
+						}
+						if (lResultRow.get("payment_id") != null)
+							lOemSubscriptionDetails.setPaymentId(lResultRow.get("payment_id").toString());
+						if (lResultRow.get("transaction_charges") != null)
+							lOemSubscriptionDetails.setTransactionCharges(
+									new BigDecimal(lResultRow.get("transaction_charges").toString()));
+						if (lResultRow.get("wfStage") != null)
+							lOemSubscriptionDetails.setWfStage(lResultRow.get("wfStage").toString());
+						if (lResultRow.get("wfStatus") != null)
+							lOemSubscriptionDetails.setWfStatus(lResultRow.get("wfStatus").toString());
+						if (lResultRow.get("wfAction") != null)
+							lOemSubscriptionDetails.setWfAction(lResultRow.get("wfAction").toString());
+						if (lResultRow.get("stageCaption") != null)
+							lOemSubscriptionDetails.setStageCaption(lResultRow.get("stageCaption").toString());
+						if (lResultRow.get("statusCaption") != null)
+							lOemSubscriptionDetails.setStatusCaption(lResultRow.get("statusCaption").toString());
+						if (lResultRow.get("project") != null)
+							lOemSubscriptionDetails.setProject(lResultRow.get("project").toString());
+						if (lResultRow.get("comments") != null)
+							lOemSubscriptionDetails.setComments(lResultRow.get("comments").toString());
+						if (lResultRow.get("createOn") != null)
+							lOemSubscriptionDetails.setCreateOn((Date) lResultRow.get("createOn"));
+						if (lResultRow.get("lastUpdatedOn") != null)
+							lOemSubscriptionDetails.setLastUpdatedOn((Date) lResultRow.get("lastUpdatedOn"));
+						if (lResultRow.get("makerId") != null)
+							lOemSubscriptionDetails.setMakerId(lResultRow.get("makerId").toString());
+						if (lResultRow.get("checkerId") != null)
+							lOemSubscriptionDetails.setCheckerId(lResultRow.get("checkerId").toString());
+					} else {
+						lOemSubscriptionDetails = lOemSubscriptionDetailsMap.get(lOemSubscriptionDetailsId);
+					}
+					lOemSubscriptionDetailsList.add(lOemSubscriptionDetails);
+
+				}
+
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in fetchOemSubscriptionDetailsFromDB : ", e);
+			throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
+		}
+
+		return lOemSubscriptionDetailsList;
 	}
 }

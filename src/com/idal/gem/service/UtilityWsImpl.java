@@ -13,8 +13,10 @@ import java.net.UnknownHostException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -47,10 +49,12 @@ import com.idal.gem.interfaces.IEpbgService;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.tools.AdminUtility;
+import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
@@ -2185,5 +2189,77 @@ public class UtilityWsImpl implements IUtlityWS {
 		}
 
 		return lReturnMap;
+	}
+	
+	@Override
+	public JSONObject insertDashboardNotification(JSONObject inputJson) throws JSONException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in insertDashboardNotification : inputJson : " + inputJson);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			if (!inputJson.has("message")) {
+				throw new Exception("Invalid JSON Object. Message is missing");
+			}
+			LMDataAccessObject lLmDataAccessObject = new LMDataAccessObject();
+			int id = this.getLastBulletinId(lLmDataAccessObject) + 1;
+			String lBulletinType = inputJson.optString("type", "DASHBOARDNOTF");
+			List<String> lQueryParams = new ArrayList<String>();
+			lQueryParams.add(String.valueOf(id));
+			lQueryParams.add("en_US");
+			lQueryParams.add(lBulletinType);
+			lQueryParams.add("Normal");
+			lQueryParams.add(lBulletinType);
+			lQueryParams.add(inputJson.getString("message"));
+			lQueryParams.add("Y");
+			lQueryParams.add(inputJson.optString("endDate",
+					StringUtils.getDateAsString(
+							Date.from(new Date().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()
+									.plusMonths(1).atZone(ZoneId.systemDefault()).toInstant()),
+							"yyyy-MM-dd HH:mm:ss")));
+			lQueryParams.add(StringUtils.getDateAsString(new Date(), "yyyy-MM-dd HH:mm:ss"));
+			String lBulletinQuery = QueryHelper.getQueryByName("insert_ct_bulletin_mb");
+			int lRecordInserted = lLmDataAccessObject.executeUpdate(lBulletinQuery, lQueryParams);
+
+			if (lRecordInserted == 0) {
+				throw new Exception("Error while saving notification in bulletin");
+			}
+			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.SUCCESS);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Notification saved successfully");
+		} catch (Exception e) {
+			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Exiting in insertDashboardNotification : lResponse: " + lResponse);
+		}
+		return lResponse;
+	}
+	
+	private int getLastBulletinId(LMDataAccessObject pLmDataAccessObject) throws Exception {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in insertDashboardNotification : ");
+		}
+
+		String lBulletinQuery = QueryHelper.getQueryByName("select_max_id_ct_bulletin_mb");
+		List<HashMap<String, Object>> lResultList = pLmDataAccessObject.fetchValues(lBulletinQuery,
+				Collections.EMPTY_LIST);
+		for (HashMap<String, Object> lResultMap : lResultList) {
+			return Integer.valueOf(lResultMap.get("id").toString());
+		}
+		return 0;
+	}
+	
+	@Override
+	public JSONObject updateArxSahayConcent(JSONObject pArxSellerConcent) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in updateArxSahayConcent : ");
+		}
+		JSONObject lResponse = ArxUtility.updateSellerSahayConcent(pArxSellerConcent.optString("seqId", ""),
+				pArxSellerConcent.optString("seller_consent_sahay", ""));
+		if (logger.isDebugEnabled()) {
+			logger.debug("Exiting in updateArxSahayConcent : lResponse: " + lResponse);
+		}
+		return lResponse;
 	}
 }

@@ -78,8 +78,10 @@ public class WorkflowConstants {
 	public static final String FAILURE = "FAIL";
 	public static final String SUCCESS = "SUCCESS";
 	public static final String RESPONSE_CODE = "responseCode";
+	public static final String RESPONSE_STATUS = "responseStatus";
 	public static final String RESPONSE_MESSAGE = "message";
 	public static final String DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
+	public static final String ACTIVE_STATUS = "ACTIVE";
 
 	public static final String PAYMENT_TYPE_CHEQUE = "CHEQUE";
 	public static final String PAYMENT_TYPE_DEMANDDRAFT = "DEMANDDRAFT";
@@ -183,6 +185,10 @@ public class WorkflowConstants {
 	public static final String GEMC_ORDER_ACTION_ACCEPT_ORDER_WITH_EPBG = "acceptOrderWithEpbg";
 	public static final String GEM_ORDER_STAGE_WAITING_FOR_EPBG_CONFIRMATION = "WaitingForEpbgConfirmation";
 
+	public static final String PRE_DISPATCH = "Pre Dispatch";
+	public static final String POST_DISPATCH = "Post dispatch";
+	public static final String STAGE_WISE = "Stage-wise Inspection";
+	
 	public static final String GEM_SELLER_INVOICE_REGEX = "^[a-zA-Z0-9/-]+$";
 
 	public static final String REPLACEMENT = "REPLACEMENT";
@@ -192,6 +198,8 @@ public class WorkflowConstants {
 	public static final String TDS_PAYMENT_STATUS_PENDING = "Pending";
 	public static final String TDS_PAYMENT_STATUS_FAILURE = "Failure";
 	public static final String TDS_PAYMENT_STATUS_SUCCESS = "Success";
+	
+	public static final String RAIL = "RAIL";
 
 	// Email Templates event id
 	public static final String SERVICE_START_DATE_REMINDER_EVENT_ID = "1168";
@@ -237,7 +245,12 @@ public class WorkflowConstants {
 	public static final String SELLER_REMINDER_FOR_CANCELLATION_REQUEST_BY_BUYER_EVENT_ID ="1293";
 	public static final String NOTIFICATION_FOR_PENDING_TRANSACTION_EVENT_ID ="1297";
 	public static final String SERVICE_QUANTITY_INCRESING_EVENT_ID ="1298";
-	
+	public static final String SERVICE_AFTER_GENERATION_LOG_SHEET_EVENT_ID = "1130";
+	public static final String SERVICE_AFTER_VERIFICATION_AND_SUBMISSION_OF_CONSIGNEE_LOG_SHEET_EVENT_ID = "1331";
+	public static final String SERVICE_AFTER_VERIFICATION_AND_SUBMISSION_OF_SELLER_LOG_SHEET_EVENT_ID = "1332";
+	public static final String SERVICE_AFTER_APPROVED_AND_SUBMISSION_LOG_SHEET_EVENT_ID = "1333";
+	public static final String SERVICE_AFTER_NOT_SUBMISSION_LOG_SHEET_EVENT_ID = "1334";
+
 	private WorkflowConstants() {
 
 	}

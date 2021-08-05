@@ -102,6 +102,9 @@ public class Order extends WFEntity {
 	private boolean isAmendment;
 	private String panNumber;
 	private String isSellerAmcPending;
+	private String aud;
+	@SerializedName("railway_extra_params")
+	private JsonElement railwayExtraParams;
 
 	public int getDdoId() {
 		return ddoId;
@@ -707,6 +710,22 @@ public class Order extends WFEntity {
 		this.isSellerAmcPending = isSellerAmcPending;
 	}
 	
+	public String getAud() {
+		return aud;
+	}
+
+	public void setAud(String aud) {
+		this.aud = aud;
+	}
+
+	public JsonElement getRailwayExtraParams() {
+		return railwayExtraParams;
+	}
+
+	public void setRailwayExtraParams(JsonElement railwayExtraParams) {
+		this.railwayExtraParams = railwayExtraParams;
+	}
+
 	public static String getCommaSepString(List<String> list) {
 		StringBuffer str = new StringBuffer("");
 		if (list != null) {
@@ -754,7 +773,8 @@ public class Order extends WFEntity {
 				+ isGenerateServiceInvoice + ", additionalDetails=" + additionalDetails + ", isEsignDone=" + isEsignDone
 				+ ", orderAmendmentDetails=" + orderAmendmentDetails + ", showFrieghtItensiveOption="
 				+ showFrieghtItensiveOption + ", isAmendment=" + isAmendment + ", panNumber=" + panNumber
-				+ ", isSellerAmcPending=" + isSellerAmcPending + "]";
+				+ ", isSellerAmcPending=" + isSellerAmcPending + ",  aud="
+				+ aud + ", railwayExtraParams=" + railwayExtraParams + "]";
 	}
 
 }

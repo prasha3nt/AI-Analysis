@@ -160,8 +160,6 @@ public class ChallanMaster extends WFEntity {
 				+ ", gemChallanNumber=" + gemChallanNumber + ", generatedDate=" + generatedDate + ", paymentDueDate="
 				+ paymentDueDate + ", paymentId=" + paymentId + ", challanAmount=" + challanAmount
 				+ ", challanAmountWithoutTax=" + challanAmountWithoutTax + ", transactionCharge=" + transactionCharge
-				+ ", isAmcApplicable=" + isAmcApplicable + ", ledgerMasters=" + ledgerMasters + ", panNumber="
-				+ panNumber + "]";
+				+ ", isAmcApplicable=" + isAmcApplicable + ", ledgerMasters=" + ledgerMasters + "]";
 	}
-
 }

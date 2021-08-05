@@ -41,6 +41,10 @@ public interface IOrderServiceHelper {
 
 	public void rollBackOrders(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear) throws Exception;
 	
+	public JSONObject getTimeBasedOrderReport(String pTimeFrame);
+	
+	public JSONObject validateOrderNumber(String pOrderNumber, String pEncodedOrderNumber);
+	
 	public JSONObject getQuaterlyTdsDetails(String pRequestData);
 
 	public JSONObject updateTdsCertificatePath(String pRequestData);

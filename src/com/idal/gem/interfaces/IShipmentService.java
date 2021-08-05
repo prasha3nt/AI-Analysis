@@ -78,4 +78,14 @@ public interface IShipmentService {
 	public JSONObject generateDuplicateDispatchSlip(String pShipmentNumber);
 
 	public Response getPVCDocument(String pShipmentItemId);
+
+	public JSONObject generateRailwayShipmentPreview(Shipment pShipment);
+
+	public JSONObject shipmentDispatchForRailway(Shipment pShipment) throws SystemException, JSONException;
+
+	public JSONObject updateAndRouteForRailway(Shipment pShipment) throws SystemException, JSONException;
+
+	public JSONObject updateShipmentForRailway(Shipment pShipment) throws SystemException, JSONException;
+
+	public JSONObject shipmentEditForRailway(Shipment pShipment);
 }

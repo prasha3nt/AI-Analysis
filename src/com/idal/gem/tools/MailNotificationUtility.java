@@ -710,7 +710,7 @@ public class MailNotificationUtility {
 				"ResourceRejectedByConsignee", pOrder.getContract().getNumber());
 	}
 
-	public static void afterGenerationOfLogSheetMailToConsignee(String pContractNumber, String pLogVerificationCycle, String pDateTime) throws JSONException, SystemException {
+	/*public static void afterGenerationOfLogSheetMailToConsignee(String pContractNumber, String pLogVerificationCycle, String pDateTime) throws JSONException, SystemException {
 		if (LOGGER.isDebugEnabled())
 			LOGGER.debug("Entering in afterGenerationOfLogSheetMailToConsignee");
 
@@ -724,7 +724,7 @@ public class MailNotificationUtility {
 		sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.BUYER),
 				WorkflowConstants.SERVICE_AFTER_GENERATION_OF_LOG_SHEET_EVENT_ID,
 				"AfterGenerationOfLogSheet", lOrder.getContract().getNumber());
-	}
+	}*/
 
 	public static void afterVerificationAndSubmissionOfLogSheetMailToSeller(String pContractNumber, String pDateTime) throws JSONException, SystemException {
 		if (LOGGER.isDebugEnabled())
@@ -1273,6 +1273,235 @@ public class MailNotificationUtility {
 						lOrder.getContract().getNumber());
 		} catch (Exception ex) {
 			LOGGER.fatal("Exception in notifySellerForAmendment: ", ex);
+		}
+	}
+
+	public static void afterGenerationOfLogSheetMailToConsignee(String pContractNumber, String pLogVerificationCycle,
+			String pDateTime) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in afterGenerationOfLogSheetMailToConsignee");
+
+		IOrderService lIOrderService = new OrderServiceImpl();
+		Order lOrder = lIOrderService.getOrder(pContractNumber);
+		JSONObject payLoadData = new JSONObject();
+		payLoadData.put("order_number",
+				lOrder.getContract().getNumber() != null ? lOrder.getContract().getNumber() : "");
+		payLoadData.put("log_verification_date", pLogVerificationCycle);
+
+		sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.BUYER),
+				WorkflowConstants.SERVICE_AFTER_GENERATION_LOG_SHEET_EVENT_ID, "AfterGenerationOfLogSheet",
+				lOrder.getContract().getNumber());
+	}
+
+	public static void afterVerificationAndSubmissionOfConsigneeLogSheetMailToSeller(String pContractNumber)
+			throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in afterVerificationAndSubmissionOfConsigneeLogSheetMailToSeller");
+
+		IOrderService lIOrderService = new OrderServiceImpl();
+		Order lOrder = lIOrderService.getOrder(pContractNumber);
+		JSONObject payLoadData = new JSONObject();
+		payLoadData.put("order_number",
+				lOrder.getContract().getNumber() != null ? lOrder.getContract().getNumber() : "");
+		payLoadData.put("consignee_name", lOrder.getConsignees().get(0).getShipping_address().getName());
+
+		sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+				WorkflowConstants.SERVICE_AFTER_VERIFICATION_AND_SUBMISSION_OF_CONSIGNEE_LOG_SHEET_EVENT_ID,
+				"AfterVerificationAndSubmissionOfLogSheet", lOrder.getContract().getNumber());
+	}
+
+	public static void afterVerificationAndSubmissionOfSellerLogSheetMailToConsignee(String pAggregationCycleNumber)
+			throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in afterVerificationAndSubmissionOfConsigneeLogSheetMailToSeller");
+		try {
+			LMDataAccessObject accessObject = new LMDataAccessObject();
+			String lContractNumber = null;
+			String lAggregateStartDate = null;
+			String lAggregateEndDate = null;
+			String lBillingCycleId = null;
+			String lBillingCycleEndDate = null;
+			String lCurrentAggregateQuery = "select billing_cycle_id, contract_number, aggregate_cycle_start_date, aggregate_cycle_end_date from service_aggregate_cycle where aggregate_cycle_id = ?";
+			List<String> lCurrentAggregateInputParam = new ArrayList<>();
+			lCurrentAggregateInputParam.add(pAggregationCycleNumber);
+			List<HashMap<String, Object>> lCurrentAggregateData = accessObject.fetchValues(lCurrentAggregateQuery,
+					lCurrentAggregateInputParam);
+			if (StringUtils.isNotEmpty(lCurrentAggregateData) && lCurrentAggregateData.get(0) != null) {
+				lContractNumber = lCurrentAggregateData.get(0).get("contract_number") != null
+						? lCurrentAggregateData.get(0).get("contract_number").toString()
+						: null;
+				lAggregateStartDate = lCurrentAggregateData.get(0).get("aggregate_cycle_start_date") != null
+						? lCurrentAggregateData.get(0).get("aggregate_cycle_start_date").toString()
+						: null;
+				lAggregateEndDate = lCurrentAggregateData.get(0).get("aggregate_cycle_end_date") != null
+						? lCurrentAggregateData.get(0).get("aggregate_cycle_end_date").toString()
+						: null;
+				lBillingCycleId = lCurrentAggregateData.get(0).get("billing_cycle_id") != null
+						? lCurrentAggregateData.get(0).get("billing_cycle_id").toString()
+						: null;
+			}
+			String lCurrentBillingQuery = "select billing_cycle_start_date, billing_cycle_end_date from service_billing_cycle where billing_cycle_id = ?";
+			List<String> lCurrentBillingInputParam = new ArrayList<>();
+			lCurrentBillingInputParam.add(lBillingCycleId);
+			List<HashMap<String, Object>> lCurrentBillingData = accessObject.fetchValues(lCurrentBillingQuery,
+					lCurrentBillingInputParam);
+			if (StringUtils.isNotEmpty(lCurrentBillingData) && lCurrentBillingData.get(0) != null) {
+				lBillingCycleEndDate = lCurrentBillingData.get(0).get("billing_cycle_end_date") != null
+						? lCurrentBillingData.get(0).get("billing_cycle_end_date").toString()
+						: null;
+			}
+			String lDaysRequired = ConfigReader.getProperty("serviceInvoiceGeneratedDueDays");
+			Calendar cal = Calendar.getInstance();
+			cal.setTime(StringUtils.getDateFromString(lBillingCycleEndDate));
+			cal.add(Calendar.DATE, Integer.valueOf(lDaysRequired));
+			IOrderService lIOrderService = new OrderServiceImpl();
+			Order lOrder = lIOrderService.getOrder(lContractNumber);
+			JSONObject payLoadData = new JSONObject();
+			payLoadData.put("order_number",
+					lOrder.getContract().getNumber() != null ? lOrder.getContract().getNumber() : "");
+			payLoadData.put("log_varification_date", StringUtils.getValueOrHyphen(lAggregateStartDate) + "-"
+					+ StringUtils.getValueOrHyphen(lAggregateEndDate));
+			payLoadData.put("due_date", StringUtils.getValueOrHyphen(cal.getTime().toString()));
+			sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.BUYER),
+					WorkflowConstants.SERVICE_AFTER_VERIFICATION_AND_SUBMISSION_OF_SELLER_LOG_SHEET_EVENT_ID,
+					"AfterVerificationAndSubmissionOfLogSheetOfSeller", lOrder.getContract().getNumber());
+		} catch (Exception ex) {
+			LOGGER.fatal("Failed to send notification Seller", ex);
+		}
+	}
+
+	public static void afterApprovedAndSubmissionOfConsigneeLogSheetMail(String pAggregationCycleNumber,
+			String pBillingCycleId, String pContractNumber) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in afterApprovedAndSubmissionOfConsigneeLogSheetMail");
+		try {
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			String lContractNumber = null;
+			String lBillingCycleId = null;
+			int lTotalNoOfRecords = -1;
+			String lCountQuery = QueryHelper.getQueryByName("select_aggregate_cycle_count_by_billing_cycle_number");
+			List<String> lInputParamas = new ArrayList<>();
+			lInputParamas.add(pBillingCycleId);
+			lInputParamas.add(WorkflowConstants.AGGRIGATE_CYCLE_STATUS_CONSIGNEE_APPROVED);
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lCountQuery, lInputParamas);
+			if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
+				lTotalNoOfRecords = Integer.valueOf(lDataList.get(0).get("totalNoOfRecords").toString());
+			}
+			JSONObject payLoadData = new JSONObject();
+			if (lTotalNoOfRecords == 0) {
+				payLoadData.put("order_number", pContractNumber);
+				String lCurrentBillingQuery = "select billing_cycle_start_date, billing_cycle_end_date from service_billing_cycle where billing_cycle_id = ?";
+				List<String> lCurrentBillingInputParam = new ArrayList<>();
+				lCurrentBillingInputParam.add(lBillingCycleId);
+
+				List<HashMap<String, Object>> lCurrentBillingData = lmDataAccessObject.fetchValues(lCurrentBillingQuery,
+						lCurrentBillingInputParam);
+				if (StringUtils.isNotEmpty(lCurrentBillingData) && lCurrentBillingData.get(0) != null) {
+					payLoadData.put("billing_start_date", lCurrentBillingData.get(0).get("billing_cycle_start_date"));
+					payLoadData.put("billing_end_date", lCurrentBillingData.get(0).get("billing_cycle_end_date"));
+				}
+				IOrderService lIOrderService = new OrderServiceImpl();
+				Order lOrder = lIOrderService.getOrder(lContractNumber);
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+						WorkflowConstants.SERVICE_AFTER_APPROVED_AND_SUBMISSION_LOG_SHEET_EVENT_ID,
+						"AfterApprovedAndSubmissionOfLogSheet", lOrder.getContract().getNumber());
+				String updateServiceBillingStatus = QueryHelper
+						.getQueryByName("update_billing_cycle_by_billing_cycle_number");
+				List<String> queryParams = new ArrayList<>();
+				queryParams.add(pBillingCycleId);
+				lmDataAccessObject.executeUpdate(updateServiceBillingStatus, queryParams);
+			}
+		} catch (Exception ex) {
+			LOGGER.fatal("Failed to send notification Seller", ex);
+		}
+	}
+
+	public static void notificationForSubmitLogCycle(String pBillingCycleId, String pContractNumber,
+			String pBillingStartDate, String pBillingEndDate) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in afterApprovedAndSubmissionOfConsigneeLogSheetMail");
+		try {
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			int lTotalNoOfRecords = -1;
+			String lCountQuery = "SELECT COUNT(1) AS totalNoOfRecords FROM `service_aggregate_cycle` WHERE billing_cycle_id = ? AND wfStatus  NOT IN(?,?)";
+			List<String> lInputParamas = new ArrayList<>();
+			lInputParamas.add(pBillingCycleId);
+			lInputParamas.add(WorkflowConstants.AGGRIGATE_CYCLE_STATUS_CONSIGNEE_APPROVED);
+			lInputParamas.add(WorkflowConstants.AGGRIGATE_CYCLE_STATUS_SELLER_REVIEWED);
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lCountQuery, lInputParamas);
+			if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
+				lTotalNoOfRecords = Integer.valueOf(lDataList.get(0).get("totalNoOfRecords").toString());
+			}
+			JSONObject payLoadData = new JSONObject();
+			if (lTotalNoOfRecords == 0) {
+				payLoadData.put("order_number", pContractNumber);
+				payLoadData.put("billing_start_date", pBillingStartDate);
+				payLoadData.put("billing_end_date", pBillingEndDate);
+				IOrderService lIOrderService = new OrderServiceImpl();
+				Order lOrder = lIOrderService.getOrder(pContractNumber);
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+						WorkflowConstants.SERVICE_AFTER_APPROVED_AND_SUBMISSION_LOG_SHEET_EVENT_ID,
+						"AfterApprovedAndSubmissionOfLogSheet", lOrder.getContract().getNumber());
+				String updateServiceBillingStatus = QueryHelper
+						.getQueryByName("update_billing_cycle_by_billing_cycle_number");
+				List<String> queryParams = new ArrayList<>();
+				queryParams.add(pBillingCycleId);
+				lmDataAccessObject.executeUpdate(updateServiceBillingStatus, queryParams);
+			}
+
+		} catch (Exception ex) {
+			LOGGER.fatal("Failed to send notification Seller", ex);
+		}
+	}
+
+	public static void notificationForNotSubmitedLogCycle(String pBillingCycleId, String pContractNumber,
+			String pBillingStartDate, String pBillingEndDate) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in afterApprovedAndSubmissionOfConsigneeLogSheetMail");
+		try {
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			int lTotalNoOfRecords = -1;
+			String lCountQuery = QueryHelper
+					.getQueryByName("select_aggregate_cycle_count_by_billing_cycle_number_and_status");
+			List<String> lInputParamas = new ArrayList<>();
+			lInputParamas.add(pBillingCycleId);
+			lInputParamas.add(WorkflowConstants.AGGRIGATE_CYCLE_STATUS_WAITING_FOR_CONSIGNEE_REVIEW);
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lCountQuery, lInputParamas);
+			if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
+				lTotalNoOfRecords = Integer.valueOf(lDataList.get(0).get("totalNoOfRecords").toString());
+			}
+			JSONObject payLoadData = new JSONObject();
+			if (lTotalNoOfRecords > 0) {
+				payLoadData.put("order_number", pContractNumber);
+				payLoadData.put("billing_start_date", pBillingStartDate);
+				payLoadData.put("billing_end_date", pBillingEndDate);
+				IOrderService lIOrderService = new OrderServiceImpl();
+				Order lOrder = lIOrderService.getOrder(pContractNumber);
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.BUYER),
+						WorkflowConstants.SERVICE_AFTER_NOT_SUBMISSION_LOG_SHEET_EVENT_ID,
+						"AfterNotSubmissionOfLogSheet", lOrder.getContract().getNumber());
+			}
+			List<String> lInputParamasForSeller = new ArrayList<>();
+			lInputParamasForSeller.add(pBillingCycleId);
+			lInputParamasForSeller.add(WorkflowConstants.AGGRIGATE_CYCLE_STATUS_CONSIGNEE_REVIEWED);
+			List<HashMap<String, Object>> lSellerDataList = lmDataAccessObject.fetchValues(lCountQuery,
+					lInputParamasForSeller);
+			if (StringUtils.isNotEmpty(lSellerDataList) && lSellerDataList.get(0) != null) {
+				lTotalNoOfRecords = Integer.valueOf(lSellerDataList.get(0).get("totalNoOfRecords").toString());
+			}
+			JSONObject lSellerpayLoadData = new JSONObject();
+			if (lTotalNoOfRecords > 0) {
+				lSellerpayLoadData.put("order_number", pContractNumber);
+				lSellerpayLoadData.put("billing_start_date", pBillingStartDate);
+				lSellerpayLoadData.put("billing_end_date", pBillingEndDate);
+				IOrderService lIOrderService = new OrderServiceImpl();
+				Order lOrder = lIOrderService.getOrder(pContractNumber);
+				sendMail(lSellerpayLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+						WorkflowConstants.SERVICE_AFTER_NOT_SUBMISSION_LOG_SHEET_EVENT_ID,
+						"AfterNotSubmissionOfLogSheet", lOrder.getContract().getNumber());
+			}
+		} catch (Exception ex) {
+			LOGGER.fatal("Failed to send notification Seller", ex);
 		}
 	}
 }

@@ -92,8 +92,6 @@ public class SellerAmcLedgerMaster implements Serializable {
 	@Override
 	public String toString() {
 		return "SellerAmcLedgerMaster [orgId=" + orgId + ", contractNumber=" + contractNumber + ", totalValue="
-				+ totalValue + ", amcFinancialYear=" + amcFinancialYear + ", isActive=" + isActive + ", panNumber="
-				+ panNumber + "]";
+				+ totalValue + ", amcFinancialYear=" + amcFinancialYear + ", isActive=" + isActive + "]";
 	}
-
 }

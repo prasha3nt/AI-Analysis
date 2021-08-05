@@ -295,7 +295,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			try {
 				if (lFileOutputStream != null) {
 					lFileOutputStream.close();
-				}
+		}
 			} catch (Exception e) {
 				logger.fatal("Exception in requestEpbg :: ", e);
 			}
@@ -1308,7 +1308,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				try {
 					if (lFileOutputStream != null) {
 						lFileOutputStream.close();
-					}
+		}
 				} catch (Exception e) {
 					logger.fatal("Exception in bidEpbgIntimitation :: ", e);
 				}
@@ -1562,7 +1562,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			try {
 				if (input != null) {
 					input.close();
-				}
+		} 
 			} catch (Exception e) {
 				logger.fatal("Exception in getBidEpbgDocPdf:: ", e);
 			}
@@ -1617,7 +1617,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				return lResponse.build();
  			}
  		}
- 		lResponse = Response.status(404);
+ 		lResponse =Response.status(404);
 		return lResponse.build();
  	}
 
@@ -1677,7 +1677,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				return lResponse.build();
 			}
 		}
-		lResponse = Response.status(404);
+		lResponse =	Response.status(404);
 		return lResponse.build();
 	}
 

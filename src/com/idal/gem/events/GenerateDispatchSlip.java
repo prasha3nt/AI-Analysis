@@ -81,7 +81,12 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 				String lFileName = lShipment.getNumber() + ".pdf";
 
 				// call generateDispatchSlip method to generate the dispatch slip
-				generateDispatchSlip(lShipment, lOrder, lDispatchSlipTemplatePath, lDispatchSlipFilePath, lFileName);
+				if (lOrder.getAud() != null && "RAIL".equalsIgnoreCase(lOrder.getAud())) {
+					generateDispatchSlipForRailway(lShipment, lOrder, lDispatchSlipTemplatePath, lDispatchSlipFilePath, lFileName);
+				} else {
+					generateDispatchSlip(lShipment, lOrder, lDispatchSlipTemplatePath, lDispatchSlipFilePath, lFileName);
+				}
+				
 			}
 		} catch (Exception e) {
 			logger.fatal("Exception in GenerateDispatchSlip Event", e);
@@ -410,6 +415,227 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			if (logger.isDebugEnabled())
 				logger.debug("Leaving generatePDF: ");
 		}
+	}
+	
+	public static void generateDispatchSlipForRailway(Shipment pShipment, Order pOrder, String pDispatchSlipTemplatePath, String pDispatchSlipFilePath,
+			String pFileName) throws SystemException, JSONException, CConvertException {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering generateDispatchSlipForRailway: " + pShipment.getNumber());
+		File lDispatchSlipTemplateFile = new File(pDispatchSlipTemplatePath);
+		String lTempString = "";
+		StringBuilder sb = new StringBuilder();
+		try (FileReader reader = new FileReader(lDispatchSlipTemplateFile)) {
+			BufferedReader br = new BufferedReader(reader);
+			while ((lTempString = br.readLine()) != null) {
+				sb.append(lTempString);
+			}
+			br.close();
+			// call generatePDF method to generate the dispatch slip PDF
+			generatePDF(applyTemplate(sb.toString(), getJSONForRailwayTemplate(pShipment, pOrder, false)), pDispatchSlipFilePath, pFileName,
+					pShipment.getInvoiceDate());
+			if (logger.isDebugEnabled())
+				logger.debug("Leaving generateDispatchSlipForRailway: " + pShipment.getNumber());
+		} catch (IOException e) {
+			logger.fatal("Exception in generateDispatchSlipForRailway: ", e);
+			throw new SystemException("300", e);
+		}
+	}
+	
+	/**
+	 * This method is used to prepare the JSON data to process the template
+	 * @param pShipment
+	 * @param pOrder
+	 * @return {@code Map}
+	 * @throws SystemException
+	 */
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	public static Map getJSONForRailwayTemplate(Shipment pShipment, Order pOrder, boolean isPreview) throws SystemException {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering getJSONForRailwayTemplate: " + pShipment.getNumber());
+
+		Map<String, Object> lRootMap = new HashMap<>();
+		JSONObject lDispatchSlipTemplateJson = new JSONObject();
+		String lDateFormat = "dd-MMM-yyyy";
+		JSONObject lBillingAddress = null;
+		JSONObject lAccountDetails = null;
+		try {
+			lBillingAddress = new JSONObject(pShipment.getBillingAddress());
+			lAccountDetails = new JSONObject(pShipment.getAccountDetails());
+		} catch (JSONException e1) {
+			throw new SystemException("300", new Throwable());
+		}
+		SimpleDateFormat simpleDateFormat = new SimpleDateFormat(lDateFormat);
+		try {
+			BigDecimal totalFreightFee = new BigDecimal(0.0);
+			BigDecimal totalCESS = new BigDecimal(0.0);
+			BigDecimal totalCGST = new BigDecimal(0.0);
+			BigDecimal totalSGST = new BigDecimal(0.0);
+
+			Buyer lBuyer = pOrder.getBuyer();
+			Seller lSeller = pOrder.getSeller();
+			List<Consignee> lListConsignee = pOrder.getConsignees();
+
+			Consignee lConsignee = null;
+			for (Consignee llConsignee : lListConsignee) {
+				if (pShipment.getConsignee_arx_id().equals(llConsignee.getArx_user_id())) {
+					lConsignee = llConsignee;
+					break;
+				}
+				if (lConsignee != null)
+					break;
+			}
+			// add gem logo path in invoiceTemplateJson
+			lDispatchSlipTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+			// add seller details in invoiceTemplateJson
+			lDispatchSlipTemplateJson.put("seller", lSeller);
+			// check billing address details and add into billing address JSON accordingly
+			if (!lBillingAddress.has("building"))
+				lBillingAddress.put("building", "");
+			if (!lBillingAddress.has("flatDoorBlock"))
+				lBillingAddress.put("flatDoorBlock", "");
+			if (!lBillingAddress.has("roadStreetPost"))
+				lBillingAddress.put("roadStreetPost", "");
+			if (!lBillingAddress.has("areaLocality"))
+				lBillingAddress.put("areaLocality", "");
+			if (!lBillingAddress.has("townCityDistrict"))
+				lBillingAddress.put("townCityDistrict", "");
+			if (!lBillingAddress.has("state"))
+				lBillingAddress.put("state", "");
+			if (!lBillingAddress.has("pinCode"))
+				lBillingAddress.put("pinCode", "");
+			if (!lBillingAddress.has("emailId"))
+				lBillingAddress.put("emailId", "");
+			if (!lBillingAddress.has("mobileNo"))
+				lBillingAddress.put("mobileNo", "");
+			if (lBillingAddress.has("Gstin"))
+				lBillingAddress.put("Gstin", lBillingAddress.get("Gstin"));
+			else if (lBillingAddress.has("gstin"))
+				lBillingAddress.put("Gstin", lBillingAddress.get("gstin"));
+			else if (lBillingAddress.has("GSTIN"))
+				lBillingAddress.put("Gstin", lBillingAddress.get("GSTIN"));
+			else
+				lBillingAddress.put("Gstin", "");
+			
+			// add billing address details in invoiceTemplateJson
+			lDispatchSlipTemplateJson.put("billingAddress", lBillingAddress);
+			// check account details and add into invoice template JSON accordingly
+			if (!lAccountDetails.has("accountNo"))
+				lAccountDetails.put("accountNo", "");
+			if (!lAccountDetails.has("ifscCode"))
+				lAccountDetails.put("ifscCode", "");
+			// add account details in invoiceTemplateJson
+			lDispatchSlipTemplateJson.put("accountDetails", lAccountDetails);
+			// add shipment details in invoiceTemplateJson
+			lDispatchSlipTemplateJson.put("shipment", pShipment);
+			// add order details in invoiceTemplateJson
+			lDispatchSlipTemplateJson.put("order", pOrder);
+			// add buyer details in invoiceTemplateJson
+			lDispatchSlipTemplateJson.put("buyer", lBuyer);
+			// add consignee details in invoiceTemplateJson
+			lDispatchSlipTemplateJson.put("consignee", lConsignee);
+			// add formatted date in invoiceTemplateJson
+			lDispatchSlipTemplateJson.put("orderDate", simpleDateFormat.format(pOrder.getConfirmedAt()));
+			lDispatchSlipTemplateJson.put("invoiceDate", simpleDateFormat.format(pShipment.getInvoiceDate()));
+			lDispatchSlipTemplateJson.put("dispatchDate", simpleDateFormat.format(pShipment.getShipped_at()));
+			// add seller registered address's mobile number
+			String lSellerRegMobileNo = "";
+			if (StringUtils.isNotBlank(pShipment.getSellerRegMobileNo()))
+				lSellerRegMobileNo = pShipment.getSellerRegMobileNo();
+			lDispatchSlipTemplateJson.put("sellerRegMobileNo", lSellerRegMobileNo);
+
+			List itemList = new ArrayList<>();
+			JSONObject itemJson = null;
+			BigDecimal totalPrice = new BigDecimal(WorkflowConstants.GEM_ZERO);
+			for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
+				itemJson = new JSONObject();
+				ShipmentItem lShipmentItem = pShipment.getShipment_items().get(i);
+				List<OrderItem> lOrderItems = pOrder.getOrderItems();
+				OrderItem lOrderItem = null;
+				boolean freightIntensive = false;
+				for (OrderItem llOrderItem : lOrderItems) {
+					if (lShipmentItem.getOrder_item_id().equals(llOrderItem.getItemId())) {
+						lOrderItem = llOrderItem;
+						if (lOrderItem.isFrieght_intensive()) {
+							freightIntensive = true;
+						}
+						break;
+					}
+				}
+				BigDecimal itemTotalPriceWithoutFreight = new BigDecimal(0);
+				BigDecimal itemTotalPrice = new BigDecimal(0);
+
+				BigDecimal itemPricePerUnit = lOrderItem.getUnitPrice().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemCGST = lShipmentItem.getCGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemSGST_IGST_UTGST = lShipmentItem.getSGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemSGST = lShipmentItem.getB_sgst().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemIGST = lShipmentItem.getB_igst().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemUTGST = lShipmentItem.getB_utgst().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemCESS = lShipmentItem.getCESS().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lQuantity = lShipmentItem.getDispatchedQty().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				
+				totalCESS = totalCESS.add(itemCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				totalCGST = totalCGST.add(itemCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				totalSGST = totalSGST.add(itemSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				itemTotalPriceWithoutFreight = itemPricePerUnit.multiply(lQuantity).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				itemTotalPrice = itemTotalPriceWithoutFreight.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				totalPrice = totalPrice.add(itemTotalPrice).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				
+				// add item details in itemJson
+				itemJson.put("description", lOrderItem.getTitle());
+				if (lOrderItem.getHsn_code() != null && !lOrderItem.getHsn_code().equalsIgnoreCase("null")) {
+					itemJson.put("hsnCode", lOrderItem.getHsn_code());
+				} else {
+					itemJson.put("hsnCode", "-");
+				}
+				if (lShipmentItem.getExpected_delivery_date() != null)
+					itemJson.put("expectedDeliveryDate",
+							simpleDateFormat.format(lShipmentItem.getExpected_delivery_date()));
+				else
+					itemJson.put("expectedDeliveryDate", "");
+				itemJson.put("suppliedQty", lShipmentItem.getDispatchedQty());
+				itemJson.put("unitPrice", itemPricePerUnit + "");
+				itemJson.put("totalPrice", itemTotalPriceWithoutFreight + "");
+				// add item wise GST related details in itemJson
+				itemJson.put("itemCGST", itemCGST + "");
+				itemJson.put("itemSGST", itemSGST + "");
+				itemJson.put("itemIGST", itemIGST + "");
+				itemJson.put("itemUTGST", itemUTGST + "");
+				itemJson.put("itemSGST_IGST_UTGST", itemSGST_IGST_UTGST + "");
+				itemJson.put("itemCESS", itemCESS + "");
+				// add item wise freight values in itemJson
+				itemJson.put("freightIntensive", freightIntensive);
+				// add itemJson in itemList
+				itemList.add(itemJson);
+			}
+			// add totalPrice in invoiceTemplate JSON
+			lDispatchSlipTemplateJson.put("totalPrice", totalPrice + "");
+			String lQRCodeFileStoragePath = ConfigReader.getProperty("QR_CODE_STORAGE_PATH");
+			String lQRCodeFileName = pShipment.getNumber();
+			String lQRCodeFileType = "png";
+			StringBuilder lQRCodeFilePath = new StringBuilder();
+			lQRCodeFilePath.append(lQRCodeFileStoragePath);
+			lQRCodeFilePath.append(StringUtils.getDirectoryStructureByDate(pShipment.getInvoiceDate()));
+			lQRCodeFilePath.append(lQRCodeFileName);
+			lQRCodeFilePath.append(File.separator);
+			lQRCodeFilePath.append(lQRCodeFileName);
+			lQRCodeFilePath.append("_dispatchslip");
+			lQRCodeFilePath.append(".");
+			lQRCodeFilePath.append(lQRCodeFileType);
+			String lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
+			// add QRCode in invoiceTemplate JSON
+			lDispatchSlipTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
+//			lDispatchSlipTemplateJson.put("qrCodePath", "file:/D:/PDF_FILE/qr_codes/2019/10/30/3885506.png");
+			// add invoiceTemplateJson in rootMap
+			lRootMap.put("invoiceTemplate", lDispatchSlipTemplateJson);
+			// add itemList in rootMap
+			lRootMap.put("itemList", itemList);
+		} catch (Exception e) {
+			logger.fatal("Exception in getJSONForRailwayTemplate: ", e);
+			throw new SystemException("300", e);
+		}
+		if (logger.isDebugEnabled())
+			logger.debug("Leavenig getJSONForRailwayTemplate: invoice root map: " + lRootMap);
+		return lRootMap;
 	}
 
 }

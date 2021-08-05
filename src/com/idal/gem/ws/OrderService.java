@@ -74,7 +74,11 @@ public class OrderService {
 			try {
 				IOrderService orderSrv = new OrderServiceImpl();
 				Order lOrder = (Order) StringUtils.convertJsonToEntity(pOrderDetails, Order.class);
-				lResponse = orderSrv.createOrder(lOrder,pOrderDetails);
+				if (lOrder.getAud() == null) {
+					lResponse = orderSrv.createOrder(lOrder, pOrderDetails);
+				} else {
+					lResponse = orderSrv.createOrderForRailway(lOrder, pOrderDetails);
+				}
 			} catch (SystemException syex) {
 				logger.fatal("SystemException in createOrder :: ", syex);
 				try {
@@ -1276,7 +1280,6 @@ public class OrderService {
 		ResponseBuilder lResponse;
 		if (contractNumber != null) {
 			try {
-
 				IOrderService lIOrderService = new OrderServiceImpl();
 				Order lOrder = lIOrderService.getOrderOrNull(contractNumber);
 				if(lOrder != null) {
@@ -1287,12 +1290,9 @@ public class OrderService {
 				
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<String>();
-				lQueryParam.add(lPaymentId);
-
-				
+				lQueryParam.add(lPaymentId);				
 				List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery, lQueryParam);
 				if(lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
-				
 				String lTransactionDate = lPercentageQueryResult.get(0).get("TRANSACTION_DATE").toString();
 				SimpleDateFormat lTransactionDateFormat =new SimpleDateFormat("dd-MMM-yyyy");
 				Date lDateTransactionDate =  lTransactionDateFormat.parse(lTransactionDate);
@@ -1320,16 +1320,16 @@ public class OrderService {
 						return lResponse.build();
 					} else 
 						return null;
-					}
-				}else {
+				 }
+				}
+				else {
 					lResponse = Response.status(404);
 					return lResponse.build();
-					}
+				}
 				}else {
 					lResponse = Response.status(404);
 					return lResponse.build();
 				}
-				
 			} catch (SystemException syex) {
 				logger.fatal("SystemException in getPaymentReceipt :: ", syex);
 				lResponse = Response.serverError();
@@ -1630,6 +1630,57 @@ public class OrderService {
 		}
 		if (logger.isDebugEnabled()) {
 			logger.debug("leaving cancelAmendmentRequest :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/getTimeBasedOrderReport")
+	public String getTimeBasedOrderReport(String pTimeFrame) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getTimeBasedOrderReport with timeFrame : " + pTimeFrame);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			IOrderServiceHelper lIOrderServiceHelper = new OrderServiceHelperImpl();
+			lResponse = lIOrderServiceHelper.getTimeBasedOrderReport(pTimeFrame);
+		} catch (Exception e) {
+			logger.fatal("Exception in getTimeBasedOrderReport : ", e);
+		}
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/validateOrderNumber")
+	public String validateOrderNumber(String pOrderDetailJson) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in validateOrderNumber with value " + pOrderDetailJson);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lOrderDetailJson = new JSONObject(pOrderDetailJson);
+			String lOrderNumber = lOrderDetailJson.getString("orderNumber");
+			String lEncryptedOrderNumber = lOrderDetailJson.getString("encOrderNumber");
+			IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+			if (lOrderNumber != null && lEncryptedOrderNumber != null) {
+				lResponse = lOrderServiceHelper.validateOrderNumber(lOrderNumber, lEncryptedOrderNumber);
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid request.");
+			}
+
+		} catch (Exception e) {
+			logger.fatal("Exception in validateOrderNumber : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in validateOrderNumber : ", e1);
+			}
+
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving validateOrderNumber with response " + lResponse.toString());
 		}
 		return lResponse.toString();
 	}

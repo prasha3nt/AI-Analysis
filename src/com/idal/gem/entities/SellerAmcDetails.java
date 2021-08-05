@@ -91,8 +91,7 @@ public class SellerAmcDetails implements Serializable {
 	@Override
 	public String toString() {
 		return "SellerAmcDetails [orgId=" + orgId + ", paymentId=" + paymentId + ", transactionStatus="
-				+ transactionStatus + ", amcFinancialYear=" + amcFinancialYear + ", isActive=" + isActive
-				+ ", panNumber=" + panNumber + "]";
+				+ transactionStatus + ", amcFinancialYear=" + amcFinancialYear + ", isActive=" + isActive + "]";
 	}
 
 }

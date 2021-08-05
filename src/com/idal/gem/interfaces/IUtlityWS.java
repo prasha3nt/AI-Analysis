@@ -10,6 +10,7 @@ package com.idal.gem.interfaces;
 
 import java.net.UnknownHostException;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.idal.gem.exception.SystemException;
@@ -37,4 +38,6 @@ public interface IUtlityWS {
 	public JSONObject getSoftBidStatus(JSONObject pInputDetails) throws SystemException;
 	public JSONObject getBuyerFeedbacksForStartup(String pInputDetails);
 	public JSONObject doCreateServiceLogs(String pInputDetails);
+	public JSONObject insertDashboardNotification(JSONObject inputJson) throws JSONException;
+	public JSONObject updateArxSahayConcent(JSONObject pArxSellerConcent);
 }

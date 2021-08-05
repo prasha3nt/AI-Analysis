@@ -8,7 +8,10 @@
  */
 package com.idal.gem.interfaces;
 
+import org.json.JSONException;
 import org.json.JSONObject;
+
+import com.idal.gem.exception.SystemException;
 
 /**
  * 
@@ -32,4 +35,9 @@ public interface ICautionMoneyService {
 	public JSONObject getPaymentInstruction(String pPaymentDetails);
 
 	public JSONObject createPenaltyRefundDetails(String pPenaltyRefundDetails);
+	
+	public JSONObject penaltyUtility(String pOrgId, String pContractNumber, String pAmount, String pRate,
+			String pReason, String pArxSellerId) throws SystemException, JSONException;
+	
+	public JSONObject withdrawalAmount(String pAcountDetails);
 }

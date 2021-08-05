@@ -115,6 +115,11 @@ public class OrderItem extends Entity {
 	@SerializedName("pvc_enable")
 	private JsonElement pvcEnable;
 	private boolean isPvcEnable;
+	@SerializedName("railway_extra_params")
+	private JsonElement railwayExtraParams;
+	@SerializedName("svc_enable")
+	private JsonElement svcEnable;
+	private boolean isSvcEnable;
 
 	public String getContractNumber() {
 		return contractNumber;
@@ -722,6 +727,29 @@ public class OrderItem extends Entity {
 
 	public void setPvcEnable(boolean isPvcEnable) {
 		this.isPvcEnable = isPvcEnable;
+	}	
+	public JsonElement getRailwayExtraParams() {
+		return railwayExtraParams;
+	}
+
+	public void setRailwayExtraParams(JsonElement railwayExtraParams) {
+		this.railwayExtraParams = railwayExtraParams;
+	}	
+	
+	public JsonElement getSvcEnable() {
+		return svcEnable;
+	}
+
+	public void setSvcEnable(JsonElement svcEnable) {
+		this.svcEnable = svcEnable;
+	}
+	
+	public boolean isSvcEnable() {
+		return isSvcEnable;
+	}
+
+	public void setSvcEnable(boolean isSvcEnable) {
+		this.isSvcEnable = isSvcEnable;
 	}
 
 	@Override

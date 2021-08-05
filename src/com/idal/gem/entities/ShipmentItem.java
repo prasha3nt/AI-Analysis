@@ -94,6 +94,12 @@ public class ShipmentItem extends Entity {
 	@SerializedName("pvc_document_name")
 	private String pvcDocumentName;
 	private String encryptedShipmentItemId;
+	@SerializedName("railway_extra_params")
+	private JsonElement railwayExtraParams;
+	@SerializedName("svc_document_path")
+	private String svcDocumentPath;
+	@SerializedName("svc_document_name")
+	private String svcDocumentName;
 
 	public String getShipmentNumber() {
 		return number;
@@ -617,6 +623,31 @@ public class ShipmentItem extends Entity {
 
 	public void setEncryptedShipmentItemId(String encryptedShipmentItemId) {
 		this.encryptedShipmentItemId = encryptedShipmentItemId;
+	}
+	
+	public JsonElement getRailwayExtraParams() {
+		return railwayExtraParams;
+	}
+
+	public void setRailwayExtraParams(JsonElement railwayExtraParams) {
+		this.railwayExtraParams = railwayExtraParams;
+	}
+
+	
+	public String getSvcDocumentPath() {
+		return svcDocumentPath;
+	}
+
+	public void setSvcDocumentPath(String svcDocumentPath) {
+		this.svcDocumentPath = svcDocumentPath;
+	}
+
+	public String getSvcDocumentName() {
+		return svcDocumentName;
+	}
+
+	public void setSvcDocumentName(String svcDocumentName) {
+		this.svcDocumentName = svcDocumentName;
 	}
 
 	@Override

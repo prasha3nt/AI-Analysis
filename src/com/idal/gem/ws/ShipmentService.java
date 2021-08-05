@@ -935,4 +935,76 @@ public class ShipmentService {
 			return lResponse.build();
 		}
 	}
+		
+	@POST
+	@Path("/generateRailwayInvoicePreview")
+	public String generateRailwayInvoicePreview(String pShipment) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getnerateRailwayInvoicePreview in service class with shipment number " + pShipment);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			IShipmentService shipmentService = new ShipmentServiceImpl();
+			Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipment, Shipment.class);
+			lResponse = shipmentService.generateRailwayShipmentPreview(lShipment);
+		} catch (Exception exc) {
+			logger.fatal("Exception while getting data :: " + exc);
+		}
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/shipmentDispatchForRailway")
+	public String shipmentDispatchForRailway(String pShipmentDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in shipmentDispatchForRailway :: pShipmentDetails :: " + pShipmentDetails);			
+		}
+
+		JSONObject lResponse = new JSONObject();
+		if (pShipmentDetails != null) {
+			try {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipmentDetails, Shipment.class); 
+				lResponse = lShipmentService.shipmentDispatchForRailway(lShipment);
+			} catch (SystemException syex) {
+				logger.fatal("SystemException in shipmentDispatchForRailway :: ", syex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService shipmentDispatchForRailway ",e);
+				}
+
+			} catch (Exception ex) {
+				logger.fatal("Exception in ShipmentDispatch :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService shipmentDispatchForRailway ",e);
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving shipmentDispatch :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/editShipmentForRailway")
+	public String updateShipmentForRailway(String pShipment) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Enter in updateShipmentForRailway with values  ::  " + pShipment);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			IShipmentService iShipmentService = new ShipmentServiceImpl();
+			Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipment, Shipment.class);
+			lResponse = iShipmentService.shipmentEditForRailway(lShipment);
+		} catch (Exception exception) {
+			logger.fatal("Exception in Service Class :: ", exception);
+		}
+		return lResponse.toString();
+	}
 }
