@@ -527,7 +527,12 @@ public class ServiceBillingCycle extends WFEntity {
 				+ ", minWage=" + minWage + ", sellerRegMobileNo=" + sellerRegMobileNo + ", isNextCreated="
 				+ isNextCreated + ", isInvoiceGenerate=" + isInvoiceGenerate + ", placeOfSupply=" + placeOfSupply
 				+ ", placeOfSupplyState=" + placeOfSupplyState + ", supplyType=" + supplyType + ", posGstin=" + posGstin
-				+ ", seller_invoice_document_path=" + seller_invoice_document_path + ", seller_invoice_document_name="
-				+ seller_invoice_document_name + "]";
+				+ ", encryptedBillingCycleId=" + encryptedBillingCycleId + ", seller_invoice_document_path="
+				+ seller_invoice_document_path + ", seller_invoice_document_name=" + seller_invoice_document_name
+				+ ", isCompositionScheme=" + isCompositionScheme + ", isUnregisteredSeller=" + isUnregisteredSeller
+				+ ", isNormalTaxPayer=" + isNormalTaxPayer + ", displayEncryptedBillingCycleId="
+				+ displayEncryptedBillingCycleId + ", displayEsignDocuments=" + displayEsignDocuments
+				+ ", declarationType=" + declarationType + ", eInvoiceData=" + eInvoiceData + ", buyerMinistry="
+				+ buyerMinistry + "]";
 	}
 }

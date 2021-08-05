@@ -773,8 +773,8 @@ public class Order extends WFEntity {
 				+ isGenerateServiceInvoice + ", additionalDetails=" + additionalDetails + ", isEsignDone=" + isEsignDone
 				+ ", orderAmendmentDetails=" + orderAmendmentDetails + ", showFrieghtItensiveOption="
 				+ showFrieghtItensiveOption + ", isAmendment=" + isAmendment + ", panNumber=" + panNumber
-				+ ", isSellerAmcPending=" + isSellerAmcPending + ",  aud="
-				+ aud + ", railwayExtraParams=" + railwayExtraParams + "]";
+				+ ", isSellerAmcPending=" + isSellerAmcPending + ", aud=" + aud + ", railwayExtraParams="
+				+ railwayExtraParams + "]";
 	}
 
 }

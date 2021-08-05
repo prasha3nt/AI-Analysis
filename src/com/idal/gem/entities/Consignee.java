@@ -98,4 +98,12 @@ public class Consignee implements Serializable {
 	public void setGstin(String gstin) {
 		this.gstin = gstin;
 	}
+
+	@Override
+	public String toString() {
+		return "Consignee [arx_user_id=" + arx_user_id + ", post_id=" + post_id + ", shipping_address="
+				+ shipping_address + ", orderNumber=" + orderNumber + ", order_items=" + order_items + ", shipments="
+				+ shipments + ", parentShipment=" + parentShipment + ", gstin=" + gstin + "]";
+	}
+	
 }

@@ -66,4 +66,11 @@ public class Contract implements Serializable {
 	public void setEncodedNumber(String encodedNumber) {
 		this.encodedNumber = encodedNumber;
 	}
+
+	@Override
+	public String toString() {
+		return "Contract [number=" + number + ", created_at=" + created_at + ", start_date=" + start_date
+				+ ", end_date=" + end_date + ", encodedNumber=" + encodedNumber + "]";
+	}
+	
 }

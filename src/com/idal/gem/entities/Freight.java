@@ -116,4 +116,11 @@ public class Freight implements Serializable {
 		return serialVersionUID;
 	}
 
+	@Override
+	public String toString() {
+		return "Freight [CGST=" + CGST + ", SGST_UGST_IGST=" + SGST_UGST_IGST + ", SGST=" + SGST + ", UTGST=" + UTGST
+				+ ", IGST=" + IGST + ", CESS=" + CESS + ", GST=" + GST + ", value=" + value + ", totalValue="
+				+ totalValue + ", currency=" + currency + "]";
+	}
+
 }

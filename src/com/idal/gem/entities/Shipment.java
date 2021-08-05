@@ -797,7 +797,8 @@ public class Shipment extends WFEntity {
 				+ isCompositionScheme + ", isUnregisteredSeller=" + isUnregisteredSeller + ", isNormalTaxPayer="
 				+ isNormalTaxPayer + ", displayEncryptedShipmentNumber=" + displayEncryptedShipmentNumber
 				+ ", displayEsignDocuments=" + displayEsignDocuments + ", isPaymentMode=" + isPaymentMode
-				+ ", isIctVariant=" + isIctVariant + "]";
+				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
+				+ eInvoiceData + ", railwayExtraParams=" + railwayExtraParams + "]";
 	}
 
 }

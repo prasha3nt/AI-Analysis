@@ -208,4 +208,13 @@ public class ProRata implements Serializable {
 	public void setCessAmount(BigDecimal cessAmount) {
 		this.cessAmount = cessAmount;
 	}
+
+	@Override
+	public String toString() {
+		return "ProRata [CGST=" + CGST + ", SGST=" + SGST + ", UTGST=" + UTGST + ", IGST=" + IGST + ", CESS=" + CESS
+				+ ", GST=" + GST + ", value=" + value + ", totalValue=" + totalValue + ", currency=" + currency
+				+ ", taxableAmount=" + taxableAmount + ", taxRate=" + taxRate + ", cessRate=" + cessRate
+				+ ", cessPerQuantum=" + cessPerQuantum + ", roundingOff=" + roundingOff + ", sacCode=" + sacCode
+				+ ", additionalDetails=" + additionalDetails + ", cessAmount=" + cessAmount + "]";
+	}
 }

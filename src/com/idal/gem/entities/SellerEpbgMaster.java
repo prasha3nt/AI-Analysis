@@ -200,4 +200,17 @@ public class SellerEpbgMaster {
 		this.panNumber = panNumber;
 	}
 
+	@Override
+	public String toString() {
+		return "SellerEpbgMaster [organizationId=" + organizationId + ", epbgReferenceNumber=" + epbgReferenceNumber
+				+ ", sellerName=" + sellerName + ", epbgTotalLimit=" + epbgTotalLimit + ", epbgStatus=" + epbgStatus
+				+ ", epbgInitiatedDate=" + epbgInitiatedDate + ", epbgApprovedDate=" + epbgApprovedDate
+				+ ", epbgExpiredDate=" + epbgExpiredDate + ", isActive=" + isActive + ", createdDate=" + createdDate
+				+ ", modifiedDate=" + modifiedDate + ", makerId=" + makerId + ", epgbData=" + epgbData
+				+ ", epbgDocumentPath=" + epbgDocumentPath + ", requestData=" + requestData + ", responseData="
+				+ responseData + ", verificationRequestData=" + verificationRequestData + ", verificationResponseData="
+				+ verificationResponseData + ", verificationRequestDate=" + verificationRequestDate + ", panNumber="
+				+ panNumber + "]";
+	}
+
 }

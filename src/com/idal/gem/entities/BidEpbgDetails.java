@@ -120,5 +120,16 @@ public class BidEpbgDetails {
 	public void setIs_issuer_details_filled(String is_issuer_details_filled) {
 		this.is_issuer_details_filled = is_issuer_details_filled;
 	}
+	@Override
+	public String toString() {
+		return "BidEpbgDetails [transactionId=" + transactionId + ", contractNumber=" + contractNumber + ", bidNumber="
+				+ bidNumber + ", orderTotalAmount=" + orderTotalAmount + ", epbgPercentageRequired="
+				+ epbgPercentageRequired + ", epbgAmount=" + epbgAmount + ", epbgRequestDocumentPath="
+				+ epbgRequestDocumentPath + ", epbgTransactionStatus=" + epbgTransactionStatus
+				+ ", epbgTransactionMessage=" + epbgTransactionMessage + ", sellerDetails=" + sellerDetails
+				+ ", buyerDetails=" + buyerDetails + ", createdOn=" + createdOn + ", last_updated_on=" + last_updated_on
+				+ ", is_issuer_details_filled=" + is_issuer_details_filled + "]";
+	}
+	
 	
 }

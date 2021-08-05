@@ -268,7 +268,8 @@ public class LedgerMaster {
 				+ transactionPercentageCESS + ", challanNumber=" + challanNumber + ", sellerData=" + sellerData
 				+ ", createDate=" + createDate + ", modifiedDate=" + modifiedDate + ", challanStatus=" + challanStatus
 				+ ", isNewPaymentStructure=" + isNewPaymentStructure + ", isTcApplicable=" + isTcApplicable
-				+ ", isAmcApplicable=" + isAmcApplicable + "]";
+				+ ", isAmcApplicable=" + isAmcApplicable + ", panNumber=" + panNumber + ", isTdsApplicable="
+				+ isTdsApplicable + "]";
 	}
 
 }

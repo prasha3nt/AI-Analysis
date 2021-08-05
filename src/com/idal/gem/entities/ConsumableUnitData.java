@@ -99,4 +99,14 @@ public class ConsumableUnitData extends Entity {
 	public void setIs_approved(String is_approved) {
 		this.is_approved = is_approved;
 	}
+	
+	@Override
+	public String toString() {
+		return "ConsumableUnitData [consumable_unit_data_id=" + consumable_unit_data_id + ", contract_number="
+				+ contract_number + ", order_item_id=" + order_item_id + ", consignee_arx_id=" + consignee_arx_id
+				+ ", slot=" + slot + ", consumable_unit_fields_data=" + consumable_unit_fields_data + ", is_active="
+				+ is_active + ", is_defined=" + is_defined + ", wfStage=" + wfStage + ", wfStatus=" + wfStatus
+				+ ", is_approved=" + is_approved + "]";
+	}
+	
 }

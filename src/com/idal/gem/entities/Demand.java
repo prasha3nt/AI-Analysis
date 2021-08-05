@@ -36,4 +36,10 @@ public class Demand implements Serializable{
 	public void setCreated_at(Date created_at) {
 		this.created_at = created_at;
 	}
+	
+	@Override
+	public String toString() {
+		return "Demand [number=" + number + ", created_at=" + created_at + "]";
+	}
+	
 }

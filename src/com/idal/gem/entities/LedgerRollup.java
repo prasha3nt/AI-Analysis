@@ -72,4 +72,12 @@ public class LedgerRollup {
 	public void setPanNumber(String panNumber) {
 		this.panNumber = panNumber;
 	}
+
+	@Override
+	public String toString() {
+		return "LedgerRollup [organizationId=" + organizationId + ", epbgTotalLimit=" + epbgTotalLimit
+				+ ", netDebitAmount=" + netDebitAmount + ", epbgExaustedLimit=" + epbgExaustedLimit
+				+ ", currentChallanNumber=" + currentChallanNumber + ", panNumber=" + panNumber + "]";
+	}
+	
 }

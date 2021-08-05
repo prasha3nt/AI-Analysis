@@ -258,6 +258,10 @@ public class ServiceAggregateCycle extends Entity {
 				+ aggregate_cycle_start_date + ", aggregate_cycle_end_date=" + aggregate_cycle_end_date
 				+ ", aggregate_cycle_seller_data=" + aggregate_cycle_seller_data + ", aggregate_cycle_approved_data="
 				+ aggregate_cycle_approved_data + ", wfStatus=" + wfStatus + ", log_cycle_data=" + log_cycle_data
-				+ ", isNextCreated=" + isNextCreated + "]";
+				+ ", isNextCreated=" + isNextCreated + ", encryptedAggregateCycleId=" + encryptedAggregateCycleId
+				+ ", seller_comments=" + seller_comments + ", consignee_comments=" + consignee_comments
+				+ ", crac_deduction_amount=" + crac_deduction_amount + ", serviceLogsheetPath=" + serviceLogsheetPath
+				+ ", serviceLogsheetName=" + serviceLogsheetName + ", crac_capping=" + crac_capping
+				+ ", crac_deduction_total_amount=" + crac_deduction_total_amount + "]";
 	}
 }

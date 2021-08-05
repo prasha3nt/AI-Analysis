@@ -47,4 +47,9 @@ public class Frequency implements Serializable {
 	public void setBilling(Duration billing) {
 		this.billing = billing;
 	}
+
+	@Override
+	public String toString() {
+		return "Frequency [logging=" + logging + ", aggregate=" + aggregate + ", billing=" + billing + "]";
+	}
 }

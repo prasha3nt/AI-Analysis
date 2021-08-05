@@ -58,4 +58,10 @@ public class Entity  implements Serializable{
 		this.checkerId = checkerId;
 	}
 
+	@Override
+	public String toString() {
+		return "Entity [createOn=" + createOn + ", lastUpdatedOn=" + lastUpdatedOn + ", makerId=" + makerId
+				+ ", checkerId=" + checkerId + "]";
+	}
+
 }

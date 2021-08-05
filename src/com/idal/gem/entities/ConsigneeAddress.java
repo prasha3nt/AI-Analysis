@@ -113,6 +113,12 @@ public class ConsigneeAddress implements Serializable{
 		this.area = area;
 	}
 	
-	
+	@Override
+	public String toString() {
+		return "ConsigneeAddress [id=" + id + ", name=" + name + ", email=" + email + ", nick_name=" + nick_name
+				+ ", address=" + address + ", area=" + area + ", city=" + city + ", state=" + state + ", zip=" + zip
+				+ ", country=" + country + ", landmark=" + landmark + ", landline=" + landline + ", mobile=" + mobile
+				+ "]";
+	}
 	
 }

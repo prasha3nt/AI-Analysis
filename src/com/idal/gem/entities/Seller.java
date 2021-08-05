@@ -290,7 +290,8 @@ public class Seller implements Serializable {
 				+ IFSCCode + ", bankName=" + bankName + ", gstin=" + gstin + ", billing_address=" + billing_address
 				+ ", orderTransactionEbgEnabled=" + orderTransactionEbgEnabled + ", isExemptedFromTransactionCharges="
 				+ isExemptedFromTransactionCharges + ", isStartupVerified=" + isStartupVerified + ", is_msme_verified="
-				+ is_msme_verified + ", secondarySellerDetails=" + secondarySellerDetails + "]";
+				+ is_msme_verified + ", secondarySellerDetails=" + secondarySellerDetails + ", panNumber=" + panNumber
+				+ ", isPanVerified=" + isPanVerified + "]";
 	}
 
 }

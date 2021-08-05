@@ -50,4 +50,9 @@ public class PaymentPlan implements Serializable {
 		this.percentage = percentage;
 	}
 
+	@Override
+	public String toString() {
+		return "PaymentPlan [stage=" + stage + ", mode=" + mode + ", percentage=" + percentage + "]";
+	}
+
 }
