@@ -5396,7 +5396,8 @@ public class OrderServiceImpl implements IOrderService {
 			if (!isSellerPaidAmc) {
 				boolean isSellerAmcPending = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);
 				if (isSellerAmcPending) {
-					throw new SystemException("1001", "Please wait for the Bank confirmation pending on the Annual Milestone charges (AMC) payment made by You to GeM. You can accept this order once the Bank confirmation is received.");
+					throw new SystemException("1001", "You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with another Order. Please wait for the Payment confirmation from bank. "
+							+ "In case you have not completed the previous AMC payment, please cancel the Payment Transaction for that Order.");
 				}
 				BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				if (lTotalInCurrentFy.compareTo(lAmcLimit) == 1 || lTotalInCurrentFy.compareTo(lAmcLimit) == 0) {
