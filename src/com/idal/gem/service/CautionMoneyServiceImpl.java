@@ -21,6 +21,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
+//import org.json.JSONObject;
 import org.json.JSONObject;
 
 import com.idal.gem.exception.SystemException;
@@ -956,10 +957,11 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		
 		try {
 			if (StringUtils.isNotBlank(pAcountDetails)) {
+				 
 				JSONObject lInputJson = new JSONObject(pAcountDetails);
-				BigDecimal lAmount = new BigDecimal(lInputJson.getString("amount"));
+				Double lAmount=new Double(lInputJson.getString("amount"));
 				Long lTimeStamp = new Date().getTime();
-
+				
 				JSONObject lRequestJSON = new JSONObject();
 				JSONObject lDataJSON = new JSONObject();
 				lDataJSON.put("merchantId", lInputJson.getString("merchantId"));
