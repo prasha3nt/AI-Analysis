@@ -2786,8 +2786,8 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					lOrder.setIsSlabWiseTcApplicable(lResultSet.getString("is_slab_wise_tc_applicable"));
 					lOrder.setNewContractEndDate((lResultSet.getTimestamp("new_contract_end_date")));
-					lOrder.setIsSellerAmcPending(new RevenueServiceImpl().isSellerAmcPending(lOrder.getPanNumber(),
-							DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn())) ? "YES" : "NO");
+					lOrder.setIsSellerAmcPending((Boolean) new RevenueServiceImpl().isSellerAmcPending(lOrder.getPanNumber(),
+							DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn())).get("result") ? "YES" : "NO");
 					if (lResultSet.getString("order_source") != null
 							&& !lResultSet.getString("order_source").equals("")) {
 						lOrder.setAud(lResultSet.getString("order_source"));
@@ -5395,10 +5395,11 @@ public class OrderServiceImpl implements IOrderService {
 			}
 			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(), lFinancialYear);
 			if (!isSellerPaidAmc) {
-				boolean isSellerAmcPending = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);
+				 Map<String, Object> lResult = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);
+				 boolean isSellerAmcPending = (Boolean) lResult.get("result");
 				if (isSellerAmcPending) {
-					throw new SystemException("1001", "You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with another Order. Please wait for the Payment confirmation from bank. "
-							+ "In case you have not completed the previous AMC payment, please cancel the Payment Transaction for that Order.");
+					throw new SystemException("1001", "You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with "
+							+ "Order no " + lResult.get("contract_number") + " Please wait for the Payment confirmation from bank. In case you have not completed the previous AMC payment, please cancel the Payment Transaction for that Order.");
 				}
 				BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				if (lTotalInCurrentFy.compareTo(lAmcLimit) == 1 || lTotalInCurrentFy.compareTo(lAmcLimit) == 0) {

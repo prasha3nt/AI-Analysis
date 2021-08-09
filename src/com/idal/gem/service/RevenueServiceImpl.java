@@ -58,7 +58,7 @@ public class RevenueServiceImpl implements IRevenueService {
 		}
 		boolean isSellerPaidAmc = false;
 		try {
-			isSellerPaidAmc = this.isRecordPresent(pPanNumber, pFinancialYear ,"Success");
+			isSellerPaidAmc = (Boolean) this.isRecordPresent(pPanNumber, pFinancialYear ,"Success").get("result");
 		} catch (Exception e) {
 			logger.fatal("Exception in isSellerPaidAmc : ", e);
 			throw new SystemException("101","Exception in isSellerPaidAmc : " + e.getMessage());
@@ -69,9 +69,11 @@ public class RevenueServiceImpl implements IRevenueService {
 		return isSellerPaidAmc;
 	}
 	
-	private boolean isRecordPresent(String pPanNumber, String pFinancialYear, String pStatus) throws Exception {
-		boolean lResult = false;
-		String lAmcDetailsQuery = "select count(1) as count from ot_seller_amc_details where pan_number = ? and amc_fy = ? and is_active = ? and transaction_status = ?";
+	private Map<String, Object> isRecordPresent(String pPanNumber, String pFinancialYear, String pStatus) throws Exception {
+		Map<String, Object> lResult= new HashMap<String, Object>();
+		lResult.put("result", false);
+		String lAmcDetailsQuery = "select b.contract_number from ot_seller_amc_details a inner join order_payment_transaction b on b.PAYMENT_ID = a.PAYMENT_ID"
+				+ " where a.pan_number = ? and a.amc_fy = ? and a.is_active = ? and a.transaction_status = ?";
 		List<String> lQueryParams = new ArrayList<>();
 		lQueryParams.add(pPanNumber);
 		lQueryParams.add(pFinancialYear);
@@ -79,31 +81,31 @@ public class RevenueServiceImpl implements IRevenueService {
 		lQueryParams.add(pStatus);
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAmcDetailsQuery, lQueryParams);
-		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null
-				&& Integer.parseInt(lDataList.get(0).get("count").toString()) > 0) {
-			lResult = true;
+		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
+			lResult.put("contract_number",lDataList.get(0).get("contract_number"));
+			lResult.put("result",true);			
 		}
 
 		return lResult;
 	}
 	
 	@Override
-	public boolean isSellerAmcPending(String pPanNumber, String pFinancialYear) throws SystemException {
+	public Map<String, Object> isSellerAmcPending(String pPanNumber, String pFinancialYear) throws SystemException {
 		if (logger.isDebugEnabled()) {
 			logger.debug("Entering in isSellerAmcPending : pPanNumber : " + pPanNumber + " : pFinancialYear : " + pFinancialYear);
 		}
-		boolean isSellerAmcPending = false;
-		
+		Map<String, Object>  isSellerAmcPendingDetails = new HashMap<String, Object>();
+		isSellerAmcPendingDetails.put("result", false);
 		try {
-				isSellerAmcPending = this.isRecordPresent(pPanNumber, pFinancialYear, "Pending");
+			isSellerAmcPendingDetails = this.isRecordPresent(pPanNumber, pFinancialYear, "Pending");
 		} catch (Exception e) {
 			logger.fatal("Exception in isSellerAmcPending : ", e);
 			throw new SystemException("101","Exception in isSellerAmcPending : " + e.getMessage());
 		}
 		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving isSellerAmcPending : isSellerAmcPending : " + isSellerAmcPending);
+			logger.debug("Leaving isSellerAmcPending : isSellerAmcPendingDetails : " + isSellerAmcPendingDetails);
 		}
-		return isSellerAmcPending;
+		return isSellerAmcPendingDetails;
 	}
 
 	@Override
