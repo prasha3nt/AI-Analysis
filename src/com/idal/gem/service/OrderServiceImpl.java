@@ -1658,14 +1658,14 @@ public class OrderServiceImpl implements IOrderService {
 		HashMap<String,Shipment> lShipments = new HashMap<String,Shipment>();
 		HashMap<String,ShipmentItem> lShipmentItems = new HashMap<String,ShipmentItem>();
 		HashMap<String, OrderAmendmentDetails> lOrderAmendmentDetailsMap = new HashMap<String, OrderAmendmentDetails>();
-		LinkedHashMap<String, OrderDeliverySlotDetails> lDeliverySlotDetails = this.getOrderDeliverySlots(pOrderId);
+		LocalDate lCurrentDate = LocalDate.now();
+		LinkedHashMap<String, OrderDeliverySlotDetails> lDeliverySlotDetails = this.getOrderDeliverySlots(pOrderId, lCurrentDate);
 		BigDecimal lZeroBigDecimal = new BigDecimal(WorkflowConstants.GEM_ZERO);
 		LocalDate lSupplementaryInvoiceStart = StringUtils
 				.getDateFromString(ConfigReader.getProperty("SUPPLEMENTARY_INVOICE_START_DATE")).toInstant()
 				.atZone(ZoneId.systemDefault()).toLocalDate();
 		LocalDate lInvoiceCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("INVOICE_CUTOFF"))
 				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-		LocalDate lCurrentDate = LocalDate.now();
 		Date lMaxExpectedDeliveryDate = null;
 		LocalDate lOrderCreatedOn = null;
 		LocalDate lStaggeredDeliveryCutOffDate = StringUtils
@@ -1784,6 +1784,7 @@ public class OrderServiceImpl implements IOrderService {
 							&& !lResultSet.getString("order_source").equals("")) {
 						lOrder.setAud(lResultSet.getString("order_source"));
 					}
+					lOrder.setAllowSlotInvoicing(lDeliverySlotDetails.size() > 0);
 					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
@@ -2785,8 +2786,8 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					lOrder.setIsSlabWiseTcApplicable(lResultSet.getString("is_slab_wise_tc_applicable"));
 					lOrder.setNewContractEndDate((lResultSet.getTimestamp("new_contract_end_date")));
-					lOrder.setIsSellerAmcPending(new RevenueServiceImpl().isSellerAmcPending(lOrder.getPanNumber(),
-							DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn())) ? "YES" : "NO");
+					lOrder.setIsSellerAmcPending((Boolean) new RevenueServiceImpl().isSellerAmcPending(lOrder.getPanNumber(),
+							DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn())).get("result") ? "YES" : "NO");
 					if (lResultSet.getString("order_source") != null
 							&& !lResultSet.getString("order_source").equals("")) {
 						lOrder.setAud(lResultSet.getString("order_source"));
@@ -5394,10 +5395,11 @@ public class OrderServiceImpl implements IOrderService {
 			}
 			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(), lFinancialYear);
 			if (!isSellerPaidAmc) {
-				boolean isSellerAmcPending = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);
+				 Map<String, Object> lResult = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);
+				 boolean isSellerAmcPending = (Boolean) lResult.get("result");
 				if (isSellerAmcPending) {
-					throw new SystemException("1001", "You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with another Order. Please wait for the Payment confirmation from bank. "
-							+ "In case you have not completed the previous AMC payment, please cancel the Payment Transaction for that Order.");
+					throw new SystemException("1001", "You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with "
+							+ "Order no " + lResult.get("contract_number") + " Please wait for the Payment confirmation from bank. In case you have not completed the previous AMC payment, please cancel the Payment Transaction for that Order.");
 				}
 				BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				if (lTotalInCurrentFy.compareTo(lAmcLimit) == 1 || lTotalInCurrentFy.compareTo(lAmcLimit) == 0) {
@@ -8076,7 +8078,7 @@ public class OrderServiceImpl implements IOrderService {
 		return lResponse;
 	}
 
-	private LinkedHashMap<String, OrderDeliverySlotDetails> getOrderDeliverySlots(String pOrderId)
+	private LinkedHashMap<String, OrderDeliverySlotDetails> getOrderDeliverySlots(String pOrderId, LocalDate pCurrentDate)
 			throws SystemException {
 		LinkedHashMap<String, OrderDeliverySlotDetails> lDeliverySlotMap = new LinkedHashMap<>();
 		try {
@@ -8088,6 +8090,7 @@ public class OrderServiceImpl implements IOrderService {
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lDelivreySlotQuery, lInputParam);
 			if (StringUtils.isNotEmpty(lDataList)) {
 				OrderDeliverySlotDetails lDeliverySlot;
+				Date lMaxDeliveryDate = null;
 				for (HashMap<String, Object> lResultRow : lDataList) {
 					lDeliverySlot = new OrderDeliverySlotDetails();
 					lDeliverySlot.setId(lResultRow.get("id").toString());
@@ -8099,7 +8102,9 @@ public class OrderServiceImpl implements IOrderService {
 					lDeliverySlot.setQuantity(new BigDecimal(lResultRow.get("quantity").toString()));
 					lDeliverySlot.setPendingQty(new BigDecimal(lResultRow.get("quantity").toString()));
 					lDeliverySlot.setMinDeliveryDate(Timestamp.valueOf(lResultRow.get("min_delivery_date").toString()));
-					lDeliverySlot.setMaxDeliveryDate(Timestamp.valueOf(lResultRow.get("max_delivery_date").toString()));
+					lMaxDeliveryDate = Timestamp.valueOf(lResultRow.get("max_delivery_date").toString());
+					lDeliverySlot.setMaxDeliveryDate(lMaxDeliveryDate);
+					lDeliverySlot.setDisplaySlot(!(pCurrentDate.isAfter(lMaxDeliveryDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate())) || pCurrentDate.isEqual(lMaxDeliveryDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()));
 					lDeliverySlot.setIsActive(lResultRow.get("isActive").toString());
 					lDeliverySlotMap.put(lResultRow.get("id").toString(), lDeliverySlot);
 				}

@@ -30,7 +30,7 @@ import com.idal.gem.exception.SystemException;
 public interface IRevenueService {
 	public boolean isSellerPaidAmc(String pPanNumber, String pFinancialYear) throws SystemException;
 
-	public boolean isSellerAmcPending(String pPanNumber, String pFinancialYear) throws SystemException;
+	public Map<String, Object> isSellerAmcPending(String pPanNumber, String pFinancialYear) throws SystemException;
 
 	public String getOrderTotalForCurrentFinancialYear(String pPanNumber, String pAmcFy) throws SystemException;
 

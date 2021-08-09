@@ -118,8 +118,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				IOrderService lIOrderService = new OrderServiceImpl();
 				Order lOrder = lIOrderService.getOrder(pAmendmentDetailsJSON.getString("contract_number"));
 				boolean allowSlotInvoicing = false;
-				if(pAmendmentDetailsJSON.has("allow_slot_invoicing"))
-				allowSlotInvoicing = pAmendmentDetailsJSON.getBoolean("allow_slot_invoicing");
+				if (pAmendmentDetailsJSON.has("allow_slot_invoicing"))
+					allowSlotInvoicing = pAmendmentDetailsJSON.getBoolean("allow_slot_invoicing");
 				if (lOrder != null) {
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 					JSONObject lAmendmentJSON = pAmendmentDetailsJSON.getJSONObject("amendment");
@@ -143,99 +143,113 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					JSONObject lConsigneesJSON = new JSONObject();
 					JSONArray lConsigneesOrderItemsArray = new JSONArray();
 					JSONArray lConsigneesJSONArray = lAmendmentJSON.getJSONArray("consignees");
-				if(!allowSlotInvoicing) {
-					List<List> lShipmentItemUpdateParamsList = new ArrayList<List>();
-					List lShipmentItemUpdateParams = null;
-					List<Consignee> lConsignees = lOrder.getConsignees();
-					for (int i = 0; i < lConsigneesJSONArray.length(); i++) {
-						lConsigneesJSON = lConsigneesJSONArray.getJSONObject(i);
-						lConsigneesOrderItemsArray = lConsigneesJSON.getJSONArray("order_items");
-						for (Consignee lConsignee : lConsignees) {
-							if (lConsignee.getPost_id().equalsIgnoreCase(lConsigneesJSON.getString("post_id"))) {
-								Shipment lShipment = lConsignee.getParentShipment();
-								if (lShipment.getParentShipmentNumber().equalsIgnoreCase("-1")) {
-									List<ShipmentItem> lShipmentItems = lShipment.getShipment_items();
-									for (int j = 0; j < lConsigneesOrderItemsArray.length(); j++) {
-										JSONObject lShipmentItemObject = lConsigneesOrderItemsArray.getJSONObject(j);
-										if (lShipmentItemObject.has("delivery_date")
-												&& !lShipmentItemObject.isNull("delivery_date")
-												&& lShipmentItemObject.optString("delivery_date") != null) {
-											for (ShipmentItem lShipmentItem : lShipmentItems) {
-												if (lShipmentItem.getOrder_item_id()
-														.equalsIgnoreCase(lShipmentItemObject.getString("id"))) {
-													lShipmentItemUpdateParams = new ArrayList<>();
-													String lExpectedDeliveryDate = lShipmentItemObject
-															.getString("delivery_date");
-													lShipmentItemUpdateParams
-															.add(StringUtils.getDateFromString(lExpectedDeliveryDate));
-													lShipmentItemUpdateParams.add(lShipmentItem.getItemId());
-													lShipmentItemUpdateParamsList.add(lShipmentItemUpdateParams);
+						List<List> lShipmentItemUpdateParamsList = new ArrayList<List>();
+						List lShipmentItemUpdateParams = null;
+						List<Consignee> lConsignees = lOrder.getConsignees();
+						for (int i = 0; i < lConsigneesJSONArray.length(); i++) {
+							lConsigneesJSON = lConsigneesJSONArray.getJSONObject(i);
+							lConsigneesOrderItemsArray = lConsigneesJSON.getJSONArray("order_items");
+							for (Consignee lConsignee : lConsignees) {
+								if (lConsignee.getPost_id().equalsIgnoreCase(lConsigneesJSON.getString("post_id"))) {
+									Shipment lShipment = lConsignee.getParentShipment();
+									Date lMaxDeliveryDate = null;
+									if (allowSlotInvoicing) {
+										JSONArray lDeliverySlotsArray = new JSONArray();
+										JSONObject lDeliveryObject = new JSONObject();
+										List<List> lDeliverySlotsUpdateParamsList = new ArrayList<List>();
+										List lDeliverySlotsUpdateParams = null;
+										Date lMaxDeliverySlotDate = null;
+										for (int lOrderItemCount = 0; lOrderItemCount < lConsigneesOrderItemsArray
+												.length(); lOrderItemCount++) {
+											if (lConsigneesOrderItemsArray.getJSONObject(lOrderItemCount)
+													.has("delivery_slots")) {
+												lDeliverySlotsArray = lConsigneesOrderItemsArray
+														.getJSONObject(lOrderItemCount).getJSONArray("delivery_slots");
+												for (int lDeliveryCount = 0; lDeliveryCount < lDeliverySlotsArray
+														.length(); lDeliveryCount++) {
+													lDeliveryObject = lDeliverySlotsArray.getJSONObject(lDeliveryCount);
+													lMaxDeliverySlotDate = StringUtils.getDateFromString(
+															lDeliveryObject.getString("max_delivery_date"));
+													lDeliverySlotsUpdateParams = new ArrayList<List>();
+													lDeliverySlotsUpdateParams.add(StringUtils.getDateFromString(
+															lDeliveryObject.getString("min_delivery_date")));
+													lDeliverySlotsUpdateParams.add(lMaxDeliverySlotDate);
+													lDeliverySlotsUpdateParams
+															.add(lDeliveryObject.getString("slot_id"));
+													lDeliverySlotsUpdateParams
+															.add(lConsigneesJSON.getString("post_id"));
+													lDeliverySlotsUpdateParams.add(lOrder.getContract().getNumber());
+													lDeliverySlotsUpdateParamsList.add(lDeliverySlotsUpdateParams);
+													if (lMaxDeliveryDate == null) {
+														lMaxDeliveryDate = lMaxDeliverySlotDate;
+													} else if (lMaxDeliverySlotDate.compareTo(lMaxDeliveryDate) > 0) {
+														lMaxDeliveryDate = lMaxDeliverySlotDate;
+													}
+													lMaxDeliverySlotDate = null;
+												}
+											}
+										}
+
+										if (!lDeliverySlotsUpdateParamsList.isEmpty()) {
+											String lUpdateDeliverySlots = QueryHelper
+													.getQueryByName("update_delivery_slots");
+											int[] lUpdateRecordCount = lmDataAccessObject.batchExecution(
+													lUpdateDeliverySlots, lDeliverySlotsUpdateParamsList);
+											for (int count : lUpdateRecordCount) {
+												if (count == 0) {
+													throw new Exception("Exception while updating delivery slots");
 												}
 											}
 										} else {
-											throw new Exception("Invalid Order Item Object");
+											throw new Exception("No record found to updating delivery slots");
+										}
+									}
+
+									if (lShipment.getParentShipmentNumber().equalsIgnoreCase("-1")) {
+										List<ShipmentItem> lShipmentItems = lShipment.getShipment_items();
+										for (int j = 0; j < lConsigneesOrderItemsArray.length(); j++) {
+											JSONObject lShipmentItemObject = lConsigneesOrderItemsArray
+													.getJSONObject(j);
+												for (ShipmentItem lShipmentItem : lShipmentItems) {
+													if (lShipmentItem.getOrder_item_id()
+															.equalsIgnoreCase(lShipmentItemObject.getString("id"))) {
+														lShipmentItemUpdateParams = new ArrayList<>();
+														if (!allowSlotInvoicing && lShipmentItemObject.has("delivery_date")
+																&& !lShipmentItemObject.isNull("delivery_date")
+																&& lShipmentItemObject.optString("delivery_date") != null) {
+															String lExpectedDeliveryDate = lShipmentItemObject
+																	.getString("delivery_date");
+															lShipmentItemUpdateParams.add(StringUtils
+																	.getDateFromString(lExpectedDeliveryDate));
+														} else if (allowSlotInvoicing) {
+															lShipmentItemUpdateParams.add(lMaxDeliveryDate);
+														} else {
+															throw new Exception("Invalid Order Item Object");
+														}
+														lShipmentItemUpdateParams.add(lShipmentItem.getItemId());
+														lShipmentItemUpdateParamsList.add(lShipmentItemUpdateParams);
+													}
+												}
 										}
 									}
 								}
+							}
+						}
 
-							}
-						}
-					}
-					
-					if (!lShipmentItemUpdateParamsList.isEmpty()) {
-						String lUpdateShipmentItemQuery = QueryHelper
-								.getQueryByName("update_shipment_item_with_delivery_date");
-						int[] lUpdateRecordCount = lmDataAccessObject.batchExecution(lUpdateShipmentItemQuery,
-								lShipmentItemUpdateParamsList);
-						for (int count : lUpdateRecordCount) {
-							if (count == 0) {
-								throw new Exception("Exception while updating shipment item");
-							}
-						}
-					} else {
-						throw new Exception("No record found to update shipment item");
-						}
-					}
-					else if(allowSlotInvoicing) {
-					JSONArray lDeliverySlotsArray = new JSONArray();
-					JSONObject lDeliveryObject =  new JSONObject();
-					List<List> lDeliverySlotsUpdateParamsList = new ArrayList<List>();
-					List lDeliverySlotsUpdateParams = null;
-					 lConsigneesJSON = new JSONObject();
-					 lConsigneesOrderItemsArray = new JSONArray();
-					for (int i = 0; i < lConsigneesJSONArray.length(); i++) {
-						lConsigneesJSON = lConsigneesJSONArray.getJSONObject(i);
-						lConsigneesOrderItemsArray = lConsigneesJSON.getJSONArray("order_items");
-						for (int lOrderItemCount = 0; lOrderItemCount < lConsigneesOrderItemsArray.length(); lOrderItemCount++) {
-							if(lConsigneesOrderItemsArray.getJSONObject(lOrderItemCount).has("delivery_slots")){
-								lDeliverySlotsArray = lConsigneesOrderItemsArray.getJSONObject(lOrderItemCount).getJSONArray("delivery_slots");
-								for(int lDeliveryCount = 0; lDeliveryCount< lDeliverySlotsArray.length();lDeliveryCount++) {
-									lDeliveryObject = lDeliverySlotsArray.getJSONObject(lDeliveryCount);
-									lDeliverySlotsUpdateParams =  new ArrayList<List>();
-									lDeliverySlotsUpdateParams.add(StringUtils.getDateFromString(lDeliveryObject.getString("min_delivery_date")));
-									lDeliverySlotsUpdateParams.add(StringUtils.getDateFromString(lDeliveryObject.getString("max_delivery_date")));
-									lDeliverySlotsUpdateParams.add(lDeliveryObject.getString("slot_id"));
-									lDeliverySlotsUpdateParams.add(lConsigneesJSON.getString("post_id"));
-									lDeliverySlotsUpdateParams.add(lOrder.getContract().getNumber());
-									lDeliverySlotsUpdateParamsList.add(lDeliverySlotsUpdateParams);
+						if (!lShipmentItemUpdateParamsList.isEmpty()) {
+							String lUpdateShipmentItemQuery = QueryHelper
+									.getQueryByName("update_shipment_item_with_delivery_date");
+							int[] lUpdateRecordCount = lmDataAccessObject.batchExecution(lUpdateShipmentItemQuery,
+									lShipmentItemUpdateParamsList);
+							for (int count : lUpdateRecordCount) {
+								if (count == 0) {
+									throw new Exception("Exception while updating shipment item");
 								}
-							}							
-						}						
-					}
-					if (!lDeliverySlotsUpdateParamsList.isEmpty()) {
-						String lUpdateDeliverySlots = QueryHelper
-								.getQueryByName("update_delivery_slots");
-						int[] lUpdateRecordCount = lmDataAccessObject.batchExecution(lUpdateDeliverySlots,
-								lDeliverySlotsUpdateParamsList);
-						for (int count : lUpdateRecordCount) {
-							if (count == 0) {
-								throw new Exception("Exception while updating delivery slots");
 							}
+						} else {
+							throw new Exception("No record found to update shipment item");
 						}
-					} else {
-						throw new Exception("No record found to updating delivery slots");
-					}
-				}
+
 					lTransactionManager.commit();
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order amendment updated successfully");
