@@ -959,8 +959,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			if (StringUtils.isNotBlank(pAcountDetails)) {
 				 
 				JSONObject lInputJson = new JSONObject(pAcountDetails);
-				//Double lAmount=new Double(lInputJson.getString("amount"));
-				Double lAmount=new Double("10");
+				Double lAmount=new Double(lInputJson.getString("amount"));
 				Long lTimeStamp = new Date().getTime();
 				
 				JSONObject lRequestJSON = new JSONObject();
