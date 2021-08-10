@@ -959,7 +959,8 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			if (StringUtils.isNotBlank(pAcountDetails)) {
 				 
 				JSONObject lInputJson = new JSONObject(pAcountDetails);
-				Double lAmount=new Double(lInputJson.getString("amount"));
+				//Double lAmount=new Double(lInputJson.getString("amount"));
+				Double lAmount=new Double("10");
 				Long lTimeStamp = new Date().getTime();
 				
 				JSONObject lRequestJSON = new JSONObject();
@@ -1016,14 +1017,17 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 						lResponse.put("request_id", lResponseJSON.getJSONObject("serviceresponse").get("requestId"));
 						lResponse.put("status", lResponseJSON.getJSONObject("serviceresponse").get("status"));
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
-					} else {
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.THE_TRANSACTION_HAS_BEEN_SUCCESSFUL);
+					} else if(lResponseCode ==906) {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.CONNECTION_TIME_OUT_FROM_BANK);
+					}else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL);
 					}
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL);
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
