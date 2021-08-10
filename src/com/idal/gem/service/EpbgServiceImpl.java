@@ -198,6 +198,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			lRequest.put("epbg_seller_company_details", lOrder.getSeller().getOrganizationName());
 			lRequest.put("epbg_buyer_id", "999999");
 			lRequest.put("epbg_buyer_org_details", "NA");
+			lRequest.put("bid_number", lOrder.getBidEpbgDetails().getBidNumber());
 			logger.debug("requestEpbg : lRequest : " + lRequest);
 			// call request EPBG transaction URL
 			String lStringResponse = WebServiceUtil.getResponse(
