@@ -1086,4 +1086,34 @@ public class RevenueServiceImpl implements IRevenueService {
 		return lResult;
 	}
 
+	@Override
+	public boolean isTransactionInitiated(String pContractNumber) throws SystemException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in isTransactionInitiated : pContractNumber : " + pContractNumber );
+		}
+		boolean lResult = false;
+		try {
+			String lQuery = QueryHelper.getQueryByName("select_pending_transaction_count");
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List<String> lQueryParam = new ArrayList<String>();
+			lQueryParam.add(pContractNumber);
+			lQueryParam.add(WorkflowConstants.TDS_PAYMENT_STATUS_PENDING);
+			List<HashMap<String, Object>> lResultList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+			if(StringUtils.isNotEmpty(lResultList)) {
+				lResult  = Integer.valueOf(lResultList.get(0).get("pendingRecordCount").toString()) != 0;
+			} else {
+				throw new Exception("Error while fetching trnasction details");
+			}
+		} catch (Exception e) {
+			logger.debug("Exception in  isTransactionInitiated: " + e);
+			throw new SystemException("Error in isTransactionInitiated while fetching data", e);
+		}
+		
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving isTransactionInitiated : pContractNumber : " + pContractNumber + " lResult: " + lResult);
+		}
+		
+		return lResult;
+	}
+	
 }
