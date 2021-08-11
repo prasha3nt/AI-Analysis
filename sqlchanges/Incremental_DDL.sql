@@ -1929,7 +1929,7 @@ INSERT INTO `form_item_definition` VALUES ('UPLOAD_TDS_DASHBOARD_FORM', 'UPLOAD_
 INSERT INTO `view_template_master` VALUES ('UPLOAD_TDS_TEMPLATE', 'A', 'UPLOAD_TDS_TEMPLATE', 'templates/gem/fulfilment/upload_tds_certificate_temp.cttpl');
 ----------------------------GEMFMT-1494----------------------------
 ----------------------------GEMFMT-1740----------------------------
-INSERT INTO `fulfilment_prod`.`configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('TDS_CUT_OFF_DATE', '2021-08-01T00:00:00', 'Y', 'Y');
+INSERT INTO `fulfilment_prod`.`configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('TDS_CUT_OFF_DATE', '2021-08-12T00:00:00', 'Y', 'Y');
 
 ALTER TABLE `order_payment_transaction` 
 ADD COLUMN `is_tds_applicable` TINYINT(1) NOT NULL DEFAULT '0' AFTER `is_amc_applicable`;
