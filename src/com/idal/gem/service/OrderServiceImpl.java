@@ -5948,11 +5948,18 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setWfAction("paymentSuccessful");
 					lOrder.setPaymentId(lBillNumber);
 					lOrder.setPaymentTransactionCharge(new BigDecimal(lAmountPaid));
-					lIOrderService.updateOrderPaymentStatus(lOrder);
+					JSONObject lOrderPaymentResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
 
 					lFinancialYear =  DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 					
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
+						lTransactionManager.rollback();		
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
+						lPaymentStatus = WorkflowConstants.PENDING;
+					} else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					}
+					
 				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
 					/*IOrderService lIOrderService = new OrderServiceImpl();
 					Order lOrder = lIOrderService.getOrder(lOrderId);
@@ -5960,7 +5967,7 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setPaymentTransactionCharge(new BigDecimal(lAmountPaid));
 					lOrder.setWfAction("paymentPending");
 					lIOrderService.updateOrderPaymentStatus(lOrder);*/
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, "PENDING");
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
 				} else if (lPaymentStatus.equalsIgnoreCase("Failure") || lPaymentStatus.equalsIgnoreCase("Aborted")
 						|| lPaymentStatus.equalsIgnoreCase("Cancelled") || lPaymentStatus.equalsIgnoreCase("Invalid")
 						|| lPaymentStatus.equalsIgnoreCase("Unsuccessful")
@@ -5968,13 +5975,18 @@ public class OrderServiceImpl implements IOrderService {
 					IOrderService lIOrderService = new OrderServiceImpl();
 					Order lOrder = lIOrderService.getOrder(lOrderId);
 					lOrder.setWfAction("paymentFailed");
-					lIOrderService.updateOrderPaymentStatus(lOrder);
+					JSONObject lOrderPaymentResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
 					if (lPayloadData.has("payment_remarks"))
 						lResponseMessage = lPayloadData.getString("payment_remarks");
 
 					lFinancialYear =  DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
-					
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
+						lTransactionManager.rollback();		
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
+						lPaymentStatus = WorkflowConstants.PENDING;
+					} else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					}
 				}
 				lResponse.put("data", lPayloadData);
 				lTransactionManager.commit();
