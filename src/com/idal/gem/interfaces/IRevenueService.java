@@ -58,4 +58,6 @@ public interface IRevenueService {
 	
 	public Map<String, BigDecimal> cumulativeTranscationAndTdsCharges(String pPanNumber, String pFinancialYear)
 			throws SystemException;
+	
+	public boolean isTransactionInitiated(String pContractNumber) throws SystemException;
 }

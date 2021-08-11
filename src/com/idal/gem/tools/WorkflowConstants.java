@@ -77,6 +77,7 @@ public class WorkflowConstants {
 
 	public static final String FAILURE = "FAIL";
 	public static final String SUCCESS = "SUCCESS";
+	public static final String PENDING = "PENDING";
 	public static final String RESPONSE_CODE = "responseCode";
 	public static final String RESPONSE_MESSAGE = "message";
 	public static final String DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";

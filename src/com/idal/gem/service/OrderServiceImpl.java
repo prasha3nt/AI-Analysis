@@ -3038,10 +3038,6 @@ public class OrderServiceImpl implements IOrderService {
 			SystemException systemExceptionStatus = new SystemException("205", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
 		}
-		if(pOrder.getSeller() != null && (pOrder.getSeller().getPanNumber() == null  || pOrder.getSeller().getPanNumber().isEmpty())) {
-			SystemException systemExceptionStatus = new SystemException("258", new Throwable());
-			systemExceptionObj.addException(systemExceptionStatus);			
-		}
 		if (pOrder.getTotal() == null || pOrder.getTotal().getValue() == null
 				|| pOrder.getTotal().getCurrency().isEmpty()) {
 			SystemException systemExceptionStatus = new SystemException("206", new Throwable());
@@ -3303,6 +3299,12 @@ public class OrderServiceImpl implements IOrderService {
 								if(lJsonEntity.has("entityEnv"))
 								{
 									JSONObject entityEnv = lJsonEntity.getJSONObject("entityEnv");
+									if(entityEnv.has("COMPANY_PAN_NO")) {
+										seller.setPanNumber(entityEnv.getString("COMPANY_PAN_NO"));
+									}
+									if(entityEnv.has("is_pan_verified")) {
+										seller.setIsPanVerified(entityEnv.getString("is_pan_verified"));
+									}
 									if(entityEnv.has("is_msme_verified"))
 									{
 										if(entityEnv.get("is_msme_verified").equals("Yes"))
@@ -5371,6 +5373,12 @@ public class OrderServiceImpl implements IOrderService {
 				isTcRequired = true;
 				//lAmount = lOrder.getTotal().getValue();
 			}
+			
+			boolean isDuplicateTrsanction = lIRevenueService.isTransactionInitiated(pContractNumber);
+			if(isDuplicateTrsanction) {
+				throw new SystemException("258", "Transaction already initiated for the current contract"); 
+			}
+			
 			String lOfferingType = lOrder.getOffering_type();
 			String lRuleType = "INTERSTATE";
 			if (pState != null && (pState.equalsIgnoreCase("Delhi") || pState.equalsIgnoreCase("New Delhi"))) {
