@@ -783,4 +783,103 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		}
 		return lResponse;
 	}
+	public JSONObject withdrawalAmount(String pAcountDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in withdrawalAmount : " + pAcountDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		
+		try {
+			if (StringUtils.isNotBlank(pAcountDetails)) {
+				 
+				JSONObject lInputJson = new JSONObject(pAcountDetails);
+				Double lAmount=new Double(lInputJson.getString("amount"));
+				Long lTimeStamp = new Date().getTime();
+				
+				JSONObject lRequestJSON = new JSONObject();
+				JSONObject lDataJSON = new JSONObject();
+				lDataJSON.put("merchantId", lInputJson.getString("merchantId"));
+				lDataJSON.put("requestId", lTimeStamp.toString());
+				lDataJSON.put("sellerAccountNo",  lInputJson.getString("sellerAccountNo"));
+				lDataJSON.put("amount", lAmount);
+				lDataJSON.put("paymentId", lTimeStamp.toString());
+				lDataJSON.put("beneficiaryAccountNo", lInputJson.getString("beneficiaryAccountNo"));
+				lDataJSON.put("beneficiaryIfsc", lInputJson.getString("beneficiaryIfsc"));
+				lDataJSON.put("beneficiaryAccountHolderName", lInputJson.getString("beneficiaryAccountHolderName"));
+
+				lRequestJSON.put("data", lDataJSON);
+				lRequestJSON.put("MERCHANTID", lInputJson.getString("merchantId"));
+				lRequestJSON.put("BANKNAME", lInputJson.getString("bankName"));
+				lRequestJSON.put("EMAILID", lInputJson.getString("emailId"));
+				lRequestJSON.put("SELLERNAME", lInputJson.getString("sellerName"));
+				lRequestJSON.put("SELLERID", lInputJson.getString("sellerId"));
+				lRequestJSON.put("CLIENT_ID", "FMT");
+				lRequestJSON.put("TIMESTAMP", lTimeStamp.toString());
+				lRequestJSON.put("REQUEST_TYPE", "WITHDRAWEXCESSFUND");
+
+				StringBuilder lCheckSumInputString = new StringBuilder();
+				lCheckSumInputString.append("WITHDRAWEXCESSFUND");
+				lCheckSumInputString.append("FMT");
+				lCheckSumInputString.append(ConfigReader.getProperty("paymentSystemInvoicePushcheckSumConstant"));
+				lCheckSumInputString.append(lTimeStamp.toString());
+				lCheckSumInputString.append(lInputJson.getString("merchantId"));
+				lCheckSumInputString.append(lInputJson.getString("bankName"));
+				lCheckSumInputString.append(lTimeStamp.toString());
+				lCheckSumInputString.append(lAmount);
+				lCheckSumInputString.append(lInputJson.getString("emailId"));
+				lCheckSumInputString.append(lInputJson.getString("sellerId"));
+				lCheckSumInputString.append(lInputJson.getString("sellerName"));
+
+				String lEncryptedChecksumString = EncryptionUtility.generateSHA256(lCheckSumInputString.toString());
+				lRequestJSON.put("CHECKSUM", lEncryptedChecksumString);
+				if (logger.isDebugEnabled())
+					logger.debug("withdrawalAmount : lRequestJSON : " + lRequestJSON.toString());
+				ClientResponse response = WebServiceUtil.getClientResponse(
+						ConfigReader.getProperty("PAYMENT_CM_SELLER_WITHDRAWAL_AMOUNT_URL"), lRequestJSON.toString(),
+						MediaType.APPLICATION_JSON);
+				if (response.getStatus() == Status.OK.getStatusCode()) {
+					JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
+					if (logger.isDebugEnabled())
+						logger.debug("withdrawalAmount : lResponseJSON : " + lResponseJSON.toString());
+					int lResponseCode = lResponseJSON.getInt("responseCode");
+					if (lResponseCode == Status.OK.getStatusCode()) {
+						lResponse.put("seller_account_no",
+								lResponseJSON.getJSONObject("serviceresponse").get("requestId"));
+						lResponse.put("seller_account_balance",
+								lResponseJSON.getJSONObject("serviceresponse").get("accountBalance"));
+						lResponse.put("request_id", lResponseJSON.getJSONObject("serviceresponse").get("requestId"));
+						lResponse.put("status", lResponseJSON.getJSONObject("serviceresponse").get("status"));
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.THE_TRANSACTION_HAS_BEEN_SUCCESSFUL);
+					} else if(lResponseCode ==906) {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.CONNECTION_TIME_OUT_FROM_BANK);
+					}else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL);
+					}
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL);
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Missing/Invalid Account Details");
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in withdrawalAmount : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in withdrawalAmount : ", e1);
+			}
+		}
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving withdrawalAmount : lResponse : " + lResponse);
+		}
+		return lResponse;
+	}
+
 }
