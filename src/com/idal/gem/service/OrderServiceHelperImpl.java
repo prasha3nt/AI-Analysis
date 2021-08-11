@@ -222,7 +222,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 															lShipmentItemUpdateParams.add(StringUtils
 																	.getDateFromString(lExpectedDeliveryDate));
 														} else if (allowSlotInvoicing) {
-															lShipmentItemUpdateParams.add(lMaxDeliveryDate);
+															if(lShipmentItem.getExpected_delivery_date() != null && 
+																	lShipmentItem.getExpected_delivery_date().compareTo(lMaxDeliveryDate) < 0) {
+																lShipmentItemUpdateParams.add(lMaxDeliveryDate);
+															} else {
+																continue;
+															}
 														} else {
 															throw new Exception("Invalid Order Item Object");
 														}
@@ -246,7 +251,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									throw new Exception("Exception while updating shipment item");
 								}
 							}
-						} else {
+						} else if(!allowSlotInvoicing){
 							throw new Exception("No record found to update shipment item");
 						}
 
