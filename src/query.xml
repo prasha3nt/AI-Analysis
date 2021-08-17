@@ -803,4 +803,10 @@
 	<![CDATA[
 		update service_billing_cycle set is_user_notified = 'Y' where billing_cycle_id = ? and is_active = 'Y'
 	]]>
-	</query></queries>
+	</query>
+	<query name="select_pending_transaction_count">
+	<![CDATA[
+		select count(1) as pendingRecordCount from order_payment_transaction where CONTRACT_NUMBER = ? and TRANSACTION_STATUS = ?
+	]]>
+	</query>
+</queries>
