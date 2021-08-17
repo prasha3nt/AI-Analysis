@@ -954,9 +954,13 @@ public class RevenueServiceImpl implements IRevenueService {
 								BigDecimal lCurrentTranasactionAmountAccumulation = lSellerTdsDetails
 										.getCurrentAccumulatedTransactionCharge()
 										.subtract(lSellerTdsLedgerMaster.getBaseTransactionAmount());
-								lSellerTdsDetails
-										.setCurrentAccumulatedTransactionCharge(lCurrentTranasactionAmountAccumulation);
-								lSellerTdsDetails.setIsThresholdPassed("0");
+								if(lCurrentTranasactionAmountAccumulation.equals(new BigDecimal(WorkflowConstants.GEM_ZERO))) {
+									lSellerTdsDetails.setIsActive("0");
+								} else {
+									lSellerTdsDetails
+									.setCurrentAccumulatedTransactionCharge(lCurrentTranasactionAmountAccumulation);
+									lSellerTdsDetails.setIsThresholdPassed("0");									
+								}
 								this.updateSellerTdsDetails(lSellerTdsDetails, lMDataAccessObject);
 
 							}
