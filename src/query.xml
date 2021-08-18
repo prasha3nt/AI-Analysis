@@ -703,7 +703,7 @@
 	</query>
 	<query name="select_accumulated_tc_ot_seller_tds_ledger_master">
 	<![CDATA[
-		SELECT sum(base_tc_amount) as accumulatedTcAmount from ot_seller_tds_ledger_master where pan_number = ? and tds_fy = ? and is_active = ? and transaction_status in (?,?)
+		SELECT sum(base_tc_amount) as accumulatedTcAmount from ot_seller_tds_ledger_master where pan_number = ? and tds_fy = ? and is_active = ? and transaction_status in (?,?) and is_threshold_transaction = ?
 	]]>
 	</query>
 	<query name="update_ot_seller_tds_ledger_master">
@@ -807,6 +807,11 @@
 	<query name="select_pending_transaction_count">
 	<![CDATA[
 		select count(1) as pendingRecordCount from order_payment_transaction where CONTRACT_NUMBER = ? and TRANSACTION_STATUS = ?
+	]]>
+	</query>
+	<query name = "select_record_count_ot_seller_tds_ledger_master_threshold_success">
+	<![CDATA[
+		select count(1) as successRecordCount from ot_seller_tds_ledger_master where pan_number = ? and is_threshold_transaction = ? and is_tds_applicable = ? and transaction_status = ?
 	]]>
 	</query>
 </queries>
