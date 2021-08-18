@@ -5551,7 +5551,7 @@ public class OrderServiceImpl implements IOrderService {
 				JSONObject lOrderTransactionDetails = lPercentage.optJSONObject("order_transaction_details");
 				if (lOrderTransactionDetails != null) {
 					lOrderTransactionDetails.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount());
-					lPercentage.put("order_transaction_details", lNetTransactionDetails);
+					lPercentage.put("order_transaction_details", lOrderTransactionDetails);
 				}
 			}
 		}
