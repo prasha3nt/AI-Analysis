@@ -643,17 +643,23 @@ public class RevenueServiceImpl implements IRevenueService {
 					if (lCurrentAccumulationAmount.compareTo(lLastAccumulationAmount) == 0
 							|| lCurrentAccumulationAmount.compareTo(lLastAccumulationAmount) > 0) {
 						lSellerTdsDetails.setCurrentAccumulatedTransactionCharge(lCurrentAccumulationAmount);
-						lSellerTdsDetails.setLastAccumulatedTransactionCharge(lCurrentAccumulationAmount);
-						lSellerTdsDetails.setIsThresholdPassed("1");
+						if (lCurrentAccumulationAmount.compareTo(lTdsThresholdLimit) == 0
+								|| lCurrentAccumulationAmount.compareTo(lTdsThresholdLimit) > 0) {
+							lSellerTdsDetails.setLastAccumulatedTransactionCharge(lCurrentAccumulationAmount);
+							lSellerTdsDetails.setIsThresholdPassed("1");
+							lSellerTdsLedgerMasterBuilder.tdsAmount(lCurrentAccumulationAmount.subtract(lLastAccumulationAmount)
+									.multiply(lTdsPercentage)).isTdsApplicable("1");
+						} else {
+							lSellerTdsLedgerMasterBuilder.tdsAmount(lZeroDecimal).isTdsApplicable("0");
+						}
+
+						lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lCurrentAccumulationAmount).isThresholdTransaction("1");
+						
 						if (pPerformInsertion) {
 							this.updateCurrentAndLastAccumulatedAmount(pPanNumber, pFinancialYear, lSellerTdsDetails,
 									lmDataAccessObject);
 						}
 
-						lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lCurrentAccumulationAmount)
-								.tdsAmount(lCurrentAccumulationAmount.subtract(lLastAccumulationAmount)
-										.multiply(lTdsPercentage))
-								.isThresholdTransaction("1").isTdsApplicable("1");
 					} else {
 						lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
 								.accumulatedTransactionCharge(pBaseAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN))
@@ -719,6 +725,7 @@ public class RevenueServiceImpl implements IRevenueService {
 		lQueryParams.add(pActiveStatus);
 		lQueryParams.add(pPaymentStatusPending);
 		lQueryParams.add(pPaymentStatusSuccess);
+		lQueryParams.add("1");
 
 		List<HashMap<String, Object>> lDataList = pLMDataAccessObject.fetchValues(lAccumulatedSellerTdsLedgerQuery,
 				lQueryParams);
@@ -949,12 +956,15 @@ public class RevenueServiceImpl implements IRevenueService {
 						if (lDetailsDataList != null) {
 							for (HashMap<String, Object> lDetailsResultRow : lDetailsDataList) {
 								SellerTdsDetails lSellerTdsDetails = getSellerTdsDetails(lDetailsResultRow).build();
+								if(!isThresholdTransactionPaid(pPanNumber, lMDataAccessObject) && lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1")) {
+									lSellerTdsDetails.setLastAccumulatedTransactionCharge(new BigDecimal(WorkflowConstants.GEM_ZERO));
+								}
 								BigDecimal lCurrentTranasactionAmountAccumulation = lSellerTdsDetails
 										.getCurrentAccumulatedTransactionCharge()
 										.subtract(lSellerTdsLedgerMaster.getBaseTransactionAmount());
 								lSellerTdsDetails
-										.setCurrentAccumulatedTransactionCharge(lCurrentTranasactionAmountAccumulation);
-								lSellerTdsDetails.setIsThresholdPassed("0");
+								.setCurrentAccumulatedTransactionCharge(lCurrentTranasactionAmountAccumulation);
+								lSellerTdsDetails.setIsThresholdPassed("0");									
 								this.updateSellerTdsDetails(lSellerTdsDetails, lMDataAccessObject);
 
 							}
@@ -982,6 +992,32 @@ public class RevenueServiceImpl implements IRevenueService {
 		}
 
 		return false;
+	}
+
+	private boolean isThresholdTransactionPaid(String pPanNumber, LMDataAccessObject pLMDataAccessObject) throws Exception {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering isThresholdTransactionPaid : pPanNumber : " + pPanNumber);
+		}
+		boolean lResult = false;
+		try {
+			String lSelectTdsLedger = QueryHelper.getQueryByName("select_record_count_ot_seller_tds_ledger_master_threshold_success");
+			List<String> lQueryParam = new ArrayList<String>();
+			lQueryParam.add(pPanNumber);
+			lQueryParam.add("1");
+			lQueryParam.add("1");
+			lQueryParam.add(WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS);
+			List<HashMap<String, Object>> lDataList = pLMDataAccessObject.fetchValues(lSelectTdsLedger, lQueryParam);
+			if(StringUtils.isNotEmpty(lDataList)) {
+				lResult = Integer.parseInt(lDataList.get(0).get("successRecordCount").toString()) != 0;
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in  isThresholdTransactionPaid: " + e);
+			throw new Exception("Error while fetching ot_seller_tds_ledger_master record");
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving isThresholdTransactionPaid : lResult : " + lResult);
+		}
+		return lResult;
 	}
 
 	private SellerTdsLedgerMasterBuilder getSellerTdsLedger(HashMap<String, Object> pInputRow) {
@@ -1115,5 +1151,5 @@ public class RevenueServiceImpl implements IRevenueService {
 		
 		return lResult;
 	}
-	
+
 }

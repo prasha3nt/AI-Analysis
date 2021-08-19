@@ -5508,7 +5508,7 @@ public class OrderServiceImpl implements IOrderService {
 				JSONObject lOrderTransactionDetails = lPercentage.optJSONObject("order_transaction_details");
 				if (lOrderTransactionDetails != null) {
 					lOrderTransactionDetails.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount());
-					lPercentage.put("order_transaction_details", lNetTransactionDetails);
+					lPercentage.put("order_transaction_details", lOrderTransactionDetails);
 				}
 			}
 		}
@@ -5808,7 +5808,11 @@ public class OrderServiceImpl implements IOrderService {
 			lOrder.setWfAction("paymentPending");
 			lOrder.setPaymentId(lBillNumber);
 			lOrder.setPaymentTransactionCharge(lBigDecimalTransactionCharge);
-			this.updateOrderPaymentStatus(lOrder);
+			JSONObject lOrderPaymentResponse = this.updateOrderPaymentStatus(lOrder);
+			
+			if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
+				throw new SystemException("1002", "Your payment has not initiated due to some system issue, please try again");
+			}
 
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put("data", lRequestData);
