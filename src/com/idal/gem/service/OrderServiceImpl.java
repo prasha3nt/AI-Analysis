@@ -5851,7 +5851,11 @@ public class OrderServiceImpl implements IOrderService {
 			lOrder.setWfAction("paymentPending");
 			lOrder.setPaymentId(lBillNumber);
 			lOrder.setPaymentTransactionCharge(lBigDecimalTransactionCharge);
-			this.updateOrderPaymentStatus(lOrder);
+			JSONObject lOrderPaymentResponse = this.updateOrderPaymentStatus(lOrder);
+			
+			if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
+				throw new SystemException("1000", "Unable to intitiate payment transaction");
+			}
 
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put("data", lRequestData);
