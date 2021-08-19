@@ -5854,7 +5854,7 @@ public class OrderServiceImpl implements IOrderService {
 			JSONObject lOrderPaymentResponse = this.updateOrderPaymentStatus(lOrder);
 			
 			if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
-				throw new SystemException("1000", "Unable to intitiate payment transaction");
+				throw new SystemException("1002", "Your payment has not initiated due to some system issue, please try again");
 			}
 
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
