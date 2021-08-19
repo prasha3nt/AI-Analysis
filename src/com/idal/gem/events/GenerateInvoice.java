@@ -216,6 +216,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 					StringUtils.isNotBlank(pShipment.getDeclarationType()) ? pShipment.getDeclarationType() : "");
 			// add gem logo path in invoiceTemplateJson
 			invoiceTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+			// add akam logo path in invoiceTemplateJson
+			invoiceTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
 			// add seller details in invoiceTemplateJson
 			invoiceTemplateJson.put("seller", lSeller);
 			// check billing address details and add into billing address JSON accordingly
@@ -649,6 +651,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 					StringUtils.isNotBlank(pShipment.getDeclarationType()) ? pShipment.getDeclarationType() : "");
 			// add gem logo path in invoiceTemplateJson
 			invoiceTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+			// add akam logo path in invoiceTemplateJson
+			invoiceTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
 			// add seller details in invoiceTemplateJson
 			invoiceTemplateJson.put("seller", lSeller);
 			// check billing address details and add into billing address JSON accordingly
@@ -1053,6 +1057,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 					StringUtils.isNotBlank(pShipment.getDeclarationType()) ? pShipment.getDeclarationType() : "");
 			// add gem logo path in invoiceTemplateJson
 			invoiceTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+			// add akam logo path in invoiceTemplateJson
+			invoiceTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
 			// add seller details in invoiceTemplateJson
 			invoiceTemplateJson.put("seller", lSeller);
 			// check billing address details and add into billing address JSON accordingly

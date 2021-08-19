@@ -166,6 +166,8 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 							: "");
 			// add gem logo path in invoiceTemplateJson
 			templateData.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+			// add akam logo path in invoiceTemplateJson
+			templateData.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
 			// setting empty string to any json value of billing address.
 			if (!lBillingAddress.has("building"))
 				lBillingAddress.put("building", "");

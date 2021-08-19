@@ -1741,6 +1741,8 @@ public class EpbgServiceImpl implements IEpbgService {
 			JSONObject lChallanTemplateJson = new JSONObject();
 			// add gem logo path in invoiceTemplateJson
 			lChallanTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+			// add akam logo path in invoiceTemplateJson
+			lChallanTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
 			if (isNextChallanNeedToCreate) {
 				int lEpbgChallanNumber = this.getEpbgChallanNumber();
 				Calendar now = Calendar.getInstance();

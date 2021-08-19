@@ -108,6 +108,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				billingAddress.put("name", lJsonSellerAddress.optString("organizationName", lJsonSellerAddress.optString("name", "-")));
 
 				invoiceTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+				invoiceTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
 				invoiceTemplateJson.put("invoiceNumber", lGemReceiptNumber);
 				invoiceTemplateJson.put("contractNumber", "");
 				invoiceTemplateJson.put("challanNumber", lGemChallanNumber);

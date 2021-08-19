@@ -178,6 +178,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("isTdsApplicable", lIsTdsApplicable);
 				invoiceTemplateJson.put("tdsAmount", lTdsAmount);
 				invoiceTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+				invoiceTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
 				invoiceTemplateJson.put("invoiceNumber", lGemReceiptNumber);
 				invoiceTemplateJson.put("contractNumber", lOrder.getContract().getNumber());
 				invoiceTemplateJson.put("challanNumber", "");
