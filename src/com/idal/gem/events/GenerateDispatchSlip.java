@@ -161,6 +161,8 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			}
 			// add gem logo path in invoiceTemplateJson
 			lDispatchSlipTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+			// add akam logo path in invoiceTemplateJson
+			lDispatchSlipTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
 			// add seller details in invoiceTemplateJson
 			lDispatchSlipTemplateJson.put("seller", lSeller);
 			// check billing address details and add into billing address JSON accordingly
