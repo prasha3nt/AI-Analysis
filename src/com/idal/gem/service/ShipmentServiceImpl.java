@@ -1979,7 +1979,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			String finalString = sb.toString()
 					.replace("<img alt='GEM Logo' src=${invoiceTemplate.gemImageLogoPath}/>", "").replace(
 							"<span><a href='${invoiceTemplate.sellerTaxInvoiceUrl}'>Click here to download seller invoice</a></span><br/><br/><br/>",
-							"");
+							"").replace("<img src=${invoiceTemplate.akamLogoPath} alt='Azadi Ka Amrit Mahotsav'>", "");
 			String lInvoiceHtml = GenerateInvoice.applyTemplate(finalString, lMap);
 			byte contentInByte[] = lInvoiceHtml.getBytes("UTF8");
 			lInvoiceHtml = new String(new com.sun.jersey.core.util.Base64().encode(contentInByte));
@@ -2806,9 +2806,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 			pShipment.setCreateOn(new Date());
 			Map lMap = GenerateInvoice.getJSONForServiceTemplate(pShipment, lDbOrder, true);
 			String finalString = sb.toString()
-					.replace("<img alt='GEM Logo' src=${invoiceTemplate.gemImageLogoPath}/>", "").replace(
-							"<span><a href='${invoiceTemplate.sellerTaxInvoiceUrl}'>Click here to download service provider invoice</a></span><br/><br/><br/>",
-							"");
+					.replace("<img alt='GEM Logo' src=${invoiceTemplate.gemImageLogoPath}/>", "")
+					.replace("<span><a href='${invoiceTemplate.sellerTaxInvoiceUrl}'>Click here to download service provider invoice</a></span><br/><br/><br/>","")
+					.replace("<img src=${invoiceTemplate.akamLogoPath} alt='Azadi Ka Amrit Mahotsav'>", "");
 			String lInvoiceHtml = GenerateInvoice.applyTemplate(finalString, lMap);
 			byte contentInByte[] = lInvoiceHtml.getBytes("UTF8");
 			lInvoiceHtml = new String(new com.sun.jersey.core.util.Base64().encode(contentInByte));

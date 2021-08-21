@@ -688,7 +688,10 @@ public class ServicesServiceImpl implements IServicesService {
 			while ((tempString = br.readLine()) != null) {
 				sb.append(tempString);
 			}
-			String finalString = sb.toString().replace("<img alt='GEM Logo' width='242' height='70'  src=${invoiceTemplate.gemImageLogoPath}/>", "").replace("<span><a href='${invoiceTemplate.sellerTaxInvoiceUrl}'>Click here to download service provider invoice</a></span><br/><br/><br/>", "");
+			String finalString = sb.toString()
+					.replace("<img alt='GEM Logo' src=${invoiceTemplate.gemImageLogoPath}/>","")
+					.replace("<span><a href='${invoiceTemplate.sellerTaxInvoiceUrl}'>Click here to download service provider invoice</a></span><br/><br/><br/>","")
+					.replace("<img src=${invoiceTemplate.akamLogoPath} alt='Azadi Ka Amrit Mahotsav'>", "");
 			String lServiceInvoiceHtml = generateServiceInvoice.applyTemplate(finalString, dataMap);
 			byte contentInByte[] = lServiceInvoiceHtml.getBytes("UTF8");
 			lServiceInvoiceHtml = new String(new com.sun.jersey.core.util.Base64().encode(contentInByte));
