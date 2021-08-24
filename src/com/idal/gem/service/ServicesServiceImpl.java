@@ -440,7 +440,7 @@ public class ServicesServiceImpl implements IServicesService {
 		FileInputStream input = null;
 		if (StringUtils.isNotBlank(pBillingCycleId)) {
 			try {
-				String lServiceInvoiceQuery = "select service_invoice_path from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y' ";
+				String lServiceInvoiceQuery = "select service_invoice_path from service_billing_cycle where billing_cycle_id = ?";
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<String>();
 				lQueryParam.add(pBillingCycleId);

@@ -5675,7 +5675,7 @@ public class OrderServiceImpl implements IOrderService {
 				} else {
 					throw new SystemException("1224", "Unable to find record for payment id " + pOrder.getPaymentId());
 				}
-			} else {
+			} else if(!JSONUtility.isSuccessResponse(lResponse)){
 				throw new SystemException("1224", "Update and route Failed for " + pOrder.getNumber());
 			}
 			lTransactionManager.commit();
