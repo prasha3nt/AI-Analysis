@@ -38,7 +38,6 @@ import com.idal.gem.service.RevenueServiceImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.EncryptionUtility;
-import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
@@ -108,6 +107,7 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 			if (lDataList != null && !lDataList.isEmpty()) {
 				for (int i = 0; i < lDataList.size(); i++) {
 					try {
+
 						String lBankTransactionId = "";
 						String lPaymentId = "";
 						String lBillNumber = "";
@@ -319,12 +319,10 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 	public void processPaymentDVerification(String pResponse, String pPaymentId, String pOrderid, JSONObject pRequest,
 			String oldStatus) {
 		TransactionManager lTransactionManager = new TransactionManager();
-		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lJsonResponse = new JSONObject(pResponse);
 			String lGemReceiptNumber = "";
 			lTransactionManager.begin();
-			
 			if (lJsonResponse.has("response_code") && lJsonResponse.has("response_status")) {
 				if (lJsonResponse.getString("response_code").equalsIgnoreCase("401")
 						&& lJsonResponse.getString("response_status").equalsIgnoreCase("Error")) {
@@ -333,10 +331,7 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 					IOrderService lIOrderService = new OrderServiceImpl();
 					Order lOrder = lIOrderService.getOrder(pOrderid);
 					lOrder.setWfAction("paymentFailed");
-					lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
-					if (!JSONUtility.isSuccessResponse(lResponse)) {
-						lTransactionManager.rollback();		
-					}
+					lIOrderService.updateOrderPaymentStatus(lOrder);
 				}
 			} else {
 				String lBankReferenceId = lJsonResponse.getString("order_bank_ref_no");
@@ -370,46 +365,27 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 						lOrder.setPaymentId(pPaymentId);
 						lOrder.setPaymentTransactionCharge(new BigDecimal(lAmount));
 						lOrder.setWfAction("paymentSuccessful");
-						lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
-						if (JSONUtility.isSuccessResponse(lResponse)) {
-							// send AMC/TC notification to seller
-							lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
-						} else {
-							lTransactionManager.rollback();
-						}
+						lIOrderService.updateOrderPaymentStatus(lOrder);
+						// send AMC/TC notification to seller
+						lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
 					} else if (lOrderStatus.equalsIgnoreCase("Failure")) {
 						this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
 								lOrderStatus, pPaymentId, lGemReceiptNumber);
 						lOrder.setWfAction("paymentFailed");
-						lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
-						if (JSONUtility.isSuccessResponse(lResponse)) {
-							// send AMC/TC notification to seller
-							lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
-						} else {
-							lTransactionManager.rollback();
-						}
+						lIOrderService.updateOrderPaymentStatus(lOrder);
+						// send AMC/TC notification to seller
+						lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
 					} else if (lOrderStatus.equalsIgnoreCase("Pending")) {
-						boolean lFlag = true;
 						if (oldStatus.equalsIgnoreCase("New")) {
 							lOrder.setPaymentId(pPaymentId);
 							lOrder.setPaymentTransactionCharge(new BigDecimal(lAmount));
 							lOrder.setWfAction("paymentPending");
-							lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
-							
-							if (JSONUtility.isSuccessResponse(lResponse)) {
-								// send AMC/TC notification to seller
-								lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
-							} else {
-								lTransactionManager.rollback();
-								lFlag = false;
-							}
+							lIOrderService.updateOrderPaymentStatus(lOrder);
+							// send AMC/TC notification to seller
+							lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
 						}
-											
-						if (lFlag) {
-							this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
-									lOrderStatus, pPaymentId, lGemReceiptNumber);
-						}
-						
+						this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
+								lOrderStatus, pPaymentId, lGemReceiptNumber);
 					}
 				} else {
 					logger.fatal("Error while verifying checksum - " + pRequest.toString() + " ----- " + pResponse);

@@ -1638,14 +1638,14 @@ public class OrderServiceImpl implements IOrderService {
 		HashMap<String,Shipment> lShipments = new HashMap<String,Shipment>();
 		HashMap<String,ShipmentItem> lShipmentItems = new HashMap<String,ShipmentItem>();
 		HashMap<String, OrderAmendmentDetails> lOrderAmendmentDetailsMap = new HashMap<String, OrderAmendmentDetails>();
-		LinkedHashMap<String, OrderDeliverySlotDetails> lDeliverySlotDetails = this.getOrderDeliverySlots(pOrderId);
+		LocalDate lCurrentDate = LocalDate.now();
+		LinkedHashMap<String, OrderDeliverySlotDetails> lDeliverySlotDetails = this.getOrderDeliverySlots(pOrderId, lCurrentDate);
 		BigDecimal lZeroBigDecimal = new BigDecimal(WorkflowConstants.GEM_ZERO);
 		LocalDate lSupplementaryInvoiceStart = StringUtils
 				.getDateFromString(ConfigReader.getProperty("SUPPLEMENTARY_INVOICE_START_DATE")).toInstant()
 				.atZone(ZoneId.systemDefault()).toLocalDate();
 		LocalDate lInvoiceCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("INVOICE_CUTOFF"))
 				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-		LocalDate lCurrentDate = LocalDate.now();
 		Date lMaxExpectedDeliveryDate = null;
 		LocalDate lOrderCreatedOn = null;
 		LocalDate lStaggeredDeliveryCutOffDate = StringUtils
@@ -1760,6 +1760,7 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setIsSlabWiseTcApplicable(lResultSet.getString("is_slab_wise_tc_applicable"));
 					lOrder.setNewContractEndDate((lResultSet.getTimestamp("new_contract_end_date")));
 					lOrder.setAdditionalDetails(lResultSet.getString("order_additional_details"));
+					lOrder.setAllowSlotInvoicing(lDeliverySlotDetails.size() > 0);
 
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
@@ -5374,10 +5375,10 @@ public class OrderServiceImpl implements IOrderService {
 				//lAmount = lOrder.getTotal().getValue();
 			}
 			
-			boolean isDuplicateTrsanction = lIRevenueService.isTransactionInitiated(pContractNumber);
+			/*boolean isDuplicateTrsanction = lIRevenueService.isTransactionInitiated(pContractNumber);
 			if(isDuplicateTrsanction) {
 				throw new SystemException("258", "Transaction already initiated for the current contract"); 
-			}
+			}*/
 			
 			String lOfferingType = lOrder.getOffering_type();
 			String lRuleType = "INTERSTATE";
@@ -5640,11 +5641,10 @@ public class OrderServiceImpl implements IOrderService {
 			logger.fatal("Error while updating order payment status", e);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error while updating order payment status");
-		} finally {
 			try {
 				lTransactionManager.rollback();
-			} catch (Exception e) {
-				logger.fatal("Failed to rollback transaction", e);
+			} catch (Exception e1) {
+				logger.fatal("Failed to rollback transaction", e1);
 			}
 		}
 		if (logger.isDebugEnabled()) {
@@ -5958,13 +5958,13 @@ public class OrderServiceImpl implements IOrderService {
 
 					lFinancialYear =  DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 					
-					if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
+					/*if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
 						lTransactionManager.rollback();		
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
 						lPaymentStatus = WorkflowConstants.PENDING;
-					} else {
+					} else {*/
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					}
+					//}
 					
 				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
 					/*IOrderService lIOrderService = new OrderServiceImpl();
@@ -5986,13 +5986,13 @@ public class OrderServiceImpl implements IOrderService {
 						lResponseMessage = lPayloadData.getString("payment_remarks");
 
 					lFinancialYear =  DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
-					if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
+					/*if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
 						lTransactionManager.rollback();		
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
 						lPaymentStatus = WorkflowConstants.PENDING;
-					} else {
+					} else {*/
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					}
+					//}
 				}
 				lResponse.put("data", lPayloadData);
 				lTransactionManager.commit();
@@ -8014,7 +8014,7 @@ public class OrderServiceImpl implements IOrderService {
 		return lResponse;
 	}
 
-	private LinkedHashMap<String, OrderDeliverySlotDetails> getOrderDeliverySlots(String pOrderId)
+	private LinkedHashMap<String, OrderDeliverySlotDetails> getOrderDeliverySlots(String pOrderId, LocalDate pCurrentDate)
 			throws SystemException {
 		LinkedHashMap<String, OrderDeliverySlotDetails> lDeliverySlotMap = new LinkedHashMap<>();
 		try {
@@ -8026,6 +8026,7 @@ public class OrderServiceImpl implements IOrderService {
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lDelivreySlotQuery, lInputParam);
 			if (StringUtils.isNotEmpty(lDataList)) {
 				OrderDeliverySlotDetails lDeliverySlot;
+				Date lMaxDeliveryDate = null;
 				for (HashMap<String, Object> lResultRow : lDataList) {
 					lDeliverySlot = new OrderDeliverySlotDetails();
 					lDeliverySlot.setId(lResultRow.get("id").toString());
@@ -8037,7 +8038,9 @@ public class OrderServiceImpl implements IOrderService {
 					lDeliverySlot.setQuantity(new BigDecimal(lResultRow.get("quantity").toString()));
 					lDeliverySlot.setPendingQty(new BigDecimal(lResultRow.get("quantity").toString()));
 					lDeliverySlot.setMinDeliveryDate(Timestamp.valueOf(lResultRow.get("min_delivery_date").toString()));
-					lDeliverySlot.setMaxDeliveryDate(Timestamp.valueOf(lResultRow.get("max_delivery_date").toString()));
+					lMaxDeliveryDate = Timestamp.valueOf(lResultRow.get("max_delivery_date").toString());
+					lDeliverySlot.setMaxDeliveryDate(lMaxDeliveryDate);
+					lDeliverySlot.setDisplaySlot(!(pCurrentDate.isAfter(lMaxDeliveryDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate())) || pCurrentDate.isEqual(lMaxDeliveryDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()));
 					lDeliverySlot.setIsActive(lResultRow.get("isActive").toString());
 					lDeliverySlotMap.put(lResultRow.get("id").toString(), lDeliverySlot);
 				}
