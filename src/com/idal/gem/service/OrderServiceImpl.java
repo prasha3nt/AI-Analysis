@@ -2035,7 +2035,7 @@ public class OrderServiceImpl implements IOrderService {
 								lResultSet.getString("orderitem_additional_details"));
 						lOrderItem.setSkuId(lAdditionalDetailsJson.optString("sku_id", ""));
 						lOrderItem.setUom(lAdditionalDetailsJson.optString("uom", ""));
-						lOrderItem.setIctVariant(lAdditionalDetailsJson.optBoolean("is_ict_variant"));
+						lOrderItem.setIctVariant(lAdditionalDetailsJson.has("is_ict_variant") ? lAdditionalDetailsJson.optBoolean("is_ict_variant", false) : false);
 						if (lAdditionalDetailsJson.has("payment_plan")) {
 							JSONArray lPaymentPlans = lAdditionalDetailsJson.getJSONArray("payment_plan");
 							List<PaymentPlan> lPaymentPlansList = new ArrayList<PaymentPlan>();
@@ -5512,7 +5512,7 @@ public class OrderServiceImpl implements IOrderService {
 				lPercentage.put("is_amc_applicable", false);
 				lPercentage.put("is_new_payment_structure", false);
 			}
-			lTdsTransactionAmount = new BigDecimal(lPercentageQueryResult.get(0).get("AMOUNT_WITHOUT_TAX").toString());
+			lTdsTransactionAmount = new BigDecimal(lPercentageQueryResult.get(0).get("AMOUNT_WITHOUT_TAX").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			lPercentage.put("BANK_TRANSACTION_ID", lBankTransactionId);
 		}
 
@@ -5527,30 +5527,30 @@ public class OrderServiceImpl implements IOrderService {
 					lTdsTransactionAmount = (BigDecimal) lPercentage.get("TRANSACTION_CHARGE");
 				}
 			}
-
+			lTdsTransactionAmount = lTdsTransactionAmount.setScale(2,BigDecimal.ROUND_HALF_EVEN);
 			SellerTdsLedgerMaster lSellerTdsLedgerMaster = revenueServiceImpl.sellerTdsLedgerMaster(
 					lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionAmount,
 					lOrder.getPanNumber(), false, null, lFinancialYear);
 			lPercentage.put("is_tds_applicable", lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1"));
-			lPercentage.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount());
+			lPercentage.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
 			lPercentage.put("is_threshold_transaction", lSellerTdsLedgerMaster.getIsThresholdTransaction());
 			
 			if (lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1")
 					&& !(lOrder.getWfStatus().equals("WaitingForPaymentConfirmation")
 							|| lOrder.getWfStatus().equals("WaitingForSellerConfirmation"))) {
 				BigDecimal lNetPayableAmount = new BigDecimal(lPercentage.getString("net_payable_amount"))
-						.subtract(lSellerTdsLedgerMaster.getTdsAmount());
+						.subtract(lSellerTdsLedgerMaster.getTdsAmount()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lPercentage.put("net_payable_amount", lNetPayableAmount);
 				JSONObject lNetTransactionDetails = lPercentage.optJSONObject("net_transaction_details");
 				if (lNetTransactionDetails != null) {
-					lNetTransactionDetails.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount());
+					lNetTransactionDetails.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					lNetTransactionDetails.put("TOTAL_TRANSACTION_CHARGE", lNetPayableAmount);
 					lPercentage.put("net_transaction_details", lNetTransactionDetails);
 				}
 
 				JSONObject lOrderTransactionDetails = lPercentage.optJSONObject("order_transaction_details");
 				if (lOrderTransactionDetails != null) {
-					lOrderTransactionDetails.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount());
+					lOrderTransactionDetails.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					lPercentage.put("order_transaction_details", lOrderTransactionDetails);
 				}
 			}
@@ -5722,7 +5722,7 @@ public class OrderServiceImpl implements IOrderService {
 			String lRequestDate = lCurrentTimeInMillSeconds.toString();
 			String lBillNumber = lCurrentTimeInMillSeconds.toString();
 			String lPaymentId = lCurrentTimeInMillSeconds.toString();
-			String lTransactionCharge = lBigDecimalTransactionCharge.toString();
+			String lTransactionCharge = lBigDecimalTransactionCharge.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString();
 			String lOrderId = lOrder.getContract().getNumber();
 			String lBuyerId = lOrder.getBuyer().getArxUserId();
 			String lAuthenticationData = "";
@@ -5890,6 +5890,7 @@ public class OrderServiceImpl implements IOrderService {
 		TransactionManager lTransactionManager = new TransactionManager();
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 		String lFinancialYear =  DateUtility.getFinancialYearWithoutDate();
+		boolean isTransactionRolledBack = false;
 		try {
 			lTransactionManager.begin();
 			if (logger.isDebugEnabled())
@@ -6002,7 +6003,7 @@ public class OrderServiceImpl implements IOrderService {
 					lFinancialYear =  DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 					
 					if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
-						lTransactionManager.rollback();		
+						isTransactionRolledBack = true;		
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
 						lPaymentStatus = WorkflowConstants.PENDING;
 					} else {
@@ -6030,7 +6031,7 @@ public class OrderServiceImpl implements IOrderService {
 
 					lFinancialYear =  DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 					if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
-						lTransactionManager.rollback();		
+						isTransactionRolledBack = true;		
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
 						lPaymentStatus = WorkflowConstants.PENDING;
 					} else {
@@ -6038,7 +6039,9 @@ public class OrderServiceImpl implements IOrderService {
 					}
 				}
 				lResponse.put("data", lPayloadData);
-				lTransactionManager.commit();
+				if(!isTransactionRolledBack) {
+					lTransactionManager.commit();					
+				}
 				// send AMC/TC notification to seller
 				lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lPaymentStatus, lFinancialYear);
 			}

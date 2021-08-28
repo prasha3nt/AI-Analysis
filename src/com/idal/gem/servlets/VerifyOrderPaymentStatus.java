@@ -96,7 +96,7 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 		lQueryParam.add("Paid");
 		String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
 		String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
-		String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
+		String lUrlPaymentStatus = "https://api.gemorion.org/v2/paymentstatus";
 		;
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -223,7 +223,7 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 		try {
 			String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
 			JSONObject lJsonResponse = new JSONObject(pResponse);
-			String lSellerCreditStatus = lJsonResponse.getString("seller_credit_status");
+			String lSellerCreditStatus = lJsonResponse.optString("seller_credit_status", "");
 			String lSellerCreditRemarks = lJsonResponse.getString("seller_credit_remarks");
 			String lBankReferenceId = lJsonResponse.getString("order_bank_ref_no");
 			String lOrderId = lJsonResponse.getString("order_no");
@@ -334,7 +334,7 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 					lOrder.setWfAction("paymentFailed");
 					lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
 					if (!JSONUtility.isSuccessResponse(lResponse)) {
-						lTransactionManager.rollback();		
+						throw new Exception("Exception while updating order payment status");	
 					}
 				}
 			} else {
@@ -374,7 +374,7 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 							// send AMC/TC notification to seller
 							lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
 						} else {
-							lTransactionManager.rollback();
+							throw new Exception("Exception while updating order payment status");
 						}
 					} else if (lOrderStatus.equalsIgnoreCase("Failure")) {
 						this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
@@ -385,7 +385,7 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 							// send AMC/TC notification to seller
 							lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
 						} else {
-							lTransactionManager.rollback();
+							throw new Exception("Exception while updating order payment status");
 						}
 					} else if (lOrderStatus.equalsIgnoreCase("Pending")) {
 						boolean lFlag = true;
@@ -399,8 +399,8 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 								// send AMC/TC notification to seller
 								lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
 							} else {
-								lTransactionManager.rollback();
 								lFlag = false;
+								throw new Exception("Exception while updating order payment status");
 							}
 						}
 											
