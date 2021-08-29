@@ -96,7 +96,7 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 		lQueryParam.add("Paid");
 		String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
 		String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
-		String lUrlPaymentStatus = "https://api.gemorion.org/v2/paymentstatus";
+		String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
 		;
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
