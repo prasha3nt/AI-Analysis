@@ -603,7 +603,7 @@ public class RevenueServiceImpl implements IRevenueService {
 				BigDecimal.ROUND_HALF_EVEN);
 		BigDecimal lTdsPercentage = new BigDecimal(ConfigReader.getProperty("TDS_PERCENTAGE")).setScale(2,
 				BigDecimal.ROUND_HALF_EVEN);
-		BigDecimal lZeroDecimal = new BigDecimal(WorkflowConstants.GEM_ZERO);
+		BigDecimal lZeroDecimal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 
 		SellerTdsLedgerMasterBuilder lSellerTdsLedgerMasterBuilder = SellerTdsLedgerMaster.builder().orgId(pOrgId)
 				.panNumber(pPanNumber).referenceNumber(pReferenceNumber).baseTransactionAmount(pBaseAmount)
@@ -625,7 +625,7 @@ public class RevenueServiceImpl implements IRevenueService {
 					if (lAccumulatedAmount.compareTo(lTdsThresholdLimit) == 0
 							|| lAccumulatedAmount.compareTo(lTdsThresholdLimit) > 0) {
 						lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
-								.tdsAmount(lAccumulatedAmount.multiply(lTdsPercentage));
+								.tdsAmount(lAccumulatedAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN));
 
 						lTdsDetails = SellerTdsDetails.builder().orgId(pOrgId).panNumber(pPanNumber)
 								.currentAccumulatedTransactionCharge(lAccumulatedAmount)
@@ -635,7 +635,7 @@ public class RevenueServiceImpl implements IRevenueService {
 						lSellerTdsLedgerMasterBuilder.isTdsApplicable("0").tdsAmount(lZeroDecimal);
 					}
 				} else {
-					BigDecimal lCurrentAccumulationAmount = lSellerTdsDetails.getCurrentAccumulatedTransactionCharge();
+					BigDecimal lCurrentAccumulationAmount = lSellerTdsDetails.getCurrentAccumulatedTransactionCharge().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					BigDecimal lLastAccumulationAmount = lSellerTdsDetails.getLastAccumulatedTransactionCharge()
 							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lCurrentAccumulationAmount = lCurrentAccumulationAmount.add(pBaseAmount).setScale(2,
@@ -961,7 +961,7 @@ public class RevenueServiceImpl implements IRevenueService {
 								}
 								BigDecimal lCurrentTranasactionAmountAccumulation = lSellerTdsDetails
 										.getCurrentAccumulatedTransactionCharge()
-										.subtract(lSellerTdsLedgerMaster.getBaseTransactionAmount());
+										.subtract(lSellerTdsLedgerMaster.getBaseTransactionAmount()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 								lSellerTdsDetails
 								.setCurrentAccumulatedTransactionCharge(lCurrentTranasactionAmountAccumulation);
 								lSellerTdsDetails.setIsThresholdPassed("0");									
@@ -1021,7 +1021,7 @@ public class RevenueServiceImpl implements IRevenueService {
 	}
 
 	private SellerTdsLedgerMasterBuilder getSellerTdsLedger(HashMap<String, Object> pInputRow) {
-		BigDecimal lZeroDecimal = new BigDecimal(WorkflowConstants.GEM_ZERO);
+		BigDecimal lZeroDecimal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		return SellerTdsLedgerMaster.builder()
 				.id(pInputRow.get("id") != null ? new Integer(pInputRow.get("id").toString()) : null)
 				.orgId(pInputRow.get("organization_id") != null ? pInputRow.get("organization_id").toString() : null)
@@ -1029,12 +1029,12 @@ public class RevenueServiceImpl implements IRevenueService {
 				.referenceNumber(
 						pInputRow.get("reference_number") != null ? pInputRow.get("reference_number").toString() : null)
 				.baseTransactionAmount(pInputRow.get("base_tc_amount") != null
-						? new BigDecimal(pInputRow.get("base_tc_amount").toString())
+						? new BigDecimal(pInputRow.get("base_tc_amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN)
 						: lZeroDecimal)
 				.accumulatedTransactionCharge(pInputRow.get("tc_accumulation") != null
 						? new BigDecimal(pInputRow.get("tc_accumulation").toString())
 						: lZeroDecimal)
-				.tdsAmount(pInputRow.get("tds_amount") != null ? new BigDecimal(pInputRow.get("tds_amount").toString())
+				.tdsAmount(pInputRow.get("tds_amount") != null ? new BigDecimal(pInputRow.get("tds_amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN)
 						: lZeroDecimal)
 				.isThresholdTransaction(pInputRow.get("is_threshold_transaction") != null
 						? pInputRow.get("is_threshold_transaction").toString()
@@ -1056,11 +1056,11 @@ public class RevenueServiceImpl implements IRevenueService {
 				.orgId(pInputRow.get("organization_id") != null ? pInputRow.get("organization_id").toString() : null)
 				.panNumber(pInputRow.get("pan_number") != null ? pInputRow.get("pan_number").toString() : null)
 				.currentAccumulatedTransactionCharge(pInputRow.get("current_tc_accumulation") != null
-						? new BigDecimal(pInputRow.get("current_tc_accumulation").toString())
-						: new BigDecimal(WorkflowConstants.GEM_ZERO))
+						? new BigDecimal(pInputRow.get("current_tc_accumulation").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN)
+						: new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN))
 				.lastAccumulatedTransactionCharge(pInputRow.get("last_tc_accumulation") != null
-						? new BigDecimal(pInputRow.get("last_tc_accumulation").toString())
-						: new BigDecimal(WorkflowConstants.GEM_ZERO))
+						? new BigDecimal(pInputRow.get("last_tc_accumulation").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN)
+						: new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN))
 				.isThresholdPassed(
 						pInputRow.get("is_threshold_passed") != null ? pInputRow.get("is_threshold_passed").toString()
 								: null)

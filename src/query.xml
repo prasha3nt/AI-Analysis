@@ -763,4 +763,9 @@
 		select count(1) as successRecordCount from ot_seller_tds_ledger_master where pan_number = ? and is_threshold_transaction = ? and is_tds_applicable = ? and transaction_status = ?
 	]]>
 	</query>
+	<query name="update_delivery_slots">
+	<![CDATA[
+		UPDATE `order_delivery_slot_details` SET `min_delivery_date` = ?,`max_delivery_date`=? WHERE `slot_id` = ? AND `consignee_post_id`=? AND `contract_number` = ?
+	]]>
+	</query>
 </queries>

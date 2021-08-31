@@ -2011,7 +2011,7 @@ public class OrderServiceImpl implements IOrderService {
 								lResultSet.getString("orderitem_additional_details"));
 						lOrderItem.setSkuId(lAdditionalDetailsJson.optString("sku_id", ""));
 						lOrderItem.setUom(lAdditionalDetailsJson.optString("uom", ""));
-						lOrderItem.setIctVariant(lAdditionalDetailsJson.optBoolean("is_ict_variant"));
+						lOrderItem.setIctVariant(lAdditionalDetailsJson.has("is_ict_variant") ? lAdditionalDetailsJson.optBoolean("is_ict_variant", false) : false);
 						if (lAdditionalDetailsJson.has("payment_plan")) {
 							JSONArray lPaymentPlans = lAdditionalDetailsJson.getJSONArray("payment_plan");
 							List<PaymentPlan> lPaymentPlansList = new ArrayList<PaymentPlan>();
@@ -5470,7 +5470,7 @@ public class OrderServiceImpl implements IOrderService {
 				lPercentage.put("is_amc_applicable", false);
 				lPercentage.put("is_new_payment_structure", false);
 			}
-			lTdsTransactionAmount = new BigDecimal(lPercentageQueryResult.get(0).get("AMOUNT_WITHOUT_TAX").toString());
+			lTdsTransactionAmount = new BigDecimal(lPercentageQueryResult.get(0).get("AMOUNT_WITHOUT_TAX").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			lPercentage.put("BANK_TRANSACTION_ID", lBankTransactionId);
 		}
 
@@ -5485,30 +5485,30 @@ public class OrderServiceImpl implements IOrderService {
 					lTdsTransactionAmount = (BigDecimal) lPercentage.get("TRANSACTION_CHARGE");
 				}
 			}
-
+			lTdsTransactionAmount = lTdsTransactionAmount.setScale(2,BigDecimal.ROUND_HALF_EVEN);
 			SellerTdsLedgerMaster lSellerTdsLedgerMaster = revenueServiceImpl.sellerTdsLedgerMaster(
 					lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionAmount,
 					lOrder.getPanNumber(), false, null, lFinancialYear);
 			lPercentage.put("is_tds_applicable", lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1"));
-			lPercentage.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount());
+			lPercentage.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
 			lPercentage.put("is_threshold_transaction", lSellerTdsLedgerMaster.getIsThresholdTransaction());
 			
 			if (lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1")
 					&& !(lOrder.getWfStatus().equals("WaitingForPaymentConfirmation")
 							|| lOrder.getWfStatus().equals("WaitingForSellerConfirmation"))) {
 				BigDecimal lNetPayableAmount = new BigDecimal(lPercentage.getString("net_payable_amount"))
-						.subtract(lSellerTdsLedgerMaster.getTdsAmount());
+						.subtract(lSellerTdsLedgerMaster.getTdsAmount()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lPercentage.put("net_payable_amount", lNetPayableAmount);
 				JSONObject lNetTransactionDetails = lPercentage.optJSONObject("net_transaction_details");
 				if (lNetTransactionDetails != null) {
-					lNetTransactionDetails.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount());
+					lNetTransactionDetails.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					lNetTransactionDetails.put("TOTAL_TRANSACTION_CHARGE", lNetPayableAmount);
 					lPercentage.put("net_transaction_details", lNetTransactionDetails);
 				}
 
 				JSONObject lOrderTransactionDetails = lPercentage.optJSONObject("order_transaction_details");
 				if (lOrderTransactionDetails != null) {
-					lOrderTransactionDetails.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount());
+					lOrderTransactionDetails.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					lPercentage.put("order_transaction_details", lOrderTransactionDetails);
 				}
 			}
@@ -5543,90 +5543,95 @@ public class OrderServiceImpl implements IOrderService {
 			lResponse = updateAndRoute(lDBOrder);
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lDBOrder.getCreateOn());
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			if (JSONUtility.isSuccessResponse(lResponse)
-					&& (pOrder.getWfAction().equals("paymentSuccessful")
-							|| pOrder.getWfAction().equals("paymentFailed"))
-					&& lDBOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
+			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")
+					|| pOrder.getWfAction().equals("paymentFailed"))) {
 				IRevenueService lIRevenueService = new RevenueServiceImpl();
-				boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lDBOrder.getSeller().getPanNumber(), lFinancialYear);
-				if (!isSellerPaidAmc) {
-					String lQuery = "select is_amc_applicable from order_payment_transaction where payment_id = ?";
-					List<String> lQueryParam = new ArrayList<>();
-					lQueryParam.add(pOrder.getPaymentId());
-					List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
-					if (StringUtils.isNotEmpty(lDataList)) {
-						String lIsAmcApplicable = lDataList.get(0).get("is_amc_applicable").toString();
-						if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
-							SellerAmcDetails lSellerAmcDetails = new SellerAmcDetails();
-							lSellerAmcDetails.setOrgId(lDBOrder.getSeller().getOrganizationId());
-							lSellerAmcDetails.setPanNumber(lDBOrder.getSeller().getPanNumber());
-							lSellerAmcDetails.setPaymentId(pOrder.getPaymentId());
-							IOrderServiceHelper orderServiceHelper = new OrderServiceHelperImpl();
-							if (pOrder.getWfAction().equals("paymentSuccessful")) {
-								lSellerAmcDetails.setTransactionStatus("Success");
-								lSellerAmcDetails.setIsActive("Y");
-								try {
-									// Rollback the orders from WFSP/WFEC to WFSC/OA
-									List<String> lSelectQueryParam = new ArrayList<>();
-									lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
-									lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
-									lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
-									lSelectQueryParam.add("Y");
-									lSelectQueryParam.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
-									lSelectQueryParam.add(lOrderNumber);
+				if (lDBOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
+					boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lDBOrder.getSeller().getPanNumber(),
+							lFinancialYear);
+					if (!isSellerPaidAmc) {
+						String lQuery = "select is_amc_applicable from order_payment_transaction where payment_id = ?";
+						List<String> lQueryParam = new ArrayList<>();
+						lQueryParam.add(pOrder.getPaymentId());
+						List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+						if (StringUtils.isNotEmpty(lDataList)) {
+							String lIsAmcApplicable = lDataList.get(0).get("is_amc_applicable").toString();
+							if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
+								SellerAmcDetails lSellerAmcDetails = new SellerAmcDetails();
+								lSellerAmcDetails.setOrgId(lDBOrder.getSeller().getOrganizationId());
+								lSellerAmcDetails.setPanNumber(lDBOrder.getSeller().getPanNumber());
+								lSellerAmcDetails.setPaymentId(pOrder.getPaymentId());
+								IOrderServiceHelper orderServiceHelper = new OrderServiceHelperImpl();
+								if (pOrder.getWfAction().equals("paymentSuccessful")) {
+									lSellerAmcDetails.setTransactionStatus("Success");
+									lSellerAmcDetails.setIsActive("Y");
+									try {
+										// Rollback the orders from WFSP/WFEC to WFSC/OA
+										List<String> lSelectQueryParam = new ArrayList<>();
+										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
+										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
+										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
+										lSelectQueryParam.add("Y");
+										lSelectQueryParam
+												.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
+										lSelectQueryParam.add(lOrderNumber);
 
-									orderServiceHelper.rollBackOrders(lSelectQueryParam, true, DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
+										orderServiceHelper.rollBackOrders(lSelectQueryParam, true,
+												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
 
-								} catch (Exception ex) {
-									throw new SystemException("1221", ex);
+									} catch (Exception ex) {
+										throw new SystemException("1221", ex);
+									}
+								} else if (pOrder.getWfAction().equals("paymentFailed")) {
+									lSellerAmcDetails.setTransactionStatus("Failure");
+									lSellerAmcDetails.setIsActive("N");
+									try {
+										BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT"));
+										BigDecimal lRemainingInCurrentFy = lAmcLimit.subtract(
+												new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(
+														lDBOrder.getSeller().getPanNumber(),
+														DateUtility.getFinancialYearFromDateWithoutDate(
+																lDBOrder.getCreateOn()))));
+										// Rollback the orders from WFSP/WFEC to WFSC/OA
+										List<String> lSelectQueryParam = new ArrayList<>();
+										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
+										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
+										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
+										lSelectQueryParam.add("Y");
+										lSelectQueryParam.add(lRemainingInCurrentFy.toString());
+
+										orderServiceHelper.rollBackOrders(lSelectQueryParam, false,
+												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
+
+									} catch (Exception ex) {
+										throw new SystemException("1221", ex);
+									}
 								}
-							} else if (pOrder.getWfAction().equals("paymentFailed")) {
-								lSellerAmcDetails.setTransactionStatus("Failure");
-								lSellerAmcDetails.setIsActive("N");
-								try {
-									BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT"));
-									BigDecimal lRemainingInCurrentFy = lAmcLimit.subtract(new BigDecimal(lIRevenueService
-											.getOrderTotalForCurrentFinancialYear(lDBOrder.getSeller().getPanNumber(),
-													DateUtility.getFinancialYearFromDateWithoutDate(lDBOrder.getCreateOn()))));
-									// Rollback the orders from WFSP/WFEC to WFSC/OA
-									List<String> lSelectQueryParam = new ArrayList<>();
-									lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
-									lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
-									lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
-									lSelectQueryParam.add("Y");
-									lSelectQueryParam.add(lRemainingInCurrentFy.toString());
-
-									orderServiceHelper.rollBackOrders(lSelectQueryParam, false, DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
-
-								} catch (Exception ex) {
-									throw new SystemException("1221", ex);
-								}
+								lIRevenueService.updateSellerAmcDetails(lSellerAmcDetails);
 							}
-							lIRevenueService.updateSellerAmcDetails(lSellerAmcDetails);
 						}
 					}
+
 				}
-				
+
 				String lQuery = "select REQUEST_DATE from order_payment_transaction where payment_id = ?";
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(pOrder.getPaymentId());
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
 				if (StringUtils.isNotEmpty(lDataList)) {
-					LocalDate lRequestDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(lDataList.get(0).get("REQUEST_DATE").toString()).toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+					LocalDate lRequestDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+							.parse(lDataList.get(0).get("REQUEST_DATE").toString()).toInstant()
+							.atZone(ZoneId.systemDefault()).toLocalDate();
 					LocalDate lTdsCutOffData = StringUtils
 							.getDateFromString(ConfigReader.getProperty("TDS_CUT_OFF_DATE")).toInstant()
 							.atZone(ZoneId.systemDefault()).toLocalDate();
-					if(lRequestDate.isEqual(lTdsCutOffData)  || lRequestDate.isAfter(lTdsCutOffData)) {
-						if(pOrder.getWfAction().equals("paymentSuccessful")) {
-							lIRevenueService.sellerTdsTransactionStatusHandler(
-									lDBOrder.getSeller().getOrganizationId(), pOrder.getNumber(),
-									WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS, lDBOrder.getPaymentId(),
-									lDBOrder.getPanNumber(), lFinancialYear);
-						} else if(pOrder.getWfAction().equals("paymentFailed")) {
-							lIRevenueService.sellerTdsTransactionStatusHandler(
-									lDBOrder.getSeller().getOrganizationId(), pOrder.getNumber(),
-									WorkflowConstants.TDS_PAYMENT_STATUS_FAILURE, lDBOrder.getPaymentId(),
-									lDBOrder.getPanNumber(),lFinancialYear);
+					if (lRequestDate.isEqual(lTdsCutOffData) || lRequestDate.isAfter(lTdsCutOffData)) {
+						if (pOrder.getWfAction().equals("paymentSuccessful")) {
+							lIRevenueService.sellerTdsTransactionStatusHandler(lDBOrder.getSeller().getOrganizationId(),
+									pOrder.getNumber(), "Success", lDBOrder.getPaymentId(), lDBOrder.getPanNumber(), lFinancialYear);
+						} else if (pOrder.getWfAction().equals("paymentFailed")) {
+							lIRevenueService.sellerTdsTransactionStatusHandler(lDBOrder.getSeller().getOrganizationId(),
+									pOrder.getNumber(), "Failure",lDBOrder.getPaymentId(), lDBOrder.getPanNumber(), lFinancialYear);
 						}
 					}
 					
@@ -5679,7 +5684,7 @@ public class OrderServiceImpl implements IOrderService {
 			String lRequestDate = lCurrentTimeInMillSeconds.toString();
 			String lBillNumber = lCurrentTimeInMillSeconds.toString();
 			String lPaymentId = lCurrentTimeInMillSeconds.toString();
-			String lTransactionCharge = lBigDecimalTransactionCharge.toString();
+			String lTransactionCharge = lBigDecimalTransactionCharge.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString();
 			String lOrderId = lOrder.getContract().getNumber();
 			String lBuyerId = lOrder.getBuyer().getArxUserId();
 			String lAuthenticationData = "";
@@ -5812,9 +5817,12 @@ public class OrderServiceImpl implements IOrderService {
 			lOrder.setPaymentTransactionCharge(lBigDecimalTransactionCharge);
 			JSONObject lOrderPaymentResponse = this.updateOrderPaymentStatus(lOrder);
 			
-			if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
-				throw new SystemException("1002", "Your payment has not initiated due to some system issue, please try again");
-			}
+			/*
+			 * if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) { throw new
+			 * SystemException("1002",
+			 * "Your payment has not initiated due to some system issue, please try again");
+			 * }
+			 */
 
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put("data", lRequestData);
@@ -5847,6 +5855,7 @@ public class OrderServiceImpl implements IOrderService {
 		TransactionManager lTransactionManager = new TransactionManager();
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 		String lFinancialYear =  DateUtility.getFinancialYearWithoutDate();
+		boolean isTransactionRolledBack = false;
 		try {
 			lTransactionManager.begin();
 			if (logger.isDebugEnabled())
@@ -5958,13 +5967,13 @@ public class OrderServiceImpl implements IOrderService {
 
 					lFinancialYear =  DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 					
-					/*if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
-						lTransactionManager.rollback();		
+					if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
+						isTransactionRolledBack = true;		
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
 						lPaymentStatus = WorkflowConstants.PENDING;
-					} else {*/
+					} else {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					//}
+					}
 					
 				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
 					/*IOrderService lIOrderService = new OrderServiceImpl();
@@ -5986,16 +5995,18 @@ public class OrderServiceImpl implements IOrderService {
 						lResponseMessage = lPayloadData.getString("payment_remarks");
 
 					lFinancialYear =  DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
-					/*if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
-						lTransactionManager.rollback();		
+					if (!JSONUtility.isSuccessResponse(lOrderPaymentResponse)) {
+						isTransactionRolledBack = true;		
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
 						lPaymentStatus = WorkflowConstants.PENDING;
-					} else {*/
+					} else {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					//}
+					}
 				}
 				lResponse.put("data", lPayloadData);
-				lTransactionManager.commit();
+				if(!isTransactionRolledBack) {
+					lTransactionManager.commit();					
+				}
 				// send AMC/TC notification to seller
 				lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lPaymentStatus, lFinancialYear);
 			}
