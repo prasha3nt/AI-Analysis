@@ -28,6 +28,7 @@ import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.FileUtility;
 import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -56,7 +57,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 			String wfAction = lChallanMaster.getWfAction();
 			if (StringUtils.isNotBlank(wfAction) && wfAction.equalsIgnoreCase("paymentSuccessful")) {
 				String lPaymentId = lChallanMaster.getPaymentId();
-				String lPercentageQuery = "select challan_number,amount,cgst,sgst,igst,cess,amount_without_tax,percentage_charge,percentage_cgst,percentage_sgst,percentage_igst,percentage_cess,date_format(transaction_date,'%d-%b-%Y') as transaction_date,invoice_number,seller_address from ot_payment_transaction where payment_id = ?";
+				String lPercentageQuery = "select a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.cess,a.amount_without_tax,a.percentage_charge,a.percentage_cgst,a.percentage_sgst,a.percentage_igst,a.percentage_cess,date_format(a.transaction_date,'%d-%b-%Y') as transaction_date,a.invoice_number,a.seller_address, b.is_tds_applicable, b.tds_amount from ot_payment_transaction a left join ot_seller_tds_ledger_master b on b.payment_id = a.payment_id where a.payment_id = ?";
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(lPaymentId);
@@ -89,6 +90,8 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				BigDecimal lIGST = new BigDecimal(lPercentageQueryResult.get(0).get("igst").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lCESS = new BigDecimal(lPercentageQueryResult.get(0).get("cess").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lNetTransactionCharge = new BigDecimal(lPercentageQueryResult.get(0).get("amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lTdsAmount = lPercentageQueryResult.get(0).get("tds_amount") == null ? new BigDecimal(WorkflowConstants.GEM_ZERO): new BigDecimal(lPercentageQueryResult.get(0).get("tds_amount").toString());
+				lTdsAmount = lTdsAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 
 				JSONObject invoiceTemplateJson = new JSONObject();
 				JSONObject billingAddress = new JSONObject();
@@ -130,8 +133,11 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("isNewPaymentStructure", "N");
 				invoiceTemplateJson.put("isTcApplicable", "Y");
 				invoiceTemplateJson.put("isAmcApplicable", "N");
+				invoiceTemplateJson.put("isTdsApplicable", lPercentageQueryResult.get(0).get("is_tds_applicable") == null ? "N" : lPercentageQueryResult.get(0).get("is_tds_applicable").toString().equalsIgnoreCase("1") ? "Y" : "N" );
+				invoiceTemplateJson.put("tdsAmount", lTdsAmount);
 				invoiceTemplateJson.put("totalTc", lNetTransactionCharge);
 				invoiceTemplateJson.put("amc_fy", DateUtility.getFinancialYearWithoutDate());
+				
 				Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
 
