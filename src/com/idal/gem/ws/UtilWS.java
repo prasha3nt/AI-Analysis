@@ -45,7 +45,7 @@ public class UtilWS {
 	private static final Logger logger = LogManager.getLogger(UtilWS.class.getName());
 
 	@POST
-	@Path("/updateHSN")
+	@Path("/updateHSN1")
 	public String updateHSN(String pInput) {
 
 		logger.debug("Entering in updateHSN :: " + pInput);
