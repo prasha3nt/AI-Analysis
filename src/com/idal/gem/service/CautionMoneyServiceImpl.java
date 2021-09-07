@@ -150,6 +150,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 						&& StringUtils.isNotBlank(lSellerThresholdJson.getString("threshold_limit"))) {
 					lSellerThresholdLimit = lSellerThresholdJson.getString("threshold_limit");
 				}
+				
 				lDataJSON.put("sellerThreshHoldLimit", lSellerThresholdLimit);
 				lDataJSON.put("createdDate", lcreatedDate);
 				lDataJSON.put("requestId", lTimeStamp.toString());
@@ -480,7 +481,14 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								&& StringUtils.isNotBlank(lEntityJson.getString("parentId"))
 								&& lEntityJson.getString("parentId").equalsIgnoreCase("SellerOrg")) {
 							JSONObject lEntityEnvJson = lEntityJson.getJSONObject("entityEnv");
-							if (lEntityEnvJson.has("ASSESSMENT_DETAIL")
+							if(lEntityEnvJson != null && lEntityEnvJson.has("CONSTITUTION_OF_FIRM") && StringUtils.isNotBlank(lEntityEnvJson.getString("CONSTITUTION_OF_FIRM"))
+									&& lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("NRLM")) {
+								lResponse.put("threshold_limit", "0.00");
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+										WorkflowConstants.SUCCESS);
+							}
+							else if (lEntityEnvJson.has("ASSESSMENT_DETAIL")
 									&& lEntityEnvJson.get("ASSESSMENT_DETAIL") != null
 									&& StringUtils.isNotBlank(lEntityEnvJson.getString("ASSESSMENT_DETAIL"))) {
 								JSONArray lAssessmentDetailJsonArray = new JSONArray(
@@ -518,6 +526,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "ASSESSMENT_DETAIL is not available");
 							}
+							
 							break;
 						} else {
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -532,7 +541,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Arx user id");
 			}
-			if (JSONUtility.isSuccessResponse(lResponse)) {
+			if (JSONUtility.isSuccessResponse(lResponse) && lResponse.has("seller_turnover")) {
 				String lSellerTurnover = lResponse.getString("seller_turnover");
 				String lThresholdQuery = "select threshold_limit from cm_turnover_wise_slab_rule where ? >= min_amount and ? < max_amount and is_active = ?";
 				//and slab_fy = ?";
