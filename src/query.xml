@@ -725,7 +725,7 @@
 	</query>
 	<query name="select_ot_seller_tds_ledger_master_for_update">
 	<![CDATA[
-		select * from ot_seller_tds_ledger_master where pan_number = ? and tds_fy = ? and reference_number = ? and is_active = ? and payment_id = ? for update
+		select * from ot_seller_tds_ledger_master where is_active = ? and payment_id = ? for update
 	]]>
 	</query>
 	<query name="select_ot_seller_amc_ledger_master_count">
@@ -812,6 +812,21 @@
 	<query name = "select_record_count_ot_seller_tds_ledger_master_threshold_success">
 	<![CDATA[
 		select count(1) as successRecordCount from ot_seller_tds_ledger_master where pan_number = ? and is_threshold_transaction = ? and is_tds_applicable = ? and transaction_status = ?
+	]]>
+	</query>
+	<query name = "select_cron_status_count">
+	<![CDATA[
+		SELECT COUNT(1) as totalNoOfRecords FROM `cron_status` WHERE cron_name = ? AND is_active = ?
+	]]>
+	</query>
+	<query name = "insert_cron_status">
+	<![CDATA[
+		INSERT INTO `cron_status`(`cron_name`, `cron_status`,`is_active`) VALUES (?,?,?)
+	]]>
+	</query>
+	<query name = "update_cron_status">
+	<![CDATA[
+		UPDATE `cron_status` SET `cron_status` = ? ,`is_active` = ? WHERE `cron_name` = ?
 	]]>
 	</query>
 </queries>

@@ -933,9 +933,6 @@ public class RevenueServiceImpl implements IRevenueService {
 			String lSelectTdsLedgerMasterForUpdate = QueryHelper
 					.getQueryByName("select_ot_seller_tds_ledger_master_for_update");
 			List<String> lQueryParams = new ArrayList<>();
-			lQueryParams.add(pPanNumber);
-			lQueryParams.add(pFinancialYear);
-			lQueryParams.add(pReferenceNumber);
 			lQueryParams.add("1");
 			lQueryParams.add(pPaymentId);
 			List<HashMap<String, Object>> lDataList = lMDataAccessObject.fetchValues(lSelectTdsLedgerMasterForUpdate,
