@@ -88,4 +88,10 @@ public interface IShipmentService {
 	public JSONObject updateShipmentForRailway(Shipment pShipment) throws SystemException, JSONException;
 
 	public JSONObject shipmentEditForRailway(Shipment pShipment);
+
+	public JSONObject railwayShipmentReceived(String pRailwayShipmentReceivedJson) throws Exception;
+	
+	public JSONObject railwayShipmentAccepted(String pRailwayShipmentAceptedJson) throws Exception;
+	
+	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws Exception;
 }

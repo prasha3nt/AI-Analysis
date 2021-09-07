@@ -39,8 +39,11 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.StageCaptionConstants;
 import com.idal.gem.constants.WfStageConstants;
+import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.Amount;
+import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Freight;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderItem;
@@ -4775,4 +4778,152 @@ public class ShipmentServiceImpl implements IShipmentService {
 	}
 
 
+
+	
+	
+	@Override
+	public JSONObject railwayShipmentReceived(String pRailwayShipmentReceivedJson) throws Exception {
+		JSONObject lRailwayShipmentReceivedJson = null;
+		JSONObject lResponse = null;
+		
+		
+		
+		lRailwayShipmentReceivedJson = new JSONObject(pRailwayShipmentReceivedJson);
+		
+		SystemException systemExceptionObj = new SystemException("500", "");
+		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
+		Connection lConnection = null;
+		TransactionManager lTransactionmanager = new TransactionManager();
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<HashMap<String, Object>> lShipmentDetailsResult = null;
+		HashMap<String, Object> lShipmentDetailsResultMap = null;
+		
+		try {
+			if(lRailwayShipmentReceivedJson != null) {
+				
+				lTransactionmanager.begin();
+				lConnection = lServiceUtil.getConnection();
+				lmDataAccessObject.setConnection(lConnection);
+				
+				String lShipmentNo =  lRailwayShipmentReceivedJson.optString("shipmentNo");
+				String queryGetShipmentDetails = "select prc_id,crac_id from `shipment` where shipment_number = ? limit 1";
+				List queryGetShipmentParams = new ArrayList<String>();
+				if(lShipmentNo != null) {
+					queryGetShipmentParams.add(lShipmentNo);
+				}
+				
+				lShipmentDetailsResult = lmDataAccessObject.fetchValues(queryGetShipmentDetails,
+						 queryGetShipmentParams);
+				
+				
+				if(lShipmentDetailsResult != null) {
+					lShipmentDetailsResultMap = lShipmentDetailsResult.get(0);
+					
+					String dbWfStage = (String) lShipmentDetailsResultMap.get("wfStage");
+					String dbWfstatus = (String) lShipmentDetailsResultMap.get("wfStatus");
+					String dbPrcId = (String) lShipmentDetailsResultMap.get("prc_id");
+					String dbCracId = (String) lShipmentDetailsResultMap.get("crac_id");
+					
+					
+					if(dbPrcId.equalsIgnoreCase("")) {
+						
+						
+						
+						
+					}else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Prc for Shipment already done.");
+						return lResponse;
+					}
+					
+					
+					
+					
+				}
+				
+			
+				
+			}
+			
+			
+			
+		}catch (Exception e) {
+			if (logger.isDebugEnabled())
+				logger.debug("railwayShipmentReceived : " + e.getMessage());
+			
+			
+		}
+		
+		
+		
+		
+		
+		return lResponse;
+		
+		
+	}
+
+	@Override
+	public JSONObject railwayShipmentAccepted(String pRailwayShipmentAcceptedJson) throws Exception {
+		return null;
+	}
+
+	@Override
+	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws Exception {
+		JSONObject response = new JSONObject();
+		IOrderService lOrderService = new OrderServiceImpl();
+		Order lOrder = null;
+		boolean invoiceCheck = false;
+		if(pContractNumber != null) {
+			 lOrder = lOrderService.getOrder(pContractNumber);
+			 
+			 if(lOrder != null) {
+				String wfStatus = lOrder.getWfStatus();
+				if(WfStatusConstants.FULLFILLMENT_IN_PROGRESS.equalsIgnoreCase(wfStatus)) {	
+					List<Consignee> consigneeList = lOrder.getConsignees();
+					if(consigneeList != null) {
+						for(Consignee consignee : consigneeList) {
+							List<Shipment> shipmentList = consignee.getShipment();
+							if(shipmentList != null) {
+								for(Shipment shipment : shipmentList) {
+									String additionalDetails = shipment.getAdditionalDetails();
+									if(additionalDetails != null && !additionalDetails.equalsIgnoreCase("")) {
+										JSONObject additionalDetailsJson = new JSONObject(additionalDetails);
+										String eSignDone = additionalDetailsJson.optString("is_esign_done");
+										if(eSignDone.equalsIgnoreCase("O") || eSignDone.equalsIgnoreCase("E") || eSignDone.equalsIgnoreCase("D")) {
+											invoiceCheck = true;
+											break;
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+				
+				if(invoiceCheck) {
+					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					response.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+				}else {
+					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					response.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
+				}
+				
+			 }else{
+					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					response.put(WorkflowConstants.RESPONSE_MESSAGE, "Order does not exist.");
+				}
+		}
+		else
+		{
+			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			response.put(WorkflowConstants.RESPONSE_MESSAGE, "Contract number null.");
+		}
+		
+		
+		
+		
+		return response;
+	}
+	
 }
