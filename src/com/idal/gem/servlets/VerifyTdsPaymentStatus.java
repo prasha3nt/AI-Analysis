@@ -14,9 +14,11 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.entities.Order;
 import com.idal.gem.exception.SystemException;
-import com.idal.gem.interfaces.IRevenueService;
-import com.idal.gem.service.RevenueServiceImpl;
+import com.idal.gem.interfaces.IOrderService;
+import com.idal.gem.service.OrderServiceImpl;
+import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.TransactionManager;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
@@ -63,14 +65,15 @@ public class VerifyTdsPaymentStatus extends HttpServlet{
 		if (logger.isDebugEnabled())
 			logger.debug("Starting verify order payment status");
 		String lStrQuery = "select a.PAYMENT_ID, a.CONTRACT_NUMBER, a.TRANSACTION_STATUS, b.TRANSACTION_STATUS as tds_status, b.pan_number, b.organization_id, b.tds_fy from order_payment_transaction a"
-				+ " inner join ot_seller_tds_ledger_master b on a.PAYMENT_ID = b.PAYMENT_ID where a.TRANSACTION_STATUS <> ? and b.TRANSACTION_STATUS = ?";
+				+ " inner join ot_seller_tds_ledger_master b on a.PAYMENT_ID = b.PAYMENT_ID where a.TRANSACTION_STATUS <> ? and b.TRANSACTION_STATUS = ? limit 200";
 		List<String> lQueryParam = new ArrayList<String>();
 		lQueryParam.add("Pending");
 		lQueryParam.add("Pending");
 
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		TransactionManager lTransactionManager = null;
-		IRevenueService lRevenueService = null;
+		IOrderService lOrderService = null;
+		Order lOrder = null;
 		String lStatus = null;
 		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery, lQueryParam);
 		if (lDataList != null && !lDataList.isEmpty()) {
@@ -79,19 +82,29 @@ public class VerifyTdsPaymentStatus extends HttpServlet{
 					if (isRecordValid(lRow)) {
 						lTransactionManager = new TransactionManager();
 						lTransactionManager.begin();
-						lRevenueService = new RevenueServiceImpl();
+						lOrder = new Order();
+						lOrder.setNumber(lRow.get("CONTRACT_NUMBER").toString());
+						lOrder.setPaymentId(lRow.get("PAYMENT_ID").toString());
+						lOrder.setPanNumber(lRow.get("pan_number").toString());
+						lOrder.setStatusUpdateTransaction(true);
+						
+						lOrderService = new OrderServiceImpl();
 						try {
 						lStatus = lRow.get("TRANSACTION_STATUS").toString();
 						if (lStatus.equalsIgnoreCase("Success")) {
-							lResult = lRevenueService.sellerTdsTransactionStatusHandler(
-									lRow.get("organization_id").toString(), lRow.get("CONTRACT_NUMBER").toString(),
-									WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS, lRow.get("PAYMENT_ID").toString(),
-									lRow.get("pan_number").toString(), lRow.get("tds_fy").toString());
+							lOrder.setWfAction("paymentSuccessful");
+							if(JSONUtility.isSuccessResponse(lOrderService.updateOrder(lOrder))){
+								lResult = true;
+							} else {
+								lResult = false;								
+							}
 						} else if (lStatus.equalsIgnoreCase("Failure") || lStatus.equalsIgnoreCase("Cancelled")) {
-							lResult = lRevenueService.sellerTdsTransactionStatusHandler(
-									lRow.get("organization_id").toString(), lRow.get("CONTRACT_NUMBER").toString(),
-									WorkflowConstants.TDS_PAYMENT_STATUS_FAILURE, lRow.get("PAYMENT_ID").toString(),
-									lRow.get("pan_number").toString(), lRow.get("tds_fy").toString());
+							lOrder.setWfAction("paymentFailed");
+							if(JSONUtility.isSuccessResponse(lOrderService.updateOrder(lOrder))){
+								lResult = true;
+							} else {
+								lResult = false;								
+							}
 						}
 
 					}catch (SystemException e) {
@@ -107,7 +120,8 @@ public class VerifyTdsPaymentStatus extends HttpServlet{
 						lTransactionManager.rollback();
 					}
 					lTransactionManager = null;
-					lRevenueService = null;
+					lOrderService = null;
+					lOrder = null;
 				}
 			}
 	}

@@ -5580,8 +5580,8 @@ public class OrderServiceImpl implements IOrderService {
 			lDBOrder.setWfAction(pOrder.getWfAction());
 			lDBOrder.setPaymentId(pOrder.getPaymentId());
 			lDBOrder.setPaymentTransactionCharge(pOrder.getPaymentTransactionCharge());
-			if(lDBOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT) || 
-					lDBOrder.getWfStatus().equalsIgnoreCase("WaitingForPaymentConfirmation"))
+			if(!pOrder.isStatusUpdateTransaction() && (lDBOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT) || 
+					lDBOrder.getWfStatus().equalsIgnoreCase("WaitingForPaymentConfirmation")))
 					lResponse = updateAndRoute(lDBOrder);
 			else 
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.STATUS_SUCCESS);
