@@ -93,14 +93,14 @@ public class VerifyTdsPaymentStatus extends HttpServlet{
 						lStatus = lRow.get("TRANSACTION_STATUS").toString();
 						if (lStatus.equalsIgnoreCase("Success")) {
 							lOrder.setWfAction("paymentSuccessful");
-							if(JSONUtility.isSuccessResponse(lOrderService.updateOrder(lOrder))){
+							if(JSONUtility.isSuccessResponse(lOrderService.updateOrderPaymentStatus(lOrder))){
 								lResult = true;
 							} else {
 								lResult = false;								
 							}
 						} else if (lStatus.equalsIgnoreCase("Failure") || lStatus.equalsIgnoreCase("Cancelled")) {
 							lOrder.setWfAction("paymentFailed");
-							if(JSONUtility.isSuccessResponse(lOrderService.updateOrder(lOrder))){
+							if(JSONUtility.isSuccessResponse(lOrderService.updateOrderPaymentStatus(lOrder))){
 								lResult = true;
 							} else {
 								lResult = false;								
