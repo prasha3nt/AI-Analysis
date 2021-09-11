@@ -13,14 +13,14 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import com.idal.gem.entities.Order;
-import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.TransactionManager;
-import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 @WebServlet("/VerifyTdsPaymentStatus")
@@ -71,59 +71,38 @@ public class VerifyTdsPaymentStatus extends HttpServlet{
 		lQueryParam.add("Pending");
 
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		TransactionManager lTransactionManager = null;
-		IOrderService lOrderService = null;
-		Order lOrder = null;
+		try {
 		String lStatus = null;
 		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery, lQueryParam);
 		if (lDataList != null && !lDataList.isEmpty()) {
 				for (HashMap<String, Object> lRow : lDataList) {
-					Boolean lResult = null;
 					if (isRecordValid(lRow)) {
-						lTransactionManager = new TransactionManager();
-						lTransactionManager.begin();
-						lOrder = new Order();
+						Order lOrder = new Order();
 						lOrder.setNumber(lRow.get("CONTRACT_NUMBER").toString());
 						lOrder.setPaymentId(lRow.get("PAYMENT_ID").toString());
 						lOrder.setPanNumber(lRow.get("pan_number").toString());
 						lOrder.setStatusUpdateTransaction(true);
-						
-						lOrderService = new OrderServiceImpl();
 						try {
 						lStatus = lRow.get("TRANSACTION_STATUS").toString();
 						if (lStatus.equalsIgnoreCase("Success")) {
 							lOrder.setWfAction("paymentSuccessful");
-							if(JSONUtility.isSuccessResponse(lOrderService.updateOrderPaymentStatus(lOrder))){
-								lResult = true;
-							} else {
-								lResult = false;								
-							}
+							this.processTdsPaymentStatus(lOrder);
 						} else if (lStatus.equalsIgnoreCase("Failure") || lStatus.equalsIgnoreCase("Cancelled")) {
 							lOrder.setWfAction("paymentFailed");
-							if(JSONUtility.isSuccessResponse(lOrderService.updateOrderPaymentStatus(lOrder))){
-								lResult = true;
-							} else {
-								lResult = false;								
-							}
+							this.processTdsPaymentStatus(lOrder);
 						}
 
-					}catch (SystemException e) {
-						logger.fatal("Exception in sellerTdsTransactionStatusHandler: " + e.getMessage());
-						if (lTransactionManager != null) {
-							lTransactionManager.rollback();
+					}catch (Exception e) {
+						logger.fatal("Exception in verifyTdsPaymentStatus: " + e.getMessage());
+					 }
 						}
-					}}
-					
-					if(lTransactionManager != null && lResult != null && lResult) {
-						lTransactionManager.commit();
-					} else if(lTransactionManager != null) {
-						lTransactionManager.rollback();
-					}
-					lTransactionManager = null;
-					lOrderService = null;
-					lOrder = null;
 				}
 			}
+		}catch (Exception e) {
+			logger.fatal("Error while executing verifyTdsPaymentStatuss", e);
+		}
+		if (logger.isDebugEnabled())
+			logger.debug("Finished verifyTdsPaymentStatus");
 	}
 
 	private boolean isRecordValid(HashMap<String, Object> pRow) {
@@ -152,5 +131,26 @@ public class VerifyTdsPaymentStatus extends HttpServlet{
 		}
 		
 		return true;
+	}
+	public void processTdsPaymentStatus(Order pOrder) {
+		TransactionManager lTransactionManager = new TransactionManager();
+		JSONObject lResponse = new JSONObject();
+		try {
+					lTransactionManager.begin();
+					IOrderService lIOrderService = new OrderServiceImpl();
+					lResponse = lIOrderService.updateOrderPaymentStatus(pOrder);
+					if (!JSONUtility.isSuccessResponse(lResponse)) {
+						throw new Exception("Exception while processTdsPaymentStatus");	
+					}
+			lTransactionManager.commit();
+		} catch (JSONException e) {
+			logger.fatal(
+					"Error while processing processTdsPaymentStatus ",e);
+		} catch (Exception e) {
+			logger.fatal(
+					"Error while processing processTdsPaymentStatus", e);
+		} finally {
+			lTransactionManager.rollback();
+		}
 	}
 }
