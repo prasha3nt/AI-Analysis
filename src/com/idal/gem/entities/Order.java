@@ -102,6 +102,7 @@ public class Order extends WFEntity {
 	private boolean isAmendment;
 	private String panNumber;
 	private String isSellerAmcPending;
+	private boolean isStatusUpdateTransaction = false;
 
 	public int getDdoId() {
 		return ddoId;
@@ -707,6 +708,14 @@ public class Order extends WFEntity {
 		this.isSellerAmcPending = isSellerAmcPending;
 	}
 	
+	public boolean isStatusUpdateTransaction() {
+		return isStatusUpdateTransaction;
+	}
+
+	public void setStatusUpdateTransaction(boolean isStatusUpdateTransaction) {
+		this.isStatusUpdateTransaction = isStatusUpdateTransaction;
+	}
+
 	public static String getCommaSepString(List<String> list) {
 		StringBuffer str = new StringBuffer("");
 		if (list != null) {
@@ -754,7 +763,8 @@ public class Order extends WFEntity {
 				+ isGenerateServiceInvoice + ", additionalDetails=" + additionalDetails + ", isEsignDone=" + isEsignDone
 				+ ", orderAmendmentDetails=" + orderAmendmentDetails + ", showFrieghtItensiveOption="
 				+ showFrieghtItensiveOption + ", isAmendment=" + isAmendment + ", panNumber=" + panNumber
-				+ ", isSellerAmcPending=" + isSellerAmcPending + "]";
+				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
+				+ isStatusUpdateTransaction + "]";
 	}
 
 }

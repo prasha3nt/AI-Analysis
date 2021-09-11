@@ -725,7 +725,7 @@
 	</query>
 	<query name="select_ot_seller_tds_ledger_master_for_update">
 	<![CDATA[
-		select * from ot_seller_tds_ledger_master where pan_number = ? and tds_fy = ? and reference_number = ? and is_active = ? and payment_id = ? for update
+		select * from ot_seller_tds_ledger_master where is_active = ? and payment_id = ? for update
 	]]>
 	</query>
 	<query name="select_ot_seller_amc_ledger_master_count">
@@ -743,6 +743,11 @@
 		select tds_certificate_document_path from ot_seller_tds_ledger_master where reference_number = ?
 	]]>
 	</query>
+	<query name="update_delivery_slots">
+	<![CDATA[
+		UPDATE `order_delivery_slot_details` SET `min_delivery_date` = ?,`max_delivery_date`=? WHERE `slot_id` = ? AND `consignee_post_id`=? AND `contract_number` = ?
+	]]>
+	</query>
 	<query name="tds_documnet_upload_row_count_check">
 	<![CDATA[
 		select count(1) as rowCount from ot_seller_tds_ledger_master where pan_number = ? and tds_certificate_document_path is null and month(createdOn) between ? and ? and transaction_status=? and tds_fy = ? and is_tds_applicable = ? and is_active = ?
@@ -753,19 +758,24 @@
 		SELECT SUM(a.AMOUNT_WITHOUT_TAX) as tc_amount, SUM(a.tds_amount) as tds_amount FROM order_payment_transaction a inner join `order` b on b.contract_number = a.contract_number WHERE b.pan_number = ? AND (CASE WHEN MONTH(b.createOn) <= 3 THEN CONCAT(YEAR(b.createOn) - 1, '-', YEAR(b.createOn)) ELSE CONCAT(YEAR(b.createOn), '-', YEAR(b.createOn) + 1) END) = ? and a.TRANSACTION_STATUS = ?
 	]]>
 	</query>
-		<query name="select_pending_transaction_count">
+	<query name="select_pending_transaction_count">
 	<![CDATA[
 		select count(1) as pendingRecordCount from order_payment_transaction where CONTRACT_NUMBER = ? and TRANSACTION_STATUS = ?
 	]]>
 	</query>
-	<query name = "select_record_count_ot_seller_tds_ledger_master_threshold_success">
+	<query name = "select_cron_status_count">
 	<![CDATA[
-		select count(1) as successRecordCount from ot_seller_tds_ledger_master where pan_number = ? and is_threshold_transaction = ? and is_tds_applicable = ? and transaction_status = ?
+		SELECT COUNT(1) as totalNoOfRecords FROM `cron_status` WHERE cron_name = ? AND is_active = ?
 	]]>
 	</query>
-	<query name="update_delivery_slots">
+	<query name = "insert_cron_status">
 	<![CDATA[
-		UPDATE `order_delivery_slot_details` SET `min_delivery_date` = ?,`max_delivery_date`=? WHERE `slot_id` = ? AND `consignee_post_id`=? AND `contract_number` = ?
+		INSERT INTO `cron_status`(`cron_name`, `cron_status`,`is_active`) VALUES (?,?,?)
+	]]>
+	</query>
+	<query name = "update_cron_status">
+	<![CDATA[
+		UPDATE `cron_status` SET `cron_status` = ? ,`is_active` = ? WHERE `cron_name` = ?
 	]]>
 	</query>
 </queries>
