@@ -281,6 +281,15 @@
 						<td class="max" >
 							${invoiceTemplate.sellerAmcTc.amountWithoutTax}
 						</td>
+						<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y" && invoiceTemplate.isTcApplicable!="Y">
+							<#assign rowSpanValue = 1>
+							<#if invoiceTemplate.isAmcApplicable?? && invoiceTemplate.isAmcApplicable!="" && invoiceTemplate.isAmcApplicable=="Y">
+							<#assign rowSpanValue = 2>
+							</#if>
+							<td rowspan=${rowSpanValue}>
+								${invoiceTemplate.tdsAmount}
+							</td>
+						</#if>
 						<td class="max" >
 							${invoiceTemplate.sellerAmcTc.percentageCGST}
 						</td>
