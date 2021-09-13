@@ -957,7 +957,7 @@ public class ShipmentService {
 	
 	@POST
 	@Path("/shipmentDispatchForRailway")
-	public String shipmentDispatchForRailway(String pShipmentDetails) {
+	public String shipmentDispatchForRailway(String pShipmentDetails) { 
 		if (logger.isDebugEnabled()) {
 			logger.debug("Entering in shipmentDispatchForRailway :: pShipmentDetails :: " + pShipmentDetails);			
 		}
@@ -1011,56 +1011,6 @@ public class ShipmentService {
 	}
 
 
-	
-	@POST
-	@Path("/railwayShipmentReceived")
-	public String railwayShipmentReceived(@PathParam("railwayShipmentReceivedJson") String pRailwayShipmentReceivedJson) {
-		JSONObject lResponse = null;
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in doRailwayOrderPrc : " + pRailwayShipmentReceivedJson);
-		}
-		try {
-			IShipmentService iShipmentService = new ShipmentServiceImpl();
-			lResponse = iShipmentService.railwayShipmentReceived(pRailwayShipmentReceivedJson);
-		} catch (Exception e) {
-			logger.fatal("Exception in doRailwayOrderPrc : ", e);
-			lResponse = new JSONObject();
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
-			} catch (JSONException e1) {
-				e1.printStackTrace();
-			}
-		}
-		
-		return lResponse.toString();
-	}
-	
-	@POST
-	@Path("/railwayShipmentAccepted")
-	public String railwayShipmentAccepted(@PathParam("railwayShipmentAcceptedJson") String pRailwayShipmentAcceptedJson) {
-		JSONObject lResponse = null;
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in railwayShipmentAccepted : " + pRailwayShipmentAcceptedJson);
-		}
-		try {
-			IShipmentService iShipmentService = new ShipmentServiceImpl();
-			lResponse = iShipmentService.railwayShipmentAccepted(pRailwayShipmentAcceptedJson);
-		} catch (Exception e) {
-			logger.fatal("Exception in railwayShipmentAccepted : ", e);
-			lResponse = new JSONObject();
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
-			} catch (JSONException e1) {
-				e1.printStackTrace();
-			
-		}
-			}
-		return lResponse.toString();
-	}
-
-	
 	@POST
 	@Path("/checkShahayOrderInvoiceStatus")
 	public String checkShahayOrderInvoiceStatus(String pContractNumberJson) {

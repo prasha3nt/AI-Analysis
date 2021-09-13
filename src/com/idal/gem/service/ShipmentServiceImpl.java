@@ -4778,7 +4778,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 	}
 
 
-}
+
 	@Override
 	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws Exception {
 		JSONObject lResponse = new JSONObject();
@@ -4839,4 +4839,5 @@ public class ShipmentServiceImpl implements IShipmentService {
 		
 		return lResponse;
 	}
+
 }
