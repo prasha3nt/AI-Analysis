@@ -6028,6 +6028,7 @@ public class OrderServiceImpl implements IOrderService {
 					IOrderService lIOrderService = new OrderServiceImpl();
 					Order lOrder = lIOrderService.getOrder(lOrderId);
 					lOrder.setWfAction("paymentFailed");
+					lOrder.setPaymentId(lBillNumber);
 					JSONObject lOrderPaymentResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
 					if (lPayloadData.has("payment_remarks"))
 						lResponseMessage = lPayloadData.getString("payment_remarks");
