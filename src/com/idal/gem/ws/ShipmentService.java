@@ -31,9 +31,11 @@ import org.json.JSONObject;
 import com.idal.gem.entities.ServiceBillingCycle;
 import com.idal.gem.entities.Shipment;
 import com.idal.gem.exception.SystemException;
+import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IServicesService;
 import com.idal.gem.interfaces.IShipmentService;
 import com.idal.gem.interfaces.IWorkflowEvent;
+import com.idal.gem.service.OrderServiceHelperImpl;
 import com.idal.gem.service.ServicesServiceImpl;
 import com.idal.gem.service.ShipmentServiceImpl;
 import com.idal.gem.tools.AESUtility;
@@ -1007,4 +1009,87 @@ public class ShipmentService {
 		}
 		return lResponse.toString();
 	}
+
+
+	
+	@POST
+	@Path("/railwayShipmentReceived")
+	public String railwayShipmentReceived(@PathParam("railwayShipmentReceivedJson") String pRailwayShipmentReceivedJson) {
+		JSONObject lResponse = null;
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in doRailwayOrderPrc : " + pRailwayShipmentReceivedJson);
+		}
+		try {
+			IShipmentService iShipmentService = new ShipmentServiceImpl();
+			lResponse = iShipmentService.railwayShipmentReceived(pRailwayShipmentReceivedJson);
+		} catch (Exception e) {
+			logger.fatal("Exception in doRailwayOrderPrc : ", e);
+			lResponse = new JSONObject();
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
+			} catch (JSONException e1) {
+				e1.printStackTrace();
+			}
+		}
+		
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/railwayShipmentAccepted")
+	public String railwayShipmentAccepted(@PathParam("railwayShipmentAcceptedJson") String pRailwayShipmentAcceptedJson) {
+		JSONObject lResponse = null;
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in railwayShipmentAccepted : " + pRailwayShipmentAcceptedJson);
+		}
+		try {
+			IShipmentService iShipmentService = new ShipmentServiceImpl();
+			lResponse = iShipmentService.railwayShipmentAccepted(pRailwayShipmentAcceptedJson);
+		} catch (Exception e) {
+			logger.fatal("Exception in railwayShipmentAccepted : ", e);
+			lResponse = new JSONObject();
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
+			} catch (JSONException e1) {
+				e1.printStackTrace();
+			
+		}
+			}
+		return lResponse.toString();
+	}
+
+	
+	@POST
+	@Path("/checkShahayOrderInvoiceStatus")
+	public String checkShahayOrderInvoiceStatus(String pContractNumberJson) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Enter in checkShahayOrderInvoiceStatus with contractNumber  ::  " + pContractNumberJson);
+		}
+		JSONObject lResponse = null;
+		try {
+			JSONObject lContractNumberJson = new JSONObject(pContractNumberJson);
+			IShipmentService iShipmentService = new ShipmentServiceImpl();
+			if(lContractNumberJson.has("contractNumber"))
+			lResponse = iShipmentService.checkShahayOrderInvoiceStatus(lContractNumberJson.optString("contractNumber"));
+			else {
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Malformed Json: key contractNumber not found. ");
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			}
+		} catch (Exception exception) {
+			logger.fatal("Exception in checkShahayOrderInvoiceStatus Class :: ", exception);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Exception : ");
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			} catch (JSONException e) {
+				logger.fatal("Exception in checkShahayOrderInvoiceStatus  :: ", e);
+			}
+			
+		}
+		return lResponse.toString();
+	}
+	
+	
+
 }
