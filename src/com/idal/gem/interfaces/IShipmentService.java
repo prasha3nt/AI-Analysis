@@ -93,5 +93,5 @@ public interface IShipmentService {
 	
 	public JSONObject railwayShipmentAccepted(String pRailwayShipmentAceptedJson) throws Exception;
 	
-	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws Exception;
+	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws Exception; 
 }

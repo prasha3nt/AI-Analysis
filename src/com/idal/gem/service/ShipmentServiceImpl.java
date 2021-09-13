@@ -4870,28 +4870,29 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 	@Override
 	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws Exception {
-		JSONObject response = new JSONObject();
+		JSONObject lResponse = new JSONObject();
 		IOrderService lOrderService = new OrderServiceImpl();
 		Order lOrder = null;
-		boolean invoiceCheck = false;
+		boolean lInvoiceCheck = false;
+		
+		try {
 		if(pContractNumber != null) {
-			 lOrder = lOrderService.getOrder(pContractNumber);
-			 
+			 lOrder = lOrderService.getOrder(pContractNumber);			 
 			 if(lOrder != null) {
-				String wfStatus = lOrder.getWfStatus();
-				if(WfStatusConstants.FULLFILLMENT_IN_PROGRESS.equalsIgnoreCase(wfStatus)) {	
-					List<Consignee> consigneeList = lOrder.getConsignees();
-					if(consigneeList != null) {
-						for(Consignee consignee : consigneeList) {
-							List<Shipment> shipmentList = consignee.getShipment();
-							if(shipmentList != null) {
-								for(Shipment shipment : shipmentList) {
-									String additionalDetails = shipment.getAdditionalDetails();
-									if(additionalDetails != null && !additionalDetails.equalsIgnoreCase("")) {
-										JSONObject additionalDetailsJson = new JSONObject(additionalDetails);
-										String eSignDone = additionalDetailsJson.optString("is_esign_done");
-										if(eSignDone.equalsIgnoreCase("O") || eSignDone.equalsIgnoreCase("E") || eSignDone.equalsIgnoreCase("D")) {
-											invoiceCheck = true;
+				String lWfStatus = lOrder.getWfStatus();
+				if(WfStatusConstants.FULLFILLMENT_IN_PROGRESS.equalsIgnoreCase(lWfStatus)) {	
+					List<Consignee> lConsigneeList = lOrder.getConsignees();
+					if(lConsigneeList != null) {
+						for(Consignee lConsignee : lConsigneeList) {
+							List<Shipment> lShipmentList = lConsignee.getShipment();
+							if(lShipmentList != null) {
+								for(Shipment shipment : lShipmentList) {
+									String lAdditionalDetails = shipment.getAdditionalDetails();
+									if(lAdditionalDetails != null && !lAdditionalDetails.equalsIgnoreCase("")) {
+										JSONObject lAdditionalDetailsJson = new JSONObject(lAdditionalDetails);
+										String lESignDone = lAdditionalDetailsJson.optString("is_esign_done");
+										if(lESignDone.equalsIgnoreCase("O") || lESignDone.equalsIgnoreCase("E") || lESignDone.equalsIgnoreCase("D")) {
+											lInvoiceCheck = true;
 											break;
 										}
 									}
@@ -4900,30 +4901,31 @@ public class ShipmentServiceImpl implements IShipmentService {
 						}
 					}
 				}
-				
-				if(invoiceCheck) {
-					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					response.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+				if(lInvoiceCheck) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 				}else {
-					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					response.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
 				}
 				
 			 }else{
-					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					response.put(WorkflowConstants.RESPONSE_MESSAGE, "Order does not exist.");
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order does not exist.");
 				}
 		}
 		else
 		{
-			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			response.put(WorkflowConstants.RESPONSE_MESSAGE, "Contract number null.");
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Contract number null.");
+		}	
+		}catch(Exception e) {
+			if (logger.isDebugEnabled())
+				logger.fatal("Exception checkShahayOrderInvoiceStatus : "+e.getLocalizedMessage());
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Exception : "+e.getLocalizedMessage());
 		}
 		
-		
-		
-		
-		return response;
+		return lResponse;
 	}
-	
 }

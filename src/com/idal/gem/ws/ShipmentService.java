@@ -1071,14 +1071,19 @@ public class ShipmentService {
 		try {
 			JSONObject lContractNumberJson = new JSONObject(pContractNumberJson);
 			IShipmentService iShipmentService = new ShipmentServiceImpl();
+			if(lContractNumberJson.has("contractNumber"))
 			lResponse = iShipmentService.checkShahayOrderInvoiceStatus(lContractNumberJson.optString("contractNumber"));
+			else {
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Malformed Json: key contractNumber not found. ");
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			}
 		} catch (Exception exception) {
-			logger.fatal("Exception in Service Class :: ", exception);
+			logger.fatal("Exception in checkShahayOrderInvoiceStatus Class :: ", exception);
 			try {
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Exception");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Exception : ");
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			} catch (JSONException e) {
-				logger.fatal("Exception in Service Class :: ", e);
+				logger.fatal("Exception in checkShahayOrderInvoiceStatus  :: ", e);
 			}
 			
 		}
