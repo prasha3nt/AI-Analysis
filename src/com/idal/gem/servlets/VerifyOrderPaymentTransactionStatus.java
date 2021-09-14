@@ -284,6 +284,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 					IOrderService lIOrderService = new OrderServiceImpl();
 					Order lOrder = lIOrderService.getOrder(pOrderid);
 					lOrder.setWfAction("paymentFailed");
+					lOrder.setPaymentId(pPaymentId);
 					lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
 					if (!JSONUtility.isSuccessResponse(lResponse)) {
 						throw new Exception("Exception while updating order payment transaction status");	
@@ -337,6 +338,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 							throw new Exception("Exception while updating order payment transaction status");
 						}
 						lOrder.setWfAction("paymentFailed");
+						lOrder.setPaymentId(pPaymentId);
 						lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
 						if (JSONUtility.isSuccessResponse(lResponse)) {
 							// send AMC/TC notification to seller
