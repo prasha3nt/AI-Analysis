@@ -71,7 +71,8 @@ public class ServiceInvoiceCreation {
 			}
 			amount.put("value", lNetPayableValue);
 			amount.put("currency", pBillingCycle.getPro_rata().getCurrency());
-
+			invoice.put("billing_start_date", StringUtils.getDateAsString(pBillingCycle.getBilling_cycle_start_date()));
+			invoice.put("billing_end_date", StringUtils.getDateAsString(pBillingCycle.getBilling_cycle_end_date()));
 			invoice.put("amount", amount);
 			invoice.put("service_non_delivery_charges_included", true);
 			invoice.put("seller_invoice_number", pBillingCycle.getSeller_invoice_number());
