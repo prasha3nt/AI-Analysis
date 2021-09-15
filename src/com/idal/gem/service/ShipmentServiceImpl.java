@@ -39,7 +39,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import com.idal.gem.constants.StageCaptionConstants;
 import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.Amount;
@@ -4784,14 +4783,13 @@ public class ShipmentServiceImpl implements IShipmentService {
 		JSONObject lResponse = new JSONObject();
 		IOrderService lOrderService = new OrderServiceImpl();
 		Order lOrder = null;
-		boolean lInvoiceCheck = false;
-		
+		boolean lInvoiceCheck = false;		
 		try {
 		if(pContractNumber != null) {
 			 lOrder = lOrderService.getOrder(pContractNumber);			 
 			 if(lOrder != null) {
 				String lWfStatus = lOrder.getWfStatus();
-				if(WfStatusConstants.FULLFILLMENT_IN_PROGRESS.equalsIgnoreCase(lWfStatus)) {	
+				if(WfStatusConstants.FULLFILLMENT_IN_PROGRESS.equalsIgnoreCase(lWfStatus)) {
 					List<Consignee> lConsigneeList = lOrder.getConsignees();
 					if(lConsigneeList != null) {
 						for(Consignee lConsignee : lConsigneeList) {
@@ -4813,28 +4811,34 @@ public class ShipmentServiceImpl implements IShipmentService {
 					}
 				}
 				if(lInvoiceCheck) {
+					JSONObject ldataResponse = new JSONObject();	
+					ldataResponse.put("contract_number", pContractNumber);
+					ldataResponse.put("is_invoice_generated", true);
+					lResponse.put("data", ldataResponse);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 				}else {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
+					JSONObject ldataResponse = new JSONObject();	
+					ldataResponse.put("contract_number", pContractNumber);
+					ldataResponse.put("is_invoice_generated", false);
+					lResponse.put("data", ldataResponse);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				}
 				
 			 }else{
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order does not exist.");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "contract number does not exist");
 				}
 		}
 		else
 		{
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Contract number null.");
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Contract number is invalid.");
 		}	
 		}catch(Exception e) {
 			if (logger.isDebugEnabled())
 				logger.fatal("Exception checkShahayOrderInvoiceStatus : "+e.getLocalizedMessage());
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Exception : "+e.getLocalizedMessage());
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 		}
 		
 		return lResponse;

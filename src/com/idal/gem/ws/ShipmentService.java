@@ -31,11 +31,9 @@ import org.json.JSONObject;
 import com.idal.gem.entities.ServiceBillingCycle;
 import com.idal.gem.entities.Shipment;
 import com.idal.gem.exception.SystemException;
-import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IServicesService;
 import com.idal.gem.interfaces.IShipmentService;
 import com.idal.gem.interfaces.IWorkflowEvent;
-import com.idal.gem.service.OrderServiceHelperImpl;
 import com.idal.gem.service.ServicesServiceImpl;
 import com.idal.gem.service.ShipmentServiceImpl;
 import com.idal.gem.tools.AESUtility;
@@ -1013,33 +1011,51 @@ public class ShipmentService {
 
 	@POST
 	@Path("/checkShahayOrderInvoiceStatus")
-	public String checkShahayOrderInvoiceStatus(String pContractNumberJson) {
+	public String checkShahayOrderInvoiceStatus(String pOrderDetails) {
 		if (logger.isDebugEnabled()) {
-			logger.debug("Enter in checkShahayOrderInvoiceStatus with contractNumber  ::  " + pContractNumberJson);
+			logger.debug("Entering in checkShahayOrderInvoiceStatus :: pOrderDetails :: " + pOrderDetails);			
 		}
-		JSONObject lResponse = null;
-		try {
-			JSONObject lContractNumberJson = new JSONObject(pContractNumberJson);
-			IShipmentService iShipmentService = new ShipmentServiceImpl();
-			if(lContractNumberJson.has("contractNumber"))
-			lResponse = iShipmentService.checkShahayOrderInvoiceStatus(lContractNumberJson.optString("contractNumber"));
-			else {
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Malformed Json: key contractNumber not found. ");
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			}
-		} catch (Exception exception) {
-			logger.fatal("Exception in checkShahayOrderInvoiceStatus Class :: ", exception);
+		JSONObject lResponse = new JSONObject();
+		if (pOrderDetails != null) {
 			try {
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Exception : ");
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			} catch (JSONException e) {
-				logger.fatal("Exception in checkShahayOrderInvoiceStatus  :: ", e);
+				String contractNumber = null;
+				JSONObject lJsonObject = new JSONObject(pOrderDetails);
+				if(lJsonObject.has("contract_number")) {
+					contractNumber = lJsonObject.getString("contract_number");
+				IShipmentService iShipmentService = new ShipmentServiceImpl();
+				lResponse = iShipmentService.checkShahayOrderInvoiceStatus(contractNumber);
+				}				
+				else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+					return lResponse.toString();
+				}
+
+			} 
+			catch (JSONException e) {
+				logger.fatal("JSONException in ShipmentService checkShahayOrderInvoiceStatus " + e.getMessage());
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+				} catch (JSONException ex) {
+					logger.fatal("JSONException in ShipmentService checkShahayOrderInvoiceStatus " + e.getMessage());
+				}
 			}
-			
+			catch (Exception ex) {
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService checkShahayOrderInvoiceStatus " + e.getMessage());
+				}
+				logger.fatal("Exception in ShipmentService checkShahayOrderInvoiceStatus:: ", ex);
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving ShipmentService checkShahayOrderInvoiceStatus :: response :: " ,lResponse);
 		}
 		return lResponse.toString();
+	
 	}
-	
-	
 
 }
