@@ -4789,7 +4789,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			 lOrder = lOrderService.getOrder(pContractNumber);			 
 			 if(lOrder != null) {
 				String lWfStatus = lOrder.getWfStatus();
-				if(WfStatusConstants.FULLFILLMENT_IN_PROGRESS.equalsIgnoreCase(lWfStatus)) {
+				if(WorkflowConstants.GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS.equalsIgnoreCase(lWfStatus)){
 					List<Consignee> lConsigneeList = lOrder.getConsignees();
 					if(lConsigneeList != null) {
 						for(Consignee lConsignee : lConsigneeList) {

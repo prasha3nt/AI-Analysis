@@ -1019,15 +1019,39 @@ public class ShipmentService {
 		if (pOrderDetails != null) {
 			try {
 				String contractNumber = null;
-				JSONObject lJsonObject = new JSONObject(pOrderDetails);
-				if(lJsonObject.has("contract_number")) {
-					contractNumber = lJsonObject.getString("contract_number");
-				IShipmentService iShipmentService = new ShipmentServiceImpl();
-				lResponse = iShipmentService.checkShahayOrderInvoiceStatus(contractNumber);
-				}				
+				String pAuthToken = null;
+				JSONObject lJsonObject = new JSONObject(pOrderDetails);				
+				if(lJsonObject.has("authToken")){
+					pAuthToken = lJsonObject.getString("authToken");	
+					String lAuthToken = ConfigReader.getProperty("FMT_PAYMENT_AUTH_TOKEN");
+					if(lAuthToken.compareTo(pAuthToken) == 0) {
+						if(lJsonObject.has("payload")) {
+							JSONObject lContractJson = lJsonObject.getJSONObject("payload");
+					if(lContractJson.has("contract_number")) {
+						contractNumber = lContractJson.getString("contract_number");
+					IShipmentService iShipmentService = new ShipmentServiceImpl();
+					lResponse = iShipmentService.checkShahayOrderInvoiceStatus(contractNumber);
+					}				
+					else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+						return lResponse.toString();
+					}
+				   }else {
+					   lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+						return lResponse.toString();
+				   }
+				  }	
+					else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid auth token");
+						return lResponse.toString();
+					}
+				}
 				else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "auth token is not present");
 					return lResponse.toString();
 				}
 
