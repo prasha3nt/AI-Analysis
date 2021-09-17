@@ -182,7 +182,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				if (logger.isDebugEnabled())
 					logger.debug("createAccount : lRequestJSON : " + lRequestJSON.toString());
 				ClientResponse response = WebServiceUtil.getClientResponse(
-						ConfigReader.getProperty("PAYMENT_CM_CREATE_ACCOUNT_URLS"), lRequestJSON.toString(),
+						ConfigReader.getProperty("PAYMENT_CM_CREATE_ACCOUNT_URL"), lRequestJSON.toString(),
 						MediaType.APPLICATION_JSON);
 				if (response.getStatus() == Status.OK.getStatusCode()) {
 					JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
