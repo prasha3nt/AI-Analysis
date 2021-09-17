@@ -182,7 +182,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				if (logger.isDebugEnabled())
 					logger.debug("createAccount : lRequestJSON : " + lRequestJSON.toString());
 				ClientResponse response = WebServiceUtil.getClientResponse(
-						ConfigReader.getProperty("PAYMENT_CM_CREATE_ACCOUNT_URL"), lRequestJSON.toString(),
+						ConfigReader.getProperty("PAYMENT_CM_CREATE_ACCOUNT_URLS"), lRequestJSON.toString(),
 						MediaType.APPLICATION_JSON);
 				if (response.getStatus() == Status.OK.getStatusCode()) {
 					JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
@@ -483,7 +483,35 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 							JSONObject lEntityEnvJson = lEntityJson.getJSONObject("entityEnv");
 							if(lEntityEnvJson != null && lEntityEnvJson.has("CONSTITUTION_OF_FIRM") && StringUtils.isNotBlank(lEntityEnvJson.getString("CONSTITUTION_OF_FIRM"))
 									&& lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("NRLM")) {
-								lResponse.put("threshold_limit", "0.00");
+								lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+										WorkflowConstants.SUCCESS);
+							}
+							else if((lEntityEnvJson != null && lEntityEnvJson.has("is_msme_verified") && StringUtils.isNotBlank(lEntityEnvJson.getString("is_msme_verified"))
+									&& lEntityEnvJson.getString("is_msme_verified").equalsIgnoreCase("Yes")) && (lEntityEnvJson.has("msme_verification_details"))) {
+								String lStringMsmeVerificationDetails=lEntityEnvJson.getString("msme_verification_details");
+								JSONObject lMsmeVerificationDetailsJson = new JSONObject(lStringMsmeVerificationDetails); 
+								if(lMsmeVerificationDetailsJson!=null && lMsmeVerificationDetailsJson.has("gender") && 
+										StringUtils.isNotBlank(lMsmeVerificationDetailsJson.getString("gender")) && 
+										lMsmeVerificationDetailsJson.getString("gender").equalsIgnoreCase("Female")) {
+									lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											WorkflowConstants.SUCCESS);
+								}else if(lMsmeVerificationDetailsJson!=null && lMsmeVerificationDetailsJson.has("social_category") && 
+										StringUtils.isNotBlank(lMsmeVerificationDetailsJson.getString("social_category")) && 
+										(lMsmeVerificationDetailsJson.getString("social_category").equalsIgnoreCase("SC") || lMsmeVerificationDetailsJson.getString("social_category").equalsIgnoreCase("ST"))) {
+									lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											WorkflowConstants.SUCCESS);
+								}
+							}
+							else if(lEntityEnvJson != null && lEntityEnvJson.has("registration_type") && 
+									StringUtils.isNotBlank(lEntityEnvJson.getString("registration_type"))
+									&& (lEntityEnvJson.getString("registration_type").equalsIgnoreCase("weaver") || lEntityEnvJson.getString("registration_type").equalsIgnoreCase("artisan"))) {
+								lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 										WorkflowConstants.SUCCESS);
