@@ -49,6 +49,7 @@ import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.interfaces.IWorkflowEvent;
+import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.EncryptionUtility;
@@ -2187,9 +2188,9 @@ public class EpbgServiceImpl implements IEpbgService {
 				lPayload.put("billing_tel", lAddressJson.optString("mobileNo", ""));
 				lPayload.put("billing_email", lAddressJson.optString("emailId", ""));
 				// CCAvenue
-				// lPayload.put("request_type","OF");
-				// lPayload.put("seller_name",lOrder.getSeller().getOrganizationName());
-				// lPayload.put("request_ip","-");
+				lPayload.put("request_type","OF");
+				lPayload.put("seller_name","");
+				//lPayload.put("request_ip","-");
 				lRequestData.put("payload", lPayload);
 				lTransactionManager.begin();
 				LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
