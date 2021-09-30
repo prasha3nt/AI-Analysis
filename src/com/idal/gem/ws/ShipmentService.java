@@ -1081,5 +1081,18 @@ public class ShipmentService {
 		return lResponse.toString();
 	
 	}
+	
+	@POST
+	@Path("/cabServiceInvoiceCreation")
+	public String cabServiceInvoiceCreation(String pInputJson) throws JSONException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in cabServiceInvoiceCreation :: pInputJson :: " + pInputJson);			
+		}
+		JSONObject lResponse = new JSONObject();
+		lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+		lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invoice created successfully");
+		return lResponse.toString();
+	}
+	
 
 }
