@@ -594,7 +594,9 @@ public class ServicesServiceImpl implements IServicesService {
 				JSONObject lAdditionalDetails = new JSONObject();				
 				String[] lPlaceOfSupplyStateArray =  pServiceBillingCycle.getPlaceOfSupplyState().split("/");
 				String lPlaceOfSupplyStateName = lPlaceOfSupplyStateArray[0].trim();
-				String lPlaceOfSupplyStateCode = lPlaceOfSupplyStateArray[1].trim();				
+				String lPlaceOfSupplyStateCode = lPlaceOfSupplyStateArray[1].trim();
+				lAdditionalDetails.put("place_of_supply", pServiceBillingCycle.getPlaceOfSupply());
+				lAdditionalDetails.put("place_of_supply_state", pServiceBillingCycle.getPlaceOfSupplyState());
 				lAdditionalDetails.put("place_of_supply_state_name",lPlaceOfSupplyStateName);
 				lAdditionalDetails.put("place_of_supply_state_code",lPlaceOfSupplyStateCode);
 				lAdditionalDetails.put("pos_gstin",pServiceBillingCycle.getPosGstin());
@@ -815,6 +817,22 @@ public class ServicesServiceImpl implements IServicesService {
 							new BigDecimal(lAdditionalDetails.getString("rounding_off") != null ? lAdditionalDetails.getString("rounding_off"):""),
 							lAdditionalDetails.optString("sac_code", ""),
 							new BigDecimal(lAdditionalDetails.optString("cess_amount",""))));
+						if (StringUtils.isNotBlank(lAdditionalDetails.optString("declaration_type"))) {
+							serviceBillingCycle.setDeclarationType(lAdditionalDetails.optString("declaration_type"));
+						}
+						if (lAdditionalDetails.optJSONObject("einvoice_data") != null) {
+							serviceBillingCycle.seteInvoiceData(lAdditionalDetails.optJSONObject("einvoice_data").toString());
+						}
+						serviceBillingCycle.setPlaceOfSupply(lAdditionalDetails.optString("place_of_supply",""));
+						if(lAdditionalDetails.has("place_of_supply_state")) {
+							serviceBillingCycle.setPlaceOfSupplyState(lAdditionalDetails.optString("place_of_supply_state",""));							
+						} else {
+							String lPlaceOfSupplyStateCode = lAdditionalDetails.optString("place_of_supply_state_code","");
+							String lPlaceOfSupplyStateName = lAdditionalDetails.optString("place_of_supply_state_name","");
+							serviceBillingCycle.setPlaceOfSupplyState(lPlaceOfSupplyStateName + " / " + lPlaceOfSupplyStateCode);														
+						}
+						serviceBillingCycle.setPosGstin(lAdditionalDetails.optString("pos_gstin",""));
+						serviceBillingCycle.setSupplyType(lAdditionalDetails.optString("supply_type",""));
 					} else {
 						serviceBillingCycle.setPro_rata(new ProRata(new BigDecimal(lResultSet.getString("pro_rata_amount_value")),
 							new BigDecimal(lResultSet.getString("pro_rata_amount_value")),
