@@ -2124,26 +2124,25 @@ public class ShipmentServiceImpl implements IShipmentService {
 				if (lRequestJson.has("shipment_number") && StringUtils.isNotBlank(lRequestJson.getString("shipment_number"))) {
 					lShipmentNumber = lRequestJson.getString("shipment_number");
 				}
-				StringBuilder lShipmentNumberWiseQueryBuilder = new StringBuilder();
-				lShipmentNumberWiseQueryBuilder.append("select s.wfStage, si.expected_delivery_date as expected_delivery_date ");
-				lShipmentNumberWiseQueryBuilder.append("from shipment s ");
-				lShipmentNumberWiseQueryBuilder.append("inner join shipmentitem si on s.shipment_number = si.shipment_number ");
-				lShipmentNumberWiseQueryBuilder.append("where s.shipment_number = ? ");
-				lShipmentNumberWiseQueryBuilder.append("limit 1");
-
-				StringBuilder lOrderNumberWiseQueryBuilder = new StringBuilder();
-				lOrderNumberWiseQueryBuilder.append("select s.wfStage, min(si.expected_delivery_date) as expected_delivery_date ");
-				lOrderNumberWiseQueryBuilder.append("from shipment s ");
-				lOrderNumberWiseQueryBuilder.append("inner join shipmentitem si on s.shipment_number = si.shipment_number ");
-				lOrderNumberWiseQueryBuilder.append("where s.contract_number = ?");
 
 				String lQuery = "";
 				List<String> lQueryParmas = new ArrayList<>();
 				if (StringUtils.isNotBlank(lShipmentNumber)) {
 					lQueryParmas.add(lShipmentNumber);
+					StringBuilder lShipmentNumberWiseQueryBuilder = new StringBuilder();
+					lShipmentNumberWiseQueryBuilder.append("select s.wfStage, si.expected_delivery_date as expected_delivery_date,s.receivedDateTime,s.acceptanceDateTime ");
+					lShipmentNumberWiseQueryBuilder.append("from shipment s ");
+					lShipmentNumberWiseQueryBuilder.append("inner join shipmentitem si on s.shipment_number = si.shipment_number ");
+					lShipmentNumberWiseQueryBuilder.append("where s.shipment_number = ? ");
+					lShipmentNumberWiseQueryBuilder.append("limit 1");
 					lQuery = lShipmentNumberWiseQueryBuilder.toString();
 				} else {
 					lQueryParmas.add(lContractNumber);
+					StringBuilder lOrderNumberWiseQueryBuilder = new StringBuilder();
+					lOrderNumberWiseQueryBuilder.append("select s.wfStage, min(si.expected_delivery_date) as expected_delivery_date,s.receivedDateTime,s.acceptanceDateTime ");
+					lOrderNumberWiseQueryBuilder.append("from shipment s ");
+					lOrderNumberWiseQueryBuilder.append("inner join shipmentitem si on s.shipment_number = si.shipment_number ");
+					lOrderNumberWiseQueryBuilder.append("where s.contract_number = ?");
 					lQuery = lOrderNumberWiseQueryBuilder.toString();
 				}
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -2152,6 +2151,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 					HashMap<String, Object> lDataMap = lDataList.get(0);
 					String lWfStage = lDataMap.get("wfStage").toString();
 					String lExpectedDeliveryDate = lDataMap.get("expected_delivery_date").toString();
+					String lPrcDate = lDataMap.get("receivedDateTime") != null ? lDataMap.get("receivedDateTime").toString() : "";
+					String lCracDate = lDataMap.get("acceptanceDateTime") != null ? lDataMap.get("acceptanceDateTime").toString() : "";
 					JSONObject lDataJson = new JSONObject();
 					boolean isPrcDone = false;
 					boolean isCracGenerated = false;
@@ -2167,6 +2168,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lDataJson.put("isPrcDone", isPrcDone);
 					lDataJson.put("isCracGenerated", isCracGenerated);
 					lDataJson.put("expectedDeliveryDate", lExpectedDeliveryDate);
+					lDataJson.put("prcDate", lPrcDate);
+					lDataJson.put("cracDate", lCracDate);
 					JSONObject lMetaJson = new JSONObject();
 					lMetaJson.put("request", lRequestJson);
 					lResponse.put("data", lDataJson);
