@@ -60,4 +60,6 @@ public interface IRevenueService {
 			throws SystemException;
 
 	public boolean isTransactionInitiated(String pContractNumber) throws SystemException;
+
+	boolean isCabOrderAutoAcceptedTc(Order pOrder);
 }

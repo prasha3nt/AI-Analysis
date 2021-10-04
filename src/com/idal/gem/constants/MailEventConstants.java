@@ -22,4 +22,6 @@ public class MailEventConstants {
 	public static final String CM_ACCOUNT_CREATION_EMAIL_EVENT_ID = "1349";
 	public static final String DP_REFIXATION_EMAIL_EVENT_ID = "1370";
 	public static final String DP_PERFORMANCE_CUM_EXTENSION_EMAIL_EVENT_ID = "1371";
+	public static final String CAB_ORDER_PLACED_EMAIL_EVENT_ID = "1406";
+	
 }

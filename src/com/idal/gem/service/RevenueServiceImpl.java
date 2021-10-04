@@ -1129,5 +1129,27 @@ public class RevenueServiceImpl implements IRevenueService {
 		
 		return lResult;
 	}
-
+	@Override
+	public boolean isCabOrderAutoAcceptedTc(Order pOrder) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in isCabOrderAutoAcceptedTc : pOrder : " + pOrder);
+		}
+		boolean cabOrderAutoAcceptedCategories = false;
+		String[] lcabOrderAutoAcceptedCategories = ConfigReader.getProperty("cabOrderAutoAcceptedCategories").split(",");
+		if(lcabOrderAutoAcceptedCategories !=null){
+		for (OrderItem lOrderItem : pOrder.getOrder_items()) {
+			for (int i = 0; i < lcabOrderAutoAcceptedCategories.length; i++) {
+				if (lOrderItem.getProductCategoryId() != null
+						&& lOrderItem.getProductCategoryId().equalsIgnoreCase(lcabOrderAutoAcceptedCategories[i])) {
+					cabOrderAutoAcceptedCategories = true;
+					break;
+				}
+			}
+		 }
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving isCabOrderAutoAcceptedTc : " + cabOrderAutoAcceptedCategories);
+		}
+		return cabOrderAutoAcceptedCategories;
+	}
 }

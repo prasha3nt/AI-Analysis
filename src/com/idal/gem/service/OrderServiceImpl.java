@@ -1002,9 +1002,13 @@ public class OrderServiceImpl implements IOrderService {
 			}
 
 			String lLeftTime = this.getLeftTimeByDate(pOrder.getCreateOn());
+			if(pOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
+					&& lIRevenueService.isCabOrderAutoAcceptedTc(pOrder))
+				MailNotificationUtility.sendCabOrderPlacedMail(pOrder);
+			else
 			MailNotificationUtility.notifySellerForOrderPlaced(pOrder.getContract().getNumber(),
 					WorkflowConstants.ORDER_PLACED_EVENT_ID, lLeftTime, "OrderPlacedNotification");
-
+			
 			if ((pOrder.getBuying_mode().equals("RA") || pOrder.getBuying_mode().equals("Tender")
 					|| pOrder.getBuying_mode().equals("DA")) && pOrder.getIsBidEpbgEnable().equals("Yes")) {
 				MailNotificationUtility.bidEpbgEnableMailToSeller(pOrder);

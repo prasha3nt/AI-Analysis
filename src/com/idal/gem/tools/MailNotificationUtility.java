@@ -1504,4 +1504,27 @@ public class MailNotificationUtility {
 			LOGGER.fatal("Failed to send notification Seller", ex);
 		}
 	}
+	public static void sendCabOrderPlacedMail(Order pOrder) {
+		try {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Entering in module for sending notification to seller for sendCabOrderPlacedMail + ");
+			}
+
+			JSONObject payLoadData = new JSONObject();
+			payLoadData.put("order_number", pOrder.getContract().getNumber());
+			payLoadData.put("order_create_date", StringUtils.getDateAsString(pOrder.getCreateOn()));
+			payLoadData.put("buyer_office", pOrder.getBuyer().getOrganizationName());
+			payLoadData.put("buyer_org", pOrder.getBuyer().getOrganizationName());
+			payLoadData.put("buyer_phone_number", pOrder.getBuyer().getMobile());
+			payLoadData.put("buyer_email_id", pOrder.getBuyer().getEmail());
+			payLoadData.put("total_price", pOrder.getTotal().getValue());
+			payLoadData.put("order_create_date", StringUtils.getDateAsString(pOrder.getContract().getStart_date()));
+			payLoadData.put("contract_start_date", StringUtils.getDateAsString(pOrder.getContract().getEnd_date()));
+			payLoadData.put("contract_end_date", StringUtils.getDateAsString(pOrder.getRejectionDate()));
+
+			sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), MailEventConstants.CAB_ORDER_PLACED_EMAIL_EVENT_ID, "caborderplacednotification", pOrder.getContract().getNumber());
+		} catch (Exception e) {
+			LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
+		}
+	}
 }
