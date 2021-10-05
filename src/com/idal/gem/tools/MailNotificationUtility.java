@@ -1513,14 +1513,21 @@ public class MailNotificationUtility {
 			JSONObject payLoadData = new JSONObject();
 			payLoadData.put("order_number", pOrder.getContract().getNumber());
 			payLoadData.put("order_create_date", StringUtils.getDateAsString(pOrder.getCreateOn()));
-			payLoadData.put("buyer_office", pOrder.getBuyer().getOrganizationName());
 			payLoadData.put("buyer_org", pOrder.getBuyer().getOrganizationName());
 			payLoadData.put("buyer_phone_number", pOrder.getBuyer().getMobile());
 			payLoadData.put("buyer_email_id", pOrder.getBuyer().getEmail());
 			payLoadData.put("total_price", pOrder.getTotal().getValue());
-			payLoadData.put("order_create_date", StringUtils.getDateAsString(pOrder.getContract().getStart_date()));
-			payLoadData.put("contract_start_date", StringUtils.getDateAsString(pOrder.getContract().getEnd_date()));
-			payLoadData.put("contract_end_date", StringUtils.getDateAsString(pOrder.getRejectionDate()));
+			payLoadData.put("contract_start_date", StringUtils.getDateAsString(pOrder.getContract().getStart_date()));
+			payLoadData.put("contract_end_date", StringUtils.getDateAsString(pOrder.getContract().getEnd_date()));
+			StringBuilder buyerLocation = new StringBuilder();
+			if (pOrder.getBuyer().getCity() != null) {
+				buyerLocation.append(pOrder.getBuyer().getCity());
+				buyerLocation.append(", ");
+			}
+			if (pOrder.getBuyer().getState() != null) {
+				buyerLocation.append(pOrder.getBuyer().getState());
+			}
+			payLoadData.put("buyer_office", StringUtils.getValueOrHyphen(buyerLocation.toString()));
 
 			sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), MailEventConstants.CAB_ORDER_PLACED_EMAIL_EVENT_ID, "caborderplacednotification", pOrder.getContract().getNumber());
 		} catch (Exception e) {
