@@ -2189,7 +2189,8 @@ public class EpbgServiceImpl implements IEpbgService {
 				lPayload.put("billing_email", lAddressJson.optString("emailId", ""));
 				// CCAvenue
 				lPayload.put("request_type","OF");
-				lPayload.put("seller_name","");
+				//TODO pass proper sellername
+				lPayload.put("seller_name","seller_name");
 				//lPayload.put("request_ip","-");
 				lRequestData.put("payload", lPayload);
 				lTransactionManager.begin();

@@ -558,7 +558,8 @@ public class OemServiceImpl implements IOemService {
 				lInsertOemSubDetailQuery.append("subscription_start_date, subscription_end_date, isActive, wfStage, wfStatus, wfAction, ");
 				lInsertOemSubDetailQuery.append("stageCaption, statusCaption, project) values (?,?,?,?,?,?,?,?,?,?,?,?,?)");
 				List lOemSubDetailQueryParamList = new ArrayList();
-				lOemSubDetailQueryParamList.add(lRequestedJson.getString("arx_seller_id"));
+				String lArxId = lRequestedJson.getString("arx_seller_id");
+				lOemSubDetailQueryParamList.add(lArxId);
 				lOemSubDetailQueryParamList.add(lRequestedJson.getString("subscription_type"));
 				lOemSubDetailQueryParamList.add(lRequestedJson.getString("subscription_categories"));
 				String lSubscriptionType = lRequestedJson.getString("subscription_type");
@@ -580,7 +581,6 @@ public class OemServiceImpl implements IOemService {
 					throw new SystemException("1000", "Unable to insert in oem_subscription_details");
 				} else if (lInsertOemSubDetailQueryStatus > 0) {
 					String lOemSubscriptionDetailsId = String.valueOf(lInsertOemSubDetailQueryStatus);
-					String lBuyerId = lRequestedJson.getString("arx_seller_id");
 
 					String lAuthenticationData = "";
 
@@ -613,7 +613,7 @@ public class OemServiceImpl implements IOemService {
 					lPayload.put("bank_acc_name", lBankAccountHolderName);
 					lPayload.put("amount", lTransactionCharge);
 					lPayload.put("order_id", lOemSubscriptionDetailsId);
-					lPayload.put("buyer_id", lBuyerId);
+					lPayload.put("buyer_id", lArxId);
 					// CCAvenue
 					lPayload.put("billing_name", "");//lOrder.getSeller().getOrganizationName());//need to discuss //TODO
 					lPayload.put("billing_address", lAddressJson.optString("flatDoorBlock", "") + lAddressJson.optString("building", "")
@@ -626,7 +626,8 @@ public class OemServiceImpl implements IOemService {
 					lPayload.put("billing_email", lAddressJson.optString("emailId", ""));
 					// CCAvenue
 					lPayload.put("request_type","OF");
-					lPayload.put("seller_name","");
+					//TODO pass proper sellername
+					lPayload.put("seller_name","seller_name");
 					//lPayload.put("request_ip","-");
 					lRequestData.put("payload", lPayload);
 
@@ -640,7 +641,7 @@ public class OemServiceImpl implements IOemService {
 					lPaymentTransactionParamList.add(lOemSubscriptionDetailsId);
 					lPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateRequest));
 					lPaymentTransactionParamList.add(lBigDecimalTransactionCharge);
-					lPaymentTransactionParamList.add(lBuyerId);
+					lPaymentTransactionParamList.add(lArxId);
 					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_CGST").toString());
 					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_SGST").toString());
 					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_IGST").toString());
