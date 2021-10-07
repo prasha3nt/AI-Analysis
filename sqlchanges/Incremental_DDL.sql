@@ -1934,4 +1934,7 @@ INSERT INTO `fulfilment_prod`.`configproperties` (`key`, `value`, `isCached`, `i
 ALTER TABLE `order_payment_transaction` 
 ADD COLUMN `is_tds_applicable` TINYINT(1) NOT NULL DEFAULT '0' AFTER `is_amc_applicable`;
 ----------------------------GEMFMT-1740----------------------------
+----------------------------GEMPERP-1199----------------------------
+INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('FMT_PAYMENT_AUTH_TOKEN', 'cc5f38323b5617a2d4c6e00305a72dd8', 'Y', 'Y');
+----------------------------GEMPERP-1199----------------------------
 

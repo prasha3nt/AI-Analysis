@@ -78,4 +78,6 @@ public interface IShipmentService {
 	public JSONObject generateDuplicateDispatchSlip(String pShipmentNumber);
 
 	public Response getPVCDocument(String pShipmentItemId);
+	
+	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws Exception; 
 }

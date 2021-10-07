@@ -935,4 +935,78 @@ public class ShipmentService {
 			return lResponse.build();
 		}
 	}
+	
+
+	@POST
+	@Path("/checkShahayOrderInvoiceStatus")
+	public String checkShahayOrderInvoiceStatus(String pOrderDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in checkShahayOrderInvoiceStatus :: pOrderDetails :: " + pOrderDetails);			
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pOrderDetails != null) {
+			try {
+				String contractNumber = null;
+				String pAuthToken = null;
+				JSONObject lJsonObject = new JSONObject(pOrderDetails);				
+				if(lJsonObject.has("authToken")){
+					pAuthToken = lJsonObject.getString("authToken");	
+					String lAuthToken = ConfigReader.getProperty("FMT_PAYMENT_AUTH_TOKEN");
+					if(lAuthToken.compareTo(pAuthToken) == 0) {
+						if(lJsonObject.has("payload")) {
+							JSONObject lContractJson = lJsonObject.getJSONObject("payload");
+					if(lContractJson.has("contract_number")) {
+						contractNumber = lContractJson.getString("contract_number");
+					IShipmentService iShipmentService = new ShipmentServiceImpl();
+					lResponse = iShipmentService.checkShahayOrderInvoiceStatus(contractNumber);
+					}				
+					else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+						return lResponse.toString();
+					}
+				   }else {
+					   lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+						return lResponse.toString();
+				   }
+				  }	
+					else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid auth token");
+						return lResponse.toString();
+					}
+				}
+				else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "auth token is not present");
+					return lResponse.toString();
+				}
+
+			} 
+			catch (JSONException e) {
+				logger.fatal("JSONException in ShipmentService checkShahayOrderInvoiceStatus " + e.getMessage());
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+				} catch (JSONException ex) {
+					logger.fatal("JSONException in ShipmentService checkShahayOrderInvoiceStatus " + e.getMessage());
+				}
+			}
+			catch (Exception ex) {
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+				} catch (JSONException e) {
+					logger.fatal("JSONException in ShipmentService checkShahayOrderInvoiceStatus " + e.getMessage());
+				}
+				logger.fatal("Exception in ShipmentService checkShahayOrderInvoiceStatus:: ", ex);
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving ShipmentService checkShahayOrderInvoiceStatus :: response :: " ,lResponse);
+		}
+		return lResponse.toString();
+	
+	}
 }

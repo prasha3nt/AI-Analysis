@@ -41,6 +41,7 @@ import org.json.JSONObject;
 
 import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.entities.Amount;
+import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Freight;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderItem;
@@ -4048,4 +4049,70 @@ public class ShipmentServiceImpl implements IShipmentService {
 		lResponse = Response.status(404);
 		return lResponse.build();
 	}
+	@Override
+	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws Exception {
+		JSONObject lResponse = new JSONObject();
+		IOrderService lOrderService = new OrderServiceImpl();
+		Order lOrder = null;
+		boolean lInvoiceCheck = false;		
+		try {
+		if(pContractNumber != null) {
+			 lOrder = lOrderService.getOrder(pContractNumber);			 
+			 if(lOrder != null) {
+				String lWfStatus = lOrder.getWfStatus();
+				if(WorkflowConstants.GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS.equalsIgnoreCase(lWfStatus)){
+					List<Consignee> lConsigneeList = lOrder.getConsignees();
+					if(lConsigneeList != null) {
+						for(Consignee lConsignee : lConsigneeList) {
+							List<Shipment> lShipmentList = lConsignee.getShipment();
+							if(lShipmentList != null) {
+								for(Shipment shipment : lShipmentList) {
+									String lAdditionalDetails = shipment.getAdditionalDetails();
+									if(lAdditionalDetails != null && !lAdditionalDetails.equalsIgnoreCase("")) {
+										JSONObject lAdditionalDetailsJson = new JSONObject(lAdditionalDetails);
+										String lESignDone = lAdditionalDetailsJson.optString("is_esign_done");
+										if(lESignDone.equalsIgnoreCase("O") || lESignDone.equalsIgnoreCase("E") || lESignDone.equalsIgnoreCase("D")) {
+											lInvoiceCheck = true;
+											break;
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+				if(lInvoiceCheck) {
+					JSONObject ldataResponse = new JSONObject();	
+					ldataResponse.put("contract_number", pContractNumber);
+					ldataResponse.put("is_invoice_generated", true);
+					lResponse.put("data", ldataResponse);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				}else {
+					JSONObject ldataResponse = new JSONObject();	
+					ldataResponse.put("contract_number", pContractNumber);
+					ldataResponse.put("is_invoice_generated", false);
+					lResponse.put("data", ldataResponse);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				}
+				
+			 }else{
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "contract number does not exist");
+				}
+		}
+		else
+		{
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Contract number is invalid.");
+		}	
+		}catch(Exception e) {
+			if (logger.isDebugEnabled())
+				logger.fatal("Exception checkShahayOrderInvoiceStatus : "+e.getLocalizedMessage());
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+		}
+		
+		return lResponse;
+	}
+
 }
