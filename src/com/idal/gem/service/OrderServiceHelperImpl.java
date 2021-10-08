@@ -38,6 +38,7 @@ import com.idal.gem.entities.ShipmentItem;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
+import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
@@ -658,7 +659,19 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			List<String> lOrderList = new ArrayList<>();
 			for (HashMap<String, Object> lMap : lSelectQueryResult) {
 				lUpdateQueryParam = new ArrayList<>();
-				if (lMap.get("buying_mode").toString().equals(WorkflowConstants.DIRECT_PURCHASE)) {
+				IOrderService lIOrderService = new OrderServiceImpl();
+				IRevenueService lIRevenueService = new RevenueServiceImpl();
+				Order lOrder = lIOrderService.getOrder(lMap.get("contract_number").toString());
+				if(lMap.get("buying_mode").toString().equals(WorkflowConstants.DIRECT_PURCHASE)
+						&&lOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
+						&& lIRevenueService.isCabOrderAutoAcceptedTc(lOrder)) {
+					lUpdateQueryParam.add(WfStageConstants.ORDER_ACCEPTED);
+					lUpdateQueryParam.add(WfStatusConstants.ORDER_ACCEPTED);
+					lUpdateQueryParam.add(StageCaptionConstants.ORDER_ACCEPTED);
+					lUpdateQueryParam.add(StatusCaptionConstants.ORDER_ACCEPTED);
+					lOrderList.add(lMap.get("contract_number").toString());
+				}
+				else if (lMap.get("buying_mode").toString().equals(WorkflowConstants.DIRECT_PURCHASE)) {
 					lUpdateQueryParam.add(WfStageConstants.ORDER_PLACED);
 					lUpdateQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_CONFIRMATION);
 					lUpdateQueryParam.add(StageCaptionConstants.ORDER_PLACED);
