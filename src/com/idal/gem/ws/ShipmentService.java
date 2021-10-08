@@ -1089,8 +1089,9 @@ public class ShipmentService {
 			logger.debug("Entering in cabServiceInvoiceCreation :: pInputJson :: " + pInputJson);			
 		}
 		JSONObject lResponse = new JSONObject();
-		lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-		lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invoice created successfully");
+		lResponse.put("status", WorkflowConstants.SUCCESS);
+		lResponse.put("errMsg","");
+		lResponse.put("response",new JSONObject().put(WorkflowConstants.RESPONSE_MESSAGE, "Invoice created successfully"));
 		return lResponse.toString();
 	}
 	
