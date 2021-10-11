@@ -1091,7 +1091,7 @@ public class ShipmentService {
 		JSONObject lResponse = new JSONObject();
 		lResponse.put("status", WorkflowConstants.SUCCESS);
 		lResponse.put("errMsg","");
-		lResponse.put("response",new JSONObject().put(WorkflowConstants.RESPONSE_MESSAGE, "Invoice created successfully"));
+		lResponse.put("response","Invoice created successfully");
 		return lResponse.toString();
 	}
 	
