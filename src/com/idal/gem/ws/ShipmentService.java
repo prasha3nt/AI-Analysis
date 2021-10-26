@@ -1109,7 +1109,7 @@ public class ShipmentService {
 			lResponse = iShipmentService.invokeCabServiceInvoicing(lInputJson);			
 		} else {
 			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Incorrect request");
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
 		}
 		
 		return lResponse.toString();
