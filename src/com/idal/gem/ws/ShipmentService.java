@@ -1095,5 +1095,25 @@ public class ShipmentService {
 		return lResponse.toString();
 	}
 	
+	@POST
+	@Path("/invokeCabServiceInvoicing")
+	public String invokeCabServiceInvoicing(String pInputJson) throws JSONException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in invokeCabServiceInvoicing :: pInputJson :: " + pInputJson);			
+		}
+		JSONObject lResponse = new JSONObject();
+		
+		if(pInputJson != null && !pInputJson.isEmpty()) {
+			JSONObject lInputJson = new JSONObject(pInputJson);
+			IShipmentService iShipmentService = new ShipmentServiceImpl();
+			lResponse = iShipmentService.invokeCabServiceInvoicing(lInputJson);			
+		} else {
+			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Incorrect request");
+		}
+		
+		return lResponse.toString();
+	}
+	
 
 }

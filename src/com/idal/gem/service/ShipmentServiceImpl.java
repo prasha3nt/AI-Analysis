@@ -4847,4 +4847,38 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 
+	@Override
+	public JSONObject invokeCabServiceInvoicing(JSONObject pInputJson) throws JSONException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in invokeCabServiceInvoicing :: pInputJson :: " + pInputJson);
+		}
+		JSONObject lResponse = new JSONObject();
+		String lStatementId = pInputJson.optString("statement_id", null);
+		String lOrgId = pInputJson.optString("organization_id", null);
+		try {
+
+			if (lStatementId != null && lOrgId != null) {
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				String lQuery = QueryHelper.getQueryByName("insert_input_details_for_cab_invoicing");
+				List<String> lQueryParam = new ArrayList<String>();
+				lQueryParam.add(lStatementId);
+				lQueryParam.add(lOrgId);
+				lQueryParam.add(pInputJson.toString());
+				int lResult = lmDataAccessObject.executeUpdate(lQuery, lQueryParam);
+				if (lResult == 0) {
+					throw new Exception("Error while inserting in cab_invoicing");
+				}
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.SUCCESS);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Request submitted successfully");
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Incorrect statement_id / organization_id");
+			}
+		} catch (Exception e) {
+			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+		return lResponse;
+	}
+
 }

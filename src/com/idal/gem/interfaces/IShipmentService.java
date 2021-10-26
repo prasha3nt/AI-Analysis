@@ -89,5 +89,7 @@ public interface IShipmentService {
 
 	public JSONObject shipmentEditForRailway(Shipment pShipment);
 
-	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws Exception;  
+	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws Exception;
+
+	public JSONObject invokeCabServiceInvoicing(JSONObject lInputJson) throws JSONException;  
 }

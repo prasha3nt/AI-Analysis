@@ -829,4 +829,9 @@
 		UPDATE `cron_status` SET `cron_status` = ? ,`is_active` = ? WHERE `cron_name` = ?
 	]]>
 	</query>
+	<query name = "insert_input_details_for_cab_invoicing">
+	<![CDATA[
+		INSERT INTO cab_invoicing (statement_id, organization_id, input) VALUES (?,?,?)
+	]]>
+	</query>
 </queries>
