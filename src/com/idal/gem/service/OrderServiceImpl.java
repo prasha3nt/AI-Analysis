@@ -2268,6 +2268,7 @@ public class OrderServiceImpl implements IOrderService {
 					if (StringUtils.isNotBlank(lResultSet.getString("shipment_service_accepted_data"))) {
 						JSONObject lServiceAcceptedData = new JSONObject(
 								lResultSet.getString("shipment_service_accepted_data"));
+						if(lServiceAcceptedData.has("invoice")) {
 						lShipment.setCracAmount(new Amount());
 						JSONObject lTotalAfterDeductionAmount = lServiceAcceptedData.getJSONObject("invoice")
 								.getJSONObject("total_after_deduction");
@@ -2275,6 +2276,7 @@ public class OrderServiceImpl implements IOrderService {
 								.setValue(new BigDecimal(lTotalAfterDeductionAmount.getDouble("value")));
 						lShipment.getCracAmount().setCurrency(lTotalAfterDeductionAmount.getString("currency"));
 					}
+				 }
 				} else {
 					lShipment = lShipments.get(shipmentNumber);
 				}
