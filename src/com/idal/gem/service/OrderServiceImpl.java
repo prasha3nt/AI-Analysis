@@ -2275,6 +2275,10 @@ public class OrderServiceImpl implements IOrderService {
 						lShipment.getCracAmount()
 								.setValue(new BigDecimal(lTotalAfterDeductionAmount.getDouble("value")));
 						lShipment.getCracAmount().setCurrency(lTotalAfterDeductionAmount.getString("currency"));
+					}else if(lServiceAcceptedData.has("rejected_reason")) {
+						lShipment.setRejectedReason(lServiceAcceptedData.getString("rejected_reason"));
+						if(lServiceAcceptedData.getBoolean("is_rejected"))
+						lShipment.setInvoiceStatus("Rejected");
 					}
 				 }
 				} else {

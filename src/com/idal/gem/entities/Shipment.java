@@ -117,7 +117,9 @@ public class Shipment extends WFEntity {
 	private String eInvoiceData;
 	@SerializedName("railway_extra_params")
 	private JsonElement railwayExtraParams;
-
+	private String rejectedReason;
+	private String invoiceStatus;
+	
 	public Date getVerification_date() {
 		return verification_date;
 	}
@@ -760,6 +762,23 @@ public class Shipment extends WFEntity {
 	public void setRailwayExtraParams(JsonElement railwayExtraParams) {
 		this.railwayExtraParams = railwayExtraParams;
 	}
+	
+
+	public String getRejectedReason() {
+		return rejectedReason;
+	}
+
+	public void setRejectedReason(String rejectedReason) {
+		this.rejectedReason = rejectedReason;
+	}
+
+	public String getInvoiceStatus() {
+		return invoiceStatus;
+	}
+
+	public void setInvoiceStatus(String invoiceStatus) {
+		this.invoiceStatus = invoiceStatus;
+	}
 
 	@Override
 	public String toString() {
@@ -798,7 +817,8 @@ public class Shipment extends WFEntity {
 				+ isNormalTaxPayer + ", displayEncryptedShipmentNumber=" + displayEncryptedShipmentNumber
 				+ ", displayEsignDocuments=" + displayEsignDocuments + ", isPaymentMode=" + isPaymentMode
 				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
-				+ eInvoiceData + ", railwayExtraParams=" + railwayExtraParams + "]";
+				+ eInvoiceData + ", railwayExtraParams=" + railwayExtraParams + ", rejectedReason=" + rejectedReason
+				+ ", invoiceStatus=" + invoiceStatus + "]";
 	}
 
 }
