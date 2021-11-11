@@ -2597,8 +2597,7 @@ public class OrderServiceImpl implements IOrderService {
 			if (lOrder != null) {
 				if (lOrderCreatedOn != null && lExpectedDeliveryDate != null
 						&& lOrderCreatedOn.compareTo(lInvoiceCutOffDate) >= 0) {
-					//lOrder.setDisplayGenerateInvoice(lCurrentDate.compareTo(lExpectedDeliveryDate) <= 0);
-					lOrder.setDisplayGenerateInvoice(true);
+					lOrder.setDisplayGenerateInvoice(lCurrentDate.compareTo(lExpectedDeliveryDate) <= 0);
 				} else {
 					lOrder.setDisplayGenerateInvoice(true);
 				}
