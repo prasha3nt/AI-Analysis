@@ -4857,7 +4857,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		String lOrgId = pInputJson.optString("organization_id", null);
 		try {
 
-			if (lStatementId != null && !lStatementId.isEmpty() && lOrgId != null && !lOrgId.isEmpty()) {
+			if (lStatementId != null && lOrgId != null) {
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				String lQuery = QueryHelper.getQueryByName("insert_input_details_for_cab_invoicing");
 				List<String> lQueryParam = new ArrayList<String>();
