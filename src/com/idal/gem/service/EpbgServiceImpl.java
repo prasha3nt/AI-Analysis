@@ -1757,10 +1757,9 @@ public class EpbgServiceImpl implements IEpbgService {
 			lChallanTemplateJson.put("challanDate", StringUtils.getDateAsString(StringUtils.getDateFromString(pDate.toString(), "EEE MMM dd HH:mm:ss zzz yyyy"),"dd-MMM-yyyy"));
 			StringBuilder lChallanQuery = new StringBuilder();
 			lChallanQuery.append("select otcm.challan_number, otlm.contract_number, otlm.contract_amount, ");
-			lChallanQuery.append("otlm.is_new_payment_structure, otlm.is_tc_applicable, otlm.is_amc_applicable, otlm.seller_data, otstlm.tds_amount ");
+			lChallanQuery.append("otlm.is_new_payment_structure, otlm.is_tc_applicable, otlm.is_amc_applicable, otlm.seller_data ");
 			lChallanQuery.append("from ot_challan_master otcm ");
 			lChallanQuery.append("inner join ot_ledger_master otlm on otlm.challan_number = otcm.challan_number ");
-			lChallanQuery.append("left join ot_seller_tds_ledger_master otstlm on otstlm.payment_id = otcm.challan_number ");
 			lChallanQuery.append("where otcm.challan_number = ?");
 			List<String> lChallanQueryParam = new ArrayList<>();
 			lChallanQueryParam.add(pChallanNumber);
@@ -1781,7 +1780,6 @@ public class EpbgServiceImpl implements IEpbgService {
 					String lIsTcApplicable = lData.get("is_tc_applicable").toString();
 					String lIsAmcApplicable = lData.get("is_amc_applicable").toString();
 					String lSellerData = lData.get("seller_data").toString();
-					BigDecimal lTdsAmount = lData.get("tds_amount") != null ? new BigDecimal(lData.get("tds_amount").toString()) : new BigDecimal(WorkflowConstants.GEM_ZERO);
 					if (lIsNewPaymentStructure.equalsIgnoreCase("Y")) {
 						JSONObject lSellerDataJson = new JSONObject(lSellerData);
 						if (lIsTcApplicable.equalsIgnoreCase("Y")) {
@@ -1801,7 +1799,6 @@ public class EpbgServiceImpl implements IEpbgService {
 							lLedgerDetailJson.put("transaction_charge",
 									new BigDecimal(lOrderTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString())
 											.toString());
-							lLedgerDetailJson.put("tdsAmount", lTdsAmount);
 							lLedgerDetailList.add(lLedgerDetailJson);
 							lCount++;
 							lTotalAmount = lTotalAmount
@@ -1831,7 +1828,6 @@ public class EpbgServiceImpl implements IEpbgService {
 							lLedgerDetailJson.put("transaction_charge",
 									new BigDecimal(lSellerAmcDetails.get("TOTAL_TRANSACTION_CHARGE").toString())
 											.toString());
-							lLedgerDetailJson.put("tdsAmount", lTdsAmount);
 							lLedgerDetailList.add(lLedgerDetailJson);
 							lCount++;
 							lTotalAmount = lTotalAmount
@@ -1856,7 +1852,6 @@ public class EpbgServiceImpl implements IEpbgService {
 						lLedgerDetailJson.put("percentageGST", 18);
 						lLedgerDetailJson.put("GST", lGstCharge.toString());
 						lLedgerDetailJson.put("transaction_charge", lTransactionCharge.toString());
-						lLedgerDetailJson.put("tdsAmount", lTdsAmount);
 						lTotalAmount = lTotalAmount.add(lTransactionCharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						lTotalAmountWithoutTax = lTotalAmountWithoutTax.add(lTransactionChargeWithoutTax).setScale(2,
 								BigDecimal.ROUND_HALF_EVEN);

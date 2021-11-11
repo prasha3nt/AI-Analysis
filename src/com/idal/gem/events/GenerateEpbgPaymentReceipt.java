@@ -57,7 +57,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 			String wfAction = lChallanMaster.getWfAction();
 			if (StringUtils.isNotBlank(wfAction) && wfAction.equalsIgnoreCase("paymentSuccessful")) {
 				String lPaymentId = lChallanMaster.getPaymentId();
-				String lPercentageQuery = "select a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.cess,a.amount_without_tax,a.percentage_charge,a.percentage_cgst,a.percentage_sgst,a.percentage_igst,a.percentage_cess,date_format(a.transaction_date,'%d-%b-%Y') as transaction_date,a.invoice_number,a.seller_address, b.is_tds_applicable, sum(b.tds_amount) as tds_amount from ot_payment_transaction a left join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number where a.payment_id = ?";
+				String lPercentageQuery = "select a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.cess,a.amount_without_tax,a.percentage_charge,a.percentage_cgst,a.percentage_sgst,a.percentage_igst,a.percentage_cess,date_format(a.transaction_date,'%d-%b-%Y') as transaction_date,a.invoice_number,a.seller_address, b.is_tds_applicable, b.tds_amount from ot_payment_transaction a left join ot_seller_tds_ledger_master b on b.payment_id = a.payment_id where a.payment_id = ?";
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(lPaymentId);
