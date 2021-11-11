@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -65,8 +66,17 @@ public class EsignServiceImpl implements IEsignService {
 			String lAuthToken = ConfigReader.getProperty("eSignFMTAuthToken");
 			boolean isOldService = lInputJson.getBoolean("isOldService");
 			String pdfStorePath = ConfigReader.getProperty("pdfstorepath");
-			if (isOldService)
+			String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
+			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			int lYear = Calendar.getInstance().get(Calendar.YEAR);
+			String pdfNasStorepath = basePath+lYear+lPdfstorepath;
+			
+			if (isOldService) {
 				pdfStorePath = ConfigReader.getProperty("ServiceInvoiceFilePath");
+				 lPdfstorepath = ConfigReader.getProperty("nasServiceInvoiceFilePath");
+				 pdfNasStorepath = basePath+lYear+lPdfstorepath;
+			}
+				
 			String unsignedPdfStorePath = ConfigReader.getProperty("UNSIGNED_PDF_STORE_PATH");
 			String fileStoreBasePath = ConfigReader.getProperty("FILE_STORE_BASE_PATH");
 			int lCount = 0;
@@ -96,11 +106,23 @@ public class EsignServiceImpl implements IEsignService {
 
 				String pdfFilePath = pdfStorePath + year + File.separator + month + File.separator + day
 						+ File.separator + lShipmentNumber + ".pdf";
+				String pdfNasFilePath = pdfNasStorepath + year + File.separator + month + File.separator + day
+						+ File.separator + lShipmentNumber + ".pdf";
+				File lPdfFile = new File(pdfFilePath);
+				boolean isFileExists = lPdfFile.exists();
+				//nas
+				File lNasPdfFile = new File(pdfNasFilePath);
+				boolean isNasFileExists = lNasPdfFile.exists();
 				String destinationPath = pdfStorePath.replace(fileStoreBasePath, "") + year + File.separator + month
 						+ File.separator + day;
-
-				Boolean isCopied = copyFile(pdfFilePath, unsignedPdfStorePath + destinationPath);
-
+				String destinationNasPath = pdfNasStorepath.replace(basePath, "") + year + File.separator + month
+						+ File.separator + day;
+				Boolean isCopied = false;
+				if(isFileExists) {
+					 isCopied = copyFile(pdfFilePath, unsignedPdfStorePath + destinationPath);
+				}else if(isNasFileExists) {
+					isCopied = copyFile(pdfNasFilePath, unsignedPdfStorePath + destinationNasPath);
+				}
 				if (!isCopied) {
 					throw new Exception("Error While copying file");
 				}
@@ -227,6 +249,7 @@ public class EsignServiceImpl implements IEsignService {
 			String unsignedSuffix = ConfigReader.getProperty("UNSIGNED_SUFFIX");
 			String signedSuffix = ConfigReader.getProperty("SIGNED_SUFFIX");
 			String fileStoreBasePath = ConfigReader.getProperty("FILE_STORE_BASE_PATH");
+			String nasFileStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
 			Long lTimeStamp = new Date().getTime();
 
 			JSONObject lRequestJson = new JSONObject(pRequest);
@@ -262,7 +285,7 @@ public class EsignServiceImpl implements IEsignService {
 					}
 					if (lDocumentList != null) {
 						// update
-						StringBuilder lSrcPath, lDestPath;
+						StringBuilder lSrcPath, lDestPath,lDestNasPath;
 						for (int i = 0; i < lDocumentList.length(); i++) {
 							JSONObject lDoc = lDocumentList.optJSONObject(i);
 							String lFileName = lDoc.getString("fileName");
@@ -278,13 +301,40 @@ public class EsignServiceImpl implements IEsignService {
 							lDestPath = new StringBuilder();
 							lDestPath.append(fileStoreBasePath);
 							lDestPath.append(lDoc.getString("relativePath"));
-
+							File lPdfFile = new File(lDestPath.toString());
+							boolean isFileExists = lPdfFile.exists();
+							
+							//Nas changes 
+							lDestNasPath = new StringBuilder();
+							lDestNasPath = new StringBuilder();
+							lDestNasPath.append(nasFileStoreBasePath);
+							lDestNasPath.append(lDoc.getString("relativePath"));
+							File lPdfNasFile = new File(lDestNasPath.toString());
+							boolean isFileNasExists = lPdfNasFile.exists();
+							boolean isNas = false;
+							if(isFileExists) {
+								isNas = false;
+							}else if(isFileNasExists) {
+								isNas = true;
+							}
+													
 							String lNewFileName = lOldFileName + unsignedSuffix + lTimeStamp + extension;
+							if(!isNas)
 							renameFile(lDestPath.toString(), lOldFileName + extension, lNewFileName);
-
-							Boolean isCopied = copyFile(lSrcPath.toString(), lDestPath.toString());
+							else
+								renameFile(lDestNasPath.toString(), lOldFileName + extension, lNewFileName);
+							Boolean isCopied = false;
+							if(!isNas)
+									isCopied = copyFile(lSrcPath.toString(), lDestPath.toString());
+								else
+									 isCopied = copyFile(lSrcPath.toString(), lDestNasPath.toString());
+							
 							if (!isCopied) {
-								renameFile(lDestPath.toString(), lNewFileName, lOldFileName);
+								if(!isNas)
+									renameFile(lDestPath.toString(), lNewFileName, lOldFileName);
+									else
+										renameFile(lDestNasPath.toString(), lNewFileName, lOldFileName);
+								
 								throw new Exception("Error While copying file");
 							} else {
 								renameFile(lDestPath.toString(), lFileName, lOldFileName + extension);

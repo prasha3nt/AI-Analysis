@@ -230,7 +230,11 @@ public class EpbgServiceImpl implements IEpbgService {
 						&& StringUtils.isNotBlank(lEpbgExpiredDateAsString)) {
 					BASE64Decoder base64Decoder = new BASE64Decoder();
 					byte[] lBytes = base64Decoder.decodeBuffer(lChallanPdfString);
-					StringBuilder lFilePath = new StringBuilder(ConfigReader.getProperty("EPBG_PDF_STORAGE_PATH"));
+					String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+					int lYear = Calendar.getInstance().get(Calendar.YEAR);
+					String lFilePathNas = ConfigReader.getProperty("NAS_EPBG_PDF_STORAGE_PATH");
+					String filePath = basePath+lYear+lFilePathNas;
+					StringBuilder lFilePath = new StringBuilder(filePath);
 					lFilePath.append(StringUtils.getDirectoryStructureByDate(lCurrentDate));
 					File lDir = new File(lFilePath.toString());
 					if (!lDir.exists())
@@ -994,7 +998,10 @@ public class EpbgServiceImpl implements IEpbgService {
 		FileInputStream input = null;
 		if (StringUtils.isNotBlank(pOrganizationId)) {
 			try {
-				String lPdfStorePath = ConfigReader.getProperty("EPBG_PDF_STORAGE_PATH");
+				String pdfStorePath = ConfigReader.getProperty("NAS_EPBG_PDF_STORAGE_PATH");				
+				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lPdfStorePath = basePath +lYear + pdfStorePath;
 				String lEpbgQuery = "select DATE_FORMAT(epbg_initiated_date,'%d-%b-%Y') as epbg_initiated_date from ot_seller_epbg_master where organization_id = ? and epbg_status != ? and is_active = ?";
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<String>();
@@ -1161,7 +1168,12 @@ public class EpbgServiceImpl implements IEpbgService {
 												BASE64Decoder base64Decoder = new BASE64Decoder();
 												
 												byte[] lBytes = base64Decoder.decodeBuffer(challan_pdf);
-												StringBuilder lFilePath = new StringBuilder(ConfigReader.getProperty("bidEpbgRequestDocPath")); 
+												String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+												int lYear = Calendar.getInstance().get(Calendar.YEAR);
+												String filePath = ConfigReader.getProperty("nasbidEpbgRequestDocPath");
+												String lFilePathNas = basePath+lYear+filePath;
+												StringBuilder lFilePath = new StringBuilder(lFilePathNas);
+											//	StringBuilder lFilePath = new StringBuilder(ConfigReader.getProperty("bidEpbgRequestDocPath")); 
 												Calendar calendar = new GregorianCalendar();
 												calendar.setTime(lCurrentDate);
 												
@@ -1581,6 +1593,10 @@ public class EpbgServiceImpl implements IEpbgService {
  		if (StringUtils.isNotBlank(pOrganizationId)) {
  			try {
 				String lPdfStorePath = ConfigReader.getProperty("EPBG_PDF_STORAGE_PATH");
+				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lFilePath = ConfigReader.getProperty("NAS_EPBG_PDF_STORAGE_PATH");
+				String filePath = basePath+lYear+lFilePath;
 				String lEpbgQuery = "select DATE_FORMAT(epbg_initiated_date,'%d-%b-%Y') as epbg_initiated_date from ot_seller_epbg_master where organization_id = ? and epbg_status != ? and is_active = ?";
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<>();
@@ -1608,9 +1624,27 @@ public class EpbgServiceImpl implements IEpbgService {
 				lPdfFilePath.append(".pdf");
 				File lPdfFile = new File(lPdfFilePath.toString());
 				boolean isFileExists = lPdfFile.exists();
+				
+				//nas changes
+				StringBuilder lPdfFilePathNas = new StringBuilder();
+				lPdfFilePathNas.append(filePath);
+				lPdfFilePathNas.append(year);
+				lPdfFilePathNas.append(File.separator);
+				lPdfFilePathNas.append(month);
+				lPdfFilePathNas.append(File.separator);
+				lPdfFilePathNas.append(day);
+				lPdfFilePathNas.append(File.separator);
+				lPdfFilePathNas.append(pOrganizationId);
+				lPdfFilePathNas.append(".pdf");
+				File lPdfFileNas = new File(lPdfFilePathNas.toString());
+				boolean isFileExistsNas = lPdfFileNas.exists();
 				if (isFileExists) {
 					lResponse = Response.ok((Object) lPdfFile);
 					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+					return lResponse.build();
+				}else if (isFileExistsNas) {
+					lResponse = Response.ok((Object) lPdfFileNas);
+					lResponse.header("Content-Disposition", "attachment; " + lPdfFileNas);
 					return lResponse.build();
 				}
 			} catch(Exception e) {
@@ -1690,7 +1724,11 @@ public class EpbgServiceImpl implements IEpbgService {
 		boolean isEpbgChallanGenerated = false;
 		try {
 			String lEpbgChallanTemplatePath = ConfigReader.getProperty("EPBG_CHALLAN_TEMPLATE_PATH");
-			String lEpbgChallanStoragePath = ConfigReader.getProperty("EPBG_CHALLAN_STORAGE_PATH");
+			String lPdfstorepath = ConfigReader.getProperty("NAS_EPBG_CHALLAN_STORAGE_PATH");
+			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			int lYear = Calendar.getInstance().get(Calendar.YEAR);
+			String lEpbgChallanStoragePath = basePath+lYear+lPdfstorepath;
+		//	String lEpbgChallanStoragePath = ConfigReader.getProperty("EPBG_CHALLAN_STORAGE_PATH");
 			lEpbgChallanStoragePath += StringUtils.getDirectoryStructureByDate(pDate);
 			Map<String, Object> rootMap = this.getDataForChallanTemplate(pChallanNumber, pGemChallanNumber, pDate, isNextChallanNeedToCreate);
 			String lTemplateContent = FileUtility.applyTemplate(lEpbgChallanTemplatePath, "EPBG_CHALLAN_TEMPLATE", rootMap);
@@ -2742,6 +2780,10 @@ public class EpbgServiceImpl implements IEpbgService {
 				IEpbgService lIEpbgService = new EpbgServiceImpl();
 				ChallanMaster lDbChallanMaster = lIEpbgService.getChallan(pChallanNumber);
 				String lPdfStoragePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lInvoiceStoragePath = basePath+lYear+lPdfstorepath;
 				String lPaymentId = lDbChallanMaster.getPaymentId();
 
 				String lPercentageQuery = "select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM OT_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
@@ -2760,16 +2802,26 @@ public class EpbgServiceImpl implements IEpbgService {
 						+ lPaymentId + ".pdf";
 				File lPdfFile = new File(lPdfFilePath);
 				boolean isFileExists = lPdfFile.exists();
+				//nas changes
+				String lPdfNasFilePath = lInvoiceStoragePath + StringUtils.getDirectoryStructureByDate(lDateTransactionDate)
+				+ lPaymentId + ".pdf";
+					File lPdfNasFile = new File(lPdfNasFilePath);
+						boolean isFileNasExists = lPdfNasFile.exists();
 				if (isFileExists) {
 					lResponse = Response.ok((Object) lPdfFile);
 					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
 					return lResponse.build();
-				} else {
+				} else if (isFileNasExists) {
+					lResponse = Response.ok((Object) lPdfNasFile);
+					lResponse.header("Content-Disposition", "attachment; " + lPdfNasFile);
+					return lResponse.build();
+				}
+				else {
 					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
 							.getBean("GenerateEpbgPaymentReceipt");
 					lDbChallanMaster.setWfAction("paymentSuccessful");
 					lWorkflowEvent.execute(lDbChallanMaster);
-					lPdfFile = new File(lPdfFilePath);
+					lPdfFile = new File(lPdfNasFilePath);
 					isFileExists = lPdfFile.exists();
 					if (isFileExists) {
 						lResponse = Response.ok((Object) lPdfFile);

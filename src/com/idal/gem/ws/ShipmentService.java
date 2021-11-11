@@ -321,6 +321,10 @@ public class ShipmentService {
 						return lResponse.build();
 					}
 				}
+				String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
+				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String nasStoragePath = basePath+lYear+lPdfstorepath;
 				String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
 				Date lInvoiceDate = lDBShipment.getInvoiceDate();
 				Calendar calendar = new GregorianCalendar();
@@ -330,17 +334,26 @@ public class ShipmentService {
 				String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
 				String pdfFilePath = pdfstorepath + year + File.separator + month + File.separator + day
 						+ File.separator + shipmentNumber + ".pdf";
+				String nfsPdfFilePath = nasStoragePath + year + File.separator + month + File.separator + day
+						+ File.separator + shipmentNumber + ".pdf";
 				File pdfFile = new File(pdfFilePath);
+				File nfsPdfFile = new File(nfsPdfFilePath);
+				boolean nfsFileExists = nfsPdfFile.exists();
 				boolean fileExists = pdfFile.exists();
 				if (fileExists && pdfFile.length() != 0) {
 					lResponse = Response.ok((Object) pdfFile);
 					lResponse.header("Content-Disposition", "attachment; " + pdfFile);
 					return lResponse.build();
-				} else {
+				}else if (nfsFileExists && nfsPdfFile.length() != 0) {
+					lResponse = Response.ok((Object) nfsPdfFile);
+					lResponse.header("Content-Disposition", "attachment; " + nfsPdfFile);
+					return lResponse.build();					
+				}
+				else {
 					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
 							.getBean("GenerateInvoice");
 					lWorkflowEvent.execute(lDBShipment);
-					pdfFile = new File(pdfFilePath);
+					pdfFile = new File(nfsPdfFilePath);
 					fileExists = pdfFile.exists();
 					if (fileExists) {
 						lResponse = Response.ok((Object) pdfFile);
@@ -555,6 +568,10 @@ public class ShipmentService {
 				String lShipmentNumber = AESUtility.doDecrypt(lEncodedString, ConfigReader.getProperty("FMT_SECRET_KEY"));
 				Shipment lDBShipment = shipmentServiceImpl.getShipmentByNumber(lShipmentNumber);
 				String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
+				String lPdfstorepath = ConfigReader.getProperty("NAS_DISPATCH_SLIP_FILE_PATH");
+				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				int lYearBase = Calendar.getInstance().get(Calendar.YEAR);
+				String lNasDispatchSlipFilePath = basePath+lYearBase+lPdfstorepath;
 				Date lInvoiceDate = lDBShipment.getInvoiceDate();
 				Calendar lCalendar = new GregorianCalendar();
 				lCalendar.setTime(lInvoiceDate);
@@ -565,15 +582,24 @@ public class ShipmentService {
 						+ File.separator + lShipmentNumber + ".pdf";
 				File lPdfFile = new File(lPdfFilePath);
 				boolean isFileExists = lPdfFile.exists();
+				String lNasPdfFilePath = lNasDispatchSlipFilePath + lYear + File.separator + lMonth + File.separator + lDay
+						+ File.separator + lShipmentNumber + ".pdf";
+				File lNasPdfFile = new File(lNasPdfFilePath);
+				boolean isNasFileExists = lNasPdfFile.exists();
 				if (isFileExists && lPdfFile.length() != 0) {
 					lResponse = Response.ok((Object) lPdfFile);
 					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
 					return lResponse.build();
-				} else {
+				} else if (isNasFileExists && lNasPdfFile.length() != 0) {
+					lResponse = Response.ok((Object) lNasPdfFile);
+					lResponse.header("Content-Disposition", "attachment; " + lNasPdfFile);
+					return lResponse.build();
+				}
+				else {
 					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
 							.getBean("GenerateDispatchSlip");
 					lWorkflowEvent.execute(lDBShipment);
-					lPdfFile = new File(lPdfFilePath);
+					lPdfFile = new File(lNasPdfFilePath);
 					isFileExists = lPdfFile.exists();
 					if (isFileExists) {
 						lResponse = Response.ok((Object) lPdfFile);

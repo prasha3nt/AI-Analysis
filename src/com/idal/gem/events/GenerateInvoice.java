@@ -80,7 +80,11 @@ public class GenerateInvoice implements IWorkflowEvent {
 			IOrderService lOrderService = new OrderServiceImpl();
 			Order lOrder = lOrderService.getOrder(orderNumber);
 			String invoiceTemplatePath = ConfigReader.getProperty("INVOICE_TEMPLATE_PATH");
-			String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
+			//String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
+			String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
+			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			int lYear = Calendar.getInstance().get(Calendar.YEAR);
+			String pdfstorepath = basePath+lYear+lPdfstorepath;
 			String fileName = lShipment.getNumber() + ".pdf";
 
 			// call generateInvoice method to generate the invoice
@@ -461,7 +465,11 @@ public class GenerateInvoice implements IWorkflowEvent {
 				JSONObject lDataJson = new JSONObject();
 				lDataJson.put("contract_number", pOrder.getNumber());
 				lDataJson.put("shipment_number", pShipment.getNumber());
-				String lQRCodeFileStoragePath = ConfigReader.getProperty("QR_CODE_STORAGE_PATH");
+				String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
+				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
+			//	String lQRCodeFileStoragePath = ConfigReader.getProperty("QR_CODE_STORAGE_PATH");
 				String lQRCodeFileName = pShipment.getNumber();
 				String lQRCodeFileType = "png";
 				StringBuilder lQRCodeFilePath = new StringBuilder();
@@ -1376,7 +1384,11 @@ public class GenerateInvoice implements IWorkflowEvent {
 				JSONObject lDataJson = new JSONObject();
 				lDataJson.put("contract_number", pOrder.getNumber());
 				lDataJson.put("shipment_number", pShipment.getNumber());
-				String lQRCodeFileStoragePath = ConfigReader.getProperty("QR_CODE_STORAGE_PATH");
+				String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
+				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
+			//	String lQRCodeFileStoragePath = ConfigReader.getProperty("QR_CODE_STORAGE_PATH");
 				String lQRCodeFileName = pShipment.getNumber();
 				String lQRCodeFileType = "png";
 				StringBuilder lQRCodeFilePath = new StringBuilder();

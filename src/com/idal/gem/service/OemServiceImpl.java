@@ -1108,6 +1108,10 @@ public class OemServiceImpl implements IOemService {
 			if (StringUtils.isNotBlank(lDecryptedOemSubscriptionDetailsId)) {
 				OemSubscriptionDetails lOemSubscriptionDetails = this.getOemSubscriptionDetailsById(lDecryptedOemSubscriptionDetailsId);
 				String lPdfStorePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lInvoiceStoragePath = basePath+lYear+lPdfstorepath;
 				String lPaymentId = lOemSubscriptionDetails.getPaymentId();
 
 				String lQuery = "select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM OEM_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
@@ -1125,15 +1129,25 @@ public class OemServiceImpl implements IOemService {
 						+ lPaymentId + ".pdf";
 				File lPdfFile = new File(lPdfFilePath);
 				boolean isFileExists = lPdfFile.exists();
+				
+				String lPdfFilePathNas = lInvoiceStoragePath + StringUtils.getDirectoryStructureByDate(lDateTransactionDate)
+				+ lPaymentId + ".pdf";
+					File lPdfFileNas = new File(lPdfFilePathNas);
+					boolean isFileExistsNas = lPdfFileNas.exists();
 				if (isFileExists) {
 					lResponse = Response.ok((Object) lPdfFile);
 					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
 					return lResponse.build();
-				} else {
+				} else if (isFileExistsNas) {
+					lResponse = Response.ok((Object) lPdfFileNas);
+					lResponse.header("Content-Disposition", "attachment; " + lPdfFileNas);
+					return lResponse.build();
+				} 
+				else {
 					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
 							.getBean("GenerateOemSubscriptionPaymentReceipt");
 					lWorkflowEvent.execute(lOemSubscriptionDetails);
-					lPdfFile = new File(lPdfFilePath);
+					lPdfFile = new File(lPdfFilePathNas);
 					isFileExists = lPdfFile.exists();
 					if (isFileExists) {
 						lResponse = Response.ok((Object) lPdfFile);

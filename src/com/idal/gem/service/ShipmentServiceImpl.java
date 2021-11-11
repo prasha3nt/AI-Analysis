@@ -1444,6 +1444,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 				IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
 				Shipment lDBShipment = shipmentServiceImpl.getShipmentByNumber(shipmentNumber);
 				String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
+				String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
+				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String pdfstoreNaspath = basePath+lYear+lPdfstorepath;
 				java.util.Date lInvoiceDate = lDBShipment.getInvoiceDate();
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lInvoiceDate);
@@ -1453,6 +1457,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 				String pdfFilePath = pdfstorepath+year+File.separator+month+File.separator+day+File.separator + shipmentNumber + ".pdf";
 				File pdfFile = new File(pdfFilePath);
 				boolean fileExists = pdfFile.exists();
+				//Nas changes
+				String pdfNasFilePath = pdfstoreNaspath+year+File.separator+month+File.separator+day+File.separator + shipmentNumber + ".pdf";
+				File pdfNasFile = new File(pdfNasFilePath);
+				boolean fileNasExists = pdfNasFile.exists();
 				if(fileExists){
 					input = new FileInputStream(pdfFile);
 					int c;
@@ -1462,10 +1470,20 @@ public class ShipmentServiceImpl implements IShipmentService {
 					if (logger.isDebugEnabled()) {
 						logger.debug("leaving generateInvoicePDF successfully");
 					}
-				}else{
+				}else 	if(fileNasExists){
+					input = new FileInputStream(pdfNasFile);
+					int c;
+			         while ((c = input.read()) != -1) {
+			        	 fileOutputStream.write(c);
+			         }
+					if (logger.isDebugEnabled()) {
+						logger.debug("leaving generateInvoicePDF successfully");
+					}
+				}
+				else{
 					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance().getBean("GenerateInvoice");
 					lWorkflowEvent.execute(lDBShipment);
-					pdfFile = new File(pdfFilePath);
+					pdfFile = new File(pdfNasFilePath);
 					fileExists = pdfFile.exists();
 					if(fileExists){
 						input = new FileInputStream(pdfFile);
@@ -1923,7 +1941,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 			IOrderService lOrderService = new OrderServiceImpl();
 			Order lOrder = lOrderService.getOrder(orderNumber);
 			String invoiceTemplatePath = ConfigReader.getProperty("INVOICE_TEMPLATE_PATH");
-			String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
+			String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
+			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			int lYear = Calendar.getInstance().get(Calendar.YEAR);
+			String pdfstorepath = basePath+lYear+lPdfstorepath;
+		//	String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
 			String fileName = lShipment.getNumber() + ".pdf";
 
 			// call generateInvoice method to generate the invoice
@@ -3794,7 +3816,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 		JSONObject lResponse = new JSONObject();
 		try {
 			Shipment lDBShipment = this.getShipmentByNumber(pShipmentNumber);
-			String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
+			String lPdfstorepath = ConfigReader.getProperty("NAS_DISPATCH_SLIP_FILE_PATH");
+			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			int lYearNas = Calendar.getInstance().get(Calendar.YEAR);
+			String lDispatchSlipFilePath = basePath+lYearNas+lPdfstorepath;
+		//	String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
 			Date lInvoiceDate = lDBShipment.getInvoiceDate();
 			Calendar lCalendar = new GregorianCalendar();
 			lCalendar.setTime(lInvoiceDate);
@@ -4792,7 +4818,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 			 lOrder = lOrderService.getOrder(pContractNumber);			 
 			 if(lOrder != null) {
 				String lWfStatus = lOrder.getWfStatus();
-				if(WorkflowConstants.GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS.equalsIgnoreCase(lWfStatus)){
+				if(WorkflowConstants.GEMORDER_STAGE_ORDER_COMPLETED.equalsIgnoreCase(lWfStatus)||
+						WorkflowConstants.GEMORDER_STAGE_ORDER_PAID.equalsIgnoreCase(lWfStatus)) {
+					lInvoiceCheck = true;
+				}else if(WorkflowConstants.GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS.equalsIgnoreCase(lWfStatus)){
 					List<Consignee> lConsigneeList = lOrder.getConsignees();
 					if(lConsigneeList != null) {
 						for(Consignee lConsignee : lConsigneeList) {
