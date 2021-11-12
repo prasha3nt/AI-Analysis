@@ -1301,18 +1301,31 @@ public class OrderService {
 				String year = String.valueOf(calendar.get(Calendar.YEAR));
 				String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
 				String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
+				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lInvoiceStoragePath = basePath+lYear+lPdfstorepath;	
 				String pdfFilePath = pdfstorepath + File.separator + year + File.separator + month + File.separator + day +File.separator + lPaymentId + ".pdf";
+				String nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month + File.separator + day +File.separator + lPaymentId + ".pdf";
 				File pdfFile = new File(pdfFilePath);
 				boolean fileExists = pdfFile.exists();
+				File pdfFileNas = new File(nasPdfFilePath);
+				boolean fileExistsNas = pdfFileNas.exists();
 				if(fileExists){
 					lResponse = Response.ok((Object) pdfFile);
 					lResponse.header("Content-Disposition",
 							"attachment; "+pdfFile);
 					return lResponse.build();
-				}else{
+				}else if(fileExistsNas){
+					lResponse = Response.ok((Object) pdfFileNas);
+					lResponse.header("Content-Disposition",
+							"attachment; "+pdfFileNas);
+					return lResponse.build();
+				}
+				else{
 					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance().getBean("GeneratePaymentReceipt");
 					lWorkflowEvent.execute(lOrder);
-					pdfFile = new File(pdfFilePath);
+					pdfFile = new File(nasPdfFilePath);
 					fileExists = pdfFile.exists();
 					if(fileExists){
 						lResponse = Response.ok((Object) pdfFile);
@@ -1320,8 +1333,9 @@ public class OrderService {
 						return lResponse.build();
 					} else 
 						return null;
-					}
-				}else {
+				 }
+				}
+				else {
 					lResponse = Response.status(404);
 					return lResponse.build();
 					}

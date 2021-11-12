@@ -77,7 +77,11 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			Order lOrder = lOrderService.getOrder(lOrderNumber);
 			if(lOrder.getOffering_type().equals(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_GOODS)) {
 				String lDispatchSlipTemplatePath = ConfigReader.getProperty("DISPATCH_SLIP_TEMPLATE_PATH");
-				String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
+				String lPdfstorepath = ConfigReader.getProperty("NAS_DISPATCH_SLIP_FILE_PATH");
+				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lDispatchSlipFilePath = basePath+lYear+lPdfstorepath;
+			//	String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
 				String lFileName = lShipment.getNumber() + ".pdf";
 
 				// call generateDispatchSlip method to generate the dispatch slip
@@ -303,7 +307,11 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			}
 			// add totalPrice in invoiceTemplate JSON
 			lDispatchSlipTemplateJson.put("totalPrice", totalPrice + "");
-			String lQRCodeFileStoragePath = ConfigReader.getProperty("QR_CODE_STORAGE_PATH");
+			String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
+			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			int lYear = Calendar.getInstance().get(Calendar.YEAR);
+			String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
+		//	String lQRCodeFileStoragePath = ConfigReader.getProperty("QR_CODE_STORAGE_PATH");
 			String lQRCodeFileName = pShipment.getNumber();
 			String lQRCodeFileType = "png";
 			StringBuilder lQRCodeFilePath = new StringBuilder();

@@ -22,6 +22,7 @@ import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -973,8 +974,13 @@ public class ServicesServiceImpl implements IServicesService {
 		ResponseBuilder lResponse;
 		HashMap<String, Object> lDataMap = pServiceInvoiceQueryResult.get(0);
 		Date lInvoiceDate = (Date) lDataMap.get("invoice_date");
+		String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+		int lYear = Calendar.getInstance().get(Calendar.YEAR);
+		String lFilePath = ConfigReader.getProperty("nasServiceInvoiceFilePath");
+		String filePath = basePath+lYear+lFilePath;
 		String pdfFilePath = ConfigReader.getProperty("ServiceInvoiceFilePath")
 				+ StringUtils.getDirectoryStructureByDate(lInvoiceDate) + pBillingCycleId + ".pdf";
+		filePath = filePath + StringUtils.getDirectoryStructureByDate(lInvoiceDate) + pBillingCycleId + ".pdf";
 		if (lDataMap.get("service_invoice_path") != null) {
 			String lServiceInvoicePath = lDataMap.get("service_invoice_path").toString();
 			File lPdfFile = new File(lServiceInvoicePath);
@@ -1008,9 +1014,15 @@ public class ServicesServiceImpl implements IServicesService {
 				generateServiceInvoice.startGeneratePDF(lOrder, lServiceBillingCycle);
 				File lPdfFile = new File(pdfFilePath);
 				boolean isFileExists = lPdfFile.exists();
+				File lPdfFileNfs = new File(filePath);
+				boolean isFileExistsNfs = lPdfFileNfs.exists();
 				if (isFileExists) {
 					lResponse = Response.ok((Object) lPdfFile);
 					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+					return lResponse;
+				}else if (isFileExistsNfs) {
+					lResponse = Response.ok((Object) lPdfFileNfs);
+					lResponse.header("Content-Disposition", "attachment; " + lPdfFileNfs);
 					return lResponse;
 				}
 			}
