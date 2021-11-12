@@ -115,7 +115,7 @@ public class EsignServiceImpl implements IEsignService {
 				boolean isNasFileExists = lNasPdfFile.exists();
 				String destinationPath = pdfStorePath.replace(fileStoreBasePath, "") + year + File.separator + month
 						+ File.separator + day;
-				String destinationNasPath = pdfNasStorepath.replace(basePath, "") + year + File.separator + month
+				String destinationNasPath = pdfNasStorepath.replace(basePath, File.separator) + year + File.separator + month
 						+ File.separator + day;
 				Boolean isCopied = false;
 				if(isFileExists) {
@@ -128,7 +128,11 @@ public class EsignServiceImpl implements IEsignService {
 				}
 
 				JSONObject lInvoiceDocument = new JSONObject();
-				lInvoiceDocument.put("relativePath", destinationPath + File.separator);
+				if(isFileExists) {
+					lInvoiceDocument.put("relativePath", destinationPath + File.separator);
+				}else if(isNasFileExists) {
+					lInvoiceDocument.put("relativePath", destinationNasPath + File.separator);
+				}				
 				lInvoiceDocument.put("docTitle", "GeM-Invoice");
 				lInvoiceDocument.put("fileName", lShipmentNumber + ".pdf");
 				lInvoiceDocument.put("docId", lShipmentNumber);
@@ -140,6 +144,8 @@ public class EsignServiceImpl implements IEsignService {
 					File lSellerTaxInvoiceFile = new File(lSellerTaxInvoicePath);
 					destinationPath = lSellerTaxInvoicePath.replace(fileStoreBasePath, "")
 							.replace(File.separator + lSellerTaxInvoiceFile.getName(), File.separator);
+					destinationPath = lSellerTaxInvoicePath.replace(basePath, File.separator)
+							.replace(File.separator + lSellerTaxInvoiceFile.getName(), File.separator);
 					isCopied = copyFile(lSellerTaxInvoicePath, unsignedPdfStorePath + destinationPath);
 
 					if (!isCopied) {
@@ -147,8 +153,13 @@ public class EsignServiceImpl implements IEsignService {
 					}
 
 					JSONObject lSellerTaxInvoice = new JSONObject();
-					lSellerTaxInvoice.put("relativePath",
-							FilenameUtils.getFullPath(lSellerTaxInvoicePath).replace(fileStoreBasePath, ""));
+					if(isFileExists) {
+						lSellerTaxInvoice.put("relativePath",
+								FilenameUtils.getFullPath(lSellerTaxInvoicePath).replace(fileStoreBasePath, ""));
+					}else if(isNasFileExists) {
+						lSellerTaxInvoice.put("relativePath",
+								FilenameUtils.getFullPath(lSellerTaxInvoicePath).replace(basePath, File.separator));
+					}	
 					lSellerTaxInvoice.put("docTitle", "Seller-Tax-Invoice");
 					lSellerTaxInvoice.put("fileName", lSellerTaxInvoiceFile.getName());
 					lSellerTaxInvoice.put("docId", lResultRow.get("sellerInvoiceNo"));
@@ -249,7 +260,7 @@ public class EsignServiceImpl implements IEsignService {
 			String unsignedSuffix = ConfigReader.getProperty("UNSIGNED_SUFFIX");
 			String signedSuffix = ConfigReader.getProperty("SIGNED_SUFFIX");
 			String fileStoreBasePath = ConfigReader.getProperty("FILE_STORE_BASE_PATH");
-			String nasFileStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			String nasFileStoreBasePath = ConfigReader.getProperty("NAS_ESIGN_STORE_BASE_PATH");
 			Long lTimeStamp = new Date().getTime();
 
 			JSONObject lRequestJson = new JSONObject(pRequest);
@@ -306,7 +317,6 @@ public class EsignServiceImpl implements IEsignService {
 							
 							//Nas changes 
 							lDestNasPath = new StringBuilder();
-							lDestNasPath = new StringBuilder();
 							lDestNasPath.append(nasFileStoreBasePath);
 							lDestNasPath.append(lDoc.getString("relativePath"));
 							File lPdfNasFile = new File(lDestNasPath.toString());
@@ -333,11 +343,13 @@ public class EsignServiceImpl implements IEsignService {
 								if(!isNas)
 									renameFile(lDestPath.toString(), lNewFileName, lOldFileName);
 									else
-										renameFile(lDestNasPath.toString(), lNewFileName, lOldFileName);
-								
+										renameFile(lDestNasPath.toString(), lNewFileName, lOldFileName);							
 								throw new Exception("Error While copying file");
 							} else {
-								renameFile(lDestPath.toString(), lFileName, lOldFileName + extension);
+								if(!isNas)
+									renameFile(lDestPath.toString(), lFileName, lOldFileName + extension);
+									else
+										renameFile(lDestNasPath.toString(), lFileName, lOldFileName + extension);
 							}
 						}
 						if (lSignatureMethod.equalsIgnoreCase("DSC")) {
