@@ -76,7 +76,8 @@ public class OrderPlacedReminder extends HttpServlet {
 					String lOrderNumber = orderForNotification.get("contract_number").toString();
 					IOrderService lIOrderService = new OrderServiceImpl();
 					Order lDbOrder = lIOrderService.getOrder(lOrderNumber);
-					if (lDbOrder.getWfStage() != null && lDbOrder.getWfStage().equals("OrderPlaced")) {
+					if (lDbOrder.getWfStage() != null && lDbOrder.getWfStage().equals("OrderPlaced") && 
+							lDbOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)) {
 						MailNotificationUtility.notifySellerForOrderPlaced(lOrderNumber, WorkflowConstants.ORDER_PLACED_REMINDER_EVENT_ID, timeRemainForOrderCencelled, "OrderPlacedReminderNotification");
 						logger.debug("OrderPlacedReminder email notification successfully send to : " + lOrderNumber);
 					}

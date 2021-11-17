@@ -1005,7 +1005,7 @@ public class OrderServiceImpl implements IOrderService {
 			if(pOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
 					&& lIRevenueService.isCabOrderAutoAcceptedTc(pOrder))
 				MailNotificationUtility.sendCabOrderPlacedMail(pOrder);
-			else
+			else if((pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)))
 			MailNotificationUtility.notifySellerForOrderPlaced(pOrder.getContract().getNumber(),
 					WorkflowConstants.ORDER_PLACED_EVENT_ID, lLeftTime, "OrderPlacedNotification");
 			
