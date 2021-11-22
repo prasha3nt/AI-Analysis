@@ -308,7 +308,8 @@ public class ShipmentService {
 					shipmentNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(shipmentNumber),
 							ConfigReader.getProperty("FMT_SECRET_KEY"));
 					lDBShipment = shipmentServiceImpl.getShipmentByNumber(shipmentNumber);
-				} else {
+				} 
+				else {
 					LocalDate lInvoiceEncryptionCutOffDate = StringUtils
 							.getDateFromString(ConfigReader.getProperty("INVOICE_ENCRYPTION_CUTOFF")).toInstant()
 							.atZone(ZoneId.systemDefault()).toLocalDate();
@@ -317,7 +318,7 @@ public class ShipmentService {
 									.compareTo(lInvoiceEncryptionCutOffDate) >= 0) {
 						if (logger.isDebugEnabled())
 							logger.debug("Not Authorized to access the file");
-						lResponse = Response.serverError();
+						lResponse = Response.status(404);
 						return lResponse.build();
 					}
 				}
