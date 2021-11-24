@@ -322,6 +322,7 @@ public class ShipmentService {
 						return lResponse.build();
 					}
 				}
+				if(lDBShipment !=null) {
 				String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
 				int lYear = Calendar.getInstance().get(Calendar.YEAR);
@@ -364,7 +365,14 @@ public class ShipmentService {
 					} else
 						return null;
 				}
-			} catch (SystemException syex) {
+			}
+				else {
+					lResponse = Response.status(404);
+					return lResponse.build();
+				}
+				
+			}
+				catch (SystemException syex) {
 				logger.fatal("SystemException in createInvoicePDF :: ", syex);
 				lResponse = Response.serverError();
 				return lResponse.build();

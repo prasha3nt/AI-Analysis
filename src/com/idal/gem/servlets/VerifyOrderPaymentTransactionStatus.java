@@ -83,11 +83,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		int lCount = checkCronStatus();
-		if(lCount == 0)
 		verifyPaymentStatus(request, response);
-		else
-			logger.fatal("VerifyOrderPaymentTransactionStatus cron is already running");
 	}
 
 	public void verifyPaymentStatus(HttpServletRequest request, HttpServletResponse response) {
@@ -103,7 +99,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
-			this.insertCronStatusData();
+		//	this.insertCronStatusData();
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lmDataAccessObject.setConnection(lConnection);
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery, lQueryParam);
@@ -198,7 +194,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		} catch (Exception e) {
 			logger.fatal("Error while executing verify order payment transaction status", e);
 		} finally {
-			this.updateCronStatus();
+			//this.updateCronStatus();
 			if (lConnection != null) {
 				try {
 					lConnection.close();
