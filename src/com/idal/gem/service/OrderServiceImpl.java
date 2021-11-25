@@ -996,6 +996,7 @@ public class OrderServiceImpl implements IOrderService {
 			}
 
 			String lLeftTime = this.getLeftTimeByDate(pOrder.getCreateOn());
+			if((pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)))
 			MailNotificationUtility.notifySellerForOrderPlaced(pOrder.getContract().getNumber(),
 					WorkflowConstants.ORDER_PLACED_EVENT_ID, lLeftTime, "OrderPlacedNotification");
 
@@ -2228,13 +2229,19 @@ public class OrderServiceImpl implements IOrderService {
 					if (StringUtils.isNotBlank(lResultSet.getString("shipment_service_accepted_data"))) {
 						JSONObject lServiceAcceptedData = new JSONObject(
 								lResultSet.getString("shipment_service_accepted_data"));
+						if(lServiceAcceptedData.has("invoice")) {
 						lShipment.setCracAmount(new Amount());
 						JSONObject lTotalAfterDeductionAmount = lServiceAcceptedData.getJSONObject("invoice")
 								.getJSONObject("total_after_deduction");
 						lShipment.getCracAmount()
 								.setValue(new BigDecimal(lTotalAfterDeductionAmount.getDouble("value")));
 						lShipment.getCracAmount().setCurrency(lTotalAfterDeductionAmount.getString("currency"));
+					}else if(lServiceAcceptedData.has("rejected_reason")) {
+						lShipment.setRejectedReason(lServiceAcceptedData.getString("rejected_reason"));
+						if(lServiceAcceptedData.getBoolean("is_rejected"))
+						lShipment.setInvoiceStatus("Rejected");
 					}
+				 }
 				} else {
 					lShipment = lShipments.get(shipmentNumber);
 				}

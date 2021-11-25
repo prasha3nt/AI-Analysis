@@ -115,6 +115,8 @@ public class Shipment extends WFEntity {
 	private String isIctVariant;
 	private String declarationType;
 	private String eInvoiceData;
+	private String rejectedReason;
+	private String invoiceStatus;
 
 	public Date getVerification_date() {
 		return verification_date;
@@ -751,6 +753,22 @@ public class Shipment extends WFEntity {
 		this.eInvoiceData = eInvoiceData;
 	}
 
+	public String getRejectedReason() {
+		return rejectedReason;
+	}
+
+	public void setRejectedReason(String rejectedReason) {
+		this.rejectedReason = rejectedReason;
+	}
+
+	public String getInvoiceStatus() {
+		return invoiceStatus;
+	}
+
+	public void setInvoiceStatus(String invoiceStatus) {
+		this.invoiceStatus = invoiceStatus;
+	}
+
 	@Override
 	public String toString() {
 		return "Shipment [number=" + number + ", consignee_arx_id=" + consignee_arx_id + ", post_id=" + post_id
@@ -787,7 +805,7 @@ public class Shipment extends WFEntity {
 				+ isCompositionScheme + ", isUnregisteredSeller=" + isUnregisteredSeller + ", isNormalTaxPayer="
 				+ isNormalTaxPayer + ", displayEncryptedShipmentNumber=" + displayEncryptedShipmentNumber
 				+ ", displayEsignDocuments=" + displayEsignDocuments + ", isPaymentMode=" + isPaymentMode
-				+ ", isIctVariant=" + isIctVariant + "]";
+				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
+				+ eInvoiceData + ", rejectedReason=" + rejectedReason + ", invoiceStatus=" + invoiceStatus + "]";
 	}
-
 }
