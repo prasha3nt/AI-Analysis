@@ -29,11 +29,11 @@
 				<tr style="height:31px;">
 					<td class="max"  colspan="6" rowspan="2">
 						<img alt='GEM Logo' width='145' height='42'  src="${invoiceTemplate.gemImageLogoPath}" />
+						<img src=${invoiceTemplate.akamLogoPath} alt="Azadi Ka Amrit Mahotsav">
 					</td>
 					<td class="max" style="font-family:Calibri;text-align:right;font-size:18px;color:#000000;" colspan="8">
 						Payment Challan
 					</td>
-					<td align="right"><img src=${invoiceTemplate.akamLogoPath} alt="Azadi Ka Amrit Mahotsav"></td>
 				</tr>
 				<tr style="height:20px;">
 					<td class="max" style="text-align:right;" colspan="8">
@@ -117,6 +117,7 @@
 					<td class="max" > &nbsp; </td>
 					<td class="max" > &nbsp; </td>
 					<td class="max" > &nbsp; </td>
+					<td class="max" > &nbsp; </td>
 					<td class="max" colspan="2"> &nbsp; </td>
 					<td class="max" > &nbsp; </td>
 				</tr>
@@ -135,6 +136,9 @@
 					</td>
 					<td class="max" style="text-align:center;" rowspan="2">
 						Taxable Amount
+					</td>
+					<td class="max" style="text-align:center;" rowspan="2">
+						TDS Amount Deducted
 					</td>
 					<td class="max" style="text-align:center;" colspan="2">
 						GST
@@ -168,6 +172,9 @@
 						<td class="max" >
 							${item.transactionChargeWithoutTax}
 						</td>
+						<td class="max">
+							${item.tdsAmount}
+						</td>
 						<td class="max" >
 							${item.percentageGST}
 						</td>
@@ -180,7 +187,7 @@
 					</tr>
 				</#list>
 				<tr style="height:20px;">
-					<td class="max" colspan="9"><b> Total Amount Payable (in INR) </b></td>
+					<td class="max" colspan="10"><b> Total Amount Payable (in INR) </b></td>
 					<td class="max" style="font-family:Calibri;font-size:11px;color:#000000;font-weight:bold;">
 						${invoiceTemplate.totalAmount}
 					</td>
