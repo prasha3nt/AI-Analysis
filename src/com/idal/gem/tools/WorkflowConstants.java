@@ -254,6 +254,8 @@ public class WorkflowConstants {
 	public static final String SERVICE_AFTER_VERIFICATION_AND_SUBMISSION_OF_SELLER_LOG_SHEET_EVENT_ID = "1332";
 	public static final String SERVICE_AFTER_APPROVED_AND_SUBMISSION_LOG_SHEET_EVENT_ID = "1333";
 	public static final String SERVICE_AFTER_NOT_SUBMISSION_LOG_SHEET_EVENT_ID = "1334";
+	public static final String SERVICE_STATUS_REJECTED = "Rejected";
+	
 
 	private WorkflowConstants() {
 

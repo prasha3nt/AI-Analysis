@@ -350,6 +350,22 @@ public class ShipmentServiceImpl implements IShipmentService {
 								lShipment.seteInvoiceData(lServiceExtraParam.optJSONObject("einvoice_data").toString());
 							}
 						}
+						if (StringUtils.isNotBlank(lResultSet.getString("shipment_service_accepted_data"))) {
+							JSONObject lServiceAcceptedData = new JSONObject(
+									lResultSet.getString("shipment_service_accepted_data"));
+							if(lServiceAcceptedData.has("invoice")) {
+							lShipment.setCracAmount(new Amount());
+							JSONObject lTotalAfterDeductionAmount = lServiceAcceptedData.getJSONObject("invoice")
+									.getJSONObject("total_after_deduction");
+							lShipment.getCracAmount()
+									.setValue(new BigDecimal(lTotalAfterDeductionAmount.getDouble("value")));
+							lShipment.getCracAmount().setCurrency(lTotalAfterDeductionAmount.getString("currency"));
+						}else if(lServiceAcceptedData.has("rejected_reason")) {
+							lShipment.setRejectedReason(lServiceAcceptedData.getString("rejected_reason"));
+							if(lServiceAcceptedData.getBoolean("is_rejected"))
+							lShipment.setInvoiceStatus("Rejected");
+						}
+					 }
 					}
 
 					ShipmentItem lShipmentItem = new ShipmentItem();
@@ -3168,6 +3184,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 				Shipment lDBShipment = this.getShipmentByNumber(pInputJson.getString("number"));
 				if (lDBShipment == null) {
 					systemExceptionObj.addException(new SystemException("221", "Invalid Shipment Number"));
+				} else if (lDBShipment != null && StringUtils.isNotBlank(lDBShipment.getMkp_shipment_id())
+						&& WorkflowConstants.SERVICE_STATUS_REJECTED.equalsIgnoreCase(lDBShipment.getInvoiceStatus())) {
+					systemExceptionObj
+					.addException(new SystemException("1241", "Service Invoice already rejected successfully"));
 				} else if (lDBShipment != null && StringUtils.isNotBlank(lDBShipment.getMkp_shipment_id())) {
 					systemExceptionObj
 							.addException(new SystemException("1219", "CRAC for this shipment is already exists."));
