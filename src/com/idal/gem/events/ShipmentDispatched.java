@@ -217,13 +217,15 @@ public class ShipmentDispatched implements IWorkflowEvent {
 	
 				JSONObject lJsonInvoice = new JSONObject();
 				lJsonInvoice.put("number", lShipment.getGemInvoiceNo());
+				String lEncrptedShipmentNumber = EncryptionUtility.doBase64Encode(
+						AESUtility.doEncrypt(lShipment.getNumber(), ConfigReader.getProperty("FMT_SECRET_KEY")));
 				lJsonInvoice.put("seller_invoice_number", "SN-" + lShipment.getSellerInvoiceNo());
 				lJsonInvoice.put("invoiced_at", StringUtils.getDateAsString(lShipment.getInvoiceDate()));
 				lJsonInvoice.put("gem_invoice_date", StringUtils.getDateAsString(lShipment.getCreateOn()));
-				String lInvoiceFilePath = ConfigReader.getProperty("serverBaseURL") + lShipment.getEncryptedShipmentNumber();
+				String lInvoiceFilePath = ConfigReader.getProperty("serverBaseURL") + lEncrptedShipmentNumber;
 				lJsonInvoice.put("url", lInvoiceFilePath);
 				String lSellerTaxInvoiceFilePath = ConfigReader.getProperty("FulfilmentBaseURL")
-						+ ConfigReader.getProperty("FMT_SELLER_TAX_INVOICE_URL") + lShipment.getEncryptedShipmentNumber();
+						+ ConfigReader.getProperty("FMT_SELLER_TAX_INVOICE_URL") + lEncrptedShipmentNumber;
 				lJsonInvoice.put("seller_tax_invoice_url", lSellerTaxInvoiceFilePath);
 				if (StringUtils.isNotBlank(lShipment.geteWayBillDocumentPath())) {
 					String lSellerEwayBillFilePath = ConfigReader.getProperty("FulfilmentBaseURL")

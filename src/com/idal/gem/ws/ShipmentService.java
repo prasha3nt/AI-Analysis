@@ -308,7 +308,8 @@ public class ShipmentService {
 					shipmentNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(shipmentNumber),
 							ConfigReader.getProperty("FMT_SECRET_KEY"));
 					lDBShipment = shipmentServiceImpl.getShipmentByNumber(shipmentNumber);
-				} else {
+				} 
+				else {
 					LocalDate lInvoiceEncryptionCutOffDate = StringUtils
 							.getDateFromString(ConfigReader.getProperty("INVOICE_ENCRYPTION_CUTOFF")).toInstant()
 							.atZone(ZoneId.systemDefault()).toLocalDate();
@@ -317,10 +318,11 @@ public class ShipmentService {
 									.compareTo(lInvoiceEncryptionCutOffDate) >= 0) {
 						if (logger.isDebugEnabled())
 							logger.debug("Not Authorized to access the file");
-						lResponse = Response.serverError();
+						lResponse = Response.status(404);
 						return lResponse.build();
 					}
 				}
+				if(lDBShipment !=null) {
 				String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
 				int lYear = Calendar.getInstance().get(Calendar.YEAR);
@@ -363,7 +365,14 @@ public class ShipmentService {
 					} else
 						return null;
 				}
-			} catch (SystemException syex) {
+			}
+				else {
+					lResponse = Response.status(404);
+					return lResponse.build();
+				}
+				
+			}
+				catch (SystemException syex) {
 				logger.fatal("SystemException in createInvoicePDF :: ", syex);
 				lResponse = Response.serverError();
 				return lResponse.build();

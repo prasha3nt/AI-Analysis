@@ -138,7 +138,7 @@
 		A.paymentData as paymentData,A.paymentType as paymentType,A.dispatch_date as dispatch_date,A.delivery_date as delivery_date,A.billing_address as billing_address,
 		A.accountDetails as accountDetails,A.cracDocUrl as cracDocUrl,A.vendor_gstin_status,A.seller_invoice_document_path,A.seller_shipment_invoice_doc_name,
 		A.delivery_proof_document_path,A.delivery_proof_document_name,
-		A.typeOfTransport,A.typeOfPackages,A.numberOfPackages,A.onlineMediumName,A.mkp_shipment_id,A.invoice_type,
+		A.typeOfTransport,A.typeOfPackages,A.numberOfPackages,A.onlineMediumName,A.mkp_shipment_id,A.invoice_type,A.service_accepted_data as shipment_service_accepted_data,
 		B.freight_CGST as freight_CGST,B.freight_SGST_UGST_IGST as freight_SGST_UGST_IGST,B.freight_CESS as freight_CESS,B.freight_GST as freight_GST,
 		B.total_freight_value as total_freight_value,B.shipmentitem_id as shipmentitem_id,B.order_item_id as order_item_id,B.HSNCode as HSNCode,B.CGST as CGST,
 		B.SGST as SGST,B.totalGST as totalGST,B.CESS as CESS,B.frieght as frieght,

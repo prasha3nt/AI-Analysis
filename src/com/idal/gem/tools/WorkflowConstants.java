@@ -242,6 +242,7 @@ public class WorkflowConstants {
 	public static final String SELLER_REMINDER_FOR_CANCELLATION_REQUEST_BY_BUYER_EVENT_ID ="1293";
 	public static final String NOTIFICATION_FOR_PENDING_TRANSACTION_EVENT_ID ="1297";
 	public static final String SERVICE_QUANTITY_INCRESING_EVENT_ID ="1298";
+	public static final String SERVICE_STATUS_REJECTED = "Rejected";
 	
 	private WorkflowConstants() {
 
