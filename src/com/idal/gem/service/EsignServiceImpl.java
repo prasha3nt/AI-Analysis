@@ -142,8 +142,11 @@ public class EsignServiceImpl implements IEsignService {
 				if ("N".equalsIgnoreCase(editInvoice)) {
 					String lSellerTaxInvoicePath = lResultRow.get("seller_invoice_document_path").toString();
 					File lSellerTaxInvoiceFile = new File(lSellerTaxInvoicePath);
+					if(lSellerTaxInvoicePath.contains(fileStoreBasePath)) {
 					destinationPath = lSellerTaxInvoicePath.replace(fileStoreBasePath, "")
 							.replace(File.separator + lSellerTaxInvoiceFile.getName(), File.separator);
+					}
+					else
 					destinationPath = lSellerTaxInvoicePath.replace(basePath, File.separator)
 							.replace(File.separator + lSellerTaxInvoiceFile.getName(), File.separator);
 					isCopied = copyFile(lSellerTaxInvoicePath, unsignedPdfStorePath + destinationPath);
