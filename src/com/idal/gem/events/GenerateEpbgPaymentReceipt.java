@@ -58,7 +58,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 			String wfAction = lChallanMaster.getWfAction();
 			if (StringUtils.isNotBlank(wfAction) && wfAction.equalsIgnoreCase("paymentSuccessful")) {
 				String lPaymentId = lChallanMaster.getPaymentId();
-				String lPercentageQuery = "select a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.cess,a.amount_without_tax,a.percentage_charge,a.percentage_cgst,a.percentage_sgst,a.percentage_igst,a.percentage_cess,date_format(a.transaction_date,'%d-%b-%Y') as transaction_date,a.invoice_number,a.seller_address, b.is_tds_applicable, sum(b.tds_amount) as tds_amount from ot_payment_transaction a left join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number where a.payment_id = ?";
+				String lPercentageQuery = "select a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.cess,a.amount_without_tax,a.percentage_charge,a.percentage_cgst,a.percentage_sgst,a.percentage_igst,a.percentage_cess,date_format(a.transaction_date,'%d-%b-%Y') as transaction_date,a.invoice_number,a.seller_address, sum(b.tds_amount) as tds_amount from ot_payment_transaction a left join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number where a.payment_id = ?";
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(lPaymentId);
@@ -137,7 +137,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("isNewPaymentStructure", "N");
 				invoiceTemplateJson.put("isTcApplicable", "Y");
 				invoiceTemplateJson.put("isAmcApplicable", "N");
-				invoiceTemplateJson.put("isTdsApplicable", lPercentageQueryResult.get(0).get("is_tds_applicable") == null ? "N" : lPercentageQueryResult.get(0).get("is_tds_applicable").toString().equalsIgnoreCase("1") ? "Y" : "N" );
+				invoiceTemplateJson.put("isTdsApplicable", lTdsAmount.equals(new BigDecimal(WorkflowConstants.GEM_ZERO))? "N" : "Y");
 				invoiceTemplateJson.put("tdsAmount", lTdsAmount);
 				invoiceTemplateJson.put("totalTc", lNetTransactionCharge);
 				invoiceTemplateJson.put("amc_fy", DateUtility.getFinancialYearWithoutDate());
