@@ -8082,6 +8082,7 @@ public class OrderServiceImpl implements IOrderService {
 			if (StringUtils.isNotEmpty(lDataList)) {
 				OrderDeliverySlotDetails lDeliverySlot;
 				Date lMaxDeliveryDate = null;
+				Date lMinDeliveryDate = null;
 				for (HashMap<String, Object> lResultRow : lDataList) {
 					lDeliverySlot = new OrderDeliverySlotDetails();
 					lDeliverySlot.setId(lResultRow.get("id").toString());
@@ -8093,9 +8094,22 @@ public class OrderServiceImpl implements IOrderService {
 					lDeliverySlot.setQuantity(new BigDecimal(lResultRow.get("quantity").toString()));
 					lDeliverySlot.setPendingQty(new BigDecimal(lResultRow.get("quantity").toString()));
 					lDeliverySlot.setMinDeliveryDate(Timestamp.valueOf(lResultRow.get("min_delivery_date").toString()));
+					lMinDeliveryDate = Timestamp.valueOf(lResultRow.get("min_delivery_date").toString());
+					lDeliverySlot.setMinDeliveryDate(lMinDeliveryDate);
 					lMaxDeliveryDate = Timestamp.valueOf(lResultRow.get("max_delivery_date").toString());
 					lDeliverySlot.setMaxDeliveryDate(lMaxDeliveryDate);
-					lDeliverySlot.setDisplaySlot(!(pCurrentDate.isAfter(lMaxDeliveryDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate())) || pCurrentDate.isEqual(lMaxDeliveryDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()));
+					if ((!(pCurrentDate
+							.isAfter(lMaxDeliveryDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()))
+							|| (pCurrentDate.isEqual(
+									lMaxDeliveryDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate())))
+							&& (!(pCurrentDate.isBefore(
+									lMinDeliveryDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()))
+									|| (pCurrentDate.isEqual(lMinDeliveryDate.toInstant().atZone(ZoneId.systemDefault())
+											.toLocalDate())))) {
+						lDeliverySlot.setDisplaySlot(true);
+					} else {
+						lDeliverySlot.setDisplaySlot(false);
+					}
 					lDeliverySlot.setIsActive(lResultRow.get("isActive").toString());
 					lDeliverySlotMap.put(lResultRow.get("id").toString(), lDeliverySlot);
 				}
