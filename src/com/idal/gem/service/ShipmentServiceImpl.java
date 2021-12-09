@@ -2545,7 +2545,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 						if (lAddOnPriceObj != null && lAddOnPriceObj.has("isMaxAddOnPriceReached")) {
 							if (lAddOnPriceObj.getBoolean("isMaxAddOnPriceReached")) {
 								SystemException lSystemException = new SystemException("1239",
-										lAddOnPriceObj.getString("code") + " can not be greater than "
+										lAddOnPriceObj.getString("display_name") + " can not be greater than "
 												+ lAddOnPriceObj.getString("remainingAddOnTotal"));
 								systemException.addException(lSystemException);
 							}
@@ -4025,6 +4025,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 						if (lTempAddOnPrice.compareTo(lTempMaxAddOnValue) > 0) {
 							isMaxAddOnPriceReached = true;
 							lQtyJson.put("code", pAddOnsObj.get(addOnCount).getCode());
+							lQtyJson.put("display_name", pAddOnsObj.get(addOnCount).getDisplayName());
 							break;
 						}
 					}
@@ -4041,6 +4042,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 						if (lTempAddOnPrice.compareTo(lTempMaxAddOnValue) > 0) {
 							isMaxAddOnPriceReached = true;
 							lQtyJson.put("code", pAddOnsObj.get(addOnCount).getCode());
+							lQtyJson.put("display_name", pAddOnsObj.get(addOnCount).getDisplayName());
 							break;
 						}
 					}
