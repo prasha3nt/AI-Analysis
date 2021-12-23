@@ -81,7 +81,7 @@ public class MailNotificationUtility {
 			lEpbgSubmissionDate.setTime(lConfirmedDate);
 			lEpbgSubmissionDate.add(Calendar.DATE, +15);
 				/*GEMMISC-1166 ENDS*/
-			String lFinalEpbgSubmissionDate= StringUtils.getDateAsString(lEpbgSubmissionDate.getTime());
+			String lFinalEpbgSubmissionDate= StringUtils.getDateAsString(lEpbgSubmissionDate.getTime(),"yyyy-MM-dd");
 //			if(!pOrder.getTender_details().isJsonNull() && (ConfigReader.getProperty("bid_epbg_flag") != null && ConfigReader.getProperty("bid_epbg_flag").equalsIgnoreCase("True")))
 //			{
 //				JSONObject tenderDetails = new JSONObject(pOrder.getTender_details().toString());
