@@ -66,10 +66,22 @@ public class MailNotificationUtility {
 				LOGGER.debug("Entering in module for bidEpbgEnableMailToSeller+ ");
 			}
 			String contractNumber = "";
+			/*GEMMISC-1166 START*/
+			Date lConfirmedDate=null;
+			/*GEMMISC-1166 ENDS*/
 			if(pOrder.getIsBidEpbgEnable().equals("Yes"))
 			{
 				contractNumber = pOrder.getContract().getNumber();
+				/*GEMMISC-1166 START*/
+				lConfirmedDate = pOrder.getConfirmedAt();
+				/*GEMMISC-1166 ENDS*/
 			}
+				/*GEMMISC-1166 START*/
+			Calendar lEpbgSubmissionDate = Calendar.getInstance();
+			lEpbgSubmissionDate.setTime(lConfirmedDate);
+			lEpbgSubmissionDate.add(Calendar.DATE, +15);
+				/*GEMMISC-1166 ENDS*/
+			String lFinalEpbgSubmissionDate= StringUtils.getDateAsString(lEpbgSubmissionDate.getTime());
 //			if(!pOrder.getTender_details().isJsonNull() && (ConfigReader.getProperty("bid_epbg_flag") != null && ConfigReader.getProperty("bid_epbg_flag").equalsIgnoreCase("True")))
 //			{
 //				JSONObject tenderDetails = new JSONObject(pOrder.getTender_details().toString());
@@ -89,7 +101,9 @@ public class MailNotificationUtility {
 //			}
 			JSONObject payload = new JSONObject();
 			payload.put("contract_number", contractNumber);
-			
+			/*GEMMISC-1166 START*/
+			payload.put("epbg_submission_date",lFinalEpbgSubmissionDate);
+			/*GEMMISC-1166 ENDS*/
 			sendMail(payload, getRecipientArray(pOrder, WorkflowConstants.SELLER), WorkflowConstants.BID_EPBG_ENABLE_MAIL_TO_SELLER, "bidEpbgEnableMailToSeller", pOrder.getContract().getNumber());
 		}
 		catch(Exception exception)
