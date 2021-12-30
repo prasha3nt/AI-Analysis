@@ -1462,12 +1462,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 				String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
 				String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String pdfstoreNaspath = basePath+lYear+lPdfstorepath;
+			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);				
 				java.util.Date lInvoiceDate = lDBShipment.getInvoiceDate();
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lInvoiceDate);
 				String year = String.valueOf(calendar.get(Calendar.YEAR));
+				String pdfstoreNaspath = basePath+year+lPdfstorepath;
 				String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
 				String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
 				String pdfFilePath = pdfstorepath+year+File.separator+month+File.separator+day+File.separator + shipmentNumber + ".pdf";
@@ -1959,8 +1959,13 @@ public class ShipmentServiceImpl implements IShipmentService {
 			String invoiceTemplatePath = ConfigReader.getProperty("INVOICE_TEMPLATE_PATH");
 			String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
 			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			int lYear = Calendar.getInstance().get(Calendar.YEAR);
-			String pdfstorepath = basePath+lYear+lPdfstorepath;
+		//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
+			Calendar calendar = new GregorianCalendar();
+			calendar.setTime(pShipment.getInvoiceDate());
+			String year = String.valueOf(calendar.get(Calendar.YEAR));
+		//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
+			String lQRCodeFileStoragePath = basePath+year+lPdfstorepath;
+			String pdfstorepath = basePath+year+lPdfstorepath;
 		//	String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
 			String fileName = lShipment.getNumber() + ".pdf";
 
@@ -3838,13 +3843,14 @@ public class ShipmentServiceImpl implements IShipmentService {
 			Shipment lDBShipment = this.getShipmentByNumber(pShipmentNumber);
 			String lPdfstorepath = ConfigReader.getProperty("NAS_DISPATCH_SLIP_FILE_PATH");
 			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			int lYearNas = Calendar.getInstance().get(Calendar.YEAR);
-			String lDispatchSlipFilePath = basePath+lYearNas+lPdfstorepath;
+		//	int lYearNas = Calendar.getInstance().get(Calendar.YEAR);
+			
 		//	String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
 			Date lInvoiceDate = lDBShipment.getInvoiceDate();
 			Calendar lCalendar = new GregorianCalendar();
 			lCalendar.setTime(lInvoiceDate);
 			String lYear = String.valueOf(lCalendar.get(Calendar.YEAR));
+			String lDispatchSlipFilePath = basePath+lYear+lPdfstorepath;
 			String lMonth = String.valueOf(lCalendar.get(Calendar.MONTH) + 1);
 			String lDay = String.valueOf(lCalendar.get(Calendar.DAY_OF_MONTH));
 			String lPdfFilePath = lDispatchSlipFilePath + lYear + File.separator + lMonth + File.separator + lDay

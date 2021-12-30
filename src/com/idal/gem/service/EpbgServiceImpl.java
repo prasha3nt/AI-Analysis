@@ -231,9 +231,11 @@ public class EpbgServiceImpl implements IEpbgService {
 					BASE64Decoder base64Decoder = new BASE64Decoder();
 					byte[] lBytes = base64Decoder.decodeBuffer(lChallanPdfString);
 					String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-					int lYear = Calendar.getInstance().get(Calendar.YEAR);
+					Calendar calendar = new GregorianCalendar();
+					calendar.setTime(lCurrentDate);
+					String year = String.valueOf(calendar.get(Calendar.YEAR));
 					String lFilePathNas = ConfigReader.getProperty("NAS_EPBG_PDF_STORAGE_PATH");
-					String filePath = basePath+lYear+lFilePathNas;
+					String filePath = basePath+year+lFilePathNas;
 					StringBuilder lFilePath = new StringBuilder(filePath);
 					lFilePath.append(StringUtils.getDirectoryStructureByDate(lCurrentDate));
 					File lDir = new File(lFilePath.toString());
@@ -1000,8 +1002,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			try {
 				String pdfStorePath = ConfigReader.getProperty("NAS_EPBG_PDF_STORAGE_PATH");				
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String lPdfStorePath = basePath +lYear + pdfStorePath;
+			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);			
 				String lEpbgQuery = "select DATE_FORMAT(epbg_initiated_date,'%d-%b-%Y') as epbg_initiated_date from ot_seller_epbg_master where organization_id = ? and epbg_status != ? and is_active = ?";
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<String>();
@@ -1015,6 +1016,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lDateEpbgDate);
 				String year = String.valueOf(calendar.get(Calendar.YEAR));
+				String lPdfStorePath = basePath +year + pdfStorePath;
 				String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
 				String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
 				String pdfFilePath = lPdfStorePath + year + File.separator + month + File.separator + day + File.separator + pOrganizationId + ".pdf";
@@ -1163,21 +1165,18 @@ public class EpbgServiceImpl implements IEpbgService {
 												
 												String transactionNumber = responseBody.getString("epbg_requestnumber");
 												String challan_pdf = responseBody.getString("challan_pdf");
-												String epbgstatus = responseBody.getString("epbg_request_status");
-												
-												BASE64Decoder base64Decoder = new BASE64Decoder();
-												
+												String epbgstatus = responseBody.getString("epbg_request_status");												
+												BASE64Decoder base64Decoder = new BASE64Decoder();												
 												byte[] lBytes = base64Decoder.decodeBuffer(challan_pdf);
 												String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-												int lYear = Calendar.getInstance().get(Calendar.YEAR);
-												String filePath = ConfigReader.getProperty("nasbidEpbgRequestDocPath");
-												String lFilePathNas = basePath+lYear+filePath;
-												StringBuilder lFilePath = new StringBuilder(lFilePathNas);
+											//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
+												String filePath = ConfigReader.getProperty("nasbidEpbgRequestDocPath");												
 											//	StringBuilder lFilePath = new StringBuilder(ConfigReader.getProperty("bidEpbgRequestDocPath")); 
 												Calendar calendar = new GregorianCalendar();
-												calendar.setTime(lCurrentDate);
-												
+												calendar.setTime(lCurrentDate);												
 												String year = String.valueOf(calendar.get(Calendar.YEAR));
+												String lFilePathNas = basePath+year+filePath;
+												StringBuilder lFilePath = new StringBuilder(lFilePathNas);
 												String month = String.valueOf(calendar.get(Calendar.MONTH));
 												String day = String.valueOf(calendar.get(Calendar.DATE));
 												
@@ -1594,9 +1593,8 @@ public class EpbgServiceImpl implements IEpbgService {
  			try {
 				String lPdfStorePath = ConfigReader.getProperty("EPBG_PDF_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String lFilePath = ConfigReader.getProperty("NAS_EPBG_PDF_STORAGE_PATH");
-				String filePath = basePath+lYear+lFilePath;
+			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lFilePath = ConfigReader.getProperty("NAS_EPBG_PDF_STORAGE_PATH");				
 				String lEpbgQuery = "select DATE_FORMAT(epbg_initiated_date,'%d-%b-%Y') as epbg_initiated_date from ot_seller_epbg_master where organization_id = ? and epbg_status != ? and is_active = ?";
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<>();
@@ -1610,6 +1608,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lDateEpbgDate);
 				String year = String.valueOf(calendar.get(Calendar.YEAR));
+				String filePath = basePath+year+lFilePath;
 				String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
 				String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
 				StringBuilder lPdfFilePath = new StringBuilder();
@@ -1726,8 +1725,11 @@ public class EpbgServiceImpl implements IEpbgService {
 			String lEpbgChallanTemplatePath = ConfigReader.getProperty("EPBG_CHALLAN_TEMPLATE_PATH");
 			String lPdfstorepath = ConfigReader.getProperty("NAS_EPBG_CHALLAN_STORAGE_PATH");
 			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			int lYear = Calendar.getInstance().get(Calendar.YEAR);
-			String lEpbgChallanStoragePath = basePath+lYear+lPdfstorepath;
+			Calendar calendar = new GregorianCalendar();
+			calendar.setTime(pDate);
+			String year = String.valueOf(calendar.get(Calendar.YEAR));
+		//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
+			String lEpbgChallanStoragePath = basePath+year+lPdfstorepath;
 		//	String lEpbgChallanStoragePath = ConfigReader.getProperty("EPBG_CHALLAN_STORAGE_PATH");
 			lEpbgChallanStoragePath += StringUtils.getDirectoryStructureByDate(pDate);
 			Map<String, Object> rootMap = this.getDataForChallanTemplate(pChallanNumber, pGemChallanNumber, pDate, isNextChallanNeedToCreate);
@@ -2787,8 +2789,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				String lPdfStoragePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String lInvoiceStoragePath = basePath+lYear+lPdfstorepath;
+			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
 				String lPaymentId = lDbChallanMaster.getPaymentId();
 
 				String lPercentageQuery = "select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM OT_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
@@ -2803,6 +2804,10 @@ public class EpbgServiceImpl implements IEpbgService {
 				String lTransactionDate = lPercentageQueryResult.get(0).get("TRANSACTION_DATE").toString();
 				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
 				Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
+				Calendar calendar = new GregorianCalendar();
+				calendar.setTime(lDateTransactionDate);
+				String year = String.valueOf(calendar.get(Calendar.YEAR));
+				String lInvoiceStoragePath = basePath+year+lPdfstorepath;
 				String lPdfFilePath = lPdfStoragePath + StringUtils.getDirectoryStructureByDate(lDateTransactionDate)
 						+ lPaymentId + ".pdf";
 				File lPdfFile = new File(lPdfFilePath);

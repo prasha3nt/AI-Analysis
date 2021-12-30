@@ -68,14 +68,7 @@ public class EsignServiceImpl implements IEsignService {
 			String pdfStorePath = ConfigReader.getProperty("pdfstorepath");
 			String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
 			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			int lYear = Calendar.getInstance().get(Calendar.YEAR);
-			String pdfNasStorepath = basePath+lYear+lPdfstorepath;
-			
-			if (isOldService) {
-				pdfStorePath = ConfigReader.getProperty("ServiceInvoiceFilePath");
-				 lPdfstorepath = ConfigReader.getProperty("nasServiceInvoiceFilePath");
-				 pdfNasStorepath = basePath+lYear+lPdfstorepath;
-			}
+	//		int lYear = Calendar.getInstance().get(Calendar.YEAR);
 				
 			String unsignedPdfStorePath = ConfigReader.getProperty("UNSIGNED_PDF_STORE_PATH");
 			String fileStoreBasePath = ConfigReader.getProperty("FILE_STORE_BASE_PATH");
@@ -103,6 +96,13 @@ public class EsignServiceImpl implements IEsignService {
 				String year = lDateSplit[0];
 				int month = Integer.parseInt(lDateSplit[1]);
 				int day = Integer.parseInt(lDateSplit[2]);
+				String pdfNasStorepath = basePath+year+lPdfstorepath;
+				
+				if (isOldService) {
+					pdfStorePath = ConfigReader.getProperty("ServiceInvoiceFilePath");
+					 lPdfstorepath = ConfigReader.getProperty("nasServiceInvoiceFilePath");
+					 pdfNasStorepath = basePath+year+lPdfstorepath;
+				}
 
 				String pdfFilePath = pdfStorePath + year + File.separator + month + File.separator + day
 						+ File.separator + lShipmentNumber + ".pdf";

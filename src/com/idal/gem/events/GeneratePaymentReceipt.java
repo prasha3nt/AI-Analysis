@@ -81,8 +81,8 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lInvoiceTemplatePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_TEMPLATE_PATH");
 				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String lInvoiceStoragePath = basePath+lYear+lPdfstorepath;				
+			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lInvoiceStoragePath = basePath+year+lPdfstorepath;				
 				lInvoiceStoragePath = lInvoiceStoragePath + year + File.separator + month + File.separator + day
 						+ File.separator;
 				BigDecimal lHundread = new BigDecimal(100);

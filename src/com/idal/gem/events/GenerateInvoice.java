@@ -83,8 +83,11 @@ public class GenerateInvoice implements IWorkflowEvent {
 			//String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
 			String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
 			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			int lYear = Calendar.getInstance().get(Calendar.YEAR);
-			String pdfstorepath = basePath+lYear+lPdfstorepath;
+			//int lYear = Calendar.getInstance().get(Calendar.YEAR);
+			Calendar calendar = new GregorianCalendar();
+			calendar.setTime(lShipment.getInvoiceDate());
+			String year = String.valueOf(calendar.get(Calendar.YEAR));
+			String pdfstorepath = basePath+year+lPdfstorepath;
 			String fileName = lShipment.getNumber() + ".pdf";
 
 			// call generateInvoice method to generate the invoice
@@ -467,8 +470,11 @@ public class GenerateInvoice implements IWorkflowEvent {
 				lDataJson.put("shipment_number", pShipment.getNumber());
 				String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
+				Calendar calendar = new GregorianCalendar();
+				calendar.setTime(pShipment.getInvoiceDate());
+				String year = String.valueOf(calendar.get(Calendar.YEAR));
+			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lQRCodeFileStoragePath = basePath+year+lPdfstorepath;
 			//	String lQRCodeFileStoragePath = ConfigReader.getProperty("QR_CODE_STORAGE_PATH");
 				String lQRCodeFileName = pShipment.getNumber();
 				String lQRCodeFileType = "png";
@@ -1386,8 +1392,11 @@ public class GenerateInvoice implements IWorkflowEvent {
 				lDataJson.put("shipment_number", pShipment.getNumber());
 				String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
+				Calendar calendar = new GregorianCalendar();
+				calendar.setTime(pShipment.getInvoiceDate());
+				String year = String.valueOf(calendar.get(Calendar.YEAR));
+			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lQRCodeFileStoragePath = basePath+year+lPdfstorepath;
 			//	String lQRCodeFileStoragePath = ConfigReader.getProperty("QR_CODE_STORAGE_PATH");
 				String lQRCodeFileName = pShipment.getNumber();
 				String lQRCodeFileType = "png";

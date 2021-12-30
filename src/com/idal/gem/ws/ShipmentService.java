@@ -325,13 +325,13 @@ public class ShipmentService {
 				if(lDBShipment !=null) {
 				String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String nasStoragePath = basePath+lYear+lPdfstorepath;
+			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
 				String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
 				Date lInvoiceDate = lDBShipment.getInvoiceDate();
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lInvoiceDate);
 				String year = String.valueOf(calendar.get(Calendar.YEAR));
+				String nasStoragePath = basePath+year+lPdfstorepath;			
 				String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
 				String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
 				String pdfFilePath = pdfstorepath + year + File.separator + month + File.separator + day
@@ -579,12 +579,12 @@ public class ShipmentService {
 				String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
 				String lPdfstorepath = ConfigReader.getProperty("NAS_DISPATCH_SLIP_FILE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				int lYearBase = Calendar.getInstance().get(Calendar.YEAR);
-				String lNasDispatchSlipFilePath = basePath+lYearBase+lPdfstorepath;
+			//	int lYearBase = Calendar.getInstance().get(Calendar.YEAR);				
 				Date lInvoiceDate = lDBShipment.getInvoiceDate();
 				Calendar lCalendar = new GregorianCalendar();
 				lCalendar.setTime(lInvoiceDate);
 				String lYear = String.valueOf(lCalendar.get(Calendar.YEAR));
+				String lNasDispatchSlipFilePath = basePath+lYear+lPdfstorepath;
 				String lMonth = String.valueOf(lCalendar.get(Calendar.MONTH) + 1);
 				String lDay = String.valueOf(lCalendar.get(Calendar.DAY_OF_MONTH));
 				String lPdfFilePath = lDispatchSlipFilePath + lYear + File.separator + lMonth + File.separator + lDay

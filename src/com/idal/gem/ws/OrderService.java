@@ -1303,8 +1303,8 @@ public class OrderService {
 				String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
 				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String lInvoiceStoragePath = basePath+lYear+lPdfstorepath;	
+			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lInvoiceStoragePath = basePath+year+lPdfstorepath;	
 				String pdfFilePath = pdfstorepath + File.separator + year + File.separator + month + File.separator + day +File.separator + lPaymentId + ".pdf";
 				String nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month + File.separator + day +File.separator + lPaymentId + ".pdf";
 				File pdfFile = new File(pdfFilePath);
