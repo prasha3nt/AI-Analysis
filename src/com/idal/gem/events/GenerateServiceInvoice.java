@@ -74,9 +74,12 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 
 		String fileName = String.valueOf(pServiceBillingcycle.getBilling_cycle_id()) + ".pdf";
 		String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-		int lYear = Calendar.getInstance().get(Calendar.YEAR);
+		Calendar calendar = new GregorianCalendar();
+		calendar.setTime(pServiceBillingcycle.getInvoice_date());
+		String year = String.valueOf(calendar.get(Calendar.YEAR));
+		//int lYear = Calendar.getInstance().get(Calendar.YEAR);
 		String lFilePath = ConfigReader.getProperty("nasServiceInvoiceFilePath");
-		String filePath = basePath+lYear+lFilePath;
+		String filePath = basePath+year+lFilePath;
 		String templatePath = ConfigReader.getProperty("ServiceInvoiceTemplatePath");
 
 		try {

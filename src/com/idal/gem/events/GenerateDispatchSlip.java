@@ -79,8 +79,11 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 				String lDispatchSlipTemplatePath = ConfigReader.getProperty("DISPATCH_SLIP_TEMPLATE_PATH");
 				String lPdfstorepath = ConfigReader.getProperty("NAS_DISPATCH_SLIP_FILE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String lDispatchSlipFilePath = basePath+lYear+lPdfstorepath;
+				Calendar calendar = new GregorianCalendar();
+				calendar.setTime(lShipment.getInvoiceDate());
+				String year = String.valueOf(calendar.get(Calendar.YEAR));
+			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lDispatchSlipFilePath = basePath+year+lPdfstorepath;
 			//	String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
 				String lFileName = lShipment.getNumber() + ".pdf";
 
@@ -309,8 +312,11 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			lDispatchSlipTemplateJson.put("totalPrice", totalPrice + "");
 			String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
 			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			int lYear = Calendar.getInstance().get(Calendar.YEAR);
-			String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
+			Calendar calendar = new GregorianCalendar();
+			calendar.setTime(pShipment.getInvoiceDate());
+			String year = String.valueOf(calendar.get(Calendar.YEAR));
+		//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
+			String lQRCodeFileStoragePath = basePath+year+lPdfstorepath;
 		//	String lQRCodeFileStoragePath = ConfigReader.getProperty("QR_CODE_STORAGE_PATH");
 			String lQRCodeFileName = pShipment.getNumber();
 			String lQRCodeFileType = "png";

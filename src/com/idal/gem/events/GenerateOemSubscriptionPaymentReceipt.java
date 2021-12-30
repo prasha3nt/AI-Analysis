@@ -13,6 +13,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,8 +79,11 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				String lInvoiceTemplatePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_TEMPLATE_PATH");				
 				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String lInvoiceStoragePath = basePath+lYear+lPdfstorepath;
+				Calendar calendar = new GregorianCalendar();
+				calendar.setTime(lDateTransactionDate);
+				String year = String.valueOf(calendar.get(Calendar.YEAR));
+			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lInvoiceStoragePath = basePath+year+lPdfstorepath;
 
 				lInvoiceStoragePath = lInvoiceStoragePath + StringUtils.getDirectoryStructureByDate(lDateTransactionDate);
 				BigDecimal lHundread = new BigDecimal(100);

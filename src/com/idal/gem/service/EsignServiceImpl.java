@@ -68,14 +68,7 @@ public class EsignServiceImpl implements IEsignService {
 			String pdfStorePath = ConfigReader.getProperty("pdfstorepath");
 			String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
 			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			int lYear = Calendar.getInstance().get(Calendar.YEAR);
-			String pdfNasStorepath = basePath+lYear+lPdfstorepath;
-			
-			if (isOldService) {
-				pdfStorePath = ConfigReader.getProperty("ServiceInvoiceFilePath");
-				 lPdfstorepath = ConfigReader.getProperty("nasServiceInvoiceFilePath");
-				 pdfNasStorepath = basePath+lYear+lPdfstorepath;
-			}
+	//		int lYear = Calendar.getInstance().get(Calendar.YEAR);
 				
 			String unsignedPdfStorePath = ConfigReader.getProperty("UNSIGNED_PDF_STORE_PATH");
 			String fileStoreBasePath = ConfigReader.getProperty("FILE_STORE_BASE_PATH");
@@ -103,6 +96,13 @@ public class EsignServiceImpl implements IEsignService {
 				String year = lDateSplit[0];
 				int month = Integer.parseInt(lDateSplit[1]);
 				int day = Integer.parseInt(lDateSplit[2]);
+				String pdfNasStorepath = basePath+year+lPdfstorepath;
+				
+				if (isOldService) {
+					pdfStorePath = ConfigReader.getProperty("ServiceInvoiceFilePath");
+					 lPdfstorepath = ConfigReader.getProperty("nasServiceInvoiceFilePath");
+					 pdfNasStorepath = basePath+year+lPdfstorepath;
+				}
 
 				String pdfFilePath = pdfStorePath + year + File.separator + month + File.separator + day
 						+ File.separator + lShipmentNumber + ".pdf";
@@ -142,13 +142,13 @@ public class EsignServiceImpl implements IEsignService {
 				if ("N".equalsIgnoreCase(editInvoice)) {
 					String lSellerTaxInvoicePath = lResultRow.get("seller_invoice_document_path").toString();
 					File lSellerTaxInvoiceFile = new File(lSellerTaxInvoicePath);
-					if (lSellerTaxInvoicePath.contains(fileStoreBasePath)) {
-						destinationPath = lSellerTaxInvoicePath.replace(fileStoreBasePath, "")
-								.replace(File.separator + lSellerTaxInvoiceFile.getName(), File.separator);
-					} else {
-						destinationPath = lSellerTaxInvoicePath.replace(basePath, File.separator)
-								.replace(File.separator + lSellerTaxInvoiceFile.getName(), File.separator);
+					if(lSellerTaxInvoicePath.contains(fileStoreBasePath)) {
+					destinationPath = lSellerTaxInvoicePath.replace(fileStoreBasePath, "")
+							.replace(File.separator + lSellerTaxInvoiceFile.getName(), File.separator);
 					}
+					else
+					destinationPath = lSellerTaxInvoicePath.replace(basePath, File.separator)
+							.replace(File.separator + lSellerTaxInvoiceFile.getName(), File.separator);
 					isCopied = copyFile(lSellerTaxInvoicePath, unsignedPdfStorePath + destinationPath);
 
 					if (!isCopied) {

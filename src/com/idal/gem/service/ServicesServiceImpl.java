@@ -24,6 +24,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -975,9 +976,12 @@ public class ServicesServiceImpl implements IServicesService {
 		HashMap<String, Object> lDataMap = pServiceInvoiceQueryResult.get(0);
 		Date lInvoiceDate = (Date) lDataMap.get("invoice_date");
 		String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-		int lYear = Calendar.getInstance().get(Calendar.YEAR);
+		//int lYear = Calendar.getInstance().get(Calendar.YEAR);
+		Calendar calendar = new GregorianCalendar();
+		calendar.setTime(lInvoiceDate);
+		String year = String.valueOf(calendar.get(Calendar.YEAR));
 		String lFilePath = ConfigReader.getProperty("nasServiceInvoiceFilePath");
-		String filePath = basePath+lYear+lFilePath;
+		String filePath = basePath+year+lFilePath;
 		String pdfFilePath = ConfigReader.getProperty("ServiceInvoiceFilePath")
 				+ StringUtils.getDirectoryStructureByDate(lInvoiceDate) + pBillingCycleId + ".pdf";
 		filePath = filePath + StringUtils.getDirectoryStructureByDate(lInvoiceDate) + pBillingCycleId + ".pdf";
