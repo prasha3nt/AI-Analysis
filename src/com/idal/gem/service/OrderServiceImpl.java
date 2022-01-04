@@ -1455,7 +1455,7 @@ public class OrderServiceImpl implements IOrderService {
 					&& !lDBOrder.getSeller().getOrderTransactionEbgEnabled().equalsIgnoreCase("Yes") && lDBOrder.getPanNumber() != null) {
 				IRevenueService iRevenueService = new RevenueServiceImpl();
 				if(iRevenueService.isTdsUploadPending(lDBOrder.getPanNumber())) {
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Kindly upload TDS Certificate for previous quater");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Kindly upload TDS Certificate for last to last quarter to accept orders");
 					throw new Exception("Tds document upload pending");
 				}
 			}
