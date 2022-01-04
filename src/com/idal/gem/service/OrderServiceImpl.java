@@ -1451,8 +1451,8 @@ public class OrderServiceImpl implements IOrderService {
 			if(logger.isDebugEnabled())
 				logger.debug("Accepting Order" + lDBOrder);
 			
-			if (lDBOrder.getIsBidEpbgEnable() != null && !lDBOrder.getIsBidEpbgEnable().isEmpty()
-					&& !lDBOrder.getIsBidEpbgEnable().equalsIgnoreCase("Yes") && lDBOrder.getPanNumber() != null) {
+			if (lDBOrder.getSeller().getOrderTransactionEbgEnabled() != null && !lDBOrder.getSeller().getOrderTransactionEbgEnabled().isEmpty()
+					&& !lDBOrder.getSeller().getOrderTransactionEbgEnabled().equalsIgnoreCase("Yes") && lDBOrder.getPanNumber() != null) {
 				IRevenueService iRevenueService = new RevenueServiceImpl();
 				if(iRevenueService.isTdsUploadPending(lDBOrder.getPanNumber())) {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Kindly upload TDS Certificate for previous quater");
