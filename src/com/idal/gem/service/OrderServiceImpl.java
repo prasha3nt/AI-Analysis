@@ -1451,7 +1451,6 @@ public class OrderServiceImpl implements IOrderService {
 		JSONObject lResponse = new JSONObject();
 		try{
 			lTransactionManager.begin();
-			
 			pOrder.setContract(new Contract());
 			pOrder.getContract().setNumber(pOrder.getNumber());
 			String lOrderNumber = pOrder.getContract().getNumber();
@@ -1463,8 +1462,9 @@ public class OrderServiceImpl implements IOrderService {
 			if (lDBOrder.getSeller().getOrderTransactionEbgEnabled() != null && !lDBOrder.getSeller().getOrderTransactionEbgEnabled().isEmpty()
 					&& !lDBOrder.getSeller().getOrderTransactionEbgEnabled().equalsIgnoreCase("Yes") && lDBOrder.getPanNumber() != null) {
 				IRevenueService iRevenueService = new RevenueServiceImpl();
-				if(iRevenueService.isTdsUploadPending(lDBOrder.getPanNumber())) {
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Kindly upload TDS Certificate for last to last quarter to accept orders.");
+				if(iRevenueService.isTdsUploadPending(lDBOrder.getSeller().getOrganizationId())) {
+					String lErrMsg = "Kindly upload TDS Certificate for last to last quarter to accept orders"; 
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lErrMsg);
 					throw new Exception("Tds document upload pending");
 				}
 			}
@@ -1490,7 +1490,7 @@ public class OrderServiceImpl implements IOrderService {
 			lTransactionManager.commit();
 		}catch(Exception e){
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			if(!lResponse.has(WorkflowConstants.RESPONSE_MESSAGE) || !lResponse.getString(WorkflowConstants.RESPONSE_MESSAGE).equalsIgnoreCase("Kindly upload TDS Certificate for previous quater")) {
+			if(!e.getMessage().equalsIgnoreCase("Tds document upload pending")) {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error while accepting order.");
 			}
 		}finally{
