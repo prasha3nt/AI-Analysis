@@ -120,6 +120,7 @@ public class OrderItem extends Entity {
 	@SerializedName("svc_enable")
 	private JsonElement svcEnable;
 	private boolean isSvcEnable;
+	private JsonArray displayAddon;
 
 	public String getContractNumber() {
 		return contractNumber;
@@ -751,6 +752,10 @@ public class OrderItem extends Entity {
 	public void setSvcEnable(boolean isSvcEnable) {
 		this.isSvcEnable = isSvcEnable;
 	}
+	
+	public void setDisplayAddon(JsonArray displayAddon) {
+		this.displayAddon = displayAddon;
+	}
 
 	@Override
 	public String toString() {
@@ -783,6 +788,6 @@ public class OrderItem extends Entity {
 				+ ", totalBaseCost=" + totalBaseCost + ", addonPrice=" + addonPrice + ", totalBaseCostMax="
 				+ totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" + isPvcEnable
 				+ ", railwayExtraParams=" + railwayExtraParams + ", svcEnable=" + svcEnable + ", isSvcEnable="
-				+ isSvcEnable + "]";
+				+ isSvcEnable + ", displayAddon" + displayAddon + "]";
 	}
 }
