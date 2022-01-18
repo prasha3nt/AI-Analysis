@@ -1987,23 +1987,37 @@ public class OrderServiceImpl implements IOrderService {
 						lOrderItem.setSearch_data(new JsonParser().parse(lSearchDataJson.toString()));
 					}
 					// GEMFMT-1638 starts
-					JSONObject lSearchDataJson = new JSONObject(lOrderItem.getSearch_data().toString());
-					JSONArray searchDataParamsFilter = lSearchDataJson.getJSONObject("service_params").getJSONArray("filters");
-					JSONObject lRateSheetDataJson = new JSONObject(lOrderItem.getRate_sheet().toString());
-					JSONArray rateSheetItemValues = lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0).getJSONArray("values");
-					JSONArray displayAddon = new JSONArray(); // variable to store intersection
-					for(int i = 0; i < searchDataParamsFilter.length(); i++){
-						JSONObject lFilterJson = searchDataParamsFilter.getJSONObject(i);
-						if(lFilterJson.get("type") == "addon"){
-							for(int j=0; j<rateSheetItemValues.length(); j++){
-								JSONObject lValuesJson = rateSheetItemValues.getJSONObject(j);
-								if(lValuesJson.get("code") == lFilterJson.get("code") && lValuesJson.get("type") == "addon"){
-									displayAddon.put(lValuesJson); // pushing intersection results in an array to display addon. 
+					if(lOrderItem.getSearch_data() != null) {
+						JSONObject lSearchDataJson = new JSONObject(lOrderItem.getSearch_data().toString());
+						if (lSearchDataJson.has("service_params") && lSearchDataJson.get("service_params") != null
+								&& lSearchDataJson.getJSONObject("service_params").has("filters")
+								&& lSearchDataJson.getJSONObject("service_params").getJSONArray("filters") != null) {
+							JSONArray searchDataParamsFilter = lSearchDataJson.getJSONObject("service_params").getJSONArray("filters");
+							if(lOrderItem.getRate_sheet() != null) {
+								JSONObject lRateSheetDataJson = new JSONObject(lOrderItem.getRate_sheet().toString());
+								if (lRateSheetDataJson.has("rate_sheet_items")
+										&& lRateSheetDataJson.get("rate_sheet_items") != null
+										&& lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0).has("values")
+										&& lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0)
+												.getJSONArray("values") != null) {
+									JSONArray rateSheetItemValues = lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0).getJSONArray("values");
+									JSONArray displayAddon = new JSONArray(); // variable to store intersection
+									for(int i = 0; i < searchDataParamsFilter.length(); i++){
+										JSONObject lFilterJson = searchDataParamsFilter.getJSONObject(i);
+										if(lFilterJson.get("type") == "addon"){
+											for(int j=0; j<rateSheetItemValues.length(); j++){
+												JSONObject lValuesJson = rateSheetItemValues.getJSONObject(j);
+												if(lValuesJson.get("code") == lFilterJson.get("code") && lValuesJson.get("type") == "addon"){
+													displayAddon.put(lValuesJson); // pushing intersection results in an array to display addon. 
+												}
+											}
+										}
+									}
+									lOrderItem.setDisplayAddon((JsonArray) new JsonParser().parse(displayAddon.toString()));
 								}
 							}
 						}
 					}
-					lOrderItem.setDisplayAddon((JsonArray) new JsonParser().parse(displayAddon.toString()));
 					// GEMFMT-1638 ends					
 					if (lResultSet.getString("offer_params") != null) {
 						lOrderItem.setOffer_params(new JsonParser().parse(lResultSet.getString("offer_params")));
