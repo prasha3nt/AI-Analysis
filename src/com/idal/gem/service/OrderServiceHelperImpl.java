@@ -865,12 +865,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			JSONObject lRequest = new JSONObject(pRequestData);
 			String lFinancialYear = lRequest.optString("financial_year");
 			String lQuater = lRequest.optString("quater");
-			String lArxSellerId = lRequest.optString("arx_seller_id");
-			if(StringUtils.isNotBlank(lFinancialYear) && StringUtils.isNotBlank(lQuater) && StringUtils.isNotBlank(lArxSellerId)) {
+			String lOrganizationId = lRequest.optString("organization_id");
+			if(StringUtils.isNotBlank(lFinancialYear) && StringUtils.isNotBlank(lQuater) && StringUtils.isNotBlank(lOrganizationId)) {
 				String[] lQuaterArray = lQuater.split("-");
 				String lTdsDetailsQuery = QueryHelper.getQueryByName("select_ot_seller_tds_ledger_master_quater_details");
 				List<String> lQueryParam = new ArrayList<String>();
-				lQueryParam.add(lArxSellerId);
+				lQueryParam.add(lOrganizationId);
 				lQueryParam.add(lQuaterArray[0]);
 				lQueryParam.add(lQuaterArray[1]);
 				lQueryParam.add("Success");

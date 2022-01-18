@@ -1047,15 +1047,15 @@ public class RevenueServiceImpl implements IRevenueService {
 	}
 	
 	@Override
-	public boolean isTdsUploadPending(String pPanNumber) throws Exception {
+	public boolean isTdsUploadPending(String pOrganizationId) throws Exception {
 		LocalDate lCurrentDate = LocalDate.now();
 		lCurrentDate = lCurrentDate.minusMonths(6);
 		String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(Date.from(lCurrentDate.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()));
 		try {
-			String lQuery = QueryHelper.getQueryByName("tds_documnet_upload_row_count_check");
+			String lQuery = QueryHelper.getQueryByName("tds_document_upload_row_count_check");
 			String [] lQauter = DateUtility.getQuaterFromDate(lCurrentDate);
 			List<String> lQueryParam = new ArrayList<String>();
-			lQueryParam.add(pPanNumber);
+			lQueryParam.add(pOrganizationId);
 			lQueryParam.add(lQauter[0]);
 			lQueryParam.add(lQauter[1]);
 			lQueryParam.add("Success");
