@@ -735,7 +735,7 @@
 	</query>
 	<query name="select_ot_seller_tds_ledger_master_quater_details">
 	<![CDATA[
-		select a.reference_number, a.tds_certificate_document_path , opt.invoice_number from ot_seller_tds_ledger_master a inner join (select contract_number from seller where arx_seller_id = ?) s on s.contract_number = a.reference_number inner join order_payment_transaction opt on opt.payment_id = a.PAYMENT_ID where month(a.createdOn) between ? and ? and a.transaction_status=? and a.tds_fy = ? and a.is_tds_applicable = ? and a.is_active = ?
+		select a.reference_number, a.tds_certificate_document_path , opt.invoice_number from ot_seller_tds_ledger_master a inner join order_payment_transaction opt on opt.payment_id = a.PAYMENT_ID where a.organization_id = ? and month(a.createdOn) between ? and ? and a.transaction_status=? and a.tds_fy = ? and a.is_tds_applicable = ? and a.is_active = ?
 	]]>
 	</query>
 	<query name="select_tds_certificate_document_path_by_contract_number">
@@ -748,9 +748,9 @@
 		UPDATE `order_delivery_slot_details` SET `min_delivery_date` = ?,`max_delivery_date`=? WHERE `slot_id` = ? AND `consignee_post_id`=? AND `contract_number` = ?
 	]]>
 	</query>
-	<query name="tds_documnet_upload_row_count_check">
+	<query name="tds_document_upload_row_count_check">
 	<![CDATA[
-		select count(1) as rowCount from ot_seller_tds_ledger_master where pan_number = ? and tds_certificate_document_path is null and month(createdOn) between ? and ? and transaction_status=? and tds_fy = ? and is_tds_applicable = ? and is_active = ?
+		select count(1) as rowCount from ot_seller_tds_ledger_master where organization_id = ? and tds_certificate_document_path is null and month(createdOn) between ? and ? and transaction_status = ? and tds_fy = ? and is_tds_applicable = ? and is_active = ?
 	]]>
 	</query>
 	<query name="select_tc_tds_cumulation">

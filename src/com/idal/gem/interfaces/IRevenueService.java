@@ -54,7 +54,7 @@ public interface IRevenueService {
 	public boolean sellerTdsTransactionStatusHandler(String pOrgId, String pReferenceNumber, String pStatus,
 			String pPaymentId, String pPanNumber, String pFinancialYear) throws SystemException;
 
-	public boolean isTdsUploadPending(String pPanNumber) throws Exception;
+	public boolean isTdsUploadPending(String pOrganizationId) throws Exception;
 	
 	public Map<String, BigDecimal> cumulativeTranscationAndTdsCharges(String pPanNumber, String pFinancialYear)
 			throws SystemException;
