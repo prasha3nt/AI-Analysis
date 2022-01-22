@@ -775,7 +775,7 @@
 	</query>	
 	<query name="tds_document_upload_row_count_check">
 	<![CDATA[
-		select count(1) as rowCount from ot_seller_tds_ledger_master where organization_id = ? and tds_certificate_document_path is null and month(createdOn) between ? and ? and transaction_status = ? and tds_fy = ? and is_tds_applicable = ? and is_active = ?
+		select count(1) as rowCount from ot_seller_tds_ledger_master where date(createdOn) < date_sub(date_add(makedate(YEAR(curdate() - interval 1 quarter), 1), interval quarter(curdate() - interval 1 quarter) quarter), interval 1 quarter) and tds_certificate_document_path is null and organization_id = ? and is_active = ? and is_tds_applicable = ? and transaction_status = ?
 	]]>
 	</query>
 	<query name="select_tc_tds_cumulation">
