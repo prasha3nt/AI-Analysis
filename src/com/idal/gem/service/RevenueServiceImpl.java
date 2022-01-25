@@ -1053,15 +1053,11 @@ public class RevenueServiceImpl implements IRevenueService {
 		String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(Date.from(lCurrentDate.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()));
 		try {
 			String lQuery = QueryHelper.getQueryByName("tds_document_upload_row_count_check");
-			String [] lQauter = DateUtility.getQuaterFromDate(lCurrentDate);
 			List<String> lQueryParam = new ArrayList<String>();
 			lQueryParam.add(pOrganizationId);
-			lQueryParam.add(lQauter[0]);
-			lQueryParam.add(lQauter[1]);
+			lQueryParam.add("1");
+			lQueryParam.add("1");
 			lQueryParam.add("Success");
-			lQueryParam.add(lFinancialYear);
-			lQueryParam.add("1");
-			lQueryParam.add("1");
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
 			if(lDataList != null && !lDataList.isEmpty()) {
