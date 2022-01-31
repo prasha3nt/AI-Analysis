@@ -788,6 +788,6 @@ public class OrderItem extends Entity {
 				+ ", totalBaseCost=" + totalBaseCost + ", addonPrice=" + addonPrice + ", totalBaseCostMax="
 				+ totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" + isPvcEnable
 				+ ", railwayExtraParams=" + railwayExtraParams + ", svcEnable=" + svcEnable + ", isSvcEnable="
-				+ isSvcEnable + ", displayAddon" + displayAddon + "]";
+				+ isSvcEnable + ", displayAddon=" + displayAddon + "]";
 	}
 }

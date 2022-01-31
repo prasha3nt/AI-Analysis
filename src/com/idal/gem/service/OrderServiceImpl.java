@@ -1998,65 +1998,35 @@ public class OrderServiceImpl implements IOrderService {
 							JSONArray lFilterJsonArray = lSearchDataJson.getJSONObject("service_params")
 									.getJSONArray("filters");
 							JSONArray lUpdatedFilterJsonArray = new JSONArray();
-							JSONArray displayAddon = new JSONArray(); // variable to store intersection-GEMFMT-1638
+							JSONArray lDisplayAddon = new JSONArray(); // Array to store intersection-GEMFMT-1638
 							for (int i = 0; i < lFilterJsonArray.length(); i++) {
 								JSONObject lFilterJson = lFilterJsonArray.getJSONObject(i);
 								if (lFilterJson.has("type") && !lFilterJson.isNull("type") && lFilterJson.has("values")
 										&& !lFilterJson.isNull("values")) {
 									lUpdatedFilterJsonArray.put(lFilterJson);
 									// GEMFMT-1638
-									if (lFilterJson.get("type").equals("addon")) {
+									if (lFilterJson.getString("type").equalsIgnoreCase("addon")) {
 										for (int j = 0; j < lValuesJsonArray.length(); j++) {
 											JSONObject lValuesJson = lValuesJsonArray.getJSONObject(j);
 											if (lValuesJson.has("type") && !lValuesJson.isNull("type")
 													&& lValuesJson.has("value") && !lValuesJson.isNull("value")) {
-												if (lValuesJson.get("code").equals(lFilterJson.get("code")) 
-														&& lValuesJson.get("type").equals("addon")) {
-													displayAddon.put(lValuesJson); 
+												if(lValuesJson.has("code") && !lValuesJson.isNull("code") && lFilterJson.has("code") && 														!lFilterJson.isNull("code")) {
+													if (lValuesJson.getString("code").equalsIgnoreCase(lFilterJson.getString("code")) 
+															&& lValuesJson.getString("type").equalsIgnoreCase("addon")) {
+														lDisplayAddon.put(lValuesJson); 
+													}
 												}
 											}
-
 										}
 									}
 								}
 							}
-							lOrderItem.setDisplayAddon((JsonArray) new JsonParser().parse(displayAddon.toString()));
+							lOrderItem.setDisplayAddon((JsonArray) new JsonParser().parse(lDisplayAddon.toString()));
 							lSearchDataJson.getJSONObject("service_params").put("filters", lUpdatedFilterJsonArray);
 						}
 						lOrderItem.setSearch_data(new JsonParser().parse(lSearchDataJson.toString()));
 					}
-					// GEMFMT-1638 starts
-					/*
-					 * if(lResultSet.getString("search_data") != null) { JSONObject lSearchDataJson
-					 * = new JSONObject(lResultSet.getString("search_data")); if
-					 * (lSearchDataJson.has("service_params") &&
-					 * lSearchDataJson.get("service_params") != null &&
-					 * lSearchDataJson.getJSONObject("service_params").has("filters") &&
-					 * lSearchDataJson.getJSONObject("service_params").getJSONArray("filters") !=
-					 * null) { JSONArray searchDataParamsFilter =
-					 * lSearchDataJson.getJSONObject("service_params").getJSONArray("filters");
-					 * if(StringUtils.isNotBlank(lResultSet.getString("order_item_rate_sheet"))) {
-					 * JSONObject lRateSheetDataJson = new
-					 * JSONObject(lResultSet.getString("order_item_rate_sheet")); if
-					 * (lRateSheetDataJson.has("rate_sheet_items") &&
-					 * lRateSheetDataJson.get("rate_sheet_items") != null &&
-					 * lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0).has(
-					 * "values") &&
-					 * lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0)
-					 * .getJSONArray("values") != null) { JSONArray rateSheetItemValues =
-					 * lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0).
-					 * getJSONArray("values"); JSONArray displayAddon = new JSONArray(); // variable
-					 * to store intersection for(int i = 0; i < searchDataParamsFilter.length();
-					 * i++){ JSONObject lFilterJson = searchDataParamsFilter.getJSONObject(i);
-					 * if(lFilterJson.get("type") == "addon"){ for(int j=0;
-					 * j<rateSheetItemValues.length(); j++){ JSONObject lValuesJson =
-					 * rateSheetItemValues.getJSONObject(j); if(lValuesJson.get("code") ==
-					 * lFilterJson.get("code") && lValuesJson.get("type") == "addon"){
-					 * displayAddon.put(lValuesJson); // pushing intersection results in an array to
-					 * display addon. } } } } lOrderItem.setDisplayAddon((JsonArray) new
-					 * JsonParser().parse(displayAddon.toString())); } } } }
-					 */ 
-					 // GEMFMT-1638 ends
+					
 					if (lResultSet.getString("offer_params") != null) {
 						lOrderItem.setOffer_params(new JsonParser().parse(lResultSet.getString("offer_params")));
 					}
