@@ -703,6 +703,9 @@ public class OrderServiceImpl implements IOrderService {
 					lAdditionalDetailsJson.put("addon_price", new JSONObject(item.getAddonPrice().toString()));
 				if (item.getPvcEnable() != null && !item.getPvcEnable().isJsonNull())
 					lAdditionalDetailsJson.put("pvc_enable", new JSONObject(item.getPvcEnable().toString()));
+				if (item.getInvoicingParam() != null && !item.getInvoicingParam().isJsonNull())
+					lAdditionalDetailsJson.put("invoicing_param", new JSONObject(item.getInvoicingParam().toString()));
+				
 				itemRowDataAsArgument.add(lAdditionalDetailsJson.toString());
 				itemRowDataAsArgument.add("{}");
 				itemDataAsArgumentList.add(itemRowDataAsArgument);
@@ -2069,6 +2072,37 @@ public class OrderServiceImpl implements IOrderService {
 							lOrderItem.setSvcEnable(true);
 						else
 							lOrderItem.setSvcEnable(false);
+						if (lAdditionalDetailsJson.has("invoicing_param") && !lAdditionalDetailsJson.isNull("invoicing_param")) {
+							JSONObject invoicingParam = lAdditionalDetailsJson.optJSONObject("invoicing_param");
+							if(invoicingParam != null) {
+							if (invoicingParam.has("invoice_type") && !invoicingParam.isNull("invoice_type") ) {
+								JSONObject invoiceType = invoicingParam.getJSONObject("invoice_type");
+								lOrder.setInvoiceType(invoiceType.getString("val"));
+								if (lOrder.getInvoiceType().equalsIgnoreCase("time_bound")
+										|| lOrder.getInvoiceType().equalsIgnoreCase("quantity_bound")
+										|| lOrder.getInvoiceType().equalsIgnoreCase("price_bound"))
+									lOrder.setGenerateServiceInvoice(true);
+								Specification lSpecification = new Specification();
+								lSpecification.setDisplayName(invoiceType.getString("display_name"));
+								lSpecification.setVariableName(invoiceType.getString("val"));
+								lOrderItem.setInvoiceType(lSpecification);
+							}
+							if (invoicingParam.has("invoicing_quantity_params")) {
+								JSONArray invoicingQuantityParams = invoicingParam
+										.optJSONArray("invoicing_quantity_params");
+								if (invoicingQuantityParams != null && invoicingQuantityParams.length() > 0) {
+									Specification lSpecification = new Specification();
+									lSpecification.setDisplayName(
+											invoicingQuantityParams.getJSONObject(0).optString("display_name"));
+									lSpecification.setVariableName(invoicingQuantityParams.getJSONObject(0)
+											.optString("variable_name"));
+									lSpecification.setCode(
+											invoicingQuantityParams.getJSONObject(0).optString("code"));
+									lOrderItem.setInvoicingQuantityParams(lSpecification);
+								}
+							}
+						 } 
+						}
 						
 					} else {
 						lOrderItem.setSkuId("");
@@ -2084,8 +2118,9 @@ public class OrderServiceImpl implements IOrderService {
 							JSONObject lResult = lTpJson.getJSONObject("result");
 							if (lResult.has("specifications")) {
 								JSONObject specifications = lResult.getJSONObject("specifications");
-								if (specifications.has("invoicing_params") && !specifications.isNull("invoicing_params") ) {
-									JSONObject invoicingParam = specifications.getJSONObject("invoicing_params");
+								if (specifications.has("invoicing_params") && !specifications.isNull("invoicing_params")) {
+									JSONObject invoicingParam = specifications.optJSONObject("invoicing_params");
+									if(invoicingParam != null) {
 									if (invoicingParam.has("invoice_type") && !invoicingParam.isNull("invoice_type") ) {
 										JSONObject invoiceType = invoicingParam.getJSONObject("invoice_type");
 										lOrder.setInvoiceType(invoiceType.getString("val"));
@@ -2112,6 +2147,7 @@ public class OrderServiceImpl implements IOrderService {
 											lOrderItem.setInvoicingQuantityParams(lSpecification);
 										}
 									}
+								 } 
 								}
 								if (specifications.has("output_data")) {
 									if (specifications.getJSONObject("output_data").has("total")) {
