@@ -126,9 +126,11 @@ public class EsignServiceImpl implements IEsignService {
 					throw new Exception("File not found at location: " + lPdfFilePath);
 				}
 				
-				Boolean isCopied = copyFile(lPdfStorePath, lUnsignedPdfStorePath + lDestinationPath);
+				Boolean isCopied = copyFile(lPdfFilePath, lUnsignedPdfStorePath + lDestinationPath);
 				
 				if (!isCopied) {
+					lResponse.put("dest", lUnsignedPdfStorePath + lDestinationPath);
+					lResponse.put("src", lPdfStorePath);
 					throw new Exception("Error While copying file");
 				}
 
@@ -159,6 +161,8 @@ public class EsignServiceImpl implements IEsignService {
 					isCopied = copyFile(lSellerTaxInvoicePath, lUnsignedPdfStorePath + lDestinationPath);
 
 					if (!isCopied) {
+						lResponse.put("dest", lUnsignedPdfStorePath + lDestinationPath);
+						lResponse.put("src", lSellerTaxInvoicePath);
 						throw new Exception("Error While copying file");
 					}
 
