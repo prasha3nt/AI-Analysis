@@ -599,11 +599,6 @@
 		select invoiceDate,seller_invoice_document_path,sellerInvoiceNo from shipment where shipment_number = ?
 	]]>
 	</query>
-	<query name="update_additional_details_by_shipment_number">
-	<![CDATA[
-		update `shipment` set additional_details = ? where shipment_number = ?;
-	]]>
-	</query>
 	<query name="update_esign_flag_by_shipment_number_shipmentnotification">
 	<![CDATA[
 		update shipmentnotification set is_esign_done = ? where shipment_number = ?
@@ -612,11 +607,6 @@
 	<query name="select_additional_details_by_billing_cycle_number">
 	<![CDATA[
 		select additional_details from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y'
-	]]>
-	</query>
-	<query name="update_additional_details_by_billing_cycle_number">
-	<![CDATA[
-		update `service_billing_cycle` set additional_details = ? where billing_cycle_id = ? and is_active = 'Y'
 	]]>
 	</query>
 	<query name="update_esign_flag_by_billing_cycle_number_service_invoice_notification">
