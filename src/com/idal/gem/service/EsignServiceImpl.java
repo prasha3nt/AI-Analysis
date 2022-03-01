@@ -130,7 +130,7 @@ public class EsignServiceImpl implements IEsignService {
 				
 				if (!isCopied) {
 					lResponse.put("dest", lUnsignedPdfStorePath + lDestinationPath);
-					lResponse.put("src", lPdfStorePath);
+					lResponse.put("src", lPdfFilePath);
 					throw new Exception("Error While copying file");
 				}
 
