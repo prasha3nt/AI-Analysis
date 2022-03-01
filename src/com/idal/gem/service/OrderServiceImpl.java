@@ -1006,8 +1006,19 @@ public class OrderServiceImpl implements IOrderService {
 
 			String lLeftTime = this.getLeftTimeByDate(pOrder.getCreateOn());
 			if(pOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
-					&& lIRevenueService.isCabOrderAutoAcceptedTc(pOrder))
+					&& lIRevenueService.isCabOrderAutoAcceptedTc(pOrder)) {
 				MailNotificationUtility.sendCabOrderPlacedMail(pOrder);
+				//GEMFMT-1788 start
+				String lPanNumber= pOrder.getSeller().getPanNumber(); 
+				BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(
+						sellerDetail.getPanNumber(), lFinancialYear))
+								.add(pOrder.getTotal().getValue());
+				if(!lIRevenueService.isSellerPaidAmc(lPanNumber,lFinancialYear) && 
+						(lTotalInCurrentFy.compareTo(lAmcLimit) == 1 
+						|| lTotalInCurrentFy.compareTo(lAmcLimit) == 0))
+					MailNotificationUtility.sendAmcIntimationMail(pOrder);
+					//GEMFMT-1788 end
+			}
 			else if((pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)))
 			MailNotificationUtility.notifySellerForOrderPlaced(pOrder.getContract().getNumber(),
 					WorkflowConstants.ORDER_PLACED_EVENT_ID, lLeftTime, "OrderPlacedNotification");

@@ -1597,4 +1597,24 @@ public class MailNotificationUtility {
 		}
 	}
 	//GEMFMT-1720 ends
+	
+	//GEMFMT-1788 start
+	//for AMC intimation event
+		public static void sendAmcIntimationMail (Order lOrder) {
+			try {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Entering in module for sending notification to seller for sendAmcIntimationMail-  "+ lOrder.getContract().getNumber());
+				}
+				JSONObject payLoadData = new JSONObject();
+				String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
+				payLoadData.put("amcFY", lFinancialYear);
+				
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER), MailEventConstants.AMC_PAYMENT_INTIMATION_EMAIL_EVENT_ID, "amcpaymentintimationnotification", lOrder.getContract().getNumber());
+			}
+			catch (Exception e) {
+				LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
+			}
+		}
+		
+		//GEMFMT-1788 end
 }

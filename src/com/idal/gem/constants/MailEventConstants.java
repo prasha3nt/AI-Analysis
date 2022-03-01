@@ -29,5 +29,6 @@ public class MailEventConstants {
 	public static final String BUYER_ACCEPTS_AMENDMENT_DP_PERFORMANCE_CUM_EXTENSION_EMAIL_EVENT_ID = "1446";
 	public static final String BUYER_REJECTS_AMENDMENT_DP_PERFORMANCE_CUM_EXTENSION_EMAIL_EVENT_ID = "1447";
 		//GEMFMT-1720 ends
+	public static final String AMC_PAYMENT_INTIMATION_EMAIL_EVENT_ID="1407";
 	
 }
