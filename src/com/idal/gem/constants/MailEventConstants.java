@@ -22,4 +22,10 @@ public class MailEventConstants {
 	public static final String CM_ACCOUNT_CREATION_EMAIL_EVENT_ID = "1349";
 	public static final String DP_REFIXATION_EMAIL_EVENT_ID = "1370";
 	public static final String DP_PERFORMANCE_CUM_EXTENSION_EMAIL_EVENT_ID = "1371";
+	//GEMFMT-1720 starts
+	public static final String BUYER_ACCEPTS_AMENDMENT_DP_REFIXATION_EMAIL_EVENT_ID = "1444";
+	public static final String BUYER_REJECTS_AMENDMENT_DP_REFIXATION_EMAIL_EVENT_ID = "1445";
+	public static final String BUYER_ACCEPTS_AMENDMENT_DP_PERFORMANCE_CUM_EXTENSION_EMAIL_EVENT_ID = "1446";
+	public static final String BUYER_REJECTS_AMENDMENT_DP_PERFORMANCE_CUM_EXTENSION_EMAIL_EVENT_ID = "1447";
+	//GEMFMT-1720 ends
 }

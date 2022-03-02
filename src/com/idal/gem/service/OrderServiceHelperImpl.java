@@ -261,6 +261,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					MailNotificationUtility.notifySellerForAmendment(pAmendmentDetailsJSON.getString("contract_number"),
 							lAmendmentJSON.getString("type"), lAmendmentJSON.getString("letter_url"),
 							lAmendmentJSON.getString("number"));
+					// GEMFMT-1720 starts
+					if (lAmendmentJSON.has("fmt_refrence_id") && lAmendmentJSON.getString("fmt_refrence_id") != null) {
+						MailNotificationUtility.notifySellerForAmendmentAcceptedByBuyer(pAmendmentDetailsJSON.getString("contract_number"),
+								lAmendmentJSON.getString("type"),lAmendmentJSON.getString("number"));
+	         		}
+					//GEMFMT-1720 ends
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Contract Number");
@@ -603,9 +609,22 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if (lResult == 0) {
 				throw new Exception("Error while updating status.");
 			}
-
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Amendment updated successfully");
+			//GEMFMT-1720 starts			
+			String lOrderAmendmentDetailsQuery = QueryHelper.getQueryByName("select_order_amendment_details_by_id");
+			List<String> lInputParamas = new ArrayList<>();
+			lInputParamas.add(String.valueOf(lOrderAmendmentId));
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOrderAmendmentDetailsQuery,
+					lInputParamas);
+			String lAmendmentType = "";
+			if (StringUtils.isNotEmpty(lDataList)) {
+				 lAmendmentType = lDataList.get(0).get("amendment_type").toString();
+			}
+			MailNotificationUtility.notifySellerForAmendmentRejectedByBuyer(pAmendmentJSON.getString("contract_number"),
+					lAmendmentType);
+			//GEMFMT-1720 ends
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
