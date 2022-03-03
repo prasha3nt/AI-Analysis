@@ -2488,7 +2488,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 				lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
 				int lInvoiceNoCount = this.getSellerInvoiceCountForCurrentFinancialYear(
-						lDbOrder.getSeller().getArx_seller_id(), pShipment.getInvoiceDate(),
+						lDbOrder.getSeller().getOrganizationId(), pShipment.getInvoiceDate(),
 						pShipment.getSellerInvoiceNo());
 				if (lInvoiceNoCount > 0) {
 					SystemException lSystemException = new SystemException("1217", new Throwable());
