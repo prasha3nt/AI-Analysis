@@ -698,7 +698,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 				lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
 				int lInvoiceNoCount = this.getSellerInvoiceCountForCurrentFinancialYear(
-						lDbOrder.getSeller().getArx_seller_id(), pShipment.getInvoiceDate(),
+						lDbOrder.getSeller().getOrganizationId(), pShipment.getInvoiceDate(),
 						pShipment.getSellerInvoiceNo());
 
 				if (!lInvoiceType.equalsIgnoreCase("RECTIFICATION") && lInvoiceNoCount > 0) {
@@ -2071,7 +2071,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 				lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
 				int lInvoiceNoCount = getSellerInvoiceCountForCurrentFinancialYear(
-						lDbOrder.getSeller().getArx_seller_id(), lDbShipment.getInvoiceDate(),
+						lDbOrder.getSeller().getOrganizationId(), lDbShipment.getInvoiceDate(),
 						pShipment.getSellerInvoiceNo());
 				if (lInvoiceNoCount > 0) {
 					SystemException lSystemException = new SystemException("1217", new Throwable());
@@ -2266,7 +2266,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 
-	private int getSellerInvoiceCountForCurrentFinancialYear(String pArxSellerId, Date pInvoiceDate, String pInvoiceNumber)
+	private int getSellerInvoiceCountForCurrentFinancialYear(String pOrganizationId, Date pInvoiceDate, String pInvoiceNumber)
 			throws SystemException {
 		int totalNoOfRecords = -1;
 		try {
@@ -2277,23 +2277,27 @@ public class ShipmentServiceImpl implements IShipmentService {
 			String lStartDate = null;
 			if (lCalendar.get(Calendar.MONTH) <= 3) {
 				lInvoceDate = lInoviceYear + "-03-31";
+				lInvoceDate = lInvoceDate + " 23:59:59";
 				lInoviceYear = lInoviceYear - 1;
 				lStartDate = lInoviceYear + "-04-01";	
+				lStartDate = lStartDate + " 00:00:00";
 			} else {
 				lStartDate = lInoviceYear + "-04-01";
+				lStartDate = lStartDate + " 00:00:00";
 				lInoviceYear = lInoviceYear + 1;
 				lInvoceDate = lInoviceYear + "-03-31";
+				lInvoceDate = lInvoceDate + " 23:59:59";
 			}
 			String lCountQuery = QueryHelper.getQueryByName("select_sellerinvoicecount_by_unique_for_finencial_year");
 			List<String> lInputParamas = new ArrayList<>();
-			lInputParamas.add(pArxSellerId);
+			lInputParamas.add(pOrganizationId);
 			lInputParamas.add(pInvoiceNumber);
 			lInputParamas.add(lStartDate);
 			lInputParamas.add(lInvoceDate);
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lCountQuery, lInputParamas);
 			if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
-				totalNoOfRecords = Integer.valueOf(lDataList.get(0).get("totalNoOfRecords").toString());
+				totalNoOfRecords = 1;
 			}
 		} catch (Exception e) {
 			throw new SystemException("100", e);

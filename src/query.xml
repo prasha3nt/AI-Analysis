@@ -455,10 +455,10 @@
 	</query>
 	<query name="select_sellerinvoicecount_by_unique_for_finencial_year">
 	<![CDATA[
-		SELECT COUNT(sellerInvoiceNo) AS totalNoOfRecords FROM `order` AS o 
-		LEFT JOIN shipment AS sh ON o.contract_number = sh.contract_number 
-		WHERE o.arx_seller_id = ? AND sh.sellerInvoiceNo = ? 
-		AND sh.invoiceDate BETWEEN ? AND ?
+		SELECT shipment_number AS shipment_number FROM `seller` AS o 
+		 JOIN shipment AS sh ON o.contract_number = sh.contract_number 
+		WHERE o.organization_id = ? AND sh.sellerInvoiceNo = ? 
+		AND sh.invoiceDate BETWEEN ? AND ? AND sh.`parentShipmentNumber` != -1 LIMIT 1;
 	]]>
 	</query>
 	<query name="get_query_details">
