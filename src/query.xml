@@ -455,10 +455,10 @@
 	</query>
 	<query name="select_sellerinvoicecount_by_unique_for_finencial_year">
 	<![CDATA[
-		SELECT COUNT(sellerInvoiceNo) AS totalNoOfRecords FROM `order` AS o 
-		LEFT JOIN shipment AS sh ON o.contract_number = sh.contract_number 
-		WHERE o.arx_seller_id = ? AND sh.sellerInvoiceNo = ? 
-		AND sh.invoiceDate BETWEEN ? AND ?
+		SELECT shipment_number AS shipment_number FROM `seller` AS o 
+		 JOIN shipment AS sh ON o.contract_number = sh.contract_number 
+		WHERE o.organization_id = ? AND sh.sellerInvoiceNo = ? 
+		AND sh.invoiceDate BETWEEN ? AND ? AND sh.`parentShipmentNumber` != -1 LIMIT 1;
 	]]>
 	</query>
 	<query name="get_query_details">
@@ -599,11 +599,6 @@
 		select invoiceDate,seller_invoice_document_path,sellerInvoiceNo from shipment where shipment_number = ?
 	]]>
 	</query>
-	<query name="update_additional_details_by_shipment_number">
-	<![CDATA[
-		update `shipment` set additional_details = ? where shipment_number = ?;
-	]]>
-	</query>
 	<query name="update_esign_flag_by_shipment_number_shipmentnotification">
 	<![CDATA[
 		update shipmentnotification set is_esign_done = ? where shipment_number = ?
@@ -612,11 +607,6 @@
 	<query name="select_additional_details_by_billing_cycle_number">
 	<![CDATA[
 		select additional_details from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y'
-	]]>
-	</query>
-	<query name="update_additional_details_by_billing_cycle_number">
-	<![CDATA[
-		update `service_billing_cycle` set additional_details = ? where billing_cycle_id = ? and is_active = 'Y'
 	]]>
 	</query>
 	<query name="update_esign_flag_by_billing_cycle_number_service_invoice_notification">
@@ -832,6 +822,11 @@
 	<query name = "insert_input_details_for_cab_invoicing">
 	<![CDATA[
 		INSERT INTO cab_invoicing (statement_id, organization_id, input) VALUES (?,?,?)
+	]]>
+	</query>
+	<query name = "insert_order_item_posr">
+	<![CDATA[
+			INSERT INTO `rail_po_sr_mapping` VALUES (NULL, ?, ?, NULL, now(), now());
 	]]>
 	</query>
 </queries>

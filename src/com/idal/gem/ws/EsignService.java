@@ -123,7 +123,7 @@ public class EsignService {
 		if (StringUtils.isNotBlank(pShipmentNumber)) {
 			try {
 				IEsignService lIEserviceService = new EsignServiceImpl();
-				lIEserviceService.updateEsignFlag(pShipmentNumber, "eOTP");
+				lIEserviceService.updateEsignFlag(pShipmentNumber, "eOTP", "");
 			} catch (Exception ex) {
 				logger.fatal("Exception in getEsignedStatus :: ", ex);
 				try {
@@ -150,7 +150,7 @@ public class EsignService {
 		if (StringUtils.isNotBlank(pSrviceBillingCycleNumber)) {
 			try {
 				IEsignService lIEserviceService = new EsignServiceImpl();
-				lIEserviceService.updateServiceEsignFlag(pSrviceBillingCycleNumber, "eOTP");
+				lIEserviceService.updateServiceEsignFlag(pSrviceBillingCycleNumber, "eOTP", "");
 			} catch (Exception ex) {
 				logger.fatal("Exception in updateServiceEsignedStatus :: ", ex);
 				try {

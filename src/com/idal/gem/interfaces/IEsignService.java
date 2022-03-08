@@ -25,9 +25,9 @@ public interface IEsignService {
 
 	public JSONObject getEsignedStatus(String pRequest);
 
-	public void updateEsignFlag(String pShipmentNumber, String pRefreance) throws Exception;
+	public void updateEsignFlag(String pShipmentNumber, String pRefreance, String pFileName) throws Exception;
 
-	public void updateServiceEsignFlag(String pBillingCycleNumber, String pRefreance) throws Exception;
+	public void updateServiceEsignFlag(String pBillingCycleNumber, String pRefreance, String pFileName) throws Exception;
 
 	public JSONObject eSignRequestOrderAcceptance(String pRequest);
 

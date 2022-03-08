@@ -717,6 +717,9 @@ public class OrderServiceImpl implements IOrderService {
 					lAdditionalDetailsJson.put("addon_price", new JSONObject(item.getAddonPrice().toString()));
 				if (item.getPvcEnable() != null && !item.getPvcEnable().isJsonNull())
 					lAdditionalDetailsJson.put("pvc_enable", new JSONObject(item.getPvcEnable().toString()));
+				if (item.getInvoicingParam() != null && !item.getInvoicingParam().isJsonNull())
+					lAdditionalDetailsJson.put("invoicing_param", new JSONObject(item.getInvoicingParam().toString()));
+				
 				itemRowDataAsArgument.add(lAdditionalDetailsJson.toString());
 				itemRowDataAsArgument.add("{}");
 				itemDataAsArgumentList.add(itemRowDataAsArgument);
@@ -1022,12 +1025,23 @@ public class OrderServiceImpl implements IOrderService {
 
 			String lLeftTime = this.getLeftTimeByDate(pOrder.getCreateOn());
 			if (pOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
-					&& lIRevenueService.isCabOrderAutoAcceptedTc(pOrder))
+					&& lIRevenueService.isCabOrderAutoAcceptedTc(pOrder)) {
 				MailNotificationUtility.sendCabOrderPlacedMail(pOrder);
-			else if ((pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)))
-				MailNotificationUtility.notifySellerForOrderPlaced(pOrder.getContract().getNumber(),
-						WorkflowConstants.ORDER_PLACED_EVENT_ID, lLeftTime, "OrderPlacedNotification");
-
+				//GEMFMT-1788 start
+				String lPanNumber= pOrder.getSeller().getPanNumber(); 
+				BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(
+						sellerDetail.getPanNumber(), lFinancialYear))
+								.add(pOrder.getTotal().getValue());
+				if(!lIRevenueService.isSellerPaidAmc(lPanNumber,lFinancialYear) && 
+						(lTotalInCurrentFy.compareTo(lAmcLimit) == 1 
+						|| lTotalInCurrentFy.compareTo(lAmcLimit) == 0))
+					MailNotificationUtility.sendAmcIntimationMail(pOrder);
+					//GEMFMT-1788 end
+			}
+			else if((pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)))
+			MailNotificationUtility.notifySellerForOrderPlaced(pOrder.getContract().getNumber(),
+					WorkflowConstants.ORDER_PLACED_EVENT_ID, lLeftTime, "OrderPlacedNotification");
+			
 			if ((pOrder.getBuying_mode().equals("RA") || pOrder.getBuying_mode().equals("Tender")
 					|| pOrder.getBuying_mode().equals("DA")) && pOrder.getIsBidEpbgEnable().equals("Yes")) {
 				MailNotificationUtility.bidEpbgEnableMailToSeller(pOrder);
@@ -2115,7 +2129,38 @@ public class OrderServiceImpl implements IOrderService {
 							lOrderItem.setSvcEnable(true);
 						else
 							lOrderItem.setSvcEnable(false);
-
+						if (lAdditionalDetailsJson.has("invoicing_param") && !lAdditionalDetailsJson.isNull("invoicing_param")) {
+							JSONObject invoicingParam = lAdditionalDetailsJson.optJSONObject("invoicing_param");
+							if(invoicingParam != null) {
+							if (invoicingParam.has("invoice_type") && !invoicingParam.isNull("invoice_type") ) {
+								JSONObject invoiceType = invoicingParam.getJSONObject("invoice_type");
+								lOrder.setInvoiceType(invoiceType.getString("val"));
+								if (lOrder.getInvoiceType().equalsIgnoreCase("time_bound")
+										|| lOrder.getInvoiceType().equalsIgnoreCase("quantity_bound")
+										|| lOrder.getInvoiceType().equalsIgnoreCase("price_bound"))
+									lOrder.setGenerateServiceInvoice(true);
+								Specification lSpecification = new Specification();
+								lSpecification.setDisplayName(invoiceType.getString("display_name"));
+								lSpecification.setVariableName(invoiceType.getString("val"));
+								lOrderItem.setInvoiceType(lSpecification);
+							}
+							if (invoicingParam.has("invoicing_quantity_params")) {
+								JSONArray invoicingQuantityParams = invoicingParam
+										.optJSONArray("invoicing_quantity_params");
+								if (invoicingQuantityParams != null && invoicingQuantityParams.length() > 0) {
+									Specification lSpecification = new Specification();
+									lSpecification.setDisplayName(
+											invoicingQuantityParams.getJSONObject(0).optString("display_name"));
+									lSpecification.setVariableName(invoicingQuantityParams.getJSONObject(0)
+											.optString("variable_name"));
+									lSpecification.setCode(
+											invoicingQuantityParams.getJSONObject(0).optString("code"));
+									lOrderItem.setInvoicingQuantityParams(lSpecification);
+								}
+							}
+						 } 
+						}
+						
 					} else {
 						lOrderItem.setSkuId("");
 						lOrderItem.setUom("");
@@ -2130,9 +2175,9 @@ public class OrderServiceImpl implements IOrderService {
 							JSONObject lResult = lTpJson.getJSONObject("result");
 							if (lResult.has("specifications")) {
 								JSONObject specifications = lResult.getJSONObject("specifications");
-								if (specifications.has("invoicing_params")
-										&& !specifications.isNull("invoicing_params")) {
-									JSONObject invoicingParam = specifications.getJSONObject("invoicing_params");
+								if (specifications.has("invoicing_params") && !specifications.isNull("invoicing_params")) {
+									JSONObject invoicingParam = specifications.optJSONObject("invoicing_params");
+									if(invoicingParam != null) {
 									if (invoicingParam.has("invoice_type") && !invoicingParam.isNull("invoice_type")) {
 										JSONObject invoiceType = invoicingParam.getJSONObject("invoice_type");
 										lOrder.setInvoiceType(invoiceType.getString("val"));
@@ -2159,6 +2204,7 @@ public class OrderServiceImpl implements IOrderService {
 											lOrderItem.setInvoicingQuantityParams(lSpecification);
 										}
 									}
+								 } 
 								}
 								if (specifications.has("output_data")) {
 									if (specifications.getJSONObject("output_data").has("total")) {
@@ -8389,6 +8435,7 @@ public class OrderServiceImpl implements IOrderService {
 			}
 			// PCM related changes end : amended_purchase_number, original_contract_url
 			String lStrInsertOrder = QueryHelper.getQueryByName("insert_order");
+			String lStrInsertOrderItemPOSR = QueryHelper.getQueryByName("insert_order_item_posr");//railway order specific
 			String lStrInsertOrderItem = QueryHelper.getQueryByName("insert_order_items");
 			String lStrInsertBuyer = QueryHelper.getQueryByName("insert_buyer");
 			String lStrInsertSeller = QueryHelper.getQueryByName("insert_seller");
@@ -8657,16 +8704,35 @@ public class OrderServiceImpl implements IOrderService {
 				systemException.addException(excOrdertable);
 			}
 
+			
 			List<List> itemDataAsArgumentList = new ArrayList<List>();
 			OrderItem item = null;
 			Map<String, String> lOrderItemWiseLogLevelMap = new HashMap<>();
 			Map<String, String> lOrderItemWiseVersionLevelMap = new HashMap<>();
-			for (int i = 0; i < pOrder.getOrderItems().size(); i++) {
-				String log_level = "";
-				String lVersion = WorkflowConstants.VERSION_2_0;
+ 			for (int i = 0; i < pOrder.getOrderItems().size(); i++) {
+ 				
+ 				String log_level = "";
+ 				String lVersion = WorkflowConstants.VERSION_2_0;
 				List itemRowDataAsArgument = new ArrayList();
 				item = pOrder.getOrderItems().get(i);
-				lOrderItems.put(item.getItemId(), item);
+				
+				JSONObject railwayExtraParamObj = new  JSONObject(item.getRailwayExtraParams().toString());
+				List lStrInsertOrderItemPOSRparams = new ArrayList<>();
+				lStrInsertOrderItemPOSRparams.add(pOrder.getContract().getNumber());
+				lStrInsertOrderItemPOSRparams.add(railwayExtraParamObj.optString("po_sr"));
+				
+				int lGeneratedPOSR = lMDataAccessObject.executeUpdateWithAutoGeneratedKeys(lStrInsertOrderItemPOSR, lStrInsertOrderItemPOSRparams);
+				
+				if(lQueryStatus == 0) {
+					SystemException excOrdertable = new SystemException("901", "");//change exception code
+					systemException.addException(excOrdertable);
+				}
+				
+				pOrder.getOrderItems().get(i).setItemId(Integer.toString(lGeneratedPOSR));
+				item.setItemId(Integer.toString(lGeneratedPOSR));//po_sr will be treated as orderitem id in railway order
+				
+				
+				//lOrderItems.put(item.getItemId(), item);
 				itemRowDataAsArgument.add(pOrder.getContract().getNumber());// 1
 				itemRowDataAsArgument.add(item.getItemId());// 2
 				itemRowDataAsArgument.add(item.isGiftWrap());// 3
@@ -8917,6 +8983,83 @@ public class OrderServiceImpl implements IOrderService {
 				systemException.addException(excSellertable);
 			}
 
+			
+			// code for consignee array construction
+			
+			
+			List<Consignee> lConsignees = new ArrayList<>();
+			
+			List<OrderItem> lOIList = pOrder.getOrderItems();
+			
+			Map<String, Consignee> consigneeMap = new HashMap<String, Consignee>();
+			
+			
+			for(OrderItem oitem : lOIList) {
+				
+				
+				String Consignee = new JSONObject(oitem.getRailwayExtraParams().toString()).optString("consignee");
+				String ConsigneeRLY = new JSONObject(oitem.getRailwayExtraParams().toString()).optString("consignee_rly");
+				String Rly = new JSONObject(pOrder.getRailwayExtraParams().toString()).optString("rly");
+				
+				String ConsigneeID = null;
+				
+				if(!ConsigneeRLY.equalsIgnoreCase("null")) {
+					ConsigneeID = Consignee + "-" + ConsigneeRLY;
+				}else
+				{
+					ConsigneeID = Consignee + "-" + Rly;
+				}
+				
+				
+				
+				String ConsigneeName = new JSONObject(oitem.getRailwayExtraParams().toString()).optString("consignee_name");
+				
+				if(!consigneeMap.containsKey(ConsigneeID)) {
+					Consignee tempConsigneeObj = new Consignee();
+					tempConsigneeObj.setArx_user_id("NA");
+					tempConsigneeObj.setGstin("NA");
+					tempConsigneeObj.setOrderNumber("temp");
+					tempConsigneeObj.setPost_id(ConsigneeID);
+					
+					ConsigneeAddress lConsigneeAddress = new ConsigneeAddress();
+					lConsigneeAddress.setAddress("NA");
+					lConsigneeAddress.setArea("NA");
+					lConsigneeAddress.setCity("NA");
+					lConsigneeAddress.setCountry("NA");
+					lConsigneeAddress.setState("NA");
+					lConsigneeAddress.setZip("NA");
+					lConsigneeAddress.setLandmark("NA");
+					lConsigneeAddress.setLandline("NA");
+					lConsigneeAddress.setEmail("NA");
+					lConsigneeAddress.setMobile("NA");
+					lConsigneeAddress.setNickName("NA");
+					lConsigneeAddress.setName(ConsigneeName);
+					
+					tempConsigneeObj.setShipping_address(lConsigneeAddress);
+					tempConsigneeObj.setOrder_items(new ArrayList<OrderItem>());
+					
+					tempConsigneeObj.getOrder_items().add(oitem);
+
+					consigneeMap.put(ConsigneeID, tempConsigneeObj);
+					
+				}else {
+					consigneeMap.get(ConsigneeID).getOrder_items().add(oitem);
+					
+				}	
+			}
+			
+			
+			for(Consignee c : consigneeMap.values()) {//adding consginees in the list
+				lConsignees.add(c);
+			}
+			pOrder.setConsignees(lConsignees);
+			
+			
+			
+			
+			// code for consignee array construction end
+			
+			
 			List<Consignee> consignees = pOrder.getConsignees();
 
 			List<List> lstParamsConsignees = new ArrayList<List>();
@@ -9003,7 +9146,7 @@ public class OrderServiceImpl implements IOrderService {
 				List<List> lListDeliverySlot = new ArrayList<List>();
 				for (int j = 0; j < consignees.get(i).getOrder_items().size(); j++) {
 					OrderItem itemInput = consignees.get(i).getOrder_items().get(j);
-					OrderItem lOrderItemDetail = lOrderItems.get(itemInput.getItemId());
+					OrderItem lOrderItemDetail = itemInput;
 					Amount lItemUnitPrice = lOrderItemDetail.getUnitPrice();
 					int lShipmentItemQuantity = itemInput.getQuantity();
 					String lHSNCode = lOrderItemDetail.getHsn_code();
@@ -9261,6 +9404,6 @@ public class OrderServiceImpl implements IOrderService {
 			logger.debug("leaving createOrderForRailway :: response :: " + response);
 		}
 		return response;
-	}
+	}	
 
 }

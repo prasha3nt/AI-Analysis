@@ -1548,4 +1548,73 @@ public class MailNotificationUtility {
 			LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
 		}
 	}
+	//GEMFMT-1720 starts
+	public static void notifySellerForAmendmentAcceptedByBuyer(String pContractNumber, String pAmendmentType,
+			String pAmendmentNumber) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in notifySellerForAmendmentAcceptedByBuyer" + pContractNumber);
+		try {
+			IOrderService lIOrderService = new OrderServiceImpl();
+			Order lOrder = lIOrderService.getOrder(pContractNumber);
+			JSONObject payLoadData = new JSONObject();
+			payLoadData.put("Contract_No", pContractNumber);
+			payLoadData.put("amendment_number", pAmendmentNumber);
+			
+			if (pAmendmentType.equalsIgnoreCase("DPRefixation"))
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+						MailEventConstants.BUYER_ACCEPTS_AMENDMENT_DP_REFIXATION_EMAIL_EVENT_ID, "BuyerAcceptAmendmentDPRefixation",
+						pContractNumber);
+			else if (pAmendmentType.equalsIgnoreCase("DPPerformanceCumExtension"))
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+						MailEventConstants.BUYER_ACCEPTS_AMENDMENT_DP_PERFORMANCE_CUM_EXTENSION_EMAIL_EVENT_ID, "BuyerAcceptAmendmentDPPerformanceCumExtension",
+						pContractNumber);
+		}
+		catch (Exception ex) {
+			LOGGER.fatal("Exception in notifySellerForAmendmentAcceptedByBuyer: ", ex);
+		}
+	}
+	
+	public static void notifySellerForAmendmentRejectedByBuyer(String pContractNumber, String pAmendmentType) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in notifySellerForAmendmentRejectedByBuyer" + pContractNumber);
+		try {
+			IOrderService lIOrderService = new OrderServiceImpl();
+			Order lOrder = lIOrderService.getOrder(pContractNumber);
+			JSONObject payLoadData = new JSONObject();
+			payLoadData.put("Contract_No", pContractNumber);
+			
+			if (pAmendmentType.equalsIgnoreCase("DPRefixation"))
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+						MailEventConstants.BUYER_REJECTS_AMENDMENT_DP_REFIXATION_EMAIL_EVENT_ID, "BuyerRejectAmendmentDPRefixation",
+						pContractNumber);
+			else if (pAmendmentType.equalsIgnoreCase("DPPerformanceCumExtension"))
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+						MailEventConstants.BUYER_REJECTS_AMENDMENT_DP_PERFORMANCE_CUM_EXTENSION_EMAIL_EVENT_ID, "BuyerRejectAmendmentDPPerformanceCumExtension",
+						pContractNumber);
+		}
+		catch (Exception ex) {
+			LOGGER.fatal("Exception in notifySellerForAmendmentRejectedByBuyer: ", ex);
+		}
+	}
+	//GEMFMT-1720 ends
+	
+	//GEMFMT-1788 start
+	//for AMC intimation event
+		public static void sendAmcIntimationMail (Order lOrder) {
+			try {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Entering in module for sending notification to seller for sendAmcIntimationMail-  "+ lOrder.getContract().getNumber());
+				}
+				JSONObject payLoadData = new JSONObject();
+				String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
+				payLoadData.put("amcFY", lFinancialYear);
+				
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER), MailEventConstants.AMC_PAYMENT_INTIMATION_EMAIL_EVENT_ID, "amcpaymentintimationnotification", lOrder.getContract().getNumber());
+			}
+			catch (Exception e) {
+				LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
+			}
+		}
+		
+		//GEMFMT-1788 end
 }
