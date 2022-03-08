@@ -824,4 +824,9 @@
 		INSERT INTO cab_invoicing (statement_id, organization_id, input) VALUES (?,?,?)
 	]]>
 	</query>
+	<query name = "insert_order_item_posr">
+	<![CDATA[
+			INSERT INTO `rail_po_sr_mapping` VALUES (NULL, ?, ?, NULL, now(), now());
+	]]>
+	</query>
 </queries>
