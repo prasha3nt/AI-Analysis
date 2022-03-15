@@ -1185,14 +1185,20 @@ public class GenerateInvoice implements IWorkflowEvent {
 				} else {
 					itemPricePerUnit = lOrderItem.getUnitPrice().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				}
-		
+				itemJson.put("description", lOrderItem.getTitle());
 				if (StringUtils.isNotBlank(lShipmentItem.getPvcDocumentPath())) {
 					itemPricePerUnit = lShipmentItem.getUnitPrice().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					itemJson.put("description", lOrderItem.getTitle() + " (PVC applicable)");
-				} else {
-					itemJson.put("description", lOrderItem.getTitle());
-					itemJson.put("description", "");
-				}
+					itemJson.put("description", itemJson.optString("description") + " (PVC applicable)");
+				}else if (StringUtils.isNotBlank(lShipmentItem.getSvcDocumentPath())){
+					
+					
+					if(itemJson.optString("description").contains("PVC applicable")) {
+						itemJson.put("description", itemJson.optString("description").replace("PVC", "PVC and SVC"));
+					}else {
+						itemJson.put("description", itemJson.optString("description") + " (SVC applicable)");
+					}
+					
+				} 
 				BigDecimal itemCGST = lShipmentItem.getCGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal itemSGST_IGST_UTGST = lShipmentItem.getSGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal itemSGST = lShipmentItem.getB_sgst().setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -1211,6 +1217,13 @@ public class GenerateInvoice implements IWorkflowEvent {
 				totalPrice = itemTotalPriceWithoutFreight.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				
 				// add item details in itemJson
+				
+				if (lShipmentItem.getHSNCode() != null && !lShipmentItem.getHSNCode().equalsIgnoreCase("null")) {
+					itemJson.put("hsnCode", lShipmentItem.getHSNCode());
+				} else {
+					itemJson.put("hsnCode", "-");
+				}
+				
 				if (lShipmentItem.getDisplayStaggeredDelivery() != null
 						&& lShipmentItem.getDisplayStaggeredDelivery()) {
 					itemJson.put("slotId", lShipmentItem.getMarketSlotId());
@@ -1218,11 +1231,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 				} else {
 					itemJson.put("slotId", "-");
 				}
-				if (lShipmentItem.getHSNCode() != null && !lShipmentItem.getHSNCode().equalsIgnoreCase("null")) {
-					itemJson.put("hsnCode", lShipmentItem.getHSNCode());
-				} else {
-					itemJson.put("hsnCode", "-");
-				}
+				
 				if (lShipmentItem.getExpected_delivery_date() != null)
 					itemJson.put("expectedDeliveryDate",
 							simpleDateFormat.format(lShipmentItem.getExpected_delivery_date()));
