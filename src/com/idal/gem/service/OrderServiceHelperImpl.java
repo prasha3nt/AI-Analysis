@@ -1067,4 +1067,51 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				logger.debug("Rollback the orders from WFSC to WFSP/WFEC : noOfRowUpdated : " + noOfRowUpdated[0]);
 		}
 	}
+
+	@Override
+	public JSONObject getFyTdsDetails(String pRequestData) throws JSONException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getFyTdsDetails pRequestData : " + pRequestData);
+		}
+		JSONObject lResponse = new JSONObject();
+		
+		if(pRequestData!=null) {
+				JSONObject lRequest = new JSONObject(pRequestData);
+			
+			String lOrganizationId = lRequest.optString("organization_id");
+			List<String> lInputParam = new ArrayList<String>();
+			lInputParam.add(lOrganizationId);
+			try {
+			StringBuilder lSelectOrderQuery = new StringBuilder();
+			lSelectOrderQuery.append(
+					QueryHelper.getQueryByName("select_tds_fy_ot_seller_tds_ledger_master"));
+			
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			
+				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery.toString(),
+						lInputParam);
+				List<String> tds_fyList = new ArrayList<>();
+				if(lSelectQueryResult!=null)
+				for (HashMap<String, Object> lMap : lSelectQueryResult) {
+					tds_fyList.add(lMap.get("tds_fy").toString());
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put("tds_fy", tds_fyList);
+				}
+				else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Something went wrong!");
+				}
+					
+					
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			}
+			}
+			
+		
+			
+		return lResponse;
+	}
 }

@@ -1748,4 +1748,26 @@ public class OrderService {
 			return lResponse.build();
 		}
 	}
+	
+	@POST
+	@Path("/getFyTdsDetails")
+	public String getFyTdsDetails(String pRequestData) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getFyTdsDetails with value " + pRequestData);
+		}
+		
+		JSONObject lResponse = new JSONObject();
+		IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
+		try {
+			lResponse = lOIOrderServiceHelper.getFyTdsDetails(pRequestData);
+		} catch (JSONException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving getFyTdsDetails with resposen: " + lResponse);
+		}
+		return lResponse.toString();
+	}
 }
