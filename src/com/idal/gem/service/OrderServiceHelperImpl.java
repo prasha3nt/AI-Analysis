@@ -1081,21 +1081,23 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String lOrganizationId = lRequest.optString("organization_id");
 			List<String> lInputParam = new ArrayList<String>();
 			lInputParam.add(lOrganizationId);
+			lInputParam.add("Success");
+			lInputParam.add("1");
+			lInputParam.add("1");
 			try {
-			StringBuilder lSelectOrderQuery = new StringBuilder();
-			lSelectOrderQuery.append(
-					QueryHelper.getQueryByName("select_tds_fy_ot_seller_tds_ledger_master"));
+			String lSelectOrderQuery=QueryHelper.getQueryByName("select_tds_fy_ot_seller_tds_ledger_master");
 			
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			
-				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery.toString(),
+				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery,
 						lInputParam);
 				List<String> tds_fyList = new ArrayList<>();
-				if(lSelectQueryResult!=null)
-				for (HashMap<String, Object> lMap : lSelectQueryResult) {
-					tds_fyList.add(lMap.get("tds_fy").toString());
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("tds_fy", tds_fyList);
+				if(lSelectQueryResult!=null) {
+					for (HashMap<String, Object> lMap : lSelectQueryResult) {
+						tds_fyList.add(lMap.get("tds_fy").toString());
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put("tds_fy", tds_fyList);
+					}					
 				}
 				else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
