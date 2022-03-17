@@ -12,6 +12,7 @@ import java.io.File;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -893,5 +894,54 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if (logger.isDebugEnabled())
 				logger.debug("Rollback the orders from WFSC to WFSP/WFEC : noOfRowUpdated : " + noOfRowUpdated[0]);
 		}
+	}
+	
+	@Override
+	public JSONObject getFyTdsDetails(String pRequestData) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getFyTdsDetails pRequestData : " + pRequestData);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lRequest = new JSONObject(pRequestData);
+			String lOrganizationId = lRequest.optString("organization_id");
+			if (StringUtils.isNotBlank(lOrganizationId)) {
+				String lSelectOrderQuery = QueryHelper.getQueryByName("select_tds_fy_ot_seller_tds_ledger_master");
+				List<String> lInputParam = new ArrayList<String>();
+				lInputParam.add(lOrganizationId);
+				lInputParam.add("Success");
+				lInputParam.add("1");
+				lInputParam.add("1");
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
+				if (lSelectQueryResult != null) {
+					List<String> tds_fyList = new ArrayList<>();
+					for (HashMap<String, Object> lMap : lSelectQueryResult) {
+						tds_fyList.add(lMap.get("tds_fy").toString());
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put("tds_fy", tds_fyList);
+					}
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put("tds_fy",	Collections.singletonList(DateUtility.getFinancialYearFromDateWithoutDate(new Date())));
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid/Missing organization id");
+			}
+
+		} catch (Exception e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in getFyTdsDetails ::  " + e1);
+			}
+		}
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving in getFyTdsDetails pRequestData : " + pRequestData);
+		}
+		return lResponse;
 	}
 }
