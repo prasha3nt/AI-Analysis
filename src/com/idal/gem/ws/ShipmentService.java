@@ -323,47 +323,47 @@ public class ShipmentService {
 					}
 				}
 				if(lDBShipment !=null) {
-				String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
-				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				String lNasPdfStorePath = ConfigReader.getProperty("naspdfstorepath");
+				String lNasFileStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
 			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
+				String lPdfStorePath = ConfigReader.getProperty("pdfstorepath");
 				Date lInvoiceDate = lDBShipment.getInvoiceDate();
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lInvoiceDate);
-				String year = String.valueOf(calendar.get(Calendar.YEAR));
-				String nasStoragePath = basePath+year+lPdfstorepath;			
-				String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
-				String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
-				String pdfFilePath = pdfstorepath + year + File.separator + month + File.separator + day
-						+ File.separator + shipmentNumber + ".pdf";
-				String nfsPdfFilePath = nasStoragePath + year + File.separator + month + File.separator + day
-						+ File.separator + shipmentNumber + ".pdf";
-				File pdfFile = new File(pdfFilePath);
-				File nfsPdfFile = new File(nfsPdfFilePath);
-				boolean nfsFileExists = nfsPdfFile.exists();
-				boolean fileExists = pdfFile.exists();
-				if (fileExists && pdfFile.length() != 0) {
-					lResponse = Response.ok((Object) pdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + pdfFile);
-					return lResponse.build();
-				}else if (nfsFileExists && nfsPdfFile.length() != 0) {
-					lResponse = Response.ok((Object) nfsPdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + nfsPdfFile);
-					return lResponse.build();					
-				}
-				else {
-					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
-							.getBean("GenerateInvoice");
-					lWorkflowEvent.execute(lDBShipment);
-					pdfFile = new File(nfsPdfFilePath);
-					fileExists = pdfFile.exists();
-					if (fileExists) {
-						lResponse = Response.ok((Object) pdfFile);
-						lResponse.header("Content-Disposition", "attachment; " + pdfFile);
-						return lResponse.build();
 
-					} else
-						return null;
+				String lYear = String.valueOf(calendar.get(Calendar.YEAR));
+				String lMonth = String.valueOf(calendar.get(Calendar.MONTH) + 1);
+				String lDay = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
+				
+				String lNasPdfFilePath = lNasFileStoreBasePath + lYear + lNasPdfStorePath + lYear + File.separator + lMonth + File.separator + lDay
+						+ File.separator + shipmentNumber + ".pdf";
+				
+				File lNasPdfFile = new File(lNasPdfFilePath);
+				if(lNasPdfFile.exists() && lNasPdfFile.length() != 0) {
+					lResponse = Response.ok((Object) lNasPdfFile);
+					lResponse.header("Content-Disposition", "attachment; " + lNasPdfFile);
+					return lResponse.build();					
+				} else {
+					String lPdfFilePath = lPdfStorePath + lYear + File.separator + lMonth + File.separator + lDay + File.separator + shipmentNumber + ".pdf";
+					File lPdfFile = new File(lPdfFilePath);
+					if(lPdfFile.exists() && lPdfFile.length() != 0) {
+						lResponse = Response.ok((Object) lPdfFile);
+						lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+						return lResponse.build();						
+					} else {
+						IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
+								.getBean("GenerateInvoice");
+						lWorkflowEvent.execute(lDBShipment);
+						lPdfFile = new File(lNasPdfFilePath);
+						if(lPdfFile.exists()) {
+							lResponse = Response.ok((Object) lPdfFile);
+							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+							return lResponse.build();
+						} else {
+							return null;
+						}
+						
+					}
 				}
 			}
 				else {
