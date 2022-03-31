@@ -85,7 +85,39 @@ public class ShipmentNotification extends HttpServlet {
 			} else if (StringUtils.isNotBlank(lRequestId) && lRequestId.equalsIgnoreCase("4")) {
 				lQueryParams.add(WorkflowConstants.PAYMENT_STATUS_FAILURE);
 				lQuery += " AND `url` = ? order by creation_time";
+			}else if (StringUtils.isNotBlank(lRequestId) && lRequestId.equalsIgnoreCase("5")) {
+				lQueryParams.add(WorkflowConstants.NEW);
+				lQuery += " AND `url` != ? AND creation_time <= NOW()-INTERVAL  1 Minute AND creation_time >= NOW()-INTERVAL 1 HOUR ORDER BY creation_time DESC ";
 			}
+			else if (StringUtils.isNotBlank(lRequestId) && lRequestId.equalsIgnoreCase("6")) {
+					lQueryParams.add(WorkflowConstants.NEW);
+					lQuery += " AND `url` != ? AND creation_time <= NOW()-INTERVAL  1 HOUR AND creation_time >= NOW()-INTERVAL 2 HOUR ORDER BY creation_time DESC ";
+				}
+			else if (StringUtils.isNotBlank(lRequestId) && lRequestId.equalsIgnoreCase("7")) {
+				lQueryParams.add(WorkflowConstants.NEW);
+				lQuery += " AND `url` != ? AND creation_time <= NOW()-INTERVAL  2 HOUR AND creation_time >= NOW()-INTERVAL 3 HOUR ORDER BY creation_time DESC ";
+			}
+			else if (StringUtils.isNotBlank(lRequestId) && lRequestId.equalsIgnoreCase("8")) {
+				lQueryParams.add(WorkflowConstants.NEW);
+				lQuery += " AND `url` != ? AND creation_time <= NOW()-INTERVAL  3 HOUR AND creation_time >= NOW()-INTERVAL 4 HOUR ORDER BY creation_time DESC ";
+			}
+			else if (StringUtils.isNotBlank(lRequestId) && lRequestId.equalsIgnoreCase("9")) {
+				lQueryParams.add(WorkflowConstants.NEW);
+				lQuery += " AND `url` != ? AND creation_time <= NOW()-INTERVAL  4 HOUR AND creation_time >= NOW()-INTERVAL 5 HOUR ORDER BY creation_time DESC ";
+			}
+			else if (StringUtils.isNotBlank(lRequestId) && lRequestId.equalsIgnoreCase("10")) {
+				lQueryParams.add(WorkflowConstants.NEW);
+				lQuery += " AND `url` != ? AND creation_time <= NOW()-INTERVAL  5 HOUR AND creation_time >= NOW()-INTERVAL 6 HOUR ORDER BY creation_time DESC ";
+			}
+			else if (StringUtils.isNotBlank(lRequestId) && lRequestId.equalsIgnoreCase("11")) {
+				lQueryParams.add(WorkflowConstants.NEW);
+				lQuery += " AND `url` != ? AND creation_time <= NOW()-INTERVAL  6 HOUR AND creation_time >= NOW()-INTERVAL 7 HOUR ORDER BY creation_time DESC ";
+			}
+			else if (StringUtils.isNotBlank(lRequestId) && lRequestId.equalsIgnoreCase("12")) {
+				lQueryParams.add(WorkflowConstants.NEW);
+				lQuery += " AND `url` != ? AND Date(creation_time) = Date(NOW()) ORDER BY creation_time limit 200 ";
+			}
+			
 			lQueryParams.add("0");
 			lQueryParams.add(ConfigReader.getProperty("paymentSystemInvoicePushURL"));
 
