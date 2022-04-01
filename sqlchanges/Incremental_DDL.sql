@@ -1937,4 +1937,7 @@ ADD COLUMN `is_tds_applicable` TINYINT(1) NOT NULL DEFAULT '0' AFTER `is_amc_app
 ----------------------------GEMPERP-1199----------------------------
 INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('FMT_PAYMENT_AUTH_TOKEN', 'cc5f38323b5617a2d4c6e00305a72dd8', 'Y', 'Y');
 ----------------------------GEMPERP-1199----------------------------
+----------------------------GEMFMT-1903----------------------------
+UPDATE configproperties SET `value` = '200000000' WHERE `key` = 'eInvoiceTurnOverAmountLimit';
+----------------------------GEMFMT-1903----------------------------
 
