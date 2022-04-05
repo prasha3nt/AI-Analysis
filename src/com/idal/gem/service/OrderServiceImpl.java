@@ -5566,14 +5566,14 @@ public class OrderServiceImpl implements IOrderService {
 				if(lPublishDate.isAfter(lNewTransactionChargeRuleCutOffDate) || lPublishDate.equals(lNewTransactionChargeRuleCutOffDate)) {
 					lRequestMap.put("financial_year", "2022-2023");
 				} else {
-					lRequestMap.put("financial_year", "2021-2022");
+					lRequestMap.put("financial_year", "2020-2021");
 				}
 				
 			} else {
 				if(lOrderCreationDate.isAfter(lNewTransactionChargeRuleCutOffDate) ||lOrderCreationDate.equals(lNewTransactionChargeRuleCutOffDate)) {
 					lRequestMap.put("financial_year", "2022-2023");
 				} else {
-					lRequestMap.put("financial_year", "2021-2022");
+					lRequestMap.put("financial_year", "2020-2021");
 				}
 			}
 			lRequestMap.put("isAmcRequired", isAmcRequired);
