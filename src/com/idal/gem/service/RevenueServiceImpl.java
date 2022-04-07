@@ -316,18 +316,19 @@ public class RevenueServiceImpl implements IRevenueService {
 		Boolean lIsTcRequired = (Boolean) pRequestMap.get("isTcRequired");
 		String lOfferingType = pRequestMap.get("offeringType").toString();
 		String lRuleType = pRequestMap.get("ruleType").toString();
+		String lFinancialYear = pRequestMap.containsKey("financial_year") ? pRequestMap.get("financial_year").toString() : null;
 		BigDecimal lAmcAmount, lTransactionChargeAmount;
-		lAmcAmount = lTransactionChargeAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+		lAmcAmount = lTransactionChargeAmount = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		try {
 			JSONArray lSlabWiseTransactionDetails = new JSONArray();
-			List<HashMap<String, Object>> lTransactionChargeRules = getTransactionChargeRules(lOfferingType, lRuleType);
+			List<HashMap<String, Object>> lTransactionChargeRules = getTransactionChargeRules(lOfferingType, lRuleType, lFinancialYear);
 
 			JSONArray lTransactionCharges = new JSONArray();
 			JSONObject lAmcDetails = new JSONObject();
 			JSONObject lNetTransactionDetails = new JSONObject();
 			JSONObject lSellerAmcTransactionDetails = new JSONObject();
 			if (lIsAmcRequired) {
-				lAmcAmount = new BigDecimal(pRequestMap.get("amcAmount").toString());
+				lAmcAmount = new BigDecimal(pRequestMap.get("amcAmount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lAmcDetails = constructTransactionObject(lTransactionChargeRules.get(0), lAmcAmount, BigDecimal.ZERO,
 						lAmcAmount);
 				lSellerAmcTransactionDetails = lAmcDetails;
@@ -335,7 +336,7 @@ public class RevenueServiceImpl implements IRevenueService {
 				lSlabWiseTransactionDetails.put(lAmcDetails);
 			}
 			if (lIsTcRequired) {
-				lTransactionChargeAmount = new BigDecimal(pRequestMap.get("tcAmount").toString());
+				lTransactionChargeAmount = new BigDecimal(pRequestMap.get("tcAmount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lTransactionCharges = getTrasactionCharges(lTransactionChargeAmount, lOfferingType, lRuleType,
 						lTransactionChargeRules);
 				for (int index = 0; index < lTransactionCharges.length(); index++) {
@@ -355,22 +356,22 @@ public class RevenueServiceImpl implements IRevenueService {
 				lOrderTransactionDetails.put("MIN_AMOUNT", BigDecimal.ZERO);
 				lOrderTransactionDetails.put("MAX_AMOUNT", lTransactionChargeAmount);
 
-				BigDecimal lSgst = (BigDecimal) lTc.get("TRANSACTION_SGST");
-				BigDecimal lCgst = (BigDecimal) lTc.get("TRANSACTION_CGST");
-				BigDecimal lCess = (BigDecimal) lTc.get("TRANSACTION_CESS");
-				BigDecimal lIgst = (BigDecimal) lTc.get("TRANSACTION_IGST");
-				BigDecimal lTransactionCharge = (BigDecimal) lTc.get("TRANSACTION_CHARGE");
-				BigDecimal lTotalTc = (BigDecimal) lTc.get("TOTAL_TRANSACTION_CHARGE");
+				BigDecimal lSgst = ((BigDecimal) lTc.get("TRANSACTION_SGST")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lCgst = ((BigDecimal) lTc.get("TRANSACTION_CGST")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lCess = ((BigDecimal) lTc.get("TRANSACTION_CESS")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lIgst = ((BigDecimal) lTc.get("TRANSACTION_IGST")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lTransactionCharge = ((BigDecimal) lTc.get("TRANSACTION_CHARGE")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lTotalTc = ((BigDecimal) lTc.get("TOTAL_TRANSACTION_CHARGE")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 
 				for (int i = 1; i < lTransactionCharges.length(); i++) {
-					lSgst = lSgst.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_SGST"));
-					lCgst = lCgst.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_CGST"));
-					lCess = lCess.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_CESS"));
-					lIgst = lIgst.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_IGST"));
+					lSgst = lSgst.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_SGST")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lCgst = lCgst.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_CGST")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lCess = lCess.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_CESS")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lIgst = lIgst.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_IGST")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lTransactionCharge = lTransactionCharge
-							.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_CHARGE"));
+							.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_CHARGE")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lTotalTc = lTotalTc
-							.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TOTAL_TRANSACTION_CHARGE"));
+							.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TOTAL_TRANSACTION_CHARGE")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				}
 
 				lOrderTransactionDetails.put("TRANSACTION_SGST", lSgst);
@@ -447,15 +448,21 @@ public class RevenueServiceImpl implements IRevenueService {
 		return lNetTransactionDetails;
 	}
 
-	private List<HashMap<String, Object>> getTransactionChargeRules(String pOfferingType, String pRuleType)
+	private List<HashMap<String, Object>> getTransactionChargeRules(String pOfferingType, String pRuleType, String pFinancialYear)
 			throws Exception {
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		String lPercentageQuery = "SELECT RULE_ID,MIN_AMOUNT,MAX_AMOUNT,TRANSACTION_CHARGES_PERCENTAGE,CGST,SGST,IGST,CESS,OFFERING_TYPE FROM ORDER_PAYMENT_TRANSACTION_CHARGES_RULE WHERE OFFERING_TYPE = ? AND RULE_TYPE = ? AND IS_NEW_RULE = ? ORDER BY RULE_ID";
+		StringBuilder lPercentageQuery = new StringBuilder();
+		lPercentageQuery.append("SELECT RULE_ID,MIN_AMOUNT,MAX_AMOUNT,TRANSACTION_CHARGES_PERCENTAGE,CGST,SGST,IGST,CESS,OFFERING_TYPE FROM ORDER_PAYMENT_TRANSACTION_CHARGES_RULE WHERE OFFERING_TYPE = ? AND RULE_TYPE = ? AND IS_NEW_RULE = ?");
 		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add(pOfferingType);
 		lQueryParam.add(pRuleType);
 		lQueryParam.add("Y");
-		return lmDataAccessObject.fetchValues(lPercentageQuery, lQueryParam);
+		if(pFinancialYear != null) {
+			lPercentageQuery.append(" AND amc_fy = ?");
+			lQueryParam.add(pFinancialYear);
+		}
+		lPercentageQuery.append(" ORDER BY RULE_ID");
+		return lmDataAccessObject.fetchValues(lPercentageQuery.toString(), lQueryParam);
 	}
 
 	private JSONArray getTrasactionCharges(BigDecimal pAmount, String pOfferingType, String pRuleType,

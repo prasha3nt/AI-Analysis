@@ -455,10 +455,14 @@
 	</query>
 	<query name="select_sellerinvoicecount_by_unique_for_finencial_year">
 	<![CDATA[
-		SELECT shipment_number AS shipment_number FROM `seller` AS o 
-		 JOIN shipment AS sh ON o.contract_number = sh.contract_number 
-		WHERE o.organization_id = ? AND sh.sellerInvoiceNo = ? 
-		AND sh.invoiceDate BETWEEN ? AND ? AND sh.`parentShipmentNumber` != -1 LIMIT 1;
+		SELECT shipment_number FROM seller s JOIN shipment sh ON s.contract_number = sh.contract_number WHERE s.organization_id = ? AND sh.sellerInvoiceNo = ? AND sh.invoiceDate BETWEEN ? AND ? AND sh.parentShipmentNumber <> - 1 AND CASE
+        WHEN sh.service_accepted_data IS NULL THEN TRUE
+        WHEN sh.service_accepted_data = '{}' THEN TRUE
+        WHEN sh.service_accepted_data IS NOT NULL
+        THEN
+            JSON_VALUE(sh.service_accepted_data,'$.is_rejected') <> 'true'
+        ELSE TRUE
+		END LIMIT 1;
 	]]>
 	</query>
 	<query name="get_query_details">

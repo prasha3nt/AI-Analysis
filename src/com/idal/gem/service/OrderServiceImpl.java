@@ -5292,10 +5292,13 @@ public class OrderServiceImpl implements IOrderService {
 
 		Order lOrder = this.fetchOrderfromDB(pContractNumber);
 		JSONObject lPercentage = new JSONObject();
-		BigDecimal lOrderValue =  lOrder.getTotal().getValue();
-		BigDecimal lAmount =  lOrder.getTotal().getValue();
-		BigDecimal lTdsTransactionAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+		BigDecimal lOrderValue = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		BigDecimal lAmount = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		BigDecimal lTdsTransactionAmount = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
+		LocalDate lOrderCreationDate = lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+		LocalDate lNewTransactionChargeRuleCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("NEW_TRANSACTION_CHARGE_CUTOFF"))
+				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 		if (lOrder.getWfStage().equals("OrderPlaced")
 				&& (lOrder.getWfStatus().equals("WaitingForSellerPayment")
 						|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
@@ -5366,21 +5369,22 @@ public class OrderServiceImpl implements IOrderService {
 				&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
 			boolean isAmcRequired = false;
 			boolean isTcRequired = false;
-			BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT"));
-			BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
-			lAmount = lOrder.getTotal().getValue();
-			BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO);
+			BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			lAmount = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			IRevenueService lIRevenueService = new RevenueServiceImpl();
-			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(
-					lOrder.getSeller().getPanNumber(), lFinancialYear)).add(lAmount);
+			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService
+					.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(), lFinancialYear))
+							.add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && lOrder.getAmendment()
 					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE)) {
 				Order lDbOrder = this.getOrder(lOrder.getAmendment().getAmended_purchase_number());
 				if (lDbOrder != null && lDbOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
-					lPreviousTotal = lDbOrder.getTotal().getValue();
+					lPreviousTotal = lDbOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					if (lPreviousTotal.compareTo(lTcLimitForFy) == -1) {
-						lAmount = lOrder.getTotal().getValue().add(lPreviousTotal);
-						lTotalInCurrentFy = lTotalInCurrentFy.subtract(lPreviousTotal);
+						lAmount = lOrder.getTotal().getValue().add(lPreviousTotal).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						lTotalInCurrentFy = lTotalInCurrentFy.subtract(lPreviousTotal).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					}
 				}
 			}
@@ -5409,16 +5413,33 @@ public class OrderServiceImpl implements IOrderService {
 				throw new SystemException("258", "Transaction already initiated for the current contract"); 
 			}*/
 			
-			String lOfferingType = lOrder.getOffering_type();
+			Map<String, Object> lRequestMap = new HashMap<>();
 			String lRuleType = "INTERSTATE";
 			if (pState != null && (pState.equalsIgnoreCase("Delhi") || pState.equalsIgnoreCase("New Delhi"))) {
 				lRuleType = "INTRASTATE";
 			}
-			Map<String, Object> lRequestMap = new HashMap<>();
+			String lOfferingType = lOrder.getOffering_type();
+			if(!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())){
+				JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
+				LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("start_date"))
+						.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+				if(lPublishDate.isAfter(lNewTransactionChargeRuleCutOffDate) || lPublishDate.equals(lNewTransactionChargeRuleCutOffDate)) {
+					lRequestMap.put("financial_year", "2022-2023");
+				} else {
+					lRequestMap.put("financial_year", "2020-2021");
+				}
+				
+			} else {
+				if(lOrderCreationDate.isAfter(lNewTransactionChargeRuleCutOffDate) ||lOrderCreationDate.equals(lNewTransactionChargeRuleCutOffDate)) {
+					lRequestMap.put("financial_year", "2022-2023");
+				} else {
+					lRequestMap.put("financial_year", "2020-2021");
+				}
+			}
 			lRequestMap.put("isAmcRequired", isAmcRequired);
-			lRequestMap.put("amcAmount", lAmcLimit);
+			lRequestMap.put("amcAmount", lAmcLimit.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 			lRequestMap.put("isTcRequired", isTcRequired);
-			lRequestMap.put("tcAmount", lAmount);
+			lRequestMap.put("tcAmount", lAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 			lRequestMap.put("offeringType", lOfferingType);
 			lRequestMap.put("ruleType", lRuleType);
 			JSONObject lTransactionChargesJson  = lIRevenueService.getAmcAndTransactionChargeDetails(lRequestMap);
