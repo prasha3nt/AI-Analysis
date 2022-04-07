@@ -50,6 +50,7 @@ public class Buyer implements Serializable {
 	private Contract contract;
 	@SerializedName("buyer_rating")
 	private BuyerRating buyerRating;
+	private String isCpse;
 
 	
 	public String getDepartmentName() {
@@ -261,7 +262,8 @@ public class Buyer implements Serializable {
 				+ ", departmentName=" + departmentName + ", buyerMinistry=" + buyerMinistry + ", buyerOfficeZone="
 				+ buyerOfficeZone + ", gstin=" + gstin + ", bankAccountNo=" + bankAccountNo + ", IFSCCode=" + IFSCCode
 				+ ", bankName=" + bankName + ", buyerParentId=" + buyerParentId + ", buyerDesignation="
-				+ buyerDesignation + ", contract=" + contract + ", buyerRating=" + buyerRating + "]";
+				+ buyerDesignation + ", contract=" + contract + ", buyerRating=" + buyerRating + ", isCpse=" + isCpse
+				+ "]";
 	}
 
 	public String getBuyerDesignation() {
@@ -270,5 +272,13 @@ public class Buyer implements Serializable {
 
 	public void setBuyerDesignation(String buyerDesignation) {
 		this.buyerDesignation = buyerDesignation;
+	}
+
+	public String getIsCpse() {
+		return isCpse;
+	}
+
+	public void setIsCpse(String isCpse) {
+		this.isCpse = isCpse;
 	}
 }

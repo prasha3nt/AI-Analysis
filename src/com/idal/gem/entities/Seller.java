@@ -55,6 +55,7 @@ public class Seller implements Serializable {
 	private String panNumber;
 	@SerializedName("is_pan_verified")
 	private String isPanVerified;
+	private String isCpse;
 
 	public boolean isStartupVerified() {
 		return isStartupVerified;
@@ -280,6 +281,14 @@ public class Seller implements Serializable {
 		this.isPanVerified = isPanVerified;
 	}
 
+	public String getIsCpse() {
+		return isCpse;
+	}
+
+	public void setIsCpse(String isCpse) {
+		this.isCpse = isCpse;
+	}
+
 	@Override
 	public String toString() {
 		return "Seller [organizationId=" + organizationId + ", organizationName=" + organizationName
@@ -291,7 +300,7 @@ public class Seller implements Serializable {
 				+ ", orderTransactionEbgEnabled=" + orderTransactionEbgEnabled + ", isExemptedFromTransactionCharges="
 				+ isExemptedFromTransactionCharges + ", isStartupVerified=" + isStartupVerified + ", is_msme_verified="
 				+ is_msme_verified + ", secondarySellerDetails=" + secondarySellerDetails + ", panNumber=" + panNumber
-				+ ", isPanVerified=" + isPanVerified + "]";
+				+ ", isPanVerified=" + isPanVerified + ", isCpse=" + isCpse + "]";
 	}
 
 }
