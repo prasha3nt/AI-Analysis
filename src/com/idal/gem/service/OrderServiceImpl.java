@@ -1927,8 +1927,8 @@ public class OrderServiceImpl implements IOrderService {
 								&& lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0)
 										.getJSONArray("values") != null) {
 							lValuesJsonArray = new JSONArray();
-							lValuesJsonArray = lRateSheetDataJson.getJSONArray("rate_sheet_items")
-									.getJSONObject(0).getJSONArray("values");
+							lValuesJsonArray = lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0)
+									.getJSONArray("values");
 							JSONArray lUpdatedValuesJsonArray = new JSONArray();
 							for (int i = 0; i < lValuesJsonArray.length(); i++) {
 								JSONObject lFilterJson = lValuesJsonArray.getJSONObject(i);
