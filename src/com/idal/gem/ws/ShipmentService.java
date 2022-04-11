@@ -614,8 +614,10 @@ public class ShipmentService {
 						lResponse = Response.ok((Object) lPdfFile);
 						lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
 						return lResponse.build();
-					} else
-						return null;
+					} else {
+						lResponse = Response.status(404);
+						return lResponse.build();
+					}
 				}
 			} catch (SystemException syex) {
 				logger.fatal("SystemException in generateDispatchSlipPdf : ", syex);

@@ -378,7 +378,10 @@ public class OrderServiceImpl implements IOrderService {
 					&& !pOrder.getAmendment().getAmended_purchase_number().equals("-1")) {
 				lAmendedOrder = this.getOrder(pOrder.getAmendment().getAmended_purchase_number());
 			}
-			if (sellerDetail.getIsExemptedFromTransactionCharges().equalsIgnoreCase("No")
+			if(lBuyer.getIsCpse().equalsIgnoreCase("1") && sellerDetail.getIsCpse().equalsIgnoreCase("1")) {
+				pOrder.setIsSlabWiseTcApplicable("N");
+				pOrder.setIsTcOrAmcPaymentRequired("N");
+			} else if (sellerDetail.getIsExemptedFromTransactionCharges().equalsIgnoreCase("No")
 					&& !lIRevenueService.isExemptedFromTc(pOrder)
 					&& (lAmendedOrder == null
 							|| (lAmendedOrder != null && lAmendedOrder.getCreateOn().after(lAmcStartDate)))
@@ -775,6 +778,7 @@ public class OrderServiceImpl implements IOrderService {
 			lBuyerParamList.add("-1");
 			lBuyerParamList.add("-1");
 			lBuyerParamList.add(lBuyer.getBuyerDesignation());
+			lBuyerParamList.add(lBuyer.getIsCpse());
 			lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertBuyer, lBuyerParamList);
 
 			if (lQueryStatus == 0) {
@@ -808,6 +812,7 @@ public class OrderServiceImpl implements IOrderService {
 			sellerDataAsArgument.add(sellerDetail.getSecondarySellerDetails().toString());
 			sellerDataAsArgument.add(sellerDetail.getPanNumber());
 			sellerDataAsArgument.add(sellerDetail.getIsPanVerified());
+			sellerDataAsArgument.add(sellerDetail.getIsCpse());
 
 			int numberOfSellerInsert = lMDataAccessObject.executeUpdate(lStrInsertSeller, sellerDataAsArgument);
 
@@ -2030,7 +2035,8 @@ public class OrderServiceImpl implements IOrderService {
 										&& !lFilterJson.isNull("values")) {
 									lUpdatedFilterJsonArray.put(lFilterJson);
 									// GEMFMT-1638
-									if (lFilterJson.getString("type").equalsIgnoreCase("addon")) {
+									if (lFilterJson.getString("type").equalsIgnoreCase("addon")
+											&& lFilterJson.getJSONArray("values").optString(0).equalsIgnoreCase("true")) {
 										if(lValuesJsonArray != null) {
 											for (int j = 0; j < lValuesJsonArray.length(); j++) {
 												JSONObject lValuesJson = lValuesJsonArray.getJSONObject(j);
@@ -3362,12 +3368,20 @@ public class OrderServiceImpl implements IOrderService {
 		if (details.has("country")) {
 			buyer.setCountry(details.getString("country"));
 		}
+		
 		for (int i = 0; i < entityDetails.length(); i++) {
 			JSONObject entity = entityDetails.getJSONObject(i);
 			if (entity != null && entity.has("entity")) {
 				entities.put(entity.getString("entity"), entity);
 				if (entity.has("entityEnv")) {
 					JSONObject entityEnv = entity.getJSONObject("entityEnv");
+					if(buyer.getIsCpse() == null || buyer.getIsCpse().equalsIgnoreCase("0")) {
+						if(entityEnv.has("is_cpse")) {
+							buyer.setIsCpse(entityEnv.getString("is_cpse").equalsIgnoreCase("Y") ? "1" : "0");
+						} else {
+							buyer.setIsCpse("0");						
+						}	
+					}
 					if (entityEnv.has("ENTITY_TYPE")) {
 						if (entityEnv.getString("ENTITY_TYPE") != null
 								&& !entityEnv.getString("ENTITY_TYPE").equals("")) {
@@ -3470,6 +3484,11 @@ public class OrderServiceImpl implements IOrderService {
 						}
 						if (lJsonEntity.has("entityEnv")) {
 							JSONObject entityEnv = lJsonEntity.getJSONObject("entityEnv");
+							if(entityEnv.has("is_cpse")) {
+								seller.setIsCpse(entityEnv.getString("is_cpse").equalsIgnoreCase("Y") ? "1" : "0");
+							}else {
+								seller.setIsCpse("0");						
+							}
 							if (entityEnv.has("COMPANY_PAN_NO")) {
 								seller.setPanNumber(entityEnv.getString("COMPANY_PAN_NO"));
 							}
@@ -5587,14 +5606,14 @@ public class OrderServiceImpl implements IOrderService {
 				if(lPublishDate.isAfter(lNewTransactionChargeRuleCutOffDate) || lPublishDate.equals(lNewTransactionChargeRuleCutOffDate)) {
 					lRequestMap.put("financial_year", "2022-2023");
 				} else {
-					lRequestMap.put("financial_year", "2021-2022");
+					lRequestMap.put("financial_year", "2020-2021");
 				}
 				
 			} else {
 				if(lOrderCreationDate.isAfter(lNewTransactionChargeRuleCutOffDate) ||lOrderCreationDate.equals(lNewTransactionChargeRuleCutOffDate)) {
 					lRequestMap.put("financial_year", "2022-2023");
 				} else {
-					lRequestMap.put("financial_year", "2021-2022");
+					lRequestMap.put("financial_year", "2020-2021");
 				}
 			}
 			lRequestMap.put("isAmcRequired", isAmcRequired);
@@ -6368,6 +6387,29 @@ public class OrderServiceImpl implements IOrderService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "order already in cancelled State");
 					return lResponse;
+				}
+				if(lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES))
+				if(pAmendmentDetailsJSON.has("is_buyer_rejected")&& !pAmendmentDetailsJSON.isNull("is_buyer_rejected")){
+				 Boolean lIsBuyerRejected = pAmendmentDetailsJSON.getBoolean("is_buyer_rejected");			 
+					if(lIsBuyerRejected == true) {
+						try {
+							lDbOrder.setRejectionReason(pRejectionReason);
+							lDbOrder.setBuyerCancellationrequestDate(new Date());
+							lResponse = cancelOrder(lDbOrder);
+							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
+							MailNotificationUtility.orderCancelledByBuyerMailToSeller(lDbOrder);
+						} catch (Exception exception) {
+							logger.fatal("Exception while cancel order :: ", exception);
+							try {
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Failure while cancel order");
+								return lResponse;
+							} catch (JSONException jsonException) {
+								logger.fatal("Exception While parsing to failure response into jsonObject :: ",
+										jsonException);
+							}
+						}
+					}					 
 				}
 				if (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == -1) {
 					// ------------------Case1
