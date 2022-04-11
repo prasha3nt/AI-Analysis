@@ -6,6 +6,8 @@ import com.google.gson.annotations.SerializedName;
 
 public class Percent implements Serializable {
 	
+	private static final long serialVersionUID = 6949492893206209542L;
+
 	@SerializedName("gst_percent")
 	private String taxRate;
 	

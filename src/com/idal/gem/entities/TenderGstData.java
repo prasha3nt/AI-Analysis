@@ -4,7 +4,7 @@ import java.io.Serializable;
 
 public class TenderGstData implements Serializable {
 
-	
+	private static final long serialVersionUID = -3255802744125324185L;
 	private Percent percent;
 
 	public Percent getPercent() {
