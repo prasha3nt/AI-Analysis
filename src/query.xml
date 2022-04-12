@@ -842,4 +842,12 @@
 			select distinct tds_fy from ot_seller_tds_ledger_master where tds_certificate_document_path is null and organization_id= ? and transaction_status= ? and is_tds_applicable= ? and is_active= ? order BY tds_fy;
 	]]>
 	</query>
+	
+	<!-- START Changes for Integration with India Post - GEMFMT-1804 -->
+	<query name="insert_india_post_booking">
+	<![CDATA[
+		INSERT INTO `india_post_booking` (`contract_number`, `shipment_number`, `gemInvoiceNo`, `request_id`, `article_id`, `ref_id`, `booking_data`, `bookingCreationDate`, `lastUpdatedOn`) VALUES (?,?,?,?,?,?,?,?,?);
+	]]>
+	<!-- END Changes for Integration with India Post - GEMFMT-1804 -->
+	</query>
 </queries>

@@ -119,6 +119,9 @@ public class Shipment extends WFEntity {
 	private JsonElement railwayExtraParams;
 	private String rejectedReason;
 	private String invoiceStatus;
+	/* START Changes for Integration with India Post - GEMFMT-1804 */
+	private String indiaPostBookingDetails;
+	/* END Changes for Integration with India Post - GEMFMT-1804 */
 	
 	public Date getVerification_date() {
 		return verification_date;
@@ -780,6 +783,16 @@ public class Shipment extends WFEntity {
 		this.invoiceStatus = invoiceStatus;
 	}
 
+	/* START Changes for Integration with India Post - GEMFMT-1804 */
+	public String getIndiaPostBookingDetails() {
+		return indiaPostBookingDetails;
+	}
+
+	public void setIndiaPostBookingDetails(String indiaPostBookingDetails) {
+		this.indiaPostBookingDetails = indiaPostBookingDetails;
+	}
+	/* END Changes for Integration with India Post - GEMFMT-1804 */
+
 	@Override
 	public String toString() {
 		return "Shipment [number=" + number + ", consignee_arx_id=" + consignee_arx_id + ", post_id=" + post_id
@@ -818,7 +831,7 @@ public class Shipment extends WFEntity {
 				+ ", displayEsignDocuments=" + displayEsignDocuments + ", isPaymentMode=" + isPaymentMode
 				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
 				+ eInvoiceData + ", railwayExtraParams=" + railwayExtraParams + ", rejectedReason=" + rejectedReason
-				+ ", invoiceStatus=" + invoiceStatus + "]";
+				+ ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" + indiaPostBookingDetails + "]";
 	}
 
 }

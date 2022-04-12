@@ -256,7 +256,122 @@ public class WorkflowConstants {
 	public static final String SERVICE_AFTER_NOT_SUBMISSION_LOG_SHEET_EVENT_ID = "1334";
 	public static final String SERVICE_STATUS_REJECTED = "Rejected";
 	
-
+	/* START changes for GEMFMT-1804 - Integration with India Post */ 
+	public static final String EMPTY_STRING = "";
+	public static final String MH_RESPONSE = "MH_RESPONSE";
+	public static final String MH_EXT_SYS_RESPONSE = "MH_EXT_SYS_RESPONSE";
+	public static final String VALIDATION_STATUS = "Validation Status";
+	public static final String VALID_PINCODE = "Valid Pincode";
+	public static final String DELIVERY_NON_DELIVERY_OFFICE = "Delivery/Non-Delivery Office";
+	public static final String DELIVERY = "Delivery";
+	public static final String MH_INPUT_PARAM_INTERFACE = "interface";
+	
+	public static final String MH_INDIAPOST_PINCODE_SEARCH = "MH_INDIAPOST_PINCODE_SEARCH";
+	public static final String MH_INDIAPOST_TARIFF = "MH_INDIAPOST_TARIFF";
+	public static final String MH_INDIAPOST_BOOKING_DROP = "MH_INDIAPOST_BOOKING_DROP";
+	public static final String MH_INDIAPOST_BOOKING_PICKUP = "MH_INDIAPOST_BOOKING_PICKUP";
+	public static final String MH_INDIAPOST_ARTICLE_TRACKING = "MH_INDIAPOST_ARTICLE_TRACKING";
+	
+	public static final String MH_INPUT_PARAM_INPUT_PINCODE = "Input_Pincode";
+	public static final String ARTICLE_NUMBER = "articleNumber";
+	public static final String INDIAPOST_URL = "INDIAPOST_URL";
+	public static final String SOURCE_PINCODE = "sourcePincode";
+	public static final String DESTINATION_PINCODE = "destinationPincode";
+	public static final String SOURCE_PINCODES = "sourcePincodes";
+	public static final String DESTINATION_PINCODES = "destinationPincodes";
+	public static final String SOURCE_INDIA_POST = "source";
+	public static final String DESTINATION_INDIA_POST = "destination";
+	public static final String ERR_NO_VALID_PINCODE = "No valid pincode available for the selection.";
+	public static final String ERR_INCORRECT_INVALID_INPUT = "Incorrect/Invalid input provided.";
+	public static final String ERR_NO_DATA_AVAILABLE = "No data available.";
+	public static final String RESPONSE_JSON_ARRAY = "responseJsonArray";
+	public static final String WEIGHT = "weight";
+	public static final String LENGTH = "length";
+	public static final String BREADTH = "breadth";
+	public static final String HEIGHT = "height";
+	
+	public static final String DROP = "drop";
+	public static final String PICKUP = "pickup";
+	
+	public static final String PINCODE = "PINCODE";
+	public static final String DECIMAL = "DECIMAL";
+	public static final String STRING = "STRING";
+	
+	public static final String SERVICE = "service";
+	public static final String SOURCE_PIN = "sourcepin";
+	public static final String DESTINATION_PIN = "destinationpin";
+	public static final String POD_ACK_FLAG = "POD_ACK_Flag";
+	public static final String POD_ACK = "podAck";
+	public static final String VPP_VALUE = "VPP_Value";
+	public static final String VPP = "vpp";
+	public static final String INS_VALUE = "INS_Value";
+	public static final String INS = "ins";
+	public static final String COD_VALUE = "COD_Value";
+	public static final String COD = "cod";
+	public static final String SERVICE_RP = "RP";
+	public static final String NO = "NO";
+	//public static final byte ZERO = 0;
+	public static final String DATA = "data";
+	
+	public static final String SPACE = " ";
+	public static final String UNDERSCORE = "_";
+	public static final String DASH = "-";
+	public static final String FORWARD_SLASH = "/";
+	
+	public static final String SP = "SP";
+	public static final String GEM = "GEM";
+	public static final String BOOKING_TYPE = "bookingType";
+	public static final String ARTICLE_TYPE = "articleType";
+	public static final String IDENTIFIER = "identifier";
+	public static final String ARTICLE_LENGTH = "articleLength";
+	public static final String ARTICLE_WIDTH = "articleWidth";
+	public static final String ARTICLE_HEIGHT = "articleHeight";
+	public static final String ARTICLE_WEIGHT = "articleWeight";
+	public static final String CODVALUE = "codValue";
+	public static final String INSURANCE_VALUE = "insuranceValue";
+	public static final String PROOF_OF_DELIVERY_FLAG = "proofOfDeliveryFlag";
+	public static final String CUSTOMER_ID = "customerId";
+	public static final String CONTRACT_NUMBER= "contractNumber";
+	public static final String SENDER_NAME= "senderName";
+	public static final String SENDER_ADDRESS_LINE1= "senderAddressLine1";
+	public static final String SENDER_ADDRESS_LINE2= "senderAddressLine2";
+	public static final String SENDER_ADDRESS_LINE3="senderAddressLine3";
+	public static final String SENDER_CITY= "senderCity";
+	public static final String SENDER_PINCODE= "senderPincode";
+	public static final String SENDER_COUNTRY= "senderCountry";
+	public static final String SENDER_EMAIL= "senderEmail";
+	public static final String SENDER_MOBILE= "senderMobile";
+	public static final String SENDER_ADDRESS_LAT= "senderAddressLat";
+	public static final String SENDER_ADDRESS_LONG= "senderAddressLong";
+	public static final String NAME_OF_RECEIPIENT= "nameOfReceipient";
+	public static final String RECEIPIENT_ADDRESS_LINE1= "receipientAddressLine1";
+	public static final String RECEIPIENT_ADDRESS_LINE2= "receipientAddressLine2";
+	public static final String RECEIPIENT_ADDRESS_LINE3= "receipientAddressLine3";
+	public static final String RECEIPIENT_ADDRESS_LAT= "receipientAddressLat";
+	public static final String RECEIPIENT_ADDRESS_LONG= "receipientAddressLong";
+	public static final String RECEIPIENT_COUNTRY= "receipientCountry";
+	public static final String RECEIPIENT_EMAIL= "receipientEmail";
+	public static final String RECEIPIENT_MOBILE= "receipientMobile";
+	public static final String RECEIPIENT_CITY= "receipientCity";
+	public static final String RECEIPIENT_PINCODE= "receipientPincode";
+	public static final String OFC_FACILITY_ID= "ofcFacilityId";
+	public static final String REF_ID= "refId";
+	public static final boolean FALSE = false;
+	public static final String PICKUP_NAME= "pickUpName";
+	public static final String PICKUP_ADDRESS_LINE1= "pickUpAddressLine1";
+	public static final String PICKUP_ADDRESS_LINE2= "pickUpAddressLine2";
+	public static final String PICKUP_ADDRESS_LINE3= "pickUpAddressLine3";
+	public static final String PICKUP_PINCODE= "pickUpPincode";
+	public static final String PICKUP_CITY= "pickUpCity";
+	public static final String PICKUP_COUNTRY= "pickUpCountry";
+	public static final String PICKUP_ADDRESS_EMAIL= "pickUpAddressEmail";
+	public static final String PICKUP_ADDRESS_MOBILE= "pickUpAddressMobile";
+	public static final String BOX_DETAILS = "boxDetails";
+	public static final String IS_BOOKING_BYPASSED = "isBookingBypassed";
+	public static final String IS_BOOKING_INPUT_REQUIRED = "isBookingInputRequired";
+	public static final String INPUT_DATA = "inputData";
+	/* END changes for GEMFMT-1804 - Integration with India Post */ 
+	
 	private WorkflowConstants() {
 
 	}

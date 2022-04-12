@@ -856,6 +856,39 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}*/
 			}
 			
+			/* START Changes for Integration with India Post - GEMFMT-1804 */
+			JSONObject indiaPostBookingResponse = null;
+			JSONArray bookingInputJsonArray = null;
+			JSONArray bookingJsonArray = null;
+			boolean isIndiaPostBookingSuccess = false;
+			
+			if(org.apache.commons.lang.StringUtils.isNotEmpty(pShipment.getIndiaPostBookingDetails())) {
+				indiaPostBookingResponse = new IndiaPostServiceImpl().bookParcel(pShipment.getIndiaPostBookingDetails());
+				
+				boolean isIndiaPostBookingFailure = false;
+				try {
+					if(null != indiaPostBookingResponse && indiaPostBookingResponse.has(WorkflowConstants.RESPONSE_CODE) && 
+							indiaPostBookingResponse.getString(WorkflowConstants.RESPONSE_CODE).equals(WorkflowConstants.SUCCESS)) {
+
+						bookingInputJsonArray = indiaPostBookingResponse.getJSONArray(WorkflowConstants.INPUT_DATA);
+						bookingJsonArray = indiaPostBookingResponse.getJSONArray(WorkflowConstants.DATA);
+						if(bookingJsonArray.length() == bookingInputJsonArray.length()) {
+							isIndiaPostBookingSuccess = true;
+						}else {
+							isIndiaPostBookingFailure = true;
+						}
+					}
+				} catch (Exception e) {
+					isIndiaPostBookingFailure = true;
+				}
+				
+				if(isIndiaPostBookingFailure) {
+					SystemException systemExceptionStatus = new SystemException("329","Error while booking through india post");
+					systemException.addException(systemExceptionStatus);
+				}
+			}
+			/* END Changes for Integration with India Post - GEMFMT-1804 */
+			
 			if(systemException.getListException() != null) {
 				JSONObject lExceptionResponse = new JSONObject();
 				lExceptionResponse.put(WorkflowConstants.RESPONSE_CODE,WorkflowConstants.FAILURE);
@@ -1058,6 +1091,42 @@ public class ShipmentServiceImpl implements IShipmentService {
 			pShipment.setWfStage("");
 			pShipment.setWfStatus("");
 
+			/* START Changes for Integration with India Post - GEMFMT-1804 */
+			if(isIndiaPostBookingSuccess) {
+				String lStrInsertIndiaPostBooking = QueryHelper.getQueryByName("insert_india_post_booking");
+				List<List> bookingDetails = new ArrayList<List>();
+				List bookingData = null;
+
+				List<String> trackingIds = new ArrayList();
+				for (int i = 0; i < bookingJsonArray.length(); i++) {
+					JSONObject bookingResponseData = bookingJsonArray.getJSONObject(i);
+					bookingData = new ArrayList();
+					bookingData.add(pShipment.getOrder_number());
+					bookingData.add(shipmentNumber);
+					bookingData.add(lGemInvoiceNumber);
+					bookingData.add(bookingResponseData.optString("requestid"));
+					
+					String trackingId = bookingResponseData.optString("articleid");
+					trackingIds.add(trackingId);
+					bookingData.add(trackingId);
+					bookingData.add(bookingResponseData.optString("refid"));
+					bookingData.add(bookingInputJsonArray.get(i));
+					bookingData.add(new Date());
+					bookingData.add(new Date());
+					bookingDetails.add(bookingData);
+				}
+
+				int[] updateIndiaPostBooking = lmDataAccessObject.batchExecution(lStrInsertIndiaPostBooking,
+						bookingDetails);
+				for (int k : updateIndiaPostBooking) {
+					if (k == 0) {
+						throw new SystemException("929", "");
+					}
+				}
+				lResponse.put("indiaPostTrackingIds", trackingIds.toString());
+			}
+			/* END Changes for Integration with India Post - GEMFMT-1804 */
+			
 			lResponse = updateAndRoute(pShipment);			
 			lResponse.put("gemInvoiceNo", lGemInvoiceNumber);
 			lTransactionmanager.commit();
