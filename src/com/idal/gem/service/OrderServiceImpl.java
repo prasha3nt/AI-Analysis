@@ -372,7 +372,10 @@ public class OrderServiceImpl implements IOrderService {
 					&& !pOrder.getAmendment().getAmended_purchase_number().equals("-1")) {
 				lAmendedOrder = this.getOrder(pOrder.getAmendment().getAmended_purchase_number());
 			}
-			if (sellerDetail.getIsExemptedFromTransactionCharges().equalsIgnoreCase("No")
+			if(lBuyer.getIsCpse().equalsIgnoreCase("1") && sellerDetail.getIsCpse().equalsIgnoreCase("1")) {
+				pOrder.setIsSlabWiseTcApplicable("N");
+				pOrder.setIsTcOrAmcPaymentRequired("N");
+			} else if (sellerDetail.getIsExemptedFromTransactionCharges().equalsIgnoreCase("No")
 					&& !lIRevenueService.isExemptedFromTc(pOrder)
 					&& (lAmendedOrder == null
 							|| (lAmendedOrder != null && lAmendedOrder.getCreateOn().after(lAmcStartDate)))
@@ -746,6 +749,7 @@ public class OrderServiceImpl implements IOrderService {
 			lBuyerParamList.add("-1");
 			lBuyerParamList.add("-1");
 			lBuyerParamList.add(lBuyer.getBuyerDesignation());
+			lBuyerParamList.add(lBuyer.getIsCpse());
 			lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertBuyer, lBuyerParamList);
 			
 			if(lQueryStatus == 0)
@@ -780,6 +784,7 @@ public class OrderServiceImpl implements IOrderService {
 			sellerDataAsArgument.add(sellerDetail.getSecondarySellerDetails().toString());
 			sellerDataAsArgument.add(sellerDetail.getPanNumber());
 			sellerDataAsArgument.add(sellerDetail.getIsPanVerified());
+			sellerDataAsArgument.add(sellerDetail.getIsCpse());
 
 			int numberOfSellerInsert = lMDataAccessObject.executeUpdate(lStrInsertSeller, sellerDataAsArgument);
 			
@@ -3216,12 +3221,20 @@ public class OrderServiceImpl implements IOrderService {
 		if (details.has("country")) {
 			buyer.setCountry(details.getString("country"));
 		}
+		
 		for (int i = 0; i < entityDetails.length(); i++) {
 			JSONObject entity = entityDetails.getJSONObject(i);
 			if (entity != null && entity.has("entity")) {
 				entities.put(entity.getString("entity"), entity);
 				if (entity.has("entityEnv")) {
 					JSONObject entityEnv = entity.getJSONObject("entityEnv");
+					if(buyer.getIsCpse() == null || buyer.getIsCpse().equalsIgnoreCase("0")) {
+						if(entityEnv.has("is_cpse")) {
+							buyer.setIsCpse(entityEnv.getString("is_cpse").equalsIgnoreCase("Y") ? "1" : "0");
+						} else {
+							buyer.setIsCpse("0");						
+						}	
+					}
 					if (entityEnv.has("ENTITY_TYPE")) {
 						if (entityEnv.getString("ENTITY_TYPE") != null
 								&& !entityEnv.getString("ENTITY_TYPE").equals("")) {
@@ -3326,9 +3339,13 @@ public class OrderServiceImpl implements IOrderService {
 								if(lJsonEntity.has("entityDescr")){
 									seller.setOrganizationName(lJsonEntity.getString("entityDescr"));
 								}
-								if(lJsonEntity.has("entityEnv"))
-								{
+								if(lJsonEntity.has("entityEnv")) {
 									JSONObject entityEnv = lJsonEntity.getJSONObject("entityEnv");
+									if(entityEnv.has("is_cpse")) {
+										seller.setIsCpse(entityEnv.getString("is_cpse").equalsIgnoreCase("Y") ? "1" : "0");
+									}else {
+										seller.setIsCpse("0");						
+									}
 									if(entityEnv.has("COMPANY_PAN_NO")) {
 										seller.setPanNumber(entityEnv.getString("COMPANY_PAN_NO"));
 									}

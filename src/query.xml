@@ -36,8 +36,8 @@
 	<![CDATA[
 	 INSERT INTO buyer(buyer_arx_user_id,buyer_post_id,contract_number,buyer_name,buyer_nickName,buyer_phone_number,buyer_zip,buyer_email,buyer_landline,buyer_country,
 	 buyer_state,buyer_address,buyer_landmark,buyer_city,buyer_bankAccountNo,buyer_IFSCCode,buyer_GSTIN,buyer_organizationName,buyer_departmentName,buyer_parent_id,
-	 buyer_office_zone,buyer_ministry,crac_70_status,crac_70_count,buyer_designation) 
-	 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	 buyer_office_zone,buyer_ministry,crac_70_status,crac_70_count,buyer_designation, is_cpse) 
+	 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	
@@ -50,7 +50,7 @@
 	
 	<query name="insert_seller">
 	<![CDATA[
-	INSERT INTO seller(arx_seller_id,contract_number,seller_name,seller_nickName,seller_phone_number,seller_zip,seller_email,seller_landline,seller_country,seller_state,seller_address,seller_landmark,seller_city,seller_bankAccountNo,seller_IFSCCode,seller_GSTIN,organization_id,organization_name,order_transaction_ebg_enabled,is_exempted_from_transaction_charges,is_msme_verified,is_startup_verified,secondary_seller_details,pan_number,is_pan_verified)VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	INSERT INTO seller(arx_seller_id,contract_number,seller_name,seller_nickName,seller_phone_number,seller_zip,seller_email,seller_landline,seller_country,seller_state,seller_address,seller_landmark,seller_city,seller_bankAccountNo,seller_IFSCCode,seller_GSTIN,organization_id,organization_name,order_transaction_ebg_enabled,is_exempted_from_transaction_charges,is_msme_verified,is_startup_verified,secondary_seller_details,pan_number,is_pan_verified, is_cpse)VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	
 	</query>
