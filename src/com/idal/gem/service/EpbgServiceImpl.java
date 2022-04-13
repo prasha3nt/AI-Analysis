@@ -2223,7 +2223,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				lPayload.put("order_id", lChallanNumber);
 				lPayload.put("buyer_id", lBuyerId);
 				// CCAvenue
-				lPayload.put("billing_name", "");//lOrder.getSeller().getOrganizationName());//need to discuss //TODO
+				lPayload.put("billing_name", lAddressJson.optString("name", ""));//lOrder.getSeller().getOrganizationName());//need to discuss //TODO
 				lPayload.put("billing_address", lAddressJson.optString("flatDoorBlock", "") + lAddressJson.optString("building", "")
 						+ lAddressJson.optString("roadStreetPost", "") + lAddressJson.optString("areaLocality", ""));
 				lPayload.put("billing_city", lAddressJson.optString("townCityDistrict", ""));
@@ -2235,7 +2235,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				// CCAvenue
 				lPayload.put("request_type","OF");
 				//TODO pass proper sellername
-				lPayload.put("seller_name","seller_name");
+				lPayload.put("seller_name",lAddressJson.optString("name", ""));
 				//lPayload.put("request_ip","-");
 				lRequestData.put("payload", lPayload);
 				lTransactionManager.begin();

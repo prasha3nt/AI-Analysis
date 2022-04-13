@@ -271,9 +271,12 @@ public class WorkflowConstants {
 	public static final String MH_INDIAPOST_BOOKING_DROP = "MH_INDIAPOST_BOOKING_DROP";
 	public static final String MH_INDIAPOST_BOOKING_PICKUP = "MH_INDIAPOST_BOOKING_PICKUP";
 	public static final String MH_INDIAPOST_ARTICLE_TRACKING = "MH_INDIAPOST_ARTICLE_TRACKING";
+	public static final String MH_INDIAPOST_CANCELLATION = "MH_INDIAPOST_CANCELLATION";
+	public static final String MH_INDIAPOST_LABEL = "MH_INDIAPOST_LABEL";
 	
 	public static final String MH_INPUT_PARAM_INPUT_PINCODE = "Input_Pincode";
 	public static final String ARTICLE_NUMBER = "articleNumber";
+	public static final String ARTICLE_ID = "articleId";
 	public static final String INDIAPOST_URL = "INDIAPOST_URL";
 	public static final String SOURCE_PINCODE = "sourcePincode";
 	public static final String DESTINATION_PINCODE = "destinationPincode";
@@ -284,7 +287,10 @@ public class WorkflowConstants {
 	public static final String ERR_NO_VALID_PINCODE = "No valid pincode available for the selection.";
 	public static final String ERR_INCORRECT_INVALID_INPUT = "Incorrect/Invalid input provided.";
 	public static final String ERR_NO_DATA_AVAILABLE = "No data available.";
-	public static final String RESPONSE_JSON_ARRAY = "responseJsonArray";
+	public static final String ERR_BOOKING_UNSUCCESSFUL = "Booking Unsuccessful.";
+	public static final String ERR_CANCEL_UNSUCCESSFUL = "Unable to cancel booking.";
+	public static final String RESPONSE = "response";
+	public static final String RESULT = "result";
 	public static final String WEIGHT = "weight";
 	public static final String LENGTH = "length";
 	public static final String BREADTH = "breadth";
@@ -370,6 +376,15 @@ public class WorkflowConstants {
 	public static final String IS_BOOKING_BYPASSED = "isBookingBypassed";
 	public static final String IS_BOOKING_INPUT_REQUIRED = "isBookingInputRequired";
 	public static final String INPUT_DATA = "inputData";
+	public static final String CANCELLED = "Cancelled";
+	public static final String USER = "USER";
+	public static final String DB_CONTRACT_NUMBER = "contract_number";
+	public static final String DB_INVOICE_NUMBERS = "invoiceNumbers";
+	public static final String DB_GEM_INVOICE_NO = "gemInvoiceNo";
+	public static final String DB_TRACKING_DETAILS = "tracking_details";
+	public static final String SELECT_INDIA_POST_BOOKING = "select_india_post_booking";
+	public static final String RECEIPCIENT_CITY= "receipcientCity";
+	public static final String RECEIPIENT_STATE= "receipcientState";
 	/* END changes for GEMFMT-1804 - Integration with India Post */ 
 	
 	private WorkflowConstants() {

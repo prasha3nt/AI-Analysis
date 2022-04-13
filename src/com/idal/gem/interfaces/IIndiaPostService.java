@@ -17,4 +17,7 @@ public interface IIndiaPostService {
 	public JSONObject retrieveTariff(String request) throws JSONException;
 	public JSONObject bookParcel(String request) throws JSONException;
 	public JSONObject trackArticle(String articleNumber) throws JSONException;
+	public JSONObject cancelBooking(String articleNumber) throws JSONException;
+	public JSONObject fetchDetails(String organizationId) throws JSONException;
+	public JSONObject downloadLabel(String request) throws JSONException;
 }

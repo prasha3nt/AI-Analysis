@@ -1111,8 +1111,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 					bookingData.add(trackingId);
 					bookingData.add(bookingResponseData.optString("refid"));
 					bookingData.add(bookingInputJsonArray.get(i));
-					bookingData.add(new Date());
-					bookingData.add(new Date());
+					bookingData.add(IndiaPostServiceHelperImpl.getCurrentDate());
+					bookingData.add(IndiaPostServiceHelperImpl.getCurrentDate());
 					bookingDetails.add(bookingData);
 				}
 

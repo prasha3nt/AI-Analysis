@@ -8,7 +8,10 @@
  */
 package com.idal.gem.service;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,9 +64,8 @@ public class IndiaPostServiceHelperImpl {
 					&& null != responseJson.get(WorkflowConstants.MH_RESPONSE)) {
 				JSONObject responseJsonObject = (JSONObject) responseJson.get(WorkflowConstants.MH_RESPONSE);
 				if (responseJsonObject.has(WorkflowConstants.MH_EXT_SYS_RESPONSE)) {
-					JSONArray responseJsonArray = (JSONArray) responseJsonObject
-							.getJSONArray(WorkflowConstants.MH_EXT_SYS_RESPONSE);
-					responseMap.put(WorkflowConstants.RESPONSE_JSON_ARRAY, responseJsonArray);
+					responseMap.put(WorkflowConstants.RESPONSE, responseJsonObject
+							.get(WorkflowConstants.MH_EXT_SYS_RESPONSE));
 				}
 			}
 		} else {
@@ -379,6 +381,120 @@ public class IndiaPostServiceHelperImpl {
 		return validationMessage;
 	}
 	
+	protected static String isOrganizationIdValid(String articleNumber) {
+		String validationMessage = WorkflowConstants.SUCCESS;
+		if (!isValidAlphanumeric(articleNumber)) {
+			validationMessage = WorkflowConstants.ERR_INCORRECT_INVALID_INPUT;
+		}
+		return validationMessage;
+	}
+	
+	protected static String isLabelDataValid(JSONObject labelInput) throws JSONException {
+		String validationMessage = WorkflowConstants.FAILURE;
+		if(null != labelInput) {
+			List<String> pincodeDataValidationList = new ArrayList<>();
+			List<String> decimalDataValidationList = new ArrayList<>();
+			List<String> stringDataValidationList = new ArrayList<>();
+			
+			String senderPincode = labelInput.optString(WorkflowConstants.SENDER_PINCODE);
+			pincodeDataValidationList.add(senderPincode);
+			String receipientPincode = labelInput.optString(WorkflowConstants.RECEIPIENT_PINCODE);
+			pincodeDataValidationList.add(receipientPincode);
+			
+			String articleNumber = labelInput.optString(WorkflowConstants.ARTICLE_NUMBER);
+			stringDataValidationList.add(articleNumber);
+			
+			String service = labelInput.optString(WorkflowConstants.SERVICE);
+			stringDataValidationList.add(service);
+			
+			String senderName = labelInput.optString(WorkflowConstants.SENDER_NAME);
+			stringDataValidationList.add(senderName);
+
+
+			String senderAddressLine1 = labelInput.optString(WorkflowConstants.SENDER_ADDRESS_LINE1);
+			stringDataValidationList.add(senderAddressLine1);
+
+			String senderAddressLine2 = labelInput.optString(WorkflowConstants.SENDER_ADDRESS_LINE2);
+			stringDataValidationList.add(senderAddressLine2);
+			
+			if (labelInput.has(WorkflowConstants.SENDER_ADDRESS_LINE3)) {
+				String senderAddressLine3 = labelInput.optString(WorkflowConstants.SENDER_ADDRESS_LINE3);
+				stringDataValidationList.add(senderAddressLine3);
+			}
+			
+			String senderCity = labelInput.optString(WorkflowConstants.SENDER_CITY);
+			stringDataValidationList.add(senderCity);
+			
+			if (labelInput.has(WorkflowConstants.SENDER_MOBILE)) {
+				String senderMobile = labelInput.optString(WorkflowConstants.SENDER_MOBILE);
+				stringDataValidationList.add(senderMobile);
+			}
+			
+			String nameOfReceipient = labelInput.optString(WorkflowConstants.NAME_OF_RECEIPIENT);
+			stringDataValidationList.add(nameOfReceipient);
+
+			String receipientAddressLine1 = labelInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE1);
+			stringDataValidationList.add(receipientAddressLine1);
+
+			String receipientAddressLine2 = labelInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE2);
+			stringDataValidationList.add(receipientAddressLine2);
+			
+			if (labelInput.has(WorkflowConstants.RECEIPIENT_ADDRESS_LINE3)) {
+				String receipientAddressLine3 = labelInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE3);
+				stringDataValidationList.add(receipientAddressLine3);
+			}
+			
+			String receipcientCity = labelInput.optString(WorkflowConstants.RECEIPCIENT_CITY);
+			stringDataValidationList.add(receipcientCity);
+			
+			if (labelInput.has(WorkflowConstants.RECEIPIENT_STATE)) {
+				String receipientState = labelInput.optString(WorkflowConstants.RECEIPIENT_STATE);
+				stringDataValidationList.add(receipientState);
+			}
+			
+			if (labelInput.has(WorkflowConstants.RECEIPIENT_COUNTRY)) {
+				String receipientCountry = labelInput.optString(WorkflowConstants.RECEIPIENT_COUNTRY);
+				stringDataValidationList.add(receipientCountry);
+			}
+			
+			if (labelInput.has(WorkflowConstants.RECEIPIENT_MOBILE)) {
+				String receipientMobile = labelInput.optString(WorkflowConstants.RECEIPIENT_MOBILE);
+				stringDataValidationList.add(receipientMobile);
+			}
+			
+			String weight = labelInput.optString(WorkflowConstants.WEIGHT);
+			decimalDataValidationList.add(weight);
+			
+			if (labelInput.has(WorkflowConstants.LENGTH)) {
+				String length = labelInput.optString(WorkflowConstants.LENGTH);
+				decimalDataValidationList.add(length);
+			}
+			
+			if (labelInput.has(WorkflowConstants.BREADTH)) {
+				String breadth = labelInput.optString(WorkflowConstants.BREADTH);
+				decimalDataValidationList.add(breadth);
+			}
+			
+			if (labelInput.has(WorkflowConstants.HEIGHT)) {
+				String height = labelInput.optString(WorkflowConstants.HEIGHT);
+				decimalDataValidationList.add(height);
+			}
+			
+			if (labelInput.has(WorkflowConstants.CUSTOMER_ID)) {
+				String customerId = labelInput.optString(WorkflowConstants.CUSTOMER_ID);
+				stringDataValidationList.add(customerId);
+			}
+
+			if (isInputArrayObjectInValid(pincodeDataValidationList, WorkflowConstants.PINCODE)
+					|| isInputArrayObjectInValid(decimalDataValidationList, WorkflowConstants.DECIMAL)
+					|| isInputArrayObjectInValid(stringDataValidationList, WorkflowConstants.STRING)) {
+				return WorkflowConstants.ERR_INCORRECT_INVALID_INPUT;
+			}
+			validationMessage = WorkflowConstants.SUCCESS;
+		}
+		return validationMessage;
+	}
+	
 	protected static boolean isValidPinCode(String pincode) {
 		String regex = "^[1-9][0-9]{5}$";
 		if (org.apache.commons.lang.StringUtils.isBlank(pincode)) {
@@ -415,4 +531,9 @@ public class IndiaPostServiceHelperImpl {
 		return response;
 	}
 
+	protected static String getCurrentDate() {
+		DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+		Date date = new Date();
+		return dateFormat.format(date);
+	}
 }
