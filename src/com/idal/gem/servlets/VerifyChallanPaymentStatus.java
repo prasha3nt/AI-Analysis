@@ -13,6 +13,8 @@ import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -102,6 +104,9 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 		String lClientId = ConfigReader.getProperty("EPBG_PAYMENT_GATEWAY_CLIENT_ID");
 		String lClientToken = ConfigReader.getProperty("EPBG_PAYMENT_GATEWAY_CLIENT_TOKEN");
 		String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
+		LocalDate lPaymentStatusCutOff = StringUtils
+				.getDateFromString(ConfigReader.getProperty("VERIFY_PAYMENT_STATUS_CUTOFF")).toInstant()
+				.atZone(ZoneId.systemDefault()).toLocalDate();
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
@@ -139,11 +144,17 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 						}
 						String lChallanNumber = lDataList.get(i).get("CHALLAN_NUMBER").toString();
 						String lPaymentStatus = lDataList.get(i).get("TRANSACTION_STATUS").toString();
+						LocalDate lTransactionRequestDate = StringUtils
+								.getDateFromString(lDataList.get(i).get("REQUEST_DATE").toString(), "yyyy-MM-dd HH:mm:ss").toInstant()
+								.atZone(ZoneId.systemDefault()).toLocalDate();
 
 						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
 							lBankTransactionId = "";
 						} else {
 							lChallanNumber = "";
+							if(lTransactionRequestDate.isAfter(lPaymentStatusCutOff)) {
+								continue;
+							}
 						}
 
 						String lRequestDate = String.valueOf(new Date().getTime());
