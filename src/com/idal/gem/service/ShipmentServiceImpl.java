@@ -3399,7 +3399,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 													}
 												} else if (lCategoryExcluded.equalsIgnoreCase("yes")) {
 													if (lTurnOverAmount.compareTo(leInvoiceTurnOverAmountLimit) >= 0) {
-														lResponse.put("showEInvoiceUpload", true);
+														//GEMOMSUP-5110
+														lResponse.put("showEInvoiceUpload", false);
 														lResponse.put("declarationType", "2");
 													} else {
 														lResponse.put("showEInvoiceUpload", false);
