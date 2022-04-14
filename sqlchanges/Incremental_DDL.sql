@@ -1971,4 +1971,10 @@ INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`
 
 INSERT INTO `fulfilment_prod`.`configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('NEW_TRANSACTION_CHARGE_CUTOFF', '2022-04-01T00:00:00', 'Y', 'Y');
 ----------------------------GEMFMT-1902----------------------------
+----------------------------GEMFMT-1904----------------------------
+ALTER TABLE seller
+ADD COLUMN `is_cpse` TINYINT(1) NULL DEFAULT NULL;
+ALTER TABLE buyer
+ADD COLUMN `is_cpse` TINYINT(1) NULL DEFAULT NULL;
+----------------------------GEMFMT-1904----------------------------
 
