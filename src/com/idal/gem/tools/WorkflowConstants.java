@@ -286,6 +286,7 @@ public class WorkflowConstants {
 	public static final String DESTINATION_INDIA_POST = "destination";
 	public static final String ERR_NO_VALID_PINCODE = "No valid pincode available for the selection.";
 	public static final String ERR_INCORRECT_INVALID_INPUT = "Incorrect/Invalid input provided.";
+	public static final String ERR_FAILURE = "We were not able to complete your request due to a system error. Please try again later.";
 	public static final String ERR_NO_DATA_AVAILABLE = "No data available.";
 	public static final String ERR_BOOKING_UNSUCCESSFUL = "Booking Unsuccessful.";
 	public static final String ERR_CANCEL_UNSUCCESSFUL = "Unable to cancel booking.";
@@ -382,9 +383,13 @@ public class WorkflowConstants {
 	public static final String DB_INVOICE_NUMBERS = "invoiceNumbers";
 	public static final String DB_GEM_INVOICE_NO = "gemInvoiceNo";
 	public static final String DB_TRACKING_DETAILS = "tracking_details";
-	public static final String SELECT_INDIA_POST_BOOKING = "select_india_post_booking";
 	public static final String RECEIPCIENT_CITY= "receipcientCity";
 	public static final String RECEIPIENT_STATE= "receipcientState";
+	public static final String URL= "URL";
+
+	public static final String QUERY_SELECT_BOOKING = "select_india_post_booking";
+	public static final String QUERY_UPDATE_LABEL = "update_india_post_label";
+	public static final String QUERY_CANCEL_BOOKING = "cancel_india_post_booking";
 	/* END changes for GEMFMT-1804 - Integration with India Post */ 
 	
 	private WorkflowConstants() {

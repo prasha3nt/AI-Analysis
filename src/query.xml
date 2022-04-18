@@ -860,6 +860,12 @@
 		select `contract_number`, `gemInvoiceNo`, `article_id`, `ref_id`, `booking_status`, `booking_data`, `label` from `india_post_booking` where `ref_id`=?
 	]]>
 	</query>
+	
+	<query name="update_india_post_label">
+	<![CDATA[
+		UPDATE `india_post_booking` set `label`=? where `article_id`=?
+	]]>
+	</query>
 	<!-- END Changes for Integration with India Post - GEMFMT-1804 -->
 	</query>
 </queries>

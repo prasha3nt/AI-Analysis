@@ -23,7 +23,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import com.google.gson.JsonArray;
+import com.google.common.base.CaseFormat;
 import com.idal.gem.interfaces.IIndiaPostService;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
@@ -66,7 +66,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			
 		} catch (Exception e) {
 			logger.error("Exception in searchPincode :: ", e);
-				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, e.getMessage(), response);
+				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, WorkflowConstants.ERR_FAILURE, response);
 		}
 
 		logger.debug("Leaving IndiaPostServiceImpl searchPincode :: lResponse :: " + response);
@@ -147,7 +147,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			
 		} catch (Exception e) {
 			logger.error("Exception in retrieveTariff :: ", e);
-				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, e.getMessage(), response);
+				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, WorkflowConstants.ERR_FAILURE, response);
 		}
 
 		logger.debug("Leaving IndiaPostServiceImpl retrieveTariff :: lResponse :: " + response);
@@ -259,7 +259,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			}
 		} catch (Exception e) {
 			logger.error("Exception in bookParcel :: ", e);
-				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, e.getMessage(), response);
+				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, WorkflowConstants.ERR_FAILURE, response);
 		}
 
 		logger.debug("Leaving IndiaPostServiceImpl bookParcel :: lResponse :: " + response);
@@ -451,7 +451,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			
 		} catch (Exception e) {
 			logger.error("Exception in organizationId :: ", e);
-				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, e.getMessage(), response);
+				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, WorkflowConstants.ERR_FAILURE, response);
 		}
 
 		logger.debug("Leaving IndiaPostServiceImpl organizationId :: lResponse :: " + response);
@@ -472,7 +472,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		try {
 			lTransactionmanager.begin();
 			lConnection = lServiceUtil.getConnection();
-			String lStrUpdateIndiaPostBooking = QueryHelper.getQueryByName(WorkflowConstants.SELECT_INDIA_POST_BOOKING);
+			String lStrUpdateIndiaPostBooking = QueryHelper.getQueryByName(WorkflowConstants.QUERY_SELECT_BOOKING);
 			List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(organizationId);
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrUpdateIndiaPostBooking, lQueryParams);
@@ -504,7 +504,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			try {
 				lTransactionmanager.rollback();
 			} catch (Exception e) {
-				logger.fatal("Unable to rollback connection in finally block of fetchBookingDetails", e);
+				logger.fatal("Unable to rollback connection in finally block of fetchBookingDetails :: ", e);
 			}
 			if (lConnection != null) {
 				try {
@@ -512,7 +512,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 					lmDataAccessObject.setConnection(null);
 					lConnection = null;
 				} catch (SQLException e) {
-					logger.fatal("Unable to close connection " + e.getMessage());
+					logger.fatal("Unable to close connection of fetchBookingDetails :: " + e.getMessage());
 				}
 			}
 		}
@@ -574,7 +574,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			
 		} catch (Exception e) {
 			logger.error("Exception in trackArticle :: ", e);
-				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, e.getMessage(), response);
+				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, WorkflowConstants.ERR_FAILURE, response);
 		}
 
 		logger.debug("Leaving IndiaPostServiceImpl trackArticle :: lResponse :: " + response);
@@ -630,7 +630,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			
 		} catch (Exception e) {
 			logger.error("Exception in cancelBooking :: ", e);
-			response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, e.getMessage(), response);
+			response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, WorkflowConstants.ERR_FAILURE, response);
 		}
 
 		logger.debug("Leaving IndiaPostServiceImpl cancelBooking :: lResponse :: " + response);
@@ -682,7 +682,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		try {
 			lTransactionmanager.begin();
 			lConnection = lServiceUtil.getConnection();
-			String lStrUpdateIndiaPostBooking = QueryHelper.getQueryByName("cancel_india_post_booking");
+			String lStrUpdateIndiaPostBooking = QueryHelper.getQueryByName(WorkflowConstants.QUERY_CANCEL_BOOKING);
 			List<Object> lQueryParams = new ArrayList<>();
 			lQueryParams.add(WorkflowConstants.CANCELLED);
 			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate());
@@ -692,12 +692,12 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			updateStatus = lmDataAccessObject.executeUpdate(lStrUpdateIndiaPostBooking, lQueryParams);
 
 		} catch (Exception e) {
-			logger.fatal("Exception in updateIndiaPostDetails :: ", e);
+			logger.fatal("Exception in cancelArticleBooking :: ", e);
 		} finally {
 			try {
 				lTransactionmanager.rollback();
 			} catch (Exception e) {
-				logger.fatal("Unable to rollback connection in finally block of updateIndiaPostDetails", e);
+				logger.fatal("Unable to rollback connection in finally block of cancelArticleBooking :: ", e);
 			}
 			if (lConnection != null) {
 				try {
@@ -705,7 +705,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 					lmDataAccessObject.setConnection(null);
 					lConnection = null;
 				} catch (Exception e) {
-					logger.fatal("Unable to close connection " + e.getMessage());
+					logger.fatal("Unable to close connection of cancelArticleBooking :: " + e.getMessage());
 				}
 			}
 		}
@@ -729,7 +729,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			
 		} catch (Exception e) {
 			logger.error("Exception in downloadLabel :: ", e);
-				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, e.getMessage(), response);
+				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, WorkflowConstants.ERR_FAILURE, response);
 		}
 
 		logger.debug("Leaving IndiaPostServiceImpl downloadLabel :: lResponse :: " + response);
@@ -764,11 +764,14 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 				while (keys.hasNext()) {
 					String key = keys.next();
 					String value = labelDetails.getString(key);
-					labelData.put(key.replaceAll(WorkflowConstants.SPACE, WorkflowConstants.UNDERSCORE)
-							.replaceAll(WorkflowConstants.DASH, WorkflowConstants.UNDERSCORE)
-							.replaceAll(WorkflowConstants.FORWARD_SLASH, WorkflowConstants.UNDERSCORE), value);
+					labelData.put(key, value);
 				}
 				labelDataArray.put(labelData);
+				String articleNumber = CaseFormat.LOWER_CAMEL.to(CaseFormat.UPPER_CAMEL, WorkflowConstants.ARTICLE_NUMBER);
+				if(labelData.has(articleNumber) && labelData.has(WorkflowConstants.URL)) {
+					int updateStatus = updateLabelData(labelData.getString(articleNumber), labelData.getString(WorkflowConstants.URL));
+					logger.debug("Label update status for "+ labelData.getString(articleNumber) +" :: "+updateStatus);
+				}
 			}
 			response.put(WorkflowConstants.DATA, labelDataArray);
 			
@@ -836,5 +839,42 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			
 		}
 		return labelData;
+	}
+	
+	private int updateLabelData(String articleNumber, String labelUrl) {
+
+		TransactionManager lTransactionmanager = new TransactionManager();
+		Connection lConnection = null;
+		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+
+		int updateStatus = 0;
+		try {
+			lTransactionmanager.begin();
+			lConnection = lServiceUtil.getConnection();
+			String lStrUpdateIndiaPostBooking = QueryHelper.getQueryByName(WorkflowConstants.QUERY_UPDATE_LABEL);
+			List<String> lQueryParams = new ArrayList<>();
+			lQueryParams.add(labelUrl);
+			lQueryParams.add(articleNumber);
+			updateStatus = lmDataAccessObject.executeUpdate(lStrUpdateIndiaPostBooking, lQueryParams);
+		} catch (Exception e) {
+			logger.fatal("Exception in updateLabelData :: ", e);
+		} finally {
+			try {
+				lTransactionmanager.rollback();
+			} catch (Exception e) {
+				logger.fatal("Unable to rollback connection in finally block of updateLabelData :: ", e);
+			}
+			if (lConnection != null) {
+				try {
+					lConnection.close();
+					lmDataAccessObject.setConnection(null);
+					lConnection = null;
+				} catch (Exception e) {
+					logger.fatal("Unable to close connection of updateLabelData :: " + e.getMessage());
+				}
+			}
+		}
+		return updateStatus;
 	}
 }

@@ -410,14 +410,13 @@ public class IndiaPostServiceHelperImpl {
 			String senderName = labelInput.optString(WorkflowConstants.SENDER_NAME);
 			stringDataValidationList.add(senderName);
 
-
 			String senderAddressLine1 = labelInput.optString(WorkflowConstants.SENDER_ADDRESS_LINE1);
 			stringDataValidationList.add(senderAddressLine1);
 
 			String senderAddressLine2 = labelInput.optString(WorkflowConstants.SENDER_ADDRESS_LINE2);
 			stringDataValidationList.add(senderAddressLine2);
 			
-			if (labelInput.has(WorkflowConstants.SENDER_ADDRESS_LINE3)) {
+			if (labelInput.has(WorkflowConstants.SENDER_ADDRESS_LINE3) && StringUtils.isNotEmpty(labelInput.optString(WorkflowConstants.SENDER_ADDRESS_LINE3))) {
 				String senderAddressLine3 = labelInput.optString(WorkflowConstants.SENDER_ADDRESS_LINE3);
 				stringDataValidationList.add(senderAddressLine3);
 			}
@@ -425,7 +424,7 @@ public class IndiaPostServiceHelperImpl {
 			String senderCity = labelInput.optString(WorkflowConstants.SENDER_CITY);
 			stringDataValidationList.add(senderCity);
 			
-			if (labelInput.has(WorkflowConstants.SENDER_MOBILE)) {
+			if (labelInput.has(WorkflowConstants.SENDER_MOBILE) && StringUtils.isNotEmpty(labelInput.optString(WorkflowConstants.SENDER_MOBILE))) {
 				String senderMobile = labelInput.optString(WorkflowConstants.SENDER_MOBILE);
 				stringDataValidationList.add(senderMobile);
 			}
@@ -439,7 +438,7 @@ public class IndiaPostServiceHelperImpl {
 			String receipientAddressLine2 = labelInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE2);
 			stringDataValidationList.add(receipientAddressLine2);
 			
-			if (labelInput.has(WorkflowConstants.RECEIPIENT_ADDRESS_LINE3)) {
+			if (labelInput.has(WorkflowConstants.RECEIPIENT_ADDRESS_LINE3) && StringUtils.isNotEmpty(labelInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE3))) {
 				String receipientAddressLine3 = labelInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE3);
 				stringDataValidationList.add(receipientAddressLine3);
 			}
@@ -457,7 +456,7 @@ public class IndiaPostServiceHelperImpl {
 				stringDataValidationList.add(receipientCountry);
 			}
 			
-			if (labelInput.has(WorkflowConstants.RECEIPIENT_MOBILE)) {
+			if (labelInput.has(WorkflowConstants.RECEIPIENT_MOBILE) && StringUtils.isNotEmpty(labelInput.optString(WorkflowConstants.RECEIPIENT_MOBILE))) {
 				String receipientMobile = labelInput.optString(WorkflowConstants.RECEIPIENT_MOBILE);
 				stringDataValidationList.add(receipientMobile);
 			}
@@ -465,22 +464,22 @@ public class IndiaPostServiceHelperImpl {
 			String weight = labelInput.optString(WorkflowConstants.WEIGHT);
 			decimalDataValidationList.add(weight);
 			
-			if (labelInput.has(WorkflowConstants.LENGTH)) {
+			if (labelInput.has(WorkflowConstants.LENGTH) && StringUtils.isNotEmpty(labelInput.optString(WorkflowConstants.LENGTH))) {
 				String length = labelInput.optString(WorkflowConstants.LENGTH);
 				decimalDataValidationList.add(length);
 			}
 			
-			if (labelInput.has(WorkflowConstants.BREADTH)) {
+			if (labelInput.has(WorkflowConstants.BREADTH) && StringUtils.isNotEmpty(labelInput.optString(WorkflowConstants.BREADTH))) {
 				String breadth = labelInput.optString(WorkflowConstants.BREADTH);
 				decimalDataValidationList.add(breadth);
 			}
 			
-			if (labelInput.has(WorkflowConstants.HEIGHT)) {
+			if (labelInput.has(WorkflowConstants.HEIGHT) && StringUtils.isNotEmpty(labelInput.optString(WorkflowConstants.HEIGHT))) {
 				String height = labelInput.optString(WorkflowConstants.HEIGHT);
 				decimalDataValidationList.add(height);
 			}
 			
-			if (labelInput.has(WorkflowConstants.CUSTOMER_ID)) {
+			if (labelInput.has(WorkflowConstants.CUSTOMER_ID) && StringUtils.isNotEmpty(labelInput.optString(WorkflowConstants.CUSTOMER_ID))) {
 				String customerId = labelInput.optString(WorkflowConstants.CUSTOMER_ID);
 				stringDataValidationList.add(customerId);
 			}

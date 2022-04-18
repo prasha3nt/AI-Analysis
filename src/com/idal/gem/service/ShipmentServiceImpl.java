@@ -33,6 +33,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.ResponseBuilder;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONArray;
@@ -647,6 +648,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lTransactionmanager.begin();
 			lConnection = lServiceUtil.getConnection();
 			lmDataAccessObject.setConnection(lConnection);
+			
 			String lStrInsertShipment = QueryHelper.getQueryByName("insert_shipment_for_shipmentDispatch");
 			String lStrInsertShipmentItem = QueryHelper.getQueryByName("insert_shipmentItem_for_shipmentDispatch");
 
@@ -1092,12 +1094,13 @@ public class ShipmentServiceImpl implements IShipmentService {
 			pShipment.setWfStatus("");
 
 			/* START Changes for Integration with India Post - GEMFMT-1804 */
+			List<String> trackingIds = null;
 			if(isIndiaPostBookingSuccess) {
 				String lStrInsertIndiaPostBooking = QueryHelper.getQueryByName("insert_india_post_booking");
 				List<List> bookingDetails = new ArrayList<List>();
 				List bookingData = null;
 
-				List<String> trackingIds = new ArrayList();
+				trackingIds = new ArrayList();
 				for (int i = 0; i < bookingJsonArray.length(); i++) {
 					JSONObject bookingResponseData = bookingJsonArray.getJSONObject(i);
 					bookingData = new ArrayList();
@@ -1110,7 +1113,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					trackingIds.add(trackingId);
 					bookingData.add(trackingId);
 					bookingData.add(bookingResponseData.optString("refid"));
-					bookingData.add(bookingInputJsonArray.get(i));
+					bookingData.add(bookingInputJsonArray.get(i).toString());
 					bookingData.add(IndiaPostServiceHelperImpl.getCurrentDate());
 					bookingData.add(IndiaPostServiceHelperImpl.getCurrentDate());
 					bookingDetails.add(bookingData);
@@ -1123,12 +1126,17 @@ public class ShipmentServiceImpl implements IShipmentService {
 						throw new SystemException("929", "");
 					}
 				}
-				lResponse.put("indiaPostTrackingIds", trackingIds.toString());
 			}
 			/* END Changes for Integration with India Post - GEMFMT-1804 */
 			
 			lResponse = updateAndRoute(pShipment);			
 			lResponse.put("gemInvoiceNo", lGemInvoiceNumber);
+			/* START Changes for Integration with India Post - GEMFMT-1804 */
+			if(isIndiaPostBookingSuccess && CollectionUtils.isNotEmpty(trackingIds)) {
+				lResponse.put("indiaPostTrackingIds", org.apache.commons.lang.StringUtils.join(trackingIds, ", "));
+			}
+			/* END Changes for Integration with India Post - GEMFMT-1804 */
+			
 			lTransactionmanager.commit();
 		
 		}catch (SQLException e) {
