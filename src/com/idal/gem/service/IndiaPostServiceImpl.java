@@ -41,9 +41,6 @@ import com.polaris.tools.LMDataAccessObject;
 public class IndiaPostServiceImpl implements IIndiaPostService {
 	private static final Logger logger = LogManager.getLogger();
 
-	/**
-	 * 
-	 */
 	@Override
 	public JSONObject searchPincode(String request) throws JSONException {
 		logger.debug("Entering in IndiaPostServiceImpl searchPincode : " + request);
@@ -55,13 +52,13 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			String destinationPincode = inputJson.optString(WorkflowConstants.DESTINATION_PINCODE, WorkflowConstants.EMPTY_STRING).trim();
 			String validationMessage = IndiaPostServiceHelperImpl.isPincodeValid(sourcePincode, destinationPincode);
 			
-			if(validationMessage.equals(WorkflowConstants.STATUS_SUCCESS)) {
+			if(validationMessage.equals(WorkflowConstants.SUCCESS)) {
 				response = retrievePincodeData(sourcePincode, WorkflowConstants.SOURCE_PINCODES, response);
-				if(response.get(WorkflowConstants.RESPONSE_CODE).equals(WorkflowConstants.STATUS_SUCCESS)) {
+				if(response.get(WorkflowConstants.RESPONSE_CODE).equals(WorkflowConstants.SUCCESS)) {
 					response = retrievePincodeData(destinationPincode, WorkflowConstants.DESTINATION_PINCODES, response);
 				}
 			}else {
-				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.SUCCESS, validationMessage, response);
+				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, validationMessage, response);
 			}
 			
 		} catch (Exception e) {
@@ -73,6 +70,16 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return response;
 	}
 	
+	/**
+	 * Method to create request from input parameters - pincodes and
+	 * create response data from the client response received from India Post through MH systems.
+	 * 
+	 * @param pincode
+	 * @param pincodeType
+	 * @param response
+	 * @return
+	 * @throws JSONException
+	 */
 	private JSONObject retrievePincodeData(String pincode, String pincodeType, JSONObject response)
 			throws JSONException {
 
@@ -127,9 +134,6 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return response;
 	}
 	
-	/**
-	 * 
-	 */
 	@Override
 	public JSONObject retrieveTariff(String request) throws JSONException {
 		logger.debug("Entering in IndiaPostServiceImpl retrieveTariff : " + request);
@@ -139,10 +143,10 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			JSONArray tariffInputJsonArr = new JSONArray(request);
 			String validationMessage = IndiaPostServiceHelperImpl.isTariffDataValid(tariffInputJsonArr);
 			
-			if(validationMessage.equals(WorkflowConstants.STATUS_SUCCESS)) {
+			if(validationMessage.equals(WorkflowConstants.SUCCESS)) {
 				response = retrieveTariffData(tariffInputJsonArr);
 			}else {
-				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.SUCCESS, validationMessage, response);
+				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, validationMessage, response);
 			}
 			
 		} catch (Exception e) {
@@ -154,6 +158,14 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return response;
 	}
 	
+	/**
+	 * Method to create request from input parameters - pincodes and dimension details and create response data for the tariff details 
+	 * received from the client response from India Post.
+	 * 
+	 * @param tariffInputJsonArr
+	 * @return
+	 * @throws JSONException
+	 */
 	private JSONObject retrieveTariffData(JSONArray tariffInputJsonArr) throws JSONException {
 
 		JSONObject response = new JSONObject();
@@ -198,6 +210,13 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return response;
 	}
 	
+	/**
+	 * Method to map the input received post validation to the expected client request type input for tariff
+	 * 
+	 * @param tariffInputJsonArr
+	 * @return
+	 * @throws JSONException
+	 */
 	private JSONArray mapTariffData(JSONArray tariffInputJsonArr) throws JSONException {
 		JSONArray tariffJsonArr = null;
 		if(null != tariffInputJsonArr && tariffInputJsonArr.length() > 0) {
@@ -235,9 +254,6 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return tariffJsonArr;
 	}
 
-	/**
-	 * 
-	 */
 	@Override
 	public JSONObject bookParcel(String request) throws JSONException {
 		logger.debug("Entering in IndiaPostServiceImpl bookParcel : " + request);
@@ -247,15 +263,15 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			JSONObject bookingInput =new JSONObject(request);
 			String validationMessage = IndiaPostServiceHelperImpl.isBookingDataValid(bookingInput);
 			
-			if(validationMessage.equals(WorkflowConstants.STATUS_SUCCESS)) {
+			if(validationMessage.equals(WorkflowConstants.SUCCESS)) {
 				boolean isBookingBypassed = bookingInput.optBoolean(WorkflowConstants.IS_BOOKING_BYPASSED);
 				if(isBookingBypassed) {
-					response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.STATUS_SUCCESS, validationMessage, response);
+					response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.SUCCESS, validationMessage, response);
 				}else {
 					response = submitBookingDetails(bookingInput);
 				}
 			}else {
-				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.SUCCESS, validationMessage, response);
+				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, validationMessage, response);
 			}
 		} catch (Exception e) {
 			logger.error("Exception in bookParcel :: ", e);
@@ -266,6 +282,14 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return response;
 	}
 	
+	/**
+	 * Method to create request from input parameters - pincode, package dimensions, sender details, receiver and/or pickup details and create response data 
+	 * based on success/failure received from the client response from India post.
+	 * 
+	 * @param bookingInput
+	 * @return
+	 * @throws JSONException
+	 */
 	public JSONObject submitBookingDetails(JSONObject bookingInput) throws JSONException {
 
 		JSONObject response = new JSONObject();
@@ -324,6 +348,14 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return response;
 	}
 	
+	/**
+	 * Method to map the input received post validation to the expected client request type input
+	 * 
+	 * @param bookingType
+	 * @param bookingInput
+	 * @return
+	 * @throws JSONException
+	 */
 	private JSONArray mapBookingData(String bookingType, JSONObject bookingInput) throws JSONException {
 		JSONArray bookingJsonArr = null;
 		
@@ -443,10 +475,10 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		try {
 			String validationMessage = IndiaPostServiceHelperImpl.isOrganizationIdValid(organizationId);
 			
-			if(validationMessage.equals(WorkflowConstants.STATUS_SUCCESS)) {
+			if(validationMessage.equals(WorkflowConstants.SUCCESS)) {
 				response = fetchBookingDetails(organizationId, response);
 			}else {
-				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.SUCCESS, validationMessage, response);
+				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, validationMessage, response);
 			}
 			
 		} catch (Exception e) {
@@ -458,6 +490,15 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return response;
 	}
 	
+	/**
+	 * Method to create request from input parameters - organizationId and create response based on data
+	 * received from India post.
+	 * 
+	 * @param organizationId
+	 * @param response
+	 * @return
+	 * @throws JSONException
+	 */
 	private JSONObject fetchBookingDetails(String organizationId, JSONObject response)
 			throws JSONException {
 
@@ -521,6 +562,15 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return response;
 	}
 	
+	/**
+	 * Method to restructure the data received from database to the desired JSON output
+	 * 
+	 * @param lDataList
+	 * @param bookingGroupId
+	 * @param listId
+	 * @return
+	 * @throws JSONException
+	 */
 	@SuppressWarnings("unchecked")
 	private JSONArray mapBookingDetails(JSONArray lDataList, String bookingGroupId, String listId) throws JSONException {
 		JSONObject bookingDetailsData = new JSONObject();
@@ -555,9 +605,6 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return bookingDetailsArr;
 	}
 	
-	/**
-	 * 
-	 */
 	@Override
 	public JSONObject trackArticle(String articleNumber) throws JSONException {
 		logger.debug("Entering in IndiaPostServiceImpl trackArticle : " + articleNumber);
@@ -566,10 +613,10 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		try {
 			String validationMessage = IndiaPostServiceHelperImpl.isTrackingIdValid(articleNumber);
 			
-			if(validationMessage.equals(WorkflowConstants.STATUS_SUCCESS)) {
+			if(validationMessage.equals(WorkflowConstants.SUCCESS)) {
 				response = retrieveArticleDetails(articleNumber, response);
 			}else {
-				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.SUCCESS, validationMessage, response);
+				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, validationMessage, response);
 			}
 			
 		} catch (Exception e) {
@@ -581,6 +628,15 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return response;
 	}
 	
+	/**
+	 * Method to create request from input parameters - articleNumber and create response based on data
+	 * received from India post.
+	 * 
+	 * @param articleNumber
+	 * @param response
+	 * @return
+	 * @throws JSONException
+	 */
 	private JSONObject retrieveArticleDetails(String articleNumber, JSONObject response)
 			throws JSONException {
 
@@ -622,10 +678,10 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		try {
 			String validationMessage = IndiaPostServiceHelperImpl.isTrackingIdValid(articleNumber);
 			
-			if(validationMessage.equals(WorkflowConstants.STATUS_SUCCESS)) {
+			if(validationMessage.equals(WorkflowConstants.SUCCESS)) {
 				response = cancelArticleBooking(articleNumber, response);
 			}else {
-				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.SUCCESS, validationMessage, response);
+				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, validationMessage, response);
 			}
 			
 		} catch (Exception e) {
@@ -637,6 +693,15 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return response;
 	}
 	
+	/**
+	 * Method to create request from input parameters - articleNumber and create response based on data
+	 * received from India post.
+	 * 
+	 * @param articleNumber
+	 * @param response
+	 * @return
+	 * @throws JSONException
+	 */
 	private JSONObject cancelArticleBooking(String articleNumber, JSONObject response)
 			throws JSONException {
 
@@ -671,6 +736,12 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return response;
 	}
 	
+	/**
+	 * Method to update the database for the particular articleNumber post cancellation of booking.
+	 *  
+	 * @param articleNumber
+	 * @return
+	 */
 	private int cancelArticleBooking(String articleNumber) {
 
 		TransactionManager lTransactionmanager = new TransactionManager();
@@ -736,6 +807,14 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return response;
 	}
 	
+	/**
+	 * Method to create request from input parameters - label details and create response based on data
+	 * received from India post.
+	 * 
+	 * @param labelInput
+	 * @return
+	 * @throws JSONException
+	 */
 	public JSONObject submitLabelData(JSONObject labelInput) throws JSONException {
 		JSONObject response = new JSONObject();
 		String responseCode = WorkflowConstants.FAILURE;
@@ -784,6 +863,13 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return response;
 	}
 	
+	/**
+	 * Method to map the input received post validation to the expected client request type input
+	 * 
+	 * @param labelInput
+	 * @return
+	 * @throws JSONException
+	 */
 	private JSONObject mapLabelData(JSONObject labelInput) throws JSONException {
 		JSONObject labelData = new JSONObject();
 		
@@ -841,6 +927,13 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		return labelData;
 	}
 	
+	/**
+	 * Method to update the database for the particular articleNumber with label link post generation of label. 
+	 * 
+	 * @param articleNumber
+	 * @param labelUrl
+	 * @return
+	 */
 	private int updateLabelData(String articleNumber, String labelUrl) {
 
 		TransactionManager lTransactionmanager = new TransactionManager();

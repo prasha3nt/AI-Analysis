@@ -45,6 +45,15 @@ public class IndiaPostServiceHelperImpl {
 
 	private static final Logger logger = LogManager.getLogger();
 
+	/**
+	 * Helper method to send client request and receive client response.
+	 * 
+	 * @param requestJson
+	 * @param responseCode
+	 * @param responseMessage
+	 * @return
+	 * @throws JSONException
+	 */
 	protected static Map<String, Object> retrieveClientResponse(JSONObject requestJson, String responseCode,
 			String responseMessage) throws JSONException {
 
@@ -77,6 +86,13 @@ public class IndiaPostServiceHelperImpl {
 		return responseMap;
 	}
 
+	/**
+	 * 
+	 * 
+	 * @param sourcePincode
+	 * @param destinationPincode
+	 * @return
+	 */
 	protected static String isPincodeValid(String sourcePincode, String destinationPincode) {
 		String validationMessage = WorkflowConstants.SUCCESS;
 		if (!isValidPinCode(sourcePincode)) {
