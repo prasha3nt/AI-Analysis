@@ -28,6 +28,7 @@ import javax.ws.rs.core.Response.ResponseBuilder;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -35,6 +36,7 @@ import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOemService;
 import com.idal.gem.interfaces.IWorkflowEvent;
+import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.JSONUtility;
@@ -1201,5 +1203,89 @@ public class OemServiceImpl implements IOemService {
 			logger.debug("Leaving getOemSubscriptionInvoiceNumber : lReceiptNumber : " + lOemSubscriptionInvoiceNumber);
 
 		return lOemSubscriptionInvoiceNumber;
+	}
+
+	@Override
+	public JSONObject getOemSubscriptionDetailsByArxId(String pOemSubscriptionDetailsId) throws JSONException {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getOemSubscriptionDetailsByArxId : pOemSubscriptionDetailsId : " + pOemSubscriptionDetailsId);
+		JSONObject lResponse = new JSONObject();
+		if (StringUtils.isNotBlank(pOemSubscriptionDetailsId)) {
+			try {
+				JSONArray lOemSubscriptionDetails = this.fetchOemSubscriptionDetailsByArxIdFromDB(pOemSubscriptionDetailsId);
+				if(lOemSubscriptionDetails != null) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);					
+					lResponse.put("data", lOemSubscriptionDetails);	
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Data Found for the seller");	
+					lResponse.put("data", new JSONArray());
+				}
+			} catch (SystemException e) {
+				logger.fatal("Exception while fetching oem subscription details");
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error while fetching oem subscription details");
+			}
+		} else {
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid oem subscription details id");
+		}
+		return lResponse;
+	}
+	
+	private JSONArray fetchOemSubscriptionDetailsByArxIdFromDB(String pSellerArxId)
+			throws SystemException {
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in fetchOemSubscriptionDetailsByArxIdFromDB : pOemSubscriptionDetailsId : "
+					+ pSellerArxId);
+
+		JSONArray lOemSubscriptionDetailsArray = null;
+		try {
+
+			String lOemSubscriptionDetailsQuery = "select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id "
+					+ "from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID"
+					+ " where TRANSACTION_STATUS=? and arx_seller_id=? limit 5;";
+			List<String> lOemSubscriptionDetailsQueryParam = new ArrayList<>();
+			lOemSubscriptionDetailsQueryParam.add("Success");
+			lOemSubscriptionDetailsQueryParam.add(pSellerArxId);
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOemSubscriptionDetailsQuery,
+					lOemSubscriptionDetailsQueryParam);
+			
+			if (StringUtils.isNotEmpty(lDataList)) {
+				lOemSubscriptionDetailsArray = new JSONArray();
+				JSONObject lOemSubscriptionDetails = null;
+				for (HashMap<String, Object> lResultRow : lDataList) {
+					lOemSubscriptionDetails = new JSONObject();
+					if (lResultRow.get("oem_subscription_details_id") != null)
+						lOemSubscriptionDetails.put("oem_subscription_details_id", EncryptionUtility.doBase64Encode(
+								AESUtility.doEncrypt(lResultRow.get("oem_subscription_details_id").toString(),
+										ConfigReader.getProperty("FMT_SECRET_KEY"))));
+					if (lResultRow.get("subscription_type") != null)
+						lOemSubscriptionDetails.put("subscription_type", lResultRow.get("subscription_type").toString());
+					
+					if (lResultRow.get("amount") != null)
+						lOemSubscriptionDetails.put("subscription_amount_paid", new BigDecimal(lResultRow.get("amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+					
+					if (lResultRow.get("subscription_start_date") != null)
+						lOemSubscriptionDetails.put("subscription_start_date", (Date) lResultRow.get("subscription_start_date"));
+					
+					if (lResultRow.get("subscription_end_date") != null)
+						lOemSubscriptionDetails.put("subscription_end_date", (Date) lResultRow.get("subscription_end_date"));
+					
+					if (lResultRow.get("invoice_number") != null)
+						lOemSubscriptionDetails.put("invoice_number", lResultRow.get("invoice_number").toString());
+
+					lOemSubscriptionDetailsArray.put(lOemSubscriptionDetails);
+				}
+
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in fetchOemSubscriptionDetailsFromDB : ", e);
+			throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
+		}
+
+		return lOemSubscriptionDetailsArray;
 	}
 }

@@ -206,4 +206,30 @@ public class OemService {
 			return lResponse.build();
 		}
 	}
+	
+	@POST
+	@Path("/getOemSubscriptionDetailsByArxId")
+	public String getOemSubscriptionDetailsByArxId(String pOemSubscriptionDetails) throws JSONException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getOemSubscriptionDetailsByArxId :: pOemSubscriptionDetails :: "
+					+ pOemSubscriptionDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pOemSubscriptionDetails != null) {
+			IOemService lIOemService = new OemServiceImpl();
+			JSONObject lJsonObject = new JSONObject(pOemSubscriptionDetails);
+			String lArxSellerId = lJsonObject.getString("arx_seller_id");
+			if (StringUtils.isNotBlank(lArxSellerId)) {
+				lResponse = lIOemService.getOemSubscriptionDetailsByArxId(lArxSellerId);
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid seller id");
+			}
+		}
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving getOemSubscriptionDetailsByArxId : response : " + lResponse.toString());
+		}
+		return lResponse.toString();
+	}
 }
