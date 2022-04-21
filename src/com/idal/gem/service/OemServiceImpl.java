@@ -1099,62 +1099,66 @@ public class OemServiceImpl implements IOemService {
 		ResponseBuilder lResponse;
 		if (StringUtils.isNotBlank(pOemSubscriptionDetailsId)) {
 			try {
-				OemSubscriptionDetails lOemSubscriptionDetails = this
-						.getOemSubscriptionDetailsById(pOemSubscriptionDetailsId);
-				String lPdfStorePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
-				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
-				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-		//		int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String lPaymentId = lOemSubscriptionDetails.getPaymentId();
+				String lDecryptedOemSubscriptionDetailsId = AESUtility.doDecrypt(
+						EncryptionUtility.doBase64Decode(pOemSubscriptionDetailsId),
+						ConfigReader.getProperty("FMT_SECRET_KEY"));
+				if (StringUtils.isNotBlank(lDecryptedOemSubscriptionDetailsId)) {
+					OemSubscriptionDetails lOemSubscriptionDetails = this.getOemSubscriptionDetailsById(lDecryptedOemSubscriptionDetailsId);
+					String lPdfStorePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+					String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+					String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			//		int lYear = Calendar.getInstance().get(Calendar.YEAR);
+					String lPaymentId = lOemSubscriptionDetails.getPaymentId();
 
-				String lQuery = "select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM OEM_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
+					String lQuery = "select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM OEM_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
 
-				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				List<String> lQueryParam = new ArrayList<String>();
-				lQueryParam.add(lPaymentId);
+					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					List<String> lQueryParam = new ArrayList<String>();
+					lQueryParam.add(lPaymentId);
 
-				List<HashMap<String, Object>> lQueryResult = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+					List<HashMap<String, Object>> lQueryResult = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
 
-				String lTransactionDate = lQueryResult.get(0).get("TRANSACTION_DATE").toString();
-				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
-				Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
-				Calendar calendar = new GregorianCalendar();
-				calendar.setTime(lDateTransactionDate);
-				String year = String.valueOf(calendar.get(Calendar.YEAR));
-				String lInvoiceStoragePath = basePath+year+lPdfstorepath;
-				String lPdfFilePath = lPdfStorePath + StringUtils.getDirectoryStructureByDate(lDateTransactionDate)
-						+ lPaymentId + ".pdf";
-				File lPdfFile = new File(lPdfFilePath);
-				boolean isFileExists = lPdfFile.exists();
-				
-				String lPdfFilePathNas = lInvoiceStoragePath + StringUtils.getDirectoryStructureByDate(lDateTransactionDate)
-				+ lPaymentId + ".pdf";
-					File lPdfFileNas = new File(lPdfFilePathNas);
-					boolean isFileExistsNas = lPdfFileNas.exists();
-				if (isFileExists) {
-					lResponse = Response.ok((Object) lPdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-					return lResponse.build();
-				} else if (isFileExistsNas) {
-					lResponse = Response.ok((Object) lPdfFileNas);
-					lResponse.header("Content-Disposition", "attachment; " + lPdfFileNas);
-					return lResponse.build();
-				} 
-				else {
-					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
-							.getBean("GenerateOemSubscriptionPaymentReceipt");
-					lWorkflowEvent.execute(lOemSubscriptionDetails);
-					lPdfFile = new File(lPdfFilePathNas);
-					isFileExists = lPdfFile.exists();
+					String lTransactionDate = lQueryResult.get(0).get("TRANSACTION_DATE").toString();
+					SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
+					Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
+					Calendar calendar = new GregorianCalendar();
+					calendar.setTime(lDateTransactionDate);
+					String year = String.valueOf(calendar.get(Calendar.YEAR));
+					String lInvoiceStoragePath = basePath+year+lPdfstorepath;
+					String lPdfFilePath = lPdfStorePath + StringUtils.getDirectoryStructureByDate(lDateTransactionDate)
+							+ lPaymentId + ".pdf";
+					File lPdfFile = new File(lPdfFilePath);
+					boolean isFileExists = lPdfFile.exists();
+					
+					String lPdfFilePathNas = lInvoiceStoragePath + StringUtils.getDirectoryStructureByDate(lDateTransactionDate)
+					+ lPaymentId + ".pdf";
+						File lPdfFileNas = new File(lPdfFilePathNas);
+						boolean isFileExistsNas = lPdfFileNas.exists();
 					if (isFileExists) {
 						lResponse = Response.ok((Object) lPdfFile);
 						lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
 						return lResponse.build();
-					} else {
-						return null;
+					} else if (isFileExistsNas) {
+						lResponse = Response.ok((Object) lPdfFileNas);
+						lResponse.header("Content-Disposition", "attachment; " + lPdfFileNas);
+						return lResponse.build();
+					} 
+					else {
+						IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
+								.getBean("GenerateOemSubscriptionPaymentReceipt");
+						lWorkflowEvent.execute(lOemSubscriptionDetails);
+						lPdfFile = new File(lPdfFilePathNas);
+						isFileExists = lPdfFile.exists();
+						if (isFileExists) {
+							lResponse = Response.ok((Object) lPdfFile);
+							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+							return lResponse.build();
+						} else {
+							return null;
+						}
 					}
-				}
 
+				}
 			}
 		 catch (SystemException syex) {
 			logger.fatal("SystemException in getOemSubscriptionPaymentReceipt : ", syex);
