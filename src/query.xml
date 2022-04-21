@@ -781,4 +781,9 @@
 			select distinct tds_fy from ot_seller_tds_ledger_master where tds_certificate_document_path is null and organization_id= ? and transaction_status= ? and is_tds_applicable= ? and is_active= ? order BY tds_fy desc;
 	]]>
 	</query>
+	<query name = "select_oem_subscription_details_by_arx_id">
+	<![CDATA[
+			select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID  where TRANSACTION_STATUS= ? and arx_seller_id= ? limit 5;
+	]]>
+	</query>
 </queries>
