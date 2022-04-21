@@ -1977,4 +1977,19 @@ ADD COLUMN `is_cpse` TINYINT(1) NULL DEFAULT NULL;
 ALTER TABLE buyer
 ADD COLUMN `is_cpse` TINYINT(1) NULL DEFAULT NULL;
 ----------------------------GEMFMT-1904----------------------------
+----------------------------GEMFMT-1649----------------------------
+SELECT form_id,ITEM_ID,position from form_item_definition WHERE form_id='OEM_DASHBOARD_FORM' AND ITEM_ID='OEM_FILTER_LABEL';
+UPDATE form_item_definition position='6' WHERE form_id='OEM_DASHBOARD_FORM' AND ITEM_ID='OEM_FILTER_LABEL';
+SELECT form_id,ITEM_ID,position from form_item_definition WHERE form_id='OEM_DASHBOARD_FORM' AND ITEM_ID='OEM_FILTER_LABEL';
+
+SELECT form_id,TOTAL_COLUMNS FROM form_definition  WHERE form_id='OEM_DASHBOARD_FORM';
+UPDATE form_definition SET TOTAL_COLUMNS='12' WHERE form_id='OEM_DASHBOARD_FORM';
+SELECT form_id,TOTAL_COLUMNS FROM form_definition  WHERE form_id='OEM_DASHBOARD_FORM';
+
+INSERT INTO form_item_definition VALUES ('OEM_DASHBOARD_FORM', 'OEM_BTN_DOWNLOAD_INVOICE', 'OEM_DASHBOARD_FORM', 5, 16, 'OEM_BTN_INVOICE_NM', 'Download Invoice', NULL, '100', 'fulfilment', NULL, NULL, NULL, NULL, NULL, '', '2', '', NULL, NULL, 'N', 'N', 'Y', 'Y', 'N', 'N', 'N', NULL, NULL, NULL, NULL, NULL, 'N', 'N', 'N', 'N', 'N', 'Y', 'N', NULL, 'N', NULL, 'LEFT', NULL, NULL, 'Y', 'N', 'A', NULL, 'N', 'N');
+INSERT INTO widget_definition VALUES ('OEM_DOWNLOAD_INVOICE_TAB_APP', 'OEM_DOWNLOAD_INVOICE_VIEW', '-1', '-1', 'CUSER', 'CUSER', 'Y', '', 'DOWNLOAD_INVOICE_TAB_APP_NM', NULL, 'N', 'N', 'N', NULL, 'VSBLTY', 'N', 'N', NULL, 'N', NULL, 'Y', 'A', 'fulfilment');
+INSERT INTO view_definition VALUES ('OEM_DOWNLOAD_INVOICE_VIEW', 'LBL_OEM_DOWNLOAD_INVOICE_VIEW', 'Y', 'DEFAULT', NULL, 'CUSER', 'CUSER', '-1', '-1', 45, NULL, NULL, 'OEM_DOWNLOAD_INVOICE_VIEW', 'N', 'Y', 'N', 'TEMPLATE', NULL, 'N', 'N', NULL, 'Y', 'N', 'VSBLTY', 'N', 'N', 'N', 'N', 'CA', 'N', 'N', 'N', NULL, NULL, 'N', NULL, 0, 0, 0, 0, NULL, NULL, 'N', NULL, 'fulfilment', NULL, 'OEM_INVOICE_DOWNLOAD_TEMP', 'Y', NULL);
+INSERT INTO view_definition_tool_pref VALUES ('OEM_DOWNLOAD_INVOICE_VIEW', 'CUSER', 'CUSER', 'N', 'Y', 'N', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'Y', 'Y', NULL);
+INSERT INTO view_template_master VALUES ('OEM_INVOICE_DOWNLOAD_TEMP', 'A', 'OEM_INVOICE_DOWNLOAD_TEMP', 'templates/gem/fulfilment/oem_invoice_download_temp.cttpl');
+----------------------------GEMFMT-1649----------------------------
 
