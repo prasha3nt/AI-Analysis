@@ -645,7 +645,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 
 		JSONObject requestJson = new JSONObject();
 		requestJson.put(WorkflowConstants.MH_INPUT_PARAM_INTERFACE, WorkflowConstants.MH_INDIAPOST_ARTICLE_TRACKING);
-		requestJson.put(WorkflowConstants.ARTICLE_NUMBER.toLowerCase(), articleNumber);
+		requestJson.put(CaseFormat.LOWER_CAMEL.to(CaseFormat.UPPER_CAMEL, WorkflowConstants.ARTICLE_NUMBER.toLowerCase()), articleNumber);
 
 		Map<String, Object> responseMap = IndiaPostServiceHelperImpl.retrieveClientResponse(requestJson, responseCode, responseMessage);
 		JSONArray responseJsonArray = null;
