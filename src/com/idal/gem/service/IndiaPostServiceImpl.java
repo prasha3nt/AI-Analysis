@@ -645,22 +645,44 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 
 		JSONObject requestJson = new JSONObject();
 		requestJson.put(WorkflowConstants.MH_INPUT_PARAM_INTERFACE, WorkflowConstants.MH_INDIAPOST_ARTICLE_TRACKING);
-		requestJson.put(WorkflowConstants.ARTICLE_NUMBER.toLowerCase(), articleNumber);
+		requestJson.put(CaseFormat.LOWER_CAMEL.to(CaseFormat.UPPER_CAMEL, WorkflowConstants.ARTICLE_NUMBER.toLowerCase()), articleNumber);
 
 		Map<String, Object> responseMap = IndiaPostServiceHelperImpl.retrieveClientResponse(requestJson, responseCode, responseMessage);
-		JSONArray responseJsonArray = null;
+		JSONArray trackingDetailsArray = null;
+		JSONObject trackingDetailsResponse = null;
 		if(null != responseMap) {
-			responseJsonArray = responseMap.containsKey(WorkflowConstants.RESPONSE) ? (JSONArray) responseMap.get(WorkflowConstants.RESPONSE) : null;
+			JSONObject responseJsonObject = responseMap.containsKey(WorkflowConstants.RESPONSE) ? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE) : null;
 			responseCode = responseMap.containsKey(WorkflowConstants.RESPONSE_CODE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_CODE) : responseCode;
 			responseMessage = responseMap.containsKey(WorkflowConstants.RESPONSE_MESSAGE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_MESSAGE) : responseMessage;
+			
+			if(null != responseJsonObject && responseJsonObject.has(WorkflowConstants.CONSIGNMENT_TRACKING_DETAILS) && null != (JSONObject) responseJsonObject.get(WorkflowConstants.CONSIGNMENT_TRACKING_DETAILS)) {
+				JSONObject consignmenTrackingDetails = (JSONObject) responseJsonObject.get(WorkflowConstants.CONSIGNMENT_TRACKING_DETAILS);
+				if(consignmenTrackingDetails.has(WorkflowConstants.DT_DETAILS)) {
+					trackingDetailsArray = consignmenTrackingDetails.has(WorkflowConstants.DT_DETAILS) ? consignmenTrackingDetails.getJSONArray(WorkflowConstants.DT_DETAILS) : null;
+				}
+				if(consignmenTrackingDetails.has(WorkflowConstants.DT_RESPONSE)) {
+					trackingDetailsResponse = consignmenTrackingDetails.has(WorkflowConstants.DT_RESPONSE) ? consignmenTrackingDetails.getJSONObject(WorkflowConstants.DT_RESPONSE) : null;
+				}
+			}
 		}
 		
-		if (null != responseJsonArray && responseJsonArray.length() > 0) {
+		if (null != trackingDetailsArray && trackingDetailsArray.length() > 0) {
 			JSONArray articleDataArray = new JSONArray();
-			for (int i = 0; i < responseJsonArray.length(); i++) {
-				articleDataArray.put(responseJsonArray.getJSONObject(i));
+			for (int i = 0; i < trackingDetailsArray.length(); i++) {
+				JSONObject articleDetails = trackingDetailsArray.getJSONObject(i);
+				Iterator<String> keys = articleDetails.keys();
+				JSONObject articleData = new JSONObject();
+				while (keys.hasNext()) {
+					String key = keys.next();
+					String value = articleDetails.getString(key);
+					articleData.put(CaseFormat.UPPER_CAMEL.to(CaseFormat.LOWER_CAMEL, key), value);
+				}
+				articleDataArray.put(articleData);
 			}
 			response.put(WorkflowConstants.DATA, articleDataArray);
+			response.put(WorkflowConstants.RESPONSE_STATUS, trackingDetailsResponse);
+		}else if(null != trackingDetailsResponse){
+			response.put(WorkflowConstants.RESPONSE_STATUS, trackingDetailsResponse);
 		}else {
 			responseCode = WorkflowConstants.FAILURE;
 			responseMessage = WorkflowConstants.ERR_NO_DATA_AVAILABLE;

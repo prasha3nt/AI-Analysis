@@ -647,7 +647,7 @@ public class OemServiceImpl implements IOemService {
 					StringBuilder lInsertPaymentTransactionQuery = new StringBuilder("insert into oem_payment_transaction(");
 					lInsertPaymentTransactionQuery.append("payment_id, bill_number, oem_subscription_details_id, request_date, amount, buyer_id, cgst, sgst, igst, cess, amount_without_tax, ");
 					lInsertPaymentTransactionQuery.append("percentage_charge, percentage_cgst, percentage_sgst, percentage_igst, percentage_cess, transaction_status, ");
-					lInsertPaymentTransactionQuery.append("request_data, seller_address, tds_amount) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+					lInsertPaymentTransactionQuery.append("request_data, seller_address, tds_amount, financial_year) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
 					List lPaymentTransactionParamList = new ArrayList();
 					lPaymentTransactionParamList.add(lPaymentId);
 					lPaymentTransactionParamList.add(lBillNumber);
@@ -669,6 +669,7 @@ public class OemServiceImpl implements IOemService {
 					lPaymentTransactionParamList.add(lRequestData.toString());
 					lPaymentTransactionParamList.add(lAddressJson.toString());
 					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TDS_AMOUNT").toString());
+					lPaymentTransactionParamList.add(DateUtility.getFinancialYearFromDateWithoutDate(lDateRequest));
 
 					int lQueryStatus = lMDataAccessObject.executeUpdate(lInsertPaymentTransactionQuery.toString(),
 							lPaymentTransactionParamList);
