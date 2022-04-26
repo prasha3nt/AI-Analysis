@@ -236,10 +236,28 @@ public class OemService {
 	}
 	
 	@POST
-	@Path("/getOemFyTdsDetails")
-	public String getOemFyTdsDetails(String pRequestData) {
+	@Path("/getOemTdsFy")
+	public String getOemTdsFy(String pRequestData) {
 		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getOemFyTdsDetails with value " + pRequestData);
+			logger.debug("Entering in getOemTdsFy with value " + pRequestData);
+		}
+		
+		JSONObject lResponse = new JSONObject();
+		IOemService lIOemService = new OemServiceImpl();
+		lResponse = lIOemService.getOemTdsFy(pRequestData);
+		
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving getOemTdsFy with resposen: " + lResponse);
+		}
+		return lResponse.toString();
+	}
+
+
+	@POST
+	@Path("/getOemFyTdsdetails")
+	public String getOemFyTdsdetails(String pRequestData) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getOemFyTdsdetails with value " + pRequestData);
 		}
 		
 		JSONObject lResponse = new JSONObject();
@@ -247,7 +265,7 @@ public class OemService {
 		lResponse = lIOemService.getOemFyTdsDetails(pRequestData);
 		
 		if (logger.isDebugEnabled()) {
-			logger.debug("leaving getOemFyTdsDetails with resposen: " + lResponse);
+			logger.debug("leaving getOemUploadTdsdetails with resposen: " + lResponse);
 		}
 		return lResponse.toString();
 	}

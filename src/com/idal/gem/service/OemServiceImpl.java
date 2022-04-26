@@ -62,7 +62,6 @@ import com.polaris.tools.LMDataAccessObject;
 public class OemServiceImpl implements IOemService {
 
 	private static final Logger logger = LogManager.getLogger(OemServiceImpl.class.getName());
-	private static final String T = null;
 	
 	public static enum Subscriptions {
 		BASIC("BASIC", ConfigReader.getProperty("OEM_BASIC_PLAN_VALUE")), 
@@ -1307,9 +1306,9 @@ public class OemServiceImpl implements IOemService {
 	}
 	//GEMFMT-1878
 	@Override
-	public JSONObject getOemFyTdsDetails(String pRequestData) {
+	public JSONObject getOemTdsFy(String pRequestData) {
 		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getOemFyTdsDetails pRequestData : " + pRequestData);
+			logger.debug("Entering in getOemTdsFy pRequestData : " + pRequestData);
 		}
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -1326,18 +1325,18 @@ public class OemServiceImpl implements IOemService {
 				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
 				if (lSelectQueryResult != null) {
 					List<String> oem_tds_fyList = new ArrayList<>();
-					for (HashMap<String, Object> lMap : lSelectQueryResult) {
-						oem_tds_fyList.add(lMap.get("financial_year").toString());
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-						lResponse.put("financial_year", oem_tds_fyList);
-					}
+                    for (HashMap<String, Object> lMap : lSelectQueryResult) {
+                        oem_tds_fyList.add(lMap.get("financial_year").toString());
+                        lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+                        lResponse.put("financial_year", oem_tds_fyList);
+                    }
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put("financial_year",	Collections.singletonList(DateUtility.getFinancialYearFromDateWithoutDate(new Date())));
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid/Missing organization id");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid/Missing arx seller id");
 			}
 
 		} catch (Exception e) {
@@ -1345,12 +1344,70 @@ public class OemServiceImpl implements IOemService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				logger.fatal("JSONException in getOemFyTdsDetails ::  " + e1);
+				logger.fatal("JSONException in getOemTdsFy ::  " + e1);
 			}
 		}
 
 		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving in getOemFyTdsDetails pRequestData : " + pRequestData);
+			logger.debug("Leaving in getOemTdsFy pRequestData : " + pRequestData);
+		}
+		return lResponse;
+	}
+
+	@Override
+	public JSONObject getOemFyTdsDetails(String pRequestData) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getOemFyTdsDetails pRequestData : " + pRequestData);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lRequest = new JSONObject(pRequestData);
+			String lArxSellerId = lRequest.optString("arx_seller_id");
+			String lOemFY = lRequest.optString("financial_year");
+			if (StringUtils.isNotBlank(lArxSellerId) || StringUtils.isNotBlank(lOemFY)) {
+				String lOemTdsCutoff[] = ConfigReader.getProperty("NEW_OEM_DASHBOARD_TDS_CUTOFF").split("T");
+				String lSelectOrderQuery = QueryHelper.getQueryByName("select_invoice_number_and_subscription_type_for_oem_tds");
+				List<String> lInputParam = new ArrayList<String>();
+				lInputParam.add(lArxSellerId);
+				lInputParam.add("Success");
+				lInputParam.add(lOemTdsCutoff[0]);
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
+				if (lSelectQueryResult != null) {
+					JSONObject lDataJson;
+					JSONArray lData = new JSONArray();
+					for (HashMap<String, Object> lMap : lSelectQueryResult) {
+						lDataJson = new JSONObject();
+						lDataJson.put("invoice_number", lMap.get("invoice_number"));
+						lDataJson.put("subscription_type", lMap.get("subscription_type"));
+						lDataJson.put("tds_certificate_document_path", lMap.get("tds_certificate_document_path"));
+						String lOemSubscriptionId = EncryptionUtility.doBase64Encode(
+								AESUtility.doEncrypt(lMap.get("oem_subscription_details_id").toString(),
+										ConfigReader.getProperty("FMT_SECRET_KEY")));
+						lDataJson.put("oem_subscription_id",lOemSubscriptionId);
+						lData.put(lDataJson);
+						
+						}
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put("data", lData);
+				}else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Data Found for financial year " + lOemFY);
+				}
+				
+			}
+			else{
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid/Missing arx seller id or financial year");
+			}
+			
+		}catch (Exception e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in getOemFyTdsDetails ::  " + e1);
+			}
 		}
 		return lResponse;
 	}

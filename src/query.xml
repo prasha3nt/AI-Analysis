@@ -850,6 +850,13 @@
 	]]>
 	</query>
 	
+	<query name = "select_invoice_number_and_subscription_type_for_oem_tds">
+	<![CDATA[
+			SELECT a.invoice_number,b.subscription_type,a.tds_certificate_document_path, a.oem_subscription_details_id FROM oem_payment_transaction a JOIN oem_subscription_details b 
+			WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND a.BUYER_ID=? AND a.TRANSACTION_STATUS=? AND a.REQUEST_DATE>=?;		
+	]]>
+	</query>
+	
 	<!-- START Changes for Integration with India Post - GEMFMT-1804 -->
 	<query name="insert_india_post_booking">
 	<![CDATA[
