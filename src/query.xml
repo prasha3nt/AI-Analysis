@@ -846,7 +846,7 @@
 	<!--GEMFMT-1878-->
 	<query name = "select_tds_fy_oem_seller_dashboard_tds">
 	<![CDATA[
-			select distinct financial_year from oem_payment_transaction where tds_certificate_document_path is null and BUYER_ID= ? and TRANSACTION_STATUS= ? order BY financial_year;
+			select distinct financial_year from oem_payment_transaction where tds_certificate_document_path is null and BUYER_ID= ? and TRANSACTION_STATUS= ? and REQUEST_DATE>= ? and financial_year is not null order BY financial_year;
 	]]>
 	</query>
 	

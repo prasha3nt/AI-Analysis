@@ -9,7 +9,6 @@
 package com.idal.gem.service;
 
 import java.io.File;
-import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -34,14 +33,10 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.reflect.TypeToken;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOemService;
 import com.idal.gem.interfaces.IWorkflowEvent;
-import com.idal.gem.servlets.ConfigProperties;
 import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
@@ -67,6 +62,7 @@ import com.polaris.tools.LMDataAccessObject;
 public class OemServiceImpl implements IOemService {
 
 	private static final Logger logger = LogManager.getLogger(OemServiceImpl.class.getName());
+	private static final String T = null;
 	
 	public static enum Subscriptions {
 		BASIC("BASIC", ConfigReader.getProperty("OEM_BASIC_PLAN_VALUE")), 
@@ -1318,18 +1314,20 @@ public class OemServiceImpl implements IOemService {
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lRequest = new JSONObject(pRequestData);
-			String lBuyerId = lRequest.optString("BUYER_ID");
-			if (StringUtils.isNotBlank(lBuyerId)) {
+			String lArxSellerId = lRequest.optString("arx_seller_id");
+			if (StringUtils.isNotBlank(lArxSellerId)) {
+				String lOemTdsCutoff[] = ConfigReader.getProperty("NEW_OEM_DASHBOARD_TDS_CUTOFF").split("T");
 				String lSelectOrderQuery = QueryHelper.getQueryByName("select_tds_fy_oem_seller_dashboard_tds");
 				List<String> lInputParam = new ArrayList<String>();
-				lInputParam.add(lBuyerId);
+				lInputParam.add(lArxSellerId);
 				lInputParam.add("Success");
+				lInputParam.add(lOemTdsCutoff[0]);
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
 				if (lSelectQueryResult != null) {
 					List<String> oem_tds_fyList = new ArrayList<>();
 					for (HashMap<String, Object> lMap : lSelectQueryResult) {
-						oem_tds_fyList.add(lMap.get("tds_fy").toString());
+						oem_tds_fyList.add(lMap.get("financial_year").toString());
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put("financial_year", oem_tds_fyList);
 					}
