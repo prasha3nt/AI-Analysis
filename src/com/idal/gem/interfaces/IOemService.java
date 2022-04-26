@@ -46,4 +46,6 @@ public interface IOemService {
 	public int getOemSubscriptionInvoiceNumber() throws Exception;
 	
 	public JSONObject getOemSubscriptionDetailsByArxId(String pSellerArxId) throws JSONException;
+
+	public JSONObject getOemFyTdsDetails(String pRequestData);
 }

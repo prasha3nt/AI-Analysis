@@ -18,6 +18,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
@@ -43,10 +44,12 @@ import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.servlets.ConfigProperties;
 import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.MessageConstants;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
@@ -1304,5 +1307,52 @@ public class OemServiceImpl implements IOemService {
 		}
 
 		return lOemSubscriptionDetailsArray;
+	}
+	//GEMFMT-1878
+	@Override
+	public JSONObject getOemFyTdsDetails(String pRequestData) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getOemFyTdsDetails pRequestData : " + pRequestData);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lRequest = new JSONObject(pRequestData);
+			String lBuyerId = lRequest.optString("BUYER_ID");
+			if (StringUtils.isNotBlank(lBuyerId)) {
+				String lSelectOrderQuery = QueryHelper.getQueryByName("select_tds_fy_oem_seller_dashboard_tds");
+				List<String> lInputParam = new ArrayList<String>();
+				lInputParam.add(lBuyerId);
+				lInputParam.add("Success");
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
+				if (lSelectQueryResult != null) {
+					List<String> oem_tds_fyList = new ArrayList<>();
+					for (HashMap<String, Object> lMap : lSelectQueryResult) {
+						oem_tds_fyList.add(lMap.get("tds_fy").toString());
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put("financial_year", oem_tds_fyList);
+					}
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put("financial_year",	Collections.singletonList(DateUtility.getFinancialYearFromDateWithoutDate(new Date())));
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid/Missing organization id");
+			}
+
+		} catch (Exception e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in getOemFyTdsDetails ::  " + e1);
+			}
+		}
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving in getOemFyTdsDetails pRequestData : " + pRequestData);
+		}
+		return lResponse;
 	}
 }

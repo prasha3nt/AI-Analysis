@@ -24,7 +24,9 @@ import org.json.JSONObject;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOemService;
+import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.service.OemServiceImpl;
+import com.idal.gem.service.OrderServiceHelperImpl;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 
@@ -229,6 +231,23 @@ public class OemService {
 
 		if (logger.isDebugEnabled()) {
 			logger.debug("Leaving getOemSubscriptionDetailsByArxId : response : " + lResponse.toString());
+		}
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/getOemFyTdsDetails")
+	public String getOemFyTdsDetails(String pRequestData) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getOemFyTdsDetails with value " + pRequestData);
+		}
+		
+		JSONObject lResponse = new JSONObject();
+		IOemService lIOemService = new OemServiceImpl();
+		lResponse = lIOemService.getOemFyTdsDetails(pRequestData);
+		
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving getOemFyTdsDetails with resposen: " + lResponse);
 		}
 		return lResponse.toString();
 	}
