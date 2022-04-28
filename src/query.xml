@@ -860,7 +860,7 @@
 	<!-- START Changes for Integration with India Post - GEMFMT-1804 -->
 	<query name="insert_india_post_booking">
 	<![CDATA[
-		INSERT INTO `india_post_booking` (`contract_number`, `shipment_number`, `gemInvoiceNo`, `request_id`, `article_id`, `ref_id`, `booking_data`, `bookingCreationDate`, `lastUpdatedOn`) VALUES (?,?,?,?,?,?,?,?,?);
+		INSERT INTO `india_post_booking` (`contract_number`, `shipment_number`, `gemInvoiceNo`, `request_id`, `article_id`, `organization_id`, `booking_data`, `bookingCreationDate`, `lastUpdatedOn`) VALUES (?,?,?,?,?,?,?,?,?);
 	]]>
 	
 	<query name="cancel_india_post_booking">
@@ -871,7 +871,7 @@
 	
 	<query name="select_india_post_booking">
 	<![CDATA[
-		select `contract_number`, `gemInvoiceNo`, `article_id`, `ref_id`, `booking_status`, `booking_data`, `label` from `india_post_booking` where `ref_id`=?
+		select `contract_number`, `gemInvoiceNo`, `article_id`, `organization_id`, `booking_status`, `booking_data`, `label` from `india_post_booking` where `organization_id`=?
 	]]>
 	</query>
 	
