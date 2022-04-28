@@ -1993,3 +1993,28 @@ INSERT INTO view_definition_tool_pref VALUES ('OEM_DOWNLOAD_INVOICE_VIEW', 'CUSE
 INSERT INTO view_template_master VALUES ('OEM_INVOICE_DOWNLOAD_TEMP', 'A', 'OEM_INVOICE_DOWNLOAD_TEMP', 'templates/gem/fulfilment/oem_invoice_download_temp.cttpl');
 ----------------------------GEMFMT-1649----------------------------
 
+----------------------------GEMFMT-1804 India Post ----------------------
+INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('INDIAPOST_URL', 'http://mh.gem.gov.in:8280/MH/RESTWS/ServicePost', 'Y', 'Y');
+
+CREATE TABLE IF NOT EXISTS `india_post_booking` (
+	`booking_number` INT(10) NOT NULL AUTO_INCREMENT,
+	`contract_number` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`shipment_number` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`gemInvoiceNo` VARCHAR(60) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`request_id` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`article_id` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`ref_id` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`booking_status` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`booking_data` LONGBLOB NULL DEFAULT NULL,
+	`bookingCreationDate` TIMESTAMP NULL DEFAULT NULL,
+	`bookingCancellationDate` TIMESTAMP NULL DEFAULT NULL,
+	`bookingCancellationMode` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`lastUpdatedOn` TIMESTAMP NULL DEFAULT NULL,
+	`label` TEXT NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`additional_details` TEXT NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	PRIMARY KEY (`booking_number`) USING BTREE
+)
+COLLATE='utf8_unicode_ci'
+ENGINE=InnoDB
+AUTO_INCREMENT=1
+;
