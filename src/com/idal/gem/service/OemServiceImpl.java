@@ -1371,6 +1371,7 @@ public class OemServiceImpl implements IOemService {
 				lInputParam.add(lArxSellerId);
 				lInputParam.add("Success");
 				lInputParam.add(lOemTdsCutoff[0]);
+				lInputParam.add(lOemFY);
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
 				if (lSelectQueryResult != null) {
