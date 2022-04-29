@@ -19,6 +19,7 @@ import com.idal.gem.entities.SellerAmcDetails;
 import com.idal.gem.entities.SellerAmcLedgerMaster;
 import com.idal.gem.entities.SellerTdsLedgerMaster;
 import com.idal.gem.exception.SystemException;
+import com.polaris.tools.LMDataAccessObject;
 
 /**
  * 
@@ -61,5 +62,8 @@ public interface IRevenueService {
 
 	public boolean isTransactionInitiated(String pContractNumber) throws SystemException;
 
-	boolean isCabOrderAutoAcceptedTc(Order pOrder);
+	public boolean isCabOrderAutoAcceptedTc(Order pOrder);
+
+	public JSONObject insertTransactionEinvoiceData(Order pOrder, LMDataAccessObject pLMDataAccessObject)
+			throws JSONException, SystemException;
 }
