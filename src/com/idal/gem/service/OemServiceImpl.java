@@ -1328,11 +1328,11 @@ public class OemServiceImpl implements IOemService {
                     for (HashMap<String, Object> lMap : lSelectQueryResult) {
                         oem_tds_fyList.add(lMap.get("financial_year").toString());
                         lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-                        lResponse.put("financial_year", oem_tds_fyList);
+                        lResponse.put("tds_fy", oem_tds_fyList);
                     }
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("financial_year",	Collections.singletonList(DateUtility.getFinancialYearFromDateWithoutDate(new Date())));
+					lResponse.put("tds_fy",	Collections.singletonList(DateUtility.getFinancialYearFromDateWithoutDate(new Date())));
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
