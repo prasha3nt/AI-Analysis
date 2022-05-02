@@ -862,6 +862,7 @@
 	<![CDATA[
 		INSERT INTO `india_post_booking` (`contract_number`, `shipment_number`, `gemInvoiceNo`, `request_id`, `article_id`, `organization_id`, `booking_data`, `bookingCreationDate`, `lastUpdatedOn`) VALUES (?,?,?,?,?,?,?,?,?);
 	]]>
+	</query>
 	
 	<query name="cancel_india_post_booking">
 	<![CDATA[
@@ -881,5 +882,10 @@
 	]]>
 	</query>
 	<!-- END Changes for Integration with India Post - GEMFMT-1804 -->
+		<!-- start Changes for Integration with E-invoice - GEMFMT-1805 -->
+	<query name="insert_einvoice">
+	<![CDATA[
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`BUYER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
+	]]>
 	</query>
 </queries>
