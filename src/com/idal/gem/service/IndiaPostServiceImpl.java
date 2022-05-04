@@ -799,10 +799,11 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			updateStatus = lmDataAccessObject.executeUpdate(lStrUpdateIndiaPostBooking, lQueryParams);
 			logger.debug("Update Query cancelArticleBooking : " + lStrUpdateIndiaPostBooking+" lQueryParams"+lQueryParams+" articleNumber"+articleNumber );
 		} catch (Exception e) {
+			lTransactionmanager.rollback();
 			logger.fatal("Exception in cancelArticleBooking :: ", e);
 		} finally {
 			try {
-				lTransactionmanager.rollback();
+				lTransactionmanager.commit();
 			} catch (Exception e) {
 				logger.fatal("Unable to rollback connection in finally block of cancelArticleBooking :: ", e);
 			}
