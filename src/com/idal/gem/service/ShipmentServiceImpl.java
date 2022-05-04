@@ -867,13 +867,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 			
 			if(org.apache.commons.lang.StringUtils.isNotEmpty(pShipment.getIndiaPostBookingDetails())) {
 				indiaPostBookingResponse = new IndiaPostServiceImpl().bookParcel(pShipment.getIndiaPostBookingDetails());
-				JSONObject requestjson = new JSONObject(pShipment.getIndiaPostBookingDetails());
-				organizationId=requestjson.optString("organizationId");
 				boolean isIndiaPostBookingFailure = false;
 				try {
 					if(null != indiaPostBookingResponse && indiaPostBookingResponse.has(WorkflowConstants.RESPONSE_CODE) && 
 							indiaPostBookingResponse.getString(WorkflowConstants.RESPONSE_CODE).equals(WorkflowConstants.SUCCESS)) {
-
+						JSONObject requestjson = new JSONObject(pShipment.getIndiaPostBookingDetails());
+						organizationId=requestjson.optString("organizationId");
 						bookingInputJsonArray = indiaPostBookingResponse.getJSONArray(WorkflowConstants.INPUT_DATA);
 						bookingJsonArray = indiaPostBookingResponse.getJSONArray(WorkflowConstants.DATA);
 						if(bookingJsonArray.length() == bookingInputJsonArray.length()) {
