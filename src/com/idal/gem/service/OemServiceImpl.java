@@ -1382,10 +1382,11 @@ public class OemServiceImpl implements IOemService {
 						lDataJson.put("invoice_number", lMap.get("invoice_number"));
 						lDataJson.put("subscription_type", lMap.get("subscription_type"));
 						lDataJson.put("tds_certificate_document_path", lMap.get("tds_certificate_document_path"));
+						lDataJson.put("oem_subscription_id", lMap.get("oem_subscription_details_id"));
 						String lOemSubscriptionId = EncryptionUtility.doBase64Encode(
 								AESUtility.doEncrypt(lMap.get("oem_subscription_details_id").toString(),
 										ConfigReader.getProperty("FMT_SECRET_KEY")));
-						lDataJson.put("oem_subscription_id",lOemSubscriptionId);
+						lDataJson.put("oem_subscription_id_encrypt",lOemSubscriptionId);
 						lData.put(lDataJson);
 						
 						}
