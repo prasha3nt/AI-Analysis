@@ -760,7 +760,6 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		if (null != responseObject && responseObject.has(WorkflowConstants.RESULT) && responseObject.getString(WorkflowConstants.RESULT).equalsIgnoreCase("Request Cancelled Successfull")) {
 			updateStatus = cancelArticleBooking(articleNumber);
 		}
-		logger.debug("cancelArticleBooking method updateStatus : " + updateStatus+" "+articleNumber );
 		if(updateStatus > 0) {
 			response.put(WorkflowConstants.DATA, responseObject.get(WorkflowConstants.RESULT));
 		}else {
@@ -797,16 +796,11 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate());
 			lQueryParams.add(articleNumber);
 			updateStatus = lmDataAccessObject.executeUpdate(lStrUpdateIndiaPostBooking, lQueryParams);
-			logger.debug("Update Query cancelArticleBooking : " + lStrUpdateIndiaPostBooking+" lQueryParams"+lQueryParams+" articleNumber"+articleNumber );
+			lTransactionmanager.commit();
 		} catch (Exception e) {
 			lTransactionmanager.rollback();
 			logger.fatal("Exception in cancelArticleBooking :: ", e);
 		} finally {
-			try {
-				lTransactionmanager.commit();
-			} catch (Exception e) {
-				logger.fatal("Unable to rollback connection in finally block of cancelArticleBooking :: ", e);
-			}
 			if (lConnection != null) {
 				try {
 					lConnection.close();
