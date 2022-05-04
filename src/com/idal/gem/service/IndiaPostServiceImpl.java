@@ -797,7 +797,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate());
 			lQueryParams.add(articleNumber);
 			updateStatus = lmDataAccessObject.executeUpdate(lStrUpdateIndiaPostBooking, lQueryParams);
-
+			logger.debug("Update Query cancelArticleBooking : " + lStrUpdateIndiaPostBooking+" lQueryParams"+lQueryParams+" articleNumber"+articleNumber );
 		} catch (Exception e) {
 			logger.fatal("Exception in cancelArticleBooking :: ", e);
 		} finally {
