@@ -747,7 +747,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		if (null != responseObject && responseObject.has(WorkflowConstants.RESULT) && responseObject.getString(WorkflowConstants.RESULT).equalsIgnoreCase("Request Cancelled Successfull")) {
 			updateStatus = cancelArticleBooking(articleNumber);
 		}
-		
+		logger.debug("cancelArticleBooking method updateStatus : " + updateStatus+" "+articleNumber );
 		if(updateStatus > 0) {
 			response.put(WorkflowConstants.DATA, responseObject.get(WorkflowConstants.RESULT));
 		}else {
