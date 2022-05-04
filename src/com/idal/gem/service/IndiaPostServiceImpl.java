@@ -27,6 +27,7 @@ import com.google.common.base.CaseFormat;
 import com.idal.gem.interfaces.IIndiaPostService;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
+import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
@@ -743,7 +744,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		}
 		
 		int updateStatus = 0;
-		if (null != responseObject && responseObject.has(WorkflowConstants.RESULT)) {
+		if (null != responseObject && responseObject.has(WorkflowConstants.RESULT) && responseObject.getString(WorkflowConstants.RESULT).equalsIgnoreCase("Request Cancelled Successfull")) {
 			updateStatus = cancelArticleBooking(articleNumber);
 		}
 		
