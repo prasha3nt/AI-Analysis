@@ -542,7 +542,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			lTransactionmanager.rollback();
 			logger.fatal("Exception in fetchBookingDetails :: ", e);
 			responseCode = WorkflowConstants.FAILURE;
-			responseMessage = WorkflowConstants.ERR_CANCEL_UNSUCCESSFUL;
+			responseMessage = WorkflowConstants.ERR_NO_DATA_AVAILABLE;
 		} finally {
 			if (lConnection != null) {
 				try {
