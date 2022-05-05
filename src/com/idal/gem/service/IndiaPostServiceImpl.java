@@ -539,15 +539,11 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			}
 
 		} catch (Exception e) {
+			lTransactionmanager.rollback();
 			logger.fatal("Exception in fetchBookingDetails :: ", e);
 			responseCode = WorkflowConstants.FAILURE;
 			responseMessage = WorkflowConstants.ERR_CANCEL_UNSUCCESSFUL;
 		} finally {
-			try {
-				lTransactionmanager.rollback();
-			} catch (Exception e) {
-				logger.fatal("Unable to rollback connection in finally block of fetchBookingDetails :: ", e);
-			}
 			if (lConnection != null) {
 				try {
 					lConnection.close();
@@ -981,14 +977,11 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			lQueryParams.add(labelUrl);
 			lQueryParams.add(articleNumber);
 			updateStatus = lmDataAccessObject.executeUpdate(lStrUpdateIndiaPostBooking, lQueryParams);
+			lTransactionmanager.commit();
 		} catch (Exception e) {
+			lTransactionmanager.rollback();
 			logger.fatal("Exception in updateLabelData :: ", e);
 		} finally {
-			try {
-				lTransactionmanager.rollback();
-			} catch (Exception e) {
-				logger.fatal("Unable to rollback connection in finally block of updateLabelData :: ", e);
-			}
 			if (lConnection != null) {
 				try {
 					lConnection.close();
