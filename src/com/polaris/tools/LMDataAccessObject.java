@@ -148,7 +148,7 @@ public class LMDataAccessObject {
 		return generatedKey;
 	}
 
-	public List<HashMap<String, Object>> fetchValues(String strQuery, List lstInputparam) throws Exception {
+	public List<HashMap<String, Object>> fetchValues(String strQuery, List lstInputparam) throws SystemException {
 		Connection lConnection = null;
 		HashMap<String, Object> hmOutParam = null;
 		List<HashMap<String, Object>> listResult = null;
