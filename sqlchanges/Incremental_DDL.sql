@@ -1938,3 +1938,28 @@ ADD COLUMN `is_tds_applicable` TINYINT(1) NOT NULL DEFAULT '0' AFTER `is_amc_app
 INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('FMT_PAYMENT_AUTH_TOKEN', 'cc5f38323b5617a2d4c6e00305a72dd8', 'Y', 'Y');
 ----------------------------GEMPERP-1199----------------------------
 
+----------------------------GEMFMT-1804 India Post ----------------------
+INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('INDIAPOST_URL', 'http://mhapi-preprod.gemuat.gov.in:8280/MH/RESTWS/ServicePost', 'Y', 'Y');
+
+CREATE TABLE IF NOT EXISTS `india_post_booking` (
+	`booking_number` INT(10) NOT NULL AUTO_INCREMENT,
+	`contract_number` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`shipment_number` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`gemInvoiceNo` VARCHAR(60) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`request_id` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`article_id` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`ref_id` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`booking_status` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`booking_data` LONGBLOB NULL DEFAULT NULL,
+	`bookingCreationDate` TIMESTAMP NULL DEFAULT NULL,
+	`bookingCancellationDate` TIMESTAMP NULL DEFAULT NULL,
+	`bookingCancellationMode` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`lastUpdatedOn` TIMESTAMP NULL DEFAULT NULL,
+	`label` TEXT NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	`additional_details` TEXT NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+	PRIMARY KEY (`booking_number`) USING BTREE
+)
+COLLATE='utf8_unicode_ci'
+ENGINE=InnoDB
+AUTO_INCREMENT=1
+;
