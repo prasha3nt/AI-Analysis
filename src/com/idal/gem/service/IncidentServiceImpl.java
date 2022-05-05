@@ -242,7 +242,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				lCountQuery.append(lFilterQuery.toString());
 				List<HashMap<String, Object>> lDataList = dataAccessObject.fetchValues(lCountQuery.toString(),
 						lQueryParam);
-				final int lCount = (int) lDataList.get(0).get(RECORD_COUNT);
+				final int lCount = Integer.parseInt(lDataList.get(0).get(RECORD_COUNT).toString());
 				lResponse.put(RECORD_COUNT, lCount);
 				if (lCount == 0) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -309,7 +309,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				lCountQuery.append(lFilterQuery.toString());
 				List<HashMap<String, Object>> lDataList = dataAccessObject.fetchValues(lCountQuery.toString(),
 						lQueryParam);
-				final int lCount = (int) lDataList.get(0).get(RECORD_COUNT);
+				final int lCount = Integer.parseInt(lDataList.get(0).get(RECORD_COUNT).toString());
 				lResponse.put(RECORD_COUNT, lCount);
 				if (lCount == 0) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
