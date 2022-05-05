@@ -539,15 +539,11 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			}
 
 		} catch (Exception e) {
+			lTransactionmanager.rollback();
 			logger.fatal("Exception in fetchBookingDetails :: ", e);
 			responseCode = WorkflowConstants.FAILURE;
-			responseMessage = WorkflowConstants.ERR_CANCEL_UNSUCCESSFUL;
+			responseMessage = WorkflowConstants.ERR_NO_DATA_AVAILABLE;
 		} finally {
-			try {
-				lTransactionmanager.rollback();
-			} catch (Exception e) {
-				logger.fatal("Unable to rollback connection in finally block of fetchBookingDetails :: ", e);
-			}
 			if (lConnection != null) {
 				try {
 					lConnection.close();
@@ -651,6 +647,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		Map<String, Object> responseMap = IndiaPostServiceHelperImpl.retrieveClientResponse(requestJson, responseCode, responseMessage);
 		JSONArray trackingDetailsArray = null;
 		JSONObject trackingDetailsResponse = null;
+		JSONObject trackingDetailResponse = null;
 		if(null != responseMap) {
 			JSONObject responseJsonObject = responseMap.containsKey(WorkflowConstants.RESPONSE) ? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE) : null;
 			responseCode = responseMap.containsKey(WorkflowConstants.RESPONSE_CODE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_CODE) : responseCode;
@@ -659,16 +656,17 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			if(null != responseJsonObject && responseJsonObject.has(WorkflowConstants.CONSIGNMENT_TRACKING_DETAILS) && null != (JSONObject) responseJsonObject.get(WorkflowConstants.CONSIGNMENT_TRACKING_DETAILS)) {
 				JSONObject consignmenTrackingDetails = (JSONObject) responseJsonObject.get(WorkflowConstants.CONSIGNMENT_TRACKING_DETAILS);
 				if(consignmenTrackingDetails.has(WorkflowConstants.DT_DETAILS)) {
-					trackingDetailsArray = consignmenTrackingDetails.has(WorkflowConstants.DT_DETAILS) ? consignmenTrackingDetails.getJSONArray(WorkflowConstants.DT_DETAILS) : null;
+					trackingDetailsArray = consignmenTrackingDetails.has(WorkflowConstants.DT_DETAILS) ? consignmenTrackingDetails.optJSONArray(WorkflowConstants.DT_DETAILS) : null;
+				}if(trackingDetailsArray==null) {
+					trackingDetailResponse = consignmenTrackingDetails.has(WorkflowConstants.DT_DETAILS) ? consignmenTrackingDetails.optJSONObject(WorkflowConstants.DT_DETAILS) : null;
 				}
 				if(consignmenTrackingDetails.has(WorkflowConstants.DT_RESPONSE)) {
 					trackingDetailsResponse = consignmenTrackingDetails.has(WorkflowConstants.DT_RESPONSE) ? consignmenTrackingDetails.getJSONObject(WorkflowConstants.DT_RESPONSE) : null;
 				}
 			}
 		}
-		
+		JSONArray articleDataArray = new JSONArray();
 		if (null != trackingDetailsArray && trackingDetailsArray.length() > 0) {
-			JSONArray articleDataArray = new JSONArray();
 			for (int i = 0; i < trackingDetailsArray.length(); i++) {
 				JSONObject articleDetails = trackingDetailsArray.getJSONObject(i);
 				Iterator<String> keys = articleDetails.keys();
@@ -680,6 +678,17 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 				}
 				articleDataArray.put(articleData);
 			}
+			response.put(WorkflowConstants.DATA, articleDataArray);
+			response.put(WorkflowConstants.RESPONSE_STATUS, trackingDetailsResponse);
+		}else if(null != trackingDetailResponse){
+			Iterator<String> keys = trackingDetailResponse.keys();
+			JSONObject articleData = new JSONObject();
+			while (keys.hasNext()) {
+				String key = keys.next();
+				String value = trackingDetailResponse.getString(key);
+				articleData.put(CaseFormat.UPPER_CAMEL.to(CaseFormat.LOWER_CAMEL, key), value);
+			}
+			articleDataArray.put(articleData);
 			response.put(WorkflowConstants.DATA, articleDataArray);
 			response.put(WorkflowConstants.RESPONSE_STATUS, trackingDetailsResponse);
 		}else if(null != trackingDetailsResponse){
@@ -747,7 +756,6 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		if (null != responseObject && responseObject.has(WorkflowConstants.RESULT) && responseObject.getString(WorkflowConstants.RESULT).equalsIgnoreCase("Request Cancelled Successfull")) {
 			updateStatus = cancelArticleBooking(articleNumber);
 		}
-		
 		if(updateStatus > 0) {
 			response.put(WorkflowConstants.DATA, responseObject.get(WorkflowConstants.RESULT));
 		}else {
@@ -784,15 +792,11 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate());
 			lQueryParams.add(articleNumber);
 			updateStatus = lmDataAccessObject.executeUpdate(lStrUpdateIndiaPostBooking, lQueryParams);
-
+			lTransactionmanager.commit();
 		} catch (Exception e) {
+			lTransactionmanager.rollback();
 			logger.fatal("Exception in cancelArticleBooking :: ", e);
 		} finally {
-			try {
-				lTransactionmanager.rollback();
-			} catch (Exception e) {
-				logger.fatal("Unable to rollback connection in finally block of cancelArticleBooking :: ", e);
-			}
 			if (lConnection != null) {
 				try {
 					lConnection.close();
@@ -973,14 +977,11 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			lQueryParams.add(labelUrl);
 			lQueryParams.add(articleNumber);
 			updateStatus = lmDataAccessObject.executeUpdate(lStrUpdateIndiaPostBooking, lQueryParams);
+			lTransactionmanager.commit();
 		} catch (Exception e) {
+			lTransactionmanager.rollback();
 			logger.fatal("Exception in updateLabelData :: ", e);
 		} finally {
-			try {
-				lTransactionmanager.rollback();
-			} catch (Exception e) {
-				logger.fatal("Unable to rollback connection in finally block of updateLabelData :: ", e);
-			}
 			if (lConnection != null) {
 				try {
 					lConnection.close();
