@@ -952,7 +952,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String lFilePath = lRequest.optString("file_path");
 			
 			boolean lIsOem = lRequest.optBoolean("isOemTransaction");
-			String lParameterList = lIsOem ? lRequest.optString("oem_subscription_details_id") : lRequest.optString("contract_numbers");
+			String lParameterList = lRequest.optString("param_list");
 			if(StringUtils.isNotBlank(lFilePath) && StringUtils.isNotBlank(lParameterList)) {
 					List<String> lQueryParams = new ArrayList<>();				
 					lQueryParams.addAll(Arrays.asList(lParameterList.split(",")));
