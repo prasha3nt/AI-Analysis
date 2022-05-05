@@ -951,14 +951,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			JSONObject lRequest = new JSONObject(pRequestData);
 			String lFilePath = lRequest.optString("file_path");
 			
-			boolean lIsOem = lRequest.getBoolean("is_oem");
-			if(StringUtils.isNotBlank(lFilePath) && lIsOem== false) {
-				String lContractList = lRequest.optString("contract_numbers");
-				if(StringUtils.isNotBlank(lContractList)) {
+			boolean lIsOem = lRequest.optBoolean("isOemTransaction");
+			String lParameterList = lIsOem ? lRequest.optString("oem_subscription_details_id") : lRequest.optString("contract_numbers");
+			if(StringUtils.isNotBlank(lFilePath) && StringUtils.isNotBlank(lParameterList)) {
 					List<String> lQueryParams = new ArrayList<>();				
-					lQueryParams.addAll(Arrays.asList(lContractList.split(",")));
+					lQueryParams.addAll(Arrays.asList(lParameterList.split(",")));
 					StringBuilder lUpdateTdsCertificatePathQuery =  new StringBuilder();
-					lUpdateTdsCertificatePathQuery.append("update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where reference_number in (");
+					if(lIsOem) {
+						lUpdateTdsCertificatePathQuery.append("update oem_payment_transaction set tds_certificate_document_path = ? where oem_subscription_details_id in (");
+					}else {
+						lUpdateTdsCertificatePathQuery.append("update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where reference_number in (");
+					}
+					
 					for(int i = 0 ; i < lQueryParams.size() ; i++) {
 						lUpdateTdsCertificatePathQuery.append("?");
 						if ( i != lQueryParams.size() - 1) {
@@ -974,33 +978,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					}
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "File uploaded successfully!");
-				}
-			}
-			else if(StringUtils.isNotBlank(lFilePath) && lIsOem== true){
-				String lOemSubscriptionDetailsId = lRequest.optString("oem_subscription_details_id");
-				if(StringUtils.isNotBlank(lOemSubscriptionDetailsId)) {
-					List<String> lQueryParams = new ArrayList<>();				
-					lQueryParams.addAll(Arrays.asList(lOemSubscriptionDetailsId.split(",")));
-					StringBuilder lUpdateTdsCertificatePathQuery =  new StringBuilder();
-					lUpdateTdsCertificatePathQuery.append("update oem_payment_transaction set tds_certificate_document_path = ? where oem_subscription_details_id in (");
-					for(int i = 0 ; i < lQueryParams.size() ; i++) {
-						lUpdateTdsCertificatePathQuery.append("?");
-						if ( i != lQueryParams.size() - 1) {
-							lUpdateTdsCertificatePathQuery.append(",");
-						}
-					}
-					lUpdateTdsCertificatePathQuery.append(")");
-					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-					lQueryParams.add(0, lFilePath);
-					int lResult = lmDataAccessObject.executeUpdate(lUpdateTdsCertificatePathQuery.toString(), lQueryParams);
-					if(lResult == 0) {
-						throw new Exception("Exception while upldating file path");
-					}
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "File uploaded successfully!");
-				}
-			}
-			else {
+			}else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid file path/contract_number/invoice_number");
 			}
