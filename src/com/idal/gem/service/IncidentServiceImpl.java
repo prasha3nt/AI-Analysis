@@ -58,7 +58,7 @@ public class IncidentServiceImpl implements IIncidentService {
 	/**
 	 * query filter connector and
 	 */
-	private static final String AND_CONNECTOR = StringUtils.addLeftAndRightPadding("and",1,1);
+	private static final String AND_CONNECTOR = StringUtils.addLeftAndRightPadding("and",1,1, " ");
 
 	/**
 	 * Literal for one
@@ -88,7 +88,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				if (!StringUtils.isEmpty(lFilterString)) {
 					final JSONArray lFilterArray = new JSONArray(lFilterString);
 					if(lFilterArray != null && lFilterArray.length() != 0 ) {
-						lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1));
+						lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
 						lFilterQuery.append(this.getFilterMap(lFilterArray, lQueryParam));
 					}
 				}
@@ -149,7 +149,7 @@ public class IncidentServiceImpl implements IIncidentService {
 					lFilterQuery.append("B.");
 				}
 				lFilterQuery.append(lFilterColumn);
-				lOperator = StringUtils.addLeftAndRightPadding(StringUtils.getOperator(lFilterOperator), 1, 1);
+				lOperator = StringUtils.addLeftAndRightPadding(StringUtils.getOperator(lFilterOperator), 1, 1, " ");
 				lFilterQuery.append(lOperator);
 				lFilterQuery.append('?');
 				if (" like ".equalsIgnoreCase(lOperator)) {

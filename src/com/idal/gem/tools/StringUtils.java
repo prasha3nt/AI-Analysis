@@ -425,8 +425,8 @@ public class StringUtils {
 	 * @param pSize
 	 * @return padded string
 	 */
-	public static String addLeftPadding(final String pInput, final int pSize) {
-		return org.apache.commons.lang.StringUtils.leftPad(pInput, pSize);
+	public static String addLeftPadding(final String pInput, final int pSize, final String pCharacter) {
+		return org.apache.commons.lang.StringUtils.leftPad(pInput, pInput.length() + pSize, pCharacter);
 	}
 	
 	/**
@@ -435,8 +435,8 @@ public class StringUtils {
 	 * @param pSize
 	 * @return padded string
 	 */
-	public static String addRightPadding(final String pInput, final int pSize) {
-		return org.apache.commons.lang.StringUtils.rightPad(pInput, pSize);
+	public static String addRightPadding(final String pInput, final int pSize, final String pCharacter) {
+		return org.apache.commons.lang.StringUtils.rightPad(pInput, pInput.length() + pSize, pCharacter);
 	}
 	
 	/**
@@ -447,7 +447,7 @@ public class StringUtils {
 	 * @param right
 	 * @return left and right padded string
 	 */
-	public static String addLeftAndRightPadding(final String pInput, final int left, final int right) {
-		return addLeftPadding(addRightPadding(pInput, right), left); 
+	public static String addLeftAndRightPadding(final String pInput, final int left, final int right, final String pCharacter) {
+		return addLeftPadding(addRightPadding(pInput, right, pCharacter), left, pCharacter); 
 	}
 }
