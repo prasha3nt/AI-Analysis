@@ -95,7 +95,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				lCountQuery.append(lFilterQuery.toString());
 				List<HashMap<String, Object>> lDataList = accessObject.fetchValues(lCountQuery.toString(),
 						lQueryParam);
-				final int lCount = (int)lDataList.get(0).get(RECORD_COUNT);
+				final int lCount = Integer.parseInt(lDataList.get(0).get(RECORD_COUNT).toString());
 				lResponse.put(RECORD_COUNT, lCount);
 				if (lCount == 0) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -170,7 +170,7 @@ public class IncidentServiceImpl implements IIncidentService {
 
 	private JSONArray constructIncidentResponse(final List<HashMap<String, Object>> lDataList) throws JSONException {
 		final JSONArray lJsonArray = new JSONArray();
-		final JSONObject lResponseJson = new JSONObject(); 
+		JSONObject lResponseJson; 
 		String lContractNumber;
 		String lBuyerArxUserId;
 		String lBuyerPostId;
@@ -183,6 +183,7 @@ public class IncidentServiceImpl implements IIncidentService {
 		String lOfferingType;
 		String lSellerOrgName;
 		for (final HashMap<String, Object> lResultRow : lDataList) {
+			lResponseJson = new JSONObject();
 			lContractNumber = (String) lResultRow.get(CONTRACT_NUMBER);
 			lResponseJson.put(CONTRACT_NUMBER, lContractNumber);
 			lBuyerArxUserId = (String) lResultRow.get("buyer_arx_user_id");
@@ -206,7 +207,6 @@ public class IncidentServiceImpl implements IIncidentService {
 			lSellerOrgName = (String) lResultRow.get("seller_organizationName");
 			lResponseJson.put("seller_organizationName", lSellerOrgName);
 			lJsonArray.put(lResponseJson);
-			JSONUtility.clear(lResponseJson);
 		}
 		return lJsonArray;
 	}

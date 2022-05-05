@@ -158,8 +158,7 @@ public class JSONUtility {
 	
 	@SuppressWarnings("unchecked")
 	public static void clear(JSONObject pInputJSON) {
-		for(Iterator<String> keys = pInputJSON.keys(); keys.hasNext();) {
-			pInputJSON.remove(keys.next());
-		}
+		while (pInputJSON.length() > 0)
+			pInputJSON.remove((String) pInputJSON.keys().next());
 	}
 }
