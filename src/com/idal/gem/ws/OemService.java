@@ -269,4 +269,23 @@ public class OemService {
 		}
 		return lResponse.toString();
 	}
+	
+	/* GEMFMT-1878 */
+	@GET
+	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
+	@Path("/oemTdsCertificate/{oemSubscriptionId}")
+	public Response getOemTdsCertificate(@PathParam("oemSubscriptionId") String pOemSubscriptionId) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getOemTdsCertificate : " + pOemSubscriptionId);
+		}
+		try {
+			IOemService lOIOemService = new OemServiceImpl();
+			return lOIOemService.getOemTdsCertificate(pOemSubscriptionId);
+		} catch (Exception e) {
+			logger.fatal("Exception in getOemTdsCertificate : ", e);
+			ResponseBuilder lResponse = Response.noContent();
+			return lResponse.build();
+		}
+	}
+	
 }

@@ -51,4 +51,6 @@ public interface IOemService {
 
 	public JSONObject getOemTdsFy(String pRequestData);
 
+	public Response getOemTdsCertificate(String pOemSubscriptionId);
+
 }

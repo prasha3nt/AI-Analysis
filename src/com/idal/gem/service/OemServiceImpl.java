@@ -1353,6 +1353,44 @@ public class OemServiceImpl implements IOemService {
 		}
 		return lResponse;
 	}
+	
+	@Override
+	public Response getOemTdsCertificate(String pOemSubscriptionId) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getOemTdsCertificate : " + pOemSubscriptionId);
+		}
+		ResponseBuilder lResponse;
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		try {
+			String lOemSubscriptionId = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pOemSubscriptionId),
+					ConfigReader.getProperty("FMT_SECRET_KEY"));
+			String lTdsDocumentQuery = QueryHelper.getQueryByName("select_tds_certificate_document_path_by_oem_subscription_details_id");
+			List<String> lQueryParam = new ArrayList<>();
+			lQueryParam.add(lOemSubscriptionId);
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lTdsDocumentQuery, lQueryParam);
+			if (StringUtils.isNotEmpty(lDataList)) {
+				HashMap<String, Object> lResultRow = lDataList.get(0);
+				if (lResultRow.get("tds_certificate_document_path") != null) {
+					String lTDSRequestDocPath = lResultRow.get("tds_certificate_document_path").toString();
+					if (StringUtils.isNotBlank(lTDSRequestDocPath)) {
+						File lPdfFile = new File(lTDSRequestDocPath);
+						boolean isFileExists = lPdfFile.exists();
+						if (isFileExists) {
+							lResponse = Response.ok((Object) lPdfFile);
+							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+							return lResponse.build();
+						}
+					}
+				}
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in getOemTdsCertificate :: ", e);
+			lResponse = Response.serverError();
+			return lResponse.build();
+		}
+		lResponse = Response.status(404);
+		return lResponse.build();
+	}
 
 	@Override
 	public JSONObject getOemFyTdsDetails(String pRequestData) {
