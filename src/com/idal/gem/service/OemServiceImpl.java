@@ -1316,7 +1316,7 @@ public class OemServiceImpl implements IOemService {
 			JSONObject lRequest = new JSONObject(pRequestData);
 			String lArxSellerId = lRequest.optString("arx_seller_id");
 			if (StringUtils.isNotBlank(lArxSellerId)) {
-				String lOemTdsCutoff[] = ConfigReader.getProperty("NEW_OEM_DASHBOARD_TDS_CUTOFF").split("T");
+				String[] lOemTdsCutoff = ConfigReader.getProperty("NEW_OEM_DASHBOARD_TDS_CUTOFF").split("T");
 				String lSelectOrderQuery = QueryHelper.getQueryByName("select_tds_fy_oem_seller_dashboard_tds");
 				List<String> lInputParam = new ArrayList<>();
 				lInputParam.add(lArxSellerId);
@@ -1399,7 +1399,7 @@ public class OemServiceImpl implements IOemService {
 			String lArxSellerId = lRequest.optString("arx_seller_id");
 			String lOemFY = lRequest.optString("financial_year");
 			if (StringUtils.isNotBlank(lArxSellerId) || StringUtils.isNotBlank(lOemFY)) {
-				String lOemTdsCutoff[] = ConfigReader.getProperty("NEW_OEM_DASHBOARD_TDS_CUTOFF").split("T");
+				String[] lOemTdsCutoff = ConfigReader.getProperty("NEW_OEM_DASHBOARD_TDS_CUTOFF").split("T");
 				String lSelectOrderQuery = QueryHelper.getQueryByName("select_invoice_number_and_subscription_type_for_oem_tds");
 				List<String> lInputParam = new ArrayList<>();
 				lInputParam.add(lArxSellerId);
