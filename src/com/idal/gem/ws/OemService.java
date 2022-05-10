@@ -27,6 +27,7 @@ import com.idal.gem.interfaces.IOemService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.service.OemServiceImpl;
 import com.idal.gem.service.OrderServiceHelperImpl;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 
@@ -40,20 +41,20 @@ import com.idal.gem.tools.WorkflowConstants;
 @Path("/oemws")
 public class OemService {
 
-	private static final Logger logger = LogManager.getLogger(OemService.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(OemService.class.getName());
 
 	@POST
 	@Path("/getOemSubscriptionDetails")
 	public String getOemSubscriptionDetails(String pInputDetails) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in getOemSubscriptionDetails : pInputDetails : " + pInputDetails);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in getOemSubscriptionDetails : pInputDetails : " + pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		IOemService lIOemService = new OemServiceImpl();
 		lResponse = lIOemService.getOemSubscriptionDetails(pInputDetails);
 
-		if (logger.isDebugEnabled())
-			logger.debug("Leaving getOemSubscriptionDetails : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Leaving getOemSubscriptionDetails : lResponse : " + lResponse);
 
 		return lResponse.toString();
 	}
@@ -61,8 +62,8 @@ public class OemService {
 	@POST
 	@Path("/getTaxPercentageBySubscription")
 	public String getTaxPercentageBySubscription(String pInputDetails) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in getTaxPercentageBySubscription : pInputDetails : " + pInputDetails);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in getTaxPercentageBySubscription : pInputDetails : " + pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pInputDetails)) {
@@ -70,18 +71,18 @@ public class OemService {
 				IOemService lIOemService = new OemServiceImpl();
 				lResponse = lIOemService.getTaxPercentageBySubscription(pInputDetails);
 			} catch (Exception e1) {
-				logger.fatal("Exception in getTaxPercentageBySubscription : ", e1);
+				LOGGER.fatal("Exception in getTaxPercentageBySubscription : ", e1);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e1.getMessage());
 				} catch (JSONException e2) {
-					logger.fatal("JSONException in getTaxPercentageBySubscription : ", e2);
+					LOGGER.fatal("JSONException in getTaxPercentageBySubscription : ", e2);
 				}
 			}
 		}
 
-		if (logger.isDebugEnabled())
-			logger.debug("Leaving getTaxPercentageBySubscription : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Leaving getTaxPercentageBySubscription : lResponse : " + lResponse);
 
 		return lResponse.toString();
 	}
@@ -89,8 +90,8 @@ public class OemService {
 	@POST
 	@Path("/initiateSubscriptionPayment")
 	public String initiateSubscriptionPayment(String pInputDetails) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in initiateSubscriptionPayment : pInputDetails : " + pInputDetails);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in initiateSubscriptionPayment : pInputDetails : " + pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pInputDetails)) {
@@ -98,18 +99,18 @@ public class OemService {
 				IOemService lIOemService = new OemServiceImpl();
 				lResponse = lIOemService.initiateSubscriptionPayment(pInputDetails);
 			} catch (Exception e1) {
-				logger.fatal("Exception in initiateSubscriptionPayment : ", e1);
+				LOGGER.fatal("Exception in initiateSubscriptionPayment : ", e1);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e1.getMessage());
 				} catch (JSONException e2) {
-					logger.fatal("JSONException in initiateSubscriptionPayment : ", e2);
+					LOGGER.fatal("JSONException in initiateSubscriptionPayment : ", e2);
 				}
 			}
 		}
 
-		if (logger.isDebugEnabled())
-			logger.debug("Leaving initiateSubscriptionPayment : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Leaving initiateSubscriptionPayment : lResponse : " + lResponse);
 
 		return lResponse.toString();
 	}
@@ -117,8 +118,8 @@ public class OemService {
 	@POST
 	@Path("/updateSubscriptionPaymentStatusByJsonResponse")
 	public String updateSubscriptionPaymentStatusByJsonResponse(String pInputDetails) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in updateSubscriptionPaymentStatusByJsonResponse : pInputDetails : " + pInputDetails);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in updateSubscriptionPaymentStatusByJsonResponse : pInputDetails : " + pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pInputDetails)) {
@@ -126,18 +127,18 @@ public class OemService {
 				IOemService lIOemService = new OemServiceImpl();
 				lResponse = lIOemService.updateSubscriptionPaymentStatusByJsonResponse(pInputDetails);
 			} catch (Exception e1) {
-				logger.fatal("Exception in updateSubscriptionPaymentStatusByJsonResponse : ", e1);
+				LOGGER.fatal("Exception in updateSubscriptionPaymentStatusByJsonResponse : ", e1);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e1.getMessage());
 				} catch (JSONException e2) {
-					logger.fatal("JSONException in updateSubscriptionPaymentStatusByJsonResponse : ", e2);
+					LOGGER.fatal("JSONException in updateSubscriptionPaymentStatusByJsonResponse : ", e2);
 				}
 			}
 		}
 
-		if (logger.isDebugEnabled())
-			logger.debug("Leaving updateSubscriptionPaymentStatusByJsonResponse : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Leaving updateSubscriptionPaymentStatusByJsonResponse : lResponse : " + lResponse);
 
 		return lResponse.toString();
 	}
@@ -145,8 +146,8 @@ public class OemService {
 	@POST
 	@Path("/getOemSubscriptionDetailsById")
 	public String getOemSubscriptionDetailsById(String pOemSubscriptionDetails) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getOemSubscriptionDetailsById :: pOemSubscriptionDetails :: "
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getOemSubscriptionDetailsById :: pOemSubscriptionDetails :: "
 					+ pOemSubscriptionDetails);
 		}
 		JSONObject lResponse = new JSONObject();
@@ -169,25 +170,25 @@ public class OemService {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "oem_subscription_details_id not found");
 				}
 			} catch (SystemException syex) {
-				logger.fatal("SystemException in getOemSubscriptionDetailsById : ", syex);
+				LOGGER.fatal("SystemException in getOemSubscriptionDetailsById : ", syex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
 				} catch (JSONException e) {
-					logger.fatal("JSONException in getOemSubscriptionDetailsById : ", e);
+					LOGGER.fatal("JSONException in getOemSubscriptionDetailsById : ", e);
 				}
 			} catch (Exception ex) {
-				logger.fatal("Exception in getOemSubscriptionDetailsById : ", ex);
+				LOGGER.fatal("Exception in getOemSubscriptionDetailsById : ", ex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
-					logger.fatal("JSONException in getOemSubscriptionDetailsById : ", e);
+					LOGGER.fatal("JSONException in getOemSubscriptionDetailsById : ", e);
 				}
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving getOemSubscriptionDetailsById : response : " + lResponse.toString());
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving getOemSubscriptionDetailsById : response : " + lResponse.toString());
 		}
 		return lResponse.toString();
 	}
@@ -196,14 +197,14 @@ public class OemService {
 	@Produces("application/pdf")
 	@Path("/oemsubscriptionpaymentreceipt/{id}")
 	public Response getOemSubscriptionPaymentReceipt(@PathParam("id") String pOemSubscriptionDetailsId) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in getOemSubscriptionPaymentReceipt : id : " + pOemSubscriptionDetailsId);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in getOemSubscriptionPaymentReceipt : id : " + pOemSubscriptionDetailsId);
 
 		try {
 			IOemService lIOemService = new OemServiceImpl();
 			return lIOemService.getOemSubscriptionPaymentReceipt(pOemSubscriptionDetailsId);
 		} catch (Exception e) {
-			logger.fatal("Exception in getOemSubscriptionPaymentReceipt : ", e);
+			LOGGER.fatal("Exception in getOemSubscriptionPaymentReceipt : ", e);
 			ResponseBuilder lResponse = Response.serverError();
 			return lResponse.build();
 		}
@@ -212,8 +213,8 @@ public class OemService {
 	@POST
 	@Path("/getOemSubscriptionDetailsByArxId")
 	public String getOemSubscriptionDetailsByArxId(String pOemSubscriptionDetails) throws JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getOemSubscriptionDetailsByArxId :: pOemSubscriptionDetails :: "
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getOemSubscriptionDetailsByArxId :: pOemSubscriptionDetails :: "
 					+ pOemSubscriptionDetails);
 		}
 		JSONObject lResponse = new JSONObject();
@@ -229,8 +230,8 @@ public class OemService {
 			}
 		}
 
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving getOemSubscriptionDetailsByArxId : response : " + lResponse.toString());
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving getOemSubscriptionDetailsByArxId : response : " + lResponse.toString());
 		}
 		return lResponse.toString();
 	}
@@ -238,16 +239,16 @@ public class OemService {
 	@POST
 	@Path("/getOemTdsFy")
 	public String getOemTdsFy(String pRequestData) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getOemTdsFy with value " + pRequestData);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getOemTdsFy with value " + pRequestData);
 		}
 		
 		JSONObject lResponse = new JSONObject();
 		IOemService lIOemService = new OemServiceImpl();
 		lResponse = lIOemService.getOemTdsFy(pRequestData);
 		
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving getOemTdsFy with resposen: " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving getOemTdsFy with resposen: " + lResponse);
 		}
 		return lResponse.toString();
 	}
@@ -256,16 +257,16 @@ public class OemService {
 	@POST
 	@Path("/getOemFyTdsdetails")
 	public String getOemFyTdsdetails(String pRequestData) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getOemFyTdsdetails with value " + pRequestData);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getOemFyTdsdetails with value " + pRequestData);
 		}
 		
 		JSONObject lResponse = new JSONObject();
 		IOemService lIOemService = new OemServiceImpl();
 		lResponse = lIOemService.getOemFyTdsDetails(pRequestData);
 		
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving getOemUploadTdsdetails with resposen: " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving getOemUploadTdsdetails with resposen: " + lResponse);
 		}
 		return lResponse.toString();
 	}
@@ -275,14 +276,12 @@ public class OemService {
 	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
 	@Path("/oemTdsCertificate/{oemSubscriptionId}")
 	public Response getOemTdsCertificate(@PathParam("oemSubscriptionId") String pOemSubscriptionId) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getOemTdsCertificate : " + pOemSubscriptionId);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemTdsCertificate : %s", pOemSubscriptionId);
 		try {
 			IOemService lOIOemService = new OemServiceImpl();
 			return lOIOemService.getOemTdsCertificate(pOemSubscriptionId);
 		} catch (Exception e) {
-			logger.fatal("Exception in getOemTdsCertificate : ", e);
+			LOGGER.fatal("Exception in getOemTdsCertificate : ", e);
 			ResponseBuilder lResponse = Response.noContent();
 			return lResponse.build();
 		}
