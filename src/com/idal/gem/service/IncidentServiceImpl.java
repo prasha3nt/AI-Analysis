@@ -13,7 +13,6 @@ import org.json.JSONObject;
 import com.idal.gem.constants.ErrorMessageConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IIncidentService;
-import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
@@ -115,7 +114,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				LOGGER.fatal(String.format("JSONException in getSellerBuyerDetailsAsAdmin ::  %s", e1));
+				LOGGER.fatal("JSONException in getSellerBuyerDetailsAsAdmin :: ", e1);
 			}
 		}
 
@@ -263,7 +262,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				LOGGER.fatal(String.format("JSONException in getSellerBuyerOrderDetailsByOrgId ::  %s", e1));
+				LOGGER.fatal("JSONException in getSellerBuyerOrderDetailsByOrgId :: ", e1);
 			}
 		}
 
@@ -330,7 +329,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				LOGGER.fatal(String.format("JSONException in getSellerBuyerOrderDetailsByOrgId :: %s", e1));
+				LOGGER.fatal("JSONException in getSellerBuyerOrderDetailsByOrgId :: ", e1);
 			}
 		}
 
