@@ -11,6 +11,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.idal.gem.constants.ErrorMessageConstants;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IIncidentService;
 import com.idal.gem.tools.LoggerUtility;
@@ -30,30 +31,7 @@ public class IncidentServiceImpl implements IIncidentService {
 	 * logger for class IncidentServiceImpl
 	 */
 	private static final Logger LOGGER = LogManager.getLogger(IncidentServiceImpl.class.getName());
-	/**
-	 * JSON key name for starting of the page
-	 */
-	private static final String START = "start"; 
-	/**
-	 * JSON key name for page size
-	 */
-	private static final String PAGE_SIZE = "pageSize";
-	/**
-	 * JSON key name for no of records
-	 */
-	private static final String RECORD_COUNT = "no_of_records";
-	/**
-	 * JSON key name for filter
-	 */
-	private static final String FILTER = "filter";
-	/**
-	 * JSON key name for contract number
-	 */
-	private static final String CONTRACT_NUMBER = "contract_number";
-	/**
-	 * JSON key name for buyer parent id
-	 */
-	private static final String BUYER_PARENT_ID = "buyer_parent_id";
+	
 	/**
 	 * query filter connector and
 	 */
@@ -72,8 +50,8 @@ public class IncidentServiceImpl implements IIncidentService {
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequest = new JSONObject(pRequest);
-			final int lStart = lRequest.optInt(START);
-			final int lPageSize = lRequest.optInt(PAGE_SIZE);
+			final int lStart = lRequest.optInt(LiteralConstants.START);
+			final int lPageSize = lRequest.optInt(LiteralConstants.PAGE_SIZE);
 			if (lStart == 0 || lPageSize == 0) {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid/Missing query parameters");
@@ -83,7 +61,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				final StringBuilder lCountQuery = new StringBuilder();
 				lCountQuery.append(QueryHelper.getQueryByName("seller_buyer_order_organization_data_incident_count"));
 				final StringBuilder lFilterQuery = new StringBuilder("");
-				final String lFilterString = lRequest.optString(FILTER);
+				final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
 				if (!StringUtils.isEmpty(lFilterString)) {
 					final JSONArray lFilterArray = new JSONArray(lFilterString);
 					if(lFilterArray != null && lFilterArray.length() != 0 ) {
@@ -94,8 +72,8 @@ public class IncidentServiceImpl implements IIncidentService {
 				lCountQuery.append(lFilterQuery.toString());
 				List<HashMap<String, Object>> lDataList = accessObject.fetchValues(lCountQuery.toString(),
 						lQueryParam);
-				final int lCount = Integer.parseInt(lDataList.get(0).get(RECORD_COUNT).toString());
-				lResponse.put(RECORD_COUNT, lCount);
+				final int lCount = Integer.parseInt(lDataList.get(0).get(LiteralConstants.RECORD_COUNT).toString());
+				lResponse.put(LiteralConstants.RECORD_COUNT, lCount);
 				if (lCount == 0) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
@@ -144,7 +122,7 @@ public class IncidentServiceImpl implements IIncidentService {
 			lFilterOperator = lFilterObject.optString("operator");
 			if (StringUtils.isNotBlank(lFilterColumn) && StringUtils.isNotBlank(lFilterValue)
 					&& StringUtils.isNotBlank(lFilterOperator)) {
-				if (CONTRACT_NUMBER.equalsIgnoreCase(lFilterColumn)) {
+				if (LiteralConstants.CONTRACT_NUMBER.equalsIgnoreCase(lFilterColumn)) {
 					lFilterQuery.append("B.");
 				}
 				lFilterQuery.append(lFilterColumn);
@@ -183,14 +161,14 @@ public class IncidentServiceImpl implements IIncidentService {
 		String lSellerOrgName;
 		for (final HashMap<String, Object> lResultRow : lDataList) {
 			lResponseJson = new JSONObject();
-			lContractNumber = (String) lResultRow.get(CONTRACT_NUMBER);
-			lResponseJson.put(CONTRACT_NUMBER, lContractNumber);
+			lContractNumber = (String) lResultRow.get(LiteralConstants.CONTRACT_NUMBER);
+			lResponseJson.put(LiteralConstants.CONTRACT_NUMBER, lContractNumber);
 			lBuyerArxUserId = (String) lResultRow.get("buyer_arx_user_id");
 			lResponseJson.put("buyer_arx_user_id", lBuyerArxUserId);
 			lBuyerPostId = (String) lResultRow.get("buyer_post_id");
 			lResponseJson.put("buyer_post_id", lBuyerPostId);
-			lBuyerParentId = (String) lResultRow.get(BUYER_PARENT_ID);
-			lResponseJson.put(BUYER_PARENT_ID, lBuyerParentId);
+			lBuyerParentId = (String) lResultRow.get(LiteralConstants.BUYER_PARENT_ID);
+			lResponseJson.put(LiteralConstants.BUYER_PARENT_ID, lBuyerParentId);
 			lBuyerOrgName = (String) lResultRow.get("buyer_organizationName");
 			lResponseJson.put("buyer_organization_name", lBuyerOrgName);
 			lArxSellerId = (String) lResultRow.get("arx_seller_id");
@@ -217,8 +195,8 @@ public class IncidentServiceImpl implements IIncidentService {
 		try {
 			final JSONObject lRequest = new JSONObject(pRequest);
 			final String lOrganizationId = lRequest.optString("organization_id", null);
-			final int lStart = lRequest.optInt(START);
-			final int lPageSize = lRequest.optInt(PAGE_SIZE);
+			final int lStart = lRequest.optInt(LiteralConstants.START);
+			final int lPageSize = lRequest.optInt(LiteralConstants.PAGE_SIZE);
 			if (lStart == 0 || lPageSize == 0 || StringUtils.isEmpty(lOrganizationId)) {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid/Missing organization id, page parameters");
@@ -229,7 +207,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				lCountQuery.append(QueryHelper
 						.getQueryByName("seller_buyer_order_organization_data_incident_by_organization_id_count"));
 				lQueryParam.add(lOrganizationId);
-				final String lFilterString = lRequest.optString(FILTER);
+				final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
 				final StringBuilder lFilterQuery = new StringBuilder("");
 				if (!StringUtils.isEmpty(lFilterString)) {
 					final JSONArray lFilterArray = new JSONArray(lFilterString);
@@ -241,8 +219,8 @@ public class IncidentServiceImpl implements IIncidentService {
 				lCountQuery.append(lFilterQuery.toString());
 				List<HashMap<String, Object>> lDataList = dataAccessObject.fetchValues(lCountQuery.toString(),
 						lQueryParam);
-				final int lCount = Integer.parseInt(lDataList.get(0).get(RECORD_COUNT).toString());
-				lResponse.put(RECORD_COUNT, lCount);
+				final int lCount = Integer.parseInt(lDataList.get(0).get(LiteralConstants.RECORD_COUNT).toString());
+				lResponse.put(LiteralConstants.RECORD_COUNT, lCount);
 				if (lCount == 0) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
@@ -279,9 +257,9 @@ public class IncidentServiceImpl implements IIncidentService {
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequest = new JSONObject(pRequest);
-			final String lBuyerParentId = lRequest.optString(BUYER_PARENT_ID, null);
-			final int lStart = lRequest.optInt(START);
-			final int lPageSize = lRequest.optInt(PAGE_SIZE);
+			final String lBuyerParentId = lRequest.optString(LiteralConstants.BUYER_PARENT_ID, null);
+			final int lStart = lRequest.optInt(LiteralConstants.START);
+			final int lPageSize = lRequest.optInt(LiteralConstants.PAGE_SIZE);
 			if (StringUtils.isEmpty(lBuyerParentId) || lStart == 0 || lPageSize == 0) {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
@@ -296,7 +274,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				lQueryParam.add(lBuyerParentId);
 				lQueryParam.add("0");
 				lQueryParam.add("OrderCancelled");
-				final String lFilterString = lRequest.optString(FILTER);
+				final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
 				final StringBuilder lFilterQuery = new StringBuilder("");
 				if (!StringUtils.isEmpty(lFilterString)) {
 					final JSONArray lFilterArray = new JSONArray(lFilterString);
@@ -308,8 +286,8 @@ public class IncidentServiceImpl implements IIncidentService {
 				lCountQuery.append(lFilterQuery.toString());
 				List<HashMap<String, Object>> lDataList = dataAccessObject.fetchValues(lCountQuery.toString(),
 						lQueryParam);
-				final int lCount = Integer.parseInt(lDataList.get(0).get(RECORD_COUNT).toString());
-				lResponse.put(RECORD_COUNT, lCount);
+				final int lCount = Integer.parseInt(lDataList.get(0).get(LiteralConstants.RECORD_COUNT).toString());
+				lResponse.put(LiteralConstants.RECORD_COUNT, lCount);
 				if (lCount == 0) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
