@@ -155,4 +155,10 @@ public class JSONUtility {
 		getConsumableUnitDataWithdefaultValue(array);
 		System.out.println(getSellerEnteredDataFromLogParams(pString, WorkflowConstants.CONSUMABLE_UNIT, 0, new Date()));
 	}
+	
+	@SuppressWarnings("unchecked")
+	public static void clear(JSONObject pInputJSON) {
+		while (pInputJSON.length() > 0)
+			pInputJSON.remove((String) pInputJSON.keys().next());
+	}
 }
