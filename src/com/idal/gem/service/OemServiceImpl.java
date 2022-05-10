@@ -1308,9 +1308,9 @@ public class OemServiceImpl implements IOemService {
 	//GEMFMT-1878
 	@Override
 	public JSONObject getOemTdsFy(String pRequestData) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOemTdsFy pRequestData : " + pRequestData);
-		}
+		
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getOemTdsFy pRequestData : %s", pRequestData);
+		
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lRequest = new JSONObject(pRequestData);
@@ -1318,18 +1318,18 @@ public class OemServiceImpl implements IOemService {
 			if (StringUtils.isNotBlank(lArxSellerId)) {
 				String lOemTdsCutoff[] = ConfigReader.getProperty("NEW_OEM_DASHBOARD_TDS_CUTOFF").split("T");
 				String lSelectOrderQuery = QueryHelper.getQueryByName("select_tds_fy_oem_seller_dashboard_tds");
-				List<String> lInputParam = new ArrayList<String>();
+				List<String> lInputParam = new ArrayList<>();
 				lInputParam.add(lArxSellerId);
 				lInputParam.add("Success");
 				lInputParam.add(lOemTdsCutoff[0]);
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
 				if (lSelectQueryResult != null) {
-					List<String> oem_tds_fyList = new ArrayList<>();
+					List<String> oemTdsFyList = new ArrayList<>();
                     for (HashMap<String, Object> lMap : lSelectQueryResult) {
-                        oem_tds_fyList.add(lMap.get("financial_year").toString());
+                    	oemTdsFyList.add(lMap.get("financial_year").toString());
                         lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-                        lResponse.put("tds_fy", oem_tds_fyList);
+                        lResponse.put("tds_fy", oemTdsFyList);
                     }
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -1345,13 +1345,12 @@ public class OemServiceImpl implements IOemService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getOemTdsFy ::  " + e1);
+				LOGGER.fatal("JSONException in getOemTdsFy ::  ", e1);
 			}
 		}
 
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Leaving in getOemTdsFy pRequestData : " + pRequestData);
-		}
+			LoggerUtility.printDebugLog(LOGGER, "Leaving in getOemTdsFy pRequestData : %s", pRequestData);
+		
 		return lResponse;
 	}
 	
@@ -1393,9 +1392,7 @@ public class OemServiceImpl implements IOemService {
 
 	@Override
 	public JSONObject getOemFyTdsDetails(String pRequestData) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOemFyTdsDetails pRequestData : " + pRequestData);
-		}
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getOemFyTdsDetails pRequestData : %s", pRequestData);
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lRequest = new JSONObject(pRequestData);
@@ -1404,7 +1401,7 @@ public class OemServiceImpl implements IOemService {
 			if (StringUtils.isNotBlank(lArxSellerId) || StringUtils.isNotBlank(lOemFY)) {
 				String lOemTdsCutoff[] = ConfigReader.getProperty("NEW_OEM_DASHBOARD_TDS_CUTOFF").split("T");
 				String lSelectOrderQuery = QueryHelper.getQueryByName("select_invoice_number_and_subscription_type_for_oem_tds");
-				List<String> lInputParam = new ArrayList<String>();
+				List<String> lInputParam = new ArrayList<>();
 				lInputParam.add(lArxSellerId);
 				lInputParam.add("Success");
 				lInputParam.add(lOemTdsCutoff[0]);
@@ -1445,7 +1442,7 @@ public class OemServiceImpl implements IOemService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getOemFyTdsDetails ::  " + e1);
+				LOGGER.fatal("JSONException in getOemFyTdsDetails ::  ", e1);
 			}
 		}
 		return lResponse;
