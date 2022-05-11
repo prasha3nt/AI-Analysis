@@ -907,4 +907,14 @@
 		SELECT count(1) as no_of_records FROM `buyer` A INNER JOIN `ORDER` B on A.contract_number = B.contract_number INNER JOIN `seller` C on B.contract_number = C.contract_number where A.buyer_parent_id = ? AND NOT (A.crac_70_status= ? and b.wfstatus = ?) 
 	]]>
 	</query>
+	<query name="insert_into_esign_transaction_log">
+	<![CDATA[
+		INSERT INTO esign_transaction_log (transaction_id, request_id, input_esign_request, output_esign_request, redirection_url, method, `status`) VALUES (?,?,?,?,?,?,?); 
+	]]>
+	</query>
+	<query name="update_esign_transaction_log">
+	<![CDATA[
+		update esign_transaction_log set input_esign_response = ?, output_esign_response = ?, `status` = ? where transaction_id = ? and request_id = ?
+	]]>
+	</query>
 </queries>

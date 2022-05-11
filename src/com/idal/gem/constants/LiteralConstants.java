@@ -18,4 +18,11 @@ public class LiteralConstants {
 	public static final String ESIGN = "eSign";
 	public static final String IS_SELLER = "isSeller";
 	public static final String REQUEST_ID = "requestId";
+	public static final String IS_ESIGN_DONE = "is_esign_done";
+	public static final String RELATIVE_PATH = "relativePath";
+	public static final String SIGNATURE_METHOD = "signatureMethod";
+	public static final String STATUS = "status";
+	public static final String TRANSACTION_ID = "transactionId";
+	public static final String DOC_TITLE = "docTitle";
+	public static final String FILE_NAME = "fileName";
 }

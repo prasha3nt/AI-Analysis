@@ -24,6 +24,7 @@ import org.json.JSONException;
 //import org.json.JSONObject;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.ICautionMoneyService;
 import com.idal.gem.tools.ArxUtility;
@@ -706,7 +707,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			if (StringUtils.isNotBlank(pPenaltyRefundDetails)) {
 				String lFmtAuthToken = ConfigReader.getProperty("FMT_AUTH_TOKEN");
 				lInputJson = new JSONObject(pPenaltyRefundDetails);
-				lAuthToken = lInputJson.getString("authToken");
+				lAuthToken = lInputJson.getString(LiteralConstants.AUTHTOKEN);
 				if (lFmtAuthToken.equals(lAuthToken)) {
 					JSONArray lPenaltyRefundDetails = lInputJson.getJSONArray("data");
 					List<String> lInputParamsList;
@@ -780,7 +781,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 					JSONObject lDataJSON = new JSONObject();
-					lDataJSON.put("authToken", lAuthToken);
+					lDataJSON.put(LiteralConstants.AUTHTOKEN, lAuthToken);
 					JSONObject lFinalDataJSON = new JSONObject();
 					lFinalDataJSON.put("request", lDataJSON);
 					lResponse.put("meta", lFinalDataJSON);
@@ -790,7 +791,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid authToken");
 					JSONObject lErrorJSON = new JSONObject();
-					lErrorJSON.put("authToken", lAuthToken);
+					lErrorJSON.put(LiteralConstants.AUTHTOKEN, lAuthToken);
 					JSONObject lFinalErroJSON = new JSONObject();
 					lFinalErroJSON.put("request", lErrorJSON);
 					lResponse.put("meta", lFinalErroJSON);
@@ -809,7 +810,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lSqlErrorJSONArray.put(lSqlErrorJSON);
 				lResponse.put("data", lSqlErrorJSONArray);
 				JSONObject lErrorJSON = new JSONObject();
-				lErrorJSON.put("authToken", lAuthToken);
+				lErrorJSON.put(LiteralConstants.AUTHTOKEN, lAuthToken);
 				JSONObject lFinalErroJSON = new JSONObject();
 				lFinalErroJSON.put("request", lErrorJSON);
 				lResponse.put("meta", lFinalErroJSON);
