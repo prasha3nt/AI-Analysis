@@ -44,6 +44,7 @@ import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.EncryptionUtility;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
@@ -59,13 +60,13 @@ import com.polaris.tools.LMDataAccessObject;
  *
  */
 public class OrderServiceHelperImpl implements IOrderServiceHelper {
-	private static final Logger logger = LogManager.getLogger(OrderServiceHelperImpl.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(OrderServiceHelperImpl.class.getName());
 
 	@SuppressWarnings("rawtypes")
 	@Override
 	public void insertOrderAcceptancePush(List<String> pOrderList) throws SystemException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in insertOrderAcceptancePush : size : " + pOrderList.size());
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in insertOrderAcceptancePush : size : " + pOrderList.size());
 		try {
 			List<List> lQueryParamsBatchList = new ArrayList<List>();
 			for (String lContractNumber : pOrderList) {
@@ -92,18 +93,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					throw new SystemException("1234", new Throwable());
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in insertOrderAcceptancePush : ", e);
+			LOGGER.fatal("Exception in insertOrderAcceptancePush : ", e);
 			throw new SystemException("1234", new Throwable());
 		}
-		if (logger.isDebugEnabled())
-			logger.debug("Leaving insertOrderAcceptancePush : ");
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Leaving insertOrderAcceptancePush : ");
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public JSONObject raiseAmendmentRequest(String pAmendmentDetails) throws SystemException, JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in raiseAmendmentRequest : pAmendmentDetails : " + pAmendmentDetails);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in raiseAmendmentRequest : pAmendmentDetails : " + pAmendmentDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
@@ -278,11 +279,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lTransactionManager.rollback();
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			logger.fatal("Exception in raiseAmendmentRequest :: ", e);
+			LOGGER.fatal("Exception in raiseAmendmentRequest :: ", e);
 		}
 
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving raiseAmendmentRequest : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving raiseAmendmentRequest : lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
@@ -364,8 +365,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 	@Override
 	public JSONObject orderAmendmentSellerResponse(String orderNumber, String response) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in orderAmendmentSellerResponse method with input :: " + orderNumber);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in orderAmendmentSellerResponse method with input :: " + orderNumber);
 		}
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -421,11 +422,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in orderAmendmentSellerResponse : ", e);
+			LOGGER.fatal("Exception in orderAmendmentSellerResponse : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			} catch (JSONException jsonException) {
-				logger.fatal("Exception in orderAmendmentSellerResponse :: ", jsonException);
+				LOGGER.fatal("Exception in orderAmendmentSellerResponse :: ", jsonException);
 			}
 		}
 		return lResponse;
@@ -434,8 +435,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public JSONObject orderAmendmentRequest(String pAmendmentDetails) throws SystemException, JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in orderAmendmentRequest : pAmendmentDetails : " + pAmendmentDetails);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in orderAmendmentRequest : pAmendmentDetails : " + pAmendmentDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -474,18 +475,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			logger.fatal("Exception in orderAmendmentRequest :: ", e);
+			LOGGER.fatal("Exception in orderAmendmentRequest :: ", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving orderAmendmentRequest : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving orderAmendmentRequest : lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
 
 	@Override
 	public JSONObject raiseAmendmentRequestBySeller(String pAmendmentDetails) throws SystemException, JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in raiseAmendmentRequest : pAmendmentDetails : " + pAmendmentDetails);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in raiseAmendmentRequest : pAmendmentDetails : " + pAmendmentDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
@@ -542,11 +543,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lTransactionManager.rollback();
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			logger.fatal("Exception in raiseAmendmentRequest :: ", e);
+			LOGGER.fatal("Exception in raiseAmendmentRequest :: ", e);
 		}
 
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving raiseAmendmentRequest : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving raiseAmendmentRequest : lResponse : " + lResponse);
 		}
 
 		return lResponse;
@@ -575,8 +576,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 	@Override
 	public JSONObject cancelAmendmentRequest(String pAmendmentDetails) throws JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in cancelAmendmentRequest : pAmendmentDetails : " + pAmendmentDetails);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in cancelAmendmentRequest : pAmendmentDetails : " + pAmendmentDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -630,10 +631,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			logger.debug("Exception in raiseAmendmentRequest :: ", e);
+			LOGGER.debug("Exception in raiseAmendmentRequest :: ", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving cancelAmendmentRequest : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving cancelAmendmentRequest : lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
@@ -707,8 +708,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lQueryParamList.add(lUpdateQueryParam);
 			}
 			int[] noOfRowUpdated = lmDataAccessObject.batchExecution(lUpdateOrderQuery, lQueryParamList);
-			if (logger.isDebugEnabled())
-				logger.debug("Rollback the orders from WFSP/WFEC to WFSC/OA : noOfRowUpdated : " + noOfRowUpdated[0]);
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Rollback the orders from WFSP/WFEC to WFSC/OA : noOfRowUpdated : " + noOfRowUpdated[0]);
 			if (lOrderList.size() > 0)
 				this.insertOrderAcceptancePush(lOrderList);
 		}
@@ -716,8 +717,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	
 	@Override
 	public JSONObject getTimeBasedOrderReport(String pTimeFrame) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getTimeBasedOrderReport pTimeFrame : " + pTimeFrame);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getTimeBasedOrderReport pTimeFrame : " + pTimeFrame);
 		}
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -831,12 +832,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid time frame");
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in getTimeBasedOrderReport : ", e);
+			LOGGER.fatal("Exception in getTimeBasedOrderReport : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
 			} catch (JSONException ex) {
-				logger.fatal("Exception in getTimeBasedOrderReport :: ", ex);
+				LOGGER.fatal("Exception in getTimeBasedOrderReport :: ", ex);
 			}
 		}
 		return lResponse;
@@ -844,8 +845,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	
 	@Override
 	public JSONObject validateOrderNumber(String pOrderNumber, String pEncodedOrderNumber) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in validateOrderNumber pOrderNumber : " + pOrderNumber + " pEncodedOrderNumber : " + pEncodedOrderNumber);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in validateOrderNumber pOrderNumber : " + pOrderNumber + " pEncodedOrderNumber : " + pEncodedOrderNumber);
 		}
 		
 		JSONObject lResponse = new JSONObject();
@@ -859,17 +860,17 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Cannot Proceed, Data tampered");
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in validateOrderNumber ::  " + e);
+			LOGGER.fatal("Exception in validateOrderNumber ::  " + e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				logger.fatal("JSONException in validateOrderNumber ::  " + e1);
+				LOGGER.fatal("JSONException in validateOrderNumber ::  " + e1);
 			}
 		}
 		
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving validateOrderNumber lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving validateOrderNumber lResponse : " + lResponse);
 		}
 
 		return lResponse;
@@ -877,8 +878,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	
 	@Override
 	public JSONObject getQuaterlyTdsDetails(String pRequestData) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getQuaterlyTdsDetails pRequestData : " + pRequestData);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getQuaterlyTdsDetails pRequestData : " + pRequestData);
 		}
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -925,76 +926,80 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid/Missing financial year or qauter or seller id");
 			}
 		}catch(Exception e) {
-			logger.fatal("Exception in getQuaterlyTdsDetails :: pRequestData : " + pRequestData + " error: " + e);
+			LOGGER.fatal("Exception in getQuaterlyTdsDetails :: pRequestData : " + pRequestData + " error: " + e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				logger.fatal("JSONException in getQuaterlyTdsDetails ::  " + e1);
+				LOGGER.fatal("JSONException in getQuaterlyTdsDetails ::  " + e1);
 			}
 		}
 		
 		
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving getQuaterlyTdsDetails lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving getQuaterlyTdsDetails lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
 
 	@Override
 	public JSONObject updateTdsCertificatePath(String pRequestData) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in updateTdsCertificatePath pRequestData : " + pRequestData);
-		}
+			LoggerUtility.printDebugLog(LOGGER, "Entering in updateTdsCertificatePath pRequestData : %s", pRequestData);
+
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lRequest = new JSONObject(pRequestData);
 			String lFilePath = lRequest.optString("file_path");
-			String lContractList = lRequest.optString("contract_numbers");
-			if(StringUtils.isNotBlank(lFilePath) && StringUtils.isNotBlank(lContractList)) {
-				List<String> lQueryParams = new ArrayList<>();				
-				lQueryParams.addAll(Arrays.asList(lContractList.split(",")));
-				StringBuilder lUpdateTdsCertificatePathQuery =  new StringBuilder();
-				lUpdateTdsCertificatePathQuery.append("update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where reference_number in (");
-				for(int i = 0 ; i < lQueryParams.size() ; i++) {
-					lUpdateTdsCertificatePathQuery.append("?");
-					if ( i != lQueryParams.size() - 1) {
-						lUpdateTdsCertificatePathQuery.append(",");
+			
+			boolean lIsOem = lRequest.optBoolean("isOemTransaction");
+			String lParameterList = lRequest.optString("param_list");
+			if(StringUtils.isNotBlank(lFilePath) && StringUtils.isNotBlank(lParameterList)) {
+					List<String> lQueryParams = new ArrayList<>();				
+					lQueryParams.addAll(Arrays.asList(lParameterList.split(",")));
+					StringBuilder lUpdateTdsCertificatePathQuery =  new StringBuilder();
+					if(lIsOem) {
+						lUpdateTdsCertificatePathQuery.append("update oem_payment_transaction set tds_certificate_document_path = ? where oem_subscription_details_id in (");
+					}else {
+						lUpdateTdsCertificatePathQuery.append("update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where reference_number in (");
 					}
-				}
-				lUpdateTdsCertificatePathQuery.append(")");
-				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				lQueryParams.add(0, lFilePath);
-				int lResult = lmDataAccessObject.executeUpdate(lUpdateTdsCertificatePathQuery.toString(), lQueryParams);
-				if(lResult == 0) {
-					throw new Exception("Exception while upldating file path");
-				}
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "File uploaded successfully!");
-			} else {
+					
+					for(int i = 0 ; i < lQueryParams.size() ; i++) {
+						lUpdateTdsCertificatePathQuery.append("?");
+						if ( i != lQueryParams.size() - 1) {
+							lUpdateTdsCertificatePathQuery.append(",");
+						}
+					}
+					lUpdateTdsCertificatePathQuery.append(")");
+					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					lQueryParams.add(0, lFilePath);
+					int lResult = lmDataAccessObject.executeUpdate(lUpdateTdsCertificatePathQuery.toString(), lQueryParams);
+					if(lResult == 0) {
+						throw new Exception("Exception while upldating file path");
+					}
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "File uploaded successfully!");
+			}else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid file path/contract_number");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid file path/contract_number/invoice_number");
 			}
 		} catch(Exception e) {
-			logger.fatal("Exception in updateTdsCertificatePath :: pRequestData : " + pRequestData + " error: " + e);
+			LOGGER.fatal("Exception in updateTdsCertificatePath :: pRequestData :",e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Something went wrong!");
 			} catch (JSONException e1) {
-				logger.fatal("JSONException in updateTdsCertificatePath ::  " + e1);
+				LOGGER.fatal("JSONException in updateTdsCertificatePath ::  ", e1);
 			}
 		}
 		
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving updateTdsCertificatePath lResponse : " + lResponse);
-		}
+			LoggerUtility.printDebugLog(LOGGER, "leaving updateTdsCertificatePath lResponse : %s", lResponse);
 		return lResponse;
 	}
 
 	@Override
 	public Response getTdsCertificate(String pContractNumber) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getTdsCertificate : " + pContractNumber);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getTdsCertificate : " + pContractNumber);
 		}
 		ResponseBuilder lResponse;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -1021,7 +1026,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				}
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in getTdsCertificate :: ", e);
+			LOGGER.fatal("Exception in getTdsCertificate :: ", e);
 			lResponse = Response.serverError();
 			return lResponse.build();
 		}
@@ -1032,8 +1037,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	@SuppressWarnings("rawtypes")
 	@Override
 	public void rollBackOrders(Order pOrder, LMDataAccessObject pLMDataAccessObject) throws Exception {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering rollback orders from WFSC to WFSP/WFEC ");
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering rollback orders from WFSC to WFSP/WFEC ");
 		}
 		String lRollbackSelectQuery = "select contract_number, buying_mode from `order` where wfStatus in (?) and pan_number = ? "
 				+ "and is_slab_wise_tc_applicable = ? and totalValue >= ? and  date(createOn) between ? and ?";
@@ -1064,15 +1069,15 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lQueryParamList.add(lUpdateQueryParam);
 			}
 			int[] noOfRowUpdated = pLMDataAccessObject.batchExecution(lUpdateOrderQuery, lQueryParamList);
-			if (logger.isDebugEnabled())
-				logger.debug("Rollback the orders from WFSC to WFSP/WFEC : noOfRowUpdated : " + noOfRowUpdated[0]);
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Rollback the orders from WFSC to WFSP/WFEC : noOfRowUpdated : " + noOfRowUpdated[0]);
 		}
 	}
 
 	@Override
 	public JSONObject getFyTdsDetails(String pRequestData) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getFyTdsDetails pRequestData : " + pRequestData);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getFyTdsDetails pRequestData : " + pRequestData);
 		}
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -1108,12 +1113,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				logger.fatal("JSONException in getFyTdsDetails ::  " + e1);
+				LOGGER.fatal("JSONException in getFyTdsDetails ::  " + e1);
 			}
 		}
 
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving in getFyTdsDetails pRequestData : " + pRequestData);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving in getFyTdsDetails pRequestData : " + pRequestData);
 		}
 		return lResponse;
 	}

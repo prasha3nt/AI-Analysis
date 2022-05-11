@@ -18,4 +18,32 @@ public class LiteralConstants {
 	public static final String ESIGN = "eSign";
 	public static final String IS_SELLER = "isSeller";
 	public static final String REQUEST_ID = "requestId";
+	public static final String WFSTATUS = "wfStatus";
+	public static final String WFSTAGE = "wfStage";
+	public static final String TRANSACTION_CHARGES = "transaction_charges";
+	public static final String SUBSCRIPTION_TYPE = "subscription_type";
+	public static final String INVOICE_NUMBER = "invoice_number";
+	public static final String TDS_CERTIFICATE_PATH = "tds_certificate_document_path";
+	public static final String SUBSCRIPTION_END_DATE = "subscription_end_date";
+	public static final String SUBSCRIPTION_START_DATE = "subscription_start_date";
+	public static final String SUBSCRIPTION_CATG = "subscription_categories";
+	public static final String PAYMENT_ID = "payment_id";
+	public static final String ISACTIVE = "isActive";
+	public static final String TRANSACTION_CHARGE = "TRANSACTION_CHARGE";
+	public static final String OEM_SUBSCRIPTION_ID = "oem_subscription_details_id";
+	public static final String TOTAL_TRANSACTION_CHARGE = "TOTAL_TRANSACTION_CHARGE";
+	public static final String TRANSACTION_CGST = "TRANSACTION_CGST";
+	public static final String TRANSACTION_SGST = "TRANSACTION_SGST";
+	public static final String TRANSACTION_IGST = "TRANSACTION_IGST";
+	public static final String TRANSACTION_CESS = "TRANSACTION_CESS";
+	public static final String TDS_AMOUNT = "TDS_AMOUNT";
+	public static final String CONTENT_DISPOSITION = "Content-Disposition";
+	public static final String SUBSCRIPTION_AMOUNT = "subscription_amount";
+	public static final String PERCENTAGE_CHARGE = "PERCENTAGE_CHARGE";
+	public static final String PERCENTAGE_CSGT = "PERCENTAGE_CSGT";
+	public static final String PERCENTAGE_SGST = "PERCENTAGE_SGST";
+	public static final String PERCENTAGE_IGST = "PERCENTAGE_IGST";
+	public static final String PERCENTAGE_CESS = "PERCENTAGE_CESS";
+	public static final String PERCENTAGE_TDS = "PERCENTAGE_TDS";
+	
 }
