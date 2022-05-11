@@ -239,17 +239,15 @@ public class OemService {
 	@POST
 	@Path("/getOemTdsFy")
 	public String getOemTdsFy(String pRequestData) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOemTdsFy with value " + pRequestData);
-		}
+		
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getOemTdsFy with value %s", pRequestData);
+		
 		
 		JSONObject lResponse = new JSONObject();
 		IOemService lIOemService = new OemServiceImpl();
 		lResponse = lIOemService.getOemTdsFy(pRequestData);
 		
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving getOemTdsFy with resposen: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving getOemTdsFy with response: %s", lResponse);
 		return lResponse.toString();
 	}
 
@@ -257,17 +255,14 @@ public class OemService {
 	@POST
 	@Path("/getOemFyTdsdetails")
 	public String getOemFyTdsdetails(String pRequestData) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOemFyTdsdetails with value " + pRequestData);
-		}
+		
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemFyTdsdetails with value %s", pRequestData);
 		
 		JSONObject lResponse = new JSONObject();
 		IOemService lIOemService = new OemServiceImpl();
 		lResponse = lIOemService.getOemFyTdsDetails(pRequestData);
 		
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving getOemUploadTdsdetails with resposen: " + lResponse);
-		}
+			LoggerUtility.printDebugLog(LOGGER, "leaving getOemUploadTdsdetails with resposen: %s", lResponse);
 		return lResponse.toString();
 	}
 	
