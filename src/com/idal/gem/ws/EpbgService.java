@@ -285,17 +285,17 @@ public class EpbgService {
 		}
 	}
 	
-	//@POST
-	//@Path("")
-	//public String getEpbgTdsDetails(String pRequestData) {
-		//LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsDetails with value : %s", pRequestData);
+	@POST
+	@Path("")
+	public String getEpbgTdsDetails(String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsDetails with value : %s", pRequestData);
 		
-		//JSONObject lResponse = new JSONObject();
-		//IEpbgService lEpbgService = new EpbgServiceImpl();
-		//lResponse = lEpbgService.getEpbgTdsDetails(pRequestData);
+		JSONObject lResponse = new JSONObject();
+		IEpbgService lEpbgService = new EpbgServiceImpl();
+		lResponse = lEpbgService.getEpbgTdsDetails(pRequestData);
 		
-		//LoggerUtility.printDebugLog(LOGGER, "Leaving getEpbgTdsDetails with response : %s", pRequestData);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getEpbgTdsDetails with response : %s", pRequestData);
 		
-		//return lResponse.toString();
-	//}
+		return lResponse.toString();
+	}
 }
