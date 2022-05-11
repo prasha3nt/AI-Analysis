@@ -907,4 +907,11 @@
 		SELECT count(1) as no_of_records FROM `buyer` A INNER JOIN `ORDER` B on A.contract_number = B.contract_number INNER JOIN `seller` C on B.contract_number = C.contract_number where A.buyer_parent_id = ? AND NOT (A.crac_70_status= ? and b.wfstatus = ?) 
 	]]>
 	</query>
+	<!-- GEMFMT-1924 -->
+	<query name="get_epbg_tds_details">
+	<![CDATA[
+		select distinct a.challan_number, a.gem_challan_number, c.invoice_number, b.tds_certificate_document_path from ot_challan_master a inner join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number inner join ot_payment_transaction c on c.PAYMENT_ID = a.PAYMENT_ID 
+		where b.tds_fy = ? and b.organization_id = ? and b.pan_number = ? and month(b.createdOn) between ? and ? and b.is_tds_applicable = ? and b.is_active = ?
+	]]>
+	</query>
 </queries>
