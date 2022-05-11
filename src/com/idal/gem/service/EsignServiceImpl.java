@@ -250,7 +250,8 @@ public class EsignServiceImpl implements IEsignService {
 
 			final JSONObject lRequestJson = new JSONObject(pRequest);
 			final String lTransactionId = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lRequestJson.getString(LiteralConstants.TRANSACTION_ID)), FMT_SECRET_KEY);
-			final String lRequestId = lRequestJson.getString(LiteralConstants.REQUEST_ID);
+			final String lEncryptRequestId = lRequestJson.getString(LiteralConstants.REQUEST_ID);
+			final String lRequestId = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lEncryptRequestId), FMT_SECRET_KEY);
 			final String count = lRequestJson.getString("c");
 			final String isOldService = lRequestJson.getString("isOldService");
 			String lSignatureMethod = AESUtility.doDecrypt(
@@ -258,8 +259,7 @@ public class EsignServiceImpl implements IEsignService {
 			JSONObject lInputJson = new JSONObject();
 			lInputJson.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
 			lInputJson.put(LiteralConstants.TRANSACTION_ID,lTransactionId);
-			lInputJson.put(LiteralConstants.REQUEST_ID,
-					AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lRequestId), FMT_SECRET_KEY));
+			lInputJson.put(LiteralConstants.REQUEST_ID, lRequestId);
 
 			int lCount = Integer.parseInt(AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(count), FMT_SECRET_KEY));
 			boolean lIsOldService = Boolean.parseBoolean(AESUtility.doDecrypt(
