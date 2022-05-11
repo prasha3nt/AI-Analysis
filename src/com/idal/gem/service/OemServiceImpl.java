@@ -33,6 +33,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.ErrorMessageConstants;
 import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.exception.SystemException;
@@ -64,6 +65,8 @@ import com.polaris.tools.LMDataAccessObject;
 public class OemServiceImpl implements IOemService {
 
 	private static final Logger LOGGER = LogManager.getLogger(OemServiceImpl.class.getName());
+	private static final String FMT_SECRET_KEY = ConfigReader.getProperty("FMT_SECRET_KEY");
+	private static final String FMT_AUTH_TOKEN = ConfigReader.getProperty("FMT_AUTH_TOKEN");
 	
 	public static enum Subscriptions {
 		BASIC("BASIC", ConfigReader.getProperty("OEM_BASIC_PLAN_VALUE")), 
@@ -118,14 +121,14 @@ public class OemServiceImpl implements IOemService {
 						if (index == 0) {
 							lDataJson.put(LiteralConstants.SUBSCRIPTION_TYPE, lDataMap.get(LiteralConstants.SUBSCRIPTION_TYPE));
 							lDataJson.put(LiteralConstants.SUBSCRIPTION_CATG, lDataMap.get(LiteralConstants.SUBSCRIPTION_CATG));
-							lDataJson.put("subscription_amount", lDataMap.get("subscription_amount"));
+							lDataJson.put(LiteralConstants.SUBSCRIPTION_AMOUNT, lDataMap.get(LiteralConstants.SUBSCRIPTION_AMOUNT));
 							lDataJson.put(LiteralConstants.SUBSCRIPTION_START_DATE,
 									StringUtils.getDateAsString((Date) lDataMap.get(LiteralConstants.SUBSCRIPTION_START_DATE)));
 							String subscriptionEndDate = StringUtils
 									.getDateAsString((Date) lDataMap.get(LiteralConstants.SUBSCRIPTION_END_DATE));
 							lDataJson.put(LiteralConstants.SUBSCRIPTION_END_DATE, subscriptionEndDate);
-							lDataJson.put("isActive", lDataMap.get("isActive"));
-							lDataJson.put("payment_id", lDataMap.get("payment_id"));
+							lDataJson.put(LiteralConstants.ISACTIVE, lDataMap.get(LiteralConstants.ISACTIVE));
+							lDataJson.put(LiteralConstants.PAYMENT_ID, lDataMap.get(LiteralConstants.PAYMENT_ID));
 							lDataJson.put(LiteralConstants.TRANSACTION_CHARGES, lDataMap.get(LiteralConstants.TRANSACTION_CHARGES));
 							lDataJson.put(LiteralConstants.WFSTAGE, lDataMap.get(LiteralConstants.WFSTAGE));
 							lDataJson.put(LiteralConstants.WFSTATUS, lDataMap.get(LiteralConstants.WFSTATUS));
@@ -149,13 +152,13 @@ public class OemServiceImpl implements IOemService {
 							}
 							lRenewDataJson.put(LiteralConstants.SUBSCRIPTION_TYPE, lDataMap.get(LiteralConstants.SUBSCRIPTION_TYPE));
 							lRenewDataJson.put(LiteralConstants.SUBSCRIPTION_CATG, lDataMap.get(LiteralConstants.SUBSCRIPTION_CATG));
-							lRenewDataJson.put("subscription_amount", lDataMap.get("subscription_amount"));
+							lRenewDataJson.put(LiteralConstants.SUBSCRIPTION_AMOUNT, lDataMap.get(LiteralConstants.SUBSCRIPTION_AMOUNT));
 							lRenewDataJson.put(LiteralConstants.SUBSCRIPTION_START_DATE,
 									StringUtils.getDateAsString((Date) lDataMap.get(LiteralConstants.SUBSCRIPTION_START_DATE)));
 							lRenewDataJson.put(LiteralConstants.SUBSCRIPTION_END_DATE,
 									StringUtils.getDateAsString((Date) lDataMap.get(LiteralConstants.SUBSCRIPTION_END_DATE)));
-							lRenewDataJson.put("isActive", lDataMap.get("isActive"));
-							lRenewDataJson.put("payment_id", lDataMap.get("payment_id"));
+							lRenewDataJson.put(LiteralConstants.ISACTIVE, lDataMap.get(LiteralConstants.ISACTIVE));
+							lRenewDataJson.put(LiteralConstants.PAYMENT_ID, lDataMap.get(LiteralConstants.PAYMENT_ID));
 							lRenewDataJson.put(LiteralConstants.TRANSACTION_CHARGES, lDataMap.get(LiteralConstants.TRANSACTION_CHARGES));
 							lRenewDataJson.put(LiteralConstants.WFSTAGE, lDataMap.get(LiteralConstants.WFSTAGE));
 							lRenewDataJson.put(LiteralConstants.WFSTATUS, lDataMap.get(LiteralConstants.WFSTATUS));
@@ -198,7 +201,7 @@ public class OemServiceImpl implements IOemService {
 			JSONObject lRequestJson = new JSONObject(pInputDetails);
 			if (lRequestJson != null && lRequestJson.has("auth_token")) {
 				if (StringUtils.isNotBlank(lRequestJson.getString("auth_token")) && lRequestJson.getString("auth_token")
-						.equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
+						.equalsIgnoreCase(FMT_AUTH_TOKEN)) {
 					if (lRequestJson.has("arx_seller_id")
 							&& StringUtils.isNotBlank(lRequestJson.getString("arx_seller_id"))) {
 						JSONObject lDataJsonArray = new JSONObject();
@@ -214,7 +217,7 @@ public class OemServiceImpl implements IOemService {
 					}
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid auth_token");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_AUTH_TOKEN_MSG);
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -283,8 +286,6 @@ public class OemServiceImpl implements IOemService {
 						BigDecimal lPercentageIGST = new BigDecimal(lPercentageQueryResult.get(0).get("IGST").toString());
 						BigDecimal lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString());
 
-//						BigDecimal lTransactionCharge = lAmount.multiply(lPercentageCharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-
 						BigDecimal lCGST = lAmount.multiply(lPercentageCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						BigDecimal lSGST = lAmount.multiply(lPercentageSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						BigDecimal lIGST = lAmount.multiply(lPercentageIGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -293,22 +294,22 @@ public class OemServiceImpl implements IOemService {
 						BigDecimal lNetTransactionCharge = lAmount.add(lCGST).add(lSGST).add(lIGST)
 								.add(lCESS).subtract(lTdsAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 
-						lResponse.put("PERCENTAGE_CHARGE", lPercentageCharge);
-						lResponse.put("PERCENTAGE_CSGT", lPercentageCGST);
-						lResponse.put("PERCENTAGE_SGST", lPercentageSGST);
-						lResponse.put("PERCENTAGE_IGST", lPercentageIGST);
-						lResponse.put("PERCENTAGE_CESS", lPercentageCESS);
+						lResponse.put(LiteralConstants.PERCENTAGE_CHARGE, lPercentageCharge);
+						lResponse.put(LiteralConstants.PERCENTAGE_CSGT, lPercentageCGST);
+						lResponse.put(LiteralConstants.PERCENTAGE_SGST, lPercentageSGST);
+						lResponse.put(LiteralConstants.PERCENTAGE_IGST, lPercentageIGST);
+						lResponse.put(LiteralConstants.PERCENTAGE_CESS, lPercentageCESS);
 						lResponse.put("PERCENTAGE_TDS", lTdsPercentage);
 
-						lResponse.put("TRANSACTION_CHARGE", lAmount);
-						lResponse.put("TOTAL_TRANSACTION_CHARGE", lNetTransactionCharge);
-						lResponse.put("TRANSACTION_CGST", lCGST);
-						lResponse.put("TRANSACTION_SGST", lSGST);
-						lResponse.put("TRANSACTION_IGST", lIGST);
-						lResponse.put("TRANSACTION_CESS", lCESS);
-						lResponse.put("TDS_AMOUNT", lTdsAmount);
+						lResponse.put(LiteralConstants.TRANSACTION_CHARGE, lAmount);
+						lResponse.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lNetTransactionCharge);
+						lResponse.put(LiteralConstants.TRANSACTION_CGST, lCGST);
+						lResponse.put(LiteralConstants.TRANSACTION_SGST, lSGST);
+						lResponse.put(LiteralConstants.TRANSACTION_IGST, lIGST);
+						lResponse.put(LiteralConstants.TRANSACTION_CESS, lCESS);
+						lResponse.put(LiteralConstants.TDS_AMOUNT, lTdsAmount);
 					} else {
-						String lPaymentId = lOemDetails.getJSONObject("data").getString("payment_id");
+						String lPaymentId = lOemDetails.getJSONObject("data").getString(LiteralConstants.PAYMENT_ID);
 						StringBuilder lPercentageQuery = new StringBuilder();
 						lPercentageQuery.append("select BANK_TRANSACTION_ID,AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,");
 						lPercentageQuery.append("PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS, TDS_AMOUNT ");
@@ -322,36 +323,36 @@ public class OemServiceImpl implements IOemService {
 								.fetchValues(lPercentageQuery.toString(), lQueryParam);
 
 						BigDecimal lTdsPercentage = new BigDecimal(ConfigReader.getProperty("TDS_PERCENTAGE"));
-						BigDecimal lPercentageCharge = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_CHARGE").toString());
+						BigDecimal lPercentageCharge = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.PERCENTAGE_CHARGE).toString());
 						BigDecimal lPercentageCGST = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_CGST").toString());
-						BigDecimal lPercentageSGST = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_SGST").toString());
-						BigDecimal lPercentageIGST = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_IGST").toString());
-						BigDecimal lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_CESS").toString());
+						BigDecimal lPercentageSGST = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.PERCENTAGE_SGST).toString());
+						BigDecimal lPercentageIGST = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.PERCENTAGE_IGST).toString());
+						BigDecimal lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.PERCENTAGE_CESS).toString());
 						BigDecimal lTransactionCharge = new BigDecimal(lPercentageQueryResult.get(0).get("AMOUNT_WITHOUT_TAX").toString());
 						BigDecimal lCGST = new BigDecimal(lPercentageQueryResult.get(0).get("CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						BigDecimal lSGST = new BigDecimal(lPercentageQueryResult.get(0).get("SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						BigDecimal lIGST = new BigDecimal(lPercentageQueryResult.get(0).get("IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						BigDecimal lCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-						BigDecimal lTdsAmount = new BigDecimal(lPercentageQueryResult.get(0).get("TDS_AMOUNT").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						BigDecimal lTdsAmount = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.TDS_AMOUNT).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						BigDecimal lNetTransactionCharge = new BigDecimal(lPercentageQueryResult.get(0).get("AMOUNT").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						String lBankTransactionId = "";
 						if (lPercentageQueryResult.get(0).get("BANK_TRANSACTION_ID") != null)
 							lBankTransactionId = lPercentageQueryResult.get(0).get("BANK_TRANSACTION_ID").toString();
 
 						lResponse.put("BANK_TRANSACTION_ID", lBankTransactionId);
-						lResponse.put("PERCENTAGE_CHARGE", lPercentageCharge);
-						lResponse.put("PERCENTAGE_CSGT", lPercentageCGST);
-						lResponse.put("PERCENTAGE_SGST", lPercentageSGST);
-						lResponse.put("PERCENTAGE_IGST", lPercentageIGST);
-						lResponse.put("PERCENTAGE_CESS", lPercentageCESS);
+						lResponse.put(LiteralConstants.PERCENTAGE_CHARGE, lPercentageCharge);
+						lResponse.put(LiteralConstants.PERCENTAGE_CSGT, lPercentageCGST);
+						lResponse.put(LiteralConstants.PERCENTAGE_SGST, lPercentageSGST);
+						lResponse.put(LiteralConstants.PERCENTAGE_IGST, lPercentageIGST);
+						lResponse.put(LiteralConstants.PERCENTAGE_CESS, lPercentageCESS);
 
-						lResponse.put("TRANSACTION_CHARGE", lTransactionCharge);
-						lResponse.put("TOTAL_TRANSACTION_CHARGE", lNetTransactionCharge);
-						lResponse.put("TRANSACTION_CGST", lCGST);
-						lResponse.put("TRANSACTION_SGST", lSGST);
-						lResponse.put("TRANSACTION_IGST", lIGST);
-						lResponse.put("TRANSACTION_CESS", lCESS);
-						lResponse.put("TDS_AMOUNT", lTdsAmount);
+						lResponse.put(LiteralConstants.TRANSACTION_CHARGE, lTransactionCharge);
+						lResponse.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lNetTransactionCharge);
+						lResponse.put(LiteralConstants.TRANSACTION_CGST, lCGST);
+						lResponse.put(LiteralConstants.TRANSACTION_SGST, lSGST);
+						lResponse.put(LiteralConstants.TRANSACTION_IGST, lIGST);
+						lResponse.put(LiteralConstants.TRANSACTION_CESS, lCESS);
+						lResponse.put(LiteralConstants.TDS_AMOUNT, lTdsAmount);
 						lResponse.put("PERCENTAGE_TDS", lTdsPercentage);
 					}
 				} else {
@@ -382,7 +383,7 @@ public class OemServiceImpl implements IOemService {
 			JSONObject lRequestJson = new JSONObject(pInputDetails);
 			if (lRequestJson != null && lRequestJson.has("auth_token")) {
 				if (StringUtils.isNotBlank(lRequestJson.getString("auth_token")) && lRequestJson.getString("auth_token")
-						.equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
+						.equalsIgnoreCase(FMT_AUTH_TOKEN)) {
 					if (lRequestJson.has("arx_seller_id")
 							&& StringUtils.isNotBlank(lRequestJson.getString("arx_seller_id"))) {
 						if (lRequestJson.has("state") && StringUtils.isNotBlank(lRequestJson.getString("state"))) {
@@ -409,7 +410,7 @@ public class OemServiceImpl implements IOemService {
 					}
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid auth_token");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_AUTH_TOKEN_MSG);
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -441,8 +442,7 @@ public class OemServiceImpl implements IOemService {
 	}
 
 	private OemSubscriptionDetails fetchOemSubscriptionDetailsFromDB(String pOemSubscriptionDetailsId) throws SystemException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in fetchOemSubscriptionDetailsFromDB : pOemSubscriptionDetailsId : " + pOemSubscriptionDetailsId);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in fetchOemSubscriptionDetailsFromDB : pOemSubscriptionDetailsId : %s", pOemSubscriptionDetailsId);
 
 		OemSubscriptionDetails lOemSubscriptionDetails = null;
 		try {
@@ -458,7 +458,7 @@ public class OemServiceImpl implements IOemService {
 				Map<String, OemSubscriptionDetails> lOemSubscriptionDetailsMap = new HashMap<>();
 				lOemSubscriptionDetails = new OemSubscriptionDetails();
 				for (HashMap<String, Object> lDataMap : lDataList) {
-					String lOemSubscriptionDetailsId = lDataMap.get("oem_subscription_details_id").toString();
+					String lOemSubscriptionDetailsId = lDataMap.get(LiteralConstants.OEM_SUBSCRIPTION_ID).toString();
 					if (lOemSubscriptionDetailsMap.get(lOemSubscriptionDetailsId) == null) {
 						lOemSubscriptionDetails.setOemSubscriptionDetailsId(lOemSubscriptionDetailsId);
 						if (lDataMap.get("arx_seller_id") != null)
@@ -467,21 +467,21 @@ public class OemServiceImpl implements IOemService {
 							lOemSubscriptionDetails.setSubscriptionType(lDataMap.get(LiteralConstants.SUBSCRIPTION_TYPE).toString());
 						if (lDataMap.get(LiteralConstants.SUBSCRIPTION_CATG) != null)
 							lOemSubscriptionDetails.setSubscriptionCategories(lDataMap.get(LiteralConstants.SUBSCRIPTION_CATG).toString());
-						if (lDataMap.get("subscription_amount") != null)
-							lOemSubscriptionDetails.setSubscriptionAmount(new BigDecimal(lDataMap.get("subscription_amount").toString()));
+						if (lDataMap.get(LiteralConstants.SUBSCRIPTION_AMOUNT) != null)
+							lOemSubscriptionDetails.setSubscriptionAmount(new BigDecimal(lDataMap.get(LiteralConstants.SUBSCRIPTION_AMOUNT).toString()));
 						if (lDataMap.get(LiteralConstants.SUBSCRIPTION_START_DATE) != null)
 							lOemSubscriptionDetails.setSubscriptionStartDate((Date) lDataMap.get(LiteralConstants.SUBSCRIPTION_START_DATE));
 						if (lDataMap.get(LiteralConstants.SUBSCRIPTION_END_DATE) != null)
 							lOemSubscriptionDetails.setSubscriptionEndDate((Date) lDataMap.get(LiteralConstants.SUBSCRIPTION_END_DATE));
-						if (lDataMap.get("isActive") != null) {
-							if (lDataMap.get("isActive").toString().equalsIgnoreCase("Y")) {
+						if (lDataMap.get(LiteralConstants.ISACTIVE) != null) {
+							if (lDataMap.get(LiteralConstants.ISACTIVE).toString().equalsIgnoreCase("Y")) {
 								lOemSubscriptionDetails.setActive(true);
-							} else if (lDataMap.get("isActive").toString().equalsIgnoreCase("N")) {
+							} else if (lDataMap.get(LiteralConstants.ISACTIVE).toString().equalsIgnoreCase("N")) {
 								lOemSubscriptionDetails.setActive(false);
 							} 
 						}
-						if (lDataMap.get("payment_id") != null)
-							lOemSubscriptionDetails.setPaymentId(lDataMap.get("payment_id").toString());
+						if (lDataMap.get(LiteralConstants.PAYMENT_ID) != null)
+							lOemSubscriptionDetails.setPaymentId(lDataMap.get(LiteralConstants.PAYMENT_ID).toString());
 						if (lDataMap.get(LiteralConstants.TRANSACTION_CHARGES) != null)
 							lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lDataMap.get(LiteralConstants.TRANSACTION_CHARGES).toString()));
 						if (lDataMap.get(LiteralConstants.WFSTAGE) != null)
@@ -547,7 +547,7 @@ public class OemServiceImpl implements IOemService {
 				String lBillNumber = lCurrentTimeInMillSeconds.toString();
 				String lPaymentId = lCurrentTimeInMillSeconds.toString();
 
-				BigDecimal lBigDecimalTransactionCharge = new BigDecimal(lTransactionChargeDetails.get("TOTAL_TRANSACTION_CHARGE").toString());
+				BigDecimal lBigDecimalTransactionCharge = new BigDecimal(lTransactionChargeDetails.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString());
 				String lTransactionCharge = lBigDecimalTransactionCharge.toString();
 
 				lTransactionManager.begin();
@@ -600,7 +600,7 @@ public class OemServiceImpl implements IOemService {
 					String lAuthenticationToken = EncryptionUtility.generateMD5(lAuthenticationData);
 
 					lRequestData.put("client_id", lClientId);
-					lRequestData.put("payment_id", lPaymentId);
+					lRequestData.put(LiteralConstants.PAYMENT_ID, lPaymentId);
 					lRequestData.put("redirect_url", lRedirectURL);
 					lRequestData.put("request_date", lRequestDate);
 					lRequestData.put("authentication", lAuthenticationToken);
@@ -626,7 +626,6 @@ public class OemServiceImpl implements IOemService {
 					lPayload.put("billing_email", lAddressJson.optString("emailId", ""));
 					// CCAvenue
 					lPayload.put("request_type","OF");
-					//TODO pass proper sellername
 					lPayload.put("seller_name",lAddressJson.optString("name", ""));
 					//lPayload.put("request_ip","-");
 					lRequestData.put("payload", lPayload);
@@ -642,20 +641,20 @@ public class OemServiceImpl implements IOemService {
 					lPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateRequest));
 					lPaymentTransactionParamList.add(lBigDecimalTransactionCharge);
 					lPaymentTransactionParamList.add(lArxId);
-					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_CGST").toString());
-					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_SGST").toString());
-					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_IGST").toString());
-					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_CESS").toString());
-					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_CHARGE").toString());
-					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_CHARGE").toString());
-					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_CSGT").toString());
-					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_SGST").toString());
-					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_IGST").toString());
-					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_CESS").toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_CGST).toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_SGST).toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_IGST).toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_CESS).toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_CHARGE).toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_CHARGE).toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_CSGT).toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_SGST).toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_IGST).toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_CESS).toString());
 					lPaymentTransactionParamList.add("Pending");
 					lPaymentTransactionParamList.add(lRequestData.toString());
 					lPaymentTransactionParamList.add(lAddressJson.toString());
-					lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TDS_AMOUNT").toString());
+					lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.TDS_AMOUNT).toString());
 					lPaymentTransactionParamList.add(DateUtility.getFinancialYearFromDateWithoutDate(lDateRequest));
 
 					int lQueryStatus = lMDataAccessObject.executeUpdate(lInsertPaymentTransactionQuery.toString(),
@@ -701,15 +700,14 @@ public class OemServiceImpl implements IOemService {
 	}
 
 	private JSONObject validateInitiateSubscriptionPaymentJson(String pInputDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in validateInitiateSubscriptionPaymentJson : " + pInputDetails);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in validateInitiateSubscriptionPaymentJson : %s", pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lRequestJson = new JSONObject(pInputDetails);
 			if (lRequestJson != null && lRequestJson.has("auth_token")) {
 				if (StringUtils.isNotBlank(lRequestJson.getString("auth_token")) && lRequestJson.getString("auth_token")
-						.equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
+						.equalsIgnoreCase(FMT_AUTH_TOKEN)) {
 					if (lRequestJson.has("arx_seller_id")
 							&& StringUtils.isNotBlank(lRequestJson.getString("arx_seller_id"))) {
 						if (lRequestJson.has("state") && StringUtils.isNotBlank(lRequestJson.getString("state"))) {
@@ -758,7 +756,7 @@ public class OemServiceImpl implements IOemService {
 					}
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid auth_token");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_AUTH_TOKEN_MSG);
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -916,8 +914,7 @@ public class OemServiceImpl implements IOemService {
 			throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving updateOemSubscriptionDetails :: lResponse :: " + lResponse);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving updateOemSubscriptionDetails :: lResponse :: %s", lResponse);
 
 		return lResponse;
 	}
@@ -925,10 +922,7 @@ public class OemServiceImpl implements IOemService {
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public JSONObject updateSubscriptionPaymentStatusByJsonResponse(String pInputDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in updateSubscriptionPaymentStatusByJsonResponse : pInputDetails : "
-					+ pInputDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateSubscriptionPaymentStatusByJsonResponse : pInputDetails : %s", pInputDetails);
 		JSONObject lResponse = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
@@ -1032,13 +1026,7 @@ public class OemServiceImpl implements IOemService {
 					this.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
-					/*
-					 * IOrderService lIOrderService = new OrderServiceImpl(); Order lOrder =
-					 * lIOrderService.getOrder(lOrderId); lOrder.setPaymentId(lBillNumber);
-					 * lOrder.setPaymentTransactionCharge(new BigDecimal(lAmountPaid));
-					 * lOrder.setWfAction("paymentPending");
-					 * lIOrderService.updateOrderPaymentStatus(lOrder);
-					 */
+					
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "PENDING");
 				} else if (lPaymentStatus.equalsIgnoreCase("Failure") || lPaymentStatus.equalsIgnoreCase("Aborted")
 						|| lPaymentStatus.equalsIgnoreCase("Cancelled") || lPaymentStatus.equalsIgnoreCase("Invalid")
@@ -1056,7 +1044,7 @@ public class OemServiceImpl implements IOemService {
 				lTransactionManager.commit();
 
 				JSONObject lMailDetailJson = new JSONObject();
-				lMailDetailJson.put("oem_subscription_details_id", lOrderId);
+				lMailDetailJson.put(LiteralConstants.OEM_SUBSCRIPTION_ID, lOrderId);
 				lMailDetailJson.put("reference_number", lBankReferenceId);
 				lMailDetailJson.put("gem_reference_number", lBillNumber);
 				lMailDetailJson.put("payment_date", lStrTransactionDate);
@@ -1096,7 +1084,7 @@ public class OemServiceImpl implements IOemService {
 		try {
 			String lDecryptedOemSubscriptionDetailsId = AESUtility.doDecrypt(
 					EncryptionUtility.doBase64Decode(pOemSubscriptionDetailsId),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+					FMT_SECRET_KEY);
 			if (StringUtils.isNotBlank(lDecryptedOemSubscriptionDetailsId)) {
 				OemSubscriptionDetails lOemSubscriptionDetails = this.getOemSubscriptionDetailsById(lDecryptedOemSubscriptionDetailsId);
 				String lPdfStorePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
@@ -1131,11 +1119,11 @@ public class OemServiceImpl implements IOemService {
 					boolean isFileExistsNas = lPdfFileNas.exists();
 				if (isFileExists) {
 					lResponse = Response.ok((Object) lPdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+					lResponse.header(LiteralConstants.CONTENT_DISPOSITION, "attachment; " + lPdfFile);
 					return lResponse.build();
 				} else if (isFileExistsNas) {
 					lResponse = Response.ok((Object) lPdfFileNas);
-					lResponse.header("Content-Disposition", "attachment; " + lPdfFileNas);
+					lResponse.header(LiteralConstants.CONTENT_DISPOSITION, "attachment; " + lPdfFileNas);
 					return lResponse.build();
 				} 
 				else {
@@ -1146,7 +1134,7 @@ public class OemServiceImpl implements IOemService {
 					isFileExists = lPdfFile.exists();
 					if (isFileExists) {
 						lResponse = Response.ok((Object) lPdfFile);
-						lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+						lResponse.header(LiteralConstants.CONTENT_DISPOSITION, "attachment; " + lPdfFile);
 						return lResponse.build();
 					} else {
 						return null;
@@ -1196,9 +1184,7 @@ public class OemServiceImpl implements IOemService {
 			if (lResult != 1)
 				throw new SystemException("925", "");
 		}
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving getOemSubscriptionInvoiceNumber : lReceiptNumber : " + lOemSubscriptionInvoiceNumber);
-
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getOemSubscriptionInvoiceNumber : lReceiptNumber : %s", lOemSubscriptionInvoiceNumber);
 		return lOemSubscriptionInvoiceNumber;
 	}
 	
@@ -1254,10 +1240,10 @@ public class OemServiceImpl implements IOemService {
 				JSONObject lOemSubscriptionDetails = null;
 				for (HashMap<String, Object> lResultRow : lDataList) {
 					lOemSubscriptionDetails = new JSONObject();
-					if (lResultRow.get("oem_subscription_details_id") != null)
-						lOemSubscriptionDetails.put("oem_subscription_details_id", EncryptionUtility.doBase64Encode(
-								AESUtility.doEncrypt(lResultRow.get("oem_subscription_details_id").toString(),
-										ConfigReader.getProperty("FMT_SECRET_KEY"))));
+					if (lResultRow.get(LiteralConstants.OEM_SUBSCRIPTION_ID) != null)
+						lOemSubscriptionDetails.put(LiteralConstants.OEM_SUBSCRIPTION_ID, EncryptionUtility.doBase64Encode(
+								AESUtility.doEncrypt(lResultRow.get(LiteralConstants.OEM_SUBSCRIPTION_ID).toString(),
+										FMT_SECRET_KEY)));
 					if (lResultRow.get(LiteralConstants.SUBSCRIPTION_TYPE) != null)
 						lOemSubscriptionDetails.put(LiteralConstants.SUBSCRIPTION_TYPE, lResultRow.get(LiteralConstants.SUBSCRIPTION_TYPE).toString());
 					
@@ -1340,7 +1326,7 @@ public class OemServiceImpl implements IOemService {
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
 			String lOemSubscriptionId = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pOemSubscriptionId),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+					FMT_SECRET_KEY);
 			String lTdsDocumentQuery = QueryHelper.getQueryByName("select_tds_certificate_document_path_by_oem_subscription_details_id");
 			List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(lOemSubscriptionId);
@@ -1354,7 +1340,7 @@ public class OemServiceImpl implements IOemService {
 						boolean isFileExists = lPdfFile.exists();
 						if (isFileExists) {
 							lResponse = Response.ok((Object) lPdfFile);
-							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+							lResponse.header(LiteralConstants.CONTENT_DISPOSITION, "attachment; " + lPdfFile);
 							return lResponse.build();
 						}
 					}
@@ -1395,10 +1381,10 @@ public class OemServiceImpl implements IOemService {
 						lDataJson.put(LiteralConstants.INVOICE_NUMBER, lMap.get(LiteralConstants.INVOICE_NUMBER));
 						lDataJson.put(LiteralConstants.SUBSCRIPTION_TYPE, lMap.get(LiteralConstants.SUBSCRIPTION_TYPE));
 						lDataJson.put("upload_status", lMap.get(LiteralConstants.TDS_CERTIFICATE_PATH) != null ? "uploaded" : "not_uploaded");
-						lDataJson.put("oem_subscription_id", lMap.get("oem_subscription_details_id"));
+						lDataJson.put("oem_subscription_id", lMap.get(LiteralConstants.OEM_SUBSCRIPTION_ID));
 						String lOemSubscriptionId = EncryptionUtility.doBase64Encode(
-								AESUtility.doEncrypt(lMap.get("oem_subscription_details_id").toString(),
-										ConfigReader.getProperty("FMT_SECRET_KEY")));
+								AESUtility.doEncrypt(lMap.get(LiteralConstants.OEM_SUBSCRIPTION_ID).toString(),
+										FMT_SECRET_KEY));
 						lDataJson.put("oem_subscription_id_encrypt",lOemSubscriptionId);
 						lData.put(lDataJson);
 						
