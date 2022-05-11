@@ -287,6 +287,20 @@ public class EpbgService {
 	
 	@POST
 	@Path("")
+	public String getEpbgTdsFy(String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsFy with value : %s", pRequestData);
+		
+		JSONObject lResponse = new JSONObject();
+		IEpbgService lEpbgService = new EpbgServiceImpl();
+		lResponse = lEpbgService.getEpbgTdsFy(pRequestData);
+		
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getEpbgTdsFy with response : %s", lResponse);
+		
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/getEpbgTdsDetails")
 	public String getEpbgTdsDetails(String pRequestData) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsDetails with value : %s", pRequestData);
 		
@@ -294,7 +308,7 @@ public class EpbgService {
 		IEpbgService lEpbgService = new EpbgServiceImpl();
 		lResponse = lEpbgService.getEpbgTdsDetails(pRequestData);
 		
-		LoggerUtility.printDebugLog(LOGGER, "Leaving getEpbgTdsDetails with response : %s", pRequestData);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getEpbgTdsDetails with response : %s", lResponse);
 		
 		return lResponse.toString();
 	}

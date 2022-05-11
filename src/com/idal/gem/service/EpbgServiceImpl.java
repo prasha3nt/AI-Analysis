@@ -21,6 +21,7 @@ import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
@@ -2916,6 +2917,50 @@ public class EpbgServiceImpl implements IEpbgService {
 		}
 		return pOrder;
 	}
+	@Override
+	public JSONObject getEpbgTdsFy(String pRequestData) {
+		
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsFy pRequestData : %s", pRequestData);
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lRequest = new JSONObject(pRequestData);
+			String lOrganizationId = lRequest.optString("organization_id");
+			if (StringUtils.isNotBlank(lOrganizationId)) {
+				String lSelectOrderQuery = QueryHelper.getQueryByName("select_epbg_tds_fy");
+				List<String> lInputParam = new ArrayList<String>();
+				lInputParam.add(lOrganizationId);
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
+				if (lSelectQueryResult != null) {
+					List<String> tds_fyList = new ArrayList<>();
+					for (HashMap<String, Object> lMap : lSelectQueryResult) {
+						tds_fyList.add(lMap.get("tds_fy").toString());
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put("tds_fy", tds_fyList);
+					}
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put("tds_fy",	Collections.singletonList(DateUtility.getFinancialYearFromDateWithoutDate(new Date())));
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid/Missing organization id");
+			}
+
+		} catch (Exception e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in getFyTdsDetails ::  " , e1);
+			}
+		}
+
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getEpbgTdsFy pRequestData : %s", pRequestData);
+		return lResponse;
+		
+	}
+	
 	
 	@Override
 	public JSONObject getEpbgTdsDetails(String pRequestData) {
