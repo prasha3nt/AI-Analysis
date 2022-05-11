@@ -746,6 +746,11 @@
 		select tds_certificate_document_path from ot_seller_tds_ledger_master where reference_number = ?
 	]]>
 	</query>
+	<query name="select_tds_certificate_document_path_by_oem_subscription_details_id">
+	<![CDATA[
+		select tds_certificate_document_path from oem_payment_transaction where oem_subscription_details_id = ?
+	]]>
+	</query>
 	<query name="update_delivery_slots">
 	<![CDATA[
 		UPDATE `order_delivery_slot_details` SET `min_delivery_date` = ?,`max_delivery_date`=? WHERE `slot_id` = ? AND `consignee_post_id`=? AND `contract_number` = ?
@@ -840,6 +845,20 @@
 	<query name = "select_tds_fy_ot_seller_tds_ledger_master">
 	<![CDATA[
 			select distinct tds_fy from ot_seller_tds_ledger_master where tds_certificate_document_path is null and organization_id= ? and transaction_status= ? and is_tds_applicable= ? and is_active= ? order BY tds_fy;
+	]]>
+	</query>
+	
+	<!--GEMFMT-1878-->
+	<query name = "select_tds_fy_oem_seller_dashboard_tds">
+	<![CDATA[
+			select distinct financial_year from oem_payment_transaction where tds_certificate_document_path is null and BUYER_ID= ? and TRANSACTION_STATUS= ? and REQUEST_DATE>= ? and financial_year is not null order BY financial_year;
+	]]>
+	</query>
+	
+	<query name = "select_invoice_number_and_subscription_type_for_oem_tds">
+	<![CDATA[
+			SELECT a.invoice_number,b.subscription_type,a.tds_certificate_document_path, a.oem_subscription_details_id FROM oem_payment_transaction a JOIN oem_subscription_details b 
+			WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND a.BUYER_ID=? AND a.TRANSACTION_STATUS=? AND a.REQUEST_DATE>=? AND a.financial_year=?;		
 	]]>
 	</query>
 	
