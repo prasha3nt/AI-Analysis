@@ -353,10 +353,12 @@ public class EsignServiceImpl implements IEsignService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 							lResponse.optString("errMsg", WorkflowConstants.FAILURE));
+					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), "Failure"); 
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
+				updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), "Failure"); 
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getEsignedResponse : ", e);
