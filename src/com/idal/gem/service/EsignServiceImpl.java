@@ -195,8 +195,7 @@ public class EsignServiceImpl implements IEsignService {
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
 			final String lEsignRequestURL = ConfigReader.getProperty("ESIGN_REQUEST_URL");
 			final ClientResponse response = WebServiceUtil.getClientResponse(lEsignRequestURL, lInputJson.toString(), MediaType.APPLICATION_JSON);
-			/*lResponse = new JSONObject(response.getEntity(String.class));*/
-			lResponse = new JSONObject("{}");
+			lResponse = new JSONObject(response.getEntity(String.class));
 			LoggerUtility.printDebugLog(LOGGER, "Entering eSignRequest URL:: %s inputJSON :: %s lResponseJSON : %s", lEsignRequestURL, lInputJson.toString(), lResponse.toString());
 			
 			this.insertEsignLog(lShipmentNumber, lTimeStamp.toString(), lInputJson.toString(), lResponse.toString(), lEsignResponseURL, lSignatureMethod);
