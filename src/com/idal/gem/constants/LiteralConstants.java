@@ -18,4 +18,8 @@ public class LiteralConstants {
 	public static final String ESIGN = "eSign";
 	public static final String IS_SELLER = "isSeller";
 	public static final String REQUEST_ID = "requestId";
+	public static final String WFSTATUS = "wfStatus";
+	public static final String WFSTAGE = "wfStage";
+	public static final String TRANSACTION_CHARGES = "transaction_charges";
+	public static final String SUBSCRIPTION_TYPE = "subscription_type";
 }

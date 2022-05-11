@@ -33,6 +33,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOemService;
@@ -90,8 +91,7 @@ public class OemServiceImpl implements IOemService {
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public JSONObject getOemSubscriptionDetails(String pInputDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getOemSubscriptionDetails : " + pInputDetails);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemSubscriptionDetails : %s", pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -116,7 +116,7 @@ public class OemServiceImpl implements IOemService {
 					for (int index = 0; index < lDataList.size(); index++) {
 						lDataMap = lDataList.get(index);
 						if (index == 0) {
-							lDataJson.put("subscription_type", lDataMap.get("subscription_type"));
+							lDataJson.put(LiteralConstants.SUBSCRIPTION_TYPE, lDataMap.get(LiteralConstants.SUBSCRIPTION_TYPE));
 							lDataJson.put("subscription_categories", lDataMap.get("subscription_categories"));
 							lDataJson.put("subscription_amount", lDataMap.get("subscription_amount"));
 							lDataJson.put("subscription_start_date",
@@ -126,9 +126,9 @@ public class OemServiceImpl implements IOemService {
 							lDataJson.put("subscription_end_date", subscriptionEndDate);
 							lDataJson.put("isActive", lDataMap.get("isActive"));
 							lDataJson.put("payment_id", lDataMap.get("payment_id"));
-							lDataJson.put("transaction_charges", lDataMap.get("transaction_charges"));
-							lDataJson.put("wfStage", lDataMap.get("wfStage"));
-							lDataJson.put("wfStatus", lDataMap.get("wfStatus"));
+							lDataJson.put(LiteralConstants.TRANSACTION_CHARGES, lDataMap.get(LiteralConstants.TRANSACTION_CHARGES));
+							lDataJson.put(LiteralConstants.WFSTAGE, lDataMap.get(LiteralConstants.WFSTAGE));
+							lDataJson.put(LiteralConstants.WFSTATUS, lDataMap.get(LiteralConstants.WFSTATUS));
 							lDataJson.put("isDataAlreadyExist", isDataAlreadyExist);
 							int indexOfT = subscriptionEndDate.indexOf("T");
 							LocalDate currentDate = LocalDate.now();
@@ -143,11 +143,11 @@ public class OemServiceImpl implements IOemService {
 							}
 						}
 						if (index == 1) {
-							if (("SubscriptionPaid").equalsIgnoreCase(lDataMap.get("wfStage").toString())
-									&& ("SubscriptionPaid").equalsIgnoreCase(lDataMap.get("wfStatus").toString())) {
+							if (("SubscriptionPaid").equalsIgnoreCase(lDataMap.get(LiteralConstants.WFSTAGE).toString())
+									&& ("SubscriptionPaid").equalsIgnoreCase(lDataMap.get(LiteralConstants.WFSTATUS).toString())) {
 								lDataJson.put("renew", "false");
 							}
-							lRenewDataJson.put("subscription_type", lDataMap.get("subscription_type"));
+							lRenewDataJson.put(LiteralConstants.SUBSCRIPTION_TYPE, lDataMap.get(LiteralConstants.SUBSCRIPTION_TYPE));
 							lRenewDataJson.put("subscription_categories", lDataMap.get("subscription_categories"));
 							lRenewDataJson.put("subscription_amount", lDataMap.get("subscription_amount"));
 							lRenewDataJson.put("subscription_start_date",
@@ -156,9 +156,9 @@ public class OemServiceImpl implements IOemService {
 									StringUtils.getDateAsString((Date) lDataMap.get("subscription_end_date")));
 							lRenewDataJson.put("isActive", lDataMap.get("isActive"));
 							lRenewDataJson.put("payment_id", lDataMap.get("payment_id"));
-							lRenewDataJson.put("transaction_charges", lDataMap.get("transaction_charges"));
-							lRenewDataJson.put("wfStage", lDataMap.get("wfStage"));
-							lRenewDataJson.put("wfStatus", lDataMap.get("wfStatus"));
+							lRenewDataJson.put(LiteralConstants.TRANSACTION_CHARGES, lDataMap.get(LiteralConstants.TRANSACTION_CHARGES));
+							lRenewDataJson.put(LiteralConstants.WFSTAGE, lDataMap.get(LiteralConstants.WFSTAGE));
+							lRenewDataJson.put(LiteralConstants.WFSTATUS, lDataMap.get(LiteralConstants.WFSTATUS));
 							lRenewDataJson.put("isDataAlreadyExist", isDataAlreadyExist);
 							lDataJson.put("renew_data", lRenewDataJson);
 						}
@@ -191,8 +191,7 @@ public class OemServiceImpl implements IOemService {
 	}
 
 	private JSONObject validateGetOemSubscriptionDetailsJson(String pInputDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in validateGetOemSubscriptionDetailsJson : " + pInputDetails);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in validateGetOemSubscriptionDetailsJson : %s", pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -231,16 +230,14 @@ public class OemServiceImpl implements IOemService {
 			}
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving validateGetOemSubscriptionDetailsJson : lResponse : " + lResponse);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving validateGetOemSubscriptionDetailsJson : lResponse : %s", lResponse);
 
 		return lResponse;
 	}
 
 	@Override
 	public JSONObject getTaxPercentageBySubscription(String pInputDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getTaxPercentageBySubscription : pInputDetails : " + pInputDetails);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getTaxPercentageBySubscription : pInputDetails : %s", pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -254,7 +251,7 @@ public class OemServiceImpl implements IOemService {
 						String lOfferingType = WorkflowConstants.ORDER_OFFERING_TYPE_GOODS;
 						String lRuleType = "INTERSTATE";
 						String lState = lRequestJson.getString("state");
-						String lSubscriptionType = lRequestJson.getString("subscription_type");
+						String lSubscriptionType = lRequestJson.getString(LiteralConstants.SUBSCRIPTION_TYPE);
 						Subscriptions lSubscriptions = this.getSubscriptionFor(lSubscriptionType.toUpperCase());
 						String lSubscriptionValueStr = lSubscriptions.subscriptionValue;
 						String lSubscriptionsName = lSubscriptions.subscriptionName;
@@ -373,8 +370,7 @@ public class OemServiceImpl implements IOemService {
 			}
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving getTaxPercentageBySubscription : lResponse : " + lResponse);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getTaxPercentageBySubscription : lResponse : %s", lResponse);
 
 		return lResponse;
 	}
@@ -392,8 +388,8 @@ public class OemServiceImpl implements IOemService {
 					if (lRequestJson.has("arx_seller_id")
 							&& StringUtils.isNotBlank(lRequestJson.getString("arx_seller_id"))) {
 						if (lRequestJson.has("state") && StringUtils.isNotBlank(lRequestJson.getString("state"))) {
-							if (lRequestJson.has("subscription_type")
-									&& StringUtils.isNotBlank(lRequestJson.getString("subscription_type"))) {
+							if (lRequestJson.has(LiteralConstants.SUBSCRIPTION_TYPE)
+									&& StringUtils.isNotBlank(lRequestJson.getString(LiteralConstants.SUBSCRIPTION_TYPE))) {
 								JSONObject lDataJsonArray = new JSONObject();
 								JSONObject lMetaJson = new JSONObject();
 								lMetaJson.put("request", lRequestJson);
@@ -471,8 +467,8 @@ public class OemServiceImpl implements IOemService {
 						lOemSubscriptionDetails.setOemSubscriptionDetailsId(lOemSubscriptionDetailsId);
 						if (lDataMap.get("arx_seller_id") != null)
 							lOemSubscriptionDetails.setArxSellerId(lDataMap.get("arx_seller_id").toString());
-						if (lDataMap.get("subscription_type") != null)
-							lOemSubscriptionDetails.setSubscriptionType(lDataMap.get("subscription_type").toString());
+						if (lDataMap.get(LiteralConstants.SUBSCRIPTION_TYPE) != null)
+							lOemSubscriptionDetails.setSubscriptionType(lDataMap.get(LiteralConstants.SUBSCRIPTION_TYPE).toString());
 						if (lDataMap.get("subscription_categories") != null)
 							lOemSubscriptionDetails.setSubscriptionCategories(lDataMap.get("subscription_categories").toString());
 						if (lDataMap.get("subscription_amount") != null)
@@ -490,12 +486,12 @@ public class OemServiceImpl implements IOemService {
 						}
 						if (lDataMap.get("payment_id") != null)
 							lOemSubscriptionDetails.setPaymentId(lDataMap.get("payment_id").toString());
-						if (lDataMap.get("transaction_charges") != null)
-							lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lDataMap.get("transaction_charges").toString()));
-						if (lDataMap.get("wfStage") != null)
-							lOemSubscriptionDetails.setWfStage(lDataMap.get("wfStage").toString());
-						if (lDataMap.get("wfStatus") != null)
-							lOemSubscriptionDetails.setWfStatus(lDataMap.get("wfStatus").toString());
+						if (lDataMap.get(LiteralConstants.TRANSACTION_CHARGES) != null)
+							lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lDataMap.get(LiteralConstants.TRANSACTION_CHARGES).toString()));
+						if (lDataMap.get(LiteralConstants.WFSTAGE) != null)
+							lOemSubscriptionDetails.setWfStage(lDataMap.get(LiteralConstants.WFSTAGE).toString());
+						if (lDataMap.get(LiteralConstants.WFSTATUS) != null)
+							lOemSubscriptionDetails.setWfStatus(lDataMap.get(LiteralConstants.WFSTATUS).toString());
 						if (lDataMap.get("wfAction") != null)
 							lOemSubscriptionDetails.setWfAction(lDataMap.get("wfAction").toString());
 						if (lDataMap.get("stageCaption") != null)
@@ -569,9 +565,9 @@ public class OemServiceImpl implements IOemService {
 				List lOemSubDetailQueryParamList = new ArrayList();
 				String lArxId = lRequestedJson.getString("arx_seller_id");
 				lOemSubDetailQueryParamList.add(lArxId);
-				lOemSubDetailQueryParamList.add(lRequestedJson.getString("subscription_type"));
+				lOemSubDetailQueryParamList.add(lRequestedJson.getString(LiteralConstants.SUBSCRIPTION_TYPE));
 				lOemSubDetailQueryParamList.add(lRequestedJson.getString("subscription_categories"));
-				String lSubscriptionType = lRequestedJson.getString("subscription_type");
+				String lSubscriptionType = lRequestedJson.getString(LiteralConstants.SUBSCRIPTION_TYPE);
 				Subscriptions lSubscriptions = this.getSubscriptionFor(lSubscriptionType.toUpperCase());
 				lOemSubDetailQueryParamList.add(lSubscriptions.subscriptionValue);
 				lOemSubDetailQueryParamList.add(lRequestedJson.getString("subscription_start_date"));
@@ -696,7 +692,7 @@ public class OemServiceImpl implements IOemService {
 
 			}
 		} catch (Exception e) {
-			LOGGER.fatal("Error while inititating payment for subscription : " + pInputDetails, e);
+			LOGGER.fatal("Error while inititating payment for subscription : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
@@ -722,8 +718,8 @@ public class OemServiceImpl implements IOemService {
 					if (lRequestJson.has("arx_seller_id")
 							&& StringUtils.isNotBlank(lRequestJson.getString("arx_seller_id"))) {
 						if (lRequestJson.has("state") && StringUtils.isNotBlank(lRequestJson.getString("state"))) {
-							if (lRequestJson.has("subscription_type")
-									&& StringUtils.isNotBlank(lRequestJson.getString("subscription_type"))) {
+							if (lRequestJson.has(LiteralConstants.SUBSCRIPTION_TYPE)
+									&& StringUtils.isNotBlank(lRequestJson.getString(LiteralConstants.SUBSCRIPTION_TYPE))) {
 								if (lRequestJson.has("subscription_categories")
 										&& StringUtils.isNotBlank(lRequestJson.getString("subscription_categories"))) {
 									if (lRequestJson.has("subscription_start_date") && StringUtils
@@ -792,10 +788,7 @@ public class OemServiceImpl implements IOemService {
 	@Override
 	public JSONObject updateSubscriptionPaymentStatusBySubscription(OemSubscriptionDetails pOemSubscriptionDetails)
 			throws SystemException, JSONException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in updateSubscriptionPaymentStatusBySubscription : pOemSubscriptionDetails : "
-					+ pOemSubscriptionDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateSubscriptionPaymentStatusBySubscription : pOemSubscriptionDetails : %s", pOemSubscriptionDetails);
 		TransactionManager lTransactionManager = new TransactionManager();
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -818,16 +811,13 @@ public class OemServiceImpl implements IOemService {
 				LOGGER.fatal("Failed to rollback transaction", e);
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Leaving updateSubscriptionPaymentStatusBySubscription : lResponse : " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving updateSubscriptionPaymentStatusBySubscription : lResponse : %s", lResponse);
 		return lResponse;
 	}
 
 	private JSONObject updateAndRoute(OemSubscriptionDetails pOemSubscriptionDetails)
 			throws SystemException, JSONException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in updateAndRoute : pOemSubscriptionDetails : " + pOemSubscriptionDetails);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateAndRoute : pOemSubscriptionDetails : %s", pOemSubscriptionDetails);
 
 		JSONObject response = new JSONObject();
 		OemSubscriptionDetails lDBOemSubscriptionDetails = null;
@@ -884,8 +874,7 @@ public class OemServiceImpl implements IOemService {
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	private JSONObject updateOemSubscriptionDetails(OemSubscriptionDetails pOemSubscriptionDetails,
 			Connection pConnnection) throws SystemException, JSONException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in updateOemSubscriptionDetails : pOemSubscriptionDetails : " + pOemSubscriptionDetails);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateOemSubscriptionDetails : pOemSubscriptionDetails : %s", pOemSubscriptionDetails);
 
 		JSONObject lResponse = new JSONObject();
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -1106,10 +1095,9 @@ public class OemServiceImpl implements IOemService {
 
 	@Override
 	public Response getOemSubscriptionPaymentReceipt(String pOemSubscriptionDetailsId) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOemSubscriptionPaymentReceipt : pOemSubscriptionDetailsId : "
-					+ pOemSubscriptionDetailsId);
-		}
+		LoggerUtility.printDebugLog(LOGGER,
+				"Entering in getOemSubscriptionPaymentReceipt : pOemSubscriptionDetailsId : %s",
+				pOemSubscriptionDetailsId);
 
 		ResponseBuilder lResponse;
 		try {
@@ -1204,8 +1192,7 @@ public class OemServiceImpl implements IOemService {
 		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lSelectForUpdateQuery, lInputParamList);
 		if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null && lDataList.get(0).get("value") != null) {
 			lOemSubscriptionInvoiceNumber = Integer.parseInt(lDataList.get(0).get("value").toString());
-			if (LOGGER.isDebugEnabled())
-				LOGGER.debug("lOemSubscriptionInvoiceNumber : " + lOemSubscriptionInvoiceNumber);
+			LoggerUtility.printDebugLog(LOGGER, "lOemSubscriptionInvoiceNumber : %s", lOemSubscriptionInvoiceNumber);
 			String lUpdateReceiptNumberQuery = "update configproperties set `value` = ? where `key` = ? limit 1";
 			List<String> lInputParamReceiptNumbeList = new ArrayList<>();
 			lOemSubscriptionInvoiceNumber += 1;
@@ -1253,9 +1240,8 @@ public class OemServiceImpl implements IOemService {
 
 	private JSONArray fetchOemSubscriptionDetailsByArxIdFromDB(String pSellerArxId)
 			throws SystemException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in fetchOemSubscriptionDetailsByArxIdFromDB : pOemSubscriptionDetailsId : "
-					+ pSellerArxId);
+		LoggerUtility.printDebugLog(LOGGER,
+				"Entering in fetchOemSubscriptionDetailsByArxIdFromDB : pOemSubscriptionDetailsId : %s", pSellerArxId);
 
 		JSONArray lOemSubscriptionDetailsArray = null;
 		try {
@@ -1279,8 +1265,8 @@ public class OemServiceImpl implements IOemService {
 						lOemSubscriptionDetails.put("oem_subscription_details_id", EncryptionUtility.doBase64Encode(
 								AESUtility.doEncrypt(lResultRow.get("oem_subscription_details_id").toString(),
 										ConfigReader.getProperty("FMT_SECRET_KEY"))));
-					if (lResultRow.get("subscription_type") != null)
-						lOemSubscriptionDetails.put("subscription_type", lResultRow.get("subscription_type").toString());
+					if (lResultRow.get(LiteralConstants.SUBSCRIPTION_TYPE) != null)
+						lOemSubscriptionDetails.put(LiteralConstants.SUBSCRIPTION_TYPE, lResultRow.get(LiteralConstants.SUBSCRIPTION_TYPE).toString());
 					
 					if (lResultRow.get("amount") != null)
 						lOemSubscriptionDetails.put("subscription_amount_paid", new BigDecimal(lResultRow.get("amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
@@ -1414,7 +1400,7 @@ public class OemServiceImpl implements IOemService {
 					for (HashMap<String, Object> lMap : lSelectQueryResult) {
 						lDataJson = new JSONObject();
 						lDataJson.put("invoice_number", lMap.get("invoice_number"));
-						lDataJson.put("subscription_type", lMap.get("subscription_type"));
+						lDataJson.put(LiteralConstants.SUBSCRIPTION_TYPE, lMap.get(LiteralConstants.SUBSCRIPTION_TYPE));
 						lDataJson.put("upload_status", lMap.get("tds_certificate_document_path") != null ? "uploaded" : "not_uploaded");
 						lDataJson.put("oem_subscription_id", lMap.get("oem_subscription_details_id"));
 						String lOemSubscriptionId = EncryptionUtility.doBase64Encode(
