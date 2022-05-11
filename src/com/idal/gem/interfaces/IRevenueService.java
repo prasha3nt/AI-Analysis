@@ -50,7 +50,7 @@ public interface IRevenueService {
 	public void sendAmcAndTcNotificationToSeller(JSONObject pMailDetailJson, String pPaymentStatus, String pFinancialYear);
 
 	public SellerTdsLedgerMaster sellerTdsLedgerMaster(String pOrgId, String pReferenceNumber, BigDecimal pBaseAmount,
-			String pPanNumber, boolean pPerformInsertion, String pPaymentId, String pFinancialYear) throws SystemException;
+			String pPanNumber, boolean pPerformInsertion, String pPaymentId, String pFinancialYear, boolean pIsEpbgTransaction) throws SystemException;
 
 	public boolean sellerTdsTransactionStatusHandler(String pOrgId, String pReferenceNumber, String pStatus,
 			String pPaymentId, String pPanNumber, String pFinancialYear) throws SystemException;

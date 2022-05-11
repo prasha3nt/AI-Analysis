@@ -5736,7 +5736,7 @@ public class OrderServiceImpl implements IOrderService {
 			lTdsTransactionAmount = lTdsTransactionAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			SellerTdsLedgerMaster lSellerTdsLedgerMaster = revenueServiceImpl.sellerTdsLedgerMaster(
 					lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionAmount,
-					lOrder.getPanNumber(), false, null, lFinancialYear);
+					lOrder.getPanNumber(), false, null, lFinancialYear, false);
 			lPercentage.put("is_tds_applicable", lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1"));
 			lPercentage.put("TDS_AMOUNT",
 					lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
@@ -6002,7 +6002,7 @@ public class OrderServiceImpl implements IOrderService {
 
 			SellerTdsLedgerMaster lSellerTdsLedgerMaster = new RevenueServiceImpl().sellerTdsLedgerMaster(
 					lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionCharge,
-					lOrder.getPanNumber(), true, lPaymentId, lFinancialYear);
+					lOrder.getPanNumber(), true, lPaymentId, lFinancialYear, false);
 
 			LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 			String lStrInsertPaymentTransaction = QueryHelper.getQueryByName("insert_order_payment_transaction");

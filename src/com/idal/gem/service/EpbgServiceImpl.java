@@ -49,14 +49,12 @@ import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.interfaces.IWorkflowEvent;
-import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.FileUtility;
 import com.idal.gem.tools.JSONUtility;
-import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.MessageConstants;
 import com.idal.gem.tools.QueryHelper;
@@ -78,12 +76,12 @@ import sun.misc.BASE64Decoder;
  *
  */
 public class EpbgServiceImpl implements IEpbgService {
-	private static final Logger LOGGER = LogManager.getLogger(EpbgServiceImpl.class.getName());
+	private static final Logger logger = LogManager.getLogger(EpbgServiceImpl.class.getName());
 
 	@Override
 	public JSONObject createChallan(ChallanMaster pChallanMaster) throws SystemException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in createChallan : pChallanMaster : " + pChallanMaster);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in createChallan : pChallanMaster : " + pChallanMaster);
 
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -109,12 +107,12 @@ public class EpbgServiceImpl implements IEpbgService {
 			lResponse.put("challan_number", challanNumber);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 		} catch (Exception e) {
-			LOGGER.fatal("", e);
+			logger.fatal("", e);
 			throw new SystemException("1207", e);
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving createChallan : lResponse : " + lResponse);
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving createChallan : lResponse : " + lResponse);
 
 		return lResponse;
 	}
@@ -122,8 +120,8 @@ public class EpbgServiceImpl implements IEpbgService {
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public JSONObject createLedgerEntry(LedgerMaster pledgerMaster) throws SystemException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in createLedgerEntry : pledgerMaster : " + pledgerMaster);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in createLedgerEntry : pledgerMaster : " + pledgerMaster);
 
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -156,20 +154,20 @@ public class EpbgServiceImpl implements IEpbgService {
 			if (lSaveData != 1)
 				throw new SystemException("1208", "");
 		} catch (Exception e) {
-			LOGGER.fatal("", e);
+			logger.fatal("", e);
 			throw new SystemException("1208", "");
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving createLedgerEntry : lResponse : " + lResponse);
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving createLedgerEntry : lResponse : " + lResponse);
 
 		return lResponse;
 	}
 
 	@Override
 	public JSONObject requestEpbg(String pContractNumber) throws SystemException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in requestEpbg : pContractNumber : " + pContractNumber);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in requestEpbg : pContractNumber : " + pContractNumber);
 
 		JSONObject lResponse = new JSONObject();
 		FileOutputStream lFileOutputStream = null;
@@ -202,12 +200,12 @@ public class EpbgServiceImpl implements IEpbgService {
 			lRequest.put("epbg_buyer_id", "999999");
 			lRequest.put("epbg_buyer_org_details", "NA");
 			lRequest.put("bid_number", lOrder.getBidEpbgDetails().getBidNumber());
-			LOGGER.debug("requestEpbg : lRequest : " + lRequest);
+			logger.debug("requestEpbg : lRequest : " + lRequest);
 			// call request EPBG transaction URL
 			String lStringResponse = WebServiceUtil.getResponse(
 					ConfigReader.getProperty("EPBG_REQUEST_EPBG_TRANSACTION_URL"), lRequest.toString(),
 					WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
-			LOGGER.debug("lStringResponse : " + lStringResponse);
+			logger.debug("lStringResponse : " + lStringResponse);
 			JSONObject lResponseJson = new JSONObject(lStringResponse);
 			if (lResponseJson.has("response_status")
 					&& lResponseJson.getString("response_status").equalsIgnoreCase(WorkflowConstants.SUCCESS)
@@ -248,7 +246,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					 lFileOutputStream = new FileOutputStream(lFilePath.toString());
 					lFileOutputStream.write(lBytes);
 					lFileOutputStream.close();
-					LOGGER.debug("lFilePath : " + lFilePath.toString());
+					logger.debug("lFilePath : " + lFilePath.toString());
 					// insert a row in ot_seller_epbg_master table start
 					SellerEpbgMaster lSellerEpbgMaster = new SellerEpbgMaster();
 					lSellerEpbgMaster.setOrganizationId(lOrganizationId);
@@ -291,13 +289,13 @@ public class EpbgServiceImpl implements IEpbgService {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg is not created.");
 			}
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in requestEpbg : ", e);
+			logger.fatal("Exception in requestEpbg : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put("epbg_status", "epbgNotCreated");
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg is not created.");
 			} catch (JSONException e1) {
-				LOGGER.fatal("Exception in requestEpbg :: ", e1);
+				logger.fatal("Exception in requestEpbg :: ", e1);
 				throw new SystemException("1209", "");
 			}
 			throw new SystemException("1209", "");
@@ -307,19 +305,19 @@ public class EpbgServiceImpl implements IEpbgService {
 					lFileOutputStream.close();
 		}
 			} catch (Exception e) {
-				LOGGER.fatal("Exception in requestEpbg :: ", e);
+				logger.fatal("Exception in requestEpbg :: ", e);
 			}
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving checkEpbgStatus : lResponse : " + lResponse);
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving checkEpbgStatus : lResponse : " + lResponse);
 
 		return lResponse;
 	}
 
 	private BigDecimal getEpbgRequestAmount(String pPanNumber, String pQuaterStartDate, String pQuaterEndDate) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getEpbgRequestAmount method with inputs : " + pPanNumber + " : "
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getEpbgRequestAmount method with inputs : " + pPanNumber + " : "
 					+ pQuaterStartDate + " : " + pQuaterEndDate);
 		}
 
@@ -343,9 +341,9 @@ public class EpbgServiceImpl implements IEpbgService {
 				resultSet.close();
 			}
 		} catch (SystemException systemException) {
-			LOGGER.fatal("Exception while getting connection ", systemException);
+			logger.fatal("Exception while getting connection ", systemException);
 		} catch (SQLException sqlException) {
-			LOGGER.fatal("SQL exception while fetching sum of total value from order table", sqlException);
+			logger.fatal("SQL exception while fetching sum of total value from order table", sqlException);
 		} finally {
 			try {
 				if (connection != null && !connection.isClosed())
@@ -356,7 +354,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					preparedStatement.close();
 					
 			} catch (SQLException exception) {
-				LOGGER.fatal("Exception closing connection or result set in finally block ::", exception);
+				logger.fatal("Exception closing connection or result set in finally block ::", exception);
 			}
 		}
 
@@ -365,8 +363,8 @@ public class EpbgServiceImpl implements IEpbgService {
 
 	@Override
 	public JSONObject checkEpbgStatus(String pContractNumber) throws SystemException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in checkEpbgStatus : pContractNumber : " + pContractNumber);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in checkEpbgStatus : pContractNumber : " + pContractNumber);
 
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -520,20 +518,20 @@ public class EpbgServiceImpl implements IEpbgService {
 				}
 			}
 		} catch (Exception e) {
-			LOGGER.fatal("", e);
+			logger.fatal("", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put("epbg_status", "epbgSystemFailure");
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg system failure.");
 			} catch (JSONException jsonException) {
-				LOGGER.fatal("", jsonException);
+				logger.fatal("", jsonException);
 				throw new SystemException("1210", "");
 			}
 			throw new SystemException("1210", "");
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving checkEpbgStatus : lResponse : " + lResponse);
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving checkEpbgStatus : lResponse : " + lResponse);
 
 		return lResponse;
 	}
@@ -557,7 +555,7 @@ public class EpbgServiceImpl implements IEpbgService {
 
 				int numberofRowinserted = accessObject.executeUpdate(query, queryParams);
 				if (numberofRowinserted < 0) {
-					LOGGER.fatal("No Data inserted into table ");
+					logger.fatal("No Data inserted into table ");
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Data Added");
 					throw new SystemException("1211", "");
@@ -569,12 +567,12 @@ public class EpbgServiceImpl implements IEpbgService {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
 			}
 		} catch (Exception exception) {
-			LOGGER.fatal("Exception while saving the ladger rollup data :: ", exception);
+			logger.fatal("Exception while saving the ladger rollup data :: ", exception);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Data Added");
 			} catch (JSONException exception2) {
-				LOGGER.fatal("Exception while parsing the failure response into json object :: ", exception2);
+				logger.fatal("Exception while parsing the failure response into json object :: ", exception2);
 				throw new SystemException("1211", "");
 			}
 			throw new SystemException("1211", "");
@@ -598,7 +596,7 @@ public class EpbgServiceImpl implements IEpbgService {
 
 				int numberofRowinserted = accessObject.executeUpdate(query, queryParams);
 				if (numberofRowinserted != 1) {
-					LOGGER.fatal("No Data inserted into table ");
+					logger.fatal("No Data inserted into table ");
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Data updated");
 					throw new SystemException("1212", "");
@@ -610,12 +608,12 @@ public class EpbgServiceImpl implements IEpbgService {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
 			}
 		} catch (Exception exception) {
-			LOGGER.fatal("Exception while updating the ladger rollup data :: ", exception);
+			logger.fatal("Exception while updating the ladger rollup data :: ", exception);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Data updated");
 			} catch (JSONException exception2) {
-				LOGGER.fatal("Exception while parsing the failure response into json object :: ", exception2);
+				logger.fatal("Exception while parsing the failure response into json object :: ", exception2);
 				throw new SystemException("1212", "");
 			}
 			throw new SystemException("1212", "");
@@ -649,7 +647,7 @@ public class EpbgServiceImpl implements IEpbgService {
 
 				int numberOfRowInserted = accessObject.executeUpdate(lSellerEpbgQuery.toString(), queryParams);
 				if (numberOfRowInserted != 1) {
-					LOGGER.fatal("Data Not inserted in SellerEpbgMaster table ");
+					logger.fatal("Data Not inserted in SellerEpbgMaster table ");
 					throw new SystemException("1213", "");
 				}
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -659,7 +657,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
 			} catch (JSONException jsonException) {
-				LOGGER.fatal("Exception while parsing failure response in json object : ", jsonException);
+				logger.fatal("Exception while parsing failure response in json object : ", jsonException);
 				throw new SystemException("1213", "");
 			}
 			throw new SystemException("1213", "");
@@ -690,19 +688,19 @@ public class EpbgServiceImpl implements IEpbgService {
 
 			int numberOfRowInserted = accessObject.executeUpdate(query, queryParams);
 			if (numberOfRowInserted < 0) {
-				LOGGER.fatal("Data Not inserted in SellerEpbgMaster table ");
+				logger.fatal("Data Not inserted in SellerEpbgMaster table ");
 				throw new SystemException("1214", "");
 			}
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data added successfully");
 
 		} catch (Exception exception) {
-			LOGGER.fatal("", exception);
+			logger.fatal("", exception);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
 			} catch (JSONException jsonException) {
-				LOGGER.fatal("Exception while parsing failure response in json object :: ", jsonException);
+				logger.fatal("Exception while parsing failure response in json object :: ", jsonException);
 				throw new SystemException("1214", "");
 			}
 			throw new SystemException("1214", "");
@@ -712,8 +710,8 @@ public class EpbgServiceImpl implements IEpbgService {
 
 	@Override
 	public JSONObject addLedgerAndUpdateRollup(String pContractNumber) throws SystemException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in addLedgerAndUpdateRollup : pContractNumber : " + pContractNumber);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in addLedgerAndUpdateRollup : pContractNumber : " + pContractNumber);
 
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -734,7 +732,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				BigDecimal lEpbgNetDebitAmount = new BigDecimal(lRollupDataMap.get("net_debit_amount").toString());
 				BigDecimal lEpbgExaustedLimit = new BigDecimal(lRollupDataMap.get("epbg_exausted_limit").toString());
 				int lCurrentChallanNumber = Integer.parseInt(lRollupDataMap.get("current_challan_number").toString());
-				LOGGER.debug("lOrganizationId : "+ lOrganizationId + " : lEpbgTotalLimit : " + lEpbgTotalLimit + " : lEpbgNetDebitAmount : " + lEpbgNetDebitAmount + " : lEpbgExaustedLimit : " + lEpbgExaustedLimit + " : lCurrentChallanNumber : " + lCurrentChallanNumber + " : lPanNumber : " + lPanNumber);
+				logger.debug("lOrganizationId : "+ lOrganizationId + " : lEpbgTotalLimit : " + lEpbgTotalLimit + " : lEpbgNetDebitAmount : " + lEpbgNetDebitAmount + " : lEpbgExaustedLimit : " + lEpbgExaustedLimit + " : lCurrentChallanNumber : " + lCurrentChallanNumber + " : lPanNumber : " + lPanNumber);
 				//TO-DO Need to change this state as per GSTIN address
 				String lState = lOrder.getSeller().getState();
 				JSONObject lTransactionChargeDetails = iOrderService.getTaxPercentage(pContractNumber,lState);
@@ -804,7 +802,7 @@ public class EpbgServiceImpl implements IEpbgService {
 
 				BigDecimal lUpdatedEpbgExaustedLimit = lEpbgExaustedLimit.add(lBigDecimalTransactionCharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lUpdatedEpbgNetDebitAmount = lEpbgTotalLimit.subtract(lUpdatedEpbgExaustedLimit).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				LOGGER.debug("lUpdatedEpbgExaustedLimit : " + lUpdatedEpbgExaustedLimit + " : lUpdatedEpbgNetDebitAmount : " + lUpdatedEpbgNetDebitAmount);
+				logger.debug("lUpdatedEpbgExaustedLimit : " + lUpdatedEpbgExaustedLimit + " : lUpdatedEpbgNetDebitAmount : " + lUpdatedEpbgNetDebitAmount);
 
 				LedgerRollup lLedgerRollup = new LedgerRollup();
 				lLedgerRollup.setOrganizationId(lOrganizationId);
@@ -864,26 +862,26 @@ public class EpbgServiceImpl implements IEpbgService {
 						"Data has been added to ledger and update the ledger rollup accordingly.");
 			}
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in addLedgerAndUpdateRollup : ", e);
+			logger.fatal("Exception in addLedgerAndUpdateRollup : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Some exception occurred.");
 			} catch (JSONException jsonException) {
-				LOGGER.fatal("Exception while parsing failure response in json object : addLedgerAndUpdateRollup : ", jsonException);
+				logger.fatal("Exception while parsing failure response in json object : addLedgerAndUpdateRollup : ", jsonException);
 				throw new SystemException("1215","");
 			}
 			throw new SystemException("1215","");
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving addLedgerAndUpdateRollup : lResponse : " + lResponse);
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving addLedgerAndUpdateRollup : lResponse : " + lResponse);
 
 		return lResponse;
 	}
 
 	public JSONObject getChallanByOrgId(String pOrganizationId) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getChallanByOrgId : pOrganizationId : " + pOrganizationId);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getChallanByOrgId : pOrganizationId : " + pOrganizationId);
 		JSONObject lResponse = new JSONObject();
 		try {
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -915,12 +913,12 @@ public class EpbgServiceImpl implements IEpbgService {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 		} catch (Exception exception) {
-			LOGGER.fatal("Exception in getChallanByOrgId : ", exception);
+			logger.fatal("Exception in getChallanByOrgId : ", exception);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data not found");
 			} catch (JSONException jsonException) {
-				LOGGER.fatal("Exception in getChallanByOrgId :: ", jsonException);
+				logger.fatal("Exception in getChallanByOrgId :: ", jsonException);
 			}
 		}
 		return lResponse;
@@ -983,12 +981,12 @@ public class EpbgServiceImpl implements IEpbgService {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 		} catch (Exception exception) {
-			LOGGER.fatal("Exception in getLedgerDetailsOfSeller : ", exception);
+			logger.fatal("Exception in getLedgerDetailsOfSeller : ", exception);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data not found");
 			} catch (JSONException jsonException) {
-				LOGGER.fatal("Exception in getLedgerDetailsOfSeller :: ", jsonException);
+				logger.fatal("Exception in getLedgerDetailsOfSeller :: ", jsonException);
 			}
 		}
 		return lResponse;
@@ -996,8 +994,8 @@ public class EpbgServiceImpl implements IEpbgService {
 
 	@Override
 	public FileOutputStream getEpbgPdf(String pOrganizationId, FileOutputStream pFileOutputStream) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getEpbgPdf : pOrganizationId :  " + pOrganizationId);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getEpbgPdf : pOrganizationId :  " + pOrganizationId);
 
 		FileInputStream input = null;
 		if (StringUtils.isNotBlank(pOrganizationId)) {
@@ -1030,8 +1028,8 @@ public class EpbgServiceImpl implements IEpbgService {
 					while ((line = input.read()) != -1) {
 						pFileOutputStream.write(line);
 					}
-					if (LOGGER.isDebugEnabled())
-						LOGGER.debug("Leaving getEpbgPdf successfully");
+					if (logger.isDebugEnabled())
+						logger.debug("Leaving getEpbgPdf successfully");
 				}/* else {
 					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
 							.getBean("GeneratePaymentReceipt");
@@ -1047,17 +1045,17 @@ public class EpbgServiceImpl implements IEpbgService {
 					}
 				}*/
 			} catch (SystemException syex) {
-				LOGGER.fatal("SystemException in getEpbgPdf :: ", syex);
+				logger.fatal("SystemException in getEpbgPdf :: ", syex);
 				return null;
 			} catch (Exception ex) {
-				LOGGER.fatal("Exception in getEpbgPdf :: ", ex);
+				logger.fatal("Exception in getEpbgPdf :: ", ex);
 				return null;
 			} finally {
 				if (input != null) {
 					try {
 						input.close();
 					} catch (IOException e) {
-						LOGGER.fatal("Exception in getEpbgPdf :: ", e);
+						logger.fatal("Exception in getEpbgPdf :: ", e);
 					}
 				}
 			}
@@ -1068,8 +1066,8 @@ public class EpbgServiceImpl implements IEpbgService {
 	//------------------------------------- Bid EPBG Transaction ----------------------------------------------
 	public JSONObject bidEpbgIntimitation(String contractNumber)
 	{
-		if(LOGGER.isDebugEnabled()){
-			LOGGER.debug("Entering in bidEpbgIntimitation with contract_number  ::" + contractNumber);
+		if(logger.isDebugEnabled()){
+			logger.debug("Entering in bidEpbgIntimitation with contract_number  ::" + contractNumber);
 		}
 		TransactionManager transactionManager = new TransactionManager();
 		
@@ -1143,9 +1141,9 @@ public class EpbgServiceImpl implements IEpbgService {
 							requestData.put("buyer_info", buyerInfo.toString());
 							requestData.put("bid_number", bidNumber);
 							
-							if(LOGGER.isDebugEnabled())
+							if(logger.isDebugEnabled())
 							{
-								LOGGER.fatal("Request For Bid EPBG to bidplus syatem :: " + requestData.toString());
+								logger.fatal("Request For Bid EPBG to bidplus syatem :: " + requestData.toString());
 							}
 							
 							String response = WebServiceUtil.getResponse(url, requestData.toString(), WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
@@ -1267,7 +1265,7 @@ public class EpbgServiceImpl implements IEpbgService {
 		}
 		catch(SystemException systemException)
 		{
-			LOGGER.fatal("SystemException while get Order", systemException);
+			logger.fatal("SystemException while get Order", systemException);
 			try
 			{
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -1280,7 +1278,7 @@ public class EpbgServiceImpl implements IEpbgService {
 		}
 		catch(JSONException jsonException)
 		{
-			LOGGER.fatal("JSON exception ", jsonException);
+			logger.fatal("JSON exception ", jsonException);
 			try
 			{
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -1293,7 +1291,7 @@ public class EpbgServiceImpl implements IEpbgService {
 		}
 		catch(IOException ioException)
 		{
-			LOGGER.fatal("Exception in converting the challan file from base 64 to byte array ", ioException);
+			logger.fatal("Exception in converting the challan file from base 64 to byte array ", ioException);
 			try
 			{
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -1306,7 +1304,7 @@ public class EpbgServiceImpl implements IEpbgService {
 		}
 		catch(Exception exception)
 		{
-			LOGGER.fatal("Exception while inserting data into table  ", exception);
+			logger.fatal("Exception while inserting data into table  ", exception);
 			try
 			{
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -1325,7 +1323,7 @@ public class EpbgServiceImpl implements IEpbgService {
 						lFileOutputStream.close();
 		}
 				} catch (Exception e) {
-					LOGGER.fatal("Exception in bidEpbgIntimitation :: ", e);
+					logger.fatal("Exception in bidEpbgIntimitation :: ", e);
 				}
 		}
 		return lResponse;
@@ -1333,9 +1331,9 @@ public class EpbgServiceImpl implements IEpbgService {
 	
 	public JSONObject insertIssueBankDetailsBidEpbg(JSONObject pInputobject)
 	{
-		if(LOGGER.isDebugEnabled())
+		if(logger.isDebugEnabled())
 		{
-			LOGGER.debug("Entering in insertIssueBankDetailsBidEpbg with input :: " + pInputobject);
+			logger.debug("Entering in insertIssueBankDetailsBidEpbg with input :: " + pInputobject);
 		}
 		
 		TransactionManager transactionManager = new TransactionManager();
@@ -1456,7 +1454,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			catch(JSONException jsonExceptionn)
 			{
 			}
-			LOGGER.fatal("json exception while insert issuer bank details :: ", jsonException);
+			logger.fatal("json exception while insert issuer bank details :: ", jsonException);
 		}
 		catch (Exception e) {
 			try
@@ -1467,7 +1465,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			catch(JSONException jsonExceptionn)
 			{
 			}
-			LOGGER.fatal("Exception while inserting data into issuer bank table :: ", e);
+			logger.fatal("Exception while inserting data into issuer bank table :: ", e);
 		}
 		finally
 		{
@@ -1477,8 +1475,8 @@ public class EpbgServiceImpl implements IEpbgService {
 	}
 	
 	public JSONObject getIssuerBankdetails(String contractNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getIssuerBankdetails with contract Number :: ", contractNumber);
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getIssuerBankdetails with contract Number :: ", contractNumber);
 		}
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(contractNumber)) {
@@ -1517,7 +1515,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				lResponse.put("data", issuerBankData);
 				System.out.println("");
 			} catch (Exception exception) {
-				LOGGER.fatal("Invalid input, invalid contract number from issuer bank contract number");
+				logger.fatal("Invalid input, invalid contract number from issuer bank contract number");
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input data || Contract Number");
@@ -1530,8 +1528,8 @@ public class EpbgServiceImpl implements IEpbgService {
 	}
 
 	public FileOutputStream getBidEpbgDocPdf(String pContractNumber, FileOutputStream pFileOutputStream) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getBidEpbgDocPdf : Contract Number :  " + pContractNumber);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getBidEpbgDocPdf : Contract Number :  " + pContractNumber);
 		
 		FileInputStream input = null;
 		
@@ -1558,20 +1556,20 @@ public class EpbgServiceImpl implements IEpbgService {
 								pFileOutputStream.write(line);
 							}
 							input.close();
-							if (LOGGER.isDebugEnabled())
-								LOGGER.debug("Leaving getBidEpbgDocPdf successfully");
+							if (logger.isDebugEnabled())
+								logger.debug("Leaving getBidEpbgDocPdf successfully");
 						}
 					}
 				}
 			} 
 		catch (SystemException syex) 
 		{
-			LOGGER.fatal("SystemException in getEpbgPdf :: ", syex);
+			logger.fatal("SystemException in getEpbgPdf :: ", syex);
 			return null;
 		}
 		catch (Exception ex) 
 		{
-			LOGGER.fatal("Exception in getEpbgPdf :: ", ex);
+			logger.fatal("Exception in getEpbgPdf :: ", ex);
 			return null;
 		} finally {
 			try {
@@ -1579,7 +1577,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					input.close();
 		} 
 			} catch (Exception e) {
-				LOGGER.fatal("Exception in getBidEpbgDocPdf:: ", e);
+				logger.fatal("Exception in getBidEpbgDocPdf:: ", e);
 			}
 		}
 		return pFileOutputStream;
@@ -1587,8 +1585,8 @@ public class EpbgServiceImpl implements IEpbgService {
 
 	@Override
 	public Response getEpbgPdf(String pOrganizationId) {
- 		if (LOGGER.isDebugEnabled())
- 			LOGGER.debug("Entering in getEpbgPdf : organizationId :: " + pOrganizationId);
+ 		if (logger.isDebugEnabled())
+ 			logger.debug("Entering in getEpbgPdf : organizationId :: " + pOrganizationId);
 
  		ResponseBuilder lResponse;
  		if (StringUtils.isNotBlank(pOrganizationId)) {
@@ -1649,7 +1647,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					return lResponse.build();
 				}
 			} catch(Exception e) {
-				LOGGER.fatal("Exception in getEpbgPdf :: ", e);
+				logger.fatal("Exception in getEpbgPdf :: ", e);
 				lResponse = Response.serverError();
 				return lResponse.build();
  			}
@@ -1660,8 +1658,8 @@ public class EpbgServiceImpl implements IEpbgService {
 
 	@Override
 	public Response getBidEpbgPdf(String pContractNumber) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getBidEpbgPdf : contractNumber :: " + pContractNumber);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getBidEpbgPdf : contractNumber :: " + pContractNumber);
 
 		ResponseBuilder lResponse;
 		if (StringUtils.isNotBlank(pContractNumber)) {
@@ -1709,7 +1707,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					}
 				}
 			} catch (Exception e) {
-				LOGGER.fatal("Exception in getBidEpbgPdf :: ", e);
+				logger.fatal("Exception in getBidEpbgPdf :: ", e);
 				lResponse = Response.serverError();
 				return lResponse.build();
 			}
@@ -1719,8 +1717,8 @@ public class EpbgServiceImpl implements IEpbgService {
 	}
 
 	public boolean generateEpbgChallanPdf(String pChallanNumber, String pGemChallanNumber, Date pDate, boolean isNextChallanNeedToCreate) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in generateEpbgChallanPdf : " + pChallanNumber + " : " + pDate);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in generateEpbgChallanPdf : " + pChallanNumber + " : " + pDate);
 
 		boolean isEpbgChallanGenerated = false;
 		try {
@@ -1766,18 +1764,18 @@ public class EpbgServiceImpl implements IEpbgService {
 				}
 			}
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in generateEpbgChallanPdf : ", e);
+			logger.fatal("Exception in generateEpbgChallanPdf : ", e);
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving generateEpbgChallanPdf : ");
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving generateEpbgChallanPdf : ");
 
 		return isEpbgChallanGenerated;
 	}
 
 	private Map<String, Object> getDataForChallanTemplate(String pChallanNumber, String pGemChallanNumber, Date pDate, boolean isNextChallanNeedToCreate) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getDataForChallanTemplate pChallanNumber : " + pChallanNumber);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getDataForChallanTemplate pChallanNumber : " + pChallanNumber);
 
 		Map<String, Object> dataMap = new HashMap<>();
 		try {
@@ -1926,7 +1924,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			dataMap.put("itemList", lLedgerDetailList);
 			dataMap.put("lastContractNumber", lContractNumber);
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in getDataForChallanTemplate : ", e);
+			logger.fatal("Exception in getDataForChallanTemplate : ", e);
 		}
 
 		return dataMap;
@@ -1934,8 +1932,8 @@ public class EpbgServiceImpl implements IEpbgService {
 
 	@Override
 	public Response getEpbgChallanPdf(String pChallanNumber) {
- 		if (LOGGER.isDebugEnabled())
- 			LOGGER.debug("Entering in getEpbgChallanPdf : challanNumber :: " + pChallanNumber);
+ 		if (logger.isDebugEnabled())
+ 			logger.debug("Entering in getEpbgChallanPdf : challanNumber :: " + pChallanNumber);
 
  		ResponseBuilder lResponse;
  		if (StringUtils.isNotBlank(pChallanNumber)) {
@@ -1959,7 +1957,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					}
 				}
 			} catch(Exception e) {
-				LOGGER.fatal("Exception in getEpbgChallanPdf :: ", e);
+				logger.fatal("Exception in getEpbgChallanPdf :: ", e);
 				lResponse = Response.serverError();
 				return lResponse.build();
  			}
@@ -1970,8 +1968,8 @@ public class EpbgServiceImpl implements IEpbgService {
 
 	@Override
 	public int getEpbgChallanNumber() throws Exception {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getEpbgChallanNumber");
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getEpbgChallanNumber");
 
 		int lChallanNumber = 0;
 		String lSelectChallanNumberForUpdateQuery = "select `value` from configproperties where `key` = ? FOR UPDATE";
@@ -1981,8 +1979,8 @@ public class EpbgServiceImpl implements IEpbgService {
 		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lSelectChallanNumberForUpdateQuery, lInputParamList);
 		if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null && lDataList.get(0).get("value") != null) {
 			lChallanNumber = Integer.parseInt(lDataList.get(0).get("value").toString());
-			if (LOGGER.isDebugEnabled())
-				LOGGER.debug("lChallanNumber : " + lChallanNumber);
+			if (logger.isDebugEnabled())
+				logger.debug("lChallanNumber : " + lChallanNumber);
 			String lUpdateChallanNumberQuery = "update configproperties set `value` = ? where `key` = ? limit 1";
 			List<String> lInputParamChallanNumberList = new ArrayList<>();
 			lChallanNumber += 1;
@@ -1993,15 +1991,15 @@ public class EpbgServiceImpl implements IEpbgService {
 			if (lResult != 1)
 				throw new SystemException("925", "");
 		}
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving getEpbgChallanNumber : lReceiptNumber : " + lChallanNumber);
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving getEpbgChallanNumber : lReceiptNumber : " + lChallanNumber);
 
 		return lChallanNumber;
 	}
 
 	private boolean createNextChallan(String pCurrentChallanNumber) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in createNextChallan : " + pCurrentChallanNumber);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in createNextChallan : " + pCurrentChallanNumber);
 
 		boolean isNextChallanCreated = false;
 		if (StringUtils.isNotBlank(pCurrentChallanNumber)) {
@@ -2031,26 +2029,26 @@ public class EpbgServiceImpl implements IEpbgService {
 						if (numberOfRowInserted == 1) {
 							isNextChallanCreated = true;
 						} else {
-							LOGGER.fatal("Data not updated in ot_ledger_rollup table for pan_number : " + lPanNumber);
+							logger.fatal("Data not updated in ot_ledger_rollup table for pan_number : " + lPanNumber);
 							throw new SystemException("1216", "");
 						}
 					}
 				}
 			} catch (Exception e) {
-				LOGGER.fatal("Exception in createNextChallan : ", e);
+				logger.fatal("Exception in createNextChallan : ", e);
 			}
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving createNextChallan : ");
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving createNextChallan : ");
 
 		return isNextChallanCreated;
 	}
 
 	@Override
 	public ChallanMaster getChallan(String pChallanNumber) throws SystemException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getChallan : pChallanNumber : " + pChallanNumber);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getChallan : pChallanNumber : " + pChallanNumber);
 
 		if (StringUtils.isNotBlank(pChallanNumber))
 			return this.fetchChallanFromDB(pChallanNumber);
@@ -2059,8 +2057,8 @@ public class EpbgServiceImpl implements IEpbgService {
 	}
 
 	private ChallanMaster fetchChallanFromDB(String pChallanNumber) throws SystemException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in fetchChallanFromDB : pChallanNumber : " + pChallanNumber);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in fetchChallanFromDB : pChallanNumber : " + pChallanNumber);
 
 		ChallanMaster lChallanMaster = null;
 		try {
@@ -2147,7 +2145,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				}
 			}
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in fetchChallanFromDB : ", e);
+			logger.fatal("Exception in fetchChallanFromDB : ", e);
 			throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
 		}
 		return lChallanMaster;
@@ -2156,8 +2154,8 @@ public class EpbgServiceImpl implements IEpbgService {
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public JSONObject initiateChallanPayment(String pInputDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in initiateChallanPayment : pInputDetails : " + pInputDetails);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in initiateChallanPayment : pInputDetails : " + pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
@@ -2287,7 +2285,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				lResponse = lValidatedJson;
 			}
 		} catch (SystemException e) {
-			LOGGER.fatal("Error while inititating payment for challan : " + pInputDetails, e);
+			logger.fatal("Error while inititating payment for challan : " + pInputDetails, e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
@@ -2295,7 +2293,7 @@ public class EpbgServiceImpl implements IEpbgService {
 
 			}
 		} catch (Exception e) {
-			LOGGER.fatal("Error while inititating payment for challan : " + pInputDetails, e);
+			logger.fatal("Error while inititating payment for challan : " + pInputDetails, e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
@@ -2309,8 +2307,8 @@ public class EpbgServiceImpl implements IEpbgService {
 	}
 
 	private JSONObject validateInitiateChallanPaymentJson(String pInputDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in validateInitiateChallanPaymentJson : " + pInputDetails);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in validateInitiateChallanPaymentJson : " + pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -2345,25 +2343,25 @@ public class EpbgServiceImpl implements IEpbgService {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "auth_token not found");
 			}
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in validateInitiateChallanPaymentJson : ", e);
+			logger.fatal("Exception in validateInitiateChallanPaymentJson : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException j) {
-				LOGGER.fatal("JSONException in validateInitiateChallanPaymentJson : ", j);
+				logger.fatal("JSONException in validateInitiateChallanPaymentJson : ", j);
 			}
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving validateInitiateChallanPaymentJson : lResponse : " + lResponse);
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving validateInitiateChallanPaymentJson : lResponse : " + lResponse);
 
 		return lResponse;
 	}
 
 	@Override
 	public JSONObject getTaxPercentageByChallan(String pChallanNumber, String pState) throws Exception {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getTaxPercentageByChallan for pChallanNumber : " + pChallanNumber);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in getTaxPercentageByChallan for pChallanNumber : " + pChallanNumber);
 
 		ChallanMaster lChallanMaster = this.fetchChallanFromDB(pChallanNumber);
 		JSONObject lPercentage = new JSONObject();
@@ -2456,16 +2454,16 @@ public class EpbgServiceImpl implements IEpbgService {
 			lPercentage.put("TRANSACTION_CESS", lCESS);
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving getTaxPercentageByChallan : lPercentage : " + lPercentage);
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving getTaxPercentageByChallan : lPercentage : " + lPercentage);
 
 		return lPercentage;
 	}
 
 	@Override
 	public JSONObject updateChallanPaymentStatusByChallan(ChallanMaster pChallanMaster) throws SystemException, JSONException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in updateChallanPaymentStatusByChallan : pChallanMaster :: " + pChallanMaster);
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in updateChallanPaymentStatusByChallan : pChallanMaster :: " + pChallanMaster);
 		}
 		TransactionManager lTransactionManager = new TransactionManager();
 		JSONObject lResponse = new JSONObject();
@@ -2480,18 +2478,18 @@ public class EpbgServiceImpl implements IEpbgService {
 			lResponse = updateAndRoute(lDBChallanMaster);
 			lTransactionManager.commit();
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in updateChallanPaymentStatusByChallan : ", e);
+			logger.fatal("Exception in updateChallanPaymentStatusByChallan : ", e);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error while updating challan payment status");
 		} finally {
 			try {
 				lTransactionManager.rollback();
 			} catch (Exception e) {
-				LOGGER.fatal("Failed to rollback transaction", e);
+				logger.fatal("Failed to rollback transaction", e);
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Leaving updateChallanPaymentStatusByChallan : lResponse : " + lResponse);
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving updateChallanPaymentStatusByChallan : lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
@@ -2499,8 +2497,8 @@ public class EpbgServiceImpl implements IEpbgService {
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public JSONObject updateChallanPaymentStatusByJsonResponse(String pInputDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in updateChallanPaymentStatusByJsonResponse : pInputDetails : " + pInputDetails);
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in updateChallanPaymentStatusByJsonResponse : pInputDetails : " + pInputDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
@@ -2537,7 +2535,7 @@ public class EpbgServiceImpl implements IEpbgService {
 						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 						lDateTransactionDate = lTransactionDateFormat.parse(lStrTransactionDate);
 					} catch (Exception e) {
-						LOGGER.fatal("OrderTransactionDataParseIssue", e);
+						logger.fatal("OrderTransactionDataParseIssue", e);
 						lDateTransactionDate = new Date();
 					}
 				}
@@ -2639,7 +2637,7 @@ public class EpbgServiceImpl implements IEpbgService {
 
 			}
 		} catch (SystemException e) {
-			LOGGER.fatal("SystemException in updateChallanPaymentStatusByJsonResponse : ", e);
+			logger.fatal("SystemException in updateChallanPaymentStatusByJsonResponse : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
@@ -2647,7 +2645,7 @@ public class EpbgServiceImpl implements IEpbgService {
 
 			}
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in updateChallanPaymentStatusByJsonResponse : ", e);
+			logger.fatal("Exception in updateChallanPaymentStatusByJsonResponse : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
@@ -2661,8 +2659,8 @@ public class EpbgServiceImpl implements IEpbgService {
 	}
 
 	private JSONObject updateAndRoute(ChallanMaster pChallanMaster) throws SystemException, JSONException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in updateAndRoute : pChallanMaster : " + pChallanMaster);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in updateAndRoute : pChallanMaster : " + pChallanMaster);
 
 		JSONObject response = new JSONObject();
 		ChallanMaster lDBChallanMaster = null;
@@ -2683,11 +2681,11 @@ public class EpbgServiceImpl implements IEpbgService {
 		} catch (Exception e) {
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			response.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			LOGGER.fatal("Exception in updateAndRoute : ", e);
+			logger.fatal("Exception in updateAndRoute : ", e);
 			throw new SystemException("100", e);
 		}
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving updateAndRoute : response : " + response);
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving updateAndRoute : response : " + response);
 
 		return response;
 	}
@@ -2709,7 +2707,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					lConnection = null;
 				}
 			} catch (Exception e) {
-				LOGGER.fatal("Exception in updateChallan while closing connection ", e);
+				logger.fatal("Exception in updateChallan while closing connection ", e);
 			}
 		}
 		return lResponse;
@@ -2717,8 +2715,8 @@ public class EpbgServiceImpl implements IEpbgService {
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	private JSONObject updateChallan(ChallanMaster pChallanMaster, Connection pConnnection) throws SystemException, JSONException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in updateChallan : pChallanMaster : " + pChallanMaster);
+		if (logger.isDebugEnabled())
+			logger.debug("Entering in updateChallan : pChallanMaster : " + pChallanMaster);
 
 		JSONObject lResponse = new JSONObject();
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -2762,25 +2760,25 @@ public class EpbgServiceImpl implements IEpbgService {
 		} catch (SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			LOGGER.fatal("SQLException in updateChallan :: ", e);
+			logger.fatal("SQLException in updateChallan :: ", e);
 			throw new SystemException(MessageConstants.SYS_SQL_EXCEPTION, e);
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			LOGGER.fatal("Exception in updateChallan :: ", e);
+			logger.fatal("Exception in updateChallan :: ", e);
 			throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving updateChallan :: lResponse :: " + lResponse);
+		if (logger.isDebugEnabled())
+			logger.debug("Leaving updateChallan :: lResponse :: " + lResponse);
 
 		return lResponse;
 	}
 
 	@Override
 	public Response getEpbgChallanPaymentReceipt(String pChallanNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getEpbgChallanPaymentReceipt : pChallanNumber : " + pChallanNumber);
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getEpbgChallanPaymentReceipt : pChallanNumber : " + pChallanNumber);
 		}
 
 		ResponseBuilder lResponse;
@@ -2843,11 +2841,11 @@ public class EpbgServiceImpl implements IEpbgService {
 						return null;
 				}
 			} catch (SystemException syex) {
-				LOGGER.fatal("SystemException in getEpbgChallanPaymentReceipt : ", syex);
+				logger.fatal("SystemException in getEpbgChallanPaymentReceipt : ", syex);
 				lResponse = Response.serverError();
 				return lResponse.build();
 			} catch (Exception ex) {
-				LOGGER.fatal("Exception in getEpbgChallanPaymentReceipt : ", ex);
+				logger.fatal("Exception in getEpbgChallanPaymentReceipt : ", ex);
 				lResponse = Response.serverError();
 				return lResponse.build();
 			}
@@ -2858,8 +2856,8 @@ public class EpbgServiceImpl implements IEpbgService {
 	}
 
 	public Order checkBidEpbgStatus(Order pOrder) throws SystemException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in checkBidEpbgStatus :: " + pOrder);
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in checkBidEpbgStatus :: " + pOrder);
 		}
 		try {
 			LMDataAccessObject dataAccessObject = new LMDataAccessObject();
@@ -2901,7 +2899,7 @@ public class EpbgServiceImpl implements IEpbgService {
 								}
 							}
 						} else {
-							LOGGER.fatal(
+							logger.fatal(
 									"fail respons while hitting epbg get status api for bid EPBG for contract Number :: ",
 									lContractNumber);
 						}
@@ -2910,75 +2908,11 @@ public class EpbgServiceImpl implements IEpbgService {
 					pOrder.setIsBidEpbgEnable(lEpbgTransactionStatus);
 				}
 			} catch (Exception exception) {
-				LOGGER.fatal("Exception while update single row in to coloum ", exception);
+				logger.fatal("Exception while update single row in to coloum ", exception);
 			}
 		} catch (Exception exception) {
-			LOGGER.fatal("Exception while checking epbg status ", exception);
+			logger.fatal("Exception while checking epbg status ", exception);
 		}
 		return pOrder;
-	}
-	
-	@Override
-	public JSONObject getEpbgTdsDetails(String pRequestData) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsDetails with value : %s", pRequestData);
-		
-		JSONObject lResponse = new JSONObject();
-		try {
-			JSONObject lRequest = new JSONObject(pRequestData);
-			String lFinancialYear = lRequest.optString("financial_year");
-			String lQuater = lRequest.optString("quater");
-			String lOrganizationId = lRequest.optString("organization_id");
-			if(StringUtils.isNotBlank(lFinancialYear) && StringUtils.isNotBlank(lQuater) && StringUtils.isNotBlank(lOrganizationId)) {
-				String[] lQuaterArray = lQuater.split("-");
-				String lTdsDetailsQuery = QueryHelper.getQueryByName("get_epbg_tds_details");
-				List<String> lQueryParam = new ArrayList<String>();
-				lQueryParam.add(lOrganizationId);
-				lQueryParam.add(lQuaterArray[0]);
-				lQueryParam.add(lQuaterArray[1]);
-				lQueryParam.add("Success");
-				lQueryParam.add(lFinancialYear);
-				lQueryParam.add("1");
-				lQueryParam.add("1");
-				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lTdsDetailsQuery, lQueryParam);
-				if(lDataList != null && !lDataList.isEmpty()) {
-					JSONObject lDataJson;
-					JSONArray lData = new JSONArray();
-					for(HashMap<String, Object> lResultRow: lDataList) {
-						lDataJson = new JSONObject();
-						String lContractNumber = lResultRow.get("reference_number").toString();
-						lDataJson.put("contract_number", lContractNumber);
-						lDataJson.put("invoice_number", lResultRow.get("invoice_number") != null ? lResultRow.get("invoice_number").toString() : "");
-						lDataJson.put("upload_status", lResultRow.get("tds_certificate_document_path") != null ? "uploaded" : "not_uploaded");
-						lDataJson.put("encoded_contract_number", EncryptionUtility.doBase64Encode(
-								AESUtility.doEncrypt(lContractNumber, ConfigReader.getProperty("FMT_SECRET_KEY"))));
-						
-						lData.put(lDataJson);
-					}
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("data", lData);					
-				} else {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Data Found for financial year " + lFinancialYear + " and quater " + lQuater);
-				}
-				
-			} else {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid/Missing financial year or qauter or seller id");
-			}
-		}catch(Exception e) {
-			LOGGER.fatal("Exception in getQuaterlyTdsDetails : error: " , e);
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getQuaterlyTdsDetails ::  " , e1);
-			}
-		}
-		
-		LoggerUtility.printDebugLog(LOGGER, "Leaving getEpbgTdsDetails with response : %s", pRequestData);
-		
-		return lResponse;
-		
 	}
 }	
