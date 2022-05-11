@@ -602,7 +602,7 @@ public class RevenueServiceImpl implements IRevenueService {
 
 	@Override
 	public SellerTdsLedgerMaster sellerTdsLedgerMaster(String pOrgId, String pReferenceNumber, BigDecimal pBaseAmount,
-			String pPanNumber, boolean pPerformInsertion, String pPaymentId, String pFinancialYear) throws SystemException {
+			String pPanNumber, boolean pPerformInsertion, String pPaymentId, String pFinancialYear, boolean pIsEpbgTransaction) throws SystemException {
 		if (logger.isDebugEnabled()) {
 			logger.debug("Entering in sellerTdsLedgerMaster : pOrgId : " + pOrgId + " : pReferenceNumber : "
 					+ pReferenceNumber + " : pBaseAmount : " + pBaseAmount + ": pPanNumber : " + pPanNumber);
@@ -685,6 +685,9 @@ public class RevenueServiceImpl implements IRevenueService {
 
 			if (pPerformInsertion) {
 				lSellerTdsLedgerMasterBuilder.paymentId(pPaymentId);
+				if(pIsEpbgTransaction) {
+					lSellerTdsLedgerMasterBuilder.transactionStatus(WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS);
+				}
 				this.createSellerTdsLedgerMaster(lSellerTdsLedgerMasterBuilder.build(), lmDataAccessObject);
 				if (lTdsDetails != null) {
 					this.createSellerTdsDetail(lTdsDetails, lmDataAccessObject);

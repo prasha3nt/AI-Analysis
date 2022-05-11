@@ -55,7 +55,7 @@ public class LMDataAccessObject {
 		this.connection = connection;
 	}
 
-	public int executeUpdate(String strQuery, List lstInputparam) throws Exception {
+	public int executeUpdate(String strQuery, List lstInputparam) throws SystemException, SQLException {
 		Connection lConnection = null;
 		int intResult = 0;
 		PreparedStatement statement = null;
@@ -81,7 +81,7 @@ public class LMDataAccessObject {
 			Object[] objects = new Object[1];
 			objects[0] = exception.getMessage();
 			logger.fatal("SQLException in LMDataAccessObject ExecuteUpdate " + exception.getMessage());
-			throw new SystemException(MessageConstants.SYS_SQL_EXCEPTION, exception);
+			throw new SQLException(MessageConstants.SYS_SQL_EXCEPTION, exception);
 		} catch (Exception e) {
 			throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
 		} finally {
