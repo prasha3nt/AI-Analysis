@@ -22,4 +22,9 @@ public class LiteralConstants {
 	public static final String WFSTAGE = "wfStage";
 	public static final String TRANSACTION_CHARGES = "transaction_charges";
 	public static final String SUBSCRIPTION_TYPE = "subscription_type";
+	public static final String INVOICE_NUMBER = "invoice_number";
+	public static final String TDS_CERTIFICATE_PATH = "tds_certificate_document_path";
+	public static final String SUBSCRIPTION_END_DATE = "subscription_end_date";
+	public static final String SUBSCRIPTION_START_DATE = "subscription_start_date";
+	public static final String SUBSCRIPTION_CATG = "subscription_categories";
 }
