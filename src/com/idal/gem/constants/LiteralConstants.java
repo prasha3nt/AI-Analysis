@@ -1,10 +1,6 @@
 package com.idal.gem.constants;
 
 public class LiteralConstants {
-	private LiteralConstants() {
-	    throw new IllegalStateException("LiteralConstants class!!");
-	  }
-
 	public static final String AUTHTOKEN = "authToken";
 	public static final String AUTH_TOKEN = "auth_token";
 	public static final String ADDITIONAL_DETAILS = "additional_details";
@@ -53,5 +49,11 @@ public class LiteralConstants {
 	public static final String PERCENTAGE_CESS = "PERCENTAGE_CESS";
 	public static final String PERCENTAGE_TDS = "PERCENTAGE_TDS";
 	public static final String FAILURE = "Failure";
+	public static final String ERRMSG = "errMsg";
+	public static final int ONE = 1;
 	
+	private LiteralConstants() {
+	    throw new IllegalStateException("LiteralConstants class!!");
+	  }
+
 }

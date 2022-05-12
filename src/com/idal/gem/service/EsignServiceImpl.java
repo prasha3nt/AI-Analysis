@@ -124,7 +124,7 @@ public class EsignServiceImpl implements IEsignService {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
 			}
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in getEsignedResponse : ", e);
+			LOGGER.fatal("Exception in getEsignedRequest : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
@@ -140,6 +140,8 @@ public class EsignServiceImpl implements IEsignService {
 	private JSONArray getDocumentList(final List<HashMap<String, Object>> pDataList, final JSONObject pResponse,
 			final String pPdfStorePath, final String pNasPdfStoreagePath, final String pShipmentNumber,
 			final String pEditInvoice) throws FileNotFoundException, JSONException, SystemException {
+		
+		LoggerUtility.printDebugLog(LOGGER, "Entering getDocumentList pDataList:: %s pShipmentNumber:: %s ", pDataList.toString(), pShipmentNumber);
 
 		final String lNasStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
 		final String lFileStoreBasePath = ConfigReader.getProperty("FILE_STORE_BASE_PATH");
@@ -161,12 +163,15 @@ public class EsignServiceImpl implements IEsignService {
 				lDocumentList.put(lSellerTaxInvoiceObj);
 			}
 		}
+		
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getDocumentList lDocumentList:: %s", lDocumentList.toString());
 		return lDocumentList;
 	}
 
 	private JSONObject getSellerTaxInvoiceJSONObj(final String pSellerTaxInvoicePath, final String pFileStoreBasePath,
 			final String pNasStoreBasePath, final String pUnsignedPdfStorePath, final JSONObject pResponse)
 			throws FileNotFoundException, JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering getSellerTaxInvoiceJSONObj pSellerTaxInvoicePath:: %s pResponse:: %s", pSellerTaxInvoicePath, pResponse.toString());
 		final File lSellerTaxInvoiceFile = new File(pSellerTaxInvoicePath);
 		if (!lSellerTaxInvoiceFile.exists()) {
 			throw new FileNotFoundException(String.format("File not found at location: %s", pSellerTaxInvoicePath));
@@ -183,7 +188,7 @@ public class EsignServiceImpl implements IEsignService {
 					FilenameUtils.getFullPath(pSellerTaxInvoicePath).replace(pNasStoreBasePath, File.separator));
 		}
 		lDestinationPath = lDestinationPath.replace(File.separator + lSellerTaxInvoiceFile.getName(), File.separator);
-		boolean isCopied = FileUtility.copyFile(pSellerTaxInvoicePath, pUnsignedPdfStorePath + lDestinationPath);
+		final boolean isCopied = FileUtility.copyFile(pSellerTaxInvoicePath, pUnsignedPdfStorePath + lDestinationPath);
 
 		if (!isCopied) {
 			pResponse.put("dest", pUnsignedPdfStorePath + lDestinationPath);
@@ -194,14 +199,15 @@ public class EsignServiceImpl implements IEsignService {
 		lSellerTaxInvoice.put(LiteralConstants.DOC_TITLE, "Seller-Tax-Invoice");
 		lSellerTaxInvoice.put(LiteralConstants.FILE_NAME, lSellerTaxInvoiceFile.getName());
 
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerTaxInvoiceJSONObj lSellerTaxInvoice:: %s", lSellerTaxInvoice.toString());
 		return lSellerTaxInvoice;
 	}
 
 	private JSONObject getInvoiceDocumentJSONObj(final String pInvoiceDate, final String pShipmentNumber,
-			String pNasStoreBasePath, String pNasPdfStoreagePath, String pPdfStorePath, String pFileStoreBasePath,
-			String pUnsignedPdfStorePath, JSONObject pResponse)
+			final String pNasStoreBasePath, final String pNasPdfStoreagePath, final String pPdfStorePath, final String pFileStoreBasePath,
+			final String pUnsignedPdfStorePath, final JSONObject pResponse)
 			throws FileNotFoundException, JSONException, SystemException {
-		String lInvoiceDate = pInvoiceDate.split(" ")[0];
+		final String lInvoiceDate = pInvoiceDate.split(" ")[0];
 		final String[] lDateSplit = lInvoiceDate.split("-");
 		final String lYear = lDateSplit[0];
 		final int lMonth = Integer.parseInt(lDateSplit[1]);
@@ -260,36 +266,32 @@ public class EsignServiceImpl implements IEsignService {
 	}
 
 	@Override
-	public JSONObject getEsignedResponse(String pRequest) {
+	public JSONObject getEsignedResponse(final String pRequest) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getEsignedResponse : %s", pRequest);
 		JSONObject lResponse = new JSONObject();
+		String lTransactionId = "";
+		String lRequestId = "";
+		final JSONObject lInputJson = new JSONObject();
 		try {
-			final String lSignedPdfStorePath = ConfigReader.getProperty("SIGNED_PDF_STORE_PATH");
-			final String lUnsignedSuffix = ConfigReader.getProperty("UNSIGNED_SUFFIX");
-			final String lSignedSuffix = ConfigReader.getProperty("SIGNED_SUFFIX");
-			final String lNasFileStoreBasePath = ConfigReader.getProperty("NAS_ESIGN_STORE_BASE_PATH");
-			final Long lTimeStamp = new Date().getTime();
-
 			final JSONObject lRequestJson = new JSONObject(pRequest);
-			final String lTransactionId = AESUtility.doDecrypt(
+			lTransactionId = AESUtility.doDecrypt(
 					EncryptionUtility.doBase64Decode(lRequestJson.getString(LiteralConstants.TRANSACTION_ID)),
 					FMT_SECRET_KEY);
 			final String lEncryptRequestId = lRequestJson.getString(LiteralConstants.REQUEST_ID);
-			final String lRequestId = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lEncryptRequestId),
+			lRequestId = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lEncryptRequestId),
 					FMT_SECRET_KEY);
 			final String count = lRequestJson.getString("c");
 			final String isOldService = lRequestJson.getString("isOldService");
-			String lSignatureMethod = AESUtility.doDecrypt(
+			final String lSignatureMethod = AESUtility.doDecrypt(
 					EncryptionUtility.doBase64Decode(lRequestJson.optString(LiteralConstants.SIGNATURE_METHOD)),
 					FMT_SECRET_KEY);
-			JSONObject lInputJson = new JSONObject();
 			lInputJson.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
 			lInputJson.put(LiteralConstants.TRANSACTION_ID, lTransactionId);
 			lInputJson.put(LiteralConstants.REQUEST_ID, lRequestId);
 
-			int lCount = Integer
+			final int lCount = Integer
 					.parseInt(AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(count), FMT_SECRET_KEY));
-			boolean lIsOldService = Boolean
+			final boolean lIsOldService = Boolean
 					.parseBoolean(AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(isOldService), FMT_SECRET_KEY));
 
 			final ClientResponse response = WebServiceUtil.getClientResponse(
@@ -299,74 +301,15 @@ public class EsignServiceImpl implements IEsignService {
 				lResponse = new JSONObject(response.getEntity(String.class));
 				LoggerUtility.printDebugLog(LOGGER, "lResponseJSON : ESIGN_GET_ESIGN_RESPONSE_URL : %s",
 						lResponse.toString());
-				if (lResponse.optString(LiteralConstants.STATUS) != null
-						&& lResponse.optString(LiteralConstants.STATUS).equals("1")) {
+				final String lStatus = lResponse.optString(LiteralConstants.STATUS, null);
+				if (lStatus != null && Integer.toString(LiteralConstants.ONE).equalsIgnoreCase(lStatus)) {
 					final JSONArray lDocumentList = lResponse.optJSONArray("documentList");
-					if (lDocumentList.length() != lCount) {
-						updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(),
-								LiteralConstants.FAILURE);
-						throw new SystemException("All Documents are not signed. Please try again.");
-					}
 					if (lDocumentList != null) {
-						// update
-						StringBuilder lSrcPath;
-						StringBuilder lDestPath;
-						String lFilePath = "";
-						for (int i = 0; i < lDocumentList.length(); i++) {
-							final JSONObject lDoc = lDocumentList.optJSONObject(i);
-							final String lFileName = lDoc.getString(LiteralConstants.FILE_NAME);
-							final String lRelativePath = lDoc.getString(LiteralConstants.RELATIVE_PATH);
-
-							lSrcPath = new StringBuilder();
-							lSrcPath.append(lSignedPdfStorePath);
-							lSrcPath.append(lRelativePath);
-							lSrcPath.append(lFileName);
-
-							final File lSignedPdfFile = new File(lSrcPath.toString());
-							if (!lSignedPdfFile.exists()) {
-								updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(),
-										LiteralConstants.FAILURE);
-								throw new SystemException(
-										String.format("File not found at location: %s", lSrcPath.toString()));
-							}
-
-							lDestPath = new StringBuilder();
-							lDestPath.append(lNasFileStoreBasePath);
-							lDestPath.append(lDoc.getString(LiteralConstants.RELATIVE_PATH));
-
-							final String lDocTitle = lDoc.optString(LiteralConstants.DOC_TITLE, "");
-							if (lDocTitle == null || lDocTitle.isEmpty()) {
-								updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(),
-										LiteralConstants.FAILURE);
-								throw new SystemException("Invalid docTitle");
-							} else {
-								if (lDocTitle.equalsIgnoreCase("GeM-Invoice")) {
-									String lOldFileName = lFileName;
-									final String extension = lOldFileName.substring(lOldFileName.lastIndexOf('.'));
-									lOldFileName = lOldFileName.substring(0, lOldFileName.lastIndexOf(lSignedSuffix));
-
-									final String lNewFileName = lOldFileName + lUnsignedSuffix + lTimeStamp + extension;
-
-									renameFile(lDestPath.toString(), lOldFileName + extension, lNewFileName);
-									boolean isCopied = FileUtility.copyFile(lSrcPath.toString(), lDestPath.toString());
-									if (!isCopied) {
-										renameFile(lDestPath.toString(), lNewFileName, lOldFileName);
-										throw new SystemException(ErrorMessageConstants.COPY_FILE_ERR_MSG);
-									} else {
-										renameFile(lDestPath.toString(), lFileName, lOldFileName + extension);
-									}
-								} else if (lDocTitle.equalsIgnoreCase("Seller-Tax-Invoice")) {
-									boolean isCopied = FileUtility.copyFile(lSrcPath.toString(), lDestPath.toString());
-									if (!isCopied) {
-										throw new SystemException(ErrorMessageConstants.COPY_FILE_ERR_MSG);
-									}
-									lFilePath = lDestPath.toString() + lFileName;
-								} else {
-									throw new SystemException("Invalid docTitle");
-								}
-							}
-
+						if (lDocumentList.length() != lCount) {
+							throw new SystemException("All Documents are not signed. Please try again.");
 						}
+						
+						final String lFilePath =  this.moveFilesAfterSigning(lDocumentList, lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString());
 						
 						String lMessage;
 						String lMethod;
@@ -378,6 +321,8 @@ public class EsignServiceImpl implements IEsignService {
 							lMethod = LiteralConstants.ESIGN;
 						}
 						
+						updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), "Success");
+						
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lMessage);
 						if (lIsOldService) {
@@ -385,27 +330,24 @@ public class EsignServiceImpl implements IEsignService {
 						} else {
 							updateEsignFlag(lTransactionId, lMethod, lFilePath);
 						}
+					} else {
+						throw new SystemException(lResponse.optString(LiteralConstants.ERRMSG, WorkflowConstants.FAILURE));
 					}
 				} else {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-							lResponse.optString("errMsg", WorkflowConstants.FAILURE));
-					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(),
-							LiteralConstants.FAILURE);
+					throw new SystemException(lResponse.optString(LiteralConstants.ERRMSG, WorkflowConstants.FAILURE));
 				}
 			} else {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
-				updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(),
-						LiteralConstants.FAILURE);
+				throw new SystemException( WorkflowConstants.FAILURE);
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getEsignedResponse : ", e);
 			try {
+				updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(),
+						LiteralConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getEsignedResponse : ", e1);
+			} catch (JSONException | SystemException | SQLException e1) {
+				LOGGER.fatal("Exception in getEsignedResponse : ", e1);
 			}
 		}
 
@@ -413,76 +355,162 @@ public class EsignServiceImpl implements IEsignService {
 		return lResponse;
 	}
 
-	@Override
-	public void updateEsignFlag(String pShipmentNumber, String pRefreance, String pFilePath) throws Exception {
-		String lShipmentQuery = QueryHelper.getQueryByName("select_additional_details_by_shipment_number");
+	private String moveFilesAfterSigning(final JSONArray pDocumentList, final String pTransactionId, final String pRequestId,
+			final String pInput, final String pOutput) throws SystemException, SQLException {
+		LoggerUtility.printDebugLog(LOGGER,
+				"Entering moveFilesAfterSigning pTransactionId:: %s pRequestId::%s pInput::%s pOutput::%s pDocumentList::%s",
+				pTransactionId, pRequestId, pInput, pOutput, pDocumentList.toString());
+		final String lSignedPdfStorePath = ConfigReader.getProperty("SIGNED_PDF_STORE_PATH");
+		final String lNasFileStoreBasePath = ConfigReader.getProperty("NAS_ESIGN_STORE_BASE_PATH");
+		final String lUnsignedSuffix = ConfigReader.getProperty("UNSIGNED_SUFFIX");
+		final String lSignedSuffix = ConfigReader.getProperty("SIGNED_SUFFIX");
+		StringBuilder lSrcPath;
+		StringBuilder lDestPath;
+		String lFilePath = "";
+		JSONObject lDoc;
+		String lFileName;
+		String lRelativePath;
+		String lDocTitle;
+		try {
+			for (int i = 0; i < pDocumentList.length(); i++) {
+				lDoc = pDocumentList.optJSONObject(i);
+				lFileName = lDoc.getString(LiteralConstants.FILE_NAME);
+				lRelativePath = lDoc.getString(LiteralConstants.RELATIVE_PATH);
 
-		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lShipmentQuery,
+				lSrcPath = new StringBuilder(lSignedPdfStorePath);
+				lSrcPath.append(lRelativePath).append(lFileName);
+
+				final File lSignedPdfFile = new File(lSrcPath.toString());
+				if (!lSignedPdfFile.exists()) {
+					throw new SystemException(String.format("File not found at location: %s", lSrcPath.toString()));
+				}
+
+				lDestPath = new StringBuilder(lNasFileStoreBasePath)
+						.append(lDoc.getString(LiteralConstants.RELATIVE_PATH));
+				lDocTitle = lDoc.optString(LiteralConstants.DOC_TITLE, "");
+				if (lDocTitle.isEmpty()) {
+					throw new SystemException("Invalid docTitle");
+				} else {
+					lFilePath = this.returnFilePath(lDocTitle, lFileName, lUnsignedSuffix, lSignedSuffix,
+							lDestPath.toString(), lSrcPath.toString());
+				}
+			}
+		} catch (SystemException | JSONException e) {
+			updateEsignLog(pTransactionId, pRequestId, pInput, pOutput, LiteralConstants.FAILURE);
+			throw new SystemException(e.getMessage());
+		}
+
+		return lFilePath;
+	}
+
+	private String returnFilePath(final String pDocTitle, final String pFileName, final String pUnsignedSuffix, final String pSignedSuffix,
+			final String pDestPath, final String pSrcPath) throws SystemException {
+		final Long lTimeStamp = new Date().getTime();
+		String lFilePath = "";
+		if ("GeM-Invoice".equalsIgnoreCase(pDocTitle)) {
+			String lOldFileName = pFileName;
+			final String extension = lOldFileName.substring(lOldFileName.lastIndexOf('.'));
+			lOldFileName = lOldFileName.substring(0, lOldFileName.lastIndexOf(pSignedSuffix));
+
+			final String lNewFileName = lOldFileName + pUnsignedSuffix + lTimeStamp + extension;
+
+			renameFile(pDestPath, lOldFileName + extension, lNewFileName);
+			final boolean isCopied = FileUtility.copyFile(pSrcPath, pDestPath);
+			if (isCopied) {
+				renameFile(pDestPath, pFileName, lOldFileName + extension);
+			} else {
+				renameFile(pDestPath, lNewFileName, lOldFileName);
+				throw new SystemException(ErrorMessageConstants.COPY_FILE_ERR_MSG);
+			}
+		} else if ("Seller-Tax-Invoice".equalsIgnoreCase(pDocTitle)) {
+			final boolean isCopied = FileUtility.copyFile(pSrcPath, pDestPath);
+			if (!isCopied) {
+				throw new SystemException(ErrorMessageConstants.COPY_FILE_ERR_MSG);
+			}
+			lFilePath = pDestPath + pFileName;
+		} else {
+			throw new SystemException("Invalid docTitle");
+		}
+		return lFilePath;
+	}
+
+	@Override
+	public void updateEsignFlag(final String pShipmentNumber, final String pRefreance, final String pFilePath) throws Exception {
+		final String lShipmentQuery = QueryHelper.getQueryByName("select_additional_details_by_shipment_number");
+
+		final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
+		final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lShipmentQuery,
 				Collections.singletonList(pShipmentNumber));
 
 		String additionalDetails = null;
-		for (HashMap<String, Object> lResultRow : lDataList) {
+		for (final HashMap<String, Object> lResultRow : lDataList) {
 			if (lResultRow.get(LiteralConstants.ADDITIONAL_DETAILS) != null) {
 				additionalDetails = lResultRow.get(LiteralConstants.ADDITIONAL_DETAILS).toString();
 			} else {
 				additionalDetails = "";
 			}
-			JSONObject additionalDetailJson = new JSONObject(additionalDetails);
-			if (pRefreance.equalsIgnoreCase(LiteralConstants.ESIGN))
-				additionalDetailJson.put(LiteralConstants.IS_ESIGN_DONE, "E");
-			else if (pRefreance.equalsIgnoreCase(LiteralConstants.DSC))
-				additionalDetailJson.put(LiteralConstants.IS_ESIGN_DONE, "D");
-			else
-				additionalDetailJson.put(LiteralConstants.IS_ESIGN_DONE, "O");
+			final JSONObject additionalDetailJson = new JSONObject(additionalDetails);
+			additionalDetailJson.put(LiteralConstants.IS_ESIGN_DONE, this.getSignatureMethod(pRefreance));
+			
 			additionalDetails = additionalDetailJson.toString();
 		}
 
-		List<String> lListParamShipment = new ArrayList<>();
+		final List<String> lListParamShipment = new ArrayList<>();
 		lListParamShipment.add(additionalDetails);
 
-		StringBuilder lUpdateQueryBuilder = new StringBuilder();
-		lUpdateQueryBuilder.append("update `shipment` set additional_details = ? ");
+		final StringBuilder lUpdateQueryBuilder = new StringBuilder("update `shipment` set additional_details = ? ");
 		if (!pFilePath.isEmpty()) {
 			lUpdateQueryBuilder.append(", seller_invoice_document_path = ?, seller_shipment_invoice_doc_name = ? ");
 			lListParamShipment.add(pFilePath);
-			lListParamShipment.add(pFilePath.substring(pFilePath.lastIndexOf("/") + 1));
+			lListParamShipment.add(pFilePath.substring(pFilePath.lastIndexOf('/') + 1));
 		}
 		lUpdateQueryBuilder.append("where shipment_number = ?");
 		lListParamShipment.add(pShipmentNumber);
 
-		int lStatus = lmDataAccessObject.executeUpdate(lUpdateQueryBuilder.toString(), lListParamShipment);
+		int lStatus = lDataAccessObj.executeUpdate(lUpdateQueryBuilder.toString(), lListParamShipment);
 		if (lStatus == 0) {
 			throw new SystemException("317", "Error while updating shipment");
 		}
 
-		String lQueryUpdateShipmentNotitfication = QueryHelper
+		final String lQueryUpdateShipmentNotitfication = QueryHelper
 				.getQueryByName("update_esign_flag_by_shipment_number_shipmentnotification");
 
 		lListParamShipment.clear();
 		lListParamShipment.add("1");
 		lListParamShipment.add(pShipmentNumber);
 
-		lStatus = lmDataAccessObject.executeUpdate(lQueryUpdateShipmentNotitfication, lListParamShipment);
+		lStatus = lDataAccessObj.executeUpdate(lQueryUpdateShipmentNotitfication, lListParamShipment);
 		if (lStatus == 0) {
 			throw new SystemException("328", "Error while updating shipment notification");
 		}
 	}
 
-	private Boolean renameFile(String pFilePath, String pFileName, String pNewFileName) {
-		File oldFile = new File(pFilePath + pFileName);
-		File newFile = new File(pFilePath + pNewFileName);
+	private String getSignatureMethod(final String pRefreance) {
+		String lSignatureMethod;
+		if (LiteralConstants.ESIGN.equalsIgnoreCase(pRefreance)) {
+			lSignatureMethod = "E";
+		} else if (LiteralConstants.DSC.equalsIgnoreCase(pRefreance)) {
+			lSignatureMethod = "D";
+		} else {
+			lSignatureMethod = "O";
+		}
+		return lSignatureMethod;
+	}
+
+	private Boolean renameFile(final String pFilePath, final String pFileName, final String pNewFileName) {
+		final File oldFile = new File(pFilePath + pFileName);
+		final File newFile = new File(pFilePath + pNewFileName);
 		return oldFile.renameTo(newFile);
 	}
 
 	@Override
-	public JSONObject getEsignedStatus(String pRequest) {
+	public JSONObject getEsignedStatus(final String pRequest) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getEsignedStatus : %s", pRequest);
 		JSONObject lResponse = new JSONObject();
 		try {
-			JSONObject lInputJson = new JSONObject(pRequest);
+			final JSONObject lInputJson = new JSONObject(pRequest);
 			lInputJson.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
-			ClientResponse response = WebServiceUtil.getClientResponse(ConfigReader.getProperty("ESIGN_GET_STATUS_URL"),
+			final ClientResponse response = WebServiceUtil.getClientResponse(ConfigReader.getProperty("ESIGN_GET_STATUS_URL"),
 					lInputJson.toString(), MediaType.APPLICATION_JSON);
 			if (response.getStatus() == Status.OK.getStatusCode()) {
 				lResponse = new JSONObject(response.getEntity(String.class));
@@ -506,58 +534,53 @@ public class EsignServiceImpl implements IEsignService {
 	}
 
 	@Override
-	public void updateServiceEsignFlag(String pBillingCycleNumber, String pRefreance, String pFilePath)
+	public void updateServiceEsignFlag(final String pBillingCycleNumber, final String pRefreance, final String pFilePath)
 			throws SystemException, JSONException {
-		String lServiceBillingCycleQuery = QueryHelper
+		final String lServiceBillingCycleQuery = QueryHelper
 				.getQueryByName("select_additional_details_by_billing_cycle_number");
 
-		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lServiceBillingCycleQuery,
+		final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
+		final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lServiceBillingCycleQuery,
 				Collections.singletonList(pBillingCycleNumber));
 
 		String additionalDetails = null;
-		for (HashMap<String, Object> lResultRow : lDataList) {
+		for (final HashMap<String, Object> lResultRow : lDataList) {
 			if (lResultRow.get(LiteralConstants.ADDITIONAL_DETAILS) != null) {
 				additionalDetails = lResultRow.get(LiteralConstants.ADDITIONAL_DETAILS).toString();
 			} else {
 				additionalDetails = "";
 			}
-			JSONObject additionalDetailJson = new JSONObject(additionalDetails);
-			if (pRefreance.equalsIgnoreCase(LiteralConstants.ESIGN))
-				additionalDetailJson.put(LiteralConstants.IS_ESIGN_DONE, "E");
-			else if (pRefreance.equalsIgnoreCase(LiteralConstants.DSC))
-				additionalDetailJson.put(LiteralConstants.IS_ESIGN_DONE, "D");
-			else
-				additionalDetailJson.put(LiteralConstants.IS_ESIGN_DONE, "O");
+			final JSONObject additionalDetailJson = new JSONObject(additionalDetails);
+			additionalDetailJson.put(LiteralConstants.IS_ESIGN_DONE, this.getSignatureMethod(pRefreance));
 			additionalDetails = additionalDetailJson.toString();
 		}
 
-		List<String> lListParamShipment = new ArrayList<>();
+		final List<String> lListParamShipment = new ArrayList<>();
 		lListParamShipment.add(additionalDetails);
 
-		StringBuilder lUpdateQueryBuilder = new StringBuilder();
+		final StringBuilder lUpdateQueryBuilder = new StringBuilder();
 		lUpdateQueryBuilder.append("update `service_billing_cycle` set additional_details = ? ");
 		if (!pFilePath.isEmpty()) {
 			lUpdateQueryBuilder.append(", seller_invoice_document_path = ?, seller_invoice_document_name = ? ");
 			lListParamShipment.add(pFilePath);
-			lListParamShipment.add(pFilePath.substring(pFilePath.lastIndexOf("/") + 1));
+			lListParamShipment.add(pFilePath.substring(pFilePath.lastIndexOf('/') + 1));
 		}
 		lUpdateQueryBuilder.append("where billing_cycle_id = ?");
 		lListParamShipment.add(pBillingCycleNumber);
 		try {
-			int lStatus = lmDataAccessObject.executeUpdate(lUpdateQueryBuilder.toString(), lListParamShipment);
+			int lStatus = lDataAccessObj.executeUpdate(lUpdateQueryBuilder.toString(), lListParamShipment);
 			if (lStatus == 0) {
 				throw new SystemException("317", "Error while updating service billing cycle");
 			}
 
-			String lQueryUpdateShipmentNotitfication = QueryHelper
+			final String lQueryUpdateShipmentNotitfication = QueryHelper
 					.getQueryByName("update_esign_flag_by_billing_cycle_number_service_invoice_notification");
 
 			lListParamShipment.clear();
 			lListParamShipment.add("1");
 			lListParamShipment.add(pBillingCycleNumber);
 
-			lStatus = lmDataAccessObject.executeUpdate(lQueryUpdateShipmentNotitfication, lListParamShipment);
+			lStatus = lDataAccessObj.executeUpdate(lQueryUpdateShipmentNotitfication, lListParamShipment);
 			if (lStatus == 0) {
 				throw new SystemException("328", "Error while updating service invoice notification");
 			}
@@ -566,8 +589,8 @@ public class EsignServiceImpl implements IEsignService {
 		}
 	}
 
-	private String generateResponseUrlOrderAcceptance(String pOrderId, String pRequestId, String pSignatureMethod) {
-		final StringBuilder lResponseURL = new StringBuilder();
+	private String generateResponseUrlOrderAcceptance(final String pOrderId, final String pRequestId, final String pSignatureMethod) {
+		final StringBuilder lResponseURL = new StringBuilder(100);
 		lResponseURL.append(ConfigReader.getProperty("ESIGN_RESPONSE_ORDER_ACCEPTANCE_BASE_URL"))
 				.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pOrderId, FMT_SECRET_KEY)))
 				.append("&requestId=")
@@ -578,7 +601,7 @@ public class EsignServiceImpl implements IEsignService {
 	}
 
 	@Override
-	public JSONObject eSignRequestOrderAcceptance(String pRequest) {
+	public JSONObject eSignRequestOrderAcceptance(final String pRequest) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in eSignRequestOrderAcceptance : %s", pRequest);
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -619,7 +642,7 @@ public class EsignServiceImpl implements IEsignService {
 	}
 
 	@Override
-	public JSONObject getEsignedResponseOrderAcceptance(String pRequest) {
+	public JSONObject getEsignedResponseOrderAcceptance(final String pRequest) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getEsignedResponseOrderAcceptance : %s", pRequest);
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -659,12 +682,12 @@ public class EsignServiceImpl implements IEsignService {
 							"GEMC-" + AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(orderId), FMT_SECRET_KEY));
 					lOrder.setAcceptanceDate(new Date());
 					lOrder.setIsEsignDone(StringUtils.isNotBlank(lSignatureMethod)
-							&& lSignatureMethod.equalsIgnoreCase(LiteralConstants.DSC) ? "D" : "E");
+							&& LiteralConstants.DSC.equalsIgnoreCase(lSignatureMethod) ? "D" : "E");
 					lResponse = lIOrderService.acceptOrder(lOrder);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-							lResponse.optString("errMsg", WorkflowConstants.FAILURE));
+							lResponse.optString(LiteralConstants.ERRMSG, WorkflowConstants.FAILURE));
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
