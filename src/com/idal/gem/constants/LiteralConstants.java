@@ -52,5 +52,6 @@ public class LiteralConstants {
 	public static final String PERCENTAGE_IGST = "PERCENTAGE_IGST";
 	public static final String PERCENTAGE_CESS = "PERCENTAGE_CESS";
 	public static final String PERCENTAGE_TDS = "PERCENTAGE_TDS";
+	public static final String FAILURE = "Failure";
 	
 }
