@@ -11,6 +11,8 @@ package com.idal.gem.service;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -67,13 +69,13 @@ public class EsignServiceImpl implements IEsignService {
 			final String lEditInvoice = lInputJson.optString("editInvoice", "N");
 			final boolean isOldService = lInputJson.getBoolean("isOldService");
 			final Long lTimeStamp = new Date().getTime();
+			final String lShipmentNumber = lInputJson.getString(LiteralConstants.TRANSACTIONID);
 
-
+			lInputJson.put(LiteralConstants.TRANSACTIONID, lTimeStamp.toString());
 			lInputJson.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
-			lInputJson.put(LiteralConstants.REQUEST_ID, lTimeStamp.toString());
+			lInputJson.put(LiteralConstants.REQUESTID, lShipmentNumber);
 			lInputJson.remove("editInvoice");
 
-			final String lShipmentNumber = lInputJson.getString(LiteralConstants.TRANSACTION_ID);
 
 			String lPdfStorePath;
 			String lNasPdfStoreagePath;
@@ -250,11 +252,11 @@ public class EsignServiceImpl implements IEsignService {
 		return lInvoiceDocument;
 	}
 
-	private String generateResponseUrl(final String pShipmentNumber, final String pRequestId, final String pCount,
+	private String generateResponseUrl(final String pRequestId, final String pTransactionId, final String pCount,
 			final String pIsOldService, final String pSignatureMethod) {
 		final StringBuilder lResponseURL = new StringBuilder(100);
 		lResponseURL.append(ConfigReader.getProperty("ESIGN_RESPONSE_BASE_URL"))
-				.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pShipmentNumber, FMT_SECRET_KEY)))
+				.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pTransactionId, FMT_SECRET_KEY)))
 				.append("&requestId=")
 				.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pRequestId, FMT_SECRET_KEY)))
 				.append("&c=").append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pCount, FMT_SECRET_KEY)))
@@ -275,9 +277,9 @@ public class EsignServiceImpl implements IEsignService {
 		try {
 			final JSONObject lRequestJson = new JSONObject(pRequest);
 			lTransactionId = AESUtility.doDecrypt(
-					EncryptionUtility.doBase64Decode(lRequestJson.getString(LiteralConstants.TRANSACTION_ID)),
+					EncryptionUtility.doBase64Decode(lRequestJson.getString(LiteralConstants.TRANSACTIONID)),
 					FMT_SECRET_KEY);
-			final String lEncryptRequestId = lRequestJson.getString(LiteralConstants.REQUEST_ID);
+			final String lEncryptRequestId = lRequestJson.getString(LiteralConstants.REQUESTID);
 			lRequestId = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lEncryptRequestId),
 					FMT_SECRET_KEY);
 			final String count = lRequestJson.getString("c");
@@ -286,8 +288,8 @@ public class EsignServiceImpl implements IEsignService {
 					EncryptionUtility.doBase64Decode(lRequestJson.optString(LiteralConstants.SIGNATURE_METHOD)),
 					FMT_SECRET_KEY);
 			lInputJson.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
-			lInputJson.put(LiteralConstants.TRANSACTION_ID, lTransactionId);
-			lInputJson.put(LiteralConstants.REQUEST_ID, lRequestId);
+			lInputJson.put(LiteralConstants.TRANSACTIONID, lTransactionId);
+			lInputJson.put(LiteralConstants.REQUESTID, lRequestId);
 
 			final int lCount = Integer
 					.parseInt(AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(count), FMT_SECRET_KEY));
@@ -309,7 +311,7 @@ public class EsignServiceImpl implements IEsignService {
 							throw new SystemException("All Documents are not signed. Please try again.");
 						}
 						
-						final String lFilePath =  this.moveFilesAfterSigning(lDocumentList, lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString());
+						final String lFilePath =  this.moveFilesAfterSigning(lDocumentList);
 						
 						String lMessage;
 						String lMethod;
@@ -326,9 +328,9 @@ public class EsignServiceImpl implements IEsignService {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lMessage);
 						if (lIsOldService) {
-							updateServiceEsignFlag(lTransactionId, lMethod, lFilePath);
+							updateServiceEsignFlag(lRequestId, lMethod, lFilePath);
 						} else {
-							updateEsignFlag(lTransactionId, lMethod, lFilePath);
+							updateEsignFlag(lRequestId, lMethod, lFilePath);
 						}
 					} else {
 						throw new SystemException(lResponse.optString(LiteralConstants.ERRMSG, WorkflowConstants.FAILURE));
@@ -355,11 +357,9 @@ public class EsignServiceImpl implements IEsignService {
 		return lResponse;
 	}
 
-	private String moveFilesAfterSigning(final JSONArray pDocumentList, final String pTransactionId, final String pRequestId,
-			final String pInput, final String pOutput) throws SystemException, SQLException {
+	private String moveFilesAfterSigning(final JSONArray pDocumentList) throws SystemException, SQLException {
 		LoggerUtility.printDebugLog(LOGGER,
-				"Entering moveFilesAfterSigning pTransactionId:: %s pRequestId::%s pInput::%s pOutput::%s pDocumentList::%s",
-				pTransactionId, pRequestId, pInput, pOutput, pDocumentList.toString());
+				"Entering moveFilesAfterSigning pDocumentList::%s", pDocumentList.toString());
 		final String lSignedPdfStorePath = ConfigReader.getProperty("SIGNED_PDF_STORE_PATH");
 		final String lNasFileStoreBasePath = ConfigReader.getProperty("NAS_ESIGN_STORE_BASE_PATH");
 		final String lUnsignedSuffix = ConfigReader.getProperty("UNSIGNED_SUFFIX");
@@ -396,7 +396,6 @@ public class EsignServiceImpl implements IEsignService {
 				}
 			}
 		} catch (SystemException | JSONException e) {
-			updateEsignLog(pTransactionId, pRequestId, pInput, pOutput, LiteralConstants.FAILURE);
 			throw new SystemException(e.getMessage());
 		}
 
@@ -514,6 +513,12 @@ public class EsignServiceImpl implements IEsignService {
 					lInputJson.toString(), MediaType.APPLICATION_JSON);
 			if (response.getStatus() == Status.OK.getStatusCode()) {
 				lResponse = new JSONObject(response.getEntity(String.class));
+				final String lStatus = lResponse.optString(LiteralConstants.STATUS, null);
+				if (lStatus != null && Integer.toString(LiteralConstants.ONE).equalsIgnoreCase(lStatus)) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				}else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				}
 				LoggerUtility.printDebugLog(LOGGER, "lResponseJSON : %s", lResponse.toString());
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -608,13 +613,13 @@ public class EsignServiceImpl implements IEsignService {
 			final JSONObject lInputJson = new JSONObject(pRequest);
 
 			final Long lTimeStamp = new Date().getTime();
-			final String lOrderNumber = lInputJson.getString(LiteralConstants.TRANSACTION_ID);
+			final String lOrderNumber = lInputJson.getString(LiteralConstants.TRANSACTIONID);
 			final String lSignatureMethod = lInputJson.optString(LiteralConstants.SIGNATURE_METHOD, LiteralConstants.ESIGN);
 			lInputJson.put("redirectingUrl",
 					generateResponseUrlOrderAcceptance(lOrderNumber, lTimeStamp.toString(), lSignatureMethod));
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
 			lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());
-			lInputJson.put(LiteralConstants.REQUEST_ID, lTimeStamp.toString());
+			lInputJson.put(LiteralConstants.REQUESTID, lTimeStamp.toString());
 			lInputJson.put(LiteralConstants.SIGNATURE_METHOD, lSignatureMethod);
 
 			final ClientResponse response = WebServiceUtil.getClientResponse(
@@ -647,17 +652,17 @@ public class EsignServiceImpl implements IEsignService {
 		JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequestJson = new JSONObject(pRequest);
-			final String transactionId = lRequestJson.getString(LiteralConstants.TRANSACTION_ID);
-			final String requestId = lRequestJson.getString(LiteralConstants.REQUEST_ID);
+			final String transactionId = lRequestJson.getString(LiteralConstants.TRANSACTIONID);
+			final String requestId = lRequestJson.getString(LiteralConstants.REQUESTID);
 			final String orderId = lRequestJson.getString("orderId");
 			final String lSignatureMethod = AESUtility.doDecrypt(
 					EncryptionUtility.doBase64Decode(lRequestJson.optString(LiteralConstants.SIGNATURE_METHOD)),
 					FMT_SECRET_KEY);
 
 			final JSONObject lInputJson = new JSONObject();
-			lInputJson.put(LiteralConstants.TRANSACTION_ID,
+			lInputJson.put(LiteralConstants.TRANSACTIONID,
 					AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(transactionId), FMT_SECRET_KEY));
-			lInputJson.put(LiteralConstants.REQUEST_ID,
+			lInputJson.put(LiteralConstants.REQUESTID,
 					AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(requestId), FMT_SECRET_KEY));
 			lInputJson.put("orderId", AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(orderId), FMT_SECRET_KEY));
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
@@ -706,7 +711,7 @@ public class EsignServiceImpl implements IEsignService {
 		return lResponse;
 	}
 
-	private void insertEsignLog(final String pTransactionId, final String pRequestId, final String pInputJSON,
+	private void insertEsignLog(final String pRequestId, final String pTransactionId, final String pInputJSON,
 			final String pOutput, final String pRedirectionUrl, final String pMethod)
 			throws SystemException, SQLException {
 		LoggerUtility.printDebugLog(LOGGER,
@@ -733,17 +738,24 @@ public class EsignServiceImpl implements IEsignService {
 		LoggerUtility.printDebugLog(LOGGER,
 				"Entering updateEsignLog pTransactionId:: %s  pRequestId:: %s  pInputJSON:: %s  pOutput:: %s ",
 				pTransactionId, pRequestId, pInputJSON, pOutput);
-		final String lUpdateQuery = QueryHelper.getQueryByName("update_esign_transaction_log");
-		final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
-		final List<String> lInputParam = new ArrayList<>();
-		lInputParam.add(pInputJSON);
-		lInputParam.add(pOutput);
-		lInputParam.add(pStatus);
-		lInputParam.add(pTransactionId);
-		lInputParam.add(pRequestId);
-		final int lResult = lDataAccessObj.executeUpdate(lUpdateQuery, lInputParam);
-		if (lResult == 0) {
-			throw new SystemException("Exception while updating esign logs");
-		}
+		final LocalDate lCurrentDate = LocalDate.now();
+		LocalDate lEsignCutOff = StringUtils
+				.getDateFromString(ConfigReader.getProperty("ESIGN_LOG_CUTOFF_DATE")).toInstant()
+				.atZone(ZoneId.systemDefault()).toLocalDate();
+		 if(lCurrentDate.isEqual(lEsignCutOff) || lCurrentDate.isAfter(lEsignCutOff)) {
+			 final String lUpdateQuery = QueryHelper.getQueryByName("update_esign_transaction_log");
+			 final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
+			 final List<String> lInputParam = new ArrayList<>();
+			 lInputParam.add(pInputJSON);
+			 lInputParam.add(pOutput);
+			 lInputParam.add(pStatus);
+			 lInputParam.add(pTransactionId);
+			 lInputParam.add(pRequestId);
+			 final int lResult = lDataAccessObj.executeUpdate(lUpdateQuery, lInputParam);
+			 if (lResult == 0) {
+				 throw new SystemException("Exception while updating esign logs");
+			 }
+		 }
+		
 	}
 }
