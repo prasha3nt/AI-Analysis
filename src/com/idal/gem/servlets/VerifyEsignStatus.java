@@ -1,7 +1,7 @@
 package com.idal.gem.servlets;
 
 import java.io.IOException;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
@@ -34,18 +34,11 @@ public class VerifyEsignStatus extends HttpServlet{
 	private static final Logger LOGGER = LogManager.getLogger(VerifyEsignStatus.class.getName());
 	
 	/**
-	 * @see HttpServlet#HttpServlet()
-	 */
-	public VerifyEsignStatus() {
-		super();
-	}
-
-	/**
 	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse
 	 *      response)
 	 */
 	@Override
-	protected void doGet(HttpServletRequest request, HttpServletResponse response)
+	protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
 			throws ServletException, IOException {
 		doPost(request, response);
 	}
@@ -55,21 +48,19 @@ public class VerifyEsignStatus extends HttpServlet{
 	 *      response)
 	 */
 	@Override
-	protected void doPost(HttpServletRequest request, HttpServletResponse response)
+	protected void doPost(final HttpServletRequest request, final HttpServletResponse response)
 			throws ServletException, IOException {
-		verifyEsignStatus(request, response);
+		verifyEsignStatus();
 	}
 
-	private void verifyEsignStatus(HttpServletRequest request, HttpServletResponse response) {
+	private void verifyEsignStatus() {
 		LoggerUtility.printDebugLog(LOGGER, "Starting verify esign status");
-		EsignService lEsignService = new EsignService();
+		final EsignService lEsignService = new EsignService();
 		String lStrQuery = "select transaction_id, redirection_url FROM esign_transaction_log WHERE `STATUS` = ? AND createdOn <= now() - INTERVAL 10 MINUTE";
-		List<String> lQueryParam = new ArrayList<>();
-		lQueryParam.add("Pending");
-		LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
+		final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
 		try {
-			List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lStrQuery, lQueryParam);
-			JSONObject lRequest = new JSONObject();
+			final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lStrQuery, Collections.singletonList("Pending"));
+			final JSONObject lRequest = new JSONObject();
 			JSONObject lResponseJson;
 			String lTransactionId;
 			String lRedirectionUrl;
