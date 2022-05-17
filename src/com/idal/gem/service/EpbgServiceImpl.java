@@ -37,6 +37,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.ChallanMaster;
 import com.idal.gem.entities.LedgerMaster;
@@ -51,7 +52,6 @@ import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.tools.AESUtility;
-import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.EncryptionUtility;
@@ -80,6 +80,7 @@ import sun.misc.BASE64Decoder;
  */
 public class EpbgServiceImpl implements IEpbgService {
 	private static final Logger LOGGER = LogManager.getLogger(EpbgServiceImpl.class.getName());
+	private static final String FMT_SECRET_KEY = ConfigReader.getProperty("FMT_SECRET_KEY");
 
 	@Override
 	public JSONObject createChallan(ChallanMaster pChallanMaster) throws SystemException {
@@ -2918,25 +2919,26 @@ public class EpbgServiceImpl implements IEpbgService {
 		return pOrder;
 	}
 	@Override
-	public JSONObject getEpbgTdsFy(String pRequestData) {
+	public JSONObject getEpbgTdsFy(final String pRequestData) {
 		
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsFy pRequestData : %s", pRequestData);
-		JSONObject lResponse = new JSONObject();
+		final JSONObject lResponse = new JSONObject();
 		try {
-			JSONObject lRequest = new JSONObject(pRequestData);
-			String lOrganizationId = lRequest.optString("organization_id");
+			final JSONObject lRequest = new JSONObject(pRequestData);
+			final String lOrganizationId = lRequest.optString("organization_id");
 			if (StringUtils.isNotBlank(lOrganizationId)) {
-				String lSelectOrderQuery = QueryHelper.getQueryByName("select_epbg_tds_fy");
-				List<String> lInputParam = new ArrayList<String>();
+				final String lSelectOrderQuery = QueryHelper.getQueryByName("select_epbg_tds_fy");
+				final List<String> lInputParam = new ArrayList<>();
 				lInputParam.add(lOrganizationId);
-				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
+				lInputParam.add("1");
+				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				final List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
 				if (lSelectQueryResult != null) {
-					List<String> tds_fyList = new ArrayList<>();
-					for (HashMap<String, Object> lMap : lSelectQueryResult) {
-						tds_fyList.add(lMap.get("tds_fy").toString());
+					final List<String> lTdsFyList = new ArrayList<>();
+					for (final HashMap<String, Object> lMap : lSelectQueryResult) {
+						lTdsFyList.add(lMap.get("tds_fy").toString());
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-						lResponse.put("tds_fy", tds_fyList);
+						lResponse.put("tds_fy", lTdsFyList);
 					}
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -2963,39 +2965,41 @@ public class EpbgServiceImpl implements IEpbgService {
 	
 	
 	@Override
-	public JSONObject getEpbgTdsDetails(String pRequestData) {
+	public JSONObject getEpbgTdsDetails(final String pRequestData) {
 		
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsDetails pRequestData : %s", pRequestData);
-		JSONObject lResponse = new JSONObject();
+		final JSONObject lResponse = new JSONObject();
 		try {
-			JSONObject lRequest = new JSONObject(pRequestData);
-			String lFinancialYear = lRequest.optString("financial_year");
-			String lQuater = lRequest.optString("quater");
-			String lOrganizationId = lRequest.optString("organization_id");
+			final JSONObject lRequest = new JSONObject(pRequestData);
+			final String lFinancialYear = lRequest.optString("financial_year");
+			final String lQuater = lRequest.optString("quater");
+			final String lOrganizationId = lRequest.optString("organization_id");
 			if(StringUtils.isNotBlank(lFinancialYear) && StringUtils.isNotBlank(lQuater) && StringUtils.isNotBlank(lOrganizationId)) {
-				String[] lQuaterArray = lQuater.split("-");
-				String lTdsDetailsQuery = QueryHelper.getQueryByName("get_epbg_tds_details");
-				List<String> lQueryParam = new ArrayList<String>();
+				final String[] lQuaterArray = lQuater.split("-");
+				final String lTdsDetailsQuery = QueryHelper.getQueryByName("get_epbg_tds_details");
+				final List<String> lQueryParam = new ArrayList<>();
+				lQueryParam.add(lFinancialYear);
 				lQueryParam.add(lOrganizationId);
 				lQueryParam.add(lQuaterArray[0]);
 				lQueryParam.add(lQuaterArray[1]);
-				lQueryParam.add("Success");
-				lQueryParam.add(lFinancialYear);
 				lQueryParam.add("1");
 				lQueryParam.add("1");
-				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lTdsDetailsQuery, lQueryParam);
+				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lTdsDetailsQuery, lQueryParam);
 				if(lDataList != null && !lDataList.isEmpty()) {
 					JSONObject lDataJson;
-					JSONArray lData = new JSONArray();
-					for(HashMap<String, Object> lResultRow: lDataList) {
+					final JSONArray lData = new JSONArray();
+					String lChallanNumber;
+					for(final HashMap<String, Object> lResultRow: lDataList) {
 						lDataJson = new JSONObject();
 						lDataJson.put("challan_number", lResultRow.get("challan_number"));
 						lDataJson.put("gem_challan_number", lResultRow.get("gem_challan_number"));
 						lDataJson.put("invoice_number", lResultRow.get("invoice_number") != null ? lResultRow.get("invoice_number").toString() : "");
 						lDataJson.put("upload_status", lResultRow.get("tds_certificate_document_path") != null ? "uploaded" : "not_uploaded");
-						
-						
+						lChallanNumber = EncryptionUtility.doBase64Encode(
+								AESUtility.doEncrypt(lResultRow.get("challan_number").toString(),
+										FMT_SECRET_KEY));
+						lDataJson.put("encr_challan_number", lChallanNumber);
 						lData.put(lDataJson);
 					}
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -3021,5 +3025,39 @@ public class EpbgServiceImpl implements IEpbgService {
 		
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getEpbgTdsDetails pRequestData : %s", lResponse);
 		return lResponse;
+	}
+	
+	@Override
+	public Response getEpbgTdsCertificate(final String pChallanNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsCertificate : %s", pChallanNumber);
+		ResponseBuilder lResponse;
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		try {
+			final String lTdsDocumentQuery = QueryHelper.getQueryByName("select_epbg_tds_certificate_document_path_by_payment_id");
+			final String lChallanNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pChallanNumber),
+					FMT_SECRET_KEY);
+			final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lTdsDocumentQuery, Collections.singletonList(lChallanNumber));
+			if (StringUtils.isNotEmpty(lDataList)) {
+				final HashMap<String, Object> lResultRow = lDataList.get(0);
+				if (lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH) != null) {
+					final String lTDSRequestDocPath = lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH).toString();
+					if (StringUtils.isNotBlank(lTDSRequestDocPath)) {
+						final File lPdfFile = new File(lTDSRequestDocPath);
+						final boolean isFileExists = lPdfFile.exists();
+						if (isFileExists) {
+							lResponse = Response.ok((Object) lPdfFile);
+							lResponse.header(LiteralConstants.CONTENT_DISPOSITION, "attachment; " + lPdfFile);
+							return lResponse.build();
+						}
+					}
+				}
+			}
+		} catch (SystemException e) {
+			LOGGER.fatal("Exception in getEpbgTdsCertificate :: ", e);
+			lResponse = Response.serverError();
+			return lResponse.build();
+		}
+		lResponse = Response.status(404);
+		return lResponse.build();
 	}
 }	

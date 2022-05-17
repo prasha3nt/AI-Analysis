@@ -930,12 +930,17 @@
 	<query name="get_epbg_tds_details">
 	<![CDATA[
 		select distinct a.challan_number, a.gem_challan_number, c.invoice_number, b.tds_certificate_document_path from ot_challan_master a inner join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number inner join ot_payment_transaction c on c.PAYMENT_ID = a.PAYMENT_ID 
-		where b.tds_fy = ? and b.organization_id = ? and b.pan_number = ? and month(b.createdOn) between ? and ? and b.is_tds_applicable = ? and b.is_active = ?
+		where b.tds_fy = ? and b.organization_id = ? and month(b.createdOn) between ? and ? and b.is_tds_applicable = ? and b.is_active = ?
 	]]>
 	</query>
 	<query name="select_epbg_tds_fy">
 	<![CDATA[
-		SELECT DISTINCT a.tds_fy FROM ot_seller_tds_ledger_master a inner JOIN ot_challan_master b on a.payment_id = b.challan_number where a.tds_certificate_document_path is null AND a.organization_id= ? order BY a.tds_fy
+		SELECT DISTINCT a.tds_fy FROM ot_seller_tds_ledger_master a inner JOIN ot_challan_master b on a.payment_id = b.challan_number where a.tds_certificate_document_path is null AND a.organization_id= ? AND a.is_active= ? order BY a.tds_fy
+	]]>
+	</query>
+	<query name="select_epbg_tds_certificate_document_path_by_payment_id">
+	<![CDATA[
+		select tds_certificate_document_path from ot_seller_tds_ledger_master where payment_id = ?
 	]]>
 	</query>
 </queries>

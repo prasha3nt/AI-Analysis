@@ -21,10 +21,9 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.interfaces.IEpbgService;
-import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.service.EpbgServiceImpl;
-import com.idal.gem.service.OrderServiceHelperImpl;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
@@ -49,8 +48,8 @@ public class EpbgService {
 
 		try {
 			JSONObject lInputJSON = new JSONObject(pInputData);
-			if (lInputJSON.has("contract_number")) {
-				String lContractNumber = lInputJSON.getString("contract_number");
+			if (lInputJSON.has(LiteralConstants.CONTRACT_NUMBER)) {
+				String lContractNumber = lInputJSON.getString(LiteralConstants.CONTRACT_NUMBER);
 				IEpbgService iEpbgService = new EpbgServiceImpl();
 				lReponse = iEpbgService.requestEpbg(lContractNumber);
 			} else {
@@ -78,8 +77,8 @@ public class EpbgService {
 
 		try {
 			JSONObject lInputJSON = new JSONObject(pInputData);
-			if (lInputJSON.has("contract_number")) {
-				String lContractNumber = lInputJSON.getString("contract_number");
+			if (lInputJSON.has(LiteralConstants.CONTRACT_NUMBER)) {
+				String lContractNumber = lInputJSON.getString(LiteralConstants.CONTRACT_NUMBER);
 				IEpbgService iEpbgService = new EpbgServiceImpl();
 				lReponse = iEpbgService.checkEpbgStatus(lContractNumber);
 			}
@@ -151,8 +150,8 @@ public class EpbgService {
 	@Produces("application/pdf")
 	@Path("/epbgpdf/{organizationId}")
 	public Response getEpbgPdf(@PathParam("organizationId") String pOrganizationId) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getEpbgPdf : organizationId : " + pOrganizationId);
+	
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgPdf with value : %s", pOrganizationId);
 
 		try {
 			IEpbgService iEpbgService = new EpbgServiceImpl();
@@ -167,7 +166,7 @@ public class EpbgService {
 	@GET
 	@Produces("application/pdf")
 	@Path("/epbgchallanpdf/{challanNumber}")
-	public Response getEpbgChallanPdf(@PathParam("challanNumber") String pChallanNumber) {
+	public Response getEpbgChallanPdf(@PathParam("challanNumber") final String pChallanNumber) {
 		if (LOGGER.isDebugEnabled())
 			LOGGER.debug("Entering in getEpbgChallanPdf : challanNumber : " + pChallanNumber);
 
@@ -272,8 +271,7 @@ public class EpbgService {
 	@Produces("application/pdf")
 	@Path("/epbgchallanpaymentreceipt/{id}")
 	public Response getEpbgChallanPaymentReceipt(@PathParam("id") String pChallanNumber) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getEpbgChallanPaymentReceipt : id : " + pChallanNumber);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgChallanPaymentReceipt with value : %s", pChallanNumber);
 
 		try {
 			IEpbgService lIEpbgService = new EpbgServiceImpl();
@@ -286,13 +284,12 @@ public class EpbgService {
 	}
 	
 	@POST
-	@Path("")
-	public String getEpbgTdsFy(String pRequestData) {
+	@Path("/getEpbgTdsFy")
+	public String getEpbgTdsFy(final String pRequestData) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsFy with value : %s", pRequestData);
 		
-		JSONObject lResponse = new JSONObject();
-		IEpbgService lEpbgService = new EpbgServiceImpl();
-		lResponse = lEpbgService.getEpbgTdsFy(pRequestData);
+		final IEpbgService lEpbgService = new EpbgServiceImpl();
+		final JSONObject lResponse = lEpbgService.getEpbgTdsFy(pRequestData);
 		
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getEpbgTdsFy with response : %s", lResponse);
 		
@@ -301,15 +298,22 @@ public class EpbgService {
 	
 	@POST
 	@Path("/getEpbgTdsDetails")
-	public String getEpbgTdsDetails(String pRequestData) {
+	public String getEpbgTdsDetails(final String pRequestData) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsDetails with value : %s", pRequestData);
 		
-		JSONObject lResponse = new JSONObject();
-		IEpbgService lEpbgService = new EpbgServiceImpl();
-		lResponse = lEpbgService.getEpbgTdsDetails(pRequestData);
-		
+		final IEpbgService lEpbgService = new EpbgServiceImpl();
+		final JSONObject lResponse = lEpbgService.getEpbgTdsDetails(pRequestData);
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getEpbgTdsDetails with response : %s", lResponse);
 		
 		return lResponse.toString();
+	}
+	
+	@GET
+	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
+	@Path("/epbgTdsCertificate/{challanNumber}")
+	public Response getEpbgTdsCertificate(@PathParam("challanNumber") final String pChallanNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsCertificate : %s", pChallanNumber);
+		final IEpbgService lEpbgService = new EpbgServiceImpl();
+		return lEpbgService.getEpbgTdsCertificate(pChallanNumber);
 	}
 }

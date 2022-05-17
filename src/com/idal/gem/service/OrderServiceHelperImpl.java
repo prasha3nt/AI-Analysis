@@ -943,24 +943,29 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	}
 
 	@Override
-	public JSONObject updateTdsCertificatePath(String pRequestData) {
+	public JSONObject updateTdsCertificatePath(final String pRequestData) {
 			LoggerUtility.printDebugLog(LOGGER, "Entering in updateTdsCertificatePath pRequestData : %s", pRequestData);
 
-		JSONObject lResponse = new JSONObject();
+		final JSONObject lResponse = new JSONObject();
 		try {
-			JSONObject lRequest = new JSONObject(pRequestData);
-			String lFilePath = lRequest.optString("file_path");
+			final JSONObject lRequest = new JSONObject(pRequestData);
+			final String lFilePath = lRequest.optString("file_path");
 			
-			boolean lIsOem = lRequest.optBoolean("isOemTransaction");
-			String lParameterList = lRequest.optString("param_list");
+			final boolean lIsOem = lRequest.optBoolean("isOemTransaction");
+			final boolean lIsEpbg = lRequest.optBoolean("isEpbgSeller");
+			final String lParameterList = lRequest.optString("param_list");
 			if(StringUtils.isNotBlank(lFilePath) && StringUtils.isNotBlank(lParameterList)) {
-					List<String> lQueryParams = new ArrayList<>();				
+					final List<String> lQueryParams = new ArrayList<>();				
 					lQueryParams.addAll(Arrays.asList(lParameterList.split(",")));
-					StringBuilder lUpdateTdsCertificatePathQuery =  new StringBuilder();
+					StringBuilder lUpdateTdsCertificatePathQuery;
 					if(lIsOem) {
-						lUpdateTdsCertificatePathQuery.append("update oem_payment_transaction set tds_certificate_document_path = ? where oem_subscription_details_id in (");
-					}else {
-						lUpdateTdsCertificatePathQuery.append("update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where reference_number in (");
+						lUpdateTdsCertificatePathQuery = new StringBuilder("update oem_payment_transaction set tds_certificate_document_path = ? where oem_subscription_details_id in (");
+					}
+					else if(lIsEpbg){
+						lUpdateTdsCertificatePathQuery = new StringBuilder("update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where payment_id in (");
+					}
+					else {
+						lUpdateTdsCertificatePathQuery = new StringBuilder("update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where reference_number in (");
 					}
 					
 					for(int i = 0 ; i < lQueryParams.size() ; i++) {
@@ -972,7 +977,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lUpdateTdsCertificatePathQuery.append(")");
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 					lQueryParams.add(0, lFilePath);
-					int lResult = lmDataAccessObject.executeUpdate(lUpdateTdsCertificatePathQuery.toString(), lQueryParams);
+					final int lResult = lmDataAccessObject.executeUpdate(lUpdateTdsCertificatePathQuery.toString(), lQueryParams);
 					if(lResult == 0) {
 						throw new Exception("Exception while upldating file path");
 					}

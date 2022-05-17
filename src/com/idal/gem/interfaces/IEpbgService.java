@@ -56,4 +56,5 @@ public interface IEpbgService {
 	public Order checkBidEpbgStatus(Order pOrder) throws SystemException;
 	public JSONObject getEpbgTdsDetails(String pRequestData);
 	public JSONObject getEpbgTdsFy(String pRequestData);
+	public Response getEpbgTdsCertificate(String pChallanNumber);
 }
