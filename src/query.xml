@@ -877,13 +877,25 @@
 	
 	<query name="select_india_post_booking">
 	<![CDATA[
-		select `contract_number`, `gemInvoiceNo`, `article_id`, `organization_id`, `booking_status`, `booking_data`, `label` from `india_post_booking` where `organization_id`=?
+		select `contract_number`, `gemInvoiceNo`, `article_id`, `organization_id`, `booking_status`, `booking_data`, `label`, `bookingCancellationMode` from `india_post_booking` where `organization_id`=?  ORDER BY bookingCreationDate DESC
 	]]>
 	</query>
 	
 	<query name="update_india_post_label">
 	<![CDATA[
 		UPDATE `india_post_booking` set `label`=? where `article_id`=?
+	]]>
+	</query>
+	
+	<query name="select_india_post_booking_for_auto_cancellation">
+	<![CDATA[
+		SELECT `article_id` FROM `india_post_booking` where (`booking_status` is null || `booking_status` = '') AND (DATE(NOW()) - INTERVAL 30 DAY) >= DATE(`bookingCreationDate`);
+	]]>
+	</query>
+	
+	<query name="update_india_post_status">
+	<![CDATA[
+		UPDATE `india_post_booking` set `booking_status`=? where `article_id`=?
 	]]>
 	</query>
 	<!-- END Changes for Integration with India Post - GEMFMT-1804 -->
