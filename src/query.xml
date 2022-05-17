@@ -877,13 +877,25 @@
 	
 	<query name="select_india_post_booking">
 	<![CDATA[
-		select `contract_number`, `gemInvoiceNo`, `article_id`, `organization_id`, `booking_status`, `booking_data`, `label` from `india_post_booking` where `organization_id`=?
+		select `contract_number`, `gemInvoiceNo`, `article_id`, `organization_id`, `booking_status`, `booking_data`, `label`, `bookingCancellationMode` from `india_post_booking` where `organization_id`=?  ORDER BY bookingCreationDate DESC
 	]]>
 	</query>
 	
 	<query name="update_india_post_label">
 	<![CDATA[
 		UPDATE `india_post_booking` set `label`=? where `article_id`=?
+	]]>
+	</query>
+	
+	<query name="select_india_post_booking_for_auto_cancellation">
+	<![CDATA[
+		SELECT `article_id` FROM `india_post_booking` where (`booking_status` is null || `booking_status` = '') AND (DATE(NOW()) - INTERVAL 30 DAY) >= DATE(`bookingCreationDate`);
+	]]>
+	</query>
+	
+	<query name="update_india_post_status">
+	<![CDATA[
+		UPDATE `india_post_booking` set `booking_status`=? where `article_id`=?
 	]]>
 	</query>
 	<!-- END Changes for Integration with India Post - GEMFMT-1804 -->
@@ -926,6 +938,7 @@
 		SELECT count(1) as no_of_records FROM `buyer` A INNER JOIN `ORDER` B on A.contract_number = B.contract_number INNER JOIN `seller` C on B.contract_number = C.contract_number where A.buyer_parent_id = ? AND NOT (A.crac_70_status= ? and b.wfstatus = ?) 
 	]]>
 	</query>
+<<<<<<< HEAD
 	<!-- GEMFMT-1924 -->
 	<query name="get_epbg_tds_details">
 	<![CDATA[
@@ -941,6 +954,16 @@
 	<query name="select_epbg_tds_certificate_document_path_by_payment_id">
 	<![CDATA[
 		select tds_certificate_document_path from ot_seller_tds_ledger_master where payment_id = ?
+=======
+	<query name="insert_into_esign_transaction_log">
+	<![CDATA[
+		INSERT INTO esign_transaction_log (transaction_id, request_id, input_esign_request, output_esign_request, redirection_url, method, `status`) VALUES (?,?,?,?,?,?,?); 
+	]]>
+	</query>
+	<query name="update_esign_transaction_log">
+	<![CDATA[
+		update esign_transaction_log set input_esign_response = ?, output_esign_response = ?, `status` = ? where transaction_id = ? and request_id = ?
+>>>>>>> branch 'sit.gcc' of https://openforge.gov.in/plugins/git/gem/gem-fulfillment-api.git
 	]]>
 	</query>
 </queries>

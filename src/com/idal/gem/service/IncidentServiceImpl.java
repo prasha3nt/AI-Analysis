@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.taglibs.standard.lang.jstl.Literal;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -37,10 +38,6 @@ public class IncidentServiceImpl implements IIncidentService {
 	 */
 	private static final String AND_CONNECTOR = StringUtils.addLeftAndRightPadding("and",1,1, " ");
 
-	/**
-	 * Literal for one
-	 */
-	private static final int ONE = 1;
 	
 	@Override
 	public JSONObject getSellerBuyerDetailsAsAdmin(final String pRequest) {
@@ -138,7 +135,7 @@ public class IncidentServiceImpl implements IIncidentService {
 			} else {
 				throw new SystemException("Invalid filter object");
 			}
-			if (lSize != ONE) {
+			if (lSize != LiteralConstants.ONE) {
 				lFilterQuery.append(AND_CONNECTOR);
 			}
 		}

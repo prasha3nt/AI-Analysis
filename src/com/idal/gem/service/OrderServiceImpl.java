@@ -5917,8 +5917,6 @@ public class OrderServiceImpl implements IOrderService {
 		try {
 			JSONObject lRequestData = new JSONObject();
 			Order lOrder = this.getOrder(pContractNumber);
-			String lOrderType = lOrder.getOffering_type();
-			BigDecimal lOrderAmount = lOrder.getTotal().getValue();
 			String lState = pAddress.optString("state", "");
 			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState);
 			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
@@ -5940,7 +5938,7 @@ public class OrderServiceImpl implements IOrderService {
 			String lPaymentId = lCurrentTimeInMillSeconds.toString();
 			String lTransactionCharge = lBigDecimalTransactionCharge.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString();
 			String lOrderId = lOrder.getContract().getNumber();
-			String lBuyerId = lOrder.getBuyer().getArxUserId();
+			String lBuyerId = lOrder.getSeller().getOrganizationId();
 			String lAuthenticationData = "";
 
 			if (ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED") != null

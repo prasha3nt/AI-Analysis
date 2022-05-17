@@ -1,10 +1,6 @@
 package com.idal.gem.constants;
 
 public class LiteralConstants {
-	private LiteralConstants() {
-	    throw new IllegalStateException("LiteralConstants class!!");
-	  }
-
 	public static final String AUTHTOKEN = "authToken";
 	public static final String AUTH_TOKEN = "auth_token";
 	public static final String ADDITIONAL_DETAILS = "additional_details";
@@ -17,7 +13,14 @@ public class LiteralConstants {
 	public static final String DSC = "DSC";
 	public static final String ESIGN = "eSign";
 	public static final String IS_SELLER = "isSeller";
-	public static final String REQUEST_ID = "requestId";
+	public static final String REQUESTID = "requestId";
+	public static final String IS_ESIGN_DONE = "is_esign_done";
+	public static final String RELATIVE_PATH = "relativePath";
+	public static final String SIGNATURE_METHOD = "signatureMethod";
+	public static final String STATUS = "status";
+	public static final String TRANSACTIONID = "transactionId";
+	public static final String DOC_TITLE = "docTitle";
+	public static final String FILE_NAME = "fileName";
 	public static final String WFSTATUS = "wfStatus";
 	public static final String WFSTAGE = "wfStage";
 	public static final String TRANSACTION_CHARGES = "transaction_charges";
@@ -45,5 +48,14 @@ public class LiteralConstants {
 	public static final String PERCENTAGE_IGST = "PERCENTAGE_IGST";
 	public static final String PERCENTAGE_CESS = "PERCENTAGE_CESS";
 	public static final String PERCENTAGE_TDS = "PERCENTAGE_TDS";
+	public static final String FAILURE = "Failure";
+	public static final String ERRMSG = "errMsg";
+	public static final int ONE = 1;
+	public static final String TRANSACTION_ID = "transaction_id";
+	public static final String REQUEST_ID = "request_id";
 	
+	private LiteralConstants() {
+	    throw new IllegalStateException("LiteralConstants class!!");
+	  }
+
 }

@@ -28,6 +28,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ServiceBillingCycle;
 import com.idal.gem.entities.Shipment;
 import com.idal.gem.exception.SystemException;
@@ -1058,8 +1059,8 @@ public class ShipmentService {
 				String contractNumber = null;
 				String pAuthToken = null;
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);				
-				if(lJsonObject.has("authToken")){
-					pAuthToken = lJsonObject.getString("authToken");	
+				if(lJsonObject.has(LiteralConstants.AUTHTOKEN)){
+					pAuthToken = lJsonObject.getString(LiteralConstants.AUTHTOKEN);	
 					String lAuthToken = ConfigReader.getProperty("FMT_PAYMENT_AUTH_TOKEN");
 					if(lAuthToken.compareTo(pAuthToken) == 0) {
 						if(lJsonObject.has("payload")) {
