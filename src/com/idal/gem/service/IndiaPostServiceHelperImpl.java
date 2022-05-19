@@ -557,4 +557,12 @@ public class IndiaPostServiceHelperImpl {
 		Date date = new Date();
 		return dateFormat.format(date);
 	}
+	
+	public static boolean isJSONArrayNotNull(JSONArray pJsonArray) {
+		if (null != pJsonArray && pJsonArray.length() > 0) {
+			return true;
+		}else {
+			return false;
+		}
+	}
 }

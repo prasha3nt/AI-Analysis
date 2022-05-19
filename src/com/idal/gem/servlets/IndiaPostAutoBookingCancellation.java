@@ -68,7 +68,7 @@ public class IndiaPostAutoBookingCancellation extends HttpServlet {
 			List<String> lCancellationList = new ArrayList<>();
 			for (Object article : lArticleNumbers) {
 				String lArticle = (String) article;
-				JSONObject lTrackingResponse = new IndiaPostServiceImpl().trackArticle(lArticle, WorkflowConstants.EMPTY_STRING, false);
+				JSONObject lTrackingResponse = new IndiaPostServiceImpl().trackArticle(lArticle, WorkflowConstants.CANCELLED);
 				JSONObject lResponseStatus = lTrackingResponse.optJSONObject("responseStatus");
 				String trackingDataFlag = null != lResponseStatus ? lResponseStatus.optString("IsSucc") : WorkflowConstants.EMPTY_STRING;
 				if ("N".equals(trackingDataFlag)) {

@@ -62,7 +62,7 @@ public interface IIndiaPostService {
 	 * @return
 	 * @throws JSONException
 	 */
-	JSONObject trackArticle(String pArticleNumber, String pStatus, boolean pUpdateFlag) throws JSONException;
+	JSONObject trackArticle(String pArticleNumber, String pStatus) throws JSONException;
 	
 	/**
 	 * Cancellation of booking of an article booked from India post.

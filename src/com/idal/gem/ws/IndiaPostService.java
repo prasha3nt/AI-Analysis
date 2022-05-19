@@ -145,7 +145,7 @@ public class IndiaPostService {
 		LOG.info("Entering in IndiaPostService trackArticle");
 		JSONObject response = new JSONObject();
 		try {
-			response = new IndiaPostServiceImpl().trackArticle(pArticleNumber, pStatus, true);
+			response = new IndiaPostServiceImpl().trackArticle(pArticleNumber, pStatus);
 		} catch (JSONException ex) {
 			LOG.fatal("Exception in IndiaPostService trackArticle :: ", ex);
 			try {

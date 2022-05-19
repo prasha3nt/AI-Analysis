@@ -25,6 +25,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.google.common.base.CaseFormat;
+import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IIndiaPostService;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.WorkflowConstants;
@@ -59,14 +60,14 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			
 			if(WorkflowConstants.SUCCESS.equals(validationMessage)) {
 				response = retrievePincodeData(sourcePincode, WorkflowConstants.SOURCE_PINCODES, response);
-				if(WorkflowConstants.SUCCESS.equals(WorkflowConstants.RESPONSE_CODE)) {
+				if(WorkflowConstants.SUCCESS.equals(response.get(WorkflowConstants.RESPONSE_CODE))) {
 					response = retrievePincodeData(destPincode, WorkflowConstants.DESTINATION_PINCODES, response);
 				}
 			}else {
 				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, validationMessage, response);
 			}
 			
-		} catch (Exception e) {
+		} catch (JSONException e) {
 			LOG.fatal("Exception in searchPincode :: ", e);
 				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, WorkflowConstants.ERR_FAILURE, response);
 		}
@@ -79,14 +80,13 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 	
 	/**
 	 * Method to create request from input parameters.
-	 * 
-	 * @param pincode
+	 * @param pPincode
 	 * @param pincodeType
-	 * @param response
+	 * @param pResponse
 	 * @return
 	 * @throws JSONException
 	 */
-	private JSONObject retrievePincodeData(final String pincode, final String pincodeType, final JSONObject response)
+	private JSONObject retrievePincodeData(final String pPincode, final String pincodeType, final JSONObject pResponse)
 			throws JSONException {
 
 		String responseCode = WorkflowConstants.SUCCESS;
@@ -94,49 +94,57 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 
 		JSONObject requestJson = new JSONObject();
 		requestJson.put(WorkflowConstants.MH_INPUT_PARAM_INTERFACE, WorkflowConstants.MH_INDIAPOST_PINCODE_SEARCH);
-		requestJson.put(WorkflowConstants.MH_INPUT_PARAM_INPUT_PINCODE, pincode);
+		requestJson.put(WorkflowConstants.MH_INPUT_PARAM_INPUT_PINCODE, pPincode);
 
 		Map<String, Object> responseMap = IndiaPostServiceHelperImpl.retrieveClientResponse(requestJson, responseCode, responseMessage);
 		JSONArray responseJsonArray = null;
 		if(null != responseMap) {
-			responseJsonArray = responseMap.containsKey(WorkflowConstants.RESPONSE) ? (JSONArray) responseMap.get(WorkflowConstants.RESPONSE) : responseJsonArray;
-			responseCode = responseMap.containsKey(WorkflowConstants.RESPONSE_CODE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_CODE) : responseCode;
-			responseMessage = responseMap.containsKey(WorkflowConstants.RESPONSE_MESSAGE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_MESSAGE) : responseMessage;
+			responseJsonArray = (JSONArray) responseMap.get(WorkflowConstants.RESPONSE);
+			responseCode = (String) responseMap.getOrDefault(WorkflowConstants.RESPONSE_CODE, responseCode);
+			responseMessage = (String) responseMap.get(WorkflowConstants.RESPONSE_MESSAGE);
 		}
 		
-		if (null != responseJsonArray && responseJsonArray.length() > 0) {
-			JSONArray validPincodeArray = new JSONArray();
-			for (int i = 0; i < responseJsonArray.length(); i++) {
-				JSONObject pincodeDetails = responseJsonArray.getJSONObject(i);
-				if (null != pincodeDetails && pincodeDetails.has(WorkflowConstants.VALIDATION_STATUS) && pincodeDetails
-						.get(WorkflowConstants.VALIDATION_STATUS).equals(WorkflowConstants.VALID_PINCODE) 
-						&& pincodeDetails.has(WorkflowConstants.DELIVERY_NON_DELIVERY_OFFICE) && pincodeDetails
-						.get(WorkflowConstants.DELIVERY_NON_DELIVERY_OFFICE).equals(WorkflowConstants.DELIVERY)) {
-					Iterator<String> keys = pincodeDetails.keys();
-					JSONObject pincodeDataJson = new JSONObject();
-					  while (keys.hasNext()) {
-						  String key = keys.next();
-						  String value = pincodeDetails.getString(key);
-						  pincodeDataJson.put(key.replaceAll(WorkflowConstants.SPACE, WorkflowConstants.UNDERSCORE)
-									.replaceAll(WorkflowConstants.DASH, WorkflowConstants.UNDERSCORE)
-									.replaceAll(WorkflowConstants.FORWARD_SLASH, WorkflowConstants.UNDERSCORE), value);
-					  }
-					validPincodeArray.put(pincodeDataJson);
-				}
-			}
-			
-			if (validPincodeArray.length() > 0) {
-				response.put(pincodeType, validPincodeArray);
-			} else {
-				responseCode = WorkflowConstants.FAILURE;
-				responseMessage = WorkflowConstants.ERR_NO_VALID_PINCODE;
-			}
-		}else {
-			responseCode = WorkflowConstants.SUCCESS;
-			responseMessage = WorkflowConstants.ERR_NO_DATA_AVAILABLE;
+		JSONArray validPincodeArray = getPincodeResponseData(responseJsonArray);
+		
+		if (IndiaPostServiceHelperImpl.isJSONArrayNotNull(validPincodeArray)) {
+			pResponse.put(pincodeType, validPincodeArray);
+		} else {
+			responseCode = WorkflowConstants.FAILURE;
+			responseMessage = WorkflowConstants.ERR_NO_VALID_PINCODE;
 		}
 
-		return IndiaPostServiceHelperImpl.setResponseStatus(responseCode, responseMessage, response);
+		return IndiaPostServiceHelperImpl.setResponseStatus(responseCode, responseMessage, pResponse);
+	}
+	
+	private JSONArray getPincodeResponseData(final JSONArray pResponse) throws JSONException {
+		JSONArray validPincodeArray = new JSONArray();
+		if (IndiaPostServiceHelperImpl.isJSONArrayNotNull(pResponse)) {
+			for (int i = 0; i < pResponse.length(); i++) {
+				JSONObject pincodeDetails = pResponse.getJSONObject(i);
+				if (null != pincodeDetails && pincodeDetails.has(WorkflowConstants.VALIDATION_STATUS)
+						&& pincodeDetails.get(WorkflowConstants.VALIDATION_STATUS)
+								.equals(WorkflowConstants.VALID_PINCODE)
+						&& pincodeDetails.has(WorkflowConstants.DELIVERY_NON_DELIVERY_OFFICE)
+						&& pincodeDetails.get(WorkflowConstants.DELIVERY_NON_DELIVERY_OFFICE)
+								.equals(WorkflowConstants.DELIVERY)) {
+					validPincodeArray.put(formatResponseJson(pincodeDetails));
+				}
+			}
+		}
+		return validPincodeArray;
+	}
+	
+	protected static JSONObject formatResponseJson(final JSONObject pInputDetails) throws JSONException {
+		Iterator<String> keys = pInputDetails.keys();
+		JSONObject lJsonObj = new JSONObject();
+		while (keys.hasNext()) {
+			String key = keys.next();
+			String value = pInputDetails.getString(key);
+			lJsonObj.put(key.replaceAll(WorkflowConstants.SPACE, WorkflowConstants.UNDERSCORE)
+					.replaceAll(WorkflowConstants.DASH, WorkflowConstants.UNDERSCORE)
+					.replaceAll(WorkflowConstants.FORWARD_SLASH, WorkflowConstants.UNDERSCORE), value);
+		}
+		return lJsonObj;
 	}
 	
 	@Override
@@ -147,16 +155,16 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		
 		JSONObject response = new JSONObject();
 		try {
-			JSONArray tariffInputJsonArr = new JSONArray(request);
-			String validationMessage = IndiaPostServiceHelperImpl.checkTariffDataValid(tariffInputJsonArr);
+			JSONArray tariffInputArr = new JSONArray(request);
+			String validationMessage = IndiaPostServiceHelperImpl.checkTariffDataValid(tariffInputArr);
 			
-			if(validationMessage.equals(WorkflowConstants.SUCCESS)) {
-				response = retrieveTariffData(tariffInputJsonArr);
+			if(WorkflowConstants.SUCCESS.equals(validationMessage)) {
+				response = retrieveTariffData(tariffInputArr);
 			}else {
 				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, validationMessage, response);
 			}
 			
-		} catch (Exception e) {
+		} catch (JSONException e) {
 			LOG.fatal("Exception in retrieveTariff :: ", e);
 				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, WorkflowConstants.ERR_FAILURE, response);
 		}
@@ -171,12 +179,11 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 	 * Method to create request from input parameters - 
 	 * pincodes and dimension details and create response data for the tariff details 
 	 * received from the client response from India Post.
-	 * 
-	 * @param tariffInputJsonArr
+	 * @param tariffInputArr
 	 * @return
 	 * @throws JSONException
 	 */
-	private JSONObject retrieveTariffData(final JSONArray tariffInputJsonArr) throws JSONException {
+	private JSONObject retrieveTariffData(final JSONArray tariffInputArr) throws JSONException {
 
 		JSONObject response = new JSONObject();
 		String responseCode = WorkflowConstants.SUCCESS;
@@ -184,31 +191,22 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 
 		JSONObject requestJson = new JSONObject();
 		requestJson.put(WorkflowConstants.MH_INPUT_PARAM_INTERFACE, WorkflowConstants.MH_INDIAPOST_TARIFF);
-		requestJson.put(WorkflowConstants.DATA, mapTariffData(tariffInputJsonArr));
+		requestJson.put(WorkflowConstants.DATA, mapTariffData(tariffInputArr));
 		
 		Map<String, Object> responseMap = IndiaPostServiceHelperImpl.retrieveClientResponse(requestJson, responseCode, responseMessage);
 		
 		JSONArray responseJsonArray = null;
 		if(null != responseMap) {
-			responseJsonArray = responseMap.containsKey(WorkflowConstants.RESPONSE) ? (JSONArray) responseMap.get(WorkflowConstants.RESPONSE) : responseJsonArray;
-			responseCode = responseMap.containsKey(WorkflowConstants.RESPONSE_CODE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_CODE) : responseCode;
-			responseMessage = responseMap.containsKey(WorkflowConstants.RESPONSE_MESSAGE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_MESSAGE) : responseMessage;
+			responseJsonArray = (JSONArray) responseMap.getOrDefault(WorkflowConstants.RESPONSE, responseJsonArray);
+			responseCode = (String) responseMap.getOrDefault(WorkflowConstants.RESPONSE_CODE, responseCode);
+			responseMessage = (String) responseMap.getOrDefault(WorkflowConstants.RESPONSE_MESSAGE, responseMessage);
 		}
 		
-		if (null != responseJsonArray && responseJsonArray.length() > 0) {
+		if (IndiaPostServiceHelperImpl.isJSONArrayNotNull(responseJsonArray)) {
 			JSONArray tariffDataArray = new JSONArray();
 			for (int i = 0; i < responseJsonArray.length(); i++) {
 				JSONObject tariffDetails = responseJsonArray.getJSONObject(i);
-				Iterator<String> keys = tariffDetails.keys();
-				JSONObject tariffData = new JSONObject();
-				while (keys.hasNext()) {
-					String key = keys.next();
-					String value = tariffDetails.getString(key);
-					tariffData.put(key.replaceAll(WorkflowConstants.SPACE, WorkflowConstants.UNDERSCORE)
-							.replaceAll(WorkflowConstants.DASH, WorkflowConstants.UNDERSCORE)
-							.replaceAll(WorkflowConstants.FORWARD_SLASH, WorkflowConstants.UNDERSCORE), value);
-				}
-				tariffDataArray.put(tariffData);
+				tariffDataArray.put(formatResponseJson(tariffDetails));
 			}
 			response.put(WorkflowConstants.DATA, tariffDataArray);
 		}else {
@@ -275,7 +273,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			JSONObject bookingInput =new JSONObject(request);
 			String validationMessage = IndiaPostServiceHelperImpl.isBookingDataValid(bookingInput);
 			
-			if(validationMessage.equals(WorkflowConstants.SUCCESS)) {
+			if(WorkflowConstants.SUCCESS.equals(validationMessage)) {
 				boolean isBookingBypassed = bookingInput.optBoolean(WorkflowConstants.IS_BOOKING_BYPASSED);
 				if(isBookingBypassed) {
 					response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.SUCCESS, validationMessage, response);
@@ -297,7 +295,8 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 	}
 	
 	/**
-	 * Method to create request from input parameters - pincode, package dimensions, sender details, receiver and/or pickup details and create response data 
+	 * Method to create request from input parameters - pincode,
+	 * package dimensions, sender details, receiver and/or pickup details and create response data 
 	 * based on success/failure received from the client response from India post.
 	 * 
 	 * @param bookingInput
@@ -313,12 +312,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		String bookingType = bookingInput.optString(WorkflowConstants.BOOKING_TYPE);
 		
 		JSONObject requestJson = new JSONObject();
-		String interfaceName;
-		if (WorkflowConstants.DROP.equals(bookingType)) {
-			interfaceName = WorkflowConstants.MH_INDIAPOST_BOOKING_DROP;
-		} else {
-			interfaceName = WorkflowConstants.MH_INDIAPOST_BOOKING_PICKUP;
-		}
+		String interfaceName = WorkflowConstants.DROP.equals(bookingType) ? WorkflowConstants.MH_INDIAPOST_BOOKING_DROP : WorkflowConstants.MH_INDIAPOST_BOOKING_PICKUP;
 		
 		requestJson.put(WorkflowConstants.MH_INPUT_PARAM_INTERFACE, interfaceName);
 		requestJson.put(WorkflowConstants.DATA, mapBookingData(bookingType, bookingInput));
@@ -327,25 +321,17 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		
 		JSONArray responseJsonArray = null;
 		if(null != responseMap) {
-			responseJsonArray = responseMap.containsKey(WorkflowConstants.RESPONSE) ? (JSONArray) responseMap.get(WorkflowConstants.RESPONSE) : responseJsonArray;
-			responseCode = responseMap.containsKey(WorkflowConstants.RESPONSE_CODE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_CODE) : responseCode;
-			responseMessage = responseMap.containsKey(WorkflowConstants.RESPONSE_MESSAGE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_MESSAGE) : responseMessage;
+			responseJsonArray = (JSONArray) responseMap.getOrDefault(WorkflowConstants.RESPONSE, responseJsonArray);
+			responseCode = (String) responseMap.getOrDefault(WorkflowConstants.RESPONSE_CODE, responseCode);
+			responseMessage = (String) responseMap.getOrDefault(WorkflowConstants.RESPONSE_MESSAGE, responseMessage);
+		
 		}
 		
-		if (null != responseJsonArray && responseJsonArray.length() > 0) {
+		if (IndiaPostServiceHelperImpl.isJSONArrayNotNull(responseJsonArray)) {
 			JSONArray bookingDataArray = new JSONArray();
 			for (int i = 0; i < responseJsonArray.length(); i++) {
 				JSONObject bookingDetails = responseJsonArray.getJSONObject(i);
-				Iterator<String> keys = bookingDetails.keys();
-				JSONObject bookingData = new JSONObject();
-				while (keys.hasNext()) {
-					String key = keys.next();
-					String value = bookingDetails.getString(key);
-					bookingData.put(key.replaceAll(WorkflowConstants.SPACE, WorkflowConstants.UNDERSCORE)
-							.replaceAll(WorkflowConstants.DASH, WorkflowConstants.UNDERSCORE)
-							.replaceAll(WorkflowConstants.FORWARD_SLASH, WorkflowConstants.UNDERSCORE), value);
-				}
-				bookingDataArray.put(bookingData);
+				bookingDataArray.put(formatResponseJson(bookingDetails));
 			}
 			response.put(WorkflowConstants.DATA, bookingDataArray);
 			
@@ -373,109 +359,107 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 	private JSONArray mapBookingData(final String bookingType, final JSONObject bookingInput) throws JSONException {
 		JSONArray bookingJsonArr = null;
 		
-		if(null != bookingInput) {
-			if (bookingInput.has(WorkflowConstants.BOX_DETAILS) && bookingInput.getJSONArray(WorkflowConstants.BOX_DETAILS).length() > 0) {
-				JSONArray boxDetailsArr = bookingInput.getJSONArray(WorkflowConstants.BOX_DETAILS);
-				bookingJsonArr = new JSONArray();
-				for (int i = 0; i < boxDetailsArr.length(); i++) {
-					JSONObject boxDetails = boxDetailsArr.getJSONObject(i);
-					JSONObject bookingData = new JSONObject();
+		if(null != bookingInput && bookingInput.has(WorkflowConstants.BOX_DETAILS) && bookingInput.getJSONArray(WorkflowConstants.BOX_DETAILS).length() > 0) {
+			JSONArray boxDetailsArr = bookingInput.getJSONArray(WorkflowConstants.BOX_DETAILS);
+			bookingJsonArr = new JSONArray();
+			for (int i = 0; i < boxDetailsArr.length(); i++) {
+				JSONObject boxDetails = boxDetailsArr.getJSONObject(i);
+				JSONObject bookingData = new JSONObject();
+				
+				String articleType = bookingInput.optString(WorkflowConstants.ARTICLE_TYPE, WorkflowConstants.SP).trim();
+				String identifier = bookingInput.optString(WorkflowConstants.IDENTIFIER, WorkflowConstants.GEM).trim();
+				double articleLength = boxDetails.optDouble(WorkflowConstants.ARTICLE_LENGTH);
+				double articleWidth = boxDetails.optDouble(WorkflowConstants.ARTICLE_WIDTH);
+				double articleHeight = boxDetails.optDouble(WorkflowConstants.ARTICLE_HEIGHT);
+				double articleWeight = boxDetails.optDouble(WorkflowConstants.ARTICLE_WEIGHT);
+				int codValue = bookingInput.optInt(WorkflowConstants.CODVALUE);
+				int insuranceValue = bookingInput.optInt(WorkflowConstants.INSURANCE_VALUE);
+				boolean proofOfDelivery = bookingInput.optBoolean(WorkflowConstants.PROOF_OF_DELIVERY_FLAG);
+				String customerId = bookingInput.optString(WorkflowConstants.CUSTOMER_ID, WorkflowConstants.EMPTY_STRING).trim();
+				String contractNumber = bookingInput.optString(WorkflowConstants.CONTRACT_NUMBER, WorkflowConstants.EMPTY_STRING).trim();
+				String senderName = bookingInput.optString(WorkflowConstants.SENDER_NAME, WorkflowConstants.EMPTY_STRING).trim();
+				String senderAddrsLine1 = bookingInput.optString(WorkflowConstants.SENDER_ADDRESS_LINE1, WorkflowConstants.EMPTY_STRING).trim();
+				String senderAddrsLine2 = bookingInput.optString(WorkflowConstants.SENDER_ADDRESS_LINE2, WorkflowConstants.EMPTY_STRING).trim();
+				String senderAddrsLine3 = bookingInput.optString(WorkflowConstants.SENDER_ADDRESS_LINE3, WorkflowConstants.EMPTY_STRING).trim();
+				String senderCity = bookingInput.optString(WorkflowConstants.SENDER_CITY, WorkflowConstants.EMPTY_STRING).trim();
+				int senderPincode = bookingInput.optInt(WorkflowConstants.SENDER_PINCODE);
+				String senderCountry = bookingInput.optString(WorkflowConstants.SENDER_COUNTRY, WorkflowConstants.EMPTY_STRING).trim();
+				String senderEmail = bookingInput.optString(WorkflowConstants.SENDER_EMAIL, WorkflowConstants.EMPTY_STRING).trim();
+				String senderMobile = bookingInput.optString(WorkflowConstants.SENDER_MOBILE, WorkflowConstants.EMPTY_STRING).trim();
+				String senderAddressLat = bookingInput.optString(WorkflowConstants.SENDER_ADDRESS_LAT, WorkflowConstants.EMPTY_STRING).trim();
+				String senderAddressLong = bookingInput.optString(WorkflowConstants.SENDER_ADDRESS_LONG, WorkflowConstants.EMPTY_STRING).trim();
+				String nameOfReceipient = bookingInput.optString(WorkflowConstants.NAME_OF_RECEIPIENT, WorkflowConstants.EMPTY_STRING).trim();
+				String rcpntAddrsLine1 = bookingInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE1, WorkflowConstants.EMPTY_STRING).trim();
+				String rcpntAddrsLine2 = bookingInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE2, WorkflowConstants.EMPTY_STRING).trim();
+				String rcpntAddrsLine3 = bookingInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE3, WorkflowConstants.EMPTY_STRING).trim();
+				String receipientCity = bookingInput.optString(WorkflowConstants.RECEIPIENT_CITY,WorkflowConstants.EMPTY_STRING).trim();
+				String receipientCountry = bookingInput.optString(WorkflowConstants.RECEIPIENT_COUNTRY,WorkflowConstants.EMPTY_STRING).trim();
+				String receipientEmail = bookingInput.optString(WorkflowConstants.RECEIPIENT_EMAIL,WorkflowConstants.EMPTY_STRING).trim();
+				String receipientMobile = bookingInput.optString(WorkflowConstants.RECEIPIENT_MOBILE,WorkflowConstants.EMPTY_STRING).trim();
+				int receipientPincode = bookingInput.optInt(WorkflowConstants.RECEIPIENT_PINCODE);
+				String ofcFacilityId = bookingInput.optString(WorkflowConstants.OFC_FACILITY_ID, WorkflowConstants.EMPTY_STRING).trim();
+				String refId = bookingInput.optString(WorkflowConstants.REF_ID, WorkflowConstants.EMPTY_STRING).trim();
+				
+				bookingData.put(WorkflowConstants.ARTICLE_TYPE.toLowerCase(Locale.getDefault()), articleType);
+				bookingData.put(WorkflowConstants.IDENTIFIER.toLowerCase(Locale.getDefault()), identifier);
+				bookingData.put(WorkflowConstants.ARTICLE_LENGTH.toLowerCase(Locale.getDefault()), articleLength);
+				bookingData.put(WorkflowConstants.ARTICLE_WIDTH.toLowerCase(Locale.getDefault()), articleWidth);
+				bookingData.put(WorkflowConstants.ARTICLE_HEIGHT.toLowerCase(Locale.getDefault()), articleHeight);
+				bookingData.put(WorkflowConstants.ARTICLE_WEIGHT.toLowerCase(Locale.getDefault()), articleWeight);
+				bookingData.put(WorkflowConstants.CODVALUE.toLowerCase(Locale.getDefault()), codValue);
+				bookingData.put(WorkflowConstants.INSURANCE_VALUE.toLowerCase(Locale.getDefault()), insuranceValue);
+				bookingData.put(WorkflowConstants.PROOF_OF_DELIVERY_FLAG.toLowerCase(Locale.getDefault()), proofOfDelivery);
+				bookingData.put(WorkflowConstants.CUSTOMER_ID.toLowerCase(Locale.getDefault()), customerId);
+				bookingData.put(WorkflowConstants.CONTRACT_NUMBER.toLowerCase(Locale.getDefault()), contractNumber);
+				bookingData.put(WorkflowConstants.SENDER_NAME.toLowerCase(Locale.getDefault()), senderName);
+				bookingData.put(WorkflowConstants.SENDER_ADDRESS_LINE1.toLowerCase(Locale.getDefault()), senderAddrsLine1);
+				bookingData.put(WorkflowConstants.SENDER_ADDRESS_LINE2.toLowerCase(Locale.getDefault()), senderAddrsLine2);
+				bookingData.put(WorkflowConstants.SENDER_ADDRESS_LINE3.toLowerCase(Locale.getDefault()), senderAddrsLine3);
+				bookingData.put(WorkflowConstants.SENDER_CITY.toLowerCase(Locale.getDefault()), senderCity);
+				bookingData.put(WorkflowConstants.SENDER_PINCODE.toLowerCase(Locale.getDefault()), senderPincode);
+				bookingData.put(WorkflowConstants.SENDER_COUNTRY.toLowerCase(Locale.getDefault()), senderCountry);
+				bookingData.put(WorkflowConstants.SENDER_EMAIL.toLowerCase(Locale.getDefault()), senderEmail);
+				bookingData.put(WorkflowConstants.SENDER_MOBILE.toLowerCase(Locale.getDefault()), senderMobile);
+				bookingData.put(WorkflowConstants.SENDER_ADDRESS_LAT.toLowerCase(Locale.getDefault()), senderAddressLat);
+				bookingData.put(WorkflowConstants.SENDER_ADDRESS_LONG.toLowerCase(Locale.getDefault()), senderAddressLong);
+				bookingData.put(WorkflowConstants.NAME_OF_RECEIPIENT.toLowerCase(Locale.getDefault()), nameOfReceipient);
+				bookingData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LINE1.toLowerCase(Locale.getDefault()), rcpntAddrsLine1);
+				bookingData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LINE2.toLowerCase(Locale.getDefault()), rcpntAddrsLine2);
+				bookingData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LINE3.toLowerCase(Locale.getDefault()), rcpntAddrsLine3);
+				bookingData.put(WorkflowConstants.RECEIPIENT_CITY.toLowerCase(Locale.getDefault()), receipientCity);
+				bookingData.put(WorkflowConstants.RECEIPIENT_PINCODE.toLowerCase(Locale.getDefault()), receipientPincode);
+				bookingData.put(WorkflowConstants.RECEIPIENT_COUNTRY.toLowerCase(Locale.getDefault()), receipientCountry);
+				bookingData.put(WorkflowConstants.RECEIPIENT_EMAIL.toLowerCase(Locale.getDefault()), receipientEmail);
+				bookingData.put(WorkflowConstants.RECEIPIENT_MOBILE.toLowerCase(Locale.getDefault()), receipientMobile);
+				bookingData.put(WorkflowConstants.OFC_FACILITY_ID.toLowerCase(Locale.getDefault()), ofcFacilityId);
+				bookingData.put(WorkflowConstants.REF_ID.toLowerCase(Locale.getDefault()), refId);
+				
+				if (WorkflowConstants.PICKUP.equals(bookingType)) {
+					String rcpntAddrsLat = bookingInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LAT, WorkflowConstants.EMPTY_STRING).trim();
+					String rcpntAddrsLong = bookingInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LONG, WorkflowConstants.EMPTY_STRING).trim();
+					String pickUpName = bookingInput.optString(WorkflowConstants.PICKUP_NAME, WorkflowConstants.EMPTY_STRING).trim();
+					String pickUpAddrsLine1 = bookingInput.optString(WorkflowConstants.PICKUP_ADDRESS_LINE1, WorkflowConstants.EMPTY_STRING).trim();
+					String pickUpAddrsLine2 = bookingInput.optString(WorkflowConstants.PICKUP_ADDRESS_LINE2, WorkflowConstants.EMPTY_STRING).trim();
+					String pickUpAddrsLine3 = bookingInput.optString(WorkflowConstants.PICKUP_ADDRESS_LINE3, WorkflowConstants.EMPTY_STRING).trim();
+					int pickUpPincode = bookingInput.optInt(WorkflowConstants.PICKUP_PINCODE);
+					String pickUpCity = bookingInput.optString(WorkflowConstants.PICKUP_CITY,WorkflowConstants.EMPTY_STRING).trim();
+					String pickUpCountry = bookingInput.optString(WorkflowConstants.PICKUP_COUNTRY,WorkflowConstants.EMPTY_STRING).trim();
+					String pickUpAddrsEmail = bookingInput.optString(WorkflowConstants.PICKUP_ADDRESS_EMAIL,WorkflowConstants.EMPTY_STRING).trim();
+					String pickUpAddrsMobile = bookingInput.optString(WorkflowConstants.PICKUP_ADDRESS_MOBILE,WorkflowConstants.EMPTY_STRING).trim();
 					
-					String articleType = bookingInput.optString(WorkflowConstants.ARTICLE_TYPE, WorkflowConstants.SP).trim();
-					String identifier = bookingInput.optString(WorkflowConstants.IDENTIFIER, WorkflowConstants.GEM).trim();
-					double articleLength = boxDetails.optDouble(WorkflowConstants.ARTICLE_LENGTH);
-					double articleWidth = boxDetails.optDouble(WorkflowConstants.ARTICLE_WIDTH);
-					double articleHeight = boxDetails.optDouble(WorkflowConstants.ARTICLE_HEIGHT);
-					double articleWeight = boxDetails.optDouble(WorkflowConstants.ARTICLE_WEIGHT);
-					int codValue = bookingInput.optInt(WorkflowConstants.CODVALUE);
-					int insuranceValue = bookingInput.optInt(WorkflowConstants.INSURANCE_VALUE);
-					boolean proofOfDeliveryFlag = bookingInput.optBoolean(WorkflowConstants.PROOF_OF_DELIVERY_FLAG);
-					String customerId = bookingInput.optString(WorkflowConstants.CUSTOMER_ID, WorkflowConstants.EMPTY_STRING).trim();
-					String contractNumber = bookingInput.optString(WorkflowConstants.CONTRACT_NUMBER, WorkflowConstants.EMPTY_STRING).trim();
-					String senderName = bookingInput.optString(WorkflowConstants.SENDER_NAME, WorkflowConstants.EMPTY_STRING).trim();
-					String senderAddrsLine1 = bookingInput.optString(WorkflowConstants.SENDER_ADDRESS_LINE1, WorkflowConstants.EMPTY_STRING).trim();
-					String senderAddrsLine2 = bookingInput.optString(WorkflowConstants.SENDER_ADDRESS_LINE2, WorkflowConstants.EMPTY_STRING).trim();
-					String senderAddrsLine3 = bookingInput.optString(WorkflowConstants.SENDER_ADDRESS_LINE3, WorkflowConstants.EMPTY_STRING).trim();
-					String senderCity = bookingInput.optString(WorkflowConstants.SENDER_CITY, WorkflowConstants.EMPTY_STRING).trim();
-					int senderPincode = bookingInput.optInt(WorkflowConstants.SENDER_PINCODE);
-					String senderCountry = bookingInput.optString(WorkflowConstants.SENDER_COUNTRY, WorkflowConstants.EMPTY_STRING).trim();
-					String senderEmail = bookingInput.optString(WorkflowConstants.SENDER_EMAIL, WorkflowConstants.EMPTY_STRING).trim();
-					String senderMobile = bookingInput.optString(WorkflowConstants.SENDER_MOBILE, WorkflowConstants.EMPTY_STRING).trim();
-					String senderAddressLat = bookingInput.optString(WorkflowConstants.SENDER_ADDRESS_LAT, WorkflowConstants.EMPTY_STRING).trim();
-					String senderAddressLong = bookingInput.optString(WorkflowConstants.SENDER_ADDRESS_LONG, WorkflowConstants.EMPTY_STRING).trim();
-					String nameOfReceipient = bookingInput.optString(WorkflowConstants.NAME_OF_RECEIPIENT, WorkflowConstants.EMPTY_STRING).trim();
-					String receipientAddressLine1 = bookingInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE1, WorkflowConstants.EMPTY_STRING).trim();
-					String receipientAddressLine2 = bookingInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE2, WorkflowConstants.EMPTY_STRING).trim();
-					String receipientAddressLine3 = bookingInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE3, WorkflowConstants.EMPTY_STRING).trim();
-					String receipientCity = bookingInput.optString(WorkflowConstants.RECEIPIENT_CITY,WorkflowConstants.EMPTY_STRING).trim();
-					String receipientCountry = bookingInput.optString(WorkflowConstants.RECEIPIENT_COUNTRY,WorkflowConstants.EMPTY_STRING).trim();
-					String receipientEmail = bookingInput.optString(WorkflowConstants.RECEIPIENT_EMAIL,WorkflowConstants.EMPTY_STRING).trim();
-					String receipientMobile = bookingInput.optString(WorkflowConstants.RECEIPIENT_MOBILE,WorkflowConstants.EMPTY_STRING).trim();
-					int receipientPincode = bookingInput.optInt(WorkflowConstants.RECEIPIENT_PINCODE);
-					String ofcFacilityId = bookingInput.optString(WorkflowConstants.OFC_FACILITY_ID, WorkflowConstants.EMPTY_STRING).trim();
-					String refId = bookingInput.optString(WorkflowConstants.REF_ID, WorkflowConstants.EMPTY_STRING).trim();
-					
-					bookingData.put(WorkflowConstants.ARTICLE_TYPE.toLowerCase(Locale.getDefault()), articleType);
-					bookingData.put(WorkflowConstants.IDENTIFIER.toLowerCase(Locale.getDefault()), identifier);
-					bookingData.put(WorkflowConstants.ARTICLE_LENGTH.toLowerCase(Locale.getDefault()), articleLength);
-					bookingData.put(WorkflowConstants.ARTICLE_WIDTH.toLowerCase(Locale.getDefault()), articleWidth);
-					bookingData.put(WorkflowConstants.ARTICLE_HEIGHT.toLowerCase(Locale.getDefault()), articleHeight);
-					bookingData.put(WorkflowConstants.ARTICLE_WEIGHT.toLowerCase(Locale.getDefault()), articleWeight);
-					bookingData.put(WorkflowConstants.CODVALUE.toLowerCase(Locale.getDefault()), codValue);
-					bookingData.put(WorkflowConstants.INSURANCE_VALUE.toLowerCase(Locale.getDefault()), insuranceValue);
-					bookingData.put(WorkflowConstants.PROOF_OF_DELIVERY_FLAG.toLowerCase(Locale.getDefault()), proofOfDeliveryFlag);
-					bookingData.put(WorkflowConstants.CUSTOMER_ID.toLowerCase(Locale.getDefault()), customerId);
-					bookingData.put(WorkflowConstants.CONTRACT_NUMBER.toLowerCase(Locale.getDefault()), contractNumber);
-					bookingData.put(WorkflowConstants.SENDER_NAME.toLowerCase(Locale.getDefault()), senderName);
-					bookingData.put(WorkflowConstants.SENDER_ADDRESS_LINE1.toLowerCase(Locale.getDefault()), senderAddrsLine1);
-					bookingData.put(WorkflowConstants.SENDER_ADDRESS_LINE2.toLowerCase(Locale.getDefault()), senderAddrsLine2);
-					bookingData.put(WorkflowConstants.SENDER_ADDRESS_LINE3.toLowerCase(Locale.getDefault()), senderAddrsLine3);
-					bookingData.put(WorkflowConstants.SENDER_CITY.toLowerCase(Locale.getDefault()), senderCity);
-					bookingData.put(WorkflowConstants.SENDER_PINCODE.toLowerCase(Locale.getDefault()), senderPincode);
-					bookingData.put(WorkflowConstants.SENDER_COUNTRY.toLowerCase(Locale.getDefault()), senderCountry);
-					bookingData.put(WorkflowConstants.SENDER_EMAIL.toLowerCase(Locale.getDefault()), senderEmail);
-					bookingData.put(WorkflowConstants.SENDER_MOBILE.toLowerCase(Locale.getDefault()), senderMobile);
-					bookingData.put(WorkflowConstants.SENDER_ADDRESS_LAT.toLowerCase(Locale.getDefault()), senderAddressLat);
-					bookingData.put(WorkflowConstants.SENDER_ADDRESS_LONG.toLowerCase(Locale.getDefault()), senderAddressLong);
-					bookingData.put(WorkflowConstants.NAME_OF_RECEIPIENT.toLowerCase(Locale.getDefault()), nameOfReceipient);
-					bookingData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LINE1.toLowerCase(Locale.getDefault()), receipientAddressLine1);
-					bookingData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LINE2.toLowerCase(Locale.getDefault()), receipientAddressLine2);
-					bookingData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LINE3.toLowerCase(Locale.getDefault()), receipientAddressLine3);
-					bookingData.put(WorkflowConstants.RECEIPIENT_CITY.toLowerCase(Locale.getDefault()), receipientCity);
-					bookingData.put(WorkflowConstants.RECEIPIENT_PINCODE.toLowerCase(Locale.getDefault()), receipientPincode);
-					bookingData.put(WorkflowConstants.RECEIPIENT_COUNTRY.toLowerCase(Locale.getDefault()), receipientCountry);
-					bookingData.put(WorkflowConstants.RECEIPIENT_EMAIL.toLowerCase(Locale.getDefault()), receipientEmail);
-					bookingData.put(WorkflowConstants.RECEIPIENT_MOBILE.toLowerCase(Locale.getDefault()), receipientMobile);
-					bookingData.put(WorkflowConstants.OFC_FACILITY_ID.toLowerCase(Locale.getDefault()), ofcFacilityId);
-					bookingData.put(WorkflowConstants.REF_ID.toLowerCase(Locale.getDefault()), refId);
-					
-					if (bookingType.equals(WorkflowConstants.PICKUP)) {
-						String rcpntAddrsLat = bookingInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LAT, WorkflowConstants.EMPTY_STRING).trim();
-						String rcpntAddrsLong = bookingInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LONG, WorkflowConstants.EMPTY_STRING).trim();
-						String pickUpName = bookingInput.optString(WorkflowConstants.PICKUP_NAME, WorkflowConstants.EMPTY_STRING).trim();
-						String pickUpAddrsLine1 = bookingInput.optString(WorkflowConstants.PICKUP_ADDRESS_LINE1, WorkflowConstants.EMPTY_STRING).trim();
-						String pickUpAddrsLine2 = bookingInput.optString(WorkflowConstants.PICKUP_ADDRESS_LINE2, WorkflowConstants.EMPTY_STRING).trim();
-						String pickUpAddrsLine3 = bookingInput.optString(WorkflowConstants.PICKUP_ADDRESS_LINE3, WorkflowConstants.EMPTY_STRING).trim();
-						int pickUpPincode = bookingInput.optInt(WorkflowConstants.PICKUP_PINCODE);
-						String pickUpCity = bookingInput.optString(WorkflowConstants.PICKUP_CITY,WorkflowConstants.EMPTY_STRING).trim();
-						String pickUpCountry = bookingInput.optString(WorkflowConstants.PICKUP_COUNTRY,WorkflowConstants.EMPTY_STRING).trim();
-						String pickUpAddressEmail = bookingInput.optString(WorkflowConstants.PICKUP_ADDRESS_EMAIL,WorkflowConstants.EMPTY_STRING).trim();
-						String pickUpAddrsMobile = bookingInput.optString(WorkflowConstants.PICKUP_ADDRESS_MOBILE,WorkflowConstants.EMPTY_STRING).trim();
-						
-						bookingData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LAT.toLowerCase(Locale.getDefault()), rcpntAddrsLat);
-						bookingData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LONG.toLowerCase(Locale.getDefault()), rcpntAddrsLong);
-						bookingData.put(WorkflowConstants.PICKUP_NAME.toLowerCase(Locale.getDefault()), pickUpName);
-						bookingData.put(WorkflowConstants.PICKUP_ADDRESS_LINE1.toLowerCase(Locale.getDefault()), pickUpAddrsLine1);
-						bookingData.put(WorkflowConstants.PICKUP_ADDRESS_LINE2.toLowerCase(Locale.getDefault()), pickUpAddrsLine2);
-						bookingData.put(WorkflowConstants.PICKUP_ADDRESS_LINE3.toLowerCase(Locale.getDefault()), pickUpAddrsLine3);
-						bookingData.put(WorkflowConstants.PICKUP_PINCODE.toLowerCase(Locale.getDefault()), pickUpPincode);
-						bookingData.put(WorkflowConstants.PICKUP_CITY.toLowerCase(Locale.getDefault()), pickUpCity);
-						bookingData.put(WorkflowConstants.PICKUP_COUNTRY.toLowerCase(Locale.getDefault()), pickUpCountry);
-						bookingData.put(WorkflowConstants.PICKUP_ADDRESS_EMAIL.toLowerCase(Locale.getDefault()), pickUpAddressEmail);
-						bookingData.put(WorkflowConstants.PICKUP_ADDRESS_MOBILE.toLowerCase(Locale.getDefault()), pickUpAddrsMobile);
-					}
-					bookingJsonArr.put(bookingData);
+					bookingData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LAT.toLowerCase(Locale.getDefault()), rcpntAddrsLat);
+					bookingData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LONG.toLowerCase(Locale.getDefault()), rcpntAddrsLong);
+					bookingData.put(WorkflowConstants.PICKUP_NAME.toLowerCase(Locale.getDefault()), pickUpName);
+					bookingData.put(WorkflowConstants.PICKUP_ADDRESS_LINE1.toLowerCase(Locale.getDefault()), pickUpAddrsLine1);
+					bookingData.put(WorkflowConstants.PICKUP_ADDRESS_LINE2.toLowerCase(Locale.getDefault()), pickUpAddrsLine2);
+					bookingData.put(WorkflowConstants.PICKUP_ADDRESS_LINE3.toLowerCase(Locale.getDefault()), pickUpAddrsLine3);
+					bookingData.put(WorkflowConstants.PICKUP_PINCODE.toLowerCase(Locale.getDefault()), pickUpPincode);
+					bookingData.put(WorkflowConstants.PICKUP_CITY.toLowerCase(Locale.getDefault()), pickUpCity);
+					bookingData.put(WorkflowConstants.PICKUP_COUNTRY.toLowerCase(Locale.getDefault()), pickUpCountry);
+					bookingData.put(WorkflowConstants.PICKUP_ADDRESS_EMAIL.toLowerCase(Locale.getDefault()), pickUpAddrsEmail);
+					bookingData.put(WorkflowConstants.PICKUP_ADDRESS_MOBILE.toLowerCase(Locale.getDefault()), pickUpAddrsMobile);
 				}
+				bookingJsonArr.put(bookingData);
 			}
 		}
 		return bookingJsonArr;
@@ -491,13 +475,13 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		try {
 			String validationMessage = IndiaPostServiceHelperImpl.isOrganizationIdValid(organizationId);
 			
-			if(validationMessage.equals(WorkflowConstants.SUCCESS)) {
+			if(WorkflowConstants.SUCCESS.equals(validationMessage)) {
 				response = fetchBookingDetails(organizationId, response);
 			}else {
 				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, validationMessage, response);
 			}
 			
-		} catch (Exception e) {
+		} catch (JSONException | SystemException e) {
 			LOG.fatal("Exception in organizationId :: ", e);
 				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, WorkflowConstants.ERR_FAILURE, response);
 		}
@@ -517,9 +501,10 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 	 * @param response
 	 * @return
 	 * @throws JSONException
+	 * @throws SystemException 
 	 */
 	private JSONObject fetchBookingDetails(final String organizationId, final JSONObject response)
-			throws JSONException {
+			throws JSONException, SystemException {
 
 		String responseCode = WorkflowConstants.SUCCESS;
 		String responseMessage = null;
@@ -527,10 +512,10 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		LMDataAccessObject lmDataAccess = new LMDataAccessObject();
 
 		try {
-			String lStrSelectIndiaPostBooking = QueryHelper.getQueryByName(WorkflowConstants.QUERY_SELECT_BOOKING);
+			String lStrSelect = QueryHelper.getQueryByName(WorkflowConstants.QUERY_SELECT_BOOKING);
 			List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(organizationId);
-			List<HashMap<String, Object>> lDataList = lmDataAccess.fetchValues(lStrSelectIndiaPostBooking, lQueryParams);
+			List<HashMap<String, Object>> lDataList = lmDataAccess.fetchValues(lStrSelect, lQueryParams);
 			
 			JSONArray dataList = new JSONArray();
 			for (HashMap<String, Object> lData : lDataList) {
@@ -551,7 +536,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 				responseMessage = WorkflowConstants.ERR_NO_DATA_AVAILABLE;
 			}
 
-		} catch (Exception e) {
+		} catch (JSONException | SystemException e) {
 			LOG.fatal("Exception in fetchBookingDetails :: ", e);
 			responseCode = WorkflowConstants.FAILURE;
 			responseMessage = WorkflowConstants.ERR_NO_DATA_AVAILABLE;
@@ -574,10 +559,10 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 	 */
 	private JSONArray mapBookingDetails(final JSONArray pDataList, final String pBookingGroupId, final String pListId) throws JSONException {
 		JSONObject bookingDetails = new JSONObject();
-		JSONObject bookingObj = null;
+		JSONObject bookingObj;
 		LinkedList<String> orderedIds = new LinkedList<>();
 		for (int i = 0; i < pDataList.length(); i++) {
-			JSONArray bookingList = null;
+			JSONArray bookingList;
 			JSONObject bookingData = pDataList.getJSONObject(i);
 			String groupId = (String) bookingData.get(pBookingGroupId);
 			bookingData.remove(pBookingGroupId);
@@ -606,7 +591,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 	}
 	
 	@Override
-	public JSONObject trackArticle(final String articleNumber, final String pStatus, final boolean pUpdateFlag) throws JSONException {
+	public JSONObject trackArticle(final String articleNumber, final String pStatus) throws JSONException {
 		if (LOG.isDebugEnabled()) {
 			LOG.debug("Entering in IndiaPostServiceImpl trackArticle : " + articleNumber);
 		}
@@ -615,13 +600,13 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		try {
 			String validationMessage = IndiaPostServiceHelperImpl.isTrackingIdValid(articleNumber);
 			
-			if(validationMessage.equals(WorkflowConstants.SUCCESS)) {
-				response = retrieveArticleDetails(articleNumber, response, pStatus, pUpdateFlag);
+			if(WorkflowConstants.SUCCESS.equals(validationMessage)) {
+				response = retrieveArticleDetails(articleNumber, response, pStatus);
 			}else {
 				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, validationMessage, response);
 			}
 			
-		} catch (Exception e) {
+		} catch (JSONException e) {
 			LOG.fatal("Exception in trackArticle :: ", e);
 				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, WorkflowConstants.ERR_FAILURE, response);
 		}
@@ -633,7 +618,8 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 	}
 	
 	/**
-	 * Method to create request from input parameters - articleNumber and create response based on data
+	 * Method to create request from input parameters -
+	 * articleNumber and create response based on data
 	 * received from India post.
 	 * 
 	 * @param articleNumber
@@ -641,8 +627,9 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 	 * @return
 	 * @throws JSONException
 	 */
-	private JSONObject retrieveArticleDetails(final String articleNumber, final JSONObject response, final String pStatus, final boolean pUpdateFlag)
+	private JSONObject retrieveArticleDetails(final String articleNumber, final JSONObject response, final String pStatus)
 			throws JSONException {
+
 
 		String responseCode = WorkflowConstants.SUCCESS;
 		String responseMessage = null;
@@ -652,67 +639,70 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		requestJson.put(CaseFormat.LOWER_CAMEL.to(CaseFormat.UPPER_CAMEL, WorkflowConstants.ARTICLE_NUMBER.toLowerCase(Locale.getDefault())), articleNumber);
 
 		Map<String, Object> responseMap = IndiaPostServiceHelperImpl.retrieveClientResponse(requestJson, responseCode, responseMessage);
-		JSONArray trackingDetailsArray = null;
-		JSONObject trackingDetailsResponse = null;
-		JSONObject trackingDetailResponse = null;
+		JSONArray trackingDetailsArr = null;
+		JSONObject trackingDetailsObj = null;
+		JSONObject trackingResponse = null;
+		JSONObject responseJson = null;
+		
 		if(null != responseMap) {
-			JSONObject responseJsonObject = responseMap.containsKey(WorkflowConstants.RESPONSE) ? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE) : null;
-			responseCode = responseMap.containsKey(WorkflowConstants.RESPONSE_CODE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_CODE) : responseCode;
-			responseMessage = responseMap.containsKey(WorkflowConstants.RESPONSE_MESSAGE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_MESSAGE) : responseMessage;
-			
-			if(null != responseJsonObject && responseJsonObject.has(WorkflowConstants.CONSIGNMENT_TRACKING_DETAILS) && null != (JSONObject) responseJsonObject.get(WorkflowConstants.CONSIGNMENT_TRACKING_DETAILS)) {
-				JSONObject consignmenTrackingDetails = (JSONObject) responseJsonObject.get(WorkflowConstants.CONSIGNMENT_TRACKING_DETAILS);
-				if(consignmenTrackingDetails.has(WorkflowConstants.DT_DETAILS)) {
-					trackingDetailsArray = consignmenTrackingDetails.has(WorkflowConstants.DT_DETAILS) ? consignmenTrackingDetails.optJSONArray(WorkflowConstants.DT_DETAILS) : null;
-				}if(trackingDetailsArray==null) {
-					trackingDetailResponse = consignmenTrackingDetails.has(WorkflowConstants.DT_DETAILS) ? consignmenTrackingDetails.optJSONObject(WorkflowConstants.DT_DETAILS) : null;
-				}
-				if(consignmenTrackingDetails.has(WorkflowConstants.DT_RESPONSE)) {
-					trackingDetailsResponse = consignmenTrackingDetails.has(WorkflowConstants.DT_RESPONSE) ? consignmenTrackingDetails.getJSONObject(WorkflowConstants.DT_RESPONSE) : null;
-				}
-			}
+			responseJson = (JSONObject) responseMap.get(WorkflowConstants.RESPONSE);
+			responseCode = (String) responseMap.getOrDefault(WorkflowConstants.RESPONSE_CODE, responseCode);
+			responseMessage = (String) responseMap.get(WorkflowConstants.RESPONSE_MESSAGE);
 		}
-		JSONArray articleDataArray = new JSONArray();
-		if (null != trackingDetailsArray && trackingDetailsArray.length() > 0) {
-			for (int i = 0; i < trackingDetailsArray.length(); i++) {
-				JSONObject articleDetails = trackingDetailsArray.getJSONObject(i);
-				Iterator<String> keys = articleDetails.keys();
-				JSONObject articleData = new JSONObject();
-				while (keys.hasNext()) {
-					String key = keys.next();
-					String value = articleDetails.getString(key);
-					articleData.put(CaseFormat.UPPER_CAMEL.to(CaseFormat.LOWER_CAMEL, key), value);
-				}
-				articleDataArray.put(articleData);
+		
+		JSONObject consignmenTrackingDetails = null;
+		if(null != responseJson) {
+			consignmenTrackingDetails = (JSONObject) responseJson.optJSONObject(WorkflowConstants.CONSIGNMENT_TRACKING_DETAILS);
+		}
+		
+		if(null != consignmenTrackingDetails) {
+			trackingDetailsArr = consignmenTrackingDetails.optJSONArray(WorkflowConstants.DT_DETAILS);
+			if(null == trackingDetailsArr) {
+				trackingDetailsObj = consignmenTrackingDetails.optJSONObject(WorkflowConstants.DT_DETAILS);
 			}
-			response.put(WorkflowConstants.DATA, articleDataArray);
-			response.put(WorkflowConstants.RESPONSE_STATUS, trackingDetailsResponse);
-		}else if(null != trackingDetailResponse){
-			Iterator<String> keys = trackingDetailResponse.keys();
-			JSONObject articleData = new JSONObject();
-			while (keys.hasNext()) {
-				String key = keys.next();
-				String value = trackingDetailResponse.getString(key);
-				articleData.put(CaseFormat.UPPER_CAMEL.to(CaseFormat.LOWER_CAMEL, key), value);
+			
+			if(null != trackingDetailsObj) {
+				trackingDetailsArr = new JSONArray();
+				trackingDetailsArr.put(trackingDetailsObj);
 			}
-			articleDataArray.put(articleData);
-			response.put(WorkflowConstants.DATA, articleDataArray);
-			response.put(WorkflowConstants.RESPONSE_STATUS, trackingDetailsResponse);
-		}else if(null != trackingDetailsResponse){
-			response.put(WorkflowConstants.RESPONSE_STATUS, trackingDetailsResponse);
+			
+			trackingResponse = consignmenTrackingDetails.getJSONObject(WorkflowConstants.DT_RESPONSE);
+			response.put(WorkflowConstants.RESPONSE_STATUS, trackingResponse);
+		}
+		
+		
+		if (IndiaPostServiceHelperImpl.isJSONArrayNotNull(trackingDetailsArr)) {
+			
+			response.put(WorkflowConstants.DATA, formatTrackingResponseJson(trackingDetailsArr));
+			
+			if(StringUtils.isBlank(pStatus)) {
+				updateIndiaPostData(articleNumber, WorkflowConstants.IN_PROGRESS, WorkflowConstants.QUERY_UPDATE_STATUS);
+			}
+		}else if(null != trackingResponse){
+			response.put(WorkflowConstants.RESPONSE_STATUS, trackingResponse);
 		}else {
+			response.remove(WorkflowConstants.RESPONSE_STATUS);
 			responseCode = WorkflowConstants.FAILURE;
 			responseMessage = WorkflowConstants.ERR_NO_DATA_AVAILABLE;
 		}
 		
-		if(pUpdateFlag && response.has(WorkflowConstants.DATA) && StringUtils.isBlank(pStatus)) {
-			int updateStatus = updateIndiaPostData(articleNumber, WorkflowConstants.IN_PROGRESS, WorkflowConstants.QUERY_UPDATE_STATUS);
-			if (LOG.isDebugEnabled()) {
-				LOG.debug("Workflow update status for "+ articleNumber +" :: "+updateStatus);
-			}
-		}
-
 		return IndiaPostServiceHelperImpl.setResponseStatus(responseCode, responseMessage, response);
+	}
+	
+	protected static JSONArray formatTrackingResponseJson(final JSONArray pTrackingDetailsArr) throws JSONException {
+		JSONArray articleDataArray = new JSONArray();
+		for (int i = 0; i < pTrackingDetailsArr.length(); i++) {
+			JSONObject articleDetails = pTrackingDetailsArr.getJSONObject(i);
+			Iterator<String> keys = articleDetails.keys();
+			JSONObject articleData = new JSONObject();
+			while (keys.hasNext()) {
+				String key = keys.next();
+				String value = articleDetails.getString(key);
+				articleData.put(CaseFormat.UPPER_CAMEL.to(CaseFormat.LOWER_CAMEL, key), value);
+			}
+			articleDataArray.put(articleData);
+		}
+		return articleDataArray;
 	}
 	
 	@Override
@@ -725,13 +715,13 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		try {
 			String validationMessage = IndiaPostServiceHelperImpl.isTrackingIdValid(articleNumber);
 			
-			if(validationMessage.equals(WorkflowConstants.SUCCESS)) {
+			if(WorkflowConstants.SUCCESS.equals(validationMessage)) {
 				response = cancelArticleBooking(articleNumber, response, pUpdateBypassed);
 			}else {
 				response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, validationMessage, response);
 			}
 			
-		} catch (Exception e) {
+		} catch (JSONException e) {
 			LOG.fatal("Exception in cancelBooking :: ", e);
 			response = IndiaPostServiceHelperImpl.setResponseStatus(WorkflowConstants.FAILURE, WorkflowConstants.ERR_FAILURE, response);
 		}
@@ -763,15 +753,16 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		Map<String, Object> responseMap = IndiaPostServiceHelperImpl.retrieveClientResponse(requestJson, responseCode, responseMessage);
 		JSONObject responseObject = null;
 		if(null != responseMap) {
-			responseObject = responseMap.containsKey(WorkflowConstants.RESPONSE) ? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE) : null;
-			responseCode = responseMap.containsKey(WorkflowConstants.RESPONSE_CODE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_CODE) : responseCode;
-			responseMessage = responseMap.containsKey(WorkflowConstants.RESPONSE_MESSAGE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_MESSAGE) : responseMessage;
+			responseObject = (JSONObject) responseMap.getOrDefault(WorkflowConstants.RESPONSE, responseObject);
+			responseCode = (String) responseMap.getOrDefault(WorkflowConstants.RESPONSE_CODE, responseCode);
+			responseMessage = (String) responseMap.getOrDefault(WorkflowConstants.RESPONSE_MESSAGE, responseMessage);
 		}
 		
 		int updateStatus = 0;
-		if (!pUpdateBypassed && null != responseObject && responseObject.has(WorkflowConstants.RESULT) && responseObject.getString(WorkflowConstants.RESULT).equalsIgnoreCase("Request Cancelled Successfull")) {
+		if (!pUpdateBypassed && null != responseObject && responseObject.optString(WorkflowConstants.RESULT).equalsIgnoreCase("Request Cancelled Successfull")) {
 			updateStatus = cancelArticleBooking(articleNumber);
 		}
+		
 		if(updateStatus > 0 || pUpdateBypassed) {
 			response.put(WorkflowConstants.DATA, responseObject.get(WorkflowConstants.RESULT));
 		}else {
@@ -794,14 +785,14 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		LMDataAccessObject lmDataAccess = new LMDataAccessObject();
 		int updateStatus = 0;
 		try {
-			String lStrUpdateIndiaPostBooking = QueryHelper.getQueryByName(WorkflowConstants.QUERY_CANCEL_BOOKING);
+			String lStrUpdate = QueryHelper.getQueryByName(WorkflowConstants.QUERY_CANCEL_BOOKING);
 			List<Object> lQueryParams = new ArrayList<>();
 			lQueryParams.add(WorkflowConstants.CANCELLED);
 			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate());
 			lQueryParams.add(WorkflowConstants.USER);
 			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate());
 			lQueryParams.add(articleNumber);
-			updateStatus = lmDataAccess.executeUpdate(lStrUpdateIndiaPostBooking, lQueryParams);
+			updateStatus = lmDataAccess.executeUpdate(lStrUpdate, lQueryParams);
 		} catch (Exception e) {
 			LOG.fatal("Exception in cancelArticleBooking :: ", e);
 		} finally {
@@ -858,29 +849,20 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		
 		JSONArray responseJsonArray = null;
 		if(null != responseMap) {
-			responseJsonArray = responseMap.containsKey(WorkflowConstants.RESPONSE) ? (JSONArray) responseMap.get(WorkflowConstants.RESPONSE) : responseJsonArray;
-			responseCode = responseMap.containsKey(WorkflowConstants.RESPONSE_CODE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_CODE) : responseCode;
-			responseMessage = responseMap.containsKey(WorkflowConstants.RESPONSE_MESSAGE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_MESSAGE) : responseMessage;
+			responseJsonArray = (JSONArray) responseMap.getOrDefault(WorkflowConstants.RESPONSE, responseJsonArray);
+			responseCode = (String) responseMap.getOrDefault(WorkflowConstants.RESPONSE_CODE, responseCode);
+			responseMessage = (String) responseMap.getOrDefault(WorkflowConstants.RESPONSE_MESSAGE, responseMessage);
 		}
 		
-		if (null != responseJsonArray && responseJsonArray.length() > 0) {
+		if (IndiaPostServiceHelperImpl.isJSONArrayNotNull(responseJsonArray)) {
 			JSONArray labelDataArray = new JSONArray();
 			for (int i = 0; i < responseJsonArray.length(); i++) {
 				JSONObject labelDetails = responseJsonArray.getJSONObject(i);
-				Iterator<String> keys = labelDetails.keys();
-				JSONObject labelData = new JSONObject();
-				while (keys.hasNext()) {
-					String key = keys.next();
-					String value = labelDetails.getString(key);
-					labelData.put(key, value);
-				}
+				JSONObject labelData = formatResponseJson(labelDetails);
 				labelDataArray.put(labelData);
 				String articleNumber = CaseFormat.LOWER_CAMEL.to(CaseFormat.UPPER_CAMEL, WorkflowConstants.ARTICLE_NUMBER);
 				if(labelData.has(articleNumber) && labelData.has(WorkflowConstants.URL)) {
-					int updateStatus = updateIndiaPostData(labelData.getString(articleNumber), labelData.getString(WorkflowConstants.URL), WorkflowConstants.QUERY_UPDATE_LABEL);
-					if (LOG.isDebugEnabled()) {
-						LOG.debug("Label update status for "+ labelData.getString(articleNumber) +" :: "+updateStatus);
-					}
+					updateIndiaPostData(labelData.getString(articleNumber), labelData.getString(WorkflowConstants.URL), WorkflowConstants.QUERY_UPDATE_LABEL);
 				}
 			}
 			response.put(WorkflowConstants.DATA, labelDataArray);
@@ -890,8 +872,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			responseMessage = WorkflowConstants.ERR_NO_DATA_AVAILABLE;
 		}
 
-		response = IndiaPostServiceHelperImpl.setResponseStatus(responseCode, responseMessage, response);
-		return response;
+		return IndiaPostServiceHelperImpl.setResponseStatus(responseCode, responseMessage, response);
 	}
 	
 	/**
@@ -916,8 +897,8 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			String senderMobile = labelInput.optString(WorkflowConstants.SENDER_MOBILE, WorkflowConstants.EMPTY_STRING).trim();
 			String nameOfReceipient = labelInput.optString(WorkflowConstants.NAME_OF_RECEIPIENT, WorkflowConstants.EMPTY_STRING).trim();
 			String rcpntAddrsLine1 = labelInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE1, WorkflowConstants.EMPTY_STRING).trim();
-			String receipientAddressLine2 = labelInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE2, WorkflowConstants.EMPTY_STRING).trim();
-			String receipientAddressLine3 = labelInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE3, WorkflowConstants.EMPTY_STRING).trim();
+			String rcpntAddrsLine2 = labelInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE2, WorkflowConstants.EMPTY_STRING).trim();
+			String rcpntAddrsLine3 = labelInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LINE3, WorkflowConstants.EMPTY_STRING).trim();
 			String receipcientCity = labelInput.optString(WorkflowConstants.RECEIPCIENT_CITY,WorkflowConstants.EMPTY_STRING).trim();
 			String receipientState = labelInput.optString(WorkflowConstants.RECEIPIENT_STATE,WorkflowConstants.EMPTY_STRING).trim();
 			String receipientCountry = labelInput.optString(WorkflowConstants.RECEIPIENT_COUNTRY,WorkflowConstants.EMPTY_STRING).trim();
@@ -941,8 +922,8 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			labelData.put(WorkflowConstants.SENDER_MOBILE, senderMobile);
 			labelData.put(WorkflowConstants.NAME_OF_RECEIPIENT, nameOfReceipient);
 			labelData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LINE1, rcpntAddrsLine1);
-			labelData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LINE2, receipientAddressLine2);
-			labelData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LINE3, receipientAddressLine3);
+			labelData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LINE2, rcpntAddrsLine2);
+			labelData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LINE3, rcpntAddrsLine3);
 			labelData.put(WorkflowConstants.RECEIPCIENT_CITY, receipcientCity);
 			labelData.put(WorkflowConstants.RECEIPIENT_STATE, receipientState);
 			labelData.put(WorkflowConstants.RECEIPIENT_PINCODE, receipientPincode);
@@ -966,21 +947,23 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 	 * @param labelUrl
 	 * @return
 	 */
-	private int updateIndiaPostData(final String articleNumber, final String value, final String query) {
+	private void updateIndiaPostData(final String articleNumber, final String value, final String query) {
 
 		LMDataAccessObject lmDataAccess = new LMDataAccessObject();
 		int updateStatus = 0;
 		try {
-			String lStrUpdateIndiaPostBooking = QueryHelper.getQueryByName(query);
+			String lStrUpdate = QueryHelper.getQueryByName(query);
 			List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(value);
 			lQueryParams.add(articleNumber);
-			updateStatus = lmDataAccess.executeUpdate(lStrUpdateIndiaPostBooking, lQueryParams);
+			updateStatus = lmDataAccess.executeUpdate(lStrUpdate, lQueryParams);
 		} catch (Exception e) {
 			LOG.fatal("Exception in updateLabelData :: ", e);
 		} finally {
-				lmDataAccess.setConnection(null);
+			lmDataAccess.setConnection(null);
+			if (LOG.isDebugEnabled()) {
+				LOG.debug("Update status : " + updateStatus);
+			}
 		}
-		return updateStatus;
 	}
 }
