@@ -63,7 +63,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				lCountQuery.append(QueryHelper.getQueryByName("seller_buyer_order_organization_data_incident_count"));
 				final StringBuilder lFilterQuery = new StringBuilder("");
 				final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
-				if (!StringUtils.isNotBlank(lFilterString)) {
+				if (StringUtils.isNotBlank(lFilterString)) {
 					final JSONArray lFilterArray = new JSONArray(lFilterString);
 					if(lFilterArray.length() != 0 ) {
 						lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
@@ -229,7 +229,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				lQueryParam.add(lOrganizationId);
 				final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
 				final StringBuilder lFilterQuery = new StringBuilder("");
-				if (!StringUtils.isNotBlank(lFilterString)) {
+				if (StringUtils.isNotBlank(lFilterString)) {
 					final JSONArray lFilterArray = new JSONArray(lFilterString);
 					if (lFilterArray.length() != 0) {
 						lFilterQuery.append(AND_CONNECTOR);
@@ -297,7 +297,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				lQueryParam.add("OrderCancelled");
 				final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
 				final StringBuilder lFilterQuery = new StringBuilder("");
-				if (!StringUtils.isNotBlank(lFilterString)) {
+				if (StringUtils.isNotBlank(lFilterString)) {
 					final JSONArray lFilterArray = new JSONArray(lFilterString);
 					if (lFilterArray.length() != 0) {
 						lFilterQuery.append(AND_CONNECTOR);
