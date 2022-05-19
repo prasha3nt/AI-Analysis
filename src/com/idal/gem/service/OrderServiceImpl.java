@@ -1711,7 +1711,7 @@ public class OrderServiceImpl implements IOrderService {
 		HashMap<String, Consignee> lConsignees = new HashMap<String, Consignee>();
 		HashMap<String, Shipment> lShipments = new HashMap<String, Shipment>();
 		HashMap<String, ShipmentItem> lShipmentItems = new HashMap<String, ShipmentItem>();
-		HashMap<String, OrderAmendmentDetails> lOrderAmendmentDetailsMap = new HashMap<String, OrderAmendmentDetails>();
+		HashMap<String, OrderAmendmentDetails> lOrderAmendmentDetailsMap = this.getOrderAmendmentDetails(pOrderId);
 		LocalDate lCurrentDate = LocalDate.now();
 		LinkedHashMap<String, OrderDeliverySlotDetails> lDeliverySlotDetails = this.getOrderDeliverySlots(pOrderId,
 				lCurrentDate);
@@ -1733,7 +1733,7 @@ public class OrderServiceImpl implements IOrderService {
 			Date lDispatchSlipStartDate = StringUtils
 					.getDateFromString(ConfigReader.getProperty("DISPATCH_SLIP_START_DATE"));
 			String orderQuery = QueryHelper.getQueryByName("get_order_byordernumber");
-			boolean isAmendment = true;
+			boolean isAmendment = this.isAmendment(pOrderId);
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lPreparedStatement = lConnection.prepareStatement(orderQuery);
 			lPreparedStatement.setString(1, pOrderId);
@@ -2715,43 +2715,48 @@ public class OrderServiceImpl implements IOrderService {
 				lConsignees.put(lConsigneeArxId, lConsignee);
 				lShipments.put(shipmentNumber, lShipment);
 
-				String lOrderAmendmentDetailsId = lResultSet.getString("order_amendment_details_id");
-				if (StringUtils.isNotBlank(lOrderAmendmentDetailsId)) {
-					OrderAmendmentDetails lOrderAmendmentDetails = new OrderAmendmentDetails();
-					if (lOrderAmendmentDetailsMap.get(lOrderAmendmentDetailsId) == null) {
-						lOrderAmendmentDetails.setId(lOrderAmendmentDetailsId);
-						lOrderAmendmentDetails.setContractNumber(lResultSet.getString("contract_number"));
-						lOrderAmendmentDetails.setMkpReferenceId(lResultSet.getString("mkp_reference_id"));
-						if ("-1".equalsIgnoreCase(lOrderAmendmentDetails.getMkpReferenceId())
-								&& "1".equalsIgnoreCase(lResultSet.getString("seller_accepted"))
-								&& (lResultSet.getString("amendment_accepted_by_buyer") == null
-										|| lResultSet.getString("amendment_accepted_by_buyer").equalsIgnoreCase(""))) {
-							isAmendment = false;
-							lOrderAmendmentDetails.setAmendmentStatus("Waiting for buyer approval");
-						} else {
-							if (lResultSet.getString("amendment_accepted_by_buyer") != null
-									&& lResultSet.getString("amendment_accepted_by_buyer").equalsIgnoreCase("0")) {
-								lOrderAmendmentDetails.setAmendmentAcceptedByBuyer(false);
-								lOrderAmendmentDetails.setAmendmentStatus("Rejected");
-							} else if (lResultSet.getString("amendment_accepted_by_buyer") != null
-									&& lResultSet.getString("amendment_accepted_by_buyer").equalsIgnoreCase("1")) {
-								lOrderAmendmentDetails.setAmendmentAcceptedByBuyer(true);
-								lOrderAmendmentDetails.setAmendmentStatus("Accepted");
-							}
-							lOrderAmendmentDetails.setRejectedReason(lResultSet.getString("amendment_rejected_reason"));
-						}
-						lOrderAmendmentDetails.setAmendmentNumber(lResultSet.getString("amendment_number"));
-						lOrderAmendmentDetails
-								.setAmendmentInitiatedDate(lResultSet.getDate("amendment_initiated_date"));
-						lOrderAmendmentDetails.setAmendmentInitiatedBy(lResultSet.getString("amendment_initiated_by"));
-						lOrderAmendmentDetails.setAmendmentType(lResultSet.getString("order_amendment_type"));
-						lOrderAmendmentDetails.setAmendmentLetterUrl(lResultSet.getString("amendment_letter_url"));
-						lOrderAmendmentDetails.setSellerAccepted(lResultSet.getString("seller_accepted"));
-					} else {
-						lOrderAmendmentDetails = lOrderAmendmentDetailsMap.get(lOrderAmendmentDetailsId);
-					}
-					lOrderAmendmentDetailsMap.put(lOrderAmendmentDetailsId, lOrderAmendmentDetails);
-				}
+				/*
+				 * String lOrderAmendmentDetailsId =
+				 * lResultSet.getString("order_amendment_details_id"); if
+				 * (StringUtils.isNotBlank(lOrderAmendmentDetailsId)) { OrderAmendmentDetails
+				 * lOrderAmendmentDetails = new OrderAmendmentDetails(); if
+				 * (lOrderAmendmentDetailsMap.get(lOrderAmendmentDetailsId) == null) {
+				 * lOrderAmendmentDetails.setId(lOrderAmendmentDetailsId);
+				 * lOrderAmendmentDetails.setContractNumber(lResultSet.getString(
+				 * "contract_number"));
+				 * lOrderAmendmentDetails.setMkpReferenceId(lResultSet.getString(
+				 * "mkp_reference_id")); if
+				 * ("-1".equalsIgnoreCase(lOrderAmendmentDetails.getMkpReferenceId()) &&
+				 * "1".equalsIgnoreCase(lResultSet.getString("seller_accepted")) &&
+				 * (lResultSet.getString("amendment_accepted_by_buyer") == null ||
+				 * lResultSet.getString("amendment_accepted_by_buyer").equalsIgnoreCase(""))) {
+				 * isAmendment = false;
+				 * lOrderAmendmentDetails.setAmendmentStatus("Waiting for buyer approval"); }
+				 * else { if (lResultSet.getString("amendment_accepted_by_buyer") != null &&
+				 * lResultSet.getString("amendment_accepted_by_buyer").equalsIgnoreCase("0")) {
+				 * lOrderAmendmentDetails.setAmendmentAcceptedByBuyer(false);
+				 * lOrderAmendmentDetails.setAmendmentStatus("Rejected"); } else if
+				 * (lResultSet.getString("amendment_accepted_by_buyer") != null &&
+				 * lResultSet.getString("amendment_accepted_by_buyer").equalsIgnoreCase("1")) {
+				 * lOrderAmendmentDetails.setAmendmentAcceptedByBuyer(true);
+				 * lOrderAmendmentDetails.setAmendmentStatus("Accepted"); }
+				 * lOrderAmendmentDetails.setRejectedReason(lResultSet.getString(
+				 * "amendment_rejected_reason")); }
+				 * lOrderAmendmentDetails.setAmendmentNumber(lResultSet.getString(
+				 * "amendment_number")); lOrderAmendmentDetails
+				 * .setAmendmentInitiatedDate(lResultSet.getDate("amendment_initiated_date"));
+				 * lOrderAmendmentDetails.setAmendmentInitiatedBy(lResultSet.getString(
+				 * "amendment_initiated_by"));
+				 * lOrderAmendmentDetails.setAmendmentType(lResultSet.getString(
+				 * "order_amendment_type"));
+				 * lOrderAmendmentDetails.setAmendmentLetterUrl(lResultSet.getString(
+				 * "amendment_letter_url"));
+				 * lOrderAmendmentDetails.setSellerAccepted(lResultSet.getString(
+				 * "seller_accepted")); } else { lOrderAmendmentDetails =
+				 * lOrderAmendmentDetailsMap.get(lOrderAmendmentDetailsId); }
+				 * lOrderAmendmentDetailsMap.put(lOrderAmendmentDetailsId,
+				 * lOrderAmendmentDetails); }
+				 */
 				lOrder.setAmendment(isAmendment);
 			}
 			for (Entry<String, Consignee> e : lConsignees.entrySet()) {
@@ -2759,6 +2764,8 @@ public class OrderServiceImpl implements IOrderService {
 			}
 			for (Entry<String, OrderAmendmentDetails> e : lOrderAmendmentDetailsMap.entrySet()) {
 				lOrder.addOrderAmendmentDetails(e.getValue());
+				
+				
 			}
 			LocalDate lExpectedDeliveryDate = lMaxExpectedDeliveryDate != null
 					? lMaxExpectedDeliveryDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
@@ -5898,6 +5905,10 @@ public class OrderServiceImpl implements IOrderService {
 				}
 			} else if (!JSONUtility.isSuccessResponse(lResponse)) {
 				throw new SystemException("1224", "Error while updating order payment status");
+			}
+			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful"))){
+				IRevenueService lIRevenueService =  new RevenueServiceImpl();
+				lIRevenueService.insertTransactionEinvoiceData(pOrder,lmDataAccessObject);
 			}
 		} catch (Exception e) {
 			logger.fatal("Error while updating order payment status", e);
@@ -9487,5 +9498,95 @@ public class OrderServiceImpl implements IOrderService {
 		}
 		return response;
 	}	
+	
+	private HashMap<String, OrderAmendmentDetails> getOrderAmendmentDetails(String pOrderId) throws SystemException {
+		HashMap<String, OrderAmendmentDetails> lOrderAmendmentDetailsMap = new HashMap<String, OrderAmendmentDetails>();
+		Boolean isAmendment = true;
+	   JSONObject lResponse =  new JSONObject();
+		try {
+			String lDelivreySlotQuery = QueryHelper.getQueryByName("get_order_amendment_details_by_ordernumber");
+			List<String> lInputParam = new ArrayList<String>();
+			lInputParam.add(pOrderId);
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lDelivreySlotQuery, lInputParam);
+			if (StringUtils.isNotEmpty(lDataList)) {
+				for (HashMap<String, Object> lResultSet : lDataList) {
+					String lOrderAmendmentDetailsId = lResultSet.get("id").toString();
+					if (StringUtils.isNotBlank(lOrderAmendmentDetailsId)) {
+						OrderAmendmentDetails lOrderAmendmentDetails = new OrderAmendmentDetails();
+							lOrderAmendmentDetails.setId(lOrderAmendmentDetailsId);
+							lOrderAmendmentDetails.setContractNumber(lResultSet.get("contract_number").toString());
+							if(lResultSet.get("mkp_reference_id") != null)
+							lOrderAmendmentDetails.setMkpReferenceId(lResultSet.get("mkp_reference_id").toString());
+							if ("-1".equalsIgnoreCase(lOrderAmendmentDetails.getMkpReferenceId())
+									&& "1".equalsIgnoreCase(lResultSet.get("seller_accepted").toString())
+									&& (lResultSet.get("amendment_accepted_by_buyer") == null
+											|| lResultSet.get("amendment_accepted_by_buyer").toString().equalsIgnoreCase(""))) {
+								isAmendment = false;
+								lOrderAmendmentDetails.setAmendmentStatus("Waiting for buyer approval");
+							} else {
+								if (lResultSet.get("amendment_accepted_by_buyer") != null
+										&& lResultSet.get("amendment_accepted_by_buyer").toString().equalsIgnoreCase("0")) {
+									lOrderAmendmentDetails.setAmendmentAcceptedByBuyer(false);
+									lOrderAmendmentDetails.setAmendmentStatus("Rejected");
+								} else if (lResultSet.get("amendment_accepted_by_buyer") != null
+										&& lResultSet.get("amendment_accepted_by_buyer").toString().equalsIgnoreCase("1")) {
+									lOrderAmendmentDetails.setAmendmentAcceptedByBuyer(true);
+									lOrderAmendmentDetails.setAmendmentStatus("Accepted");
+								}
+								if(lResultSet.get("reject_reason") !=null)
+								lOrderAmendmentDetails.setRejectedReason(lResultSet.get("reject_reason").toString());
+							}
+							if(lResultSet.get("amendment_number") !=null)
+							lOrderAmendmentDetails.setAmendmentNumber(lResultSet.get("amendment_number").toString());
+							lOrderAmendmentDetails.setAmendmentInitiatedDate(StringUtils.getDateFromString(lResultSet.get("amendment_initiated_date").toString()));
+							lOrderAmendmentDetails.setAmendmentInitiatedBy(lResultSet.get("amendment_initiated_by").toString());
+							lOrderAmendmentDetails.setAmendmentType(lResultSet.get("amendment_type").toString());
+							if(lResultSet.get("amendment_letter_url") !=null)
+							lOrderAmendmentDetails.setAmendmentLetterUrl(lResultSet.get("amendment_letter_url").toString());
+							if(lResultSet.get("seller_accepted") !=null)
+							lOrderAmendmentDetails.setSellerAccepted(lResultSet.get("seller_accepted").toString());
+							lOrderAmendmentDetailsMap.put(lOrderAmendmentDetailsId, lOrderAmendmentDetails);
+						} 
+						
+					}
+				}
+			lResponse.put("is_amendment", isAmendment);
+			lResponse.put("amendmantDetails", lOrderAmendmentDetailsMap);
+			
+		} catch (Exception e) {
+			throw new SystemException("Error at fetching amendment details", e);
+		}
+		return lOrderAmendmentDetailsMap;
+	}
 
+	private boolean isAmendment(String pOrderId) throws SystemException {
+		Boolean isAmendment = true;
+		try {
+			String lDelivreySlotQuery = QueryHelper.getQueryByName("get_order_amendment_details_by_ordernumber");
+			List<String> lInputParam = new ArrayList<String>();
+			lInputParam.add(pOrderId);
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lDelivreySlotQuery, lInputParam);
+			if (StringUtils.isNotEmpty(lDataList)) {
+				for (HashMap<String, Object> lResultSet : lDataList) {
+					String lOrderAmendmentDetailsId = lResultSet.get("id").toString();
+					if (StringUtils.isNotBlank(lOrderAmendmentDetailsId)) {
+						OrderAmendmentDetails lOrderAmendmentDetails = new OrderAmendmentDetails();
+							if ("-1".equalsIgnoreCase(lOrderAmendmentDetails.getMkpReferenceId())
+									&& "1".equalsIgnoreCase(lResultSet.get("seller_accepted").toString())
+									&& (lResultSet.get("amendment_accepted_by_buyer") == null
+											|| lResultSet.get("amendment_accepted_by_buyer").toString().equalsIgnoreCase(""))) {
+								isAmendment = false;
+								break;
+							} 						
+						}
+					}
+			
+				}
+			} catch (Exception e) {
+			throw new SystemException("Error at fetching amendment details", e);
+		}
+		return isAmendment;
+	}
 }
