@@ -6,7 +6,6 @@ import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.taglibs.standard.lang.jstl.Literal;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -37,6 +36,11 @@ public class IncidentServiceImpl implements IIncidentService {
 	 * query filter connector and
 	 */
 	private static final String AND_CONNECTOR = StringUtils.addLeftAndRightPadding("and",1,1, " ");
+	
+	/**
+	 * contract number literal
+	 */
+	private static final String CONTRACT_NUMBER = LiteralConstants.CONTRACT_NUMBER;
 
 	
 	@Override
@@ -59,9 +63,9 @@ public class IncidentServiceImpl implements IIncidentService {
 				lCountQuery.append(QueryHelper.getQueryByName("seller_buyer_order_organization_data_incident_count"));
 				final StringBuilder lFilterQuery = new StringBuilder("");
 				final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
-				if (!StringUtils.isEmpty(lFilterString)) {
+				if (!StringUtils.isNotBlank(lFilterString)) {
 					final JSONArray lFilterArray = new JSONArray(lFilterString);
-					if(lFilterArray != null && lFilterArray.length() != 0 ) {
+					if(lFilterArray.length() != 0 ) {
 						lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
 						lFilterQuery.append(this.getFilterMap(lFilterArray, lQueryParam));
 					}
@@ -75,7 +79,8 @@ public class IncidentServiceImpl implements IIncidentService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
 				} else {
-					final String lSelectQuery = this.getPaginationQuery("seller_buyer_order_organization_data_incident", lPageSize, lStart, lFilterQuery.toString());
+					final JSONObject lSortObj = lRequest.optJSONObject(LiteralConstants.SORTBY);
+					final String lSelectQuery = this.getPaginationQuery("seller_buyer_order_organization_data_incident", lPageSize, lStart, lFilterQuery.toString(), lSortObj);
 					lDataList = accessObject.fetchValues(lSelectQuery, lQueryParam);
 					if (StringUtils.isNotEmpty(lDataList)) {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -98,10 +103,28 @@ public class IncidentServiceImpl implements IIncidentService {
 		return lResponse;
 	}
 
-	private String getPaginationQuery(final String pQueryName, final int pPageSize, final int pStart, final String pFilterQuery) throws SystemException {
-		return new StringBuilder(QueryHelper.getQueryByName(pQueryName))
-				.append(pFilterQuery).append(" order by B.createOn desc limit ").append(pStart - 1).append(',')
-				.append(pPageSize).toString();
+	private String getPaginationQuery(final String pQueryName, final int pPageSize, final int pStart, final String pFilterQuery, final JSONObject pSortObj) throws SystemException {
+		final StringBuilder lPaginationQuery = new StringBuilder(QueryHelper.getQueryByName(pQueryName));
+		lPaginationQuery.append(pFilterQuery).append(" order by ");
+		
+		if(pSortObj != null) {
+			final String lColumn = pSortObj.optString("column");
+			final String lValue = pSortObj.optString("value");
+			if(StringUtils.isNotBlank(lColumn) && StringUtils.isNotBlank(lValue)) {
+				if (CONTRACT_NUMBER.equalsIgnoreCase(lColumn)) {
+					lPaginationQuery.append("B.");
+				}
+				lPaginationQuery.append(lColumn);
+				lPaginationQuery.append(StringUtils.addLeftAndRightPadding(lValue, 1, 1, " "));
+			} else {
+				throw new SystemException("Invalid Sort object");
+			}
+		} else {
+			lPaginationQuery.append("B.createOn desc ");
+		}
+		
+		lPaginationQuery.append("limit ").append(pStart - 1).append(',').append(pPageSize);
+		return lPaginationQuery.toString();
 	}
 
 	private String getFilterMap(final JSONArray pFilterArray,final List<String> pQueryParam) throws SystemException, JSONException {
@@ -119,7 +142,7 @@ public class IncidentServiceImpl implements IIncidentService {
 			lFilterOperator = lFilterObject.optString("operator");
 			if (StringUtils.isNotBlank(lFilterColumn) && StringUtils.isNotBlank(lFilterValue)
 					&& StringUtils.isNotBlank(lFilterOperator)) {
-				if (LiteralConstants.CONTRACT_NUMBER.equalsIgnoreCase(lFilterColumn)) {
+				if (CONTRACT_NUMBER.equalsIgnoreCase(lFilterColumn)) {
 					lFilterQuery.append("B.");
 				}
 				lFilterQuery.append(lFilterColumn);
@@ -158,8 +181,8 @@ public class IncidentServiceImpl implements IIncidentService {
 		String lSellerOrgName;
 		for (final HashMap<String, Object> lResultRow : lDataList) {
 			lResponseJson = new JSONObject();
-			lContractNumber = (String) lResultRow.get(LiteralConstants.CONTRACT_NUMBER);
-			lResponseJson.put(LiteralConstants.CONTRACT_NUMBER, lContractNumber);
+			lContractNumber = (String) lResultRow.get(CONTRACT_NUMBER);
+			lResponseJson.put(CONTRACT_NUMBER, lContractNumber);
 			lBuyerArxUserId = (String) lResultRow.get("buyer_arx_user_id");
 			lResponseJson.put("buyer_arx_user_id", lBuyerArxUserId);
 			lBuyerPostId = (String) lResultRow.get("buyer_post_id");
@@ -206,9 +229,9 @@ public class IncidentServiceImpl implements IIncidentService {
 				lQueryParam.add(lOrganizationId);
 				final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
 				final StringBuilder lFilterQuery = new StringBuilder("");
-				if (!StringUtils.isEmpty(lFilterString)) {
+				if (!StringUtils.isNotBlank(lFilterString)) {
 					final JSONArray lFilterArray = new JSONArray(lFilterString);
-					if (lFilterArray != null && lFilterArray.length() != 0) {
+					if (lFilterArray.length() != 0) {
 						lFilterQuery.append(AND_CONNECTOR);
 						lFilterQuery.append(this.getFilterMap(lFilterArray, lQueryParam));
 					}
@@ -222,7 +245,8 @@ public class IncidentServiceImpl implements IIncidentService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
 				} else {
-					final String lSelectQuery = this.getPaginationQuery("seller_buyer_order_organization_data_incident_by_organization_id", lPageSize, lStart, lFilterQuery.toString());
+					final JSONObject lSortObj = lRequest.optJSONObject(LiteralConstants.SORTBY);
+					final String lSelectQuery = this.getPaginationQuery("seller_buyer_order_organization_data_incident_by_organization_id", lPageSize, lStart, lFilterQuery.toString(), lSortObj);
 					lDataList = dataAccessObject.fetchValues(lSelectQuery, lQueryParam);
 					if (StringUtils.isNotEmpty(lDataList)) {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -273,9 +297,9 @@ public class IncidentServiceImpl implements IIncidentService {
 				lQueryParam.add("OrderCancelled");
 				final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
 				final StringBuilder lFilterQuery = new StringBuilder("");
-				if (!StringUtils.isEmpty(lFilterString)) {
+				if (!StringUtils.isNotBlank(lFilterString)) {
 					final JSONArray lFilterArray = new JSONArray(lFilterString);
-					if (lFilterArray != null && lFilterArray.length() != 0) {
+					if (lFilterArray.length() != 0) {
 						lFilterQuery.append(AND_CONNECTOR);
 						lFilterQuery.append(this.getFilterMap(lFilterArray, lQueryParam));
 					}
@@ -289,7 +313,8 @@ public class IncidentServiceImpl implements IIncidentService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
 				} else {
-					final String lSelectQuery = this.getPaginationQuery("seller_buyer_order_organization_data_incident_by_buyer_parent_id", lPageSize, lStart, lFilterQuery.toString());
+					final JSONObject lSortObj = lRequest.optJSONObject(LiteralConstants.SORTBY);
+					final String lSelectQuery = this.getPaginationQuery("seller_buyer_order_organization_data_incident_by_buyer_parent_id", lPageSize, lStart, lFilterQuery.toString(), lSortObj);
 					lDataList = dataAccessObject.fetchValues(lSelectQuery, lQueryParam);
 					if (StringUtils.isNotEmpty(lDataList)) {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);

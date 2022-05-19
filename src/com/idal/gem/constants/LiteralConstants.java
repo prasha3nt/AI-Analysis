@@ -53,6 +53,7 @@ public class LiteralConstants {
 	public static final int ONE = 1;
 	public static final String TRANSACTION_ID = "transaction_id";
 	public static final String REQUEST_ID = "request_id";
+	public static final String SORTBY = "sortBy";
 	
 	private LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
