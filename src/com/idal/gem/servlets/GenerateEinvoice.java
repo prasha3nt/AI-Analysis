@@ -12,7 +12,9 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -22,14 +24,18 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
+import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.service.OrderServiceImpl;
+import com.idal.gem.service.UtilityWsImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -89,7 +95,6 @@ public class GenerateEinvoice extends HttpServlet {
 					String InterfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
 					String gemGstin = ConfigReader.getProperty("MH_GSTIN");
 					String invoiveTransactionDetails = ConfigReader.getProperty("invoice_transaction_details");
-					String mhEinvoiceUrl = ConfigReader.getProperty("MH_EINVOICE_URL");
 					String lStrSellerAddress = lDataList.get(i).get("SELLER_ADDRESS").toString();
 					JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
 					JSONObject lBuyerDetails = new JSONObject();
@@ -250,9 +255,47 @@ public class GenerateEinvoice extends HttpServlet {
 						lGstinInfo.put("ItemList", eInvoiceItemArray);
 						lGstinInfo.put("ValDtls", lValueDetails);
 						lGstinInfo.put("DocDtls", lDocDetails);
-						lMhInvoiceObject.put("gstn_info", lGstinInfo);
-						
+						lMhInvoiceObject.put("gstn_info", lGstinInfo);						
 					}
+					String responseCode = WorkflowConstants.SUCCESS;
+					String responseMessage = null;
+					IUtlityWS iUtlityWS = new UtilityWsImpl();
+					Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject, responseCode, responseMessage);
+					JSONArray responseJsonArray = null;
+					if(null != responseMap) {
+						responseJsonArray = responseMap.containsKey(WorkflowConstants.RESPONSE) ? (JSONArray) responseMap.get(WorkflowConstants.RESPONSE) : responseJsonArray;
+						responseCode = responseMap.containsKey(WorkflowConstants.RESPONSE_CODE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_CODE) : responseCode;
+						responseMessage = responseMap.containsKey(WorkflowConstants.RESPONSE_MESSAGE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_MESSAGE) : responseMessage;
+					}
+					if (null != responseJsonArray && responseJsonArray.length() > 0) {
+						JSONArray validPincodeArray = new JSONArray();
+						for (int lResCount = 0; lResCount < responseJsonArray.length(); lResCount++) {
+							JSONObject pincodeDetails = responseJsonArray.getJSONObject(i);
+							if (null != pincodeDetails && pincodeDetails.has(WorkflowConstants.VALIDATION_STATUS) && pincodeDetails
+									.get(WorkflowConstants.VALIDATION_STATUS).equals(WorkflowConstants.VALID_PINCODE) 
+									&& pincodeDetails.has(WorkflowConstants.DELIVERY_NON_DELIVERY_OFFICE) && pincodeDetails
+									.get(WorkflowConstants.DELIVERY_NON_DELIVERY_OFFICE).equals(WorkflowConstants.DELIVERY)) {
+								Iterator<String> keys = pincodeDetails.keys();
+								JSONObject pincodeDataJson = new JSONObject();
+								  while (keys.hasNext()) {
+									  String key = keys.next();
+									  String value = pincodeDetails.getString(key);
+									  pincodeDataJson.put(key.replaceAll(WorkflowConstants.SPACE, WorkflowConstants.UNDERSCORE)
+												.replaceAll(WorkflowConstants.DASH, WorkflowConstants.UNDERSCORE)
+												.replaceAll(WorkflowConstants.FORWARD_SLASH, WorkflowConstants.UNDERSCORE), value);
+								  }
+								validPincodeArray.put(pincodeDataJson);
+							}
+						}
+						
+						if (validPincodeArray.length() > 0) {
+						//	response.put(pincodeType, validPincodeArray);
+						} else {
+							responseCode = WorkflowConstants.FAILURE;
+							responseMessage = WorkflowConstants.ERR_NO_VALID_PINCODE;
+						}
+					}
+					
 				}
 
 			}

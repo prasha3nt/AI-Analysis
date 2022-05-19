@@ -9,6 +9,7 @@
 package com.idal.gem.interfaces;
 
 import java.net.UnknownHostException;
+import java.util.Map;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -40,4 +41,6 @@ public interface IUtlityWS {
 	public JSONObject doCreateServiceLogs(String pInputDetails);
 	public JSONObject insertDashboardNotification(JSONObject inputJson) throws JSONException;
 	public JSONObject updateArxSahayConcent(JSONObject pArxSellerConcent);
+	public Map<String, Object> retrieveClientResponse(JSONObject requestJson, String responseCode,
+			String responseMessage) throws JSONException;
 }
