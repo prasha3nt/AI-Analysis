@@ -190,7 +190,7 @@ public class IncidentServiceImpl implements IIncidentService {
 			lBuyerParentId = (String) lResultRow.get(LiteralConstants.BUYER_PARENT_ID);
 			lResponseJson.put(LiteralConstants.BUYER_PARENT_ID, lBuyerParentId);
 			lBuyerOrgName = (String) lResultRow.get("buyer_organizationName");
-			lResponseJson.put("buyer_organization_name", lBuyerOrgName);
+			lResponseJson.put("buyer_organizationName", lBuyerOrgName);
 			lArxSellerId = (String) lResultRow.get("arx_seller_id");
 			lResponseJson.put("arx_seller_id", lArxSellerId);
 			lSellerOrgId = (String) lResultRow.get("seller_organization_id");
