@@ -85,7 +85,7 @@
 	
 	<query name="get_order_byordernumber">
 	<![CDATA[
-		select  A.*,B.*,C.*,D.*,E.*,F.*,G.*,I.*,A.version as order_version,B.version as order_item_version,A.offering_type as orderOfferingType,
+		select  A.*,B.*,C.*,D.*,E.*,F.*,G.*,A.version as order_version,B.version as order_item_version,A.offering_type as orderOfferingType,
 		B.offering_type as itemOfferingType,B.rate_sheet as order_item_rate_sheet,A.start_date as order_start_date, A.end_date as order_end_date, 
 		G.rate_sheet_item_id as shipmentitem_rate_sheet_item_id,G.service_params as shipment_item_service_params ,G.offering_type as shipmentItemOfferingType,
 		F.totalValue as shipmentTotalValue,F.totalCurrency as shipmentTotalCurrency,G.totalValue as shipmentItemTotalValue, G.totalCurrency as shipmentItemTotalCurrency,
@@ -95,17 +95,14 @@
 		G.dispatchedQty as shipmentItemDispatchedQty,G.acceptedQty as shipmentItemAcceptedQty,G.rejectedQty as shipmentItemRejectedQty,G.receivedQty as shipmentReceivedQty,
 		F.additional_details as shipment_additional_details,G.additional_details as shipmentitem_additional_details,
 		F.service_accepted_data as shipment_service_accepted_data,G.service_accepted_data as shipment_item_service_accepted_data,
-		A.additional_details as order_additional_details, B.additional_details AS orderitem_additional_details,
-		I.id as order_amendment_details_id, I.amendment_type as order_amendment_type,I.reject_reason as amendment_rejected_reason,
-		I.is_amendment_accepted_by_buyer as amendment_accepted_by_buyer 
+		A.additional_details as order_additional_details, B.additional_details AS orderitem_additional_details 
 		from `order` A 
 		INNER JOIN orderItem B ON A.contract_number = B.contract_number 
 		INNER JOIN buyer C ON A.contract_number = C.contract_number 
 		INNER JOIN seller D ON A.contract_number = D.contract_number 
 		INNER JOIN consignee E ON E.contract_number = A.contract_number 
 		INNER JOIN shipment F ON F.contract_number = A.contract_number AND F.consignee_arx_id = E.consignee_arx_id 
-		INNER JOIN shipmentItem G ON G.shipment_number = F.shipment_number AND B.id = G.order_item_id 
-		LEFT JOIN order_amendment_details I ON I.contract_number = A.contract_number 
+		INNER JOIN shipmentItem G ON G.shipment_number = F.shipment_number AND B.id = G.order_item_id
 		WHERE A.contract_number = ?
 	]]>
 	</query>
@@ -810,6 +807,11 @@
 	<query name="update_india_post_label">
 	<![CDATA[
 		UPDATE `india_post_booking` set `label`=? where `article_id`=?
+	]]>
+	</query>
+	<query name="get_order_amendment_details_by_ordernumber">
+	<![CDATA[
+		select * from order_amendment_details  where contract_number = ? 
 	]]>
 	</query>
 	<!-- END Changes for Integration with India Post - GEMFMT-1804 -->
