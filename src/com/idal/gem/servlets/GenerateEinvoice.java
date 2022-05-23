@@ -274,7 +274,7 @@ public class GenerateEinvoice extends HttpServlet {
 						  String lAckDt = responseJson.getString("AckDt");
 						  String lStatus = responseJson.getString("Status");
 						  String lSignedQRCode = responseJson.getString("SignedQRCode");
-						  int result  =  this.updateEinvoiceTransactionSuccess(lIrn, lAckNo, lAckDt, lStatus, lSignedQRCode, lPaymentId, lMhInvoiceObject);
+						  int result  =  this.updateEinvoiceTransactionSuccess(lIrn, lAckNo, lAckDt, lStatus, lSignedQRCode, lPaymentId, lMhInvoiceObject, responseJson);
 						  if(result != 0)
 						  {
 							  GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
@@ -287,9 +287,7 @@ public class GenerateEinvoice extends HttpServlet {
 					  else {
 						  int result  = this.updateEinvoiceTransactionFailure(lMhInvoiceObject, responseJson, lPaymentId);
 					  }
-					}
-					
-					
+					}										
 				}
 
 			}
@@ -298,11 +296,12 @@ public class GenerateEinvoice extends HttpServlet {
 		}
 	}
 	
-	public int updateEinvoiceTransactionSuccess(String lIrn, String lAckNo, String lAckDt,String lStatus,String lSignedQRCode, String pPaymentId, JSONObject pMhRequest) throws Exception {
+	public int updateEinvoiceTransactionSuccess(String lIrn, String lAckNo, String lAckDt,String lStatus,String lSignedQRCode, String pPaymentId, JSONObject pMhRequest, JSONObject responseJson) throws Exception {
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
-		String lStrQueryUpdateSuccessTransaction = "UPDATE `transaction_einvoice` SET `EINVOICE_REQUEST_DATA` = ?,`EINVOICE_STATUS` = ?,`ACK_NO`= ?,`ACK_DATE` = ?,`IRN_NO`= ?,`SIGNED_QR_CODE` = ?, STATUS = ? WHERE `PAYMENT_ID` = ?";
+		String lStrQueryUpdateSuccessTransaction = "UPDATE `transaction_einvoice` SET `EINVOICE_REQUEST_DATA` = ?,EINVOICE_RESPONSE_DATA = ?,`EINVOICE_STATUS` = ?,`ACK_NO`= ?,`ACK_DATE` = ?,`IRN_NO`= ?,`SIGNED_QR_CODE` = ?, STATUS = ? WHERE `PAYMENT_ID` = ?";
 		List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 		lOrderPaymentTransactionParamList.add(pMhRequest.toString());
+		lOrderPaymentTransactionParamList.add(responseJson.toString());
 		lOrderPaymentTransactionParamList.add(lStatus);
 		lOrderPaymentTransactionParamList.add(lAckNo);
 		lOrderPaymentTransactionParamList.add(lAckDt);
