@@ -899,7 +899,7 @@
 		<!-- start Changes for Integration with E-invoice - GEMFMT-1805 -->
 	<query name="insert_einvoice">
 	<![CDATA[
-		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`BUYER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
 	]]>
 	</query>
 	<query name="seller_buyer_order_organization_data_incident">
