@@ -962,9 +962,14 @@
 		select tds_certificate_document_path from ot_seller_tds_ledger_master where payment_id = ?
 	]]>
 	</query>
-		<query name="get_order_amendment_details_by_ordernumber">
+	<query name="get_order_amendment_details_by_ordernumber">
 	<![CDATA[
 		select * from order_amendment_details  where contract_number = ? 
+	]]>
+	</query>
+	<query name="get_oem_payment_recipt_details">
+	<![CDATA[
+		select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE, PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS, tds_amount, DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS FROM OEM_PAYMENT_TRANSACTION where PAYMENT_ID = ?
 	]]>
 	</query>
 </queries>
