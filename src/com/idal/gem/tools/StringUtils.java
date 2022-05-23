@@ -18,8 +18,10 @@ import java.util.Calendar;
 import java.util.Collection;
 import java.util.Date;
 import java.util.GregorianCalendar;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.StringTokenizer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -449,5 +451,21 @@ public class StringUtils {
 	 */
 	public static String addLeftAndRightPadding(final String pInput, final int left, final int right, final String pCharacter) {
 		return addLeftPadding(addRightPadding(pInput, right, pCharacter), left, pCharacter); 
+	}
+	
+	public static Map<String, String> getQueryMap(String pQuery) {
+		int lIndex = pQuery.indexOf('?');
+		String lQueryParams = pQuery.substring(lIndex + 1);
+		String[] lParams = lQueryParams.split("&");
+		Map<String, String> lMap = new HashMap<>();
+		for (String lParam : lParams) {
+			String[] p = lParam.split("=");
+			String name = p[0];
+			if (p.length > 1) {
+				String value = p[1];
+				lMap.put(name, value);
+			}
+		}
+		return lMap;
 	}
 }

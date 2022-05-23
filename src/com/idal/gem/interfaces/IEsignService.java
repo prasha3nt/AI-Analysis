@@ -10,6 +10,8 @@ package com.idal.gem.interfaces;
 
 import org.json.JSONObject;
 
+import com.idal.gem.exception.SystemException;
+
 /**
  * 
  * @author amit1.k
@@ -25,9 +27,9 @@ public interface IEsignService {
 
 	public JSONObject getEsignedStatus(String pRequest);
 
-	public void updateEsignFlag(String pShipmentNumber, String pRefreance, String pFileName) throws Exception;
+	public void updateEsignFlag(String pShipmentNumber, String pRefreance, String pFileName) throws SystemException;
 
-	public void updateServiceEsignFlag(String pBillingCycleNumber, String pRefreance, String pFileName) throws Exception;
+	public void updateServiceEsignFlag(String pBillingCycleNumber, String pRefreance, String pFileName) throws SystemException;
 
 	public JSONObject eSignRequestOrderAcceptance(String pRequest);
 

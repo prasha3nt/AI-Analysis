@@ -9502,7 +9502,6 @@ public class OrderServiceImpl implements IOrderService {
 	private HashMap<String, OrderAmendmentDetails> getOrderAmendmentDetails(String pOrderId) throws SystemException {
 		HashMap<String, OrderAmendmentDetails> lOrderAmendmentDetailsMap = new HashMap<String, OrderAmendmentDetails>();
 		Boolean isAmendment = true;
-	   JSONObject lResponse =  new JSONObject();
 		try {
 			String lDelivreySlotQuery = QueryHelper.getQueryByName("get_order_amendment_details_by_ordernumber");
 			List<String> lInputParam = new ArrayList<String>();
@@ -9539,8 +9538,11 @@ public class OrderServiceImpl implements IOrderService {
 							}
 							if(lResultSet.get("amendment_number") !=null)
 							lOrderAmendmentDetails.setAmendmentNumber(lResultSet.get("amendment_number").toString());
-							lOrderAmendmentDetails.setAmendmentInitiatedDate(StringUtils.getDateFromString(lResultSet.get("amendment_initiated_date").toString()));
+							if(lResultSet.get("amendment_initiated_date") != null)
+							lOrderAmendmentDetails.setAmendmentInitiatedDate(StringUtils.getDateFromString((lResultSet.get("amendment_initiated_date").toString()),"yyyy-MM-dd HH:mm:ss"));
+							if(lResultSet.get("amendment_initiated_by") !=null)
 							lOrderAmendmentDetails.setAmendmentInitiatedBy(lResultSet.get("amendment_initiated_by").toString());
+							if(lResultSet.get("amendment_type") !=null)
 							lOrderAmendmentDetails.setAmendmentType(lResultSet.get("amendment_type").toString());
 							if(lResultSet.get("amendment_letter_url") !=null)
 							lOrderAmendmentDetails.setAmendmentLetterUrl(lResultSet.get("amendment_letter_url").toString());
@@ -9551,8 +9553,6 @@ public class OrderServiceImpl implements IOrderService {
 						
 					}
 				}
-			lResponse.put("is_amendment", isAmendment);
-			lResponse.put("amendmantDetails", lOrderAmendmentDetailsMap);
 			
 		} catch (Exception e) {
 			throw new SystemException("Error at fetching amendment details", e);

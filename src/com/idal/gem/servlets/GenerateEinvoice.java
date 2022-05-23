@@ -12,7 +12,6 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -24,10 +23,10 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 import com.idal.gem.entities.Order;
+import com.idal.gem.events.GeneratePaymentReceipt;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.service.OrderServiceImpl;
@@ -82,7 +81,7 @@ public class GenerateEinvoice extends HttpServlet {
 		try {
 			StringBuilder lPercentageQuery = new StringBuilder();
 			lPercentageQuery.append(
-					"SELECT e.contract_number,e.SELLER_DETAILS,AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d/%m/%Y') AS TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,e.payment_id FROM transaction_einvoice e INNER JOIN ORDER_PAYMENT_TRANSACTION opt ON e.`PAYMENT_ID` = opt.`PAYMENT_ID`  where e.status = 'NEW' LIMIT 100");
+					"SELECT e.`PAYMENT_ID`,e.contract_number,e.SELLER_DETAILS,AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d/%m/%Y') AS TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,e.payment_id FROM transaction_einvoice e INNER JOIN ORDER_PAYMENT_TRANSACTION opt ON e.`PAYMENT_ID` = opt.`PAYMENT_ID`  where e.status = ? LIMIT 100");
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<String>();
 			lQueryParam.add("NEW");
@@ -96,6 +95,7 @@ public class GenerateEinvoice extends HttpServlet {
 					String gemGstin = ConfigReader.getProperty("MH_GSTIN");
 					String invoiveTransactionDetails = ConfigReader.getProperty("invoice_transaction_details");
 					String lStrSellerAddress = lDataList.get(i).get("SELLER_ADDRESS").toString();
+					String lPaymentId = lDataList.get(i).get("PAYMENT_ID").toString();
 					JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
 					JSONObject lBuyerDetails = new JSONObject();
 					String buyetGstin = lJsonSellerAddress.optString("gstin", "-");
@@ -178,7 +178,7 @@ public class GenerateEinvoice extends HttpServlet {
 							lCESS = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2,
 									BigDecimal.ROUND_HALF_EVEN);
 							lTotalTransactionCharge = new BigDecimal(
-									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,
+									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2,
 											BigDecimal.ROUND_HALF_EVEN);
 							lEinvoiceTotalTransactionCharge = lTotalTransactionCharge;
 							JSONObject eInvoiceItemJson = new JSONObject();
@@ -261,46 +261,66 @@ public class GenerateEinvoice extends HttpServlet {
 					String responseMessage = null;
 					IUtlityWS iUtlityWS = new UtilityWsImpl();
 					Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject, responseCode, responseMessage);
-					JSONArray responseJsonArray = null;
+					JSONObject responseJson = null;
 					if(null != responseMap) {
-						responseJsonArray = responseMap.containsKey(WorkflowConstants.RESPONSE) ? (JSONArray) responseMap.get(WorkflowConstants.RESPONSE) : responseJsonArray;
-						responseCode = responseMap.containsKey(WorkflowConstants.RESPONSE_CODE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_CODE) : responseCode;
-						responseMessage = responseMap.containsKey(WorkflowConstants.RESPONSE_MESSAGE) ? (String) responseMap.get(WorkflowConstants.RESPONSE_MESSAGE) : responseMessage;
+						responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE) ? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE) : responseJson;
 					}
-					if (null != responseJsonArray && responseJsonArray.length() > 0) {
-						JSONArray validPincodeArray = new JSONArray();
-						for (int lResCount = 0; lResCount < responseJsonArray.length(); lResCount++) {
-							JSONObject pincodeDetails = responseJsonArray.getJSONObject(i);
-							if (null != pincodeDetails && pincodeDetails.has(WorkflowConstants.VALIDATION_STATUS) && pincodeDetails
-									.get(WorkflowConstants.VALIDATION_STATUS).equals(WorkflowConstants.VALID_PINCODE) 
-									&& pincodeDetails.has(WorkflowConstants.DELIVERY_NON_DELIVERY_OFFICE) && pincodeDetails
-									.get(WorkflowConstants.DELIVERY_NON_DELIVERY_OFFICE).equals(WorkflowConstants.DELIVERY)) {
-								Iterator<String> keys = pincodeDetails.keys();
-								JSONObject pincodeDataJson = new JSONObject();
-								  while (keys.hasNext()) {
-									  String key = keys.next();
-									  String value = pincodeDetails.getString(key);
-									  pincodeDataJson.put(key.replaceAll(WorkflowConstants.SPACE, WorkflowConstants.UNDERSCORE)
-												.replaceAll(WorkflowConstants.DASH, WorkflowConstants.UNDERSCORE)
-												.replaceAll(WorkflowConstants.FORWARD_SLASH, WorkflowConstants.UNDERSCORE), value);
-								  }
-								validPincodeArray.put(pincodeDataJson);
-							}
-						}
-						
-						if (validPincodeArray.length() > 0) {
-						//	response.put(pincodeType, validPincodeArray);
-						} else {
-							responseCode = WorkflowConstants.FAILURE;
-							responseMessage = WorkflowConstants.ERR_NO_VALID_PINCODE;
-						}
+					
+					if(responseJson  != null)
+					{
+					  if(responseJson.has("Irn")) {
+						  String lIrn = responseJson.getString("Irn");
+						  String lAckNo = responseJson.getString("AckNo");
+						  String lAckDt = responseJson.getString("AckDt");
+						  String lStatus = responseJson.getString("Status");
+						  String lSignedQRCode = responseJson.getString("SignedQRCode");
+						  int result  =  this.updateEinvoiceTransactionSuccess(lIrn, lAckNo, lAckDt, lStatus, lSignedQRCode, lPaymentId, lMhInvoiceObject);
+						  if(result != 0)
+						  {
+							  GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
+								logger.debug("Order Number :: ", lOrder);
+								lOrder.setWfAction("paymentSuccessful");
+								generatePaymentReceipt.execute(lOrder);
+						  }
+						  
+					  }
+					  else {
+						  int result  = this.updateEinvoiceTransactionFailure(lMhInvoiceObject, responseJson, lPaymentId);
+					  }
 					}
+					
 					
 				}
 
 			}
 		} catch (Exception ex) {
-
+			logger.fatal("Error while verifying E-invoice - ",ex);
 		}
+	}
+	
+	public int updateEinvoiceTransactionSuccess(String lIrn, String lAckNo, String lAckDt,String lStatus,String lSignedQRCode, String pPaymentId, JSONObject pMhRequest) throws Exception {
+		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+		String lStrQueryUpdateSuccessTransaction = "UPDATE `transaction_einvoice` SET `EINVOICE_REQUEST_DATA` = ?,`EINVOICE_STATUS` = ?,`ACK_NO`= ?,`ACK_DATE` = ?,`IRN_NO`= ?,`SIGNED_QR_CODE` = ?, STATUS = ? WHERE `PAYMENT_ID` = ?";
+		List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
+		lOrderPaymentTransactionParamList.add(pMhRequest.toString());
+		lOrderPaymentTransactionParamList.add(lStatus);
+		lOrderPaymentTransactionParamList.add(lAckNo);
+		lOrderPaymentTransactionParamList.add(lAckDt);
+		lOrderPaymentTransactionParamList.add(lIrn);
+		lOrderPaymentTransactionParamList.add(lSignedQRCode);
+		lOrderPaymentTransactionParamList.add("Success");
+		lOrderPaymentTransactionParamList.add(pPaymentId);
+		return lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction, lOrderPaymentTransactionParamList);
+	}
+	public int updateEinvoiceTransactionFailure(JSONObject pMhRequest,JSONObject pMhResponse,String pPaymentId ) throws Exception {
+		
+		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+		String lStrQueryUpdateSuccessTransaction = "UPDATE `transaction_einvoice` SET `EINVOICE_REQUEST_DATA` = ?,EINVOICE_RESPONSE_DATA = ?, STATUS = ? WHERE `PAYMENT_ID` = ?";
+		List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
+		lOrderPaymentTransactionParamList.add(pMhRequest.toString());
+		lOrderPaymentTransactionParamList.add(pMhResponse.toString());
+		lOrderPaymentTransactionParamList.add("Failure");
+		lOrderPaymentTransactionParamList.add(pPaymentId);
+		return lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction, lOrderPaymentTransactionParamList);
 	}
 }
