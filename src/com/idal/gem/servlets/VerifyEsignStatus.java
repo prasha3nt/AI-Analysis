@@ -1,6 +1,7 @@
 package com.idal.gem.servlets;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -24,7 +25,6 @@ import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.idal.gem.ws.EsignService;
 import com.polaris.tools.LMDataAccessObject;
-import com.polaris.tools.WebServiceUtil;
 
 @WebServlet("/VerifyEsignStatus")
 public class VerifyEsignStatus extends HttpServlet{
@@ -58,10 +58,13 @@ public class VerifyEsignStatus extends HttpServlet{
 	private void verifyEsignStatus() {
 		LoggerUtility.printDebugLog(LOGGER, "Starting verify esign status");
 		final EsignService lEsignService = new EsignService();
-		String lStrQuery = "select transaction_id, redirection_url FROM esign_transaction_log WHERE `STATUS` = ? AND createdOn <= now() - INTERVAL 10 MINUTE";
+		String lStrQuery = "select transaction_id, redirection_url FROM esign_transaction_log WHERE `STATUS` = ? AND method = ? AND createdOn <= now() - INTERVAL 10 MINUTE order by id desc";
 		final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
 		try {
-			final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lStrQuery, Collections.singletonList("Pending"));
+			final List<String> lQueryParam = new ArrayList<>();
+			lQueryParam.add(WorkflowConstants.TDS_PAYMENT_STATUS_PENDING);
+			lQueryParam.add("esign");
+			final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lStrQuery, lQueryParam);
 			JSONObject lRequest = new JSONObject();
 			JSONObject lResponseJson;
 			String lTransactionId;
