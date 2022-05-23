@@ -962,9 +962,16 @@
 		select tds_certificate_document_path from ot_seller_tds_ledger_master where payment_id = ?
 	]]>
 	</query>
-		<query name="get_order_amendment_details_by_ordernumber">
+	<query name="get_order_amendment_details_by_ordernumber">
 	<![CDATA[
 		select * from order_amendment_details  where contract_number = ? 
 	]]>
 	</query>
+	<!-- GEMFMT-1943 -->
+	<query name="tds_document_upload_check_for_oem">
+	<![CDATA[
+		SELECT invoice_number FROM oem_payment_transaction WHERE DATE(TRANSACTION_DATE) < DATE_SUB(DATE_ADD(MAKEDATE (YEAR(CURDATE() - INTERVAL 1 QUARTER), 1), INTERVAL QUARTER(CURDATE() - INTERVAL 1 QUARTER) QUARTER), INTERVAL 1 QUARTER) AND tds_certificate_document_path IS NULL AND BUYER_ID = ? AND TRANSACTION_STATUS = ? LIMIT 1; 
+	]]>
+	</query>
+	
 </queries>

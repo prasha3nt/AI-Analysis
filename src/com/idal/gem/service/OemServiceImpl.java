@@ -98,8 +98,26 @@ public class OemServiceImpl implements IOemService {
 
 		JSONObject lResponse = new JSONObject();
 		try {
+			//GEMFMT-1943
+			boolean lPreviousTdsCertificateUploaded=true;
+			JSONObject lRequest = new JSONObject(pInputDetails);
+			String lArxSellerId = lRequest.optString("arx_seller_id");
+			
+			if (StringUtils.isNotBlank(lArxSellerId)) {
+				String lSelectInvoiceNum = QueryHelper.getQueryByName("tds_document_upload_check_for_oem");
+				List<String> lInputParam = new ArrayList<>();
+				lInputParam.add(lArxSellerId);
+				lInputParam.add("Success");
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lSelectInvoiceNum, lInputParam);
+				if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
+					lPreviousTdsCertificateUploaded = false;
+				}
+				
+			}
+			//GEMFMT-1943
 			JSONObject lValidatedJson = this.validateGetOemSubscriptionDetailsJson(pInputDetails);
-			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
+			if (JSONUtility.isSuccessResponse(lValidatedJson) && lPreviousTdsCertificateUploaded) {
 				JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				StringBuilder lOemSubscriptionDetailsQuery = new StringBuilder();
@@ -177,9 +195,10 @@ public class OemServiceImpl implements IOemService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No data exist");
 				}
-			} else {
+			}else {
 				lResponse = lValidatedJson;
 			}
+			lResponse.put("prevoius_tds_certificate_uploaded", lPreviousTdsCertificateUploaded);
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getOemSubscriptionDetails : ", e);
 			try {
