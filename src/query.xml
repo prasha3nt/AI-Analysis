@@ -880,7 +880,7 @@
 	
 	<query name="update_india_post_label">
 	<![CDATA[
-		UPDATE `india_post_booking` set `label`=? where `article_id`=?
+		UPDATE `india_post_booking` set `label`=?, `lastUpdatedOn`=? where `article_id`=?
 	]]>
 	</query>
 	
@@ -890,9 +890,9 @@
 	]]>
 	</query>
 	
-	<query name="update_india_post_status">
+	<query name="update_india_post_tracking_data">
 	<![CDATA[
-		UPDATE `india_post_booking` set `booking_status`=? where `article_id`=?
+		UPDATE `india_post_booking` set `booking_status`=?, `trackingData`=?, `trackingDate`=?, `lastUpdatedOn`=? where `article_id`=?
 	]]>
 	</query>
 	<!-- END Changes for Integration with India Post - GEMFMT-1804 -->

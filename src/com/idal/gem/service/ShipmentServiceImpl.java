@@ -1115,8 +1115,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 					bookingData.add(trackingId);
 					bookingData.add(organizationId);
 					bookingData.add(bookingInputJsonArray.get(i).toString());
-					bookingData.add(IndiaPostServiceHelperImpl.getCurrentDate());
-					bookingData.add(IndiaPostServiceHelperImpl.getCurrentDate());
+					bookingData.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
+					bookingData.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
 					bookingDetails.add(bookingData);
 				}
 

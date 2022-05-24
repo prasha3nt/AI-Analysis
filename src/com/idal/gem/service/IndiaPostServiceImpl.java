@@ -670,14 +670,9 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			response.put(WorkflowConstants.RESPONSE_STATUS, trackingResponse);
 		}
 		
-		
 		if (IndiaPostServiceHelperImpl.isJSONArrayNotNull(trackingDetailsArr)) {
-			
 			response.put(WorkflowConstants.DATA, formatTrackingResponseJson(trackingDetailsArr));
-			
-			if(StringUtils.isBlank(pStatus)) {
-				updateIndiaPostData(articleNumber, WorkflowConstants.IN_PROGRESS, WorkflowConstants.QUERY_UPDATE_STATUS);
-			}
+			updateIndiaPostTrackingData(articleNumber, responseJson, WorkflowConstants.QUERY_UPDATE_TRACKING_DATA);
 		}else if(null != trackingResponse){
 			response.put(WorkflowConstants.RESPONSE_STATUS, trackingResponse);
 		}else {
@@ -703,6 +698,37 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			articleDataArray.put(articleData);
 		}
 		return articleDataArray;
+	}
+	
+	/**
+	 * Method to update the database for the particular articleNumber
+	 * with label link post generation of label. 
+	 * 
+	 * @param pArticleNumber
+	 * @param labelUrl
+	 * @return
+	 */
+	private void updateIndiaPostTrackingData(final String pArticleNumber, final JSONObject pResponseJson, final String pQuery) {
+
+		LMDataAccessObject lmDataAccess = new LMDataAccessObject();
+		int updateStatus = 0;
+		try {
+			String lStrUpdate = QueryHelper.getQueryByName(pQuery);
+			List<String> lQueryParams = new ArrayList<>();
+			lQueryParams.add(WorkflowConstants.IN_PROGRESS);
+			lQueryParams.add(pResponseJson.toString());
+			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
+			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
+			lQueryParams.add(pArticleNumber);
+			updateStatus = lmDataAccess.executeUpdate(lStrUpdate, lQueryParams);
+		} catch (Exception e) {
+			LOG.fatal("Exception in updateLabelData :: ", e);
+		} finally {
+			lmDataAccess.setConnection(null);
+			if (LOG.isDebugEnabled()) {
+				LOG.debug("Update status : " + updateStatus);
+			}
+		}
 	}
 	
 	@Override
@@ -788,9 +814,9 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			String lStrUpdate = QueryHelper.getQueryByName(WorkflowConstants.QUERY_CANCEL_BOOKING);
 			List<Object> lQueryParams = new ArrayList<>();
 			lQueryParams.add(WorkflowConstants.CANCELLED);
-			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate());
+			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
 			lQueryParams.add(WorkflowConstants.USER);
-			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate());
+			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
 			lQueryParams.add(articleNumber);
 			updateStatus = lmDataAccess.executeUpdate(lStrUpdate, lQueryParams);
 		} catch (Exception e) {
@@ -955,6 +981,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			String lStrUpdate = QueryHelper.getQueryByName(query);
 			List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(value);
+			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
 			lQueryParams.add(articleNumber);
 			updateStatus = lmDataAccess.executeUpdate(lStrUpdate, lQueryParams);
 		} catch (Exception e) {
