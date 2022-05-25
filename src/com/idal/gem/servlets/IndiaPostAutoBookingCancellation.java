@@ -65,6 +65,10 @@ public class IndiaPostAutoBookingCancellation extends HttpServlet {
 			List<Object> lArticleNumbers = new ArrayList<>();
 			Optional.ofNullable(lArticleDetails).ifPresent(l -> l.forEach(item -> lArticleNumbers.addAll(item.values())));
 			
+			if (LOG.isDebugEnabled()) {
+				LOG.debug("IndiaPostAutoBookingCancellation db retrieval List : " + lArticleNumbers.toString());
+			}
+			
 			List<String> lCancellationList = new ArrayList<>();
 			for (Object article : lArticleNumbers) {
 				String lArticle = (String) article;
@@ -81,7 +85,7 @@ public class IndiaPostAutoBookingCancellation extends HttpServlet {
 			}
 			
 			if (LOG.isDebugEnabled()) {
-				LOG.debug("IndiaPostAutoBookingCancellation cancellation List : " + lArticleNumbers.toString());
+				LOG.debug("IndiaPostAutoBookingCancellation cancellation List : " + lCancellationList.toString());
 			}
 			
 			if(CollectionUtils.isNotEmpty(lCancellationList)) {
@@ -90,9 +94,9 @@ public class IndiaPostAutoBookingCancellation extends HttpServlet {
 				for (String articleNumber : lCancellationList) {
 					List<Object> lQueryParams = new ArrayList<>();
 					lQueryParams.add(WorkflowConstants.CANCELLED);
-					lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate());
+					lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
 					lQueryParams.add(WorkflowConstants.SYSTEM);
-					lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate());
+					lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
 					lQueryParams.add(articleNumber);
 					lBatchDetails.add(lQueryParams);
 				}

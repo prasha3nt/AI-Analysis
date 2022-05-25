@@ -22,6 +22,7 @@ import com.idal.gem.entities.LedgerRollup;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.SellerEpbgMaster;
 import com.idal.gem.exception.SystemException;
+import com.polaris.tools.LMDataAccessObject;
 
 /**
  * 
@@ -57,4 +58,6 @@ public interface IEpbgService {
 	public JSONObject getEpbgTdsDetails(String pRequestData);
 	public JSONObject getEpbgTdsFy(String pRequestData);
 	public Response getEpbgTdsCertificate(String pChallanNumber);
+	JSONObject insertChallanEinvoiceData(ChallanMaster pChallanMaster) throws JSONException, SystemException;
+	
 }

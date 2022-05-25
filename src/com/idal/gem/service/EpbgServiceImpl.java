@@ -3060,4 +3060,35 @@ public class EpbgServiceImpl implements IEpbgService {
 		lResponse = Response.status(404);
 		return lResponse.build();
 	}
+    @Override
+	public JSONObject insertChallanEinvoiceData(ChallanMaster pChallanMaster) throws JSONException, SystemException {
+	if (LOGGER.isDebugEnabled()) {
+		LOGGER.debug("Entering in insertTransactionEinvoiceData : pOrder : " + pChallanMaster);
+	}
+	JSONObject lResponse = new JSONObject();
+	final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+	try {
+		String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("insert_epbg_einvoice");
+		String lSellerDetails = ConfigReader.getProperty("invoice_seller_details");
+		List<Object> lQueryParams = new ArrayList<>();
+		lQueryParams.add(pChallanMaster.getPaymentId());
+		lQueryParams.add(pChallanMaster.getChallanNumber());
+		lQueryParams.add(new Date());
+		lQueryParams.add(lSellerDetails);
+		lQueryParams.add("NEW");		
+		int lResult = lmDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
+		if(lResult == 0) {
+			throw new Exception("Unable to insert Transaction E-invoice details : " + pChallanMaster);
+		}
+		lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+	} catch (Exception e) {
+		LOGGER.fatal("Exception in insertTransactionEinvoiceData : ", e);
+		lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+		throw new SystemException("Exception while insertChallanEinvoiceData : ", e);
+	}
+	if (LOGGER.isDebugEnabled()) {
+		LOGGER.debug("Leaving insertChallanEinvoiceData : insertChallanEinvoiceData : " + pChallanMaster);
+	}
+	return lResponse;
+  }
 }	

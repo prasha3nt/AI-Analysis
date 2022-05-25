@@ -179,6 +179,7 @@ public class IncidentServiceImpl implements IIncidentService {
 		String lTotalValue;
 		String lOfferingType;
 		String lSellerOrgName;
+		String lCreationDate;
 		for (final HashMap<String, Object> lResultRow : lDataList) {
 			lResponseJson = new JSONObject();
 			lContractNumber = (String) lResultRow.get(CONTRACT_NUMBER);
@@ -203,6 +204,8 @@ public class IncidentServiceImpl implements IIncidentService {
 			lResponseJson.put("offering_type", lOfferingType);
 			lSellerOrgName = (String) lResultRow.get("seller_organizationName");
 			lResponseJson.put("seller_organizationName", lSellerOrgName);
+			lCreationDate = lResultRow.get("createOn").toString();
+			lResponseJson.put("creation_date", lCreationDate);
 			lJsonArray.put(lResponseJson);
 		}
 		return lJsonArray;
