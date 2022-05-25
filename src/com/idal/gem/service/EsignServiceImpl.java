@@ -515,7 +515,9 @@ public class EsignServiceImpl implements IEsignService {
 				final String lStatus = lResponse.optString(LiteralConstants.STATUS, null);
 				if (lStatus != null && Integer.toString(LiteralConstants.ONE).equalsIgnoreCase(lStatus)) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				}else {
+				} else if(lStatus != null && Integer.toString(LiteralConstants.TWO).equalsIgnoreCase(lStatus)){
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
+				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				}
 				LoggerUtility.printDebugLog(LOGGER, "lResponseJSON : %s", lResponse.toString());
@@ -729,7 +731,7 @@ public class EsignServiceImpl implements IEsignService {
 		}
 	}
 
-	private void updateEsignLog(final String pTransactionId, final String pRequestId, final String pInputJSON,
+	public void updateEsignLog(final String pTransactionId, final String pRequestId, final String pInputJSON,
 			final String pOutput, final String pStatus) throws SystemException, SQLException {
 		LoggerUtility.printDebugLog(LOGGER,
 				"Entering updateEsignLog pTransactionId:: %s  pRequestId:: %s  pInputJSON:: %s  pOutput:: %s ",

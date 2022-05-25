@@ -672,7 +672,9 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		
 		if (IndiaPostServiceHelperImpl.isJSONArrayNotNull(trackingDetailsArr)) {
 			response.put(WorkflowConstants.DATA, formatTrackingResponseJson(trackingDetailsArr));
-			updateIndiaPostTrackingData(articleNumber, trackingDetailsArr, WorkflowConstants.QUERY_UPDATE_TRACKING_DATA);
+			if(StringUtils.isBlank(pStatus) || !pStatus.equalsIgnoreCase(WorkflowConstants.CANCELLED)) {
+				updateIndiaPostTrackingData(articleNumber, trackingDetailsArr, WorkflowConstants.QUERY_UPDATE_TRACKING_DATA);
+			}
 		}else if(null != trackingResponse){
 			response.put(WorkflowConstants.RESPONSE_STATUS, trackingResponse);
 		}else {

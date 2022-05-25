@@ -79,10 +79,10 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 		try {
 			StringBuilder lPercentageQuery = new StringBuilder();
 			lPercentageQuery.append(
-					"SELECT a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.amount_without_tax,DATE_FORMAT(a.transaction_date,'%d/%m/%Y') AS transaction_date,");
+					"SELECT e.SELLER_DETAILS,a.payment_id,a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.amount_without_tax,DATE_FORMAT(a.transaction_date,'%d/%m/%Y') AS transaction_date,");
 							lPercentageQuery.append("a.invoice_number,a.seller_address ");
 							lPercentageQuery.append(" FROM ot_payment_transaction a INNER JOIN `transaction_einvoice` AS e ON e.payment_id = a.payment_id "); 
-							lPercentageQuery.append(" WHERE e.STATUS = ? AND e.challan_number != NULL LIMIT 100 ");
+							lPercentageQuery.append(" WHERE e.STATUS = ? AND e.challan_number IS NOT NULL LIMIT 100 ");
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<String>();
 			lQueryParam.add("NEW");
@@ -90,11 +90,12 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 					lQueryParam);
 			if (lDataList != null && !lDataList.isEmpty()) {
 				for (int i = 0; i < lDataList.size(); i++) {
+					try {
 					String InterfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
 					String gemGstin = ConfigReader.getProperty("MH_GSTIN");
 					String invoiveTransactionDetails = ConfigReader.getProperty("invoice_transaction_details");
 					String lStrSellerAddress = lDataList.get(i).get("seller_address").toString();
-					String lPaymentId = lDataList.get(i).get("PAYMENT_ID").toString();
+					String lPaymentId = lDataList.get(i).get("payment_id").toString();
 					JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
 					JSONObject lBuyerDetails = new JSONObject();
 					String buyetGstin = lJsonSellerAddress.optString("gstin", "-");
@@ -156,8 +157,8 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 					lValueDetails.put("IgstVal",lIGST);
 					lValueDetails.put("TotInvVal", totalCharges);
 
-					String lTransactionDate = lDataList.get(i).get("TRANSACTION_DATE").toString();
-					String lGemReceiptNumber = lDataList.get(i).get("INVOICE_NUMBER").toString();
+					String lTransactionDate = lDataList.get(i).get("transaction_date").toString();
+					String lGemReceiptNumber = lDataList.get(i).get("invoice_number").toString();
 					JSONObject lDocDetails = new JSONObject();
 					lDocDetails.put("Typ", "INV");
 					lDocDetails.put("No", lGemReceiptNumber);
@@ -188,7 +189,7 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 						  if(result != 0)
 						  {
 							  GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
-								logger.debug("Order Number :: ", lChallanNumber);
+								logger.debug("Challan Number :: ", lChallanNumber);
 								IEpbgService lEpbgService = new EpbgServiceImpl();
 								ChallanMaster lChallanmaster = lEpbgService.getChallan(lChallanNumber);							
 								lChallanmaster.setWfAction("paymentSuccessful");
@@ -197,9 +198,21 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 					  }
 					  else {
 						  int result  = this.updateEinvoiceTransactionFailure(lMhInvoiceObject, responseJson, lPaymentId);
+						  if(result != 0)
+						  {
+							  GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
+								logger.debug("Challan Number :: ", lChallanNumber);
+								IEpbgService lEpbgService = new EpbgServiceImpl();
+								ChallanMaster lChallanmaster = lEpbgService.getChallan(lChallanNumber);							
+								lChallanmaster.setWfAction("paymentSuccessful");
+								generatePaymentReceipt.execute(lChallanmaster);
+						  }	
 					  }
 					}										
-				}
+				}catch (Exception ex) {
+					logger.fatal("Error while verifying E-invoice - ",ex);
+				 } 
+			  }
 			}
 		} catch (Exception ex) {
 			logger.fatal("Error while verifying E-invoice - ",ex);
@@ -221,8 +234,7 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 		lOrderPaymentTransactionParamList.add(pPaymentId);
 		return lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction, lOrderPaymentTransactionParamList);
 	}
-	public int updateEinvoiceTransactionFailure(JSONObject pMhRequest,JSONObject pMhResponse,String pPaymentId ) throws Exception {
-		
+	public int updateEinvoiceTransactionFailure(JSONObject pMhRequest,JSONObject pMhResponse,String pPaymentId ) throws Exception {		
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 		String lStrQueryUpdateSuccessTransaction = "UPDATE `transaction_einvoice` SET `EINVOICE_REQUEST_DATA` = ?,EINVOICE_RESPONSE_DATA = ?, STATUS = ? WHERE `PAYMENT_ID` = ?";
 		List<String> lOrderPaymentTransactionParamList = new ArrayList<>();

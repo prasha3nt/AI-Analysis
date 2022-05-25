@@ -2272,13 +2272,13 @@ public class UtilityWsImpl implements IUtlityWS {
 		String code = responseCode;
 		
 		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in IndiaPostServiceHelperImpl retrieveClientResponse - Request :: " + requestJson);
+			logger.debug("Entering in UtilityWsImpl retrieveClientResponse - Request :: " + requestJson);
 		}
 		final ClientResponse clientResponse = WebServiceUtil.getClientResponse(
 				ConfigReader.getProperty("MH_EINVOICE_URL"), requestJson.toString(),
 				MediaType.APPLICATION_JSON);
 		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in IndiaPostServiceHelperImpl retrieveClientResponse - Response :: " + clientResponse);
+			logger.debug("Entering in UtilityWsImpl retrieveClientResponse - Response :: " + clientResponse);
 		}
 
 		Map<String, Object> responseMap = new HashMap<>();
