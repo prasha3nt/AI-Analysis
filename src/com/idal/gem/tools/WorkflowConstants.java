@@ -391,12 +391,13 @@ public class WorkflowConstants {
 
 	public static final String QUERY_SELECT_BOOKING = "select_india_post_booking";
 	public static final String QUERY_UPDATE_LABEL = "update_india_post_label";
-	public static final String QUERY_UPDATE_STATUS = "update_india_post_status";
+	public static final String QUERY_UPDATE_TRACKING_DATA = "update_india_post_tracking_data";
 	public static final String QUERY_CANCEL_BOOKING = "cancel_india_post_booking";
 	public static final String QUERY_SELECT_BOOKING_AUTO_CANCELLATION = "select_india_post_booking_for_auto_cancellation";
 	public static final String CONSIGNMENT_TRACKING_DETAILS = "Consignment_Tracking_Details";
 	public static final String DT_DETAILS = "dt_Details";
 	public static final String DT_RESPONSE = "dt_Response";
+	public static final String IP_DATE_TIME_FORMAT = "yyyy/MM/dd HH:mm:ss";
 	/* END changes for GEMFMT-1804 - Integration with India Post */ 
 	
 	private WorkflowConstants() {

@@ -552,8 +552,8 @@ public class IndiaPostServiceHelperImpl {
 		return response;
 	}
 
-	public static String getCurrentDate() {
-		DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+	public static String getCurrentDate(String format) {
+		DateFormat dateFormat = new SimpleDateFormat(format);
 		Date date = new Date();
 		return dateFormat.format(date);
 	}
