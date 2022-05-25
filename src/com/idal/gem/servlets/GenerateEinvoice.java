@@ -89,6 +89,7 @@ public class GenerateEinvoice extends HttpServlet {
 					lQueryParam);
 			if (lDataList != null && !lDataList.isEmpty()) {
 				for (int i = 0; i < lDataList.size(); i++) {
+					try {
 					IOrderService lIOrderService = new OrderServiceImpl();
 					Order lOrder = lIOrderService.getOrder(lDataList.get(i).get("contract_number").toString());
 					String InterfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
@@ -177,9 +178,15 @@ public class GenerateEinvoice extends HttpServlet {
 									BigDecimal.ROUND_HALF_EVEN);
 							lCESS = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2,
 									BigDecimal.ROUND_HALF_EVEN);
+							if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
 							lTotalTransactionCharge = new BigDecimal(
-									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2,
-											BigDecimal.ROUND_HALF_EVEN);
+									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+							}
+							else {
+								lTotalTransactionCharge = new BigDecimal(
+										lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2,
+												BigDecimal.ROUND_HALF_EVEN);
+							}
 							lEinvoiceTotalTransactionCharge = lTotalTransactionCharge;
 							JSONObject eInvoiceItemJson = new JSONObject();
 							eInvoiceItemJson.put("SlNo", "1");
@@ -286,8 +293,18 @@ public class GenerateEinvoice extends HttpServlet {
 					  }
 					  else {
 						  int result  = this.updateEinvoiceTransactionFailure(lMhInvoiceObject, responseJson, lPaymentId);
+						  if(result != 0)
+						  {
+							  GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
+								logger.debug("Order Number :: ", lOrder);
+								lOrder.setWfAction("paymentSuccessful");
+								generatePaymentReceipt.execute(lOrder);
+						  }
 					  }
 					}										
+				}catch (Exception ex) {
+					logger.fatal("Error while verifying E-invoice - ",ex);
+				}
 				}
 
 			}
