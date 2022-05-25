@@ -119,7 +119,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						lQRCodeFilePath.append(lQRCodeFileType);
 						lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
 						File lQRCodeFile = new File(lQRCodeFilePath.toString());
-						QRCodeUtility.createQRImage(lQRCodeFile, lQRCodeText.toString(), 125, lQRCodeFileType);
+						QRCodeUtility.createQRImage(lQRCodeFile, lQRCodeText.toString(), 200, lQRCodeFileType);
 					// QRCode end
 					// add QRCode in invoiceTemplate JSON
 						invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");

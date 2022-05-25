@@ -94,8 +94,6 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 					 if(lPercentageQueryResult.get(0).get("SIGNED_QR_CODE") !=null) {
 						 lQrCode = lPercentageQueryResult.get(0).get("SIGNED_QR_CODE").toString();
 						 String lQRCodeFilePathString = null;
-							StringBuilder lQRCodeText = new StringBuilder();
-							lQRCodeText.append(lQrCode);
 							String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
 							String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
 						/*
@@ -123,7 +121,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 							lQRCodeFilePath.append(lQRCodeFileType);
 							lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
 							File lQRCodeFile = new File(lQRCodeFilePath.toString());
-							QRCodeUtility.createQRImage(lQRCodeFile, lQRCodeText.toString(), 125, lQRCodeFileType);
+							QRCodeUtility.createQRImage(lQRCodeFile, lQrCode,200, lQRCodeFileType);
 						// QRCode end
 						// add QRCode in invoiceTemplate JSON
 							invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
