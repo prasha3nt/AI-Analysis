@@ -672,7 +672,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		
 		if (IndiaPostServiceHelperImpl.isJSONArrayNotNull(trackingDetailsArr)) {
 			response.put(WorkflowConstants.DATA, formatTrackingResponseJson(trackingDetailsArr));
-			updateIndiaPostTrackingData(articleNumber, responseJson, WorkflowConstants.QUERY_UPDATE_TRACKING_DATA);
+			updateIndiaPostTrackingData(articleNumber, trackingDetailsArr, WorkflowConstants.QUERY_UPDATE_TRACKING_DATA);
 		}else if(null != trackingResponse){
 			response.put(WorkflowConstants.RESPONSE_STATUS, trackingResponse);
 		}else {
@@ -708,7 +708,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 	 * @param labelUrl
 	 * @return
 	 */
-	private void updateIndiaPostTrackingData(final String pArticleNumber, final JSONObject pResponseJson, final String pQuery) {
+	private void updateIndiaPostTrackingData(final String pArticleNumber, final JSONArray pTrackingDetailsArr, final String pQuery) {
 
 		LMDataAccessObject lmDataAccess = new LMDataAccessObject();
 		int updateStatus = 0;
@@ -716,7 +716,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			String lStrUpdate = QueryHelper.getQueryByName(pQuery);
 			List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(WorkflowConstants.IN_PROGRESS);
-			lQueryParams.add(pResponseJson.toString());
+			lQueryParams.add(pTrackingDetailsArr.toString());
 			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
 			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
 			lQueryParams.add(pArticleNumber);
