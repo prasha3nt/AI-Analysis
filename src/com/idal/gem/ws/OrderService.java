@@ -1764,4 +1764,19 @@ public class OrderService {
 		}
 		return lResponse.toString();
 	}
+	
+	@POST
+	@Path("/isSellerAmcPending")
+	public String isSellerAmcPending(String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isSellerAmcPending with value %s", pRequestData);
+		
+		JSONObject lResponse = new JSONObject();
+		IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
+		lResponse = lOIOrderServiceHelper.isSellerAmcPending(pRequestData);
+		
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving getFyTdsDetails with resposen: " + lResponse);
+		}
+		return lResponse.toString();
+	}
 }
