@@ -1,6 +1,7 @@
 package com.idal.gem.servlets;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -20,6 +21,7 @@ import org.json.JSONObject;
 
 import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
+import com.idal.gem.service.EsignServiceImpl;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
@@ -57,8 +59,8 @@ public class VerifyEsignStatus extends HttpServlet{
 
 	private void verifyEsignStatus() {
 		LoggerUtility.printDebugLog(LOGGER, "Starting verify esign status");
-		final EsignService lEsignService = new EsignService();
-		String lStrQuery = "select transaction_id, redirection_url FROM esign_transaction_log WHERE `STATUS` = ? AND method = ? AND createdOn <= now() - INTERVAL 10 MINUTE order by id desc";
+		final EsignServiceImpl lEsignService = new EsignServiceImpl();
+		String lStrQuery = "select transaction_id, request_id, redirection_url FROM esign_transaction_log WHERE `STATUS` = ? AND method = ? AND createdOn <= now() - INTERVAL 10 MINUTE order by id desc";
 		final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
 		try {
 			final List<String> lQueryParam = new ArrayList<>();
@@ -66,26 +68,29 @@ public class VerifyEsignStatus extends HttpServlet{
 			lQueryParam.add("esign");
 			final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lStrQuery, lQueryParam);
 			JSONObject lRequest = new JSONObject();
-			JSONObject lResponseJson;
+			JSONObject lResponse;
 			String lTransactionId;
+			String lRequestId;
 			String lRedirectionUrl;
-			String lResponse;
 			String lResponseCode;
 			for(final HashMap<String, Object> lResultRow : lDataList) {
 				lTransactionId = lResultRow.get(LiteralConstants.TRANSACTION_ID).toString();
 				lRequest.put(LiteralConstants.TRANSACTIONID, lTransactionId);
 				lResponse = lEsignService.getEsignedStatus(lRequest.toString());
-				lResponseJson = new JSONObject(lResponse);
-				lResponseCode = lResponseJson.optString(WorkflowConstants.RESPONSE_CODE, "");
+				lResponseCode = lResponse.optString(WorkflowConstants.RESPONSE_CODE, "");
 				if(WorkflowConstants.SUCCESS.equalsIgnoreCase(lResponseCode)) {
 					lRedirectionUrl = lResultRow.get("redirection_url").toString();
 					Map<String, String> lQueryParams = StringUtils.getQueryMap(lRedirectionUrl);
 					lRequest = new JSONObject(lQueryParams);
 					lResponse = lEsignService.getEsignedResponse(lRequest.toString());
 					LoggerUtility.printDebugLog(LOGGER, "lResponse: %s", lResponse);
+				} else if(WorkflowConstants.FAILURE.equalsIgnoreCase(lResponseCode) && !lResponse.has(WorkflowConstants.RESPONSE_MESSAGE)) {
+					lTransactionId = lResultRow.get(LiteralConstants.TRANSACTION_ID).toString();
+					lRequestId = lResultRow.get(LiteralConstants.REQUEST_ID).toString();
+					lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.FAILURE);
 				}
 			}
-		} catch (SystemException | JSONException e) {
+		} catch (SystemException | JSONException | SQLException e) {
 			LOGGER.fatal("Error while verifying status for paymentId", e);
 		}
 		
