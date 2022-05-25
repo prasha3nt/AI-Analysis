@@ -121,7 +121,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 							lQRCodeFilePath.append(lQRCodeFileType);
 							lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
 							File lQRCodeFile = new File(lQRCodeFilePath.toString());
-							QRCodeUtility.createQRImage(lQRCodeFile, lQrCode,200, lQRCodeFileType);
+							QRCodeUtility.createQRImage(lQRCodeFile, lQrCode,250, lQRCodeFileType);
 						// QRCode end
 						// add QRCode in invoiceTemplate JSON
 							invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
