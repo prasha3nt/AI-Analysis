@@ -81,7 +81,7 @@ public class GenerateEinvoice extends HttpServlet {
 		try {
 			StringBuilder lPercentageQuery = new StringBuilder();
 			lPercentageQuery.append(
-					"SELECT e.`PAYMENT_ID`,e.contract_number,e.SELLER_DETAILS,AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d/%m/%Y') AS TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,e.payment_id FROM transaction_einvoice e INNER JOIN ORDER_PAYMENT_TRANSACTION opt ON e.`PAYMENT_ID` = opt.`PAYMENT_ID`  where e.status = ? LIMIT 100");
+					"SELECT e.`PAYMENT_ID`,e.contract_number,e.SELLER_DETAILS,AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d/%m/%Y') AS TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,e.payment_id FROM transaction_einvoice e INNER JOIN ORDER_PAYMENT_TRANSACTION opt ON e.`PAYMENT_ID` = opt.`PAYMENT_ID`  where e.status = ? and e.CONTRACT_NUMBER is not null LIMIT 100");
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<String>();
 			lQueryParam.add("NEW");
@@ -133,21 +133,13 @@ public class GenerateEinvoice extends HttpServlet {
 							? "Y"
 							: "N";
 					String lStrTcDetails = lDataList.get(i).get("tc_details").toString();
-					BigDecimal lHundread = new BigDecimal(100);
 					JSONObject lTcDetailsJson = new JSONObject();
 					if (StringUtils.isNotBlank(lStrTcDetails) && !lStrTcDetails.equalsIgnoreCase("-1")) {
 						lTcDetailsJson = new JSONObject(lStrTcDetails);
 					}
-					JSONObject invoiceTemplateJson = new JSONObject();
-					BigDecimal lPercentageCharge = null;
-					BigDecimal lPercentageCGST = null;
-					BigDecimal lPercentageSGST = null;
-					BigDecimal lPercentageIGST = null;
-					BigDecimal lPercentageCESS = null;
 					BigDecimal lCGST = null;
 					BigDecimal lSGST = null;
 					BigDecimal lIGST = null;
-					BigDecimal lCESS = null;
 					BigDecimal lTransactionCharge = null;
 					BigDecimal lTotalTransactionCharge = null;
 					BigDecimal lEinvoiceTotalTransactionCharge = null;
@@ -157,16 +149,6 @@ public class GenerateEinvoice extends HttpServlet {
 						JSONObject lNetTransactionDetails = lTcDetailsJson.getJSONObject("net_transaction_details");
 						if (lIsTcApplicable.equalsIgnoreCase("Y")) {
 							JSONObject lOrderTcDetailsJson = lTcDetailsJson.getJSONObject("order_transaction_details");
-							lPercentageCharge = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CHARGE").toString())
-									.multiply(lHundread).setScale(2);
-							lPercentageCGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CSGT").toString())
-									.multiply(lHundread).setScale(2);
-							lPercentageSGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_SGST").toString())
-									.multiply(lHundread).setScale(2);
-							lPercentageIGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_IGST").toString())
-									.multiply(lHundread).setScale(2);
-							lPercentageCESS = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CESS").toString())
-									.multiply(lHundread).setScale(2);
 							lTransactionCharge = new BigDecimal(
 									lOrderTcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2,
 											BigDecimal.ROUND_HALF_EVEN);
@@ -175,8 +157,6 @@ public class GenerateEinvoice extends HttpServlet {
 							lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,
 									BigDecimal.ROUND_HALF_EVEN);
 							lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2,
-									BigDecimal.ROUND_HALF_EVEN);
-							lCESS = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2,
 									BigDecimal.ROUND_HALF_EVEN);
 							if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
 							lTotalTransactionCharge = new BigDecimal(
