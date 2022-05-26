@@ -201,6 +201,7 @@ public class OemServiceImpl implements IOemService {
 			} else {
 				lResponse = lValidatedJson;
 			}
+			lResponse.put("tds_certificate_uploaded", lUploadTdsCertificatePopup);
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getOemSubscriptionDetails : ", e);
 			try {
