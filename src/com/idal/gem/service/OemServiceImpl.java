@@ -121,22 +121,22 @@ public class OemServiceImpl implements IOemService {
 			//GEMFMT-1943
 			final JSONObject lValidatedJson = this.validateGetOemSubscriptionDetailsJson(pInputDetails);
 			if (JSONUtility.isSuccessResponse(lValidatedJson) && lPreviousTdsCertificateUploaded) {
-				JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
-				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				StringBuilder lOemSubscriptionDetailsQuery = new StringBuilder();
+				final JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
+				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				final StringBuilder lOemSubscriptionDetailsQuery = new StringBuilder();
 				lOemSubscriptionDetailsQuery.append("select * from oem_subscription_details ");
 				lOemSubscriptionDetailsQuery.append("where arx_seller_id = ? and isActive = ? order by subscription_end_date");
-				List lOemSubscriptionDetailsQueryParam = new ArrayList<>();
+				final List lOemSubscriptionDetailsQueryParam = new ArrayList<>();
 				lOemSubscriptionDetailsQueryParam.add(lRequestJson.getString("arx_seller_id"));
 				lOemSubscriptionDetailsQueryParam.add(true);
-				List<HashMap<String, Object>> lDataList = lmDataAccessObject
+				final List<HashMap<String, Object>> lDataList = lmDataAccessObject
 						.fetchValues(lOemSubscriptionDetailsQuery.toString(), lOemSubscriptionDetailsQueryParam);
 				boolean isDataAlreadyExist = false;
 				JSONObject lDataJson = new JSONObject();
 				if (StringUtils.isNotEmpty(lDataList)) {
 					isDataAlreadyExist = true;
 					HashMap<String, Object> lDataMap;
-					JSONObject lRenewDataJson = new JSONObject();
+					final JSONObject lRenewDataJson = new JSONObject();
 					for (int index = 0; index < lDataList.size(); index++) {
 						lDataMap = lDataList.get(index);
 						if (index == 0) {
@@ -145,7 +145,7 @@ public class OemServiceImpl implements IOemService {
 							lDataJson.put(LiteralConstants.SUBSCRIPTION_AMOUNT, lDataMap.get(LiteralConstants.SUBSCRIPTION_AMOUNT));
 							lDataJson.put(LiteralConstants.SUBSCRIPTION_START_DATE,
 									StringUtils.getDateAsString((Date) lDataMap.get(LiteralConstants.SUBSCRIPTION_START_DATE)));
-							String subscriptionEndDate = StringUtils
+							final String subscriptionEndDate = StringUtils
 									.getDateAsString((Date) lDataMap.get(LiteralConstants.SUBSCRIPTION_END_DATE));
 							lDataJson.put(LiteralConstants.SUBSCRIPTION_END_DATE, subscriptionEndDate);
 							lDataJson.put(LiteralConstants.ISACTIVE, lDataMap.get(LiteralConstants.ISACTIVE));
@@ -154,11 +154,11 @@ public class OemServiceImpl implements IOemService {
 							lDataJson.put(LiteralConstants.WFSTAGE, lDataMap.get(LiteralConstants.WFSTAGE));
 							lDataJson.put(LiteralConstants.WFSTATUS, lDataMap.get(LiteralConstants.WFSTATUS));
 							lDataJson.put("isDataAlreadyExist", isDataAlreadyExist);
-							int indexOfT = subscriptionEndDate.indexOf("T");
-							LocalDate currentDate = LocalDate.now();
-							LocalDate expiryDate = LocalDate.parse(subscriptionEndDate.substring(0, indexOfT));
-							Duration diff = Duration.between(currentDate.atStartOfDay(), expiryDate.atStartOfDay());
-							long diffDays = diff.toDays();
+							final int indexOfT = subscriptionEndDate.indexOf("T");
+							final LocalDate currentDate = LocalDate.now();
+							final LocalDate expiryDate = LocalDate.parse(subscriptionEndDate.substring(0, indexOfT));
+							final Duration diff = Duration.between(currentDate.atStartOfDay(), expiryDate.atStartOfDay());
+							final long diffDays = diff.toDays();
 							if (diffDays <= 30) {
 								lDataJson.put("renew", "true");
 								lDataJson.put("renew_data", lRenewDataJson);
