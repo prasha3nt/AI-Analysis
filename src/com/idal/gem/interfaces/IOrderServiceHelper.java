@@ -54,4 +54,6 @@ public interface IOrderServiceHelper {
 	public void rollBackOrders(Order pOrder, LMDataAccessObject pLMDataAccessObject) throws Exception;
 
 	public JSONObject getFyTdsDetails(String pRequestData);
+
+	public JSONObject isSellerAmcPending(String pRequestData);
 }

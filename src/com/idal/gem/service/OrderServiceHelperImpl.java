@@ -28,6 +28,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.ErrorMessageConstants;
 import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.StageCaptionConstants;
 import com.idal.gem.constants.StatusCaptionConstants;
@@ -1121,6 +1122,39 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 
 		LoggerUtility.printDebugLog(LOGGER, "Leaving in getFyTdsDetails lResponse : %s", lResponse);
+		return lResponse;
+	}
+
+	@Override
+	public JSONObject isSellerAmcPending(String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isSellerAmcPending : %s", pRequestData);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final JSONObject lRequest = new JSONObject(pRequestData);
+			final String lContractNumber = lRequest.optString(LiteralConstants.CONTRACT_NUMBER, null);
+			if (StringUtils.isNotBlank(lContractNumber)) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				final OrderServiceImpl lOrderImpl = new OrderServiceImpl();
+				final Order lOrder = lOrderImpl.getOrder(lContractNumber);
+				final RevenueServiceImpl lRevenueServiceImpl = new RevenueServiceImpl();
+				final String lPanNumber = lOrder.getPanNumber();
+				final String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
+				final Map<String, Object> lResultMap= lRevenueServiceImpl.isSellerAmcPending(lPanNumber, lFinancialYear);
+				lResponse.put("isSellerAmcPending", (boolean) lResultMap.get("result"));
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
+			}
+		} catch (JSONException | SystemException e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal(String.format("JSONException in isSellerAmcPending ::  %s", e1.getMessage()));
+			}
+		}
+
+		LoggerUtility.printDebugLog(LOGGER, "Leaving in isSellerAmcPending lResponse : %s", lResponse);
 		return lResponse;
 	}
 }
