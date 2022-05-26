@@ -1764,4 +1764,14 @@ public class OrderService {
 		}
 		return lResponse.toString();
 	}
+	
+	@POST
+	@Path("/isSellerAmcPending")
+	public String isSellerAmcPending(String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isSellerAmcPending with value %s", pRequestData);
+		IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
+		JSONObject lResponse = lOIOrderServiceHelper.isSellerAmcPending(pRequestData);
+		LoggerUtility.printDebugLog(LOGGER, "leaving isSellerAmcPending with respomse %s", lResponse);
+		return lResponse.toString();
+	}
 }

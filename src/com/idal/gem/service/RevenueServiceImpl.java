@@ -35,6 +35,7 @@ import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
@@ -49,22 +50,22 @@ import com.polaris.tools.LMDataAccessObject;
  *
  */
 public class RevenueServiceImpl implements IRevenueService {
-	private static final Logger logger = LogManager.getLogger(RevenueServiceImpl.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(RevenueServiceImpl.class.getName());
 
 	@Override
 	public boolean isSellerPaidAmc(String pPanNumber, String pFinancialYear) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in isSellerPaidAmc : pPanNumber : " + pPanNumber + " : pFinancialYear : " + pFinancialYear);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in isSellerPaidAmc : pPanNumber : " + pPanNumber + " : pFinancialYear : " + pFinancialYear);
 		}
 		boolean isSellerPaidAmc = false;
 		try {
 			isSellerPaidAmc = (Boolean) this.isRecordPresent(pPanNumber, pFinancialYear ,"Success").get("result");
 		} catch (Exception e) {
-			logger.fatal("Exception in isSellerPaidAmc : ", e);
+			LOGGER.fatal("Exception in isSellerPaidAmc : ", e);
 			throw new SystemException("101","Exception in isSellerPaidAmc : " + e.getMessage());
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving isSellerPaidAmc : isSellerPaidAmc : " + isSellerPaidAmc);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving isSellerPaidAmc : isSellerPaidAmc : " + isSellerPaidAmc);
 		}
 		return isSellerPaidAmc;
 	}
@@ -91,27 +92,23 @@ public class RevenueServiceImpl implements IRevenueService {
 	
 	@Override
 	public Map<String, Object> isSellerAmcPending(String pPanNumber, String pFinancialYear) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in isSellerAmcPending : pPanNumber : " + pPanNumber + " : pFinancialYear : " + pFinancialYear);
-		}
-		Map<String, Object>  isSellerAmcPendingDetails = new HashMap<String, Object>();
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isSellerAmcPending : pPanNumber : %s : pFinancialYear : %s", pPanNumber, pFinancialYear);
+		Map<String, Object>  isSellerAmcPendingDetails = new HashMap<>();
 		isSellerAmcPendingDetails.put("result", false);
 		try {
 			isSellerAmcPendingDetails = this.isRecordPresent(pPanNumber, pFinancialYear, "Pending");
 		} catch (Exception e) {
-			logger.fatal("Exception in isSellerAmcPending : ", e);
+			LOGGER.fatal("Exception in isSellerAmcPending : ", e);
 			throw new SystemException("101","Exception in isSellerAmcPending : " + e.getMessage());
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving isSellerAmcPending : isSellerAmcPendingDetails : " + isSellerAmcPendingDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isSellerAmcPending : isSellerAmcPendingDetails : %s", isSellerAmcPendingDetails);
 		return isSellerAmcPendingDetails;
 	}
 
 	@Override
 	public String getOrderTotalForCurrentFinancialYear(String pPanNumber, String pAmcFy) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getOrderTotalForCurrentFinancialYear : pPanNumber : " + pPanNumber
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getOrderTotalForCurrentFinancialYear : pPanNumber : " + pPanNumber
 					+ " : pAmcFy : " + pAmcFy);
 		}
 		String lTotalValueQuery = "select sum(total_value) as totalAmount from `ot_seller_amc_ledger_master` where pan_number = ? and amc_fy = ? and is_active = ?";
@@ -128,19 +125,19 @@ public class RevenueServiceImpl implements IRevenueService {
 				lTotalAmount = lDataList.get(0).get("totalAmount").toString();
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in getOrderTotalForCurrentFinancialYear : ", e);
+			LOGGER.fatal("Exception in getOrderTotalForCurrentFinancialYear : ", e);
 			throw new SystemException("101","Exception in getOrderTotalForCurrentFinancialYear : "+ e.getMessage());
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving getOrderTotalForCurrentFinancialYear : lTotalAmount : " + lTotalAmount);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving getOrderTotalForCurrentFinancialYear : lTotalAmount : " + lTotalAmount);
 		}
 		return lTotalAmount;
 	}
 
 	@Override
 	public JSONObject createSellerAmcDetails(SellerAmcDetails pSellerAmcDetails) throws JSONException, SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in createSellerAmcDetails : pSellerAmcDetails : " + pSellerAmcDetails);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in createSellerAmcDetails : pSellerAmcDetails : " + pSellerAmcDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
@@ -165,19 +162,19 @@ public class RevenueServiceImpl implements IRevenueService {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
-			logger.fatal("Exception in createSellerAmcDetails : ", e);
+			LOGGER.fatal("Exception in createSellerAmcDetails : ", e);
 			throw new SystemException("Exception while creating amc detail: ", e.getMessage());
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving createSellerAmcDetails : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving createSellerAmcDetails : lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
 
 	@Override
 	public JSONObject updateSellerAmcDetails(SellerAmcDetails pSellerAmcDetails) throws SystemException, JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in updateSellerAmcDetails : pSellerAmcDetails : " + pSellerAmcDetails);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in updateSellerAmcDetails : pSellerAmcDetails : " + pSellerAmcDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
@@ -200,19 +197,19 @@ public class RevenueServiceImpl implements IRevenueService {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
-			logger.fatal("Exception in updateSellerAmcDetails : ", e);
+			LOGGER.fatal("Exception in updateSellerAmcDetails : ", e);
 			throw new SystemException("Error occured updateSellerAmcDetails" ,e.getMessage());
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving updateSellerAmcDetails : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving updateSellerAmcDetails : lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
 
 	@Override
 	public JSONObject createSellerAmcLedgerMaster(SellerAmcLedgerMaster pSellerAmcLedgerMaster) throws JSONException, SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug(
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug(
 					"Entering in createSellerAmcLedgerMaster : pSellerAmcLedgerMaster : " + pSellerAmcLedgerMaster);
 		}
 		JSONObject lResponse = new JSONObject();
@@ -236,19 +233,19 @@ public class RevenueServiceImpl implements IRevenueService {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
-			logger.fatal("Exception in createSellerAmcLedgerMaster : ", e);
+			LOGGER.fatal("Exception in createSellerAmcLedgerMaster : ", e);
 			throw new SystemException("Exception while creating amc ledger detail: ", e.getMessage());
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving createSellerAmcLedgerMaster : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving createSellerAmcLedgerMaster : lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
 
 	@Override
 	public JSONObject updateSellerAmcLedgerMaster(SellerAmcLedgerMaster pSellerAmcLedgerMaster) throws JSONException, SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug(
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug(
 					"Entering in updateSellerAmcLedgerMaster : pSellerAmcLedgerMaster : " + pSellerAmcLedgerMaster);
 		}
 		JSONObject lResponse = new JSONObject();
@@ -277,19 +274,19 @@ public class RevenueServiceImpl implements IRevenueService {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
-			logger.fatal("Exception in updateSellerAmcLedgerMaster : ", e);
+			LOGGER.fatal("Exception in updateSellerAmcLedgerMaster : ", e);
 			throw new SystemException("Error occured updateSellerAmcLedgerMaster" ,e.getMessage());
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving updateSellerAmcLedgerMaster : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving updateSellerAmcLedgerMaster : lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
 
 	@Override
 	public boolean isExemptedFromTc(Order pOrder) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in isExemptedFromTc : pOrder : " + pOrder);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in isExemptedFromTc : pOrder : " + pOrder);
 		}
 		boolean isExemptedFromTc = false;
 		String[] lTcExemptedCategories = ConfigReader.getProperty("tcExemptedCategories").split(",");
@@ -302,16 +299,16 @@ public class RevenueServiceImpl implements IRevenueService {
 				}
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving isExemptedFromTc : " + isExemptedFromTc);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving isExemptedFromTc : " + isExemptedFromTc);
 		}
 		return isExemptedFromTc;
 	}
 
 	@Override
 	public JSONObject getAmcAndTransactionChargeDetails(Map<String, Object> pRequestMap) throws JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getAmcAndTransactionChargeDetails : pRequestMap : " + pRequestMap);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getAmcAndTransactionChargeDetails : pRequestMap : " + pRequestMap);
 		}
 		JSONObject lResponse = new JSONObject();
 		Boolean lIsAmcRequired = (Boolean) pRequestMap.get("isAmcRequired");
@@ -406,11 +403,11 @@ public class RevenueServiceImpl implements IRevenueService {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Exception while calculating transaction charges");
-			logger.fatal("Exception in getAmcAndTransactionChargeDetails : ", e);
+			LOGGER.fatal("Exception in getAmcAndTransactionChargeDetails : ", e);
 		}
 
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving getAmcAndTransactionChargeDetails : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving getAmcAndTransactionChargeDetails : lResponse : " + lResponse);
 		}
 
 		return lResponse;
@@ -469,8 +466,8 @@ public class RevenueServiceImpl implements IRevenueService {
 
 	private JSONArray getTrasactionCharges(BigDecimal pAmount, String pOfferingType, String pRuleType,
 			List<HashMap<String, Object>> pTransactionChargeRules) throws JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getTrasactionCharges : pAmount : " + pAmount + " : pOfferingType : "
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getTrasactionCharges : pAmount : " + pAmount + " : pOfferingType : "
 					+ pOfferingType + " : pRuleType : " + pRuleType);
 		}
 
@@ -508,8 +505,8 @@ public class RevenueServiceImpl implements IRevenueService {
 			}
 		}
 
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving getTrasactionCharges : lTransactionChargeDetails : " + lTransactionChargeDetails);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving getTrasactionCharges : lTransactionChargeDetails : " + lTransactionChargeDetails);
 		}
 
 		return lTransactionChargeDetails;
@@ -552,8 +549,8 @@ public class RevenueServiceImpl implements IRevenueService {
 
 	@Override
 	public void sendAmcAndTcNotificationToSeller(JSONObject pMailDetailJson, String pPaymentStatus, String pFinancialYear) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in sendAmcAndTcNotificationToSeller : pMailDetailJson : " + pMailDetailJson
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in sendAmcAndTcNotificationToSeller : pMailDetailJson : " + pMailDetailJson
 					+ " : pPaymentStatus : " + pPaymentStatus);
 		}
 		try {
@@ -593,18 +590,18 @@ public class RevenueServiceImpl implements IRevenueService {
 				}
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in sendAmcAndTcNotificationToSeller : ", e);
+			LOGGER.fatal("Exception in sendAmcAndTcNotificationToSeller : ", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving sendAmcAndTcNotificationToSeller : ");
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving sendAmcAndTcNotificationToSeller : ");
 		}
 	}
 
 	@Override
 	public SellerTdsLedgerMaster sellerTdsLedgerMaster(String pOrgId, String pReferenceNumber, BigDecimal pBaseAmount,
 			String pPanNumber, boolean pPerformInsertion, String pPaymentId, String pFinancialYear, boolean pIsEpbgTransaction) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in sellerTdsLedgerMaster : pOrgId : " + pOrgId + " : pReferenceNumber : "
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in sellerTdsLedgerMaster : pOrgId : " + pOrgId + " : pReferenceNumber : "
 					+ pReferenceNumber + " : pBaseAmount : " + pBaseAmount + ": pPanNumber : " + pPanNumber);
 		}
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -695,11 +692,11 @@ public class RevenueServiceImpl implements IRevenueService {
 			}
 
 		} catch (Exception e) {
-			logger.debug("Exception in sellerTdsLedgerMaster : " + e);
+			LOGGER.debug("Exception in sellerTdsLedgerMaster : " + e);
 			throw new SystemException("Exception in sellerTdsLedgerMaster : ", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving sellerTdsLedgerMaster : pOrgId : " + pOrgId + " : pReferenceNumber : "
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving sellerTdsLedgerMaster : pOrgId : " + pOrgId + " : pReferenceNumber : "
 					+ pReferenceNumber + " : pBaseAmount : " + pBaseAmount);
 		}
 
@@ -708,8 +705,8 @@ public class RevenueServiceImpl implements IRevenueService {
 
 	private boolean updateCurrentAndLastAccumulatedAmount(String pPanNumber, String pFinancialYear,
 			SellerTdsDetails pSellerTdsDetails, LMDataAccessObject pLMDataAccessObject) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering updateCurrentAndLastAccumulatedAmount : pPanNumber : " + pPanNumber
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering updateCurrentAndLastAccumulatedAmount : pPanNumber : " + pPanNumber
 					+ " : pFinancialYear : " + pFinancialYear + " : pSellerTdsDetails : " + pSellerTdsDetails);
 		}
 		try {
@@ -755,8 +752,8 @@ public class RevenueServiceImpl implements IRevenueService {
 
 	public boolean createSellerTdsLedgerMaster(SellerTdsLedgerMaster pSellerTdsLedgerMaster,
 			LMDataAccessObject pLMDataAccessObject) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug(
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug(
 					"Entering in createSellerTdsLedgerMaster : pSellerTdsLedgerMaster : " + pSellerTdsLedgerMaster);
 		}
 		boolean isSellerTdsLedgerMasterCreated = false;
@@ -783,11 +780,11 @@ public class RevenueServiceImpl implements IRevenueService {
 			}
 			isSellerTdsLedgerMasterCreated = (lResult != 0);
 		} catch (Exception e) {
-			logger.fatal("Exception in createSellerTdsLedgerMaster : ", e);
+			LOGGER.fatal("Exception in createSellerTdsLedgerMaster : ", e);
 			throw new SystemException("Error while creating seller ledger details", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving createSellerTdsLedgerMaster : isSellerTdsLedgerMasterCreated : "
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving createSellerTdsLedgerMaster : isSellerTdsLedgerMasterCreated : "
 					+ isSellerTdsLedgerMasterCreated);
 		}
 
@@ -800,8 +797,8 @@ public class RevenueServiceImpl implements IRevenueService {
 
 	public SellerTdsDetails isTdsLimitReached(String pOrgId, String pFinancialYear,
 			LMDataAccessObject pLMDataAccessObject, String pPanNumber) throws Exception {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in  isTdsLimitReached: pOrgId : " + pOrgId + " :pFinancialYear: " + pFinancialYear
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in  isTdsLimitReached: pOrgId : " + pOrgId + " :pFinancialYear: " + pFinancialYear
 					+ " :pPanNumber: " + pPanNumber);
 		}
 		String lSellerTdsDetailsQuery = QueryHelper.getQueryByName("select_ot_seller_tds_details");
@@ -831,8 +828,8 @@ public class RevenueServiceImpl implements IRevenueService {
 
 	public boolean createSellerTdsDetail(SellerTdsDetails pSellerTdsDetails, LMDataAccessObject pLMDataAccessObject)
 			throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in createSellerTdsDetail : pSellerTdsDetails : " + pSellerTdsDetails);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in createSellerTdsDetail : pSellerTdsDetails : " + pSellerTdsDetails);
 		}
 		boolean isSellerTdsDetailsCreated = false;
 		try {
@@ -852,19 +849,19 @@ public class RevenueServiceImpl implements IRevenueService {
 			}
 			isSellerTdsDetailsCreated = (lResult != 0);
 		} catch (Exception e) {
-			logger.fatal("Exception in createSellerTdsDetail : ", e);
+			LOGGER.fatal("Exception in createSellerTdsDetail : ", e);
 			throw new SystemException("Exception while creating seller tds detail: ", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving createSellerTdsDetail : isSellerTdsDetailsCreated : " + isSellerTdsDetailsCreated);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving createSellerTdsDetail : isSellerTdsDetailsCreated : " + isSellerTdsDetailsCreated);
 		}
 		return isSellerTdsDetailsCreated;
 	}
 
 	public boolean updateSellerTdsLedgerMaster(SellerTdsLedgerMaster pSellerTdsLedgerMaster,
 			LMDataAccessObject pLMDataAccessObject) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in updateSellerTdsLedgerMaster: pSellerTdsLedgerMaster : " + pSellerTdsLedgerMaster);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in updateSellerTdsLedgerMaster: pSellerTdsLedgerMaster : " + pSellerTdsLedgerMaster);
 		}
 		int lResult = 0;
 		try {
@@ -888,19 +885,19 @@ public class RevenueServiceImpl implements IRevenueService {
 				throw new Exception("Exception while updating seller tds ledger pSellerTdsLedgerMaster: " + pSellerTdsLedgerMaster);
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in updateSellerTdsLedgerMaster : ", e);
+			LOGGER.fatal("Exception in updateSellerTdsLedgerMaster : ", e);
 			throw new SystemException("Exception while updating seller tds ledger", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving updateSellerTdsLedgerMaster : lResponse : " + lResult);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving updateSellerTdsLedgerMaster : lResponse : " + lResult);
 		}
 		return !(lResult == 0);
 	}
 
 	public boolean updateSellerTdsDetails(SellerTdsDetails pSellerTdsDetails, LMDataAccessObject pLMDataAccessObject)
 			throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in updateSellerTdsDetails : pSellerTdsDetails : " + pSellerTdsDetails);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in updateSellerTdsDetails : pSellerTdsDetails : " + pSellerTdsDetails);
 		}
 		int lResult = 0;
 		try {
@@ -922,11 +919,11 @@ public class RevenueServiceImpl implements IRevenueService {
 			}
 			
 		} catch (Exception e) {
-			logger.fatal("Exception in updateSellerAmcDetails : ", e);
+			LOGGER.fatal("Exception in updateSellerAmcDetails : ", e);
 			throw new SystemException("Exception while updating seller tds details", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving updateSellerAmcDetails : lResult : " + lResult);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving updateSellerAmcDetails : lResult : " + lResult);
 		}
 		return !(lResult == 0);
 	}
@@ -934,8 +931,8 @@ public class RevenueServiceImpl implements IRevenueService {
 	@Override
 	public boolean sellerTdsTransactionStatusHandler(String pOrgId, String pReferenceNumber, String pStatus,
 			String pPaymentId, String pPanNumber, String pFinancialYear) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in  sellerTdsTransactionStatusHandler: pOrgId : " + pOrgId + " : pReferenceNumber: "
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in  sellerTdsTransactionStatusHandler: pOrgId : " + pOrgId + " : pReferenceNumber: "
 					+ pReferenceNumber + " : pStatus : " + pStatus + " : pPaymentId : " + pPaymentId);
 		}
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
@@ -991,8 +988,8 @@ public class RevenueServiceImpl implements IRevenueService {
 
 					boolean result = this.updateSellerTdsLedgerMaster(lSellerTdsLedgerMaster, lMDataAccessObject);
 
-					if (logger.isDebugEnabled()) {
-						logger.debug("Leaving  sellerTdsTransactionStatusHandler: lSellerTdsLedgerMaster: "
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("Leaving  sellerTdsTransactionStatusHandler: lSellerTdsLedgerMaster: "
 								+ lSellerTdsLedgerMaster);
 					}
 					return result;
@@ -1001,7 +998,7 @@ public class RevenueServiceImpl implements IRevenueService {
 				throw new Exception("Record not found for reference number " + pReferenceNumber);
 			}
 		} catch (Exception e) {
-			logger.debug("Exception in  sellerTdsTransactionStatusHandler: " + e);
+			LOGGER.debug("Exception in  sellerTdsTransactionStatusHandler: " + e);
 			throw new SystemException("Error in sellerTdsTransactionStatusHandler while updating status", e);
 		}
 
@@ -1108,8 +1105,8 @@ public class RevenueServiceImpl implements IRevenueService {
 
 	@Override
 	public boolean isTransactionInitiated(String pContractNumber) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in isTransactionInitiated : pContractNumber : " + pContractNumber );
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in isTransactionInitiated : pContractNumber : " + pContractNumber );
 		}
 		boolean lResult = false;
 		try {
@@ -1125,20 +1122,20 @@ public class RevenueServiceImpl implements IRevenueService {
 				throw new Exception("Error while fetching trnasction details");
 			}
 		} catch (Exception e) {
-			logger.debug("Exception in  isTransactionInitiated: " + e);
+			LOGGER.debug("Exception in  isTransactionInitiated: " + e);
 			throw new SystemException("Error in isTransactionInitiated while fetching data", e);
 		}
 		
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving isTransactionInitiated : pContractNumber : " + pContractNumber + " lResult: " + lResult);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving isTransactionInitiated : pContractNumber : " + pContractNumber + " lResult: " + lResult);
 		}
 		
 		return lResult;
 	}
 	@Override
 	public boolean isCabOrderAutoAcceptedTc(Order pOrder) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in isCabOrderAutoAcceptedTc : pOrder : " + pOrder);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in isCabOrderAutoAcceptedTc : pOrder : " + pOrder);
 		}
 		boolean cabOrderAutoAcceptedCategories = false;
 		String[] lcabOrderAutoAcceptedCategories = ConfigReader.getProperty("cabOrderAutoAcceptedCategories").split(",");
@@ -1153,16 +1150,16 @@ public class RevenueServiceImpl implements IRevenueService {
 			}
 		 }
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving isCabOrderAutoAcceptedTc : " + cabOrderAutoAcceptedCategories);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving isCabOrderAutoAcceptedTc : " + cabOrderAutoAcceptedCategories);
 		}
 		return cabOrderAutoAcceptedCategories;
 	}
 
 	@Override
 	public JSONObject insertTransactionEinvoiceData(Order pOrder, LMDataAccessObject pLMDataAccessObject) throws JSONException, SystemException {
-	if (logger.isDebugEnabled()) {
-		logger.debug("Entering in insertTransactionEinvoiceData : pOrder : " + pOrder);
+	if (LOGGER.isDebugEnabled()) {
+		LOGGER.debug("Entering in insertTransactionEinvoiceData : pOrder : " + pOrder);
 	}
 	JSONObject lResponse = new JSONObject();
 	try {
@@ -1180,12 +1177,12 @@ public class RevenueServiceImpl implements IRevenueService {
 		}
 		lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 	} catch (Exception e) {
-		logger.fatal("Exception in insertTransactionEinvoiceData : ", e);
+		LOGGER.fatal("Exception in insertTransactionEinvoiceData : ", e);
 		lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 		throw new SystemException("Exception while insertTransactionEinvoiceData : ", e);
 	}
-	if (logger.isDebugEnabled()) {
-		logger.debug("Leaving insertTransactionEinvoiceData : insertTransactionEinvoiceData : " + pOrder);
+	if (LOGGER.isDebugEnabled()) {
+		LOGGER.debug("Leaving insertTransactionEinvoiceData : insertTransactionEinvoiceData : " + pOrder);
 	}
 	return lResponse;
   }
