@@ -100,26 +100,26 @@ public class OemServiceImpl implements IOemService {
 		try {
 			//GEMFMT-1943
 			boolean lPreviousTdsCertificateUploaded=true;
-			JSONObject lRequest = new JSONObject(pInputDetails);
-			String lArxSellerId = lRequest.optString("arx_seller_id");
-			String[] lOemTdsCutoff = ConfigReader.getProperty("NEW_OEM_DASHBOARD_TDS_CUTOFF").split("T");
+			final JSONObject lRequest = new JSONObject(pInputDetails);
+			final String lArxSellerId = lRequest.optString("arx_seller_id");
+			final String[] lOemTdsCutoff = ConfigReader.getProperty("NEW_OEM_DASHBOARD_TDS_CUTOFF").split("T");
 			
 			if (StringUtils.isNotBlank(lArxSellerId)) {
-				String lSelectInvoiceNum = QueryHelper.getQueryByName("tds_document_upload_check_for_oem");
-				List<String> lInputParam = new ArrayList<>();
+				final String lSelectInvoiceNum = QueryHelper.getQueryByName("tds_document_upload_check_for_oem");
+				final List<String> lInputParam = new ArrayList<>();
 				lInputParam.add(lArxSellerId);
 				lInputParam.add("Success");
 				lInputParam.add(lOemTdsCutoff[0]);
 				lInputParam.add("Y");
-				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lSelectInvoiceNum, lInputParam);
+				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lSelectInvoiceNum, lInputParam);
 				if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
 					lPreviousTdsCertificateUploaded = false;
 				}
 				
 			}
 			//GEMFMT-1943
-			JSONObject lValidatedJson = this.validateGetOemSubscriptionDetailsJson(pInputDetails);
+			final JSONObject lValidatedJson = this.validateGetOemSubscriptionDetailsJson(pInputDetails);
 			if (JSONUtility.isSuccessResponse(lValidatedJson) && lPreviousTdsCertificateUploaded) {
 				JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
