@@ -102,12 +102,15 @@ public class OemServiceImpl implements IOemService {
 			boolean lPreviousTdsCertificateUploaded=true;
 			JSONObject lRequest = new JSONObject(pInputDetails);
 			String lArxSellerId = lRequest.optString("arx_seller_id");
+			String[] lOemTdsCutoff = ConfigReader.getProperty("NEW_OEM_DASHBOARD_TDS_CUTOFF").split("T");
 			
 			if (StringUtils.isNotBlank(lArxSellerId)) {
 				String lSelectInvoiceNum = QueryHelper.getQueryByName("tds_document_upload_check_for_oem");
 				List<String> lInputParam = new ArrayList<>();
 				lInputParam.add(lArxSellerId);
 				lInputParam.add("Success");
+				lInputParam.add(lOemTdsCutoff[0]);
+				lInputParam.add("Y");
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lSelectInvoiceNum, lInputParam);
 				if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
