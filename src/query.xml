@@ -977,4 +977,10 @@
 		select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE, PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS, tds_amount, DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS FROM OEM_PAYMENT_TRANSACTION where PAYMENT_ID = ?
 	]]>
 	</query>
+	<!-- GEMFMT-1949 -->
+	<query name="reqest_date_for_tds_document_not_uploaded">
+	<![CDATA[
+		SELECT a.REQUEST_DATE FROM oem_payment_transaction a JOIN oem_subscription_details b WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND CURDATE() <= DATE_ADD(a.REQUEST_DATE, INTERVAL 1 MONTH) AND a.tds_certificate_document_path IS NULL AND a.BUYER_ID =? AND a.TRANSACTION_STATUS =? AND a.REQUEST_DATE>=? AND b.isActive=? LIMIT 1;
+	]]>
+	</query>
 </queries>

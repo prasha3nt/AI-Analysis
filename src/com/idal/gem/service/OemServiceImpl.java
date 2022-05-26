@@ -98,6 +98,27 @@ public class OemServiceImpl implements IOemService {
 
 		JSONObject lResponse = new JSONObject();
 		try {
+			//GEMFMT-1949
+			boolean lUploadTdsCertificatePopup=true;
+			final JSONObject lRequest = new JSONObject(pInputDetails);
+			final String lArxSellerId = lRequest.optString("arx_seller_id");
+			final String[] lOemTdsCutoff = ConfigReader.getProperty("NEW_OEM_DASHBOARD_TDS_CUTOFF").split("T");
+			
+			if (StringUtils.isNotBlank(lArxSellerId)) {
+				final String lRequestDate = QueryHelper.getQueryByName("reqest_date_for_tds_document_not_uploaded");
+				final List<String> lInputParam = new ArrayList<>();
+				lInputParam.add(lArxSellerId);
+				lInputParam.add("Success");
+				lInputParam.add(lOemTdsCutoff[0]);
+				lInputParam.add("Y");
+				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lRequestDate, lInputParam);
+				if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
+					lUploadTdsCertificatePopup = false;
+				}
+				
+			}
+			//GEMFMT-1949
 			JSONObject lValidatedJson = this.validateGetOemSubscriptionDetailsJson(pInputDetails);
 			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
 				JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
