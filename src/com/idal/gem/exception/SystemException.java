@@ -101,7 +101,6 @@ public class SystemException extends Exception {
 
 	public static JSONArray getListException(SystemException systemException) {
 		JSONArray response = new JSONArray();
-		JSONObject jsonObj = new JSONObject();
 		try {
 			for (int i = 0; i < systemException.getListException().size(); i++) {
 				JSONObject responseObj = new JSONObject();
@@ -114,6 +113,11 @@ public class SystemException extends Exception {
 			logger.fatal("Error while getting list of exceptions from SystemException " + e.getMessage());
 		}
 		return response;
+	}
+	
+	public SystemException(String message) {
+		this.message = message;
+		logger.fatal(message);
 	}
 
 }

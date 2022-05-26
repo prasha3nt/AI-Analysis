@@ -803,5 +803,47 @@
 	]]>
 	</query>
 	<!-- END Changes for Integration with India Post - GEMFMT-1804 -->
-	
+	<query name="seller_buyer_order_organization_data_incident">
+	<![CDATA[
+		SELECT A.contract_number,A.buyer_arx_user_id,A.buyer_post_id,A.buyer_parent_id,A.buyer_organizationName,B.arx_seller_id,B.organization_id as seller_organization_id,B.status,B.totalValue,B.offering_type ,C.organization_name as seller_organizationName, B.createOn FROM `buyer` A
+		 INNER JOIN `ORDER` B on A.contract_number = B.contract_number INNER JOIN `seller` C on B.contract_number = C.contract_number 
+	]]>
+	</query>
+	<query name="seller_buyer_order_organization_data_incident_count">
+	<![CDATA[
+		SELECT count(1) as no_of_records FROM `buyer` A INNER JOIN `ORDER` B on A.contract_number = B.contract_number INNER JOIN `seller` C on B.contract_number = C.contract_number 
+	]]>
+	</query>
+	<query name="seller_buyer_order_organization_data_incident_by_organization_id">
+	<![CDATA[
+		SELECT A.contract_number,A.buyer_arx_user_id,A.buyer_post_id,A.buyer_parent_id,A.buyer_organizationName,B.arx_seller_id,B.organization_id as seller_organization_id,B.status,B.totalValue,B.offering_type,C.organization_name as seller_organizationName, B.createOn FROM  `buyer` A
+		 INNER JOIN  `ORDER` B  on  A.contract_number = B.contract_number  INNER JOIN `seller` C  on  B.contract_number = C.contract_number  where  B.organization_id= ? 
+	]]>
+	</query>
+	<query name="seller_buyer_order_organization_data_incident_by_organization_id_count">
+	<![CDATA[
+		SELECT count(1) as no_of_records FROM  `buyer` A INNER JOIN  `ORDER` B  on  A.contract_number = B.contract_number  INNER JOIN `seller` C  on  B.contract_number = C.contract_number  where  B.organization_id= ? 
+	]]>
+	</query>
+	<query name="seller_buyer_order_organization_data_incident_by_buyer_parent_id">
+	<![CDATA[
+		SELECT A.contract_number,A.buyer_arx_user_id,A.buyer_post_id,A.buyer_parent_id,A.buyer_organizationName,B.arx_seller_id,B.organization_id as seller_organization_id,B.status,B.totalValue,B.offering_type,C.organization_name as seller_organizationName, B.createOn FROM `buyer` A
+		 INNER JOIN `ORDER` B on A.contract_number = B.contract_number INNER JOIN `seller` C on B.contract_number = C.contract_number where A.buyer_parent_id = ? AND NOT (A.crac_70_status= ? and b.wfstatus = ?) 
+	]]>
+	</query>
+	<query name="seller_buyer_order_organization_data_incident_by_buyer_parent_id_count">
+	<![CDATA[
+		SELECT count(1) as no_of_records FROM `buyer` A INNER JOIN `ORDER` B on A.contract_number = B.contract_number INNER JOIN `seller` C on B.contract_number = C.contract_number where A.buyer_parent_id = ? AND NOT (A.crac_70_status= ? and b.wfstatus = ?) 
+	]]>
+	</query>
+	<query name="insert_into_esign_transaction_log">
+	<![CDATA[
+		INSERT INTO esign_transaction_log (transaction_id, request_id, input_esign_request, output_esign_request, redirection_url, method, `status`) VALUES (?,?,?,?,?,?,?); 
+	]]>
+	</query>
+	<query name="update_esign_transaction_log">
+	<![CDATA[
+		update esign_transaction_log set input_esign_response = ?, output_esign_response = ?, `status` = ? where transaction_id = ? and request_id = ?
+	]]>
+	</query>
 </queries>

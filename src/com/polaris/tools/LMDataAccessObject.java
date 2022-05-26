@@ -55,7 +55,7 @@ public class LMDataAccessObject {
 		this.connection = connection;
 	}
 
-	public int executeUpdate(String strQuery, List lstInputparam) throws Exception {
+	public int executeUpdate(String strQuery, List lstInputparam) throws SQLException, SystemException {
 		Connection lConnection = null;
 		int intResult = 0;
 		PreparedStatement statement = null;
@@ -148,7 +148,7 @@ public class LMDataAccessObject {
 		return generatedKey;
 	}
 
-	public List<HashMap<String, Object>> fetchValues(String strQuery, List lstInputparam) throws Exception {
+	public List<HashMap<String, Object>> fetchValues(String strQuery, List lstInputparam) throws SystemException {
 		Connection lConnection = null;
 		HashMap<String, Object> hmOutParam = null;
 		List<HashMap<String, Object>> listResult = null;

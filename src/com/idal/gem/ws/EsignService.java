@@ -6,6 +6,7 @@
  * No parts of this source code can be reproduced without written consent from
  * Intellect Design Arena.
  */
+
 package com.idal.gem.ws;
 
 import javax.ws.rs.POST;
@@ -16,8 +17,11 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.ErrorMessageConstants;
+import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IEsignService;
 import com.idal.gem.service.EsignServiceImpl;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 
@@ -30,194 +34,214 @@ import com.idal.gem.tools.WorkflowConstants;
  */
 @Path("/esignws")
 public class EsignService {
-	private static final Logger logger = LogManager.getLogger(EsignService.class.getName());
+	/**
+	 * Logger for class esign service
+	 */
+	private static final Logger LOGGER = LogManager.getLogger(EsignService.class.getName());
 
+	/**
+	 * Method for initiating esign request
+	 * @param pRequest
+	 * @return redirection url
+	 */
 	@POST
 	@Path("/eSignRequest")
-	public String eSignRequest(String pRequest) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in eSignRequest :: " + pRequest);
-		}
+	public String eSignRequest(final String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in eSignRequest :: %s", pRequest);
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pRequest)) {
+			final IEsignService lIEserviceService = new EsignServiceImpl();
+			lResponse = lIEserviceService.eSignRequest(pRequest);
+		} else {
 			try {
-				IEsignService lIEserviceService = new EsignServiceImpl();
-				lResponse = lIEserviceService.eSignRequest(pRequest);
-			} catch (Exception ex) {
-				logger.fatal("Exception in EsignService :: ", ex);
-				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
-				} catch (JSONException e) {
-					logger.fatal("JSONException in EsignService eSignRequest " + e.getMessage());
-				}
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
+			} catch (JSONException e) {
+				LOGGER.fatal(String.format("JSONException in EsignService eSignRequest %s", e.getMessage()));
 			}
+
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving EsignService :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving EsignService eSignRequest :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
+	/**
+	 * Method for capturing esign response from emudra
+	 * @param pRequest
+	 * @return
+	 */
 	@POST
 	@Path("/getEsignedResponse")
-	public String getEsignedResponse(String pRequest) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getEsignedResponse :: " + pRequest);
-		}
+	public String getEsignedResponse(final String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEsignedResponse :: %s", pRequest);
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pRequest)) {
+			final IEsignService lIEserviceService = new EsignServiceImpl();
+			lResponse = lIEserviceService.getEsignedResponse(pRequest);
+		} else {
 			try {
-				IEsignService lIEserviceService = new EsignServiceImpl();
-				lResponse = lIEserviceService.getEsignedResponse(pRequest);
-			} catch (Exception ex) {
-				logger.fatal("Exception in getEsignedResponse :: ", ex);
-				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
-				} catch (JSONException e) {
-					logger.fatal("JSONException in EsignService getEsignedResponse " + e.getMessage());
-				}
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
+			} catch (JSONException e) {
+				LOGGER.fatal(String.format("JSONException in EsignService getEsignedResponse %s", e.getMessage()));
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving EsignService :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving EsignService getEsignedResponse :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
+	/**
+	 * Method to get current status of esign transaction
+	 * @param pRequest
+	 * @return
+	 */
 	@POST
 	@Path("/getStatus")
-	public String getEsignedStatus(String pRequest) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getEsignedStatus :: " + pRequest);
-		}
+	public String getEsignedStatus(final String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEsignedStatus :: %s", pRequest);
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pRequest)) {
+			final IEsignService lIEserviceService = new EsignServiceImpl();
+			lResponse = lIEserviceService.getEsignedStatus(pRequest);
+		} else {
 			try {
-				IEsignService lIEserviceService = new EsignServiceImpl();
-				lResponse = lIEserviceService.getEsignedStatus(pRequest);
-			} catch (Exception ex) {
-				logger.fatal("Exception in getEsignedStatus :: ", ex);
-				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
-				} catch (JSONException e) {
-					logger.fatal("JSONException in EsignService getEsignedStatus " + e.getMessage());
-				}
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
+			} catch (JSONException e) {
+				LOGGER.fatal(String.format("JSONException in EsignService getEsignedStatus %s", e.getMessage()));
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving EsignService :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving EsignService getEsignedStatus :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
+	/**
+	 * Method to update is_esign_done flag for goods and service new flow
+	 * @param pShipmentNumber
+	 * @return
+	 */
 	@POST
 	@Path("/updateEsignedStatus")
-	public String updateEsignedStatus(String pShipmentNumber) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in updateEsignedStatus :: " + pShipmentNumber);
-		}
-		JSONObject lResponse = new JSONObject();
+	public String updateEsignedStatus(final String pShipmentNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateEsignedStatus :: %s", pShipmentNumber);
+		final JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pShipmentNumber)) {
 			try {
-				IEsignService lIEserviceService = new EsignServiceImpl();
+				final IEsignService lIEserviceService = new EsignServiceImpl();
 				lIEserviceService.updateEsignFlag(pShipmentNumber, "eOTP", "");
-			} catch (Exception ex) {
-				logger.fatal("Exception in getEsignedStatus :: ", ex);
+			} catch (SystemException ex) {
+				LOGGER.fatal("Exception in getEsignedStatus :: ", ex);
 				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
-					logger.fatal("JSONException in EsignService updateEsignedStatus " + e.getMessage());
+					LOGGER.fatal(
+							String.format("JSONException in EsignService updateEsignedStatus  %s", e.getMessage()));
 				}
 			}
+		} else {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
+			} catch (JSONException e) {
+				LOGGER.fatal(String.format("JSONException in EsignService updateEsignedStatus %s", e.getMessage()));
+			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving EsignService updateEsignedStatus :: response :: " + lResponse);
-		}
+		
+		LoggerUtility.printDebugLog(LOGGER, "leaving EsignService updateEsignedStatus :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
+	/**
+	 * Method to update is_esign_done flag for service old flow
+	 * @param pShipmentNumber
+	 * @return
+	 */
 	@POST
 	@Path("/updateServiceEsignedStatus")
-	public String updateServiceEsignedStatus(String pSrviceBillingCycleNumber) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in updateServiceEsignedStatus :: " + pSrviceBillingCycleNumber);
-		}
-		JSONObject lResponse = new JSONObject();
+	public String updateServiceEsignedStatus(final String pSrviceBillingCycleNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateServiceEsignedStatus :: %s", pSrviceBillingCycleNumber);
+		final JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pSrviceBillingCycleNumber)) {
 			try {
-				IEsignService lIEserviceService = new EsignServiceImpl();
+				final IEsignService lIEserviceService = new EsignServiceImpl();
 				lIEserviceService.updateServiceEsignFlag(pSrviceBillingCycleNumber, "eOTP", "");
-			} catch (Exception ex) {
-				logger.fatal("Exception in updateServiceEsignedStatus :: ", ex);
+			} catch (SystemException ex) {
+				LOGGER.fatal("Exception in updateServiceEsignedStatus :: ", ex);
 				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
-					logger.fatal("JSONException in EsignService updateServiceEsignedStatus " + e.getMessage());
+					LOGGER.fatal(String.format("JSONException in EsignService updateServiceEsignedStatus  %s",
+							e.getMessage()));
 				}
 			}
+		}  else {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
+			} catch (JSONException e) {
+				LOGGER.fatal(String.format("JSONException in EsignService updateServiceEsignedStatus %s", e.getMessage()));
+			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving EsignService updateServiceEsignedStatus :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving EsignService updateServiceEsignedStatus :: response :: %s",
+				lResponse);
 		return lResponse.toString();
 	}
 
+	/**
+	 * Method to raising a esign request for order acceptance 
+	 * (digitally signing a contract)
+	 * @param pRequest
+	 * @return
+	 */
 	@POST
 	@Path("/eSignRequestOrderAcceptance")
-	public String eSignRequestOrderAcceptance(String pRequest) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in eSignRequestOrderAcceptance :: " + pRequest);
-		}
+	public String eSignRequestOrderAcceptance(final String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in eSignRequestOrderAcceptance :: %s", pRequest);
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pRequest)) {
-			try {
-				IEsignService lIEserviceService = new EsignServiceImpl();
+				final IEsignService lIEserviceService = new EsignServiceImpl();
 				lResponse = lIEserviceService.eSignRequestOrderAcceptance(pRequest);
-			} catch (Exception ex) {
-				logger.fatal("Exception in eSignRequestOrderAcceptance :: ", ex);
-				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
-				} catch (JSONException e) {
-					logger.fatal("JSONException in EsignService eSignRequestOrderAcceptance " + e.getMessage());
-				}
+		} else {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
+			} catch (JSONException e) {
+				LOGGER.fatal(String.format("JSONException in EsignService eSignRequestOrderAcceptance  %s",
+						e.getMessage()));
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving EsignService :: eSignRequestOrderAcceptance :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving EsignService :: eSignRequestOrderAcceptance :: response :: %s",
+				pRequest);
 		return lResponse.toString();
 	}
 
+	/**
+	 * Method to capturing esign response for 
+	 * order acceptance (digitally signing a contract)
+	 * @param pRequest
+	 * @return
+	 */
 	@POST
 	@Path("/getEsignedOrderAcceptanceResponse")
-	public String getEsignedOrderAcceptanceResponse(String pRequest) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getEsignedOrderAcceptanceResponse :: " + pRequest);
-		}
+	public String getEsignedOrderAcceptanceResponse(final String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEsignedOrderAcceptanceResponse :: %s", pRequest);
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pRequest)) {
-			try {
-				IEsignService lIEserviceService = new EsignServiceImpl();
+				final IEsignService lIEserviceService = new EsignServiceImpl();
 				lResponse = lIEserviceService.getEsignedResponseOrderAcceptance(pRequest);
-			} catch (Exception ex) {
-				logger.fatal("Exception in getEsignedOrderAcceptanceResponse :: ", ex);
-				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
-				} catch (JSONException e) {
-					logger.fatal("JSONException in EsignService getEsignedOrderAcceptanceResponse " + e.getMessage());
-				}
+		} else {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
+			} catch (JSONException e) {
+				LOGGER.fatal(String.format("JSONException in EsignService getEsignedOrderAcceptanceResponse  %s",
+						e.getMessage()));
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving EsignService :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving EsignService getEsignedOrderAcceptanceResponse :: response ::  %s",
+				pRequest);
 		return lResponse.toString();
 	}
 }

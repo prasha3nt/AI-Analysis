@@ -18,6 +18,10 @@ import java.io.OutputStream;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -44,15 +48,15 @@ import freemarker.template.TemplateException;
  */
 public class FileUtility {
 
-	private static final Logger logger = LogManager.getLogger(FileUtility.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(FileUtility.class.getName());
 
 	private FileUtility() {
 		/* Private Constructor will prevent the instantiation of this class directly */
 	}
 
 	public static String applyTemplate(String templatePath, String templateName, Map rootMap) throws SystemException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering applyTemplate");
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering applyTemplate");
 		if (rootMap == null)
 			return null;
 		String updatedTemplateContent = null;
@@ -69,10 +73,10 @@ public class FileUtility {
 			Writer out = new StringWriter();
 			template.process(rootMap, out);
 			updatedTemplateContent = out.toString();
-			if (logger.isDebugEnabled())
-				logger.debug("Leaving applyTemplate: ");
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Leaving applyTemplate: ");
 		} catch (IOException | TemplateException e) {
-			logger.debug("Exception in applyTemplate: " + e.getMessage());
+			LOGGER.debug("Exception in applyTemplate: " + e.getMessage());
 			throw new SystemException("300", e);
 		}
 		return updatedTemplateContent;
@@ -81,8 +85,8 @@ public class FileUtility {
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public static boolean generatePDF(String content, String folderPath, String fileName)
 			throws CConvertException, SystemException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering generatePDF: ");
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering generatePDF: ");
 		boolean isPdfGenerated = false;
 		String fontPath = ConfigReader.getProperty("pdffontpath");
 		String fileBaseURL = ConfigReader.getProperty("fileBaseURL");
@@ -100,14 +104,34 @@ public class FileUtility {
 			converter.convertToPdf(content, IHtmlToPdfTransformer.A4P, headerFooterList, fileBaseURL, outpdf,
 					properties);
 			outpdf.flush();
-			if (logger.isDebugEnabled())
-				logger.debug("PDF file successfully created and saved at : " + folderPath + fileName);
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("PDF file successfully created and saved at : " + folderPath + fileName);
 			isPdfGenerated = true;
 		} catch (IOException e) {
-			logger.debug("Exception in generatePDF: " + e.getMessage());
+			LOGGER.debug("Exception in generatePDF: " + e.getMessage());
 			throw new SystemException("300", e);
 		}
 		return isPdfGenerated;
+	}
+	
+	public static boolean copyFile(final String pSrcPath, final String pDstPath) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in copyFile : pSrcPath:: %s   pDstPath:: %s", pSrcPath, pDstPath);
+		Path src = Paths.get(pSrcPath);
+		File srcFile = new File(pSrcPath);
+		Path dest = Paths.get(pDstPath);
+
+		try {
+			if (!Files.exists(dest)) {
+				Files.createDirectories(dest);
+			}
+			dest = Paths.get(dest.toString() + File.separator + srcFile.getName());
+			Files.copy(src, dest, StandardCopyOption.REPLACE_EXISTING);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception while copying file : ", e);
+			return false;
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving copyFile");
+		return true;
 	}
 
 }
