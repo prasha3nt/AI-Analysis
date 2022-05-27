@@ -56,6 +56,8 @@ public class LiteralConstants {
 	public static final String SORTBY = "sortBy";
 	public static final String TDS_FY = "tds_fy";
 	public static final int TWO = 2;
+	//GEMFMT-1949
+	public static final String REQUEST_DATE= "REQUEST_DATE";
 	
 	private LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");

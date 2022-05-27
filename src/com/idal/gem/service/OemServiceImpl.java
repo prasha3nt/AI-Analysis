@@ -98,44 +98,26 @@ public class OemServiceImpl implements IOemService {
 
 		JSONObject lResponse = new JSONObject();
 		try {
-			//GEMFMT-1949
-			boolean lUploadTdsCertificatePopup=true;
-			final JSONObject lRequest = new JSONObject(pInputDetails);
-			final String lArxSellerId = lRequest.optString("arx_seller_id");
-			final String[] lOemTdsCutoff = ConfigReader.getProperty("NEW_OEM_DASHBOARD_TDS_CUTOFF").split("T");
 			
-			if (StringUtils.isNotBlank(lArxSellerId)) {
-				final String lRequestDate = QueryHelper.getQueryByName("reqest_date_for_tds_document_not_uploaded");
-				final List<String> lInputParam = new ArrayList<>();
-				lInputParam.add(lArxSellerId);
-				lInputParam.add("Success");
-				lInputParam.add(lOemTdsCutoff[0]);
-				lInputParam.add("Y");
-				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lRequestDate, lInputParam);
-				if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
-					lUploadTdsCertificatePopup = false;
-				}
-				
-			}
-			//GEMFMT-1949
 			JSONObject lValidatedJson = this.validateGetOemSubscriptionDetailsJson(pInputDetails);
 			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
 				JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
+				//GEMFMT-1949
+				final String lArxSellerId = lRequestJson.optString("arx_seller_id");
+				final String[] lOemTdsCutoff = ConfigReader.getProperty("NEW_OEM_DASHBOARD_TDS_CUTOFF").split("T");
+				final String lOemSubscriptionDetails = QueryHelper.getQueryByName("get_oem_subscription_details");
+				final List<String> lInputParam = new ArrayList<>();
+				lInputParam.add(lArxSellerId);
+				lInputParam.add("Y");
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				StringBuilder lOemSubscriptionDetailsQuery = new StringBuilder();
-				lOemSubscriptionDetailsQuery.append("select * from oem_subscription_details ");
-				lOemSubscriptionDetailsQuery.append("where arx_seller_id = ? and isActive = ? order by subscription_end_date");
-				List lOemSubscriptionDetailsQueryParam = new ArrayList<>();
-				lOemSubscriptionDetailsQueryParam.add(lRequestJson.getString("arx_seller_id"));
-				lOemSubscriptionDetailsQueryParam.add(true);
-				List<HashMap<String, Object>> lDataList = lmDataAccessObject
-						.fetchValues(lOemSubscriptionDetailsQuery.toString(), lOemSubscriptionDetailsQueryParam);
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOemSubscriptionDetails, lInputParam);
 				boolean isDataAlreadyExist = false;
+				boolean lUploadTdsCertificatePopup=true;
 				JSONObject lDataJson = new JSONObject();
 				if (StringUtils.isNotEmpty(lDataList)) {
 					isDataAlreadyExist = true;
 					HashMap<String, Object> lDataMap;
+					LocalDate currentDate = LocalDate.now();
 					JSONObject lRenewDataJson = new JSONObject();
 					for (int index = 0; index < lDataList.size(); index++) {
 						lDataMap = lDataList.get(index);
@@ -155,7 +137,6 @@ public class OemServiceImpl implements IOemService {
 							lDataJson.put(LiteralConstants.WFSTATUS, lDataMap.get(LiteralConstants.WFSTATUS));
 							lDataJson.put("isDataAlreadyExist", isDataAlreadyExist);
 							int indexOfT = subscriptionEndDate.indexOf("T");
-							LocalDate currentDate = LocalDate.now();
 							LocalDate expiryDate = LocalDate.parse(subscriptionEndDate.substring(0, indexOfT));
 							Duration diff = Duration.between(currentDate.atStartOfDay(), expiryDate.atStartOfDay());
 							long diffDays = diff.toDays();
@@ -186,6 +167,12 @@ public class OemServiceImpl implements IOemService {
 							lRenewDataJson.put("isDataAlreadyExist", isDataAlreadyExist);
 							lDataJson.put("renew_data", lRenewDataJson);
 						}
+						LocalDate lRequestData=(LocalDate)lDataMap.get(LiteralConstants.REQUEST_DATE);
+						if(lRequestData.compareTo(LocalDate.parse(lOemTdsCutoff[0]))>=0 && currentDate.compareTo(lRequestData.plusMonths(1))<=0)
+						{
+							lUploadTdsCertificatePopup=false;
+						}
+						lDataJson.put("upload_tds_popup", lUploadTdsCertificatePopup);
 					}
 					lResponse.put("data", lDataJson);
 					lResponse.put("meta", lValidatedJson.getJSONObject("meta"));
@@ -201,7 +188,6 @@ public class OemServiceImpl implements IOemService {
 			} else {
 				lResponse = lValidatedJson;
 			}
-			lResponse.put("tds_certificate_uploaded", lUploadTdsCertificatePopup);
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getOemSubscriptionDetails : ", e);
 			try {
