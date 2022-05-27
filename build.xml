@@ -9,86 +9,93 @@
 	<property name="debuglevel" value="source,lines,vars" />
 	<property name="target" value="1.8" />
 	<property name="source" value="1.8" />
-	<property name="jbosslib" value="/home/gemadmin/canvas/jboss-eap-7.0/modules/system/layers/base" />
+	<property name="jbosslib" value="D:/Required_Tools/jboss-eap-7.0/modules/system/layers/base" />
 	<path id="WebAppLibraries.libraryclasspath">
-		<pathelement location="WebContent/WEB-INF/lib/YaHPConverter.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/jersey-client-1.9.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/jersey-core-1.8.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/commons-beanutils-1.7.0.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/commons-fileupload-1.2.2.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/commons-io-2.5.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/commons-jexl3-3.0.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/commons-lang3-3.4.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/commons-logging-api-1.1.1.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/commons-validator-1.3.1.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/core-renderer.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/gson-2.1.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/itext-2.1.7.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/jaxen-1.1.1.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/json.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/jtidy-r938.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/log4j-1.2.16.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/log4j-api-2.5.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/log4j-core-2.5.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/mysql-connector-java-5.1.44-bin.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/shani-parser-v1.4.17.jar" />
-		<pathelement location="WebContent/WEB-INF/lib/xml-apis.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/YaHPConverter.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/apache-httpcomponents-httpclient.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/commons-beanutils-1.9.2.redhat-1.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/commons-collections4-4.1.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/commons-fileupload-1.2.2.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/commons-io-2.5.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/commons-jexl3-3.0.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/commons-lang-2.4.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/commons-logging-api-1.1.1.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/commons-validator-1.3.1.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/core-renderer.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/freemarker-2.3.23.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/gson-2.7.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/httpclient-4.5.3.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/httpcore-4.4.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/httpmime-4.5.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/itext-2.1.7.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/jaxen-1.1.1.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/jboss-client.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/jersey-client-1.9.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/jersey-core-1.8.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/json.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/jtidy-r938.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/log4j-1.2.16.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/log4j-api-2.17.0.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/log4j-core-2.17.0.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/mysql-connector-java-5.1.44-bin.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/poi-3.17.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/poi-ooxml-3.17.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/poi-ooxml-schemas-3.17.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/shani-parser-v1.4.17.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/xml-apis.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/xmlbeans-2.6.0.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/zxing-2.1.jar"/>
+		<pathelement location="WebContent/WEB-INF/lib/jboss/activation-1.1.1.redhat-5.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/async-http-servlet-3.0-3.0.16.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/cdi-api-1.2.0.redhat-2.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/hibernate-jpa-2.1-api-1.0.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/hibernate-validator-5.2.4.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/javax.inject-1.0.0.redhat-6.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/javax.mail-1.5.5.redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-annotations-api_1.2_spec-1.0.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-connector-api_1.7_spec-1.0.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-dmr-1.3.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-ejb3-ext-api-2.2.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-ejb-api_3.2_spec-1.0.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-el-api_3.0_spec-1.0.6.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-interceptors-api_1.2_spec-1.0.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-j2eemgmt-api_1.1_spec-1.0.1.Final-redhat-4.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-jacc-api_1.5_spec-1.0.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-jaspi-api_1.1_spec-1.0.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-jaxb-api_2.2_spec-1.0.4.Final-redhat-4.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-jaxrpc-api_1.1_spec-1.0.1.Final-redhat-5.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-jaxrs-api_2.0_spec-1.0.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-jaxws-api_2.2_spec-2.0.2.Final-redhat-2.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-jms-api_2.0_spec-1.0.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-jsf-api_2.2_spec-2.2.12.redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-jsp-api_2.3_spec-1.0.1.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-jstl-api_1.2_spec-1.1.2.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-logging-3.3.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-saaj-api_1.3_spec-1.0.3.Final-redhat-2.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-servlet-api_3.1_spec-1.0.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jboss-transaction-api_1.2_spec-1.0.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/jsr181-api-1.0.0.MR1-redhat-8.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/picketbox-4.9.6.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/picketbox-commons-1.0.0.final-redhat-4.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/picketbox-infinispan-4.9.6.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/resteasy-client-3.0.16.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/resteasy-jaxb-provider-3.0.16.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/resteasy-jaxrs-3.0.16.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/resteasy-multipart-provider-3.0.16.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/validation-api-1.1.0.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/wildfly-controller-client-2.1.2.Final-redhat-1.jar" />
+		<pathelement location="WebContent/WEB-INF/lib/jboss/wsdl4j-1.6.3.redhat-2.jar" />
 	</path>
 	<path id="EAR Libraries.libraryclasspath" />
 	<path id="GEM.userclasspath" />
 	<path id="YAHPLibrary.userclasspath" />
-	<path id="RedHatJBossEnterprise.libraryclasspath">
-		<pathelement location="${jbosslib}/javax/activation/api/main/activation-1.1.1.redhat-5.jar" />
-		<pathelement location="${jbosslib}/javax/annotation/api/main/jboss-annotations-api_1.2_spec-1.0.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/ejb/api/main/jboss-ejb-api_3.2_spec-1.0.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/el/api/main/jboss-el-api_3.0_spec-1.0.6.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/enterprise/api/main/cdi-api-1.2.0.redhat-2.jar" />
-		<pathelement location="${jbosslib}/javax/faces/api/main/jboss-jsf-api_2.2_spec-2.2.12.redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/inject/api/main/javax.inject-1.0.0.redhat-6.jar" />
-		<pathelement location="${jbosslib}/javax/interceptor/api/main/jboss-interceptors-api_1.2_spec-1.0.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/jms/api/main/jboss-jms-api_2.0_spec-1.0.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/jws/api/main/jsr181-api-1.0.0.MR1-redhat-8.jar" />
-		<pathelement location="${jbosslib}/javax/mail/api/main/javax.mail-1.5.5.redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/management/j2ee/api/main/jboss-j2eemgmt-api_1.1_spec-1.0.1.Final-redhat-4.jar" />
-		<pathelement location="${jbosslib}/javax/persistence/api/main/hibernate-jpa-2.1-api-1.0.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/resource/api/main/jboss-connector-api_1.7_spec-1.0.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/security/auth/message/api/main/jboss-jaspi-api_1.1_spec-1.0.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/security/jacc/api/main/jboss-jacc-api_1.5_spec-1.0.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/servlet/api/main/jboss-servlet-api_3.1_spec-1.0.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/servlet/jsp/api/main/jboss-jsp-api_2.3_spec-1.0.1.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/servlet/jstl/api/main/jboss-jstl-api_1.2_spec-1.1.2.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/transaction/api/main/jboss-transaction-api_1.2_spec-1.0.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/validation/api/main/validation-api-1.1.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/ws/rs/api/main/jboss-jaxrs-api_2.0_spec-1.0.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/wsdl4j/api/main/wsdl4j-1.6.3.redhat-2.jar" />
-		<pathelement location="${jbosslib}/javax/xml/bind/api/main/jboss-jaxb-api_2.2_spec-1.0.4.Final-redhat-4.jar" />
-		<pathelement location="${jbosslib}/javax/xml/rpc/api/main/jboss-jaxrpc-api_1.1_spec-1.0.1.Final-redhat-5.jar" />
-		<pathelement location="${jbosslib}/javax/xml/soap/api/main/jboss-saaj-api_1.3_spec-1.0.3.Final-redhat-2.jar" />
-		<pathelement location="${jbosslib}/javax/xml/ws/api/main/jboss-jaxws-api_2.2_spec-2.0.2.Final-redhat-2.jar" />
-		<pathelement location="${jbosslib}/org/hibernate/validator/main/hibernate-validator-5.2.4.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/org/picketbox/main/picketbox-4.9.6.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/org/picketbox/main/picketbox-commons-1.0.0.final-redhat-4.jar" />
-		<pathelement location="${jbosslib}/org/picketbox/main/picketbox-infinispan-4.9.6.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/org/jboss/as/controller-client/main/wildfly-controller-client-2.1.2.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/org/jboss/dmr/main/jboss-dmr-1.3.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/org/jboss/logging/main/jboss-logging-3.3.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/org/jboss/resteasy/resteasy-jaxb-provider/main/resteasy-jaxb-provider-3.0.16.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/org/jboss/resteasy/resteasy-jaxrs/main/async-http-servlet-3.0-3.0.16.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/org/jboss/resteasy/resteasy-jaxrs/main/resteasy-client-3.0.16.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/org/jboss/resteasy/resteasy-jaxrs/main/resteasy-jaxrs-3.0.16.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/org/jboss/resteasy/resteasy-multipart-provider/main/resteasy-multipart-provider-3.0.16.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/org/jboss/ejb3/main/jboss-ejb3-ext-api-2.2.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/batch/api/main/jboss-batch-api_1.0_spec-1.0.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/enterprise/concurrent/api/main/jboss-concurrency-api_1.0_spec-1.0.0.Final-redhat-1.jar" />
-		<pathelement location="${jbosslib}/javax/websocket/api/main/jboss-websocket-api_1.1_spec-1.1.1.Final-redhat-1.jar" />
-	</path>
+
 	<path id="GEMWS.classpath">
 		<pathelement location="build/classes" />
 		<path refid="WebAppLibraries.libraryclasspath" />
 		<path refid="EAR Libraries.libraryclasspath" />
 		<path refid="GEM.userclasspath" />
 		<path refid="YAHPLibrary.userclasspath" />
-		<path refid="RedHatJBossEnterprise.libraryclasspath" />
 	</path>
 	<target name="init">
 		<mkdir dir="build/classes" />
@@ -112,16 +119,18 @@
 		</javac>
 	</target>
 	<target name="GemWsJar" depends="clean, build">
-	    <javac srcdir="src" destdir="build/classes" />		
-	   <jar destfile="GEMWS.jar" basedir="build/classes">
-	    <!--    <fileset dir="lib/" includes="**/*.jar" />	    	-->
-	    </jar> 
-	</target>	
+		<javac srcdir="src" destdir="build/classes" />
+		<jar destfile="GEMWS.jar" basedir="build/classes">
+			<!--    <fileset dir="lib/" includes="**/*.jar" />	    	-->
+		</jar>
+	</target>
 	<target name="GemWsWar" description="Bundles the application as a WAR file" depends="clean, build,GemWsJar">
 		<mkdir dir="WebContent/WEB-INF/classes" />
 		<copy includeemptydirs="false" todir="WebContent/WEB-INF/classes">
 			<fileset dir="build/classes">
 				<include name="**/*.class" />
+				<include name="**/*.properties" />
+				<include name="**/*.xml" />
 			</fileset>
 		</copy>
 		<war destfile="GEMWS.war" basedir="WebContent" needxmlfile="false">
