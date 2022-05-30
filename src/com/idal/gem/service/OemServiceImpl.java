@@ -15,6 +15,8 @@ import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -167,8 +169,8 @@ public class OemServiceImpl implements IOemService {
 							lRenewDataJson.put("isDataAlreadyExist", isDataAlreadyExist);
 							lDataJson.put("renew_data", lRenewDataJson);
 						}
-						LocalDate lRequestData=(LocalDate)lDataMap.get(LiteralConstants.REQUEST_DATE);
-						if(lRequestData.compareTo(LocalDate.parse(lOemTdsCutoff[0]))>=0 && currentDate.compareTo(lRequestData.plusMonths(1))<=0)
+						LocalDate lRequestData=((Date)lDataMap.get(LiteralConstants.REQUEST_DATE)).toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+						if(lRequestData.isAfter(LocalDate.parse(lOemTdsCutoff[0])) && currentDate.isBefore(lRequestData.plusMonths(1)))
 						{
 							lUploadTdsCertificatePopup=false;
 						}
