@@ -25,6 +25,7 @@ import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.ResponseBuilder;
@@ -170,7 +171,8 @@ public class OemServiceImpl implements IOemService {
 							lDataJson.put("renew_data", lRenewDataJson);
 						}
 						LocalDate lRequestData=((Date)lDataMap.get(LiteralConstants.REQUEST_DATE)).toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-						if(lRequestData.isAfter(LocalDate.parse(lOemTdsCutoff[0])) && currentDate.isBefore(lRequestData.plusMonths(1)))
+						if(lRequestData.isAfter(LocalDate.parse(lOemTdsCutoff[0])) && (currentDate.isAfter(lRequestData.plusMonths(1)) || currentDate.isEqual(lRequestData.plusMonths(1))) && 
+								Objects.isNull(lDataMap.get(LiteralConstants.TDS_CERTIFICATE_PATH)))
 						{
 							lUploadTdsCertificatePopup=false;
 						}
