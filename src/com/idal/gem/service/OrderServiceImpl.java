@@ -2424,11 +2424,11 @@ public class OrderServiceImpl implements IOrderService {
 						} else {
 							lShipmentItem.setPendingReplQty(lZeroBigDecimal);
 						}
-						lShipment.setTotalReplPendingQty(totalPendingReplacementQty);
 					} else {
 						lShipmentItem.setReplacementQty(lZeroBigDecimal);
 						lShipmentItem.setPendingReplQty(lZeroBigDecimal);
 					}
+					lShipment.setTotalReplPendingQty(totalPendingReplacementQty);
 					lShipmentItem.setPendingReplQty(lShipmentItem.getPendingReplQty().add(notReceivedQty));
 					if (totalPendingReplacementQty.compareTo(lZeroBigDecimal) == 1) {
 						lShipment.setDisplayReplInvoice(true);
@@ -2452,11 +2452,11 @@ public class OrderServiceImpl implements IOrderService {
 							lShipmentItem.setPendingRectifQty(lZeroBigDecimal);
 						}
 
-						lShipment.setTotalRectifPendingQty(totalPendingRectificationQty);
 					} else {
 						lShipmentItem.setPendingRectifQty(lZeroBigDecimal);
 						lShipmentItem.setRectificationQty(lZeroBigDecimal);
 					}
+					lShipment.setTotalRectifPendingQty(totalPendingRectificationQty);
 
 					if (totalPendingRectificationQty.compareTo(lZeroBigDecimal) == 1) {
 						lShipment.setDisplayRectifInvoice(true);
