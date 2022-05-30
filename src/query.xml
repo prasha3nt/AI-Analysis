@@ -846,4 +846,14 @@
 		update esign_transaction_log set input_esign_response = ?, output_esign_response = ?, `status` = ? where transaction_id = ? and request_id = ?
 	]]>
 	</query>
+		<query name="insert_einvoice">
+	<![CDATA[
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
+	]]>
+	</query>
+	<query name="insert_epbg_einvoice">
+	<![CDATA[
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,CHALLAN_NUMBER,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
+	]]>
+	</query>
 </queries>

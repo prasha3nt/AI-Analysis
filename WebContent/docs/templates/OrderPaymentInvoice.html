@@ -58,9 +58,20 @@
 						GSTIN : 07AAGCG8384A1ZL			
 						<br />	
 					</td>
-					<td class="max"  colspan="10" rowspan="4">
+					<#if invoiceTemplate.isEinvoiceApplicable?? && invoiceTemplate.isEinvoiceApplicable != "" && invoiceTemplate.isEinvoiceApplicable == "Y">
+						<td class="max"  colspan="10" rowspan="4">
+						 IRN: ${invoiceTemplate.irnNo}
+						 <br />
+						 ACK No: ${invoiceTemplate.ackNo}
+						  <br />
+						  ACK Date: ${invoiceTemplate.ackDate}
+					   </td>		
+					<#else>
+						<td class="max"  colspan="10" rowspan="4">
 						&nbsp;
-					</td>
+					   </td>
+					</#if>
+
 				</tr>
 				<tr style="height:0px;width:0px;border:1px solid transparent !important;">
 					<td colspan="16" style="border:1px solid transparent !important;"> &nbsp; </td> 
@@ -330,6 +341,13 @@
 						&nbsp;
 					</td>
 				</tr>
+				<tr> 
+						<#if invoiceTemplate.isEinvoiceApplicable?? && invoiceTemplate.isEinvoiceApplicable != "" && invoiceTemplate.isEinvoiceApplicable == "Y">
+							<#if invoiceTemplate.qrCodePath?? && invoiceTemplate.qrCodePath!="">
+							<td class="max"  colspan="16" align="center"><img alt='QR Code' src=${invoiceTemplate.qrCodePath}/></td>
+							</#if>
+					</#if>
+			</tr>
 				<tr style="height:20px;border:1px solid transparent !important;">
 					<td class="max"  colspan="16">
 						<b>THIS IS SYSTEM GENERATED INVOICE AND DOES NOT REQUIRE SIGNATURES</b>

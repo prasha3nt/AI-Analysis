@@ -1130,5 +1130,35 @@ public class RevenueServiceImpl implements IRevenueService {
 		
 		return lResult;
 	}
-
+	@Override
+	public JSONObject insertTransactionEinvoiceData(Order pOrder, LMDataAccessObject pLMDataAccessObject) throws JSONException, SystemException {
+	if (logger.isDebugEnabled()) {
+		logger.debug("Entering in insertTransactionEinvoiceData : pOrder : " + pOrder);
+	}
+	JSONObject lResponse = new JSONObject();
+	try {
+		String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("insert_einvoice");
+		String lSellerDetails = ConfigReader.getProperty("invoice_seller_details");
+		List<Object> lQueryParams = new ArrayList<>();
+		lQueryParams.add(pOrder.getPaymentId());
+		lQueryParams.add(pOrder.getNumber());
+		lQueryParams.add(new Date());
+		lQueryParams.add(lSellerDetails);
+		lQueryParams.add("NEW");		
+		int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
+		if(lResult == 0) {
+			throw new Exception("Unable to insert Transaction E-invoice details : " + pOrder);
+		}
+		lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+	} catch (Exception e) {
+		logger.fatal("Exception in insertTransactionEinvoiceData : ", e);
+		lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+		throw new SystemException("Exception while insertTransactionEinvoiceData : ", e);
+	}
+	if (logger.isDebugEnabled()) {
+		logger.debug("Leaving insertTransactionEinvoiceData : insertTransactionEinvoiceData : " + pOrder);
+	}
+	return lResponse;
+  }
+	
 }
