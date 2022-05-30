@@ -56,4 +56,15 @@ public class IncidentManagementService {
 		 
 		return lResponse.toString();
 	}
+	
+	@POST
+	@Path("/getContractByConsigneeId")
+	public String getContractByConsigneeId(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getContractByConsigneeId pRequest: %s", pRequest);
+		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
+		JSONObject lResponse = lIncidentServiceImpl.getContractByConsigneeId(pRequest);
+		LoggerUtility.printDebugLog(LOGGER, "leaving getContractByConsigneeId with lResponse: %s", lResponse); 
+		 
+		return lResponse.toString();
+	}
 }

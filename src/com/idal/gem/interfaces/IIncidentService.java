@@ -10,4 +10,6 @@ public interface IIncidentService {
 
 	public JSONObject getSellerBuyerOrderDetailsByBuyerId(String pRequest);
 
+	public JSONObject getContractByConsigneeId(String pRequest);
+
 }

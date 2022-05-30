@@ -56,6 +56,8 @@ public class LiteralConstants {
 	public static final String SORTBY = "sortBy";
 	public static final String TDS_FY = "tds_fy";
 	public static final int TWO = 2;
+	public static final String CONSIGNEE_ARX_ID = "consignee_arx_id";
+	public static final String DATA = "data";
 	
 	private LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
