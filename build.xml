@@ -127,5 +127,7 @@
 		<war destfile="GEMWS.war" basedir="WebContent" needxmlfile="false">
 		</war>
 	</target>
+	
 	<target description="Build all projects which reference this project. Useful to propagate changes." name="build-refprojects" />
+	<!-- Test Commit-->
 </project>
