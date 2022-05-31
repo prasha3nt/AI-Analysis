@@ -982,4 +982,9 @@
 		SELECT contract_number FROM consignee where consignee_arx_id = ?;
 	]]>
 	</query>
+	<query name="get_oem_subscription_details">
+	<![CDATA[
+		SELECT a.subscription_type,a.subscription_categories,a.subscription_amount,a.subscription_start_date,a.subscription_end_date,a.isActive,a.payment_id,a.transaction_charges,a.wfStage,a.wfStatus,b.REQUEST_DATE,b.tds_certificate_document_path FROM oem_subscription_details a INNER JOIN  oem_payment_transaction b on a.payment_id = b.payment_id where a.arx_seller_id=? AND a.isActive=? ORDER BY a.subscription_end_date;
+	]]>
+	</query>
 </queries>
