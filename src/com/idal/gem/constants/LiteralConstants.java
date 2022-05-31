@@ -57,9 +57,11 @@ public class LiteralConstants {
 	public static final String TDS_FY = "tds_fy";
 	public static final int TWO = 2;
 	public static final String CONSIGNEE_ARX_ID = "consignee_arx_id";
-	public static final String DATA = "data";	public static final String REQUEST_DATE= "REQUEST_DATE";
-	public static final String ARX_SELLER_ID= "arx_seller_id";
-	public static final String IS_DATA_ALREADY_EXIST= "isDataAlreadyExist";	
+	public static final String DATA = "data";	
+	public static final String REQUEST_DATE = "REQUEST_DATE";
+	public static final String ARX_SELLER_ID = "arx_seller_id";
+	public static final String IS_DATA_ALREADY_EXIST = "isDataAlreadyExist";
+	public static final String SUCCESS="Success";
 	private LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
 	  }

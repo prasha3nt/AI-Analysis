@@ -16,7 +16,6 @@ import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -25,7 +24,6 @@ import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.ResponseBuilder;
@@ -101,103 +99,37 @@ public class OemServiceImpl implements IOemService {
 	@Override
 	public JSONObject getOemSubscriptionDetails(String pInputDetails) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemSubscriptionDetails : %s", pInputDetails);
-
 		JSONObject lResponse = new JSONObject();
 		try {
-			//GEMFMT-1943
-			boolean lPreviousTdsCertificateUploaded=true;
-			final JSONObject lRequest = new JSONObject(pInputDetails);
-			final String lArxSellerId = lRequest.optString(ARX_SELLER_ID);
-			
-			if (StringUtils.isNotBlank(lArxSellerId)) {
-				final String lSelectInvoiceNum = QueryHelper.getQueryByName("tds_document_upload_check_for_oem");
-				final List<String> lInputParam = new ArrayList<>();
-				lInputParam.add(lArxSellerId);
-				lInputParam.add("Success");
-				lInputParam.add(OEM_TDS_CUTOFF);
-				lInputParam.add("Y");
-				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lSelectInvoiceNum, lInputParam);
-				if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
-					lPreviousTdsCertificateUploaded = false;
-				}
-				
-			}
-			//GEMFMT-1943
+
 			final JSONObject lValidatedJson = this.validateGetOemSubscriptionDetailsJson(pInputDetails);
-			if (JSONUtility.isSuccessResponse(lValidatedJson) && lPreviousTdsCertificateUploaded) {
+			boolean lIsTdsCertificateUploaded = true;
+			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
+				// GEMFMT-1943
 				JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
-				//GEMFMT-1949
-				final String lOemSubscriptionDetails = QueryHelper.getQueryByName("get_oem_subscription_details");
-				final List<String> lInputParam = new ArrayList<>();
-				lInputParam.add(lArxSellerId);
-				lInputParam.add("Y");
-				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOemSubscriptionDetails, lInputParam);
-				boolean isDataAlreadyExist = false;
-				boolean lUploadTdsCertificatePopup=true;
-				LocalDate lRequestDate;
-				LocalDate lNewRequestDate;
-				JSONObject lDataJson = new JSONObject();
-				if (StringUtils.isNotEmpty(lDataList)) {
-					isDataAlreadyExist = true;
-					HashMap<String, Object> lDataMap;
-					final LocalDate currentDate = LocalDate.now();
-					JSONObject lRenewDataJson = new JSONObject();
-					for (int index = 0; index < lDataList.size(); index++) {
-						lDataMap = lDataList.get(index);
-						if (index == 0) {
-							lDataJson = this.constructOemSubscriptionResponse(lDataMap);
-							final String subscriptionEndDate = StringUtils
-									.getDateAsString((Date) lDataMap.get(LiteralConstants.SUBSCRIPTION_END_DATE));
-							
-							lDataJson.put(IS_DATA_ALREADY_EXIST, isDataAlreadyExist);
-							int indexOfT = subscriptionEndDate.indexOf("T");
-							LocalDate expiryDate = LocalDate.parse(subscriptionEndDate.substring(0, indexOfT));
-							Duration diff = Duration.between(currentDate.atStartOfDay(), expiryDate.atStartOfDay());
-							long diffDays = diff.toDays();
-							if (diffDays <= 30) {
-								lDataJson.put("renew", "true");
-								lDataJson.put("renew_data", lRenewDataJson);
-							} else {
-								lDataJson.put("renew", "false");
-							}
-						}
-						if (index == 1) {
-							if (("SubscriptionPaid").equalsIgnoreCase(lDataMap.get(LiteralConstants.WFSTAGE).toString())
-									&& ("SubscriptionPaid").equalsIgnoreCase(lDataMap.get(LiteralConstants.WFSTATUS).toString())) {
-								lDataJson.put("renew", "false");
-							}
-							lRenewDataJson = this.constructOemSubscriptionResponse(lDataMap);
-							lRenewDataJson.put(IS_DATA_ALREADY_EXIST, isDataAlreadyExist);
-							lDataJson.put("renew_data", lRenewDataJson);
-						}
-						//GEMFMT-1949
-						lRequestDate = ((Date) lDataMap.get(LiteralConstants.REQUEST_DATE)).toInstant()
-								.atZone(ZoneId.systemDefault()).toLocalDate();
-						lNewRequestDate = lRequestDate.plusMonths(1);
-						lUploadTdsCertificatePopup = !(lRequestDate.isAfter(LocalDate.parse(OEM_TDS_CUTOFF))
-								&& (currentDate.isAfter(lNewRequestDate)
-										|| currentDate.isEqual(lNewRequestDate))
-								&& (lDataMap.get(LiteralConstants.TDS_CERTIFICATE_PATH))== null);
-						lDataJson.put("upload_tds_popup", lUploadTdsCertificatePopup);
-					}
-					lResponse.put("data", lDataJson);
-					lResponse.put("meta", lValidatedJson.getJSONObject("meta"));
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
-				} else {
-					lDataJson.put(IS_DATA_ALREADY_EXIST, isDataAlreadyExist);
-					lResponse.put("data", lDataJson);
-					lResponse.put("meta", lValidatedJson.getJSONObject("meta"));
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No data exist");
+				final String lArxSellerId = lRequestJson.optString(ARX_SELLER_ID);
+
+				if (StringUtils.isNotBlank(lArxSellerId)) {
+					final String lSelectInvoiceNum = QueryHelper.getQueryByName("tds_document_upload_check_for_oem");
+					final List<String> lInputParam = new ArrayList<>();
+					lInputParam.add(lArxSellerId);
+					lInputParam.add(LiteralConstants.SUCCESS);
+					lInputParam.add(OEM_TDS_CUTOFF);
+					lInputParam.add("Y");
+					final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					final List<HashMap<String, Object>> lResultList = lmDataAccessObject.fetchValues(lSelectInvoiceNum,
+							lInputParam);
+					lIsTdsCertificateUploaded = !(StringUtils.isNotEmpty(lResultList) && lResultList.get(0) != null);
+					
+						lResponse = this.fetchOemDetailsByArxSellerId(lArxSellerId, lmDataAccessObject);
+						lResponse.put("meta", lValidatedJson.getJSONObject("meta"));
+				
 				}
 			} else {
 				lResponse = lValidatedJson;
 			}
-			lResponse.put("prevoius_tds_certificate_uploaded", lPreviousTdsCertificateUploaded);
-		} catch (Exception e) {
+			lResponse.put("prevoius_tds_certificate_uploaded", lIsTdsCertificateUploaded);
+		} catch (JSONException | SystemException e) {
 			LOGGER.fatal("Exception in getOemSubscriptionDetails : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -210,6 +142,69 @@ public class OemServiceImpl implements IOemService {
 		return lResponse;
 	}
 	
+	private JSONObject fetchOemDetailsByArxSellerId(String lArxSellerId, LMDataAccessObject pDataAccessObj)
+			throws SystemException, JSONException {
+		JSONObject lResponse = new JSONObject();
+		final String lOemSubscriptionDetails = QueryHelper.getQueryByName("get_oem_subscription_details");
+		List<String> lInputParam = new ArrayList<>();
+		lInputParam.add(lArxSellerId);
+		lInputParam.add("Y");
+		final List<HashMap<String, Object>> lDataList = pDataAccessObj.fetchValues(lOemSubscriptionDetails,
+				lInputParam);
+		boolean isDataAlreadyExist = false;
+		boolean lUploadTdsCertificatePopup = true;
+		LocalDate lRequestDate;
+		LocalDate lNewRequestDate;
+		JSONObject lDataJson = new JSONObject();
+		if (StringUtils.isNotEmpty(lDataList)) {
+			isDataAlreadyExist = true;
+			HashMap<String, Object> lDataMap;
+			final LocalDate currentDate = LocalDate.now();
+			JSONObject lRenewDataJson = new JSONObject();
+			for (int index = 0; index < lDataList.size(); index++) {
+				lDataMap = lDataList.get(index);
+				if (index == 0) {
+					lDataJson = this.constructOemSubscriptionResponse(lDataMap);
+					final String subscriptionEndDate = StringUtils
+							.getDateAsString((Date) lDataMap.get(LiteralConstants.SUBSCRIPTION_END_DATE));
+
+					lDataJson.put(IS_DATA_ALREADY_EXIST, isDataAlreadyExist);
+					int indexOfT = subscriptionEndDate.indexOf("T");
+					LocalDate expiryDate = LocalDate.parse(subscriptionEndDate.substring(0, indexOfT));
+					Duration diff = Duration.between(currentDate.atStartOfDay(), expiryDate.atStartOfDay());
+					long diffDays = diff.toDays();
+					lDataJson.put("renew", String.valueOf(diffDays <= 30));
+					lDataJson.put("renew_data", lRenewDataJson);
+				}
+				if (index == 1) {
+					if (("SubscriptionPaid").equalsIgnoreCase(lDataMap.get(LiteralConstants.WFSTAGE).toString())
+							&& ("SubscriptionPaid")
+									.equalsIgnoreCase(lDataMap.get(LiteralConstants.WFSTATUS).toString())) {
+						lDataJson.put("renew", "false");
+					}
+					lRenewDataJson = this.constructOemSubscriptionResponse(lDataMap);
+					lRenewDataJson.put(IS_DATA_ALREADY_EXIST, isDataAlreadyExist);
+					lDataJson.put("renew_data", lRenewDataJson);
+				}
+				// GEMFMT-1949
+				lRequestDate = ((Date) lDataMap.get(LiteralConstants.REQUEST_DATE)).toInstant()
+						.atZone(ZoneId.systemDefault()).toLocalDate();
+				lNewRequestDate = lRequestDate.plusMonths(1);
+				lUploadTdsCertificatePopup = !(lRequestDate.isAfter(LocalDate.parse(OEM_TDS_CUTOFF))
+						&& (currentDate.isAfter(lNewRequestDate) || currentDate.isEqual(lNewRequestDate))
+						&& (lDataMap.get(LiteralConstants.TDS_CERTIFICATE_PATH)) == null);
+				lDataJson.put("upload_tds_popup", lUploadTdsCertificatePopup);
+			}
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+		} else {
+			lDataJson.put(IS_DATA_ALREADY_EXIST, isDataAlreadyExist);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No data exist");
+		}
+		lResponse.put(LiteralConstants.DATA, lDataJson);
+		lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+		return lResponse;
+	}
+
 	private JSONObject constructOemSubscriptionResponse(final HashMap<String, Object> pDataMap) throws JSONException {
 		final JSONObject lResponseJson = new JSONObject();
 
@@ -1031,7 +1026,7 @@ public class OemServiceImpl implements IOemService {
 							"Error while processing payment. Kindly try again.");
 				}
 
-				if (lPaymentStatus.equalsIgnoreCase("Success")) {
+				if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.SUCCESS)) {
 					int lReceiptNumber = this.getOemSubscriptionInvoiceNumber();
 					Calendar now = Calendar.getInstance();
 					int year = now.get(Calendar.YEAR);
@@ -1054,7 +1049,7 @@ public class OemServiceImpl implements IOemService {
 				if (lQueryStatus != 1)
 					throw new SystemException("1000", "Unable to update payment transaction");
 
-				if (lPaymentStatus.equalsIgnoreCase("Success")) {
+				if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.SUCCESS)) {
 					OemSubscriptionDetails lOemSubscriptionDetails = this.fetchOemSubscriptionDetailsFromDB(lOrderId);
 					lOemSubscriptionDetails.setWfAction("paymentSuccessful");
 					lOemSubscriptionDetails.setPaymentId(lBillNumber);
@@ -1265,7 +1260,7 @@ public class OemServiceImpl implements IOemService {
 					+ "from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID"
 					+ " where TRANSACTION_STATUS=? and arx_seller_id=? limit 5;";
 			List<String> lOemSubscriptionDetailsQueryParam = new ArrayList<>();
-			lOemSubscriptionDetailsQueryParam.add("Success");
+			lOemSubscriptionDetailsQueryParam.add(LiteralConstants.SUCCESS);
 			lOemSubscriptionDetailsQueryParam.add(pSellerArxId);
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOemSubscriptionDetailsQuery,
@@ -1320,7 +1315,7 @@ public class OemServiceImpl implements IOemService {
 				final String lSelectOrderQuery = QueryHelper.getQueryByName("select_tds_fy_oem_seller_dashboard_tds");
 				final List<String> lInputParam = new ArrayList<>();
 				lInputParam.add(lArxSellerId);
-				lInputParam.add("Success");
+				lInputParam.add(LiteralConstants.SUCCESS);
 				lInputParam.add(OEM_TDS_CUTOFF);
 				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				final List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
@@ -1402,7 +1397,7 @@ public class OemServiceImpl implements IOemService {
 				final String lSelectOrderQuery = QueryHelper.getQueryByName("select_invoice_number_and_subscription_type_for_oem_tds");
 				final List<String> lInputParam = new ArrayList<>();
 				lInputParam.add(lArxSellerId);
-				lInputParam.add("Success");
+				lInputParam.add(LiteralConstants.SUCCESS);
 				lInputParam.add(OEM_TDS_CUTOFF);
 				lInputParam.add(lOemFY);
 				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
