@@ -58,6 +58,8 @@ public class LiteralConstants {
 	public static final int TWO = 2;
 	//GEMFMT-1949
 	public static final String REQUEST_DATE= "REQUEST_DATE";
+	public static final String ARX_SELLER_ID= "arx_seller_id";
+	public static final String IS_DATA_ALREADY_EXIST= "isDataAlreadyExist";
 	
 	private LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");

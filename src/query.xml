@@ -978,14 +978,9 @@
 	]]>
 	</query>
 	<!-- GEMFMT-1949 -->
-	<query name="reqest_date_for_tds_document_not_uploaded">
-	<![CDATA[
-		SELECT a.REQUEST_DATE FROM oem_payment_transaction a JOIN oem_subscription_details b WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND CURDATE() <= DATE_ADD(a.REQUEST_DATE, INTERVAL 1 MONTH) AND a.tds_certificate_document_path IS NULL AND a.BUYER_ID =? AND a.TRANSACTION_STATUS =? AND a.REQUEST_DATE>=? AND b.isActive=? LIMIT 1;
-	]]>
-	</query>
 	<query name="get_oem_subscription_details">
 	<![CDATA[
-		SELECT a.subscription_type,a.subscription_categories,a.subscription_amount,a.subscription_start_date,a.subscription_end_date,a.isActive,a.payment_id,a.transaction_charges,a.wfStage,a.wfStatus,b.REQUEST_DATE,b.tds_certificate_document_path FROM oem_subscription_details a JOIN  oem_payment_transaction b WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND a.arx_seller_id=? AND a.isActive=? ORDER BY a.subscription_end_date;
+		SELECT a.subscription_type,a.subscription_categories,a.subscription_amount,a.subscription_start_date,a.subscription_end_date,a.isActive,a.payment_id,a.transaction_charges,a.wfStage,a.wfStatus,b.REQUEST_DATE,b.tds_certificate_document_path FROM oem_subscription_details a INNER JOIN  oem_payment_transaction b on a.payment_id = b.payment_id where a.arx_seller_id=? AND a.isActive=? ORDER BY a.subscription_end_date;
 	]]>
 	</query>
 </queries>
