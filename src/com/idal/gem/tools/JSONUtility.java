@@ -161,4 +161,8 @@ public class JSONUtility {
 		while (pInputJSON.length() > 0)
 			pInputJSON.remove((String) pInputJSON.keys().next());
 	}
+	
+	public static JSONObject getEmptyJSONObject() {
+		return new JSONObject();
+	}
 }
