@@ -66,7 +66,7 @@ public class IndiaPostServiceHelperImpl {
 				ConfigReader.getProperty(WorkflowConstants.INDIAPOST_URL), requestJson.toString(),
 				MediaType.APPLICATION_JSON);
 		/* if (LOG.isDebugEnabled()) { */
-			LOG.fatal("Entering in IndiaPostServiceHelperImpl retrieveClientResponse - Response :: " + clientResponse);
+			LOG.fatal("Entering in IndiaPostServiceHelperImpl retrieveClientResponse - clientResponse :: " + clientResponse);
 			/* } */
 
 		Map<String, Object> responseMap = new HashMap<>();
@@ -75,6 +75,8 @@ public class IndiaPostServiceHelperImpl {
 
 			JSONObject responseJson = new JSONObject(clientResponse.getEntity(String.class));
 
+			LOG.fatal("Entering in IndiaPostServiceHelperImpl retrieveClientResponse - Response :: " + responseJson);
+			
 			if (null != responseJson && responseJson.has(WorkflowConstants.MH_RESPONSE)
 					&& null != responseJson.get(WorkflowConstants.MH_RESPONSE)) {
 				JSONObject responseJsonObject = (JSONObject) responseJson.get(WorkflowConstants.MH_RESPONSE);
