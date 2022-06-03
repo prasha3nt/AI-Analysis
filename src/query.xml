@@ -992,4 +992,9 @@
 		SELECT a.invoice_number FROM oem_payment_transaction a JOIN oem_subscription_details b WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND DATE(a.REQUEST_DATE) < DATE_SUB(DATE_ADD(MAKEDATE (YEAR(CURDATE() - INTERVAL 1 QUARTER), 1), INTERVAL QUARTER(CURDATE() - INTERVAL 1 QUARTER) QUARTER), INTERVAL 1 QUARTER) AND a.tds_certificate_document_path IS NULL AND a.BUYER_ID = ? AND a.TRANSACTION_STATUS = ? AND a.REQUEST_DATE>= ? AND b.isActive=? LIMIT 1;
 	]]>
 	</query>
+	<query name="insert_oem_einvoice">
+	<![CDATA[
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,OEM_SUBSCRIPTION_ID,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
+	]]>
+</query>
 </queries>

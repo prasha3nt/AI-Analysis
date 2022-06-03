@@ -278,6 +278,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 						lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmount));
 						lOemSubscriptionDetails.setWfAction("paymentSuccessful");
 						lIOemService.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
+						lIOemService.insertOemEinvoiceData(lOemSubscriptionDetails);
 
 						MailNotificationUtility.oemSubscriptionPaymentStatusNotification(lMailDetailJson, lOrderStatus,
 								"OEM-Subscription-Payment");

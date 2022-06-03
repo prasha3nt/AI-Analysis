@@ -1055,6 +1055,7 @@ public class OemServiceImpl implements IOemService {
 					lOemSubscriptionDetails.setPaymentId(lBillNumber);
 					lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmountPaid));
 					this.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
+					this.insertOemEinvoiceData(lOemSubscriptionDetails);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
 					
@@ -1258,7 +1259,7 @@ public class OemServiceImpl implements IOemService {
 
 			String lOemSubscriptionDetailsQuery = "select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id "
 					+ "from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID"
-					+ " where TRANSACTION_STATUS=? and arx_seller_id=? limit 5;";
+					+ " where TRANSACTION_STATUS=? and arx_seller_id=? ORDER BY `TRANSACTION_DATE` DESC limit 5;";
 			List<String> lOemSubscriptionDetailsQueryParam = new ArrayList<>();
 			lOemSubscriptionDetailsQueryParam.add(LiteralConstants.SUCCESS);
 			lOemSubscriptionDetailsQueryParam.add(pSellerArxId);
@@ -1438,6 +1439,39 @@ public class OemServiceImpl implements IOemService {
 			} catch (JSONException e1) {
 				LOGGER.fatal("JSONException in getOemFyTdsDetails ::  ", e1);
 			}
+		}
+		return lResponse;
+	}
+
+	@Override
+	public JSONObject insertOemEinvoiceData(OemSubscriptionDetails pOemSubscriptionDetails)
+			throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in insertOemEinvoiceData : pOrder : " + pOemSubscriptionDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		try {
+			String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("insert_epbg_einvoice");
+			String lSellerDetails = ConfigReader.getProperty("invoice_seller_details");
+			List<Object> lQueryParams = new ArrayList<>();
+			lQueryParams.add(pOemSubscriptionDetails.getPaymentId());
+			lQueryParams.add(pOemSubscriptionDetails.getOemSubscriptionDetailsId());
+			lQueryParams.add(new Date());
+			lQueryParams.add(lSellerDetails);
+			lQueryParams.add("NEW");		
+			int lResult = lmDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
+			if(lResult == 0) {
+				throw new Exception("Unable to insert OEM E-invoice details : " + pOemSubscriptionDetails);
+			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in insertTransactionEinvoiceData : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			throw new SystemException("Exception while insertOemEinvoiceData : ", e);
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving insertOemEinvoiceData : insertOemEinvoiceData : " + pOemSubscriptionDetails);
 		}
 		return lResponse;
 	}
