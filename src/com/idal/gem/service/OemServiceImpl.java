@@ -42,6 +42,7 @@ import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.MessageConstants;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
@@ -1033,6 +1034,7 @@ public class OemServiceImpl implements IOemService {
 					lOemSubscriptionDetails.setPaymentId(lBillNumber);
 					lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmountPaid));
 					this.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
+					this.insertOemEinvoiceData(lOemSubscriptionDetails);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
 					/*
@@ -1291,5 +1293,37 @@ public class OemServiceImpl implements IOemService {
 		}
 
 		return lOemSubscriptionDetailsArray;
+	}
+	@Override
+	public JSONObject insertOemEinvoiceData(OemSubscriptionDetails pOemSubscriptionDetails)
+			throws JSONException, SystemException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in insertOemEinvoiceData : pOrder : " + pOemSubscriptionDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		try {
+			String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("insert_epbg_einvoice");
+			String lSellerDetails = ConfigReader.getProperty("invoice_seller_details");
+			List<Object> lQueryParams = new ArrayList<>();
+			lQueryParams.add(pOemSubscriptionDetails.getPaymentId());
+			lQueryParams.add(pOemSubscriptionDetails.getOemSubscriptionDetailsId());
+			lQueryParams.add(new Date());
+			lQueryParams.add(lSellerDetails);
+			lQueryParams.add("NEW");		
+			int lResult = lmDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
+			if(lResult == 0) {
+				throw new Exception("Unable to insert OEM E-invoice details : " + pOemSubscriptionDetails);
+			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+		} catch (Exception e) {
+			logger.fatal("Exception in insertTransactionEinvoiceData : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			throw new SystemException("Exception while insertOemEinvoiceData : ", e);
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving insertOemEinvoiceData : insertOemEinvoiceData : " + pOemSubscriptionDetails);
+		}
+		return lResponse;
 	}
 }

@@ -8,6 +8,8 @@
  */
 package com.idal.gem.events;
 
+import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -25,6 +27,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.google.zxing.WriterException;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
@@ -33,6 +36,7 @@ import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.FileUtility;
 import com.idal.gem.tools.LoggerUtility;
+import com.idal.gem.tools.QRCodeUtility;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
 import com.polaris.tools.LMDataAccessObject;
@@ -90,12 +94,64 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				final BigDecimal lIGST = new BigDecimal(lQueryResult.get(0).get("IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				final BigDecimal lCESS = new BigDecimal(lQueryResult.get(0).get("CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				final BigDecimal lNetTransactionCharge = new BigDecimal(lQueryResult.get(0).get("AMOUNT").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				final BigDecimal lTdsAmount = new BigDecimal(lQueryResult.get(0).get("tds_amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				//final BigDecimal lTdsAmount = new BigDecimal(lQueryResult.get(0).get("tds_amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 
 				final String lStrSellerAddress = lQueryResult.get(0).get("SELLER_ADDRESS").toString();
 				final JSONObject billingAddress = generateBillingAddressJSON(lStrSellerAddress);
 				
 				final JSONObject invoiceTemplateJson = new JSONObject();
+				
+				//e-INVOICE CHANGES
+				//transaction e-invoice changes
+				 String lIrnNumber = "";
+				 String lAckNumber = "";
+				 String lAckDate = "";
+				 String lQrCode = "";
+				 String lIsEinvoiceApplicable = "N";
+				 if(lQueryResult.get(0).get("IRN_NO") !=null) {
+				  lIrnNumber = lQueryResult.get(0).get("IRN_NO").toString();
+				  lIsEinvoiceApplicable = "Y";
+				 }
+				 if(lQueryResult.get(0).get("ACK_NO") !=null)
+					 lAckNumber = lQueryResult.get(0).get("ACK_NO").toString();
+				 if(lQueryResult.get(0).get("ACK_DATE") !=null)
+					 lAckDate = lQueryResult.get(0).get("ACK_DATE").toString();
+				 if(lQueryResult.get(0).get("SIGNED_QR_CODE") !=null) {
+					 lQrCode = lQueryResult.get(0).get("SIGNED_QR_CODE").toString();
+					 String lQRCodeFilePathString = null;
+						String lPdfQrstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
+						int lYear = Calendar.getInstance().get(Calendar.YEAR);
+						String lQRCodeFileStoragePath = basePath+lYear+lPdfQrstorepath;
+						String lQRCodeFileName = lPaymentId;
+						String lQRCodeFileType = "png";
+						StringBuilder lQRCodeFilePath = new StringBuilder();
+						lQRCodeFilePath.append(lQRCodeFileStoragePath);
+						lQRCodeFilePath.append(lYear);
+						lQRCodeFilePath.append(File.separator);
+						lQRCodeFilePath.append("einvoice");
+						lQRCodeFilePath.append(File.separator);						
+						lQRCodeFilePath.append(lQRCodeFileName);
+						lQRCodeFilePath.append(File.separator);
+						File lQRCodeDirPath = new File(lQRCodeFilePath.toString());
+						if (!lQRCodeDirPath.exists())
+							lQRCodeDirPath.mkdirs();
+						lQRCodeFilePath.append(lQRCodeFileName);
+						lQRCodeFilePath.append(".");
+						lQRCodeFilePath.append(lQRCodeFileType);
+						lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
+						File lQRCodeFile = new File(lQRCodeFilePath.toString());
+						try {
+							QRCodeUtility.createQRImage(lQRCodeFile, lQrCode,250, lQRCodeFileType);
+						} catch (WriterException e) {
+							e.printStackTrace();
+						} catch (IOException e) {
+							e.printStackTrace();
+						}
+					// QRCode end
+					// add QRCode in invoiceTemplate JSON
+						invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
+				 }
+								
 				invoiceTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
 				invoiceTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
 				invoiceTemplateJson.put("invoiceNumber", lGemReceiptNumber);
@@ -119,11 +175,14 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("isNewPaymentStructure", "N");
 				invoiceTemplateJson.put("isTcApplicable", "Y");
 				invoiceTemplateJson.put("isAmcApplicable", "N");
-				invoiceTemplateJson.put("isTdsApplicable", "Y");
-				invoiceTemplateJson.put("tdsAmount", lTdsAmount);
+				invoiceTemplateJson.put("isTdsApplicable", "N");
+			//	invoiceTemplateJson.put("tdsAmount", lTdsAmount);
 				invoiceTemplateJson.put("totalTc", lNetTransactionCharge);
 				invoiceTemplateJson.put("amc_fy", DateUtility.getFinancialYearWithoutDate());
-				invoiceTemplateJson.put("isEinvoiceApplicable", "N");
+				invoiceTemplateJson.put("isEinvoiceApplicable", lIsEinvoiceApplicable);
+				invoiceTemplateJson.put("ackNo", lAckNumber);
+				invoiceTemplateJson.put("irnNo", lIrnNumber);
+				invoiceTemplateJson.put("ackDate", lAckDate);
 				final Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
 
