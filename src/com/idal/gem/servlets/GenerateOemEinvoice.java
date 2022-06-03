@@ -78,7 +78,7 @@ public class GenerateOemEinvoice extends HttpServlet {
 	private void generateInvoice(HttpServletRequest request, HttpServletResponse response) {
 		try {
 			StringBuilder lPercentageQuery = new StringBuilder();
-			lPercentageQuery.append("SELECT e.SELLER_DETAILS,a.payment_id,a.`oem_subscription_details_id`,AMOUNT,CGST,SGST,IGST,AMOUNT_WITHOUT_TAX, DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') AS TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS FROM OEM_PAYMENT_TRANSACTION a INNER JOIN `transaction_einvoice` AS e ON e.payment_id = a.payment_id WHERE e.STATUS = ? AND e.OEM_SUBSCRIPTION_ID IS NOT NULL LIMIT 100");					
+			lPercentageQuery.append("SELECT e.SELLER_DETAILS,a.payment_id,a.`oem_subscription_details_id`,AMOUNT,CGST,SGST,IGST,AMOUNT_WITHOUT_TAX, DATE_FORMAT(TRANSACTION_DATE,'%d/%m/%Y') AS TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS FROM OEM_PAYMENT_TRANSACTION a INNER JOIN `transaction_einvoice` AS e ON e.payment_id = a.payment_id WHERE e.STATUS = ? AND e.OEM_SUBSCRIPTION_ID IS NOT NULL LIMIT 100");					
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<String>();
 			lQueryParam.add("NEW");
