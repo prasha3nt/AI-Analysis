@@ -868,4 +868,9 @@
 		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,CHALLAN_NUMBER,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
 	]]>
 	</query>
+	<query name="select_consignee_details_by_arx_id">
+	<![CDATA[
+		SELECT contract_number FROM consignee where consignee_arx_id = ?;
+	]]>
+	</query>
 </queries>

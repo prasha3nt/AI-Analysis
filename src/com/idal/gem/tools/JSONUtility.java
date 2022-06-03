@@ -162,4 +162,9 @@ public class JSONUtility {
 			pInputJSON.remove(keys.next());
 		}
 	}
+	
+	
+	public static JSONObject getEmptyJSONObject() {
+		return new JSONObject();
+	}
 }
