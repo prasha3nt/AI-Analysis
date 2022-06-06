@@ -335,11 +335,14 @@ public class EsignServiceImpl implements IEsignService {
 					} else {
 						throw new SystemException(lResponse.optString(LiteralConstants.ERRMSG, WorkflowConstants.FAILURE));
 					}
+				} else if(lStatus != null && Integer.toString(LiteralConstants.TWO).equalsIgnoreCase(lStatus)){
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.ESIGN_TRANSACTION_PENDING);
 				} else {
 					throw new SystemException(lResponse.optString(LiteralConstants.ERRMSG, WorkflowConstants.FAILURE));
 				}
 			} else {
-				throw new SystemException( WorkflowConstants.FAILURE);
+				throw new SystemException(WorkflowConstants.FAILURE);
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getEsignedResponse : ", e);
