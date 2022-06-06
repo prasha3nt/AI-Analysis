@@ -336,6 +336,7 @@ public class EsignServiceImpl implements IEsignService {
 						throw new SystemException(lResponse.optString(LiteralConstants.ERRMSG, WorkflowConstants.FAILURE));
 					}
 				} else if(lStatus != null && Integer.toString(LiteralConstants.TWO).equalsIgnoreCase(lStatus)){
+					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), "Pending");
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.ESIGN_TRANSACTION_PENDING);
 				} else {
