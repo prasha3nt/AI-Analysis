@@ -95,6 +95,7 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				final BigDecimal lCESS = new BigDecimal(lQueryResult.get(0).get("CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				final BigDecimal lNetTransactionCharge = new BigDecimal(lQueryResult.get(0).get("AMOUNT").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				final BigDecimal lTdsAmount = new BigDecimal(lQueryResult.get(0).get("tds_amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lGrandTotal = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST);
 
 				final String lStrSellerAddress = lQueryResult.get(0).get("SELLER_ADDRESS").toString();
 				final JSONObject billingAddress = generateBillingAddressJSON(lStrSellerAddress);
@@ -183,6 +184,7 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("ackNo", lAckNumber);
 				invoiceTemplateJson.put("irnNo", lIrnNumber);
 				invoiceTemplateJson.put("ackDate", lAckDate);
+				invoiceTemplateJson.put("grandTotal", lGrandTotal);		
 				final Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
 

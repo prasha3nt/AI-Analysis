@@ -1452,7 +1452,7 @@ public class OemServiceImpl implements IOemService {
 		JSONObject lResponse = new JSONObject();
 		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
-			String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("insert_epbg_einvoice");
+			String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("insert_oem_einvoice");
 			String lSellerDetails = ConfigReader.getProperty("invoice_seller_details");
 			List<Object> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pOemSubscriptionDetails.getPaymentId());
