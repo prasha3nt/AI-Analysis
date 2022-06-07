@@ -6,7 +6,7 @@ public class LiteralConstants {
 	public static final String ADDITIONAL_DETAILS = "additional_details";
 	public static final String START = "start"; 
 	public static final String PAGE_SIZE = "pageSize";
-	public static final String RECORD_COUNT = "no_of_records";
+	public static final String NO_OF_RECORD = "no_of_records";
 	public static final String FILTER = "filter";
 	public static final String CONTRACT_NUMBER = "contract_number";
 	public static final String BUYER_PARENT_ID = "buyer_parent_id";
