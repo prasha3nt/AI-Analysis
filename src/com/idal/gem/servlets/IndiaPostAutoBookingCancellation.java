@@ -65,9 +65,9 @@ public class IndiaPostAutoBookingCancellation extends HttpServlet {
 			List<Object> lArticleNumbers = new ArrayList<>();
 			Optional.ofNullable(lArticleDetails).ifPresent(l -> l.forEach(item -> lArticleNumbers.addAll(item.values())));
 			
-			if (LOG.isDebugEnabled()) {
-				LOG.debug("IndiaPostAutoBookingCancellation db retrieval List : " + lArticleNumbers.toString());
-			}
+			/*if (LOG.isDebugEnabled()) {*/
+				LOG.fatal("IndiaPostAutoBookingCancellation db retrieval List : " + lArticleNumbers.toString());
+				/* } */
 			
 			List<String> lCancellationList = new ArrayList<>();
 			for (Object article : lArticleNumbers) {
@@ -84,9 +84,9 @@ public class IndiaPostAutoBookingCancellation extends HttpServlet {
 				}
 			}
 			
-			if (LOG.isDebugEnabled()) {
-				LOG.debug("IndiaPostAutoBookingCancellation cancellation List : " + lCancellationList.toString());
-			}
+			/*if (LOG.isDebugEnabled()) {*/
+				LOG.fatal("IndiaPostAutoBookingCancellation cancellation List : " + lCancellationList.toString());
+				/* } */
 			
 			if(CollectionUtils.isNotEmpty(lCancellationList)) {
 				String lStrUpdate = QueryHelper.getQueryByName(WorkflowConstants.QUERY_CANCEL_BOOKING);
