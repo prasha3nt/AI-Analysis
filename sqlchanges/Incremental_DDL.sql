@@ -2023,3 +2023,13 @@ INSERT INTO `form_item_definition` VALUES ('INDIA_POST_ITEMS_FORM', 'INDIA_POST_
 INSERT INTO `form_item_definition` VALUES ('INDIA_POST_ITEMS_FORM', 'INDIA_POST_HEIGHT', 'PANEL_01', 4, 5, 'POST_HEIGHT', NULL, NULL, '100', 'fulfilment', NULL, NULL, NULL, NULL, '1', '', '', 'DECIMAL', NULL, NULL, 'N', 'N', 'Y', 'Y', 'N', 'Y', 'N', NULL, NULL, NULL, NULL, NULL, 'N', 'N', 'N', 'N', 'N', 'N', 'N', NULL, 'N', NULL, 'top', NULL, NULL, 'Y', 'N', 'A', NULL, 'N', 'N');
 INSERT INTO `form_item_definition` VALUES ('INDIA_POST_ITEMS_FORM', 'INDIA_POST_WEIGHT', 'PANEL_01', 5, 5, 'POST_WEIGHT', NULL, NULL, '100', 'fulfilment', NULL, NULL, NULL, NULL, '1', '', '', 'DECIMAL', NULL, NULL, 'N', 'N', 'Y', 'Y', 'N', 'Y', 'N', NULL, NULL, NULL, NULL, NULL, 'N', 'N', 'N', 'N', 'N', 'N', 'N', NULL, 'N', NULL, 'top', NULL, NULL, 'Y', 'N', 'A', NULL, 'N', 'N');
 INSERT INTO `form_item_definition` VALUES ('INDIA_POST_ITEMS_FORM', 'INDIA_POST_TARIFF_AMT', 'PANEL_01', 6, 5, 'POST_TARIFF_AMT', NULL, NULL, '100', 'fulfilment', NULL, NULL, NULL, NULL, '1', '', '', 'DECIMAL', NULL, NULL, 'N', 'N', 'Y', 'Y', 'N', 'Y', 'N', NULL, NULL, NULL, NULL, NULL, 'N', 'N', 'N', 'N', 'N', 'N', 'N', NULL, 'N', NULL, 'top', NULL, NULL, 'Y', 'N', 'A', NULL, 'N', 'N');
+
+----------------------------GEMFMT-1878 Oem TDS ----------------------
+
+ALTER TABLE oem_payment_transaction
+ADD COLUMN tds_amount DECIMAL(14,2) NULL DEFAULT '0.00',
+ADD COLUMN tds_certificate_document_path VARCHAR(1000) NULL DEFAULT NULL,
+ADD COLUMN financial_year VARCHAR(15) NULL DEFAULT NULL;
+
+INSERT INTO configproperties (`key`, `value`, isCached, isActive) VALUES('NEW_OEM_DASHBOARD_TDS_CUTOFF','2022-04-25T00:00:00','Y','Y');
+
