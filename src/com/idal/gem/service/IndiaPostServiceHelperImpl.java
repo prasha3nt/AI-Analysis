@@ -43,11 +43,10 @@ import com.sun.jersey.api.client.ClientResponse.Status;
  */
 public class IndiaPostServiceHelperImpl {
 
-	private static final Logger logger = LogManager.getLogger();
+	private static final Logger LOG = LogManager.getLogger();
 
 	/**
 	 * Helper method to send client request and receive client response.
-	 * 
 	 * @param requestJson
 	 * @param responseCode
 	 * @param responseMessage
@@ -57,18 +56,27 @@ public class IndiaPostServiceHelperImpl {
 	protected static Map<String, Object> retrieveClientResponse(JSONObject requestJson, String responseCode,
 			String responseMessage) throws JSONException {
 
-		logger.debug("Entering in IndiaPostServiceHelperImpl retrieveClientResponse - Request :: " + requestJson);
-		ClientResponse clientResponse = WebServiceUtil.getClientResponse(
+		String message = responseMessage;
+		String code = responseCode;
+		
+		/* if (LOG.isDebugEnabled()) { */
+			LOG.fatal("Entering in IndiaPostServiceHelperImpl retrieveClientResponse - Request :: " + requestJson);
+			/* } */
+		final ClientResponse clientResponse = WebServiceUtil.getClientResponse(
 				ConfigReader.getProperty(WorkflowConstants.INDIAPOST_URL), requestJson.toString(),
 				MediaType.APPLICATION_JSON);
-		logger.debug("Entering in IndiaPostServiceHelperImpl retrieveClientResponse - Response :: " + clientResponse);
+		/* if (LOG.isDebugEnabled()) { */
+			LOG.fatal("Entering in IndiaPostServiceHelperImpl retrieveClientResponse - clientResponse :: " + clientResponse);
+			/* } */
 
 		Map<String, Object> responseMap = new HashMap<>();
 		if (null != clientResponse && clientResponse.getStatus() == Status.OK.getStatusCode()) {
-			responseCode = WorkflowConstants.SUCCESS;
+			code = WorkflowConstants.SUCCESS;
 
 			JSONObject responseJson = new JSONObject(clientResponse.getEntity(String.class));
 
+			LOG.fatal("Entering in IndiaPostServiceHelperImpl retrieveClientResponse - Response :: " + responseJson);
+			
 			if (null != responseJson && responseJson.has(WorkflowConstants.MH_RESPONSE)
 					&& null != responseJson.get(WorkflowConstants.MH_RESPONSE)) {
 				JSONObject responseJsonObject = (JSONObject) responseJson.get(WorkflowConstants.MH_RESPONSE);
@@ -78,34 +86,34 @@ public class IndiaPostServiceHelperImpl {
 				}
 			}
 		} else {
-			responseMessage = WorkflowConstants.ERR_INCORRECT_INVALID_INPUT;
+			message = WorkflowConstants.ERR_INCORRECT_INVALID_INPUT;
 		}
 
-		responseMap.put(WorkflowConstants.RESPONSE_CODE, responseCode);
-		responseMap.put(WorkflowConstants.RESPONSE_MESSAGE, responseMessage);
+		responseMap.put(WorkflowConstants.RESPONSE_CODE, code);
+		responseMap.put(WorkflowConstants.RESPONSE_MESSAGE, message);
 		return responseMap;
 	}
 
 	/**
 	 * 
 	 * 
-	 * @param sourcePincode
-	 * @param destinationPincode
+	 * @param pSrcPincode
+	 * @param pDestPincode
 	 * @return
 	 */
-	protected static String isPincodeValid(String sourcePincode, String destinationPincode) {
+	protected static String checkPincodeValid(final String pSrcPincode, final String pDestPincode) {
 		String validationMessage = WorkflowConstants.SUCCESS;
-		if (!isValidPinCode(sourcePincode)) {
+		if (!isValidPinCode(pSrcPincode)) {
 			validationMessage = WorkflowConstants.ERR_INCORRECT_INVALID_INPUT;
 		}
 
-		if (!isValidPinCode(destinationPincode)) {
+		if (!isValidPinCode(pDestPincode)) {
 			validationMessage = WorkflowConstants.ERR_INCORRECT_INVALID_INPUT;
 		}
 		return validationMessage;
 	}
 
-	protected static String isTariffDataValid(JSONArray tariffJsonArr) throws JSONException {
+	protected static String checkTariffDataValid(JSONArray tariffJsonArr) throws JSONException {
 
 		String validationMessage = WorkflowConstants.FAILURE;
 		if (null != tariffJsonArr && tariffJsonArr.length() > 0) {
@@ -377,7 +385,7 @@ public class IndiaPostServiceHelperImpl {
 					}
 					break;
 				case WorkflowConstants.STRING:
-					if (org.apache.commons.lang.StringUtils.isBlank(inputString)) {
+					if (StringUtils.isBlank(inputString)) {
 						return true;
 					}
 					break;
@@ -512,7 +520,7 @@ public class IndiaPostServiceHelperImpl {
 	
 	protected static boolean isValidPinCode(String pincode) {
 		String regex = "^[1-9][0-9]{5}$";
-		if (org.apache.commons.lang.StringUtils.isBlank(pincode)) {
+		if (StringUtils.isBlank(pincode)) {
 			return false;
 		}
 		Pattern p = Pattern.compile(regex);
@@ -522,7 +530,7 @@ public class IndiaPostServiceHelperImpl {
 	
 	protected static boolean isValidAlphanumeric(String input) {
 		String regex = "^[a-zA-Z0-9]+$";
-		if (org.apache.commons.lang.StringUtils.isBlank(input)) {
+		if (StringUtils.isBlank(input)) {
 			return false;
 		}
 		Pattern p = Pattern.compile(regex);
@@ -546,9 +554,17 @@ public class IndiaPostServiceHelperImpl {
 		return response;
 	}
 
-	protected static String getCurrentDate() {
-		DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+	public static String getCurrentDate(String format) {
+		DateFormat dateFormat = new SimpleDateFormat(format);
 		Date date = new Date();
 		return dateFormat.format(date);
+	}
+	
+	public static boolean isJSONArrayNotNull(JSONArray pJsonArray) {
+		if (null != pJsonArray && pJsonArray.length() > 0) {
+			return true;
+		}else {
+			return false;
+		}
 	}
 }
