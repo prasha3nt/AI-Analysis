@@ -9,7 +9,6 @@
 package com.idal.gem.events;
 
 import java.io.File;
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -27,7 +26,6 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import com.google.zxing.WriterException;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
@@ -141,13 +139,8 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 						lQRCodeFilePath.append(lQRCodeFileType);
 						lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
 						File lQRCodeFile = new File(lQRCodeFilePath.toString());
-						try {
 							QRCodeUtility.createQRImage(lQRCodeFile, lQrCode,250, lQRCodeFileType);
-						} catch (WriterException e) {
-							e.printStackTrace();
-						} catch (IOException e) {
-							e.printStackTrace();
-						}
+
 					// QRCode end
 					// add QRCode in invoiceTemplate JSON
 						invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
@@ -193,6 +186,8 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 			}
 		} catch (JSONException | CConvertException | ParseException e) {
 			LOGGER.fatal("Exception in GenerateOemSubscriptionPaymentReceipt : doGeneratePaymentReceipt : ", e);
+			throw new SystemException("923", e);
+		}catch (Exception e) {
 			throw new SystemException("923", e);
 		}
 		LoggerUtility.printDebugLog(LOGGER, "Leaving GenerateOemSubscriptionPaymentReceipt : doGeneratePaymentReceipt : pWfEntity : %s", pWfEntity.toString());
