@@ -2186,4 +2186,43 @@ public class UtilityWsImpl implements IUtlityWS {
 
 		return lReturnMap;
 	}
+	@Override
+	public Map<String, Object> retrieveClientResponse(JSONObject requestJson, String responseCode,
+			String responseMessage) throws JSONException {
+
+		String message = responseMessage;
+		String code = responseCode;
+		
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in UtilityWsImpl retrieveClientResponse - Request :: " + requestJson);
+		}
+		final ClientResponse clientResponse = WebServiceUtil.getClientResponse(
+				ConfigReader.getProperty("MH_EINVOICE_URL"), requestJson.toString(),
+				MediaType.APPLICATION_JSON);
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in UtilityWsImpl retrieveClientResponse - Response :: " + clientResponse);
+		}
+
+		Map<String, Object> responseMap = new HashMap<>();
+		if (null != clientResponse && clientResponse.getStatus() == Status.OK.getStatusCode()) {
+			code = WorkflowConstants.SUCCESS;
+
+			JSONObject responseJson = new JSONObject(clientResponse.getEntity(String.class));
+
+			if (null != responseJson && responseJson.has(WorkflowConstants.MH_RESPONSE)
+					&& null != responseJson.get(WorkflowConstants.MH_RESPONSE)) {
+				JSONObject responseJsonObject = (JSONObject) responseJson.get(WorkflowConstants.MH_RESPONSE);
+				if (responseJsonObject.has(WorkflowConstants.MH_EXT_SYS_RESPONSE)) {
+					responseMap.put(WorkflowConstants.RESPONSE, responseJsonObject
+							.get(WorkflowConstants.MH_EXT_SYS_RESPONSE));
+				}
+			}
+		} else {
+			message = WorkflowConstants.ERR_INCORRECT_INVALID_INPUT;
+		}
+
+		responseMap.put(WorkflowConstants.RESPONSE_CODE, code);
+		responseMap.put(WorkflowConstants.RESPONSE_MESSAGE, message);
+		return responseMap;
+	}
 }

@@ -9,6 +9,7 @@
 package com.idal.gem.service;
 
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
@@ -1130,5 +1132,32 @@ public class RevenueServiceImpl implements IRevenueService {
 		
 		return lResult;
 	}
-
+	@Override
+	public JSONObject insertTransactionEinvoiceData(final Order pOrder, final LMDataAccessObject pLMDataAccessObject)
+			throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(logger, "Entering in insertTransactionEinvoiceData : pOrder : %s", pOrder);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("insert_einvoice");
+			final String lSellerDetails = ConfigReader.getProperty("invoice_seller_details");
+			final List<Object> lQueryParams = new ArrayList<>();
+			lQueryParams.add(pOrder.getPaymentId());
+			lQueryParams.add(pOrder.getNumber());
+			lQueryParams.add(new Date());
+			lQueryParams.add(lSellerDetails);
+			lQueryParams.add("NEW");
+			final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
+			if (lResult == 0) {
+				throw new SystemException("Unable to insert Transaction E-invoice details : " + pOrder);
+			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+		} catch (SystemException | SQLException e) {
+			logger.fatal("Exception in insertTransactionEinvoiceData : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			throw new SystemException("Exception while insertTransactionEinvoiceData : ", e);
+		}
+		LoggerUtility.printDebugLog(logger, "Leaving insertTransactionEinvoiceData : insertTransactionEinvoiceData : %s", pOrder);
+		return lResponse;
+	}
+	
 }

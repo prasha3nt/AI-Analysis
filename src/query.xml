@@ -822,11 +822,6 @@
 	]]>
 	</query>
 	<!-- END Changes for Integration with India Post - GEMFMT-1804 -->
-	<query name="get_order_amendment_details_by_ordernumber">
-	<![CDATA[
-		select * from order_amendment_details  where contract_number = ? 
-	]]>
-	</query>
 	<query name="seller_buyer_order_organization_data_incident">
 	<![CDATA[
 		SELECT A.contract_number,A.buyer_arx_user_id,A.buyer_post_id,A.buyer_parent_id,A.buyer_organizationName,B.arx_seller_id,B.organization_id as seller_organization_id,B.status,B.totalValue,B.offering_type ,C.organization_name as seller_organizationName, B.createOn FROM `buyer` A
@@ -868,6 +863,36 @@
 	<query name="update_esign_transaction_log">
 	<![CDATA[
 		update esign_transaction_log set input_esign_response = ?, output_esign_response = ?, `status` = ? where transaction_id = ? and request_id = ?
+	]]>
+	</query>
+		<query name="insert_einvoice">
+	<![CDATA[
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
+	]]>
+	</query>
+	<query name="insert_epbg_einvoice">
+	<![CDATA[
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,CHALLAN_NUMBER,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
+	]]>
+	</query>
+	<query name="select_consignee_details_by_arx_id">
+	<![CDATA[
+		SELECT contract_number FROM consignee where consignee_arx_id = ?;
+	]]>
+	</query>
+	<query name="insert_oem_einvoice">
+	<![CDATA[
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,OEM_SUBSCRIPTION_ID,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
+	]]>
+	</query>
+	<query name="get_oem_payment_recipt_details">
+	<![CDATA[
+		select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE, PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS, DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE` FROM OEM_PAYMENT_TRANSACTION a LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id  where a.PAYMENT_ID = ?
+	]]>
+	</query>
+	<query name="get_order_amendment_details_by_ordernumber">
+	<![CDATA[
+		select * from order_amendment_details  where contract_number = ? 
 	]]>
 	</query>
 </queries>

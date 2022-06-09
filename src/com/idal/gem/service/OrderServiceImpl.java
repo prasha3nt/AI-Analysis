@@ -5671,6 +5671,10 @@ public class OrderServiceImpl implements IOrderService {
 			} else if (!JSONUtility.isSuccessResponse(lResponse)) {
 				throw new SystemException("1224", "Error while updating order payment status");
 			}
+			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful"))){
+				IRevenueService lIRevenueService =  new RevenueServiceImpl();
+				lIRevenueService.insertTransactionEinvoiceData(pOrder,lmDataAccessObject);
+			}
 		} catch (Exception e) {
 			logger.fatal("Error while updating order payment status", e);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
