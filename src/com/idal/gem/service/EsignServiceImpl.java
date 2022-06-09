@@ -323,7 +323,7 @@ public class EsignServiceImpl implements IEsignService {
 							lMethod = LiteralConstants.ESIGN;
 						}
 						
-						updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), "Success");
+						updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), LiteralConstants.SUCCESS);
 						
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lMessage);
