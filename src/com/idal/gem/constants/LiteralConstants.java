@@ -58,6 +58,12 @@ public class LiteralConstants {
 	public static final int TWO = 2;
 	public static final String CONSIGNEE_ARX_ID = "consignee_arx_id";
 	public static final String DATA = "data";
+	public static final String SUCCESS = "Success";
+	public static final String RESULT = "result";
+	public static final String RECORD_COUNT = "record_count";
+	public static final String ORGANIZATION_ID = "organization_id";
+	public static final String PAN_NUMBER = "pan_number";
+	public static final String IS_ACTIVE = "is_active";
 	
 	private LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");

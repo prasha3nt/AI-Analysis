@@ -796,8 +796,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				}
 				
 				IRevenueService lIRevenueService = new RevenueServiceImpl();
-				lIRevenueService.sellerTdsLedgerMaster(lOrganizationId, pContractNumber, lTdsTransactionCharge, lPanNumber, true, Integer.toString(lCurrentChallanNumber), lFinancialYear);
-				lIRevenueService.sellerTdsTransactionStatusHandler(lOrganizationId, pContractNumber, WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS, Integer.toString(lCurrentChallanNumber), lPanNumber, lFinancialYear);
+				lIRevenueService.sellerTdsLedgerMaster(lOrganizationId, pContractNumber, lTdsTransactionCharge, lPanNumber, true, Integer.toString(lCurrentChallanNumber), lFinancialYear, true);
 
 				BigDecimal lUpdatedEpbgExaustedLimit = lEpbgExaustedLimit.add(lBigDecimalTransactionCharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lUpdatedEpbgNetDebitAmount = lEpbgTotalLimit.subtract(lUpdatedEpbgExaustedLimit).setScale(2, BigDecimal.ROUND_HALF_EVEN);
