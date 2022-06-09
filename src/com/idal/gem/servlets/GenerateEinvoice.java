@@ -150,7 +150,7 @@ public class GenerateEinvoice extends HttpServlet {
 					BigDecimal lCESS = null;
 					BigDecimal lTransactionCharge = null;
 					BigDecimal lTotalTransactionCharge = null;
-					BigDecimal lEinvoiceTotalTransactionCharge = null;
+					BigDecimal lEinvoiceTotalTransactionCharge = new BigDecimal("0.00");
 					
 					ArrayList<JSONObject> eInvoiceItemArray = new ArrayList<JSONObject>();
 					if (lIsNewPaymentStructure.equalsIgnoreCase("Y")) {

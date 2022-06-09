@@ -155,6 +155,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				BigDecimal lCESS = null;
 				BigDecimal lTransactionCharge = null;
 				BigDecimal lTotalTransactionCharge = null;
+				BigDecimal lGrandTotal = new BigDecimal("0.00");
 				BigDecimal lNetTransactionCharge = new BigDecimal(lPercentageQueryResult.get(0).get("AMOUNT").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				if (lIsNewPaymentStructure.equalsIgnoreCase("N")) {
 					lPercentageCharge = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
@@ -181,8 +182,19 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						lCESS = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-						lTotalTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);	
+					//	lTotalTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);	
+						if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
+							lTotalTransactionCharge = new BigDecimal(
+									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+							}
+							else {
+								lTotalTransactionCharge = new BigDecimal(
+										lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2,
+												BigDecimal.ROUND_HALF_EVEN);
+							}
+						lGrandTotal = lTotalTransactionCharge;
 					}
+					
 					if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
 						JSONObject lSellerAmcDetailsJson = lTcDetailsJson.getJSONObject("seller_amc_transaction_details");
 						JSONObject lSellerAmcTc = new JSONObject();
@@ -198,6 +210,8 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						lSellerAmcTc.put("amountWithoutTax", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2));
 						lSellerAmcTc.put("totalTc", new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
 						invoiceTemplateJson.put("sellerAmcTc", lSellerAmcTc);
+						lGrandTotal = lGrandTotal.add(new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
+								.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					}
 				}
 				JSONObject billingAddress = new JSONObject();
@@ -259,6 +273,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("ackNo", lAckNumber);
 				invoiceTemplateJson.put("irnNo", lIrnNumber);
 				invoiceTemplateJson.put("ackDate", lAckDate);
+				invoiceTemplateJson.put("grandTotal", lGrandTotal);				
 				if (logger.isDebugEnabled())
 					logger.debug("invoiceTemplateJson : " + invoiceTemplateJson.toString());
 				Map<String, Object> rootMap = new HashMap<>();

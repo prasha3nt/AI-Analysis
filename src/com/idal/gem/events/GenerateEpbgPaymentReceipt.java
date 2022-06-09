@@ -154,6 +154,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				BigDecimal lNetTransactionCharge = new BigDecimal(lPercentageQueryResult.get(0).get("amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lTdsAmount = lPercentageQueryResult.get(0).get("tds_amount") == null ? new BigDecimal(WorkflowConstants.GEM_ZERO): new BigDecimal(lPercentageQueryResult.get(0).get("tds_amount").toString());
 				lTdsAmount = lTdsAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lGrandTotal = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST);
 				
 				JSONObject billingAddress = new JSONObject();
 				JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
@@ -202,6 +203,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("ackNo", lAckNumber);
 				invoiceTemplateJson.put("irnNo", lIrnNumber);
 				invoiceTemplateJson.put("ackDate", lAckDate);
+				invoiceTemplateJson.put("grandTotal", lGrandTotal);	
 				
 				Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
