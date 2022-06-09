@@ -178,7 +178,7 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("isAmcApplicable", "N");
 				invoiceTemplateJson.put("isTdsApplicable", "Y");
 				invoiceTemplateJson.put("tdsAmount", lTdsAmount);
-				invoiceTemplateJson.put("totalTc", lNetTransactionCharge);
+				invoiceTemplateJson.put("totalTc", lGrandTotal);
 				invoiceTemplateJson.put("amc_fy", DateUtility.getFinancialYearWithoutDate());
 				invoiceTemplateJson.put("isEinvoiceApplicable", lIsEinvoiceApplicable);
 				invoiceTemplateJson.put("ackNo", lAckNumber);
