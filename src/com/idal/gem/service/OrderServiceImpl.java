@@ -5774,7 +5774,7 @@ public class OrderServiceImpl implements IOrderService {
 		}
 
 		Map<String, BigDecimal> lTdsAndTransactionChargeCumulation = revenueServiceImpl
-				.cumulativeTranscationAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYear);
+				.cumulativeTransactionAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYear);
 
 		lPercentage.put("cumulative_tds_amount",
 				lTdsAndTransactionChargeCumulation.get("tds_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));

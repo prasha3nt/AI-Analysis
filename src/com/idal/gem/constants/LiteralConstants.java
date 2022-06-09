@@ -6,7 +6,7 @@ public class LiteralConstants {
 	public static final String ADDITIONAL_DETAILS = "additional_details";
 	public static final String START = "start"; 
 	public static final String PAGE_SIZE = "pageSize";
-	public static final String RECORD_COUNT = "no_of_records";
+	public static final String NO_OF_RECORD = "no_of_records";
 	public static final String FILTER = "filter";
 	public static final String CONTRACT_NUMBER = "contract_number";
 	public static final String BUYER_PARENT_ID = "buyer_parent_id";
@@ -61,8 +61,14 @@ public class LiteralConstants {
 	public static final String REQUEST_DATE = "REQUEST_DATE";
 	public static final String ARX_SELLER_ID = "arx_seller_id";
 	public static final String IS_DATA_ALREADY_EXIST = "isDataAlreadyExist";
-	public static final String SUCCESS="Success";
-	private LiteralConstants() {
+	public static final String SUCCESS = "Success";
+	public static final String RESULT = "result";
+	public static final String RECORD_COUNT = "record_count";
+	public static final String ORGANIZATION_ID = "organization_id";
+	public static final String PAN_NUMBER = "pan_number";
+	public static final String IS_ACTIVE = "is_active";
+	
+	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
 	  }
 
