@@ -2630,8 +2630,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 							pShipment.getConsignee_arx_id(), pShipment.getShipment_items().get(i).getOrder_item_id());
 					if (ltotalBaseCostJsonObject != null && ltotalBaseCostJsonObject.has("isMaxTotalBaseCostReached")) {
 						if (ltotalBaseCostJsonObject.getBoolean("isMaxTotalBaseCostReached")) {
+							String lServiceName = pShipment.getServiceName();
+							String lFieldName = pShipment.getShipment_items().get(i).getOutputData().getDisplayName();
 							SystemException lSystemException = new SystemException("1238",
-									"total base cost can not be greater than "
+									"For " + lServiceName + ", the amount entered in "
+										+ lFieldName + " cannot be greater than "
 											+ ltotalBaseCostJsonObject.getString("remainingTotalBaseCost"));
 							systemException.addException(lSystemException);
 						}
