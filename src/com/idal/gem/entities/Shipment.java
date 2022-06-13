@@ -122,14 +122,14 @@ public class Shipment extends WFEntity {
 	/* START Changes for Integration with India Post - GEMFMT-1804 */
 	private String indiaPostBookingDetails;
 	/* END Changes for Integration with India Post - GEMFMT-1804 */
-	private String serviceName;
-	
-	public String getServiceName() {
-		return serviceName;
+	private String orderItems;
+
+	public String getOrderItems() {
+		return orderItems;
 	}
 
-	public void setServiceName(String serviceName) {
-		this.serviceName = serviceName;
+	public void setOrderItems(String orderItems) {
+		this.orderItems = orderItems;
 	}
 
 	public Date getVerification_date() {
