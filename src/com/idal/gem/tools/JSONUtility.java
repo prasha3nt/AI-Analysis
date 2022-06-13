@@ -163,7 +163,6 @@ public class JSONUtility {
 		}
 	}
 	
-	
 	public static JSONObject getEmptyJSONObject() {
 		return new JSONObject();
 	}
