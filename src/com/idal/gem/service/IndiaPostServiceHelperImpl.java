@@ -75,6 +75,10 @@ public class IndiaPostServiceHelperImpl {
 
 			JSONObject responseJson = new JSONObject(clientResponse.getEntity(String.class));
 
+			if (LOG.isDebugEnabled()) {
+				LOG.debug("Entering in IndiaPostServiceHelperImpl responseJson :: " + responseJson);
+			}
+			
 			if (null != responseJson && responseJson.has(WorkflowConstants.MH_RESPONSE)
 					&& null != responseJson.get(WorkflowConstants.MH_RESPONSE)) {
 				JSONObject responseJsonObject = (JSONObject) responseJson.get(WorkflowConstants.MH_RESPONSE);
