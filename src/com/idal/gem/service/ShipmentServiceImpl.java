@@ -865,7 +865,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			boolean isIndiaPostBookingSuccess = false;
 			String organizationId=null;
 			
-			if(org.apache.commons.lang.StringUtils.isNotEmpty(pShipment.getIndiaPostBookingDetails())) {
+			if(StringUtils.isNotBlank(pShipment.getIndiaPostBookingDetails())) {
 				indiaPostBookingResponse = new IndiaPostServiceImpl().bookParcel(pShipment.getIndiaPostBookingDetails());
 				boolean isIndiaPostBookingFailure = false;
 				try {
@@ -890,7 +890,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 				
 				if(isIndiaPostBookingFailure) {
-					SystemException systemExceptionStatus = new SystemException("329","Error while booking through india post");
+					SystemException systemExceptionStatus = new SystemException("329","Error while booking through India Post");
 					systemException.addException(systemExceptionStatus);
 				}
 			}
