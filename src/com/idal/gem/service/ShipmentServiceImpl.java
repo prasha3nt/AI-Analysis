@@ -880,7 +880,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 						}else {
 							isIndiaPostBookingFailure = true;
 						}
+					/* START fix for GEMARX-564 */
+					} else {
+						isIndiaPostBookingFailure = true;
 					}
+					/* END fix for GEMARX-564 */
 				} catch (Exception e) {
 					isIndiaPostBookingFailure = true;
 				}
