@@ -2630,9 +2630,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 							pShipment.getConsignee_arx_id(), pShipment.getShipment_items().get(i).getOrder_item_id());
 					if (ltotalBaseCostJsonObject != null && ltotalBaseCostJsonObject.has("isMaxTotalBaseCostReached")) {
 						if (ltotalBaseCostJsonObject.getBoolean("isMaxTotalBaseCostReached")) {
-							JSONArray lOrderItems = new JSONArray(pShipment.getOrderItems());
-							JSONObject lOrderItem = (JSONObject) lOrderItems.get(i);
-							String lServiceName = lOrderItem.getString("title");
+							String lServiceName = pShipment.getShipment_items().get(i).getTitle();
 							String lFieldName = pShipment.getShipment_items().get(i).getOutputData().getDisplayName();
 							SystemException lSystemException = new SystemException("1238",
 									"For " + lServiceName + ", the amount entered in "

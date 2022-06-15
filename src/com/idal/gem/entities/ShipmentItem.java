@@ -100,6 +100,14 @@ public class ShipmentItem extends Entity {
 	private String svcDocumentPath;
 	@SerializedName("svc_document_name")
 	private String svcDocumentName;
+	
+	public String getTitle() {
+		return title;
+	}
+
+	public void setTitle(String title) {
+		this.title = title;
+	}
 
 	public String getShipmentNumber() {
 		return number;
