@@ -619,6 +619,14 @@ public class ShipmentItem extends Entity {
 		this.encryptedShipmentItemId = encryptedShipmentItemId;
 	}
 
+	public String getTitle() {
+		return title;
+	}
+
+	public void setTitle(String title) {
+		this.title = title;
+	}
+
 	@Override
 	public String toString() {
 		return "ShipmentItem [number=" + number + ", id=" + id + ", order_item_id=" + order_item_id + ", title=" + title
