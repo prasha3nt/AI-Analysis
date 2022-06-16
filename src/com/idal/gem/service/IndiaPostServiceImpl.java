@@ -435,8 +435,6 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 				bookingData.put(WorkflowConstants.REF_ID.toLowerCase(Locale.getDefault()), refId);
 				
 				if (WorkflowConstants.PICKUP.equals(bookingType)) {
-					String rcpntAddrsLat = bookingInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LAT, WorkflowConstants.EMPTY_STRING).trim();
-					String rcpntAddrsLong = bookingInput.optString(WorkflowConstants.RECEIPIENT_ADDRESS_LONG, WorkflowConstants.EMPTY_STRING).trim();
 					String pickUpName = bookingInput.optString(WorkflowConstants.PICKUP_NAME, WorkflowConstants.EMPTY_STRING).trim();
 					String pickUpAddrsLine1 = bookingInput.optString(WorkflowConstants.PICKUP_ADDRESS_LINE1, WorkflowConstants.EMPTY_STRING).trim();
 					String pickUpAddrsLine2 = bookingInput.optString(WorkflowConstants.PICKUP_ADDRESS_LINE2, WorkflowConstants.EMPTY_STRING).trim();
@@ -447,13 +445,11 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 					String pickUpAddrsEmail = bookingInput.optString(WorkflowConstants.PICKUP_ADDRESS_EMAIL,WorkflowConstants.EMPTY_STRING).trim();
 					String pickUpAddrsMobile = bookingInput.optString(WorkflowConstants.PICKUP_ADDRESS_MOBILE,WorkflowConstants.EMPTY_STRING).trim();
 					
-					bookingData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LAT.toLowerCase(Locale.getDefault()), rcpntAddrsLat);
-					bookingData.put(WorkflowConstants.RECEIPIENT_ADDRESS_LONG.toLowerCase(Locale.getDefault()), rcpntAddrsLong);
 					bookingData.put(WorkflowConstants.PICKUP_NAME.toLowerCase(Locale.getDefault()), pickUpName);
 					bookingData.put(WorkflowConstants.PICKUP_ADDRESS_LINE1.toLowerCase(Locale.getDefault()), pickUpAddrsLine1);
 					bookingData.put(WorkflowConstants.PICKUP_ADDRESS_LINE2.toLowerCase(Locale.getDefault()), pickUpAddrsLine2);
 					bookingData.put(WorkflowConstants.PICKUP_ADDRESS_LINE3.toLowerCase(Locale.getDefault()), pickUpAddrsLine3);
-					bookingData.put(WorkflowConstants.PICKUP_PINCODE.toLowerCase(Locale.getDefault()), pickUpPincode);
+					bookingData.put(WorkflowConstants.PICKUP_ADDRESS_PINCODE.toLowerCase(Locale.getDefault()), pickUpPincode);
 					bookingData.put(WorkflowConstants.PICKUP_CITY.toLowerCase(Locale.getDefault()), pickUpCity);
 					bookingData.put(WorkflowConstants.PICKUP_COUNTRY.toLowerCase(Locale.getDefault()), pickUpCountry);
 					bookingData.put(WorkflowConstants.PICKUP_ADDRESS_EMAIL.toLowerCase(Locale.getDefault()), pickUpAddrsEmail);

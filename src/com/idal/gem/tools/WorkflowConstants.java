@@ -369,6 +369,7 @@ public class WorkflowConstants {
 	public static final String PICKUP_ADDRESS_LINE2= "pickUpAddressLine2";
 	public static final String PICKUP_ADDRESS_LINE3= "pickUpAddressLine3";
 	public static final String PICKUP_PINCODE= "pickUpPincode";
+	public static final String PICKUP_ADDRESS_PINCODE= "pickUpAddressPincode";
 	public static final String PICKUP_CITY= "pickUpCity";
 	public static final String PICKUP_COUNTRY= "pickUpCountry";
 	public static final String PICKUP_ADDRESS_EMAIL= "pickUpAddressEmail";
