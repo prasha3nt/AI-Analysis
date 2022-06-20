@@ -115,7 +115,9 @@ public class OrderItem extends Entity {
 	@SerializedName("pvc_enable")
 	private JsonElement pvcEnable;
 	private boolean isPvcEnable;
-        private JsonArray displayAddon;
+    private JsonArray displayAddon;
+	@SerializedName("tender_gst_data")
+	private TenderGstData tenderGstData;
 
 	public String getContractNumber() {
 		return contractNumber;
@@ -724,8 +726,16 @@ public class OrderItem extends Entity {
 	public void setPvcEnable(boolean isPvcEnable) {
 		this.isPvcEnable = isPvcEnable;
 	}
-        public void setDisplayAddon(JsonArray displayAddon) {
+    public void setDisplayAddon(JsonArray displayAddon) {
 		this.displayAddon = displayAddon;
+	}
+        
+	public TenderGstData getTenderGstData() {
+		return tenderGstData;
+	}
+
+	public void setTenderGstData(TenderGstData tenderGstData) {
+		this.tenderGstData = tenderGstData;
 	}
 
 	@Override
@@ -757,7 +767,7 @@ public class OrderItem extends Entity {
 				+ ", outputData=" + outputData + ", invoiceType=" + invoiceType + ", invoicingQuantityParams="
 				+ invoicingQuantityParams + ", paymentPlans=" + paymentPlans + ", isIctVariant=" + isIctVariant
 				+ ", totalBaseCost=" + totalBaseCost + ", addonPrice=" + addonPrice + ", totalBaseCostMax="
-				+ totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" + isPvcEnable
-                                + ", displayAddon=" + displayAddon +"]";
+				+ totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" + isPvcEnable + ", displayAddon="
+				+ displayAddon + ", tenderGstData=" + tenderGstData + "]";
 	}
 }
