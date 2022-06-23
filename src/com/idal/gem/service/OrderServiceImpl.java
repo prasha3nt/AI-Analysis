@@ -9549,6 +9549,13 @@ public class OrderServiceImpl implements IOrderService {
 							lOrderAmendmentDetails.setAmendmentLetterUrl(lResultSet.get("amendment_letter_url").toString());
 							if(lResultSet.get("seller_accepted") !=null)
 							lOrderAmendmentDetails.setSellerAccepted(lResultSet.get("seller_accepted").toString());
+							if(lResultSet.get("additional_details") !=null ) {
+								JSONObject lAditionalDetailsJSON = new JSONObject(lResultSet.get("additional_details").toString());
+								if(lAditionalDetailsJSON.has("amount") && !lAditionalDetailsJSON.isNull("amount") && !StringUtils.isEmpty(lAditionalDetailsJSON.optString("amount"))) {
+									
+								}
+									
+							}
 							lOrderAmendmentDetailsMap.put(lOrderAmendmentDetailsId, lOrderAmendmentDetails);
 						} 
 						

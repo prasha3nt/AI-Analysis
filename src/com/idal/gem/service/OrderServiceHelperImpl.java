@@ -1157,4 +1157,130 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving in isSellerAmcPending lResponse : %s", lResponse);
 		return lResponse;
 	}
+	
+	//GEMFMT-1901
+	@Override
+	public JSONObject serviceAmendmentRequest(String pRequestData) throws SystemException, JSONException{
+		LoggerUtility.printDebugLog(LOGGER, "Entering in serviceAmendmentDetails : %s", pRequestData);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject pAmendmentDetailsJSON = new JSONObject(pRequestData);
+			Map<String, String> lResultMap = this.serviceAmendmentJsonValidator(pAmendmentDetailsJSON);
+			if (lResultMap.get("isValid").equalsIgnoreCase("false")) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResultMap.get("message"));
+				return lResponse;
+			} else {
+				JSONObject lAditionalDetailsJSON = new JSONObject();
+				lAditionalDetailsJSON.put("service_name", pAmendmentDetailsJSON.getString("service_name"));
+				lAditionalDetailsJSON.put("amendment_request_date", pAmendmentDetailsJSON.getString("amendment_request_date"));
+				lAditionalDetailsJSON.put("new_start_date", pAmendmentDetailsJSON.getString("new_start_date"));
+				lAditionalDetailsJSON.put("new_end_date", pAmendmentDetailsJSON.getString("new_end_date"));
+				lAditionalDetailsJSON.put("qty", pAmendmentDetailsJSON.getString("qty"));
+				lAditionalDetailsJSON.put("amount", pAmendmentDetailsJSON.getString("amount"));
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				int lRecordId = 0;
+				lRecordId = this.insertOrderAmendmentDetail(pAmendmentDetailsJSON.getString("contract_number"),
+						pAmendmentDetailsJSON.getString("mkp_reference_id"), "-1",
+						pAmendmentDetailsJSON.getString("amendment_type"), "-1",
+						pAmendmentDetailsJSON.getString("amendment_initiated_by"), lAditionalDetailsJSON.toString(), "1", null, pAmendmentDetailsJSON.toString(),
+						lmDataAccessObject);
+				if (lRecordId == 0) {
+					throw new Exception("Error while inserting order amendment details");
+				}
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+			}
+		} catch (Exception e) {
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			LOGGER.fatal("Exception in serviceAmendmentRequest :: ", e);
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving in serviceAmendmentDetails lResponse : %s", lResponse);
+		return lResponse;
+	}
+	
+	private Map<String, String> serviceAmendmentJsonValidator(JSONObject pAmendmentDetailsJSON) throws JSONException {
+		Map<String, String> lResultMap = new HashMap<>();
+		lResultMap.put("isValid", "true");
+		lResultMap.put("message", "Json is Valid");
+
+		if (!pAmendmentDetailsJSON.has("contract_number") || pAmendmentDetailsJSON.isNull("contract_number")
+				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("contract_number"))) {
+			lResultMap.put("isValid", "false");
+			lResultMap.put("message", "Invalid Contract Number");
+			return lResultMap;
+		}else if (!pAmendmentDetailsJSON.has("mkp_reference_id") || pAmendmentDetailsJSON.isNull("mkp_reference_id")
+				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("mkp_reference_id"))) {
+			lResultMap.put("isValid", "false");
+			lResultMap.put("message", "Invalid MKP Reference id");
+			return lResultMap;
+		} else if (!pAmendmentDetailsJSON.has("amendment_type") || pAmendmentDetailsJSON.isNull("amendment_type")
+				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("amendment_type"))) {
+			lResultMap.put("isValid", "false");
+			lResultMap.put("message", "Invalid Amendment Type");
+			return lResultMap;
+		} else if (!pAmendmentDetailsJSON.has("amendment_initiated_by") || pAmendmentDetailsJSON.isNull("amendment_initiated_by")
+				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("amendment_initiated_by"))) {
+			lResultMap.put("isValid", "false");
+			lResultMap.put("message", "Invalid Amendment Intiated by");
+			return lResultMap;
+		} else if (!pAmendmentDetailsJSON.has("service_name") || pAmendmentDetailsJSON.isNull("service_name")
+				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("service_name"))) {
+			lResultMap.put("isValid", "false");
+			lResultMap.put("message", "Invalid Service Name");
+			return lResultMap;
+		} else if (!pAmendmentDetailsJSON.has("amendment_request_date") || pAmendmentDetailsJSON.isNull("amendment_request_date")
+				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("amendment_request_date"))) {
+			lResultMap.put("isValid", "false");
+			lResultMap.put("message", "Invalid Amendment Request Date");
+			return lResultMap;
+		} else if (!pAmendmentDetailsJSON.has("new_start_date") || pAmendmentDetailsJSON.isNull("new_start_date")
+				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("new_start_date"))) {
+			lResultMap.put("isValid", "false");
+			lResultMap.put("message", "Invalid New Start Date");
+			return lResultMap;
+		} else if (!pAmendmentDetailsJSON.has("new_end_date") || pAmendmentDetailsJSON.isNull("new_end_date")
+				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("new_end_date"))) {
+			lResultMap.put("isValid", "false");
+			lResultMap.put("message", "Invalid New End Date");
+			return lResultMap;
+		}else if (!pAmendmentDetailsJSON.has("qty") || pAmendmentDetailsJSON.isNull("qty")
+				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("qty"))) {
+			lResultMap.put("isValid", "false");
+			lResultMap.put("message", "Invalid Quantity");
+			return lResultMap;
+		}else if (!pAmendmentDetailsJSON.has("amount") || pAmendmentDetailsJSON.isNull("amount")
+				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("new_end_date"))) {
+			lResultMap.put("isValid", "false");
+			lResultMap.put("message", "Invalid Amount");
+			return lResultMap;
+		}
+		return lResultMap;
+	}
+	
+	@Override
+	public JSONObject serviceSellerAmendmentResponse(String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in serviceSellerAmendmentResponse : %s", pRequestData);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final JSONObject lRequest = new JSONObject(pRequestData);
+			final String lContractNumber = lRequest.optString(LiteralConstants.CONTRACT_NUMBER);
+			if (lRequest!=null && StringUtils.isNotBlank(lContractNumber)) {
+				
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
+			}
+		} catch (Exception e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal(String.format("JSONException in serviceSellerAmendmentResponse ::  %s", e1.getMessage()));
+			}
+		}
+
+		LoggerUtility.printDebugLog(LOGGER, "Leaving in serviceSellerAmendmentResponse lResponse : %s", lResponse);
+		return lResponse;
+	}
 }

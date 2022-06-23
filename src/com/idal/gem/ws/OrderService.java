@@ -1774,4 +1774,30 @@ public class OrderService {
 		LoggerUtility.printDebugLog(LOGGER, "leaving isSellerAmcPending with respomse %s", lResponse);
 		return lResponse.toString();
 	}
+	
+	//GEMFMT-1901
+	@POST
+	@Path("/serviceAmendmentRequest")
+	public String serviceAmendmentRequest(String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in serviceAmendmentRequest with value %s", pRequestData);
+		JSONObject lResponse = new JSONObject();
+		try {
+			IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
+			lResponse = lOIOrderServiceHelper.serviceAmendmentRequest(pRequestData);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in serviceAmendmentRequest : ", e);
+		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving serviceAmendmentRequest with respomse %s", lResponse);
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/serviceSellerAmendmentResponse")
+	public String serviceSellerAmendmentResponse(String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in serviceSellerAmendmentResponse with value %s", pRequestData);
+		IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
+		JSONObject lResponse = lOIOrderServiceHelper.serviceSellerAmendmentResponse(pRequestData);
+		LoggerUtility.printDebugLog(LOGGER, "leaving serviceSellerAmendmentResponse with respomse %s", lResponse);
+		return lResponse.toString();
+	}
 }
