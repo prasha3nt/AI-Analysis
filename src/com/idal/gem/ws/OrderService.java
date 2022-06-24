@@ -1779,15 +1779,16 @@ public class OrderService {
 	@POST
 	@Path("/serviceAmendmentRequest")
 	public String serviceAmendmentRequest(String pRequestData) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in serviceAmendmentRequest with value %s", pRequestData);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in OrderService class serviceAmendmentRequest method with value %s", pRequestData);
 		JSONObject lResponse = new JSONObject();
 		try {
 			IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
 			lResponse = lOIOrderServiceHelper.serviceAmendmentRequest(pRequestData);
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in serviceAmendmentRequest : ", e);
+			LOGGER.fatal("Exception in OrderService class serviceAmendmentRequest method: ", e);
+			LOGGER.fatal("Invalid JSon / No JSon found"); //doubt
 		}
-		LoggerUtility.printDebugLog(LOGGER, "leaving serviceAmendmentRequest with respomse %s", lResponse);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService class serviceAmendmentRequest method with respomse %s", lResponse);
 		return lResponse.toString();
 	}
 	
