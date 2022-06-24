@@ -1165,7 +1165,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		final JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lAmendmentDetailsJSON = new JSONObject(pRequestData);
-			String lContractNumber=lAmendmentDetailsJSON.getString("contract_number");
+			String lContractNumber=lAmendmentDetailsJSON.optString("contract_number");
 			IOrderService lIOrderService = new OrderServiceImpl();
 			Order lOrder = lIOrderService.getOrder(lContractNumber);
 			SystemException systemException = null;
@@ -1199,7 +1199,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				}
 			}else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order does not exist");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order does not exists");
 			}
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
