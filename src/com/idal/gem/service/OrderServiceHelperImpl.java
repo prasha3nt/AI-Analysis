@@ -1268,12 +1268,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if (StringUtils.isNotBlank(lContractNumber) && !lRequest.isNull("id")) {
 				LMDataAccessObject accessObject = new LMDataAccessObject();
 				String queryToUpdateSellerResponse = QueryHelper
-						.getQueryByName("update_order_amendment_details_by_id");
+						.getQueryByName("update_seller_response_by_id");
 				List<String> queryParams = new ArrayList<>();
 				queryParams.add(lRequest.optString("seller_accepted"));
+				queryParams.add(lRequest.optString(lRequest.toString()));
 				queryParams.add(lRequest.optString("order_id"));
-				queryParams.add(lRequest.optString("rejection_message"));
-				int numberofrowUpdated = accessObject.executeUpdate(queryToUpdateSellerResponse, queryParams);
+				int rowUpdated = accessObject.executeUpdate(queryToUpdateSellerResponse, queryParams);
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);

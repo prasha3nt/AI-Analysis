@@ -1007,5 +1007,11 @@
 		select sum(total_value) as totalAmount from `ot_seller_amc_ledger_master` where pan_number = ? and amc_fy = ? and is_active = ?
 	]]>
 	</query>
+	<!-- GEMFMT-1901 -->
+	<query name="update_seller_response_by_id">
+	<![CDATA[
+		update order_amendment_details set seller_accepted = ? , seller_response = ? where id = ?; 
+	]]>
+	</query>
 	
 </queries>
