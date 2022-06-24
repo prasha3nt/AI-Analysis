@@ -617,10 +617,16 @@ public class EsignServiceImpl implements IEsignService {
 			final Long lTimeStamp = new Date().getTime();
 			final String lOrderNumber = lInputJson.getString(LiteralConstants.TRANSACTIONID);
 			final String lSignatureMethod = lInputJson.optString(LiteralConstants.SIGNATURE_METHOD, LiteralConstants.ESIGN);
+			final String lUserTicket =lInputJson.optString("userToken");
 			lInputJson.put("redirectingUrl",
 					generateResponseUrlOrderAcceptance(lOrderNumber, lTimeStamp.toString(), lSignatureMethod));
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
-			lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());
+			if("DSC".equalsIgnoreCase(lSignatureMethod)) { //GEMFMT-2047 for DSC
+				lInputJson.put("userTicket", lUserTicket);
+			}else {
+				lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());	
+			}
+			
 			lInputJson.put(LiteralConstants.REQUESTID, lTimeStamp.toString());
 			lInputJson.put(LiteralConstants.SIGNATURE_METHOD, lSignatureMethod);
 
