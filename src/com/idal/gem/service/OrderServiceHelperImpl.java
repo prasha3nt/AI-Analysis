@@ -1182,7 +1182,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					// pAmendmentDetailsJSON.getString("amendment_request_date"));
 					lAditionalDetailsJSON.put("newStartDate", lAmendmentDetailsJSON.getString("new_start_date"));
 					lAditionalDetailsJSON.put("newEndDate", lAmendmentDetailsJSON.getString("new_end_date"));
-					lAditionalDetailsJSON.put("qty", lAmendmentDetailsJSON.getString("qty"));
+					lAditionalDetailsJSON.put("quantity", lAmendmentDetailsJSON.getString("qty"));
 					lAditionalDetailsJSON.put("amount", lAmendmentDetailsJSON.getString("amount"));
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 					int lRecordId = 0;
