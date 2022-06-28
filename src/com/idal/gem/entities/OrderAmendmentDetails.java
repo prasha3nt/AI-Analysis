@@ -252,6 +252,8 @@ public class OrderAmendmentDetails {
 				+ ", sellerAccepted=" + sellerAccepted + ", sellerRequest=" + sellerRequest + ", sellerResponse="
 				+ sellerResponse + ", buyerRequest=" + buyerRequest + ", buyerResponse=" + buyerResponse
 				+ ", amendmentStatus=" + amendmentStatus + ", rejectedReason=" + rejectedReason
-				+ ", isAmendmentAcceptedByBuyer=" + isAmendmentAcceptedByBuyer + "]";
+				+ ", isAmendmentAcceptedByBuyer=" + isAmendmentAcceptedByBuyer + ", serviceName=" + serviceName
+				+ ", amendmentRequestDate=" + amendmentRequestDate + ", newStartDate=" + newStartDate + ", newEndDate=" + newEndDate
+				+ ", quantity=" + quantity + ", amount=" + amount + "]";
 	}
 }
