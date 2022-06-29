@@ -1167,15 +1167,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			JSONObject lAmendmentDetailsJSON = new JSONObject(pRequestData);
 			String lContractNumber=lAmendmentDetailsJSON.optString("contract_number");
 			IOrderService lIOrderService = new OrderServiceImpl();
-			Order lOrder = lIOrderService.getOrder(lContractNumber);
+			
 			SystemException systemException = null;
+			systemException = serviceAmendmentJsonValidator(lAmendmentDetailsJSON);
+			if (systemException.getListException() != null) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put("errors", SystemException.getListException(systemException));
+				return lResponse;
+			}
+			Order lOrder = lIOrderService.getOrder(lContractNumber);
 			if (lOrder != null) {
-				systemException = serviceAmendmentJsonValidator(lAmendmentDetailsJSON);
-				if (systemException.getListException() != null) {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put("errors", SystemException.getListException(systemException));
-					return lResponse;
-				} else {
+				
+				// else {
 					JSONObject lAditionalDetailsJSON = new JSONObject();
 					lAditionalDetailsJSON.put("serviceName", lAmendmentDetailsJSON.getString("service_name"));
 					// lAditionalDetailsJSON.put("amendmentRequestDate",
@@ -1196,7 +1199,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					}
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Amendment Request saved successfully");
-				}
+				//}
 			}else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order does not exists");
