@@ -5439,8 +5439,10 @@ public class OrderServiceImpl implements IOrderService {
 				Map<String, Object> lResult = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);
 				 boolean isSellerAmcPending = (Boolean) lResult.get("result");
 				if (isSellerAmcPending) {
-					throw new SystemException("1001", "You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with "
-							+ "Order no " + lResult.get("contract_number") + " Please wait for the Payment confirmation from bank. In case you have not completed the previous AMC payment, please cancel the Payment Transaction for that Order.");
+					throw new SystemException("1001",
+							"You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with "
+									+ "Order no " + lResult.get("contract_number")
+									+ " Please wait for the Payment confirmation from the bank. In case you have not completed the previous AMC payment initiated via NEFT/ RTGS, please cancel the Payment Transaction for that Order");
 				}
 				BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				if (lTotalInCurrentFy.compareTo(lAmcLimit) == 1 || lTotalInCurrentFy.compareTo(lAmcLimit) == 0) {
