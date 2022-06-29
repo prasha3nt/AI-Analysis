@@ -603,10 +603,10 @@ public class EsignServiceImpl implements IEsignService {
 		}
 	}
 
-	private String generateResponseUrlOrderAcceptance(final String pOrderId, final String pRequestId, final String pSignatureMethod) {
+	private String generateResponseUrlOrderAcceptance(final String pTransactionId, final String pRequestId, final String pSignatureMethod) {
 		final StringBuilder lResponseURL = new StringBuilder(100);
 		lResponseURL.append(ConfigReader.getProperty("ESIGN_RESPONSE_ORDER_ACCEPTANCE_BASE_URL"))
-				.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pOrderId, FMT_SECRET_KEY)))
+				.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pTransactionId, FMT_SECRET_KEY)))
 				.append("&requestId=")
 				.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pRequestId, FMT_SECRET_KEY)))
 				.append("&signatureMethod=")
@@ -626,7 +626,7 @@ public class EsignServiceImpl implements IEsignService {
 			final String lSignatureMethod = lInputJson.optString(LiteralConstants.SIGNATURE_METHOD, LiteralConstants.ESIGN);
 			final String lUserTicket =lInputJson.optString("userToken");
 			lInputJson.put("redirectingUrl",
-					generateResponseUrlOrderAcceptance(lOrderNumber, lTimeStamp.toString(), lSignatureMethod));
+					generateResponseUrlOrderAcceptance(lTimeStamp.toString(), lOrderNumber, lSignatureMethod));
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
 			if("DSC".equalsIgnoreCase(lSignatureMethod)) { //GEMFMT-2047 for DSC
 				lInputJson.put("userTicket", lUserTicket);
