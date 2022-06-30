@@ -70,7 +70,8 @@ public class EsignServiceImpl implements IEsignService {
 			final boolean isOldService = lInputJson.getBoolean("isOldService");
 			final Long lTimeStamp = new Date().getTime();
 			final String lShipmentNumber = lInputJson.getString(LiteralConstants.TRANSACTIONID);
-
+			final String lUserTicket =lInputJson.optString("userToken");
+			
 			lInputJson.put(LiteralConstants.TRANSACTIONID, lTimeStamp.toString());
 			lInputJson.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
 			lInputJson.put(LiteralConstants.REQUESTID, lShipmentNumber);
@@ -104,7 +105,11 @@ public class EsignServiceImpl implements IEsignService {
 					String.valueOf(lCount), String.valueOf(isOldService), lSignatureMethod);
 			lInputJson.put("documentList", lDocumentList);
 			lInputJson.put("esignResponseUrl", lEsignResponseURL);
-			lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());
+			if("DSC".equalsIgnoreCase(lSignatureMethod)) { //GEMFMT-2047 for DSC
+				lInputJson.put("userTicket", lUserTicket);
+			}else {
+				lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());	
+			}
 			lInputJson.put(LiteralConstants.SIGNATURE_METHOD, lSignatureMethod);
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
 			final String lEsignRequestURL = ConfigReader.getProperty("ESIGN_REQUEST_URL");
@@ -617,11 +622,19 @@ public class EsignServiceImpl implements IEsignService {
 			final Long lTimeStamp = new Date().getTime();
 			final String lOrderNumber = lInputJson.getString(LiteralConstants.TRANSACTIONID);
 			final String lSignatureMethod = lInputJson.optString(LiteralConstants.SIGNATURE_METHOD, LiteralConstants.ESIGN);
+			final String lUserTicket =lInputJson.optString("userToken");
 			lInputJson.put("redirectingUrl",
 					generateResponseUrlOrderAcceptance(lOrderNumber, lTimeStamp.toString(), lSignatureMethod));
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
-			lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());
-			lInputJson.put(LiteralConstants.REQUESTID, lTimeStamp.toString());
+			if("DSC".equalsIgnoreCase(lSignatureMethod)) { //GEMFMT-2047 for DSC
+				lInputJson.put("userTicket", lUserTicket);
+			}else {
+				lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());	
+			}
+			
+			lInputJson.put(LiteralConstants.TRANSACTIONID, lTimeStamp.toString());
+			lInputJson.put(LiteralConstants.REQUESTID, lOrderNumber);
+			lInputJson.put("orderId", lOrderNumber);
 			lInputJson.put(LiteralConstants.SIGNATURE_METHOD, lSignatureMethod);
 
 			final ClientResponse response = WebServiceUtil.getClientResponse(
