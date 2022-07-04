@@ -60,5 +60,4 @@ public interface IOrderServiceHelper {
 	//GEMFMT-1901
 	public JSONObject serviceSellerAmendmentResponse(String pRequestData);
 
-	public JSONObject serviceAmendmentRequest(String pRequestData) throws SystemException, JSONException;
 }
