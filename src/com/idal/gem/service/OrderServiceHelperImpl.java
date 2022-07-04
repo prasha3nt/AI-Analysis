@@ -47,6 +47,7 @@ import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.EncryptionUtility;
+import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.QueryHelper;
@@ -1214,34 +1215,34 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		
 		final SystemException systemExceptionObj = new SystemException("100", "");
 
-		if (pAmendmentDetailsJSON.optString("contract_number").equals("") || pAmendmentDetailsJSON.isNull("contract_number")) {
+		if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "contract_number")) {
 			SystemException systemExceptionStatus = new SystemException("1242", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		}else if (pAmendmentDetailsJSON.optString("mkp_reference_id").equals("") || pAmendmentDetailsJSON.isNull("mkp_reference_id")) {
+		}else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "mkp_reference_id")) {
 			SystemException systemExceptionStatus = new SystemException("1243", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		} else if (pAmendmentDetailsJSON.optString("amendment_type").equals("") || pAmendmentDetailsJSON.isNull("amendment_type")) {
+		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "amendment_type")) {
 			SystemException systemExceptionStatus = new SystemException("1244", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		} else if (pAmendmentDetailsJSON.optString("amendment_initiated_by").equals("") || pAmendmentDetailsJSON.isNull("amendment_initiated_by")) {
+		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "amendment_initiated_by")) {
 			SystemException systemExceptionStatus = new SystemException("1245", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		} else if (pAmendmentDetailsJSON.optString("service_name").equals("") || pAmendmentDetailsJSON.isNull("service_name")) {
+		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "service_name")) {
 			SystemException systemExceptionStatus = new SystemException("1246", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		} else if (pAmendmentDetailsJSON.optString("amendment_request_date").equals("") || pAmendmentDetailsJSON.isNull("amendment_request_date")) {
+		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "amendment_request_date")) {
 			SystemException systemExceptionStatus = new SystemException("1247", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		} else if (pAmendmentDetailsJSON.optString("new_start_date").equals("") || pAmendmentDetailsJSON.isNull("new_start_date")) {
+		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "new_start_date")) {
 			SystemException systemExceptionStatus = new SystemException("1248", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		} else if (pAmendmentDetailsJSON.optString("new_end_date").equals("") || pAmendmentDetailsJSON.isNull("new_end_date")) {
+		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "new_end_date")) {
 			SystemException systemExceptionStatus = new SystemException("1249", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		}else if (pAmendmentDetailsJSON.optString("qty").equals("") || pAmendmentDetailsJSON.isNull("qty")) {
+		}else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "qty")) {
 			SystemException systemExceptionStatus = new SystemException("1250", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		}else if (pAmendmentDetailsJSON.optString("amount").equals("") || pAmendmentDetailsJSON.isNull("amount")) {
+		}else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "amount")) {
 			SystemException systemExceptionStatus = new SystemException("1251", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
 		}
