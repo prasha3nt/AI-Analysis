@@ -559,7 +559,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	private int insertOrderAmendmentDetail(String pContractNumber, String pMkpId, String pAmendmentNumber,
 			String pAmendmentType, String pAmendmentLetterUrl, String pAmendmentInitiatedBy, String pAdditionalDetails,
 			String pSellerAccepted, String pSellerRequest, String pBuyerRequest, LMDataAccessObject pLMDataAccessObject)
-			throws Exception {
+			throws SystemException {
 		String lInsertOrderAmendmentDetails = QueryHelper.getQueryByName("insert_order_amendment_details");
 		List<String> lOrderAmendmentDetailsParams = new ArrayList<>();
 		lOrderAmendmentDetailsParams.add(pContractNumber);
@@ -1164,12 +1164,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in OrderServiceHelperImpl class serviceAmendmentDetails method: %s", pRequestData);
 		final JSONObject lResponse = new JSONObject();
 		try {
-			JSONObject lAmendmentDetailsJSON = new JSONObject(pRequestData);
-			String lContractNumber=lAmendmentDetailsJSON.optString("contract_number");
+			JSONObject lAmendmentDetails = new JSONObject(pRequestData);
+			String lContractNumber=lAmendmentDetails.optString("contract_number");
 			IOrderService lIOrderService = new OrderServiceImpl();
 			
 			SystemException systemException = null;
-			systemException = serviceAmendmentJsonValidator(lAmendmentDetailsJSON);
+			systemException = serviceAmendmentJsonValidator(lAmendmentDetails);
 			if (systemException.getListException() != null) {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put("errors", SystemException.getListException(systemException));
@@ -1178,33 +1178,30 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			Order lOrder = lIOrderService.getOrder(lContractNumber);
 			if (lOrder != null) {
 				
-				// else {
-					JSONObject lAditionalDetailsJSON = new JSONObject();
-					lAditionalDetailsJSON.put("serviceName", lAmendmentDetailsJSON.getString("service_name"));
+					JSONObject lAditionalDetails = new JSONObject();
+					lAditionalDetails.put("serviceName", lAmendmentDetails.getString("service_name"));
 					// lAditionalDetailsJSON.put("amendmentRequestDate",
 					// pAmendmentDetailsJSON.getString("amendment_request_date"));
-					lAditionalDetailsJSON.put("newStartDate", lAmendmentDetailsJSON.getString("new_start_date"));
-					lAditionalDetailsJSON.put("newEndDate", lAmendmentDetailsJSON.getString("new_end_date"));
-					lAditionalDetailsJSON.put("quantity", lAmendmentDetailsJSON.getString("qty"));
-					lAditionalDetailsJSON.put("amount", lAmendmentDetailsJSON.getString("amount"));
+					lAditionalDetails.put("newStartDate", lAmendmentDetails.getString("new_start_date"));
+					lAditionalDetails.put("newEndDate", lAmendmentDetails.getString("new_end_date"));
+					lAditionalDetails.put("quantity", lAmendmentDetails.getString("qty"));
+					lAditionalDetails.put("amount", lAmendmentDetails.getString("amount"));
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-					int lRecordId = 0;
-					lRecordId = this.insertOrderAmendmentDetail(lContractNumber,
-							lAmendmentDetailsJSON.getString("mkp_reference_id"), "-1",
-							lAmendmentDetailsJSON.getString("amendment_type"), "-1",
-							lAmendmentDetailsJSON.getString("amendment_initiated_by"), lAditionalDetailsJSON.toString(),
-							"-1", null, lAmendmentDetailsJSON.toString(), lmDataAccessObject);
+					int lRecordId = this.insertOrderAmendmentDetail(lContractNumber,
+							lAmendmentDetails.getString("mkp_reference_id"), "-1",
+							lAmendmentDetails.getString("amendment_type"), "-1",
+							lAmendmentDetails.getString("amendment_initiated_by"), lAditionalDetails.toString(),
+							"-1", null, lAmendmentDetails.toString(), lmDataAccessObject);
 					if (lRecordId == 0) {
-						throw new Exception("Error while inserting order amendment details");
+						throw new SystemException("Error while inserting order amendment details");
 					}
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Amendment Request saved successfully");
-				//}
 			}else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order does not exists");
 			}
-		} catch (Exception e) {
+		} catch (SystemException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			LOGGER.fatal("Exception in OrderServiceHelperImpl class serviceAmendmentRequest method:: ", e);

@@ -9553,7 +9553,7 @@ public class OrderServiceImpl implements IOrderService {
 							if(lResultSet.get("additional_details") !=null ) {
 								JSONObject lAditionalDetailsJSON = new JSONObject(lResultSet.get("additional_details").toString());
 								if(lAditionalDetailsJSON.has("amount") && !lAditionalDetailsJSON.isNull("amount") && !StringUtils.isEmpty(lAditionalDetailsJSON.optString("amount"))) 
-								lOrderAmendmentDetails.setAmount(lAditionalDetailsJSON.optString("amount").toString());
+									lOrderAmendmentDetails.setAmendmentAmount(lAditionalDetailsJSON.optString("amount").toString());
 								if(lAditionalDetailsJSON.has("serviceName") && !lAditionalDetailsJSON.isNull("serviceName") && !StringUtils.isEmpty(lAditionalDetailsJSON.optString("serviceName"))) 
 									lOrderAmendmentDetails.setServiceName(lAditionalDetailsJSON.optString("serviceName").toString());
 								if(lAditionalDetailsJSON.has("amendmentRequestDate") && !lAditionalDetailsJSON.isNull("amendmentRequestDate") && !StringUtils.isEmpty(lAditionalDetailsJSON.optString("amendmentRequestDate"))) 

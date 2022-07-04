@@ -56,7 +56,7 @@ public class OrderAmendmentDetails {
 	private String newStartDate;
 	private String newEndDate;
 	private String quantity;
-	private String amount;
+	private String amendmentAmount;
 
 	public String getNewStartDate() {
 		return newStartDate;
@@ -82,12 +82,12 @@ public class OrderAmendmentDetails {
 		this.quantity = quantity;
 	}
 
-	public String getAmount() {
-		return amount;
+	public String getAmendmentAmount() {
+		return amendmentAmount;
 	}
 
-	public void setAmount(String amount) {
-		this.amount = amount;
+	public void setAmendmentAmount(String amendmentAmount) {
+		this.amendmentAmount = amendmentAmount;
 	}
 
 	public String getAmendmentRequestDate() {
@@ -254,6 +254,6 @@ public class OrderAmendmentDetails {
 				+ ", amendmentStatus=" + amendmentStatus + ", rejectedReason=" + rejectedReason
 				+ ", isAmendmentAcceptedByBuyer=" + isAmendmentAcceptedByBuyer + ", serviceName=" + serviceName
 				+ ", amendmentRequestDate=" + amendmentRequestDate + ", newStartDate=" + newStartDate + ", newEndDate=" + newEndDate
-				+ ", quantity=" + quantity + ", amount=" + amount + "]";
+				+ ", quantity=" + quantity + ", amendmentAmount=" + amendmentAmount + "]";
 	}
 }
