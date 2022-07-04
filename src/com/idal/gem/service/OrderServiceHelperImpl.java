@@ -1160,13 +1160,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	
 	//GEMFMT-1901
 	@Override
-	public JSONObject serviceAmendmentRequest(String pRequestData) throws SystemException, JSONException{
+	public JSONObject serviceAmendmentRequest(final String pRequestData) throws SystemException, JSONException{
 		LoggerUtility.printDebugLog(LOGGER, "Entering in OrderServiceHelperImpl class serviceAmendmentDetails method: %s", pRequestData);
 		final JSONObject lResponse = new JSONObject();
 		try {
-			JSONObject lAmendmentDetails = new JSONObject(pRequestData);
-			String lContractNumber=lAmendmentDetails.optString("contract_number");
-			IOrderService lIOrderService = new OrderServiceImpl();
+			final JSONObject lAmendmentDetails = new JSONObject(pRequestData);
+			final String lContractNumber=lAmendmentDetails.optString("contract_number");
+			final IOrderService lIOrderService = new OrderServiceImpl();
 			
 			SystemException systemException = null;
 			systemException = serviceAmendmentJsonValidator(lAmendmentDetails);
@@ -1175,10 +1175,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lResponse.put("errors", SystemException.getListException(systemException));
 				return lResponse;
 			}
-			Order lOrder = lIOrderService.getOrder(lContractNumber);
+			final Order lOrder = lIOrderService.getOrder(lContractNumber);
 			if (lOrder != null) {
 				
-					JSONObject lAditionalDetails = new JSONObject();
+					final JSONObject lAditionalDetails = new JSONObject();
 					lAditionalDetails.put("serviceName", lAmendmentDetails.getString("service_name"));
 					// lAditionalDetailsJSON.put("amendmentRequestDate",
 					// pAmendmentDetailsJSON.getString("amendment_request_date"));
@@ -1187,7 +1187,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lAditionalDetails.put("quantity", lAmendmentDetails.getString("qty"));
 					lAditionalDetails.put("amount", lAmendmentDetails.getString("amount"));
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-					int lRecordId = this.insertOrderAmendmentDetail(lContractNumber,
+					final int lRecordId = this.insertOrderAmendmentDetail(lContractNumber,
 							lAmendmentDetails.getString("mkp_reference_id"), "-1",
 							lAmendmentDetails.getString("amendment_type"), "-1",
 							lAmendmentDetails.getString("amendment_initiated_by"), lAditionalDetails.toString(),
@@ -1212,82 +1212,40 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	
 	private SystemException serviceAmendmentJsonValidator(JSONObject pAmendmentDetailsJSON) throws JSONException {
 		
-		SystemException systemExceptionObj = new SystemException("100", "");
+		final SystemException systemExceptionObj = new SystemException("100", "");
 
-		if (!pAmendmentDetailsJSON.has("contract_number") || pAmendmentDetailsJSON.isNull("contract_number")
-				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("contract_number"))) {
+		if (pAmendmentDetailsJSON.optString("contract_number").equals("") || pAmendmentDetailsJSON.isNull("contract_number")) {
 			SystemException systemExceptionStatus = new SystemException("1242", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		}else if (!pAmendmentDetailsJSON.has("mkp_reference_id") || pAmendmentDetailsJSON.isNull("mkp_reference_id")
-				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("mkp_reference_id"))) {
+		}else if (pAmendmentDetailsJSON.optString("mkp_reference_id").equals("") || pAmendmentDetailsJSON.isNull("mkp_reference_id")) {
 			SystemException systemExceptionStatus = new SystemException("1243", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		} else if (!pAmendmentDetailsJSON.has("amendment_type") || pAmendmentDetailsJSON.isNull("amendment_type")
-				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("amendment_type"))) {
+		} else if (pAmendmentDetailsJSON.optString("amendment_type").equals("") || pAmendmentDetailsJSON.isNull("amendment_type")) {
 			SystemException systemExceptionStatus = new SystemException("1244", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		} else if (!pAmendmentDetailsJSON.has("amendment_initiated_by") || pAmendmentDetailsJSON.isNull("amendment_initiated_by")
-				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("amendment_initiated_by"))) {
+		} else if (pAmendmentDetailsJSON.optString("amendment_initiated_by").equals("") || pAmendmentDetailsJSON.isNull("amendment_initiated_by")) {
 			SystemException systemExceptionStatus = new SystemException("1245", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		} else if (!pAmendmentDetailsJSON.has("service_name") || pAmendmentDetailsJSON.isNull("service_name")
-				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("service_name"))) {
+		} else if (pAmendmentDetailsJSON.optString("service_name").equals("") || pAmendmentDetailsJSON.isNull("service_name")) {
 			SystemException systemExceptionStatus = new SystemException("1246", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		} else if (!pAmendmentDetailsJSON.has("amendment_request_date") || pAmendmentDetailsJSON.isNull("amendment_request_date")
-				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("amendment_request_date"))) {
+		} else if (pAmendmentDetailsJSON.optString("amendment_request_date").equals("") || pAmendmentDetailsJSON.isNull("amendment_request_date")) {
 			SystemException systemExceptionStatus = new SystemException("1247", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		} else if (!pAmendmentDetailsJSON.has("new_start_date") || pAmendmentDetailsJSON.isNull("new_start_date")
-				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("new_start_date"))) {
+		} else if (pAmendmentDetailsJSON.optString("new_start_date").equals("") || pAmendmentDetailsJSON.isNull("new_start_date")) {
 			SystemException systemExceptionStatus = new SystemException("1248", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		} else if (!pAmendmentDetailsJSON.has("new_end_date") || pAmendmentDetailsJSON.isNull("new_end_date")
-				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("new_end_date"))) {
+		} else if (pAmendmentDetailsJSON.optString("new_end_date").equals("") || pAmendmentDetailsJSON.isNull("new_end_date")) {
 			SystemException systemExceptionStatus = new SystemException("1249", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		}else if (!pAmendmentDetailsJSON.has("qty") || pAmendmentDetailsJSON.isNull("qty")
-				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("qty"))) {
+		}else if (pAmendmentDetailsJSON.optString("qty").equals("") || pAmendmentDetailsJSON.isNull("qty")) {
 			SystemException systemExceptionStatus = new SystemException("1250", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		}else if (!pAmendmentDetailsJSON.has("amount") || pAmendmentDetailsJSON.isNull("amount")
-				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("new_end_date"))) {
+		}else if (pAmendmentDetailsJSON.optString("amount").equals("") || pAmendmentDetailsJSON.isNull("amount")) {
 			SystemException systemExceptionStatus = new SystemException("1251", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
 		}
 		return systemExceptionObj;
 	}
 	
-	@Override
-	public JSONObject serviceSellerAmendmentResponse(String pRequestData) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in serviceSellerAmendmentResponse : %s", pRequestData);
-		final JSONObject lResponse = new JSONObject();
-		try {
-			final JSONObject lRequest = new JSONObject(pRequestData);
-			final String lContractNumber = lRequest.optString(LiteralConstants.CONTRACT_NUMBER);
-			if (StringUtils.isNotBlank(lContractNumber) && !lRequest.isNull("id")) {
-				LMDataAccessObject accessObject = new LMDataAccessObject();
-				String queryToUpdateSellerResponse = QueryHelper
-						.getQueryByName("update_seller_response_by_id");
-				List<String> queryParams = new ArrayList<>();
-				queryParams.add(lRequest.optString("seller_accepted"));
-				queryParams.add(lRequest.optString(lRequest.toString()));
-				queryParams.add(lRequest.optString("order_id"));
-				int rowUpdated = accessObject.executeUpdate(queryToUpdateSellerResponse, queryParams);
-			} else {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
-			}
-		} catch (Exception e) {
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			} catch (JSONException e1) {
-				LOGGER.fatal(String.format("JSONException in serviceSellerAmendmentResponse ::  %s", e1.getMessage()));
-			}
-		}
-
-		LoggerUtility.printDebugLog(LOGGER, "Leaving in serviceSellerAmendmentResponse lResponse : %s", lResponse);
-		return lResponse;
-	}
 }
