@@ -169,4 +169,8 @@ public class JSONUtility {
 	public static JSONObject convertStringToJson(String pInput) throws JSONException {
 		return new JSONObject(pInput);
 	}
+	
+	public static boolean isValueBlank(JSONObject pInput, String pKey) {
+		return "".equalsIgnoreCase(pInput.optString(pKey, "")) || pInput.isNull(pKey);
+	}
 }

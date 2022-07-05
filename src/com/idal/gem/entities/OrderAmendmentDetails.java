@@ -50,6 +50,62 @@ public class OrderAmendmentDetails {
 	private String amendmentStatus;
 	private String rejectedReason;
 	private boolean isAmendmentAcceptedByBuyer;
+	//GEMFMT-1901 start
+	private String serviceName;
+	private String amendmentRequestDate;
+	private String newStartDate;
+	private String newEndDate;
+	private String quantity;
+	private String amendmentAmount;
+
+	public String getNewStartDate() {
+		return newStartDate;
+	}
+
+	public void setNewStartDate(String newStartDate) {
+		this.newStartDate = newStartDate;
+	}
+
+	public String getNewEndDate() {
+		return newEndDate;
+	}
+
+	public void setNewEndDate(String newEndDate) {
+		this.newEndDate = newEndDate;
+	}
+
+	public String getQuantity() {
+		return quantity;
+	}
+
+	public void setQuantity(String quantity) {
+		this.quantity = quantity;
+	}
+
+	public String getAmendmentAmount() {
+		return amendmentAmount;
+	}
+
+	public void setAmendmentAmount(String amendmentAmount) {
+		this.amendmentAmount = amendmentAmount;
+	}
+
+	public String getAmendmentRequestDate() {
+		return amendmentRequestDate;
+	}
+
+	public void setAmendmentRequestDate(String amendmentRequestDate) {
+		this.amendmentRequestDate = amendmentRequestDate;
+	}
+
+	public String getServiceName() {
+		return serviceName;
+	}
+
+	public void setServiceName(String serviceName) {
+		this.serviceName = serviceName;
+	}
+	//GEMFMT-1901 ends
 
 	public String getId() {
 		return id;
@@ -196,6 +252,8 @@ public class OrderAmendmentDetails {
 				+ ", sellerAccepted=" + sellerAccepted + ", sellerRequest=" + sellerRequest + ", sellerResponse="
 				+ sellerResponse + ", buyerRequest=" + buyerRequest + ", buyerResponse=" + buyerResponse
 				+ ", amendmentStatus=" + amendmentStatus + ", rejectedReason=" + rejectedReason
-				+ ", isAmendmentAcceptedByBuyer=" + isAmendmentAcceptedByBuyer + "]";
+				+ ", isAmendmentAcceptedByBuyer=" + isAmendmentAcceptedByBuyer + ", serviceName=" + serviceName
+				+ ", amendmentRequestDate=" + amendmentRequestDate + ", newStartDate=" + newStartDate + ", newEndDate=" + newEndDate
+				+ ", quantity=" + quantity + ", amendmentAmount=" + amendmentAmount + "]";
 	}
 }

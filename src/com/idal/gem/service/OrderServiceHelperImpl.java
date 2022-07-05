@@ -47,6 +47,7 @@ import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.EncryptionUtility;
+import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.QueryHelper;
@@ -559,7 +560,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	private int insertOrderAmendmentDetail(String pContractNumber, String pMkpId, String pAmendmentNumber,
 			String pAmendmentType, String pAmendmentLetterUrl, String pAmendmentInitiatedBy, String pAdditionalDetails,
 			String pSellerAccepted, String pSellerRequest, String pBuyerRequest, LMDataAccessObject pLMDataAccessObject)
-			throws Exception {
+			throws SystemException {
 		String lInsertOrderAmendmentDetails = QueryHelper.getQueryByName("insert_order_amendment_details");
 		List<String> lOrderAmendmentDetailsParams = new ArrayList<>();
 		lOrderAmendmentDetailsParams.add(pContractNumber);
@@ -1157,4 +1158,95 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving in isSellerAmcPending lResponse : %s", lResponse);
 		return lResponse;
 	}
+	
+	//GEMFMT-1901
+	@Override
+	public JSONObject serviceAmendmentRequest(final String pRequestData) throws SystemException, JSONException{
+		LoggerUtility.printDebugLog(LOGGER, "Entering in OrderServiceHelperImpl class serviceAmendmentDetails method: %s", pRequestData);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final JSONObject lAmendmentDetails = new JSONObject(pRequestData);
+			final String lContractNumber=lAmendmentDetails.optString("contract_number");
+			final IOrderService lIOrderService = new OrderServiceImpl();
+			
+			SystemException systemException = null;
+			systemException = serviceAmendmentJsonValidator(lAmendmentDetails);
+			if (systemException.getListException() != null) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put("errors", SystemException.getListException(systemException));
+				return lResponse;
+			}
+			final Order lOrder = lIOrderService.getOrder(lContractNumber);
+			if (lOrder != null) {
+				
+					final JSONObject lAditionalDetails = new JSONObject();
+					lAditionalDetails.put("serviceName", lAmendmentDetails.getString("service_name"));
+					// lAditionalDetailsJSON.put("amendmentRequestDate",
+					// pAmendmentDetailsJSON.getString("amendment_request_date"));
+					lAditionalDetails.put("newStartDate", lAmendmentDetails.getString("new_start_date"));
+					lAditionalDetails.put("newEndDate", lAmendmentDetails.getString("new_end_date"));
+					lAditionalDetails.put("quantity", lAmendmentDetails.getString("qty"));
+					lAditionalDetails.put("amount", lAmendmentDetails.getString("amount"));
+					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					final int lRecordId = this.insertOrderAmendmentDetail(lContractNumber,
+							lAmendmentDetails.getString("mkp_reference_id"), "-1",
+							lAmendmentDetails.getString("amendment_type"), "-1",
+							lAmendmentDetails.getString("amendment_initiated_by"), lAditionalDetails.toString(),
+							"-1", null, lAmendmentDetails.toString(), lmDataAccessObject);
+					if (lRecordId == 0) {
+						throw new SystemException("Error while inserting order amendment details");
+					}
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Amendment Request saved successfully");
+			}else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order does not exists");
+			}
+		} catch (SystemException e) {
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			LOGGER.fatal("Exception in OrderServiceHelperImpl class serviceAmendmentRequest method:: ", e);
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving in OrderServiceHelperImpl class serviceAmendmentDetails method lResponse : %s", lResponse);
+		return lResponse;
+	}
+	
+	private SystemException serviceAmendmentJsonValidator(JSONObject pAmendmentDetailsJSON) throws JSONException {
+		
+		final SystemException systemExceptionObj = new SystemException("100", "");
+
+		if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "contract_number")) {
+			SystemException systemExceptionStatus = new SystemException("1242", new Throwable());
+			systemExceptionObj.addException(systemExceptionStatus);
+		}else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "mkp_reference_id")) {
+			SystemException systemExceptionStatus = new SystemException("1243", new Throwable());
+			systemExceptionObj.addException(systemExceptionStatus);
+		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "amendment_type")) {
+			SystemException systemExceptionStatus = new SystemException("1244", new Throwable());
+			systemExceptionObj.addException(systemExceptionStatus);
+		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "amendment_initiated_by")) {
+			SystemException systemExceptionStatus = new SystemException("1245", new Throwable());
+			systemExceptionObj.addException(systemExceptionStatus);
+		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "service_name")) {
+			SystemException systemExceptionStatus = new SystemException("1246", new Throwable());
+			systemExceptionObj.addException(systemExceptionStatus);
+		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "amendment_request_date")) {
+			SystemException systemExceptionStatus = new SystemException("1247", new Throwable());
+			systemExceptionObj.addException(systemExceptionStatus);
+		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "new_start_date")) {
+			SystemException systemExceptionStatus = new SystemException("1248", new Throwable());
+			systemExceptionObj.addException(systemExceptionStatus);
+		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "new_end_date")) {
+			SystemException systemExceptionStatus = new SystemException("1249", new Throwable());
+			systemExceptionObj.addException(systemExceptionStatus);
+		}else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "qty")) {
+			SystemException systemExceptionStatus = new SystemException("1250", new Throwable());
+			systemExceptionObj.addException(systemExceptionStatus);
+		}else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "amount")) {
+			SystemException systemExceptionStatus = new SystemException("1251", new Throwable());
+			systemExceptionObj.addException(systemExceptionStatus);
+		}
+		return systemExceptionObj;
+	}
+	
 }
