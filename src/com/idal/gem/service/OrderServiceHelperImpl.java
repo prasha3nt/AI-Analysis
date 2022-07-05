@@ -1179,19 +1179,19 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			final Order lOrder = lIOrderService.getOrder(lContractNumber);
 			if (lOrder != null) {
 				
-					final JSONObject lAditionalDetails = new JSONObject();
-					lAditionalDetails.put("serviceName", lAmendmentDetails.getString("service_name"));
+					final JSONObject lAdditionalDetails = new JSONObject();
+					lAdditionalDetails.put("serviceName", lAmendmentDetails.getString("service_name"));
 					// lAditionalDetailsJSON.put("amendmentRequestDate",
 					// pAmendmentDetailsJSON.getString("amendment_request_date"));
-					lAditionalDetails.put("newStartDate", lAmendmentDetails.getString("new_start_date"));
-					lAditionalDetails.put("newEndDate", lAmendmentDetails.getString("new_end_date"));
-					lAditionalDetails.put("quantity", lAmendmentDetails.getString("qty"));
-					lAditionalDetails.put("amount", lAmendmentDetails.getString("amount"));
+					lAdditionalDetails.put("newStartDate", lAmendmentDetails.getString("new_start_date"));
+					lAdditionalDetails.put("newEndDate", lAmendmentDetails.getString("new_end_date"));
+					lAdditionalDetails.put("quantity", lAmendmentDetails.getString("qty"));
+					lAdditionalDetails.put("amount", lAmendmentDetails.getString("amount"));
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 					final int lRecordId = this.insertOrderAmendmentDetail(lContractNumber,
 							lAmendmentDetails.getString("mkp_reference_id"), "-1",
 							lAmendmentDetails.getString("amendment_type"), "-1",
-							lAmendmentDetails.getString("amendment_initiated_by"), lAditionalDetails.toString(),
+							lAmendmentDetails.getString("amendment_initiated_by"), lAdditionalDetails.toString(),
 							"-1", null, lAmendmentDetails.toString(), lmDataAccessObject);
 					if (lRecordId == 0) {
 						throw new SystemException("Error while inserting order amendment details");
@@ -1249,4 +1249,79 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		return systemExceptionObj;
 	}
 	
+	@Override
+	public JSONObject serviceSellerAmendmentResponse(String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in serviceSellerAmendmentResponse : %s", pRequestData);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final JSONObject lRequest = new JSONObject(pRequestData);
+			if (StringUtils.isNotBlank(lRequest.optString(LiteralConstants.CONTRACT_NUMBER)) && !lRequest.isNull("order_id")) {
+				LMDataAccessObject accessObject = new LMDataAccessObject();
+				String queryToUpdateSellerResponse = QueryHelper
+						.getQueryByName("update_seller_response_by_id");
+				List<String> queryParams = new ArrayList<>();
+				queryParams.add(lRequest.optString("seller_accepted"));
+				queryParams.add(lRequest.optString(lRequest.toString()));
+				queryParams.add(lRequest.optString("order_id"));
+				int rowUpdated = accessObject.executeUpdate(queryToUpdateSellerResponse, queryParams);
+				if (rowUpdated > 0) {
+					String lOrderAmendmentDetailsQuery = QueryHelper.getQueryByName("select_order_amendment_details_by_id");
+					List<String> lInputParamas = new ArrayList<>();
+					lInputParamas.add(lRequest.optString("order_id"));
+					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOrderAmendmentDetailsQuery,
+							lInputParamas);
+					if (StringUtils.isNotEmpty(lDataList)) {
+						String lContractNumber = lDataList.get(0).get("contract_number").toString();
+						String lMkpReferenceId = lDataList.get(0).get("mkp_reference_id").toString();
+						String lAmendmentNumber = lDataList.get(0).get("amendment_number").toString();
+						String lSellerAccepted = lDataList.get(0).get("seller_accepted").toString();
+						JSONObject lJsonInfiRequest = new JSONObject();
+						lJsonInfiRequest.put("contract_number", lContractNumber);
+						lJsonInfiRequest.put("amendment_reference_id", lAmendmentNumber);
+						lJsonInfiRequest.put("seller_accepted", lSellerAccepted);
+						lJsonInfiRequest.put("mkp_reference_id", lMkpReferenceId);
+						lJsonInfiRequest.put("reason", lRequest.optString("reason"));
+						
+						JSONObject lJsonOrderAmendmentDetails = new JSONObject();
+						String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
+						lJsonOrderAmendmentDetails.put("auth_token", infiAuthToken);
+						lJsonOrderAmendmentDetails.put("payload", lJsonInfiRequest);
+						String infiStoreSellerResponceURL = ConfigReader.getProperty("infiStoreSellerResponceURL");
+
+						String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+						List<String> queryParams1 = new ArrayList<>();
+						queryParams1.add(lContractNumber);
+						queryParams1.add(infiStoreSellerResponceURL);
+						queryParams1.add(lJsonOrderAmendmentDetails.toString());
+						queryParams1.add("");
+						queryParams1.add("NEW");
+						queryParams1.add("orderAmendmentSellerResponce");
+
+						int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams1);
+						if (rowInsert != 1)
+							throw new SystemException("1252", new Throwable());
+					}
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Amendment seller response saved successfully");
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error while updating the seller response");
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
+			}
+		} catch (Exception e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal(String.format("JSONException in serviceSellerAmendmentResponse ::  %s", e1.getMessage()));
+			}
+		}
+
+		LoggerUtility.printDebugLog(LOGGER, "Leaving in serviceSellerAmendmentResponse lResponse : %s", lResponse);
+		return lResponse;
+	}
 }

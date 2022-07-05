@@ -1792,4 +1792,13 @@ public class OrderService {
 		return lResponse.toString();
 	}
 	
+	@POST
+	@Path("/serviceSellerAmendmentResponse")
+	public String serviceSellerAmendmentResponse(String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in serviceSellerAmendmentResponse with value %s", pRequestData);
+		IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
+		JSONObject lResponse = lOIOrderServiceHelper.serviceSellerAmendmentResponse(pRequestData);
+		LoggerUtility.printDebugLog(LOGGER, "leaving serviceSellerAmendmentResponse with respomse %s", lResponse);
+		return lResponse.toString();
+	}
 }
