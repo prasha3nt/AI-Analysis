@@ -400,6 +400,8 @@ public class WorkflowConstants {
 	public static final String DT_RESPONSE = "dt_Response";
 	public static final String IP_DATE_TIME_FORMAT = "yyyy/MM/dd HH:mm:ss";
 	/* END changes for GEMFMT-1804 - Integration with India Post */ 
+	public static final String IRN_GENERATED_FOR_TRANSACTION_CHARGES_NOTIFICATION_ACTION = "EInvoiceTransactionNotification";
+	public static final String IRN_GENERATED_FOR_AMC_CHARGES_NOTIFICATION_ACTION = "EInvoiceAMCNotification";
 	
 	private WorkflowConstants() {
 

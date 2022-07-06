@@ -33,6 +33,7 @@ import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.service.UtilityWsImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
+import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
@@ -288,6 +289,17 @@ public class GenerateEinvoice extends HttpServlet {
 								logger.debug("Order Number :: ", lOrder);
 								lOrder.setWfAction("paymentSuccessful");
 								generatePaymentReceipt.execute(lOrder);
+								String amcFY="";
+								if(lIsAmcApplicable.equalsIgnoreCase("Y")) {
+									amcFY=DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
+								}
+								JSONObject lInputParms= new JSONObject();
+								lInputParms.put("irn", lIrn);
+								lInputParms.put("order_number", lDataList.get(i).get("contract_number").toString());
+								lInputParms.put("amcFY", amcFY);
+								lInputParms.put("isTcApplicable", lIsTcApplicable);
+								lInputParms.put("isAmcApplicable", lIsAmcApplicable);
+								MailNotificationUtility.generateEInvoiceNotification(lInputParms);
 						  }
 						  
 					  }
