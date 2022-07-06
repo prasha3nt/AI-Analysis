@@ -9554,16 +9554,14 @@ public class OrderServiceImpl implements IOrderService {
 								JSONObject lAditionalDetailsJSON = new JSONObject(lResultSet.get("additional_details").toString());
 								if(lAditionalDetailsJSON.optString("amount").equals("") && !lAditionalDetailsJSON.isNull("amount")) 
 									lOrderAmendmentDetails.setAmendmentAmount(lAditionalDetailsJSON.optString("amount").toString());
-								if(lAditionalDetailsJSON.optString("serviceName").equals("") && !lAditionalDetailsJSON.isNull("serviceName")) 
-									lOrderAmendmentDetails.setServiceName(lAditionalDetailsJSON.optString("serviceName").toString());
 								if(lAditionalDetailsJSON.optString("amendmentRequestDate").equals("") && !lAditionalDetailsJSON.isNull("amendmentRequestDate")) 
 									lOrderAmendmentDetails.setAmendmentRequestDate(lAditionalDetailsJSON.optString("amendmentRequestDate").toString());
 								if(lAditionalDetailsJSON.optString("newStartDate").equals("") && !lAditionalDetailsJSON.isNull("newStartDate")) 
 									lOrderAmendmentDetails.setNewStartDate(lAditionalDetailsJSON.optString("newStartDate").toString());
 								if(lAditionalDetailsJSON.optString("newEndDate").equals("") && !lAditionalDetailsJSON.isNull("newEndDate")) 
 									lOrderAmendmentDetails.setNewEndDate(lAditionalDetailsJSON.optString("newEndDate").toString());
-								if(lAditionalDetailsJSON.optString("quantity").equals("") && !lAditionalDetailsJSON.isNull("quantity")) 
-									lOrderAmendmentDetails.setQuantity(lAditionalDetailsJSON.optString("quantity").toString());
+								
+									lOrderAmendmentDetails.setQuantity(lAditionalDetailsJSON.optString("quantity"));
 							}
 							//GEMFMT-1901 ends
 							lOrderAmendmentDetailsMap.put(lOrderAmendmentDetailsId, lOrderAmendmentDetails);

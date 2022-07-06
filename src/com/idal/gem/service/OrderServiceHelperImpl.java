@@ -1180,13 +1180,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if (lOrder != null) {
 				
 					final JSONObject lAdditionalDetails = new JSONObject();
-					lAdditionalDetails.put("serviceName", lAmendmentDetails.getString("service_name"));
 					// lAditionalDetailsJSON.put("amendmentRequestDate",
 					// pAmendmentDetailsJSON.getString("amendment_request_date"));
 					lAdditionalDetails.put("newStartDate", lAmendmentDetails.getString("new_start_date"));
 					lAdditionalDetails.put("newEndDate", lAmendmentDetails.getString("new_end_date"));
-					lAdditionalDetails.put("quantity", lAmendmentDetails.getString("qty"));
 					lAdditionalDetails.put("amount", lAmendmentDetails.getString("amount"));
+					if(!JSONUtility.isValueBlank(lAmendmentDetails,"qty"))
+					lAdditionalDetails.put("quantity", lAmendmentDetails.getLong("qty"));
+					
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 					final int lRecordId = this.insertOrderAmendmentDetail(lContractNumber,
 							lAmendmentDetails.getString("mkp_reference_id"), "-1",
@@ -1227,9 +1228,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "amendment_initiated_by")) {
 			SystemException systemExceptionStatus = new SystemException("1245", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "service_name")) {
-			SystemException systemExceptionStatus = new SystemException("1246", new Throwable());
-			systemExceptionObj.addException(systemExceptionStatus);
 		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "amendment_request_date")) {
 			SystemException systemExceptionStatus = new SystemException("1247", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
@@ -1238,9 +1236,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			systemExceptionObj.addException(systemExceptionStatus);
 		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "new_end_date")) {
 			SystemException systemExceptionStatus = new SystemException("1249", new Throwable());
-			systemExceptionObj.addException(systemExceptionStatus);
-		}else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "qty")) {
-			SystemException systemExceptionStatus = new SystemException("1250", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
 		}else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "amount")) {
 			SystemException systemExceptionStatus = new SystemException("1251", new Throwable());
