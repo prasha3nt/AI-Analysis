@@ -1629,14 +1629,7 @@ public class MailNotificationUtility {
 				JSONArray lRecipientArray = getRecipientArray(
 						new OrderServiceImpl().getOrder(pInputParams.getString("order_number")),
 						WorkflowConstants.SELLER);
-				if(pInputParams.optString("isTcApplicable").equalsIgnoreCase("Y")) {
-					lPaymentDetailJson.put("irn", pInputParams.getString("irn"));
-					lPaymentDetailJson.put("order_number", pInputParams.getString("order_number"));
-					String pNotificationAction=WorkflowConstants.IRN_GENERATED_FOR_TRANSACTION_CHARGES_NOTIFICATION_ACTION;
-					lEventId = MailEventConstants.IRN_GENERATED_FOR_TRANSACTION_CHARGES_EVENT_ID;
-					sendMail(lPaymentDetailJson, lRecipientArray, lEventId, pNotificationAction,
-							pInputParams.getString("order_number"));
-				}else if(pInputParams.optString("isAmcApplicable").equalsIgnoreCase("Y")) {
+				if(pInputParams.optString("isAmcApplicable").equalsIgnoreCase("Y")) {
 					lPaymentDetailJson.put("irn", pInputParams.getString("irn"));
 					lPaymentDetailJson.put("amcFY", pInputParams.getString("amcFY"));
 					String pNotificationAction=WorkflowConstants.IRN_GENERATED_FOR_AMC_CHARGES_NOTIFICATION_ACTION;
@@ -1644,6 +1637,14 @@ public class MailNotificationUtility {
 					sendMail(lPaymentDetailJson, lRecipientArray, lEventId, pNotificationAction,
 							pInputParams.getString("order_number"));
 				}
+				else if(pInputParams.optString("isTcApplicable").equalsIgnoreCase("Y")) {
+					lPaymentDetailJson.put("irn", pInputParams.getString("irn"));
+					lPaymentDetailJson.put("order_number", pInputParams.getString("order_number"));
+					String pNotificationAction=WorkflowConstants.IRN_GENERATED_FOR_TRANSACTION_CHARGES_NOTIFICATION_ACTION;
+					lEventId = MailEventConstants.IRN_GENERATED_FOR_TRANSACTION_CHARGES_EVENT_ID;
+					sendMail(lPaymentDetailJson, lRecipientArray, lEventId, pNotificationAction,
+							pInputParams.getString("order_number"));
+				} 
 				
 			} catch (Exception exception) {
 				LOGGER.debug("Exception in generateEInvoiceNotification : ", exception);
