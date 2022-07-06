@@ -26,7 +26,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.exception.SystemException;
 import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
@@ -48,7 +50,8 @@ public class ShipmentNotification extends HttpServlet {
 	 * 
 	 */
 	private static final long serialVersionUID = 1890749833468358831L;
-	private static final Logger logger = LogManager.getLogger(ShipmentNotification.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(ShipmentNotification.class.getName());
+	private static final String RESPONSE_CODE = WorkflowConstants.RESPONSE_CODE;
 
 	/**
 	 * @see HttpServlet#HttpServlet()
@@ -61,40 +64,91 @@ public class ShipmentNotification extends HttpServlet {
 	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse
 	 *      response)
 	 */
+	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in ShipmentNotification ::  ");
-		LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
+		LoggerUtility.printDebugLog(LOGGER, "Entering in ShipmentNotification ::  ");
 		Connection lConnection = null;
 		try {
 			String lQuery = QueryHelper.getQueryByName("select_shipmentnotification");
-			lConnection = ServiceUtil.getInstance().getConnection();
-			lDataAccessObject.setConnection(lConnection);
 			List<String> lQueryParams = new ArrayList<>();
 			String lRequestId = request.getParameter("reqId");
-			if (StringUtils.isNotBlank(lRequestId) && lRequestId.equalsIgnoreCase("1")) {
-				lQueryParams.add(WorkflowConstants.NEW);
-				lQuery += " AND `url` != ? order by creation_time";
-			} else if (StringUtils.isNotBlank(lRequestId) && lRequestId.equalsIgnoreCase("2")) {
-				lQueryParams.add(WorkflowConstants.PAYMENT_STATUS_FAILURE);
-				lQuery += " AND `url` != ? order by creation_time";
-			} else if (StringUtils.isNotBlank(lRequestId) && lRequestId.equalsIgnoreCase("3")) {
-				lQueryParams.add(WorkflowConstants.NEW);
-				lQuery += " AND `url` = ? order by creation_time";
-			} else if (StringUtils.isNotBlank(lRequestId) && lRequestId.equalsIgnoreCase("4")) {
-				lQueryParams.add(WorkflowConstants.PAYMENT_STATUS_FAILURE);
-				lQuery += " AND `url` = ? order by creation_time";
+			
+			if (StringUtils.isNotBlank(lRequestId)) {
+				switch (lRequestId) {
+				case "1":
+					lQueryParams.add(WorkflowConstants.NEW);
+					lQuery += " AND `url` != ? order by creation_time";
+					break;
+				case "2":
+					lQueryParams.add(WorkflowConstants.PAYMENT_STATUS_FAILURE);
+					lQuery += " AND `url` != ? order by creation_time";
+					break;
+				case "3":
+					lQueryParams.add(WorkflowConstants.NEW);
+					lQuery += " AND `url` = ? order by creation_time";
+					break;
+				case "4":
+					lQueryParams.add(WorkflowConstants.PAYMENT_STATUS_FAILURE);
+					lQuery += " AND `url` = ? order by creation_time";
+					break;
+				case "5":
+					lQueryParams.add(WorkflowConstants.NEW);
+					lQuery += " AND `url` != ? AND creation_time <= NOW()-INTERVAL  1 Minute AND creation_time >= NOW()-INTERVAL 1 HOUR ORDER BY creation_time DESC ";
+					break;
+				case "6":
+					lQueryParams.add(WorkflowConstants.NEW);
+					lQuery += " AND `url` != ? AND creation_time <= NOW()-INTERVAL  1 HOUR AND creation_time >= NOW()-INTERVAL 2 HOUR ORDER BY creation_time DESC ";
+					break;
+				case "7":
+					lQueryParams.add(WorkflowConstants.NEW);
+					lQuery += " AND `url` != ? AND creation_time <= NOW()-INTERVAL  2 HOUR AND creation_time >= NOW()-INTERVAL 3 HOUR ORDER BY creation_time DESC ";
+					break;
+				case "8":
+					lQueryParams.add(WorkflowConstants.NEW);
+					lQuery += " AND `url` != ? AND creation_time <= NOW()-INTERVAL  3 HOUR AND creation_time >= NOW()-INTERVAL 4 HOUR ORDER BY creation_time DESC ";
+					break;
+				case "9":
+					lQueryParams.add(WorkflowConstants.NEW);
+					lQuery += " AND `url` != ? AND creation_time <= NOW()-INTERVAL  4 HOUR AND creation_time >= NOW()-INTERVAL 5 HOUR ORDER BY creation_time DESC ";
+					break;
+				case "10":
+					lQueryParams.add(WorkflowConstants.NEW);
+					lQuery += " AND `url` != ? AND creation_time <= NOW()-INTERVAL  5 HOUR AND creation_time >= NOW()-INTERVAL 6 HOUR ORDER BY creation_time DESC ";
+					break;
+				case "11":
+					lQueryParams.add(WorkflowConstants.NEW);
+					lQuery += " AND `url` != ? AND creation_time <= NOW()-INTERVAL  6 HOUR AND creation_time >= NOW()-INTERVAL 7 HOUR ORDER BY creation_time DESC ";
+					break;
+				case "12":
+					lQueryParams.add(WorkflowConstants.NEW);
+					lQuery += " AND `url` != ? AND Date(creation_time) = Date(NOW()) ORDER BY creation_time limit 200 ";
+					break;
+				case "13":
+					lQueryParams.add("InProgress");
+					lQuery += " AND modification_time <= now() - interval 30 minute  ORDER BY creation_time limit 200 ";
+					break;
+				default:
+					break;
+				}
 			}
+			
 			lQueryParams.add("0");
-			lQueryParams.add(ConfigReader.getProperty("paymentSystemInvoicePushURL"));
+			if (!"13".equalsIgnoreCase(lRequestId)) {
+				lQueryParams.add(ConfigReader.getProperty("paymentSystemInvoicePushURL"));
+			}
 
+			lConnection = ServiceUtil.getInstance().getConnection();
+			LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
+			lDataAccessObject.setConnection(lConnection);
 			List<HashMap<String, Object>> queryResult = lDataAccessObject.fetchValues(lQuery, lQueryParams);
-			if (queryResult != null && queryResult.size() > 0) {
-				if (logger.isDebugEnabled())
-					logger.debug("No of records for lRequestId : " + lRequestId + " : " + queryResult.size());
+			if (StringUtils.isNotEmpty(queryResult)) {
+				LoggerUtility.printDebugLog(LOGGER, "No of records for lRequestId : %s :: No of records: %s", lRequestId, queryResult.size());
+				if(!"13".equalsIgnoreCase(lRequestId)) {
+					updateShipmentNotificationStatus(queryResult, lDataAccessObject);
+				}
 				for (int i = 0; i < queryResult.size(); i++) {
-					String shipment_number = queryResult.get(i).get("shipment_number").toString();
+					String lShipmentNumber = queryResult.get(i).get("shipment_number").toString();
 					String url = "";
 					if (queryResult.get(i).get("url") != null)
 						url = queryResult.get(i).get("url").toString();
@@ -106,47 +160,36 @@ public class ShipmentNotification extends HttpServlet {
 						action = queryResult.get(i).get("action").toString();
 					int tryCount = 0;
 					tryCount = Integer.parseInt(queryResult.get(i).get("try_count").toString());
-					// if(tryCount < 10)
-					// {
-					/*
-					 * String lStrResponse = WebServiceUtil.getResponse(url, input,
-					 * WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON,
-					 * WorkflowConstants.REQUEST_TYPE_POST);
-					 */
 					ClientResponse lResponse = WebServiceUtil.getClientResponse(url, input, MediaType.APPLICATION_JSON);
 					String lStrResponse = "";
 					String lStrStatus = "";
 					try {
 						lStrResponse = lResponse.getEntity(String.class);
-						if (logger.isDebugEnabled())
-							logger.debug("lStrResponse : " + lStrResponse);
+						LoggerUtility.printDebugLog(LOGGER, "lStrResponse : %s", lStrResponse);
 						JSONObject lJsonObject = new JSONObject(lStrResponse);
 						if (url.contains(ConfigReader.getProperty("paymentSystemInvoicePushURL"))) {
-							if (lJsonObject.has("responseCode")
-									&& StringUtils.isNotBlank(lJsonObject.getString("responseCode"))) {
-								String lResponseCode = lJsonObject.getString("responseCode");
+							if (lJsonObject.has(RESPONSE_CODE) 
+									&& StringUtils.isNotBlank(lJsonObject.getString(RESPONSE_CODE))) {
+								String lResponseCode = lJsonObject.getString(RESPONSE_CODE);
 								lStrStatus = lJsonObject.getString("responseStatus");
-								if (logger.isDebugEnabled())
-									logger.debug("Payments responseCode : " + lResponseCode + " : responseStatus : "
-											+ lStrStatus);
+								LoggerUtility.printDebugLog(LOGGER, "Payments responseCode : %s : responseStatus : %s",lResponseCode, lStrStatus);
 								if (lResponseCode.equalsIgnoreCase("906")) {
-									updateShipmentNotification(tryCount, lStrResponse, shipment_number, action, url,
+									updateShipmentNotification(tryCount, lStrResponse, lShipmentNumber, action, url,
 											lDataAccessObject);
 								} else {
-									moveInvoiceToHistory(lDataAccessObject, shipment_number, url, input, lStrResponse,
+									moveInvoiceToHistory(lDataAccessObject, lShipmentNumber, url, input, lStrResponse,
 											lStrStatus, action);
 								}
 							} else {
-								updateShipmentNotification(tryCount, lStrResponse, shipment_number, action, url,
+								updateShipmentNotification(tryCount, lStrResponse, lShipmentNumber, action, url,
 										lDataAccessObject);
 							}
 						} else {
 							if (lJsonObject.has("meta")) {
-								if (logger.isDebugEnabled())
-									logger.debug("infi response meta : " + shipment_number);
+								LoggerUtility.printDebugLog(LOGGER,"infi response meta : %s", lShipmentNumber);
 								JSONObject lJsonMeta = lJsonObject.getJSONObject("meta");
 								if (lJsonMeta.has("result")) {
-									logger.debug("infi response result : " + shipment_number);
+									LOGGER.debug(String.format("infi response result : %s", lShipmentNumber));
 									lStrStatus = lJsonMeta.getString("result");
 									if (lStrStatus.equalsIgnoreCase("success")
 											|| (lJsonMeta.has("message") && (lJsonMeta.getString("message")
@@ -155,52 +198,74 @@ public class ShipmentNotification extends HttpServlet {
 															.equalsIgnoreCase("Shipment is already invoiced")
 													|| lJsonMeta.getString("message")
 															.equalsIgnoreCase("Invoice number already found")))) {
-										logger.debug("infi response success : " + shipment_number);
-										moveInvoiceToHistory(lDataAccessObject, shipment_number, url, input,
+										LOGGER.debug(String.format("infi response success : %s", lShipmentNumber));
+										moveInvoiceToHistory(lDataAccessObject, lShipmentNumber, url, input,
 												lStrResponse, lStrStatus, action);
 									} else if (lStrStatus.equalsIgnoreCase("invalid_input")) {
-										logger.debug("infi Response invalid_input : " + shipment_number);
-										updateShipmentNotification(tryCount, lStrResponse, shipment_number, action, url,
+										LOGGER.debug(String.format("infi Response invalid_input : %s", lShipmentNumber));
+										updateShipmentNotification(tryCount, lStrResponse, lShipmentNumber, action, url,
 												lDataAccessObject);
 									}
 								} else {
-									logger.debug("infi response result else : " + shipment_number);
-									updateShipmentNotification(tryCount, lStrResponse, shipment_number, action, url,
+									LOGGER.debug(String.format("infi response result else : %s", lShipmentNumber));
+									updateShipmentNotification(tryCount, lStrResponse, lShipmentNumber, action, url,
 											lDataAccessObject);
 								}
 							} else {
-								logger.debug("infi response meta else : " + shipment_number);
-								updateShipmentNotification(tryCount, lStrResponse, shipment_number, action, url,
+								LOGGER.debug(String.format("infi response meta else : %s", lShipmentNumber));
+								updateShipmentNotification(tryCount, lStrResponse, lShipmentNumber, action, url,
 										lDataAccessObject);
 							}
 						}
 					} catch (Exception e) {
-						updateShipmentNotification(tryCount, lStrResponse, shipment_number, action, url,
+						updateShipmentNotification(tryCount, lStrResponse, lShipmentNumber, action, url,
 								lDataAccessObject);
 						lStrStatus = "FAILURE";
-						logger.fatal("Exception in ShipmentNotification :: ", e);
+						LOGGER.fatal("Exception in ShipmentNotification :: ", e);
 					}
-					// }
 				}
 			} else {
-				logger.fatal("No shipment for lRequestId : " + lRequestId);
+				LOGGER.fatal(String.format("No shipment for lRequestId : %s", lRequestId));
 			}
 		} catch (Exception exception) {
-			logger.fatal("Exception in ShipmentNotification : ", exception);
+			LOGGER.fatal("Exception in ShipmentNotification : ", exception);
 		} finally {
 			if (lConnection != null) {
 				try {
 					lConnection.close();
 				} catch (SQLException e) {
-					logger.fatal("Unable to close connection in ShipmentNotification scheduler");
+					LOGGER.fatal("Unable to close connection in ShipmentNotification scheduler");
 				}
+			}
+		}
+	}
+
+	private void updateShipmentNotificationStatus(List<HashMap<String, Object>> pQueryResult,
+			LMDataAccessObject pDataAccessObject) throws SystemException, SQLException {
+		final List<String> lShipmentNumbers = new ArrayList<>();
+		Object lShipmentNumber;
+		for(final HashMap<String, Object> lResultRow: pQueryResult) {
+			lShipmentNumber = lResultRow.get("shipment_number");
+			if(lShipmentNumber != null) {
+				lShipmentNumbers.add(lShipmentNumber.toString());
+			}
+		}
+		final int lSize = lShipmentNumbers.size();
+		if(lSize != 0) {
+			final StringBuilder lUpdateQuery = new StringBuilder("update shipmentnotification set `status` = ? where shipment_number in (");
+			final String lQueryPlaceHolder = LMDataAccessObject.getQueryPlaceHolder(lShipmentNumbers);
+			lUpdateQuery.append(lQueryPlaceHolder).append(")");
+			lShipmentNumbers.add(0,"InProgress");
+			final int lResult = pDataAccessObject.executeUpdate(lUpdateQuery.toString(), lShipmentNumbers);
+			if(lResult == 0) {
+				throw new SystemException("Exception while updating shipment notification");
 			}
 		}
 	}
 
 	@SuppressWarnings("unchecked")
 	public void updateShipmentNotification(int pTryCount, String pOutput, String pShipmentNumber, String pAction,
-			String pUrl, LMDataAccessObject accessObject) throws Exception {
+			String pUrl, LMDataAccessObject accessObject) throws SystemException, SQLException {
 		pTryCount = pTryCount + 1;
 		String queryToUpdateRow = QueryHelper.getQueryByName("update_shipmentnotification");
 		List updateQueryParams = new ArrayList<>();
@@ -214,7 +279,7 @@ public class ShipmentNotification extends HttpServlet {
 	}
 
 	public void moveInvoiceToHistory(LMDataAccessObject accessObject, String pShipmentNumber, String pURL,
-			String pInput, String pOutput, String pStatus, String pAction) throws Exception {
+			String pInput, String pOutput, String pStatus, String pAction) throws SystemException, SQLException{
 		String queryToInsertInvoiceHistory = QueryHelper.getQueryByName("insert_invoiceHistory");
 		List<String> paramsHistoryTable = new ArrayList<>();
 		paramsHistoryTable.add(pShipmentNumber);
@@ -239,6 +304,7 @@ public class ShipmentNotification extends HttpServlet {
 	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse
 	 *      response)
 	 */
+	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 		doGet(request, response);
