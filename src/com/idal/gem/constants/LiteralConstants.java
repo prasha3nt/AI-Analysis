@@ -64,6 +64,7 @@ public class LiteralConstants {
 	public static final String ORGANIZATION_ID = "organization_id";
 	public static final String PAN_NUMBER = "pan_number";
 	public static final String IS_ACTIVE = "is_active";
+	public static final String MESSAGE = "message";
 	
 	private LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
