@@ -1180,13 +1180,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if (lOrder != null) {
 				
 					final JSONObject lAdditionalDetails = new JSONObject();
-					// lAditionalDetailsJSON.put("amendmentRequestDate",
-					// pAmendmentDetailsJSON.getString("amendment_request_date"));
 					lAdditionalDetails.put("newStartDate", lAmendmentDetails.getString("new_start_date"));
 					lAdditionalDetails.put("newEndDate", lAmendmentDetails.getString("new_end_date"));
-					lAdditionalDetails.put("amount", lAmendmentDetails.getString("amount"));
+					lAdditionalDetails.put("amount", lAmendmentDetails.getDouble("amount"));
 					if(!JSONUtility.isValueBlank(lAmendmentDetails,"qty"))
-					lAdditionalDetails.put("quantity", lAmendmentDetails.getLong("qty"));
+					lAdditionalDetails.put("quantity", lAmendmentDetails.getDouble("qty"));
 					
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 					final int lRecordId = this.insertOrderAmendmentDetail(lContractNumber,
@@ -1250,19 +1248,19 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequest = new JSONObject(pRequestData);
-			if (StringUtils.isNotBlank(lRequest.optString(LiteralConstants.CONTRACT_NUMBER)) && !lRequest.isNull("order_id")) {
+			if (StringUtils.isNotBlank(lRequest.optString(LiteralConstants.CONTRACT_NUMBER)) && !lRequest.isNull("amenment_id")) {
 				LMDataAccessObject accessObject = new LMDataAccessObject();
 				String queryToUpdateSellerResponse = QueryHelper
 						.getQueryByName("update_seller_response_by_id");
 				List<String> queryParams = new ArrayList<>();
 				queryParams.add(lRequest.optString("seller_accepted"));
 				queryParams.add(lRequest.optString(lRequest.toString()));
-				queryParams.add(lRequest.optString("order_id"));
+				queryParams.add(lRequest.optString("amenment_id"));
 				int rowUpdated = accessObject.executeUpdate(queryToUpdateSellerResponse, queryParams);
 				if (rowUpdated > 0) {
 					String lOrderAmendmentDetailsQuery = QueryHelper.getQueryByName("select_order_amendment_details_by_id");
 					List<String> lInputParamas = new ArrayList<>();
-					lInputParamas.add(lRequest.optString("order_id"));
+					lInputParamas.add(lRequest.optString("amenment_id"));
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 					List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOrderAmendmentDetailsQuery,
 							lInputParamas);

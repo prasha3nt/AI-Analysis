@@ -51,12 +51,11 @@ public class OrderAmendmentDetails {
 	private String rejectedReason;
 	private boolean isAmendmentAcceptedByBuyer;
 	//GEMFMT-1901 start
-	private String serviceName;
 	private String amendmentRequestDate;
 	private String newStartDate;
 	private String newEndDate;
-	private String quantity;
-	private String amendmentAmount;
+	private Double quantity;
+	private Double amendmentAmount;
 
 	public String getNewStartDate() {
 		return newStartDate;
@@ -74,19 +73,19 @@ public class OrderAmendmentDetails {
 		this.newEndDate = newEndDate;
 	}
 
-	public String getQuantity() {
+	public Double getQuantity() {
 		return quantity;
 	}
 
-	public void setQuantity(String quantity) {
+	public void setQuantity(double quantity) {
 		this.quantity = quantity;
 	}
 
-	public String getAmendmentAmount() {
+	public Double getAmendmentAmount() {
 		return amendmentAmount;
 	}
 
-	public void setAmendmentAmount(String amendmentAmount) {
+	public void setAmendmentAmount(Double amendmentAmount) {
 		this.amendmentAmount = amendmentAmount;
 	}
 
@@ -98,13 +97,6 @@ public class OrderAmendmentDetails {
 		this.amendmentRequestDate = amendmentRequestDate;
 	}
 
-	public String getServiceName() {
-		return serviceName;
-	}
-
-	public void setServiceName(String serviceName) {
-		this.serviceName = serviceName;
-	}
 	//GEMFMT-1901 ends
 
 	public String getId() {
