@@ -946,8 +946,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				final RevenueServiceImpl lRevenueServiceImpl = new RevenueServiceImpl();
 				final String lPanNumber = lOrder.getPanNumber();
 				final String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
-				final boolean isSellerAmcPending = lRevenueServiceImpl.isSellerAmcPending(lPanNumber, lFinancialYear);
-				lResponse.put("isSellerAmcPending", isSellerAmcPending);
+				final Map<String, Object> lResultMap= lRevenueServiceImpl.isSellerAmcPending(lPanNumber, lFinancialYear);
+				lResponse.put("isSellerAmcPending", (boolean) lResultMap.get("result"));
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);

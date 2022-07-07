@@ -24,6 +24,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderItem;
 import com.idal.gem.entities.SellerAmcDetails;
@@ -51,102 +52,88 @@ import com.polaris.tools.LMDataAccessObject;
  *
  */
 public class RevenueServiceImpl implements IRevenueService {
-	private static final Logger logger = LogManager.getLogger(RevenueServiceImpl.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(RevenueServiceImpl.class.getName());
+	private static final String TDS_AMOUNT = LiteralConstants.TDS_AMOUNT.toLowerCase();
+	private static final String TC_AMOUNT = "tc_amount";
 
 	@Override
-	public boolean isSellerPaidAmc(String pPanNumber, String pFinancialYear) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in isSellerPaidAmc : pPanNumber : " + pPanNumber + " : pFinancialYear : " + pFinancialYear);
-		}
+	public boolean isSellerPaidAmc(final String pPanNumber, final String pFinancialYear) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isSellerPaidAmc : pPanNumber : %s : pFinancialYear : %s", pPanNumber, pFinancialYear);
 		boolean isSellerPaidAmc = false;
 		try {
-			isSellerPaidAmc = this.isRecordPresent(pPanNumber, pFinancialYear ,"Success");
-		} catch (Exception e) {
-			logger.fatal("Exception in isSellerPaidAmc : ", e);
+			isSellerPaidAmc = (boolean) this.isRecordPresent(pPanNumber, pFinancialYear , LiteralConstants.SUCCESS).get(LiteralConstants.RESULT);
+		} catch (SystemException e) {
+			LOGGER.fatal("Exception in isSellerPaidAmc : ", e);
 			throw new SystemException("101","Exception in isSellerPaidAmc : " + e.getMessage());
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving isSellerPaidAmc : isSellerPaidAmc : " + isSellerPaidAmc);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isSellerPaidAmc : isSellerPaidAmc : %s", isSellerPaidAmc);
 		return isSellerPaidAmc;
 	}
 	
-	private boolean isRecordPresent(String pPanNumber, String pFinancialYear, String pStatus) throws Exception {
-		boolean lResult = false;
-		String lAmcDetailsQuery = "select count(1) as count from ot_seller_amc_details where pan_number = ? and amc_fy = ? and is_active = ? and transaction_status = ?";
-		List<String> lQueryParams = new ArrayList<>();
+	private Map<String, Object> isRecordPresent(final String pPanNumber, final String pFinancialYear, final String pStatus) throws SystemException {
+		final Map<String, Object> lResult= new HashMap<>();
+		lResult.put(LiteralConstants.RESULT, false);
+		final String lAmcDetailsQuery = QueryHelper.getQueryByName("select_contract_number_for_amc_pending");
+		final List<String> lQueryParams = new ArrayList<>();
 		lQueryParams.add(pPanNumber);
 		lQueryParams.add(pFinancialYear);
 		lQueryParams.add("Y");
 		lQueryParams.add(pStatus);
-		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAmcDetailsQuery, lQueryParams);
-		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null
-				&& Integer.parseInt(lDataList.get(0).get("count").toString()) > 0) {
-			lResult = true;
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAmcDetailsQuery, lQueryParams);
+		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
+			lResult.put("contract_number",lDataList.get(0).get("contract_number"));
+			lResult.put(LiteralConstants.RESULT,true);			
 		}
-
 		return lResult;
 	}
 	
 	@Override
-	public boolean isSellerAmcPending(String pPanNumber, String pFinancialYear) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in isSellerAmcPending : pPanNumber : " + pPanNumber + " : pFinancialYear : " + pFinancialYear);
-		}
-		boolean isSellerAmcPending = false;
-		
+	public Map<String, Object> isSellerAmcPending(final String pPanNumber, final String pFinancialYear) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isSellerAmcPending : pPanNumber : %s : pFinancialYear : %s", pPanNumber, pFinancialYear);
+		Map<String, Object>  isSellerAmcPendingDetails = new HashMap<>();
+		isSellerAmcPendingDetails.put(LiteralConstants.RESULT, false);
 		try {
-				isSellerAmcPending = this.isRecordPresent(pPanNumber, pFinancialYear, "Pending");
-		} catch (Exception e) {
-			logger.fatal("Exception in isSellerAmcPending : ", e);
+			isSellerAmcPendingDetails = this.isRecordPresent(pPanNumber, pFinancialYear, "Pending");
+		} catch (SystemException e) {
+			LOGGER.fatal("Exception in isSellerAmcPending : ", e);
 			throw new SystemException("101","Exception in isSellerAmcPending : " + e.getMessage());
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving isSellerAmcPending : isSellerAmcPending : " + isSellerAmcPending);
-		}
-		return isSellerAmcPending;
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isSellerAmcPending : isSellerAmcPendingDetails : %s", isSellerAmcPendingDetails);
+		return isSellerAmcPendingDetails;
 	}
 
 	@Override
-	public String getOrderTotalForCurrentFinancialYear(String pPanNumber, String pAmcFy) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getOrderTotalForCurrentFinancialYear : pPanNumber : " + pPanNumber
-					+ " : pAmcFy : " + pAmcFy);
-		}
-		String lTotalValueQuery = "select sum(total_value) as totalAmount from `ot_seller_amc_ledger_master` where pan_number = ? and amc_fy = ? and is_active = ?";
-		List<String> lQueryParams = new ArrayList<>();
+	public String getOrderTotalForCurrentFinancialYear(final String pPanNumber, final String pAmcFy) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOrderTotalForCurrentFinancialYear : pPanNumber : %s : pAmcFy : %s", pPanNumber, pAmcFy);
+		final String lTotalValueQuery = QueryHelper.getQueryByName("select_order_total_for_currentFinancialYear");
+		final List<String> lQueryParams = new ArrayList<>();
 		lQueryParams.add(pPanNumber);
 		lQueryParams.add(pAmcFy);
 		lQueryParams.add("Y");
 		String lTotalAmount = WorkflowConstants.GEM_ZERO;
 		try {
-			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lTotalValueQuery, lQueryParams);
+			final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lTotalValueQuery, lQueryParams);
 			if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null
 					&& lDataList.get(0).get("totalAmount") != null) {
 				lTotalAmount = lDataList.get(0).get("totalAmount").toString();
 			}
-		} catch (Exception e) {
-			logger.fatal("Exception in getOrderTotalForCurrentFinancialYear : ", e);
+		} catch (SystemException e) {
+			LOGGER.fatal("Exception in getOrderTotalForCurrentFinancialYear : ", e);
 			throw new SystemException("101","Exception in getOrderTotalForCurrentFinancialYear : "+ e.getMessage());
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving getOrderTotalForCurrentFinancialYear : lTotalAmount : " + lTotalAmount);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getOrderTotalForCurrentFinancialYear : lTotalAmount : %s", lTotalAmount);
 		return lTotalAmount;
 	}
 
 	@Override
-	public JSONObject createSellerAmcDetails(SellerAmcDetails pSellerAmcDetails) throws JSONException, SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in createSellerAmcDetails : pSellerAmcDetails : " + pSellerAmcDetails);
-		}
-		JSONObject lResponse = new JSONObject();
-		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+	public JSONObject createSellerAmcDetails(final SellerAmcDetails pSellerAmcDetails) throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in createSellerAmcDetails : pSellerAmcDetails : %s", pSellerAmcDetails);
+		final JSONObject lResponse = new JSONObject();
 		try {
-			String lSellerAmcLedgerQuery = QueryHelper.getQueryByName("insert_ot_seller_amc_details");
-			List<String> lQueryParams = new ArrayList<>();
+			final String lSellerAmcLedgerQuery = QueryHelper.getQueryByName("insert_ot_seller_amc_details");
+			final List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pSellerAmcDetails.getOrgId());
 			lQueryParams.add(pSellerAmcDetails.getPaymentId());
 			lQueryParams.add(pSellerAmcDetails.getTransactionStatus());
@@ -154,72 +141,63 @@ public class RevenueServiceImpl implements IRevenueService {
 			lQueryParams.add(pSellerAmcDetails.getIsActive());
 			lQueryParams.add(pSellerAmcDetails.getPanNumber());
 
-			int lResult = lMDataAccessObject.executeUpdate(lSellerAmcLedgerQuery, lQueryParams);
+			final LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+			final int lResult = lMDataAccessObject.executeUpdate(lSellerAmcLedgerQuery, lQueryParams);
 			if(lResult == 0) {
 				throw new SystemException("101","Exception while creating amc details");
 			}
 			
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-			lResponse.put("record_count", lResult);
+			lResponse.put(LiteralConstants.RECORD_COUNT, lResult);
 			
-		} catch (Exception e) {
+		} catch (SystemException | SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
-			logger.fatal("Exception in createSellerAmcDetails : ", e);
+			LOGGER.fatal("Exception in createSellerAmcDetails : ", e);
 			throw new SystemException("Exception while creating amc detail: ", e.getMessage());
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving createSellerAmcDetails : lResponse : " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving createSellerAmcDetails : lResponse : %s", lResponse);
 		return lResponse;
 	}
 
 	@Override
-	public JSONObject updateSellerAmcDetails(SellerAmcDetails pSellerAmcDetails) throws SystemException, JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in updateSellerAmcDetails : pSellerAmcDetails : " + pSellerAmcDetails);
-		}
-		JSONObject lResponse = new JSONObject();
-		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+	public JSONObject updateSellerAmcDetails(final SellerAmcDetails pSellerAmcDetails) throws SystemException, JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateSellerAmcDetails : pSellerAmcDetails : %s", pSellerAmcDetails);
+		final JSONObject lResponse = new JSONObject();
 		try {
-			String lSellerAmcLedgerQuery = QueryHelper.getQueryByName("update_ot_seller_amc_details");
-			List<String> lQueryParams = new ArrayList<>();
+			final String lSellerAmcLedgerQuery = QueryHelper.getQueryByName("update_ot_seller_amc_details");
+			final List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pSellerAmcDetails.getIsActive());
 			lQueryParams.add(pSellerAmcDetails.getTransactionStatus());
 			lQueryParams.add(pSellerAmcDetails.getPanNumber());
 			lQueryParams.add(pSellerAmcDetails.getPaymentId());
 
-			int lResult = lMDataAccessObject.executeUpdate(lSellerAmcLedgerQuery, lQueryParams);
+			final LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+			final int lResult = lMDataAccessObject.executeUpdate(lSellerAmcLedgerQuery, lQueryParams);
 			if(lResult == 0) {
 				throw new SystemException("101","Exception while updating amc details");
 			}
 			
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-			lResponse.put("record_count", lResult);
+			lResponse.put(LiteralConstants.RECORD_COUNT, lResult);
 			
-		} catch (Exception e) {
+		} catch (SystemException | SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
-			logger.fatal("Exception in updateSellerAmcDetails : ", e);
+			LOGGER.fatal("Exception in updateSellerAmcDetails : ", e);
 			throw new SystemException("Error occured updateSellerAmcDetails" ,e.getMessage());
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving updateSellerAmcDetails : lResponse : " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving updateSellerAmcDetails : lResponse : %s" + lResponse);
 		return lResponse;
 	}
 
 	@Override
-	public JSONObject createSellerAmcLedgerMaster(SellerAmcLedgerMaster pSellerAmcLedgerMaster) throws JSONException, SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug(
-					"Entering in createSellerAmcLedgerMaster : pSellerAmcLedgerMaster : " + pSellerAmcLedgerMaster);
-		}
-		JSONObject lResponse = new JSONObject();
-		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+	public JSONObject createSellerAmcLedgerMaster(final SellerAmcLedgerMaster pSellerAmcLedgerMaster) throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in createSellerAmcLedgerMaster : pSellerAmcLedgerMaster : %s", pSellerAmcLedgerMaster);
+		final JSONObject lResponse = new JSONObject();
 		try {
-			String lSellerAmcLedgerQuery = QueryHelper.getQueryByName("insert_ot_seller_amc_ledger_master");
-			List<Object> lQueryParams = new ArrayList<>();
+			final String lSellerAmcLedgerQuery = QueryHelper.getQueryByName("insert_ot_seller_amc_ledger_master");
+			final List<Object> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pSellerAmcLedgerMaster.getOrgId());
 			lQueryParams.add(pSellerAmcLedgerMaster.getContractNumber());
 			lQueryParams.add(pSellerAmcLedgerMaster.getTotalValue());
@@ -227,107 +205,93 @@ public class RevenueServiceImpl implements IRevenueService {
 			lQueryParams.add(pSellerAmcLedgerMaster.getIsActive());
 			lQueryParams.add(pSellerAmcLedgerMaster.getPanNumber());
 
-			int lResult = lMDataAccessObject.executeUpdate(lSellerAmcLedgerQuery, lQueryParams);
+			final LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+			final int lResult = lMDataAccessObject.executeUpdate(lSellerAmcLedgerQuery, lQueryParams);
 			if(lResult == 0) {
 				throw new SystemException("101","Error while creating seller amc ledger");
 			}
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-			lResponse.put("record_count", lResult);
-		} catch (Exception e) {
+			lResponse.put(LiteralConstants.RECORD_COUNT, lResult);
+		} catch (SystemException | SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
-			logger.fatal("Exception in createSellerAmcLedgerMaster : ", e);
+			LOGGER.fatal("Exception in createSellerAmcLedgerMaster : ", e);
 			throw new SystemException("Exception while creating amc ledger detail: ", e.getMessage());
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving createSellerAmcLedgerMaster : lResponse : " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving createSellerAmcLedgerMaster : lResponse : %s", lResponse);
 		return lResponse;
 	}
 
 	@Override
-	public JSONObject updateSellerAmcLedgerMaster(SellerAmcLedgerMaster pSellerAmcLedgerMaster) throws JSONException, SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug(
-					"Entering in updateSellerAmcLedgerMaster : pSellerAmcLedgerMaster : " + pSellerAmcLedgerMaster);
-		}
-		JSONObject lResponse = new JSONObject();
-		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
-		
+	public JSONObject updateSellerAmcLedgerMaster(final SellerAmcLedgerMaster pSellerAmcLedgerMaster) throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateSellerAmcLedgerMaster : pSellerAmcLedgerMaster : %s", pSellerAmcLedgerMaster);
+		final JSONObject lResponse = new JSONObject();
 		try {
-			String lSellerAmcLedgerCountQuery = QueryHelper.getQueryByName("select_ot_seller_amc_ledger_master_count");
-			List<String> lQueryParams = new ArrayList<>();
+			final String lSellerAmcLedgerCountQuery = QueryHelper.getQueryByName("select_ot_seller_amc_ledger_master_count");
+			final List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pSellerAmcLedgerMaster.getContractNumber());
-			List<HashMap<String, Object>> lDataList = lMDataAccessObject.fetchValues(lSellerAmcLedgerCountQuery, lQueryParams);
-			if(lDataList != null && StringUtils.isNotEmpty(lDataList)) {
-				if((Integer.valueOf(lDataList.get(0).get("recordCount").toString())) != 0) {
-					String lSellerAmcLedgerQuery = QueryHelper.getQueryByName("update_ot_seller_amc_ledger_master");
+			final LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+			final List<HashMap<String, Object>> lDataList = lMDataAccessObject.fetchValues(lSellerAmcLedgerCountQuery, lQueryParams);
+			if(StringUtils.isNotEmpty(lDataList) && Integer.valueOf(lDataList.get(0).get("recordCount").toString()) != 0) {
+					final String lSellerAmcLedgerQuery = QueryHelper.getQueryByName("update_ot_seller_amc_ledger_master");
 					lQueryParams.clear();
 					lQueryParams.add(pSellerAmcLedgerMaster.getIsActive());
 					lQueryParams.add(pSellerAmcLedgerMaster.getContractNumber());
-					int lResult = lMDataAccessObject.executeUpdate(lSellerAmcLedgerQuery, lQueryParams);
+					final int lResult = lMDataAccessObject.executeUpdate(lSellerAmcLedgerQuery, lQueryParams);
 					if(lResult == 0) {
 						throw new SystemException("Error occured updateSellerAmcLedgerMaster" ,"Unable to update");
 					}
-					lResponse.put("record_count", lResult);
+					lResponse.put(LiteralConstants.RECORD_COUNT, lResult);
 				}	
-			}	
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			
-		} catch (Exception e) {
+		} catch (SystemException | SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
-			logger.fatal("Exception in updateSellerAmcLedgerMaster : ", e);
+			LOGGER.fatal("Exception in updateSellerAmcLedgerMaster : ", e);
 			throw new SystemException("Error occured updateSellerAmcLedgerMaster" ,e.getMessage());
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving updateSellerAmcLedgerMaster : lResponse : " + lResponse);
-		}
+		
+		LoggerUtility.printDebugLog(LOGGER, "Leaving updateSellerAmcLedgerMaster : lResponse : %s", lResponse);
 		return lResponse;
 	}
 
 	@Override
-	public boolean isExemptedFromTc(Order pOrder) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in isExemptedFromTc : pOrder : " + pOrder);
-		}
+	public boolean isExemptedFromTc(final Order pOrder) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isExemptedFromTc : pOrder : %s", pOrder);
 		boolean isExemptedFromTc = false;
-		String[] lTcExemptedCategories = ConfigReader.getProperty("tcExemptedCategories").split(",");
-		for (OrderItem lOrderItem : pOrder.getOrder_items()) {
-			for (int i = 0; i < lTcExemptedCategories.length; i++) {
+		final String[] lTcExemptedCategories = ConfigReader.getProperty("tcExemptedCategories").split(",");
+		for (final OrderItem lOrderItem : pOrder.getOrder_items()) {
+			for(final String lExemptedCatg : lTcExemptedCategories) {
 				if (lOrderItem.getProductCategoryId() != null
-						&& lOrderItem.getProductCategoryId().equalsIgnoreCase(lTcExemptedCategories[i])) {
+						&& lOrderItem.getProductCategoryId().equalsIgnoreCase(lExemptedCatg)) {
 					isExemptedFromTc = true;
 					break;
 				}
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving isExemptedFromTc : " + isExemptedFromTc);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isExemptedFromTc :  %s", isExemptedFromTc);
 		return isExemptedFromTc;
 	}
 
 	@Override
-	public JSONObject getAmcAndTransactionChargeDetails(Map<String, Object> pRequestMap) throws JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getAmcAndTransactionChargeDetails : pRequestMap : " + pRequestMap);
-		}
-		JSONObject lResponse = new JSONObject();
-		Boolean lIsAmcRequired = (Boolean) pRequestMap.get("isAmcRequired");
-		Boolean lIsTcRequired = (Boolean) pRequestMap.get("isTcRequired");
-		String lOfferingType = pRequestMap.get("offeringType").toString();
-		String lRuleType = pRequestMap.get("ruleType").toString();
-		String lFinancialYear = pRequestMap.containsKey("financial_year") ? pRequestMap.get("financial_year").toString() : null;
-		BigDecimal lAmcAmount, lTransactionChargeAmount;
+	public JSONObject getAmcAndTransactionChargeDetails(final Map<String, Object> pRequestMap) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getAmcAndTransactionChargeDetails : pRequestMap : %s", pRequestMap);
+		final JSONObject lResponse = new JSONObject();
+		final boolean lIsAmcRequired = (boolean) pRequestMap.get("isAmcRequired");
+		final boolean lIsTcRequired = (boolean) pRequestMap.get("isTcRequired");
+		final String lOfferingType = pRequestMap.get("offeringType").toString();
+		final String lRuleType = pRequestMap.get("ruleType").toString();
+		final String lFinancialYear = pRequestMap.containsKey("financial_year") ? pRequestMap.get("financial_year").toString() : null;
+		BigDecimal lAmcAmount;
+		BigDecimal lTransactionChargeAmount;
 		lAmcAmount = lTransactionChargeAmount = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		try {
-			JSONArray lSlabWiseTransactionDetails = new JSONArray();
-			List<HashMap<String, Object>> lTransactionChargeRules = getTransactionChargeRules(lOfferingType, lRuleType, lFinancialYear);
+			final JSONArray lSlabWiseTransactionDetails = new JSONArray();
+			final List<HashMap<String, Object>> lTransactionChargeRules = getTransactionChargeRules(lOfferingType, lRuleType, lFinancialYear);
 
 			JSONArray lTransactionCharges = new JSONArray();
 			JSONObject lAmcDetails = new JSONObject();
-			JSONObject lNetTransactionDetails = new JSONObject();
 			JSONObject lSellerAmcTransactionDetails = new JSONObject();
 			if (lIsAmcRequired) {
 				lAmcAmount = new BigDecimal(pRequestMap.get("amcAmount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -346,44 +310,44 @@ public class RevenueServiceImpl implements IRevenueService {
 				}
 			}
 
-			JSONObject lOrderWiseTransactionDetails = new JSONObject();
+			final JSONObject lOrderWiseTransactionDetails = new JSONObject();
 			if (lIsTcRequired) {
-				JSONObject lTc = lTransactionCharges.getJSONObject(0);
-				JSONObject lOrderTransactionDetails = new JSONObject();
-				lOrderTransactionDetails.put("PERCENTAGE_CESS", lTc.opt("PERCENTAGE_CESS"));
-				lOrderTransactionDetails.put("PERCENTAGE_CSGT", lTc.opt("PERCENTAGE_CSGT"));
-				lOrderTransactionDetails.put("PERCENTAGE_IGST", lTc.opt("PERCENTAGE_IGST"));
-				lOrderTransactionDetails.put("PERCENTAGE_SGST", lTc.opt("PERCENTAGE_SGST"));
-				lOrderTransactionDetails.put("PERCENTAGE_CHARGE", lTc.opt("PERCENTAGE_CHARGE"));
+				final JSONObject lTc = lTransactionCharges.getJSONObject(0);
+				final JSONObject lOrderTransactionDetails = new JSONObject();
+				lOrderTransactionDetails.put(LiteralConstants.PERCENTAGE_CESS, lTc.opt(LiteralConstants.PERCENTAGE_CESS));
+				lOrderTransactionDetails.put(LiteralConstants.PERCENTAGE_CSGT, lTc.opt(LiteralConstants.PERCENTAGE_CSGT));
+				lOrderTransactionDetails.put(LiteralConstants.PERCENTAGE_IGST, lTc.opt(LiteralConstants.PERCENTAGE_IGST));
+				lOrderTransactionDetails.put(LiteralConstants.PERCENTAGE_SGST, lTc.opt(LiteralConstants.PERCENTAGE_SGST));
+				lOrderTransactionDetails.put(LiteralConstants.PERCENTAGE_CHARGE, lTc.opt(LiteralConstants.PERCENTAGE_CHARGE));
 				lOrderTransactionDetails.put("MIN_AMOUNT", BigDecimal.ZERO);
 				lOrderTransactionDetails.put("MAX_AMOUNT", lTransactionChargeAmount);
-
-				BigDecimal lSgst = ((BigDecimal) lTc.get("TRANSACTION_SGST")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lCgst = ((BigDecimal) lTc.get("TRANSACTION_CGST")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lCess = ((BigDecimal) lTc.get("TRANSACTION_CESS")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lIgst = ((BigDecimal) lTc.get("TRANSACTION_IGST")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				
+				BigDecimal lSgst = ((BigDecimal) lTc.get(LiteralConstants.TRANSACTION_SGST)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lCgst = ((BigDecimal) lTc.get(LiteralConstants.TRANSACTION_CGST)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lCess = ((BigDecimal) lTc.get(LiteralConstants.TRANSACTION_CESS)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lIgst = ((BigDecimal) lTc.get(LiteralConstants.TRANSACTION_IGST)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lTransactionCharge = ((BigDecimal) lTc.get("TRANSACTION_CHARGE")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lTotalTc = ((BigDecimal) lTc.get("TOTAL_TRANSACTION_CHARGE")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lTotalTc = ((BigDecimal) lTc.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 
 				for (int i = 1; i < lTransactionCharges.length(); i++) {
-					lSgst = lSgst.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_SGST")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					lCgst = lCgst.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_CGST")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					lCess = lCess.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_CESS")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					lIgst = lIgst.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_IGST")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lSgst = lSgst.add((BigDecimal) lTransactionCharges.getJSONObject(i).get(LiteralConstants.TRANSACTION_SGST)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lCgst = lCgst.add((BigDecimal) lTransactionCharges.getJSONObject(i).get(LiteralConstants.TRANSACTION_CGST)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lCess = lCess.add((BigDecimal) lTransactionCharges.getJSONObject(i).get(LiteralConstants.TRANSACTION_CESS)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lIgst = lIgst.add((BigDecimal) lTransactionCharges.getJSONObject(i).get(LiteralConstants.TRANSACTION_IGST)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lTransactionCharge = lTransactionCharge
 							.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_CHARGE")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lTotalTc = lTotalTc
-							.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TOTAL_TRANSACTION_CHARGE")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+							.add((BigDecimal) lTransactionCharges.getJSONObject(i).get(LiteralConstants.TOTAL_TRANSACTION_CHARGE)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				}
 
-				lOrderTransactionDetails.put("TRANSACTION_SGST", lSgst);
-				lOrderTransactionDetails.put("TRANSACTION_CGST", lCgst);
-				lOrderTransactionDetails.put("TRANSACTION_CESS", lCess);
-				lOrderTransactionDetails.put("TRANSACTION_IGST", lIgst);
+				lOrderTransactionDetails.put(LiteralConstants.TRANSACTION_SGST, lSgst);
+				lOrderTransactionDetails.put(LiteralConstants.TRANSACTION_CGST, lCgst);
+				lOrderTransactionDetails.put(LiteralConstants.TRANSACTION_CESS, lCess);
+				lOrderTransactionDetails.put(LiteralConstants.TRANSACTION_IGST, lIgst);
 				lOrderTransactionDetails.put("TRANSACTION_CHARGE", lTransactionCharge);
-				lOrderTransactionDetails.put("TOTAL_TRANSACTION_CHARGE", lTotalTc);
+				lOrderTransactionDetails.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lTotalTc);
 
-				lNetTransactionDetails = lIsAmcRequired
+				JSONObject lNetTransactionDetails = lIsAmcRequired
 						? getNetTransactionDetails(lOrderTransactionDetails, lAmcDetails)
 						: lOrderTransactionDetails;
 				lNetTransactionDetails.put("MAX_AMOUNT", lAmcAmount.add(lTransactionChargeAmount));
@@ -403,59 +367,55 @@ public class RevenueServiceImpl implements IRevenueService {
 			lResponse.put("order_wise_transaction_details", lOrderWiseTransactionDetails);
 			lResponse.put("is_amc_applicable", lIsAmcRequired);
 			lResponse.put("is_tc_applicable", lIsTcRequired);
-		} catch (Exception e) {
+		} catch (SystemException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Exception while calculating transaction charges");
-			logger.fatal("Exception in getAmcAndTransactionChargeDetails : ", e);
+			LOGGER.fatal("Exception in getAmcAndTransactionChargeDetails : ", e);
 		}
-
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving getAmcAndTransactionChargeDetails : lResponse : " + lResponse);
-		}
+		
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getAmcAndTransactionChargeDetails : lResponse : %s", lResponse);
 
 		return lResponse;
 	}
 
-	private JSONObject getNetTransactionDetails(JSONObject pTransactionDetails, JSONObject pAmcDetails)
+	private JSONObject getNetTransactionDetails(final JSONObject pTransactionDetails, final JSONObject pAmcDetails)
 			throws JSONException {
-		JSONObject lNetTransactionDetails = new JSONObject();
-		lNetTransactionDetails.put("PERCENTAGE_CESS", pTransactionDetails.opt("PERCENTAGE_CESS"));
-		lNetTransactionDetails.put("PERCENTAGE_CSGT", pTransactionDetails.opt("PERCENTAGE_CSGT"));
-		lNetTransactionDetails.put("PERCENTAGE_IGST", pTransactionDetails.opt("PERCENTAGE_IGST"));
-		lNetTransactionDetails.put("PERCENTAGE_SGST", pTransactionDetails.opt("PERCENTAGE_SGST"));
-		lNetTransactionDetails.put("PERCENTAGE_CHARGE", pTransactionDetails.opt("PERCENTAGE_CHARGE"));
+		final JSONObject lNetTransactionDetails = new JSONObject();
+		lNetTransactionDetails.put(LiteralConstants.PERCENTAGE_CESS, pTransactionDetails.opt(LiteralConstants.PERCENTAGE_CESS));
+		lNetTransactionDetails.put(LiteralConstants.PERCENTAGE_CSGT, pTransactionDetails.opt(LiteralConstants.PERCENTAGE_CSGT));
+		lNetTransactionDetails.put(LiteralConstants.PERCENTAGE_IGST, pTransactionDetails.opt(LiteralConstants.PERCENTAGE_IGST));
+		lNetTransactionDetails.put(LiteralConstants.PERCENTAGE_SGST, pTransactionDetails.opt(LiteralConstants.PERCENTAGE_SGST));
+		lNetTransactionDetails.put(LiteralConstants.PERCENTAGE_CHARGE, pTransactionDetails.opt(LiteralConstants.PERCENTAGE_CHARGE));
 
 		lNetTransactionDetails.put("MIN_AMOUNT", BigDecimal.ZERO);
 
-		BigDecimal lSgst = ((BigDecimal) pTransactionDetails.get("TRANSACTION_SGST"))
-				.add((BigDecimal) pAmcDetails.get("TRANSACTION_SGST"));
-		BigDecimal lCgst = ((BigDecimal) pTransactionDetails.get("TRANSACTION_CGST"))
-				.add((BigDecimal) pAmcDetails.get("TRANSACTION_CGST"));
-		BigDecimal lCess = ((BigDecimal) pTransactionDetails.get("TRANSACTION_CESS"))
-				.add((BigDecimal) pAmcDetails.get("TRANSACTION_CESS"));
-		BigDecimal lIgst = ((BigDecimal) pTransactionDetails.get("TRANSACTION_IGST"))
-				.add((BigDecimal) pAmcDetails.get("TRANSACTION_IGST"));
-		BigDecimal lTransactionCharge = ((BigDecimal) pTransactionDetails.get("TRANSACTION_CHARGE"))
+		final BigDecimal lSgst = ((BigDecimal) pTransactionDetails.get(LiteralConstants.TRANSACTION_SGST))
+				.add((BigDecimal) pAmcDetails.get(LiteralConstants.TRANSACTION_SGST));
+		final BigDecimal lCgst = ((BigDecimal) pTransactionDetails.get(LiteralConstants.TRANSACTION_CGST))
+				.add((BigDecimal) pAmcDetails.get(LiteralConstants.TRANSACTION_CGST));
+		final BigDecimal lCess = ((BigDecimal) pTransactionDetails.get(LiteralConstants.TRANSACTION_CESS))
+				.add((BigDecimal) pAmcDetails.get(LiteralConstants.TRANSACTION_CESS));
+		final BigDecimal lIgst = ((BigDecimal) pTransactionDetails.get(LiteralConstants.TRANSACTION_IGST))
+				.add((BigDecimal) pAmcDetails.get(LiteralConstants.TRANSACTION_IGST));
+		final BigDecimal lTransactionCharge = ((BigDecimal) pTransactionDetails.get("TRANSACTION_CHARGE"))
 				.add((BigDecimal) pAmcDetails.get("TRANSACTION_CHARGE"));
-		BigDecimal lTotalTc = ((BigDecimal) pTransactionDetails.get("TOTAL_TRANSACTION_CHARGE"))
-				.add((BigDecimal) pAmcDetails.get("TOTAL_TRANSACTION_CHARGE"));
+		final BigDecimal lTotalTc = ((BigDecimal) pTransactionDetails.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE))
+				.add((BigDecimal) pAmcDetails.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE));
 
-		lNetTransactionDetails.put("TRANSACTION_SGST", lSgst);
-		lNetTransactionDetails.put("TRANSACTION_CGST", lCgst);
-		lNetTransactionDetails.put("TRANSACTION_CESS", lCess);
-		lNetTransactionDetails.put("TRANSACTION_IGST", lIgst);
+		lNetTransactionDetails.put(LiteralConstants.TRANSACTION_SGST, lSgst);
+		lNetTransactionDetails.put(LiteralConstants.TRANSACTION_CGST, lCgst);
+		lNetTransactionDetails.put(LiteralConstants.TRANSACTION_CESS, lCess);
+		lNetTransactionDetails.put(LiteralConstants.TRANSACTION_IGST, lIgst);
 		lNetTransactionDetails.put("TRANSACTION_CHARGE", lTransactionCharge);
-		lNetTransactionDetails.put("TOTAL_TRANSACTION_CHARGE", lTotalTc);
+		lNetTransactionDetails.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lTotalTc);
 
 		return lNetTransactionDetails;
 	}
 
-	private List<HashMap<String, Object>> getTransactionChargeRules(String pOfferingType, String pRuleType, String pFinancialYear)
-			throws Exception {
-		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		StringBuilder lPercentageQuery = new StringBuilder();
-		lPercentageQuery.append("SELECT RULE_ID,MIN_AMOUNT,MAX_AMOUNT,TRANSACTION_CHARGES_PERCENTAGE,CGST,SGST,IGST,CESS,OFFERING_TYPE FROM ORDER_PAYMENT_TRANSACTION_CHARGES_RULE WHERE OFFERING_TYPE = ? AND RULE_TYPE = ? AND IS_NEW_RULE = ?");
-		List<String> lQueryParam = new ArrayList<>();
+	private List<HashMap<String, Object>> getTransactionChargeRules(final String pOfferingType, final String pRuleType, final String pFinancialYear) throws SystemException {
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		final StringBuilder lPercentageQuery = new StringBuilder("SELECT RULE_ID,MIN_AMOUNT,MAX_AMOUNT,TRANSACTION_CHARGES_PERCENTAGE,CGST,SGST,IGST,CESS,OFFERING_TYPE FROM ORDER_PAYMENT_TRANSACTION_CHARGES_RULE WHERE OFFERING_TYPE = ? AND RULE_TYPE = ? AND IS_NEW_RULE = ?");
+		final List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add(pOfferingType);
 		lQueryParam.add(pRuleType);
 		lQueryParam.add("Y");
@@ -467,83 +427,77 @@ public class RevenueServiceImpl implements IRevenueService {
 		return lmDataAccessObject.fetchValues(lPercentageQuery.toString(), lQueryParam);
 	}
 
-	private JSONArray getTrasactionCharges(BigDecimal pAmount, String pOfferingType, String pRuleType,
-			List<HashMap<String, Object>> pTransactionChargeRules) throws JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getTrasactionCharges : pAmount : " + pAmount + " : pOfferingType : "
-					+ pOfferingType + " : pRuleType : " + pRuleType);
-		}
-
+	private JSONArray getTrasactionCharges(final BigDecimal pAmount, final String pOfferingType, final String pRuleType,
+			final List<HashMap<String, Object>> pTransactionChargeRules) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getTrasactionCharges : pAmount : %s : pOfferingType : %s : pRuleType :%s", pAmount, pOfferingType, pRuleType);
 		BigDecimal lBalanceAmount = pAmount;
 		BigDecimal lTotalTransactionCharge = BigDecimal.ZERO;
-		JSONArray lTransactionChargeDetails = new JSONArray();
+		final JSONArray lTransactionChargeDetails = new JSONArray();
 
-		HashMap<String, Object> lResultRow = new HashMap<>();
-		BigDecimal lMinAmount, lMaxAmount, lDifference;
+		BigDecimal lMinAmount;
+		BigDecimal lMaxAmount;
+		BigDecimal lDifference;
 		lMinAmount = lMaxAmount = lDifference = BigDecimal.ZERO;
 		String lTransactionCharge = "";
-		for (int i = 0; i < pTransactionChargeRules.size(); i++) {
-			lResultRow = pTransactionChargeRules.get(i);
+		for(final HashMap<String, Object> lResultRow: pTransactionChargeRules) {
 			lMinAmount = new BigDecimal(lResultRow.get("MIN_AMOUNT").toString());
 			lMaxAmount = new BigDecimal(lResultRow.get("MAX_AMOUNT").toString());
 			if ((lMinAmount.compareTo(pAmount) < 0 || lMinAmount.compareTo(pAmount) == 0)
 					&& (lMaxAmount.compareTo(pAmount) > 0 || lMaxAmount.compareTo(pAmount) == 0)) {
-				JSONObject lTransactionJson = constructTransactionObject(lResultRow, lBalanceAmount, lMinAmount,
+				final JSONObject lTransactionJson = constructTransactionObject(lResultRow, lBalanceAmount, lMinAmount,
 						pAmount);
 				lTransactionChargeDetails.put(lTransactionJson);
 				lBalanceAmount = lBalanceAmount.subtract(pAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				lTransactionCharge = lTransactionJson.get("TOTAL_TRANSACTION_CHARGE").toString();
+				lTransactionCharge = lTransactionJson.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString();
 				lTotalTransactionCharge = lTotalTransactionCharge.add(new BigDecimal(lTransactionCharge)).setScale(2,
 						BigDecimal.ROUND_HALF_EVEN);
 				break;
 			} else {
 				lDifference = lMaxAmount.subtract(lMinAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				JSONObject lTransactionJson = constructTransactionObject(lResultRow, lDifference, lMinAmount,
+				final JSONObject lTransactionJson = constructTransactionObject(lResultRow, lDifference, lMinAmount,
 						lMaxAmount);
 				lTransactionChargeDetails.put(lTransactionJson);
 				lBalanceAmount = lBalanceAmount.subtract(lDifference).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				lTransactionCharge = lTransactionJson.get("TOTAL_TRANSACTION_CHARGE").toString();
+				lTransactionCharge = lTransactionJson.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString();
 				lTotalTransactionCharge = lTotalTransactionCharge.add(new BigDecimal(lTransactionCharge)).setScale(2,
 						BigDecimal.ROUND_HALF_EVEN);
 			}
 		}
 
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving getTrasactionCharges : lTransactionChargeDetails : " + lTransactionChargeDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getTrasactionCharges : lTransactionChargeDetails : %s", lTransactionChargeDetails);
 
 		return lTransactionChargeDetails;
 	}
 
-	private JSONObject constructTransactionObject(HashMap<String, Object> pResultRow, BigDecimal pBalanceAmount,
-			BigDecimal pMinAmount, BigDecimal pMaxAmount) throws JSONException {
-		BigDecimal lPercentageCharge = new BigDecimal(pResultRow.get("TRANSACTION_CHARGES_PERCENTAGE").toString());
-		BigDecimal lTransactionCharge = pBalanceAmount.multiply(lPercentageCharge).setScale(2,
+	private JSONObject constructTransactionObject(final Map<String, Object> pResultRow, final BigDecimal pBalanceAmount,
+			final BigDecimal pMinAmount, final BigDecimal pMaxAmount) throws JSONException {
+		final BigDecimal lPercentageCharge = new BigDecimal(pResultRow.get("TRANSACTION_CHARGES_PERCENTAGE").toString());
+		final BigDecimal lTransactionCharge = pBalanceAmount.multiply(lPercentageCharge).setScale(2,
 				BigDecimal.ROUND_HALF_EVEN);
 
-		BigDecimal lPercentageCGST = new BigDecimal(pResultRow.get("CGST").toString());
-		BigDecimal lPercentageSGST = new BigDecimal(pResultRow.get("SGST").toString());
-		BigDecimal lPercentageIGST = new BigDecimal(pResultRow.get("IGST").toString());
-		BigDecimal lPercentageCESS = new BigDecimal(pResultRow.get("CESS").toString());
-		BigDecimal lCGST = lTransactionCharge.multiply(lPercentageCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-		BigDecimal lSGST = lTransactionCharge.multiply(lPercentageSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-		BigDecimal lIGST = lTransactionCharge.multiply(lPercentageIGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-		BigDecimal lCESS = lTransactionCharge.multiply(lPercentageCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-		BigDecimal lNetTransactionCharge = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST).add(lCESS).setScale(2,
+		final BigDecimal lPercentageCGST = new BigDecimal(pResultRow.get("CGST").toString());
+		final BigDecimal lPercentageSGST = new BigDecimal(pResultRow.get("SGST").toString());
+		final BigDecimal lPercentageIGST = new BigDecimal(pResultRow.get("IGST").toString());
+		final BigDecimal lPercentageCESS = new BigDecimal(pResultRow.get("CESS").toString());
+		final BigDecimal lCGST = lTransactionCharge.multiply(lPercentageCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		final BigDecimal lSGST = lTransactionCharge.multiply(lPercentageSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		final BigDecimal lIGST = lTransactionCharge.multiply(lPercentageIGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		final BigDecimal lCESS = lTransactionCharge.multiply(lPercentageCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		final BigDecimal lNetTransactionCharge = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST).add(lCESS).setScale(2,
 				BigDecimal.ROUND_HALF_EVEN);
 
-		JSONObject lResponse = new JSONObject();
-		lResponse.put("PERCENTAGE_CHARGE", lPercentageCharge);
-		lResponse.put("PERCENTAGE_CSGT", lPercentageCGST);
-		lResponse.put("PERCENTAGE_SGST", lPercentageSGST);
-		lResponse.put("PERCENTAGE_IGST", lPercentageIGST);
-		lResponse.put("PERCENTAGE_CESS", lPercentageCESS);
+		final JSONObject lResponse = new JSONObject();
+		lResponse.put(LiteralConstants.PERCENTAGE_CHARGE, lPercentageCharge);
+		lResponse.put(LiteralConstants.PERCENTAGE_CSGT, lPercentageCGST);
+		lResponse.put(LiteralConstants.PERCENTAGE_SGST, lPercentageSGST);
+		lResponse.put(LiteralConstants.PERCENTAGE_IGST, lPercentageIGST);
+		lResponse.put(LiteralConstants.PERCENTAGE_CESS, lPercentageCESS);
 		lResponse.put("TRANSACTION_CHARGE", lTransactionCharge);
-		lResponse.put("TOTAL_TRANSACTION_CHARGE", lNetTransactionCharge);
-		lResponse.put("TRANSACTION_CGST", lCGST);
-		lResponse.put("TRANSACTION_SGST", lSGST);
-		lResponse.put("TRANSACTION_IGST", lIGST);
-		lResponse.put("TRANSACTION_CESS", lCESS);
+		lResponse.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lNetTransactionCharge);
+		lResponse.put(LiteralConstants.TRANSACTION_CGST, lCGST);
+		lResponse.put(LiteralConstants.TRANSACTION_SGST, lSGST);
+		lResponse.put(LiteralConstants.TRANSACTION_IGST, lIGST);
+		lResponse.put(LiteralConstants.TRANSACTION_CESS, lCESS);
 		lResponse.put("MIN_AMOUNT", pMinAmount);
 		lResponse.put("MAX_AMOUNT", pMaxAmount);
 
@@ -551,79 +505,71 @@ public class RevenueServiceImpl implements IRevenueService {
 	}
 
 	@Override
-	public void sendAmcAndTcNotificationToSeller(JSONObject pMailDetailJson, String pPaymentStatus, String pFinancialYear) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in sendAmcAndTcNotificationToSeller : pMailDetailJson : " + pMailDetailJson
-					+ " : pPaymentStatus : " + pPaymentStatus);
-		}
+	public void sendAmcAndTcNotificationToSeller(final JSONObject pMailDetailJson, final String pPaymentStatus, final String pFinancialYear) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in sendAmcAndTcNotificationToSeller : pMailDetailJson : %s : pPaymentStatus : %s", pMailDetailJson, pPaymentStatus);
 		try {
 			String lPaymentQuery = "select is_new_payment_structure,is_amc_applicable,is_tc_applicable,tc_details from order_payment_transaction where PAYMENT_ID = ?";
-			List<String> lQueryParams = new ArrayList<>();
+			final List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pMailDetailJson.getString("gem_reference_number"));
-			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lPaymentQuery, lQueryParams);
-			if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
-				HashMap<String, Object> lDataMap = lDataList.get(0);
-				String lIsNewPaymentStructure = lDataMap.get("is_new_payment_structure").toString();
-				String lIsAmcApplicable = lDataMap.get("is_amc_applicable").toString();
-				String lIsTcApplicable = lDataMap.get("is_tc_applicable").toString();
-				// lPaymentDetailJson.put("payment_date",
-				// pInputParams.getString("payment_date"));
+			final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lPaymentQuery, lQueryParams);
+			if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
+				final HashMap<String, Object> lDataMap = lDataList.get(0);
+				final String lIsNewPaymentStructure = lDataMap.get("is_new_payment_structure").toString();
+				final String lIsAmcApplicable = lDataMap.get("is_amc_applicable").toString();
+				final String lIsTcApplicable = lDataMap.get("is_tc_applicable").toString();
 				if (!StringUtils.isNotBlank(pMailDetailJson.getString("payment_date")))
 					pMailDetailJson.put("payment_date", StringUtils.getDateAsString(new Date(), "dd-MM-YYYY"));
-				if (lIsNewPaymentStructure.equalsIgnoreCase("N")) {
+				if ("N".equalsIgnoreCase(lIsNewPaymentStructure)) {
 					MailNotificationUtility.paymentStatusNotification(pMailDetailJson, pPaymentStatus,
 							"Order-TransactionCharge-Payment");
-				} else if (lIsNewPaymentStructure.equalsIgnoreCase("Y")) {
-					JSONObject lTcDetailsJson = new JSONObject(lDataMap.get("tc_details").toString());
-					if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
+				} else if ("Y".equalsIgnoreCase(lIsNewPaymentStructure)) {
+					final JSONObject lTcDetailsJson = new JSONObject(lDataMap.get("tc_details").toString());
+					if ("Y".equalsIgnoreCase(lIsAmcApplicable)) {
 						pMailDetailJson.put("amount_in_inr",
 								lTcDetailsJson.getJSONObject("seller_amc_transaction_details")
-										.get("TOTAL_TRANSACTION_CHARGE").toString());
+										.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString());
 						pMailDetailJson.put("amcFY", pFinancialYear);
 						MailNotificationUtility.amcPaymentStatusNotification(pMailDetailJson, pPaymentStatus,
 								"Order-AMC-Payment");
 					}
-					if (lIsTcApplicable.equalsIgnoreCase("Y")) {
+					if ("Y".equalsIgnoreCase(lIsTcApplicable)) {
 						pMailDetailJson.put("amount_in_inr", lTcDetailsJson.getJSONObject("order_transaction_details")
-								.get("TOTAL_TRANSACTION_CHARGE").toString());
+								.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString());
 						MailNotificationUtility.paymentStatusNotification(pMailDetailJson, pPaymentStatus,
 								"Order-TransactionCharge-Payment");
 					}
 				}
 			}
-		} catch (Exception e) {
-			logger.fatal("Exception in sendAmcAndTcNotificationToSeller : ", e);
+		} catch (JSONException | SystemException e) {
+			LOGGER.fatal("Exception in sendAmcAndTcNotificationToSeller : ", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving sendAmcAndTcNotificationToSeller : ");
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving sendAmcAndTcNotificationToSeller : ");
 		}
 	}
 
 	@Override
-	public SellerTdsLedgerMaster sellerTdsLedgerMaster(String pOrgId, String pReferenceNumber, BigDecimal pBaseAmount,
-			String pPanNumber, boolean pPerformInsertion, String pPaymentId, String pFinancialYear) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in sellerTdsLedgerMaster : pOrgId : " + pOrgId + " : pReferenceNumber : "
-					+ pReferenceNumber + " : pBaseAmount : " + pBaseAmount + ": pPanNumber : " + pPanNumber);
-		}
-		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		BigDecimal lTdsThresholdLimit = new BigDecimal(ConfigReader.getProperty("TDS_THRESHOLD_LIMIT")).setScale(2,
+	public SellerTdsLedgerMaster sellerTdsLedgerMaster(final String pOrgId, final String pReferenceNumber, final BigDecimal pBaseAmount,
+			final String pPanNumber, final boolean pPerformInsertion, final String pPaymentId, final String pFinancialYear, final boolean pIsEpbgTransaction) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in sellerTdsLedgerMaster : pOrgId : %s  : pReferenceNumber : %s  : pBaseAmount : %s : pPanNumber : %s",  pOrgId, pReferenceNumber, pBaseAmount, pPanNumber);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		final BigDecimal lTdsThresholdLimit = new BigDecimal(ConfigReader.getProperty("TDS_THRESHOLD_LIMIT")).setScale(2,
 				BigDecimal.ROUND_HALF_EVEN);
-		BigDecimal lTdsPercentage = new BigDecimal(ConfigReader.getProperty("TDS_PERCENTAGE")).setScale(2,
+		final BigDecimal lTdsPercentage = new BigDecimal(ConfigReader.getProperty("TDS_PERCENTAGE")).setScale(2,
 				BigDecimal.ROUND_HALF_EVEN);
-		BigDecimal lZeroDecimal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		final BigDecimal lZeroDecimal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 
-		SellerTdsLedgerMasterBuilder lSellerTdsLedgerMasterBuilder = SellerTdsLedgerMaster.builder().orgId(pOrgId)
+		final SellerTdsLedgerMasterBuilder lSellerTdsLedgerMasterBuilder = SellerTdsLedgerMaster.builder().orgId(pOrgId)
 				.panNumber(pPanNumber).referenceNumber(pReferenceNumber).baseTransactionAmount(pBaseAmount)
 				.tdsFinancialYear(pFinancialYear).transactionStatus(WorkflowConstants.TDS_PAYMENT_STATUS_PENDING)
 				.isActive("1");
 
 		try {
-			SellerTdsDetails lSellerTdsDetails = this.isTdsLimitReached(pOrgId, pFinancialYear, lmDataAccessObject,
+			final SellerTdsDetails lSellerTdsDetails = this.isTdsLimitReached(pOrgId, pFinancialYear, lmDataAccessObject,
 					pPanNumber);
 			SellerTdsDetails lTdsDetails = null;
-			if (!lSellerTdsDetails.getIsTdsLimitReached()) {
+			if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached()) {
 				BigDecimal lAccumulatedAmount = this.getAccumulatedAmount(lmDataAccessObject, pPanNumber,
 						pFinancialYear, WorkflowConstants.TDS_PAYMENT_STATUS_PENDING,
 						WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS, "1");
@@ -645,7 +591,7 @@ public class RevenueServiceImpl implements IRevenueService {
 					}
 				} else {
 					BigDecimal lCurrentAccumulationAmount = lSellerTdsDetails.getCurrentAccumulatedTransactionCharge().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					BigDecimal lLastAccumulationAmount = lSellerTdsDetails.getLastAccumulatedTransactionCharge()
+					final BigDecimal lLastAccumulationAmount = lSellerTdsDetails.getLastAccumulatedTransactionCharge()
 							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lCurrentAccumulationAmount = lCurrentAccumulationAmount.add(pBaseAmount).setScale(2,
 							BigDecimal.ROUND_HALF_EVEN);
@@ -685,33 +631,29 @@ public class RevenueServiceImpl implements IRevenueService {
 
 			if (pPerformInsertion) {
 				lSellerTdsLedgerMasterBuilder.paymentId(pPaymentId);
+				if(pIsEpbgTransaction) {
+					lSellerTdsLedgerMasterBuilder.transactionStatus(WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS);
+				}
 				this.createSellerTdsLedgerMaster(lSellerTdsLedgerMasterBuilder.build(), lmDataAccessObject);
 				if (lTdsDetails != null) {
 					this.createSellerTdsDetail(lTdsDetails, lmDataAccessObject);
 				}
 			}
 
-		} catch (Exception e) {
-			logger.debug("Exception in sellerTdsLedgerMaster : " + e);
+		} catch (SystemException e) {
+			LOGGER.fatal(String.format("Exception in sellerTdsLedgerMaster : %s", e));
 			throw new SystemException("Exception in sellerTdsLedgerMaster : ", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving sellerTdsLedgerMaster : pOrgId : " + pOrgId + " : pReferenceNumber : "
-					+ pReferenceNumber + " : pBaseAmount : " + pBaseAmount);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving sellerTdsLedgerMaster : pOrgId : %s : pReferenceNumber : %s : pBaseAmount : %s", pOrgId, pReferenceNumber, pBaseAmount);
 
 		return lSellerTdsLedgerMasterBuilder.build();
 	}
 
-	private boolean updateCurrentAndLastAccumulatedAmount(String pPanNumber, String pFinancialYear,
-			SellerTdsDetails pSellerTdsDetails, LMDataAccessObject pLMDataAccessObject) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering updateCurrentAndLastAccumulatedAmount : pPanNumber : " + pPanNumber
-					+ " : pFinancialYear : " + pFinancialYear + " : pSellerTdsDetails : " + pSellerTdsDetails);
-		}
+	private boolean updateCurrentAndLastAccumulatedAmount(final String pPanNumber, final String pFinancialYear, final SellerTdsDetails pSellerTdsDetails, final LMDataAccessObject pLMDataAccessObject) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering updateCurrentAndLastAccumulatedAmount : pPanNumber : %s  : pFinancialYear : %s  : pSellerTdsDetails : %s",  pPanNumber, pFinancialYear, pSellerTdsDetails);
 		try {
-			String sellerTdsDetailsForUpdate = QueryHelper.getQueryByName("select_ot_seller_tds_details_for_update");
-			List<String> lQueryParams = new ArrayList<>();
+			final String sellerTdsDetailsForUpdate = QueryHelper.getQueryByName("select_ot_seller_tds_details_for_update");
+			final List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pPanNumber);
 			lQueryParams.add(pFinancialYear);
 			lQueryParams.add("1");
@@ -719,16 +661,16 @@ public class RevenueServiceImpl implements IRevenueService {
 
 			return this.updateSellerTdsDetails(pSellerTdsDetails, pLMDataAccessObject);
 
-		} catch (Exception e) {
+		} catch (SystemException e) {
 			throw new SystemException("Exception while updating current accumulated amount", e);
 		}
 	}
 
-	private BigDecimal getAccumulatedAmount(LMDataAccessObject pLMDataAccessObject, String pPanNumber,
-			String pFinancialYear, String pPaymentStatusPending, String pPaymentStatusSuccess, String pActiveStatus) throws Exception {
-		String lAccumulatedSellerTdsLedgerQuery = QueryHelper
+	private BigDecimal getAccumulatedAmount(final LMDataAccessObject pLMDataAccessObject, final String pPanNumber,
+			final String pFinancialYear, final String pPaymentStatusPending, final String pPaymentStatusSuccess, final String pActiveStatus) throws SystemException {
+		final String lAccumulatedSellerTdsLedgerQuery = QueryHelper
 				.getQueryByName("select_accumulated_tc_ot_seller_tds_ledger_master");
-		List<Object> lQueryParams = new ArrayList<>();
+		final List<Object> lQueryParams = new ArrayList<>();
 		lQueryParams.add(pPanNumber);
 		lQueryParams.add(pFinancialYear);
 		lQueryParams.add(pActiveStatus);
@@ -738,29 +680,26 @@ public class RevenueServiceImpl implements IRevenueService {
 
 		List<HashMap<String, Object>> lDataList = pLMDataAccessObject.fetchValues(lAccumulatedSellerTdsLedgerQuery,
 				lQueryParams);
-
-		if (lDataList != null && StringUtils.isNotEmpty(lDataList)) {
-			HashMap<String, Object> lResultRow = lDataList.get(0);
+		BigDecimal lAccumulatedAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+		if (StringUtils.isNotEmpty(lDataList)) {
+			final HashMap<String, Object> lResultRow = lDataList.get(0);
 			if (lResultRow.get("accumulatedTcAmount") != null) {
-				String accumulatedAmount = lResultRow.get("accumulatedTcAmount").toString();
-				return new BigDecimal(accumulatedAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				final String accumulatedAmount = lResultRow.get("accumulatedTcAmount").toString();
+				lAccumulatedAmount = new BigDecimal(accumulatedAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			}
 			lDataList = null;
 		}
-		return new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		return lAccumulatedAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 	}
 
-	public boolean createSellerTdsLedgerMaster(SellerTdsLedgerMaster pSellerTdsLedgerMaster,
-			LMDataAccessObject pLMDataAccessObject) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug(
-					"Entering in createSellerTdsLedgerMaster : pSellerTdsLedgerMaster : " + pSellerTdsLedgerMaster);
-		}
+	public boolean createSellerTdsLedgerMaster(final SellerTdsLedgerMaster pSellerTdsLedgerMaster,
+			final LMDataAccessObject pLMDataAccessObject) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in createSellerTdsLedgerMaster : pSellerTdsLedgerMaster : %s", pSellerTdsLedgerMaster);
 		boolean isSellerTdsLedgerMasterCreated = false;
 
 		try {
-			String lSellerTdsLedgerQuery = QueryHelper.getQueryByName("insert_ot_seller_tds_ledger_master");
-			List<Object> lQueryParams = new ArrayList<>();
+			final String lSellerTdsLedgerQuery = QueryHelper.getQueryByName("insert_ot_seller_tds_ledger_master");
+			final List<Object> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pSellerTdsLedgerMaster.getOrgId());
 			lQueryParams.add(pSellerTdsLedgerMaster.getPanNumber());
 			lQueryParams.add(pSellerTdsLedgerMaster.getReferenceNumber());
@@ -774,49 +713,42 @@ public class RevenueServiceImpl implements IRevenueService {
 			lQueryParams.add(pSellerTdsLedgerMaster.getTdsFinancialYear());
 			lQueryParams.add(pSellerTdsLedgerMaster.getIsActive());
 
-			int lResult = pLMDataAccessObject.executeUpdate(lSellerTdsLedgerQuery, lQueryParams);
+			final int lResult = pLMDataAccessObject.executeUpdate(lSellerTdsLedgerQuery, lQueryParams);
 			if(lResult == 0) {
-				throw new Exception("Unable to create seller tds ledger pSellerTdsLedgerMaster: " + pSellerTdsLedgerMaster);
+				throw new SystemException("Unable to create seller tds ledger pSellerTdsLedgerMaster: " + pSellerTdsLedgerMaster);
 			}
 			isSellerTdsLedgerMasterCreated = (lResult != 0);
-		} catch (Exception e) {
-			logger.fatal("Exception in createSellerTdsLedgerMaster : ", e);
+		} catch (SystemException | SQLException e) {
+			LOGGER.fatal("Exception in createSellerTdsLedgerMaster : ", e);
 			throw new SystemException("Error while creating seller ledger details", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving createSellerTdsLedgerMaster : isSellerTdsLedgerMasterCreated : "
-					+ isSellerTdsLedgerMasterCreated);
-		}
-
+		LoggerUtility.printDebugLog(LOGGER, "Leaving createSellerTdsLedgerMaster : isSellerTdsLedgerMasterCreated : %s", isSellerTdsLedgerMasterCreated);
 		if (!isSellerTdsLedgerMasterCreated) {
-			throw new SystemException("", "Error while creating seller ledger details");
+			throw new SystemException("Error while creating seller ledger details");
 		}
 
 		return isSellerTdsLedgerMasterCreated;
 	}
 
-	public SellerTdsDetails isTdsLimitReached(String pOrgId, String pFinancialYear,
-			LMDataAccessObject pLMDataAccessObject, String pPanNumber) throws Exception {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in  isTdsLimitReached: pOrgId : " + pOrgId + " :pFinancialYear: " + pFinancialYear
-					+ " :pPanNumber: " + pPanNumber);
-		}
-		String lSellerTdsDetailsQuery = QueryHelper.getQueryByName("select_ot_seller_tds_details");
-		List<String> lQueryParams = new ArrayList<>();
+	public SellerTdsDetails isTdsLimitReached(final String pOrgId, final String pFinancialYear,
+			final LMDataAccessObject pLMDataAccessObject, final String pPanNumber) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in  isTdsLimitReached: pOrgId : %s :pFinancialYear: %s :pPanNumber: %s", pOrgId, pFinancialYear, pPanNumber);
+		final String lSellerTdsDetailsQuery = QueryHelper.getQueryByName("select_ot_seller_tds_details");
+		final List<String> lQueryParams = new ArrayList<>();
 		lQueryParams.add(pPanNumber);
 		lQueryParams.add(pFinancialYear);
 		lQueryParams.add("1");
 		List<HashMap<String, Object>> lDataList = pLMDataAccessObject.fetchValues(lSellerTdsDetailsQuery, lQueryParams);
-		if (lDataList != null && StringUtils.isNotEmpty(lDataList)) {
-			HashMap<String, Object> lResultRow = lDataList.get(0);
+		if (StringUtils.isNotEmpty(lDataList)) {
+			final HashMap<String, Object> lResultRow = lDataList.get(0);
 			if (lResultRow.get("is_threshold_passed") != null
 					&& "1".equalsIgnoreCase(lResultRow.get("is_threshold_passed").toString())) {
-				SellerTdsDetailsBuilder lSellerTdsDetailsBuilder = getSellerTdsDetails(lResultRow);
+				final SellerTdsDetailsBuilder lSellerTdsDetailsBuilder = getSellerTdsDetails(lResultRow);
 				return lSellerTdsDetailsBuilder.orgId(pOrgId).panNumber(pPanNumber).isTdsLimitReached(true)
 						.tdsFinancialYear(pFinancialYear).isActive("1").build();
 			} else if (lResultRow.get("is_threshold_passed") != null
 					&& "0".equalsIgnoreCase(lResultRow.get("is_threshold_passed").toString())) {
-				SellerTdsDetailsBuilder lSellerTdsDetailsBuilder = getSellerTdsDetails(lResultRow);
+				final SellerTdsDetailsBuilder lSellerTdsDetailsBuilder = getSellerTdsDetails(lResultRow);
 				return lSellerTdsDetailsBuilder.orgId(pOrgId).panNumber(pPanNumber).isTdsLimitReached(false)
 						.tdsFinancialYear(pFinancialYear).isActive("1").build();
 			}
@@ -826,15 +758,13 @@ public class RevenueServiceImpl implements IRevenueService {
 		return SellerTdsDetails.builder().isTdsLimitReached(false).build();
 	}
 
-	public boolean createSellerTdsDetail(SellerTdsDetails pSellerTdsDetails, LMDataAccessObject pLMDataAccessObject)
+	public boolean createSellerTdsDetail(final SellerTdsDetails pSellerTdsDetails, final LMDataAccessObject pLMDataAccessObject)
 			throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in createSellerTdsDetail : pSellerTdsDetails : " + pSellerTdsDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in createSellerTdsDetail : pSellerTdsDetails : %s", pSellerTdsDetails);
 		boolean isSellerTdsDetailsCreated = false;
 		try {
-			String lSellerTdsDetailQuery = QueryHelper.getQueryByName("insert_ot_seller_tds_details");
-			List<Object> lQueryParams = new ArrayList<>();
+			final String lSellerTdsDetailQuery = QueryHelper.getQueryByName("insert_ot_seller_tds_details");
+			final List<Object> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pSellerTdsDetails.getOrgId());
 			lQueryParams.add(pSellerTdsDetails.getPanNumber());
 			lQueryParams.add(pSellerTdsDetails.getCurrentAccumulatedTransactionCharge());
@@ -843,30 +773,26 @@ public class RevenueServiceImpl implements IRevenueService {
 			lQueryParams.add(pSellerTdsDetails.getTdsFinancialYear());
 			lQueryParams.add(pSellerTdsDetails.getIsActive());
 
-			int lResult = pLMDataAccessObject.executeUpdate(lSellerTdsDetailQuery, lQueryParams);
+			final int lResult = pLMDataAccessObject.executeUpdate(lSellerTdsDetailQuery, lQueryParams);
 			if(lResult == 0) {
-				throw new Exception("Unable to create seller tds details pSellerTdsDetails: " + pSellerTdsDetails);
+				throw new SystemException("Unable to create seller tds details pSellerTdsDetails: " + pSellerTdsDetails);
 			}
-			isSellerTdsDetailsCreated = (lResult != 0);
-		} catch (Exception e) {
-			logger.fatal("Exception in createSellerTdsDetail : ", e);
+			isSellerTdsDetailsCreated = lResult != 0;
+		} catch (SystemException | SQLException e) {
+			LOGGER.fatal("Exception in createSellerTdsDetail : ", e);
 			throw new SystemException("Exception while creating seller tds detail: ", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving createSellerTdsDetail : isSellerTdsDetailsCreated : " + isSellerTdsDetailsCreated);
-		}
+		LoggerUtility.printDebugLog(LOGGER,"Leaving createSellerTdsDetail : isSellerTdsDetailsCreated : %s", isSellerTdsDetailsCreated);
 		return isSellerTdsDetailsCreated;
 	}
 
-	public boolean updateSellerTdsLedgerMaster(SellerTdsLedgerMaster pSellerTdsLedgerMaster,
-			LMDataAccessObject pLMDataAccessObject) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in updateSellerTdsLedgerMaster: pSellerTdsLedgerMaster : " + pSellerTdsLedgerMaster);
-		}
+	public boolean updateSellerTdsLedgerMaster(final SellerTdsLedgerMaster pSellerTdsLedgerMaster,
+			final LMDataAccessObject pLMDataAccessObject) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateSellerTdsLedgerMaster: pSellerTdsLedgerMaster : %s", pSellerTdsLedgerMaster);
 		int lResult = 0;
 		try {
-			String lSellerTdsLedgerQuery = QueryHelper.getQueryByName("update_ot_seller_tds_ledger_master");
-			List<String> lQueryParams = new ArrayList<>();
+			final String lSellerTdsLedgerQuery = QueryHelper.getQueryByName("update_ot_seller_tds_ledger_master");
+			final List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pSellerTdsLedgerMaster.getOrgId());
 			lQueryParams.add(pSellerTdsLedgerMaster.getPanNumber());
 			lQueryParams.add(pSellerTdsLedgerMaster.getReferenceNumber());
@@ -882,27 +808,23 @@ public class RevenueServiceImpl implements IRevenueService {
 			lQueryParams.add(pSellerTdsLedgerMaster.getId().toString());
 			lResult = pLMDataAccessObject.executeUpdate(lSellerTdsLedgerQuery, lQueryParams);
 			if(lResult == 0) {
-				throw new Exception("Exception while updating seller tds ledger pSellerTdsLedgerMaster: " + pSellerTdsLedgerMaster);
+				throw new SystemException("Exception while updating seller tds ledger pSellerTdsLedgerMaster: " + pSellerTdsLedgerMaster);
 			}
-		} catch (Exception e) {
-			logger.fatal("Exception in updateSellerTdsLedgerMaster : ", e);
+		} catch (SystemException | SQLException e) {
+			LOGGER.fatal("Exception in updateSellerTdsLedgerMaster : ", e);
 			throw new SystemException("Exception while updating seller tds ledger", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving updateSellerTdsLedgerMaster : lResponse : " + lResult);
-		}
-		return !(lResult == 0);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving updateSellerTdsLedgerMaster : lResponse : %s", lResult);
+		return lResult != 0;
 	}
 
-	public boolean updateSellerTdsDetails(SellerTdsDetails pSellerTdsDetails, LMDataAccessObject pLMDataAccessObject)
+	public boolean updateSellerTdsDetails(final SellerTdsDetails pSellerTdsDetails, final LMDataAccessObject pLMDataAccessObject)
 			throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in updateSellerTdsDetails : pSellerTdsDetails : " + pSellerTdsDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateSellerTdsDetails : pSellerTdsDetails : %s", pSellerTdsDetails);
 		int lResult = 0;
 		try {
-			String lSellerTdsLedgerQuery = QueryHelper.getQueryByName("update_ot_seller_tds_details");
-			List<String> lQueryParams = new ArrayList<>();
+			final String lSellerTdsLedgerQuery = QueryHelper.getQueryByName("update_ot_seller_tds_details");
+			final List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pSellerTdsDetails.getOrgId());
 			lQueryParams.add(pSellerTdsDetails.getPanNumber());
 			lQueryParams.add(pSellerTdsDetails.getCurrentAccumulatedTransactionCharge().toString());
@@ -915,62 +837,62 @@ public class RevenueServiceImpl implements IRevenueService {
 			lResult = pLMDataAccessObject.executeUpdate(lSellerTdsLedgerQuery, lQueryParams);
 			
 			if(lResult == 0) {
-				throw new Exception("Exception while updating seller tds details pSellerTdsDetails:  " + pSellerTdsDetails);
+				throw new SystemException(String.format("Exception while updating seller tds details pSellerTdsDetails:  %s", pSellerTdsDetails));
 			}
 			
-		} catch (Exception e) {
-			logger.fatal("Exception in updateSellerAmcDetails : ", e);
+		} catch (SystemException | SQLException e) {
+			LOGGER.fatal("Exception in updateSellerAmcDetails : ", e);
 			throw new SystemException("Exception while updating seller tds details", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving updateSellerAmcDetails : lResult : " + lResult);
-		}
-		return !(lResult == 0);
+		
+		LoggerUtility.printDebugLog(LOGGER, "Leaving updateSellerAmcDetails : lResult : %s", lResult);
+		
+		return lResult != 0;
 	}
 
 	@Override
-	public boolean sellerTdsTransactionStatusHandler(String pOrgId, String pReferenceNumber, String pStatus,
-			String pPaymentId, String pPanNumber, String pFinancialYear) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in  sellerTdsTransactionStatusHandler: pOrgId : " + pOrgId + " : pReferenceNumber: "
-					+ pReferenceNumber + " : pStatus : " + pStatus + " : pPaymentId : " + pPaymentId);
-		}
-		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+	public boolean sellerTdsTransactionStatusHandler(final String pOrgId, final String pReferenceNumber, final String pStatus,
+			final String pPaymentId, final String pPanNumber, final String pFinancialYear) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER,
+				"Entering in  sellerTdsTransactionStatusHandler: pOrgId : %s : pReferenceNumber: %s : pStatus : %s : pPaymentId : %s",
+				pOrgId, pReferenceNumber, pStatus, pPaymentId);
+		final LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+		boolean result = false;
 		try {
-			String lSelectTdsLedgerMasterForUpdate = QueryHelper
+			final String lSelectTdsLedgerMasterForUpdate = QueryHelper
 					.getQueryByName("select_ot_seller_tds_ledger_master_for_update");
-			List<String> lQueryParams = new ArrayList<>();
+			final List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add("1");
 			lQueryParams.add(pPaymentId);
-			List<HashMap<String, Object>> lDataList = lMDataAccessObject.fetchValues(lSelectTdsLedgerMasterForUpdate,
+			final List<HashMap<String, Object>> lDataList = lMDataAccessObject.fetchValues(lSelectTdsLedgerMasterForUpdate,
 					lQueryParams);
-			if (lDataList != null && !lDataList.isEmpty()) {
-				BigDecimal lTdsPercentage = new BigDecimal(ConfigReader.getProperty("TDS_PERCENTAGE")).setScale(2,
+			if (StringUtils.isNotEmpty(lDataList)) {
+				final BigDecimal lTdsPercentage = new BigDecimal(ConfigReader.getProperty("TDS_PERCENTAGE")).setScale(2,
 						BigDecimal.ROUND_HALF_EVEN);
-				for (HashMap<String, Object> lResultRow : lDataList) {
-					SellerTdsLedgerMasterBuilder lSellerTdsLedgerMasterBuilder = getSellerTdsLedger(lResultRow);
+				for (final HashMap<String, Object> lResultRow : lDataList) {
+					final SellerTdsLedgerMasterBuilder lSellerTdsLedgerMasterBuilder = getSellerTdsLedger(lResultRow);
 					lSellerTdsLedgerMasterBuilder.transactionStatus(pStatus);
-					SellerTdsLedgerMaster lSellerTdsLedgerMaster = lSellerTdsLedgerMasterBuilder.build();
+					final SellerTdsLedgerMaster lSellerTdsLedgerMaster = lSellerTdsLedgerMasterBuilder.build();
 					if (pStatus.equalsIgnoreCase(WorkflowConstants.TDS_PAYMENT_STATUS_FAILURE)
 							&& lSellerTdsLedgerMaster.getIsThresholdTransaction().equalsIgnoreCase("1")) {
 						lQueryParams.clear();
-						String lSelectTdsDetailsForUpdate = QueryHelper
+						final String lSelectTdsDetailsForUpdate = QueryHelper
 								.getQueryByName("select_ot_seller_tds_details_for_update");
 						lQueryParams.add(pPanNumber);
 						lQueryParams.add(pFinancialYear);
 						lQueryParams.add("1");
-						List<HashMap<String, Object>> lDetailsDataList = lMDataAccessObject
+						final List<HashMap<String, Object>> lDetailsDataList = lMDataAccessObject
 								.fetchValues(lSelectTdsDetailsForUpdate, lQueryParams);
-						if (lDetailsDataList != null) {
-							for (HashMap<String, Object> lDetailsResultRow : lDetailsDataList) {
-								SellerTdsDetails lSellerTdsDetails = getSellerTdsDetails(lDetailsResultRow).build();
-								if(lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1")) {
-									BigDecimal lLastAccumulation = lSellerTdsDetails.getLastAccumulatedTransactionCharge();
-									BigDecimal lTdsAmount = lSellerTdsLedgerMaster.getTdsAmount();
-									BigDecimal lActualAmount = lTdsAmount.divide(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						if (StringUtils.isNotEmpty(lDetailsDataList)) {
+							for (final HashMap<String, Object> lDetailsResultRow : lDetailsDataList) {
+								final SellerTdsDetails lSellerTdsDetails = getSellerTdsDetails(lDetailsResultRow).build();
+								if(String.valueOf(LiteralConstants.ONE).equalsIgnoreCase(lSellerTdsLedgerMaster.getIsTdsApplicable())) {
+									final BigDecimal lLastAccumulation = lSellerTdsDetails.getLastAccumulatedTransactionCharge();
+									final BigDecimal lTdsAmount = lSellerTdsLedgerMaster.getTdsAmount();
+									final BigDecimal lActualAmount = lTdsAmount.divide(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 									lSellerTdsDetails.setLastAccumulatedTransactionCharge(lLastAccumulation.subtract(lActualAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN));
 								}
-								BigDecimal lCurrentTranasactionAmountAccumulation = lSellerTdsDetails
+								final BigDecimal lCurrentTranasactionAmountAccumulation = lSellerTdsDetails
 										.getCurrentAccumulatedTransactionCharge()
 										.subtract(lSellerTdsLedgerMaster.getBaseTransactionAmount()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 								lSellerTdsDetails
@@ -986,31 +908,27 @@ public class RevenueServiceImpl implements IRevenueService {
 						lSellerTdsLedgerMaster.setIsActive("0");						
 					}
 
-					boolean result = this.updateSellerTdsLedgerMaster(lSellerTdsLedgerMaster, lMDataAccessObject);
+					result = this.updateSellerTdsLedgerMaster(lSellerTdsLedgerMaster, lMDataAccessObject);
 
-					if (logger.isDebugEnabled()) {
-						logger.debug("Leaving  sellerTdsTransactionStatusHandler: lSellerTdsLedgerMaster: "
-								+ lSellerTdsLedgerMaster);
-					}
-					return result;
+					LoggerUtility.printDebugLog(LOGGER, "Leaving  sellerTdsTransactionStatusHandler: lSellerTdsLedgerMaster: %s", lSellerTdsLedgerMaster);
 				}
 			} else {
-				throw new Exception("Record not found for reference number " + pReferenceNumber);
+				throw new SystemException(String.format("Record not found for reference number %s", pReferenceNumber));
 			}
-		} catch (Exception e) {
-			logger.debug("Exception in  sellerTdsTransactionStatusHandler: " + e);
+		} catch (SystemException e) {
+			LOGGER.fatal(String.format("Exception in  sellerTdsTransactionStatusHandler: %s", e));
 			throw new SystemException("Error in sellerTdsTransactionStatusHandler while updating status", e);
 		}
 
-		return false;
+		return result;
 	}
 
-	private SellerTdsLedgerMasterBuilder getSellerTdsLedger(HashMap<String, Object> pInputRow) {
-		BigDecimal lZeroDecimal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+	private SellerTdsLedgerMasterBuilder getSellerTdsLedger(final Map<String, Object> pInputRow) {
+		final BigDecimal lZeroDecimal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		return SellerTdsLedgerMaster.builder()
-				.id(pInputRow.get("id") != null ? new Integer(pInputRow.get("id").toString()) : null)
-				.orgId(pInputRow.get("organization_id") != null ? pInputRow.get("organization_id").toString() : null)
-				.panNumber(pInputRow.get("pan_number") != null ? pInputRow.get("pan_number").toString() : null)
+				.id(pInputRow.get("id") != null ? Integer.valueOf(pInputRow.get("id").toString()) : null)
+				.orgId(pInputRow.get(LiteralConstants.ORGANIZATION_ID) != null ? pInputRow.get(LiteralConstants.ORGANIZATION_ID).toString() : null)
+				.panNumber(pInputRow.get(LiteralConstants.PAN_NUMBER) != null ? pInputRow.get(LiteralConstants.PAN_NUMBER).toString() : null)
 				.referenceNumber(
 						pInputRow.get("reference_number") != null ? pInputRow.get("reference_number").toString() : null)
 				.baseTransactionAmount(pInputRow.get("base_tc_amount") != null
@@ -1019,7 +937,7 @@ public class RevenueServiceImpl implements IRevenueService {
 				.accumulatedTransactionCharge(pInputRow.get("tc_accumulation") != null
 						? new BigDecimal(pInputRow.get("tc_accumulation").toString())
 						: lZeroDecimal)
-				.tdsAmount(pInputRow.get("tds_amount") != null ? new BigDecimal(pInputRow.get("tds_amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN)
+				.tdsAmount(pInputRow.get(TDS_AMOUNT) != null ? new BigDecimal(pInputRow.get(TDS_AMOUNT).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN)
 						: lZeroDecimal)
 				.isThresholdTransaction(pInputRow.get("is_threshold_transaction") != null
 						? pInputRow.get("is_threshold_transaction").toString()
@@ -1031,15 +949,15 @@ public class RevenueServiceImpl implements IRevenueService {
 				.transactionStatus(
 						pInputRow.get("transaction_status") != null ? pInputRow.get("transaction_status").toString()
 								: null)
-				.tdsFinancialYear(pInputRow.get("tds_fy") != null ? pInputRow.get("tds_fy").toString() : null)
-				.isActive(pInputRow.get("is_active") != null ? pInputRow.get("is_active").toString() : null);
+				.tdsFinancialYear(pInputRow.get(LiteralConstants.TDS_FY) != null ? pInputRow.get(LiteralConstants.TDS_FY).toString() : null)
+				.isActive(pInputRow.get(LiteralConstants.IS_ACTIVE) != null ? pInputRow.get(LiteralConstants.IS_ACTIVE).toString() : null);
 	}
 
-	private SellerTdsDetailsBuilder getSellerTdsDetails(HashMap<String, Object> pInputRow) {
+	private SellerTdsDetailsBuilder getSellerTdsDetails(final Map<String, Object> pInputRow) {
 		return SellerTdsDetails.builder()
-				.id(pInputRow.get("id") != null ? new Integer(pInputRow.get("id").toString()) : null)
-				.orgId(pInputRow.get("organization_id") != null ? pInputRow.get("organization_id").toString() : null)
-				.panNumber(pInputRow.get("pan_number") != null ? pInputRow.get("pan_number").toString() : null)
+				.id(pInputRow.get("id") != null ? Integer.valueOf(pInputRow.get("id").toString()) : null)
+				.orgId(pInputRow.get(LiteralConstants.ORGANIZATION_ID) != null ? pInputRow.get(LiteralConstants.ORGANIZATION_ID).toString() : null)
+				.panNumber(pInputRow.get(LiteralConstants.PAN_NUMBER) != null ? pInputRow.get(LiteralConstants.PAN_NUMBER).toString() : null)
 				.currentAccumulatedTransactionCharge(pInputRow.get("current_tc_accumulation") != null
 						? new BigDecimal(pInputRow.get("current_tc_accumulation").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN)
 						: new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN))
@@ -1049,93 +967,61 @@ public class RevenueServiceImpl implements IRevenueService {
 				.isThresholdPassed(
 						pInputRow.get("is_threshold_passed") != null ? pInputRow.get("is_threshold_passed").toString()
 								: null)
-				.tdsFinancialYear(pInputRow.get("tds_fy") != null ? pInputRow.get("tds_fy").toString() : null)
-				.isActive(pInputRow.get("is_active") != null ? pInputRow.get("is_active").toString() : null);
+				.tdsFinancialYear(pInputRow.get(LiteralConstants.TDS_FY) != null ? pInputRow.get(LiteralConstants.TDS_FY).toString() : null)
+				.isActive(pInputRow.get(LiteralConstants.IS_ACTIVE) != null ? pInputRow.get(LiteralConstants.IS_ACTIVE).toString() : null);
 	}
 	
 	@Override
-	public boolean isTdsUploadPending(String pOrganizationId) throws Exception {
-		LocalDate lCurrentDate = LocalDate.now();
-		lCurrentDate = lCurrentDate.minusMonths(6);
-		String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(Date.from(lCurrentDate.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()));
+	public boolean isTdsUploadPending(final String pOrganizationId) throws SystemException {
+		boolean lResult = false;
 		try {
-			String lQuery = QueryHelper.getQueryByName("tds_document_upload_row_count_check");
-			List<String> lQueryParam = new ArrayList<String>();
+			final String lQuery = QueryHelper.getQueryByName("tds_document_upload_row_count_check");
+			final List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(pOrganizationId);
 			lQueryParam.add("1");
 			lQueryParam.add("1");
 			lQueryParam.add("Success");
-			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+			final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
 			if(lDataList != null && !lDataList.isEmpty()) {
-				return Integer.valueOf(lDataList.get(0).get("rowCount").toString()) != 0;
+				lResult =  Integer.valueOf(lDataList.get(0).get("rowCount").toString()) != 0;
 			}
-		} catch (Exception e) {
-			throw new Exception("Error while fetching tds details");
+		} catch (SystemException e) {
+			throw new SystemException("Error while fetching tds details");
 		}
 		
-		return false;
+		return lResult;
 	}
 	
 	@Override
-	public Map<String,BigDecimal> cumulativeTranscationAndTdsCharges(String pPanNumber, String pFinancialYear) throws SystemException {
-		Map<String,BigDecimal> lResult = new HashMap<String, BigDecimal>();
+	public Map<String,BigDecimal> cumulativeTransactionAndTdsCharges(final String pPanNumber, final String pFinancialYear) throws SystemException {
+		final Map<String,BigDecimal> lResult = new HashMap<>();
 		try {
-			String lQuery = QueryHelper.getQueryByName("select_tc_tds_cumulation");
-			List<String> lQueryParam = new ArrayList<String>();
+			final String lQuery = QueryHelper.getQueryByName("select_tc_tds_cumulation");
+			final List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(pPanNumber);
 			lQueryParam.add(pFinancialYear);
 			lQueryParam.add(WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS);
-			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+			final LMDataAccessObject lmDataObj = new LMDataAccessObject();
+			final List<HashMap<String, Object>> lDataList = lmDataObj.fetchValues(lQuery, lQueryParam);
+			final BigDecimal lZeroDecimal = new BigDecimal(WorkflowConstants.GEM_ZERO);
 			if(lDataList != null && !lDataList.isEmpty()) {
-				BigDecimal lZeroDecimal = new BigDecimal(WorkflowConstants.GEM_ZERO);
-				lResult.put("tc_amount", lDataList.get(0).get("tc_amount") != null ? new BigDecimal(lDataList.get(0).get("tc_amount").toString()) : lZeroDecimal);
-				lResult.put("tds_amount", lDataList.get(0).get("tds_amount") != null ? new BigDecimal(lDataList.get(0).get("tds_amount").toString()) : lZeroDecimal);
+				lResult.put(TC_AMOUNT, lDataList.get(0).get(TC_AMOUNT) != null ? new BigDecimal(lDataList.get(0).get(TC_AMOUNT).toString()) : lZeroDecimal);
+				lResult.put(TDS_AMOUNT, lDataList.get(0).get(TDS_AMOUNT) != null ? new BigDecimal(lDataList.get(0).get(TDS_AMOUNT).toString()) : lZeroDecimal);
 			} else {
-				BigDecimal lZeroDecimal = new BigDecimal(WorkflowConstants.GEM_ZERO);
-				lResult.put("tc_amount", lZeroDecimal);
-				lResult.put("tds_amount", lZeroDecimal);
+				lResult.put(TC_AMOUNT, lZeroDecimal);
+				lResult.put(TDS_AMOUNT, lZeroDecimal);
 			}
-		} catch (Exception e) {
+		} catch (SystemException e) {
 			throw new SystemException("Error while fetching cumulative tds and tc amount", e);
 		}
 		return lResult;
 	}
 
 	@Override
-	public boolean isTransactionInitiated(String pContractNumber) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in isTransactionInitiated : pContractNumber : " + pContractNumber );
-		}
-		boolean lResult = false;
-		try {
-			String lQuery = QueryHelper.getQueryByName("select_pending_transaction_count");
-			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			List<String> lQueryParam = new ArrayList<String>();
-			lQueryParam.add(pContractNumber);
-			lQueryParam.add(WorkflowConstants.TDS_PAYMENT_STATUS_PENDING);
-			List<HashMap<String, Object>> lResultList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
-			if(StringUtils.isNotEmpty(lResultList)) {
-				lResult  = Integer.valueOf(lResultList.get(0).get("pendingRecordCount").toString()) != 0;
-			} else {
-				throw new Exception("Error while fetching trnasction details");
-			}
-		} catch (Exception e) {
-			logger.debug("Exception in  isTransactionInitiated: " + e);
-			throw new SystemException("Error in isTransactionInitiated while fetching data", e);
-		}
-		
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving isTransactionInitiated : pContractNumber : " + pContractNumber + " lResult: " + lResult);
-		}
-		
-		return lResult;
-	}
-	@Override
 	public JSONObject insertTransactionEinvoiceData(final Order pOrder, final LMDataAccessObject pLMDataAccessObject)
 			throws JSONException, SystemException {
-		LoggerUtility.printDebugLog(logger, "Entering in insertTransactionEinvoiceData : pOrder : %s", pOrder);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in insertTransactionEinvoiceData : pOrder : %s", pOrder);
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("insert_einvoice");
@@ -1152,11 +1038,11 @@ public class RevenueServiceImpl implements IRevenueService {
 			}
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 		} catch (SystemException | SQLException e) {
-			logger.fatal("Exception in insertTransactionEinvoiceData : ", e);
+			LOGGER.fatal("Exception in insertTransactionEinvoiceData : ", e);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			throw new SystemException("Exception while insertTransactionEinvoiceData : ", e);
 		}
-		LoggerUtility.printDebugLog(logger, "Leaving insertTransactionEinvoiceData : insertTransactionEinvoiceData : %s", pOrder);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving insertTransactionEinvoiceData : insertTransactionEinvoiceData : %s", pOrder);
 		return lResponse;
 	}
 	

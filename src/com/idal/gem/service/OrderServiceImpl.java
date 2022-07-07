@@ -2746,8 +2746,8 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					lOrder.setIsSlabWiseTcApplicable(lResultSet.getString("is_slab_wise_tc_applicable"));
 					lOrder.setNewContractEndDate((lResultSet.getTimestamp("new_contract_end_date")));
-					lOrder.setIsSellerAmcPending(new RevenueServiceImpl().isSellerAmcPending(lOrder.getPanNumber(),
-							DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn())) ? "YES" : "NO");
+					lOrder.setIsSellerAmcPending((Boolean) new RevenueServiceImpl().isSellerAmcPending(lOrder.getPanNumber(),
+							DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn())).get("result") ? "YES" : "NO");
 
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
@@ -5369,10 +5369,14 @@ public class OrderServiceImpl implements IOrderService {
 			}
 			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(), lFinancialYear);
 			if (!isSellerPaidAmc) {
-				boolean isSellerAmcPending = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);
-				if (isSellerAmcPending) {
-					throw new SystemException("1001", "Please wait for the Bank confirmation pending on the Annual Milestone charges (AMC) payment made by You to GeM. You can accept this order once the Bank confirmation is received.");
-				}
+				Map<String, Object> lResult = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);
+				 boolean isSellerAmcPending = (Boolean) lResult.get("result");
+				 if (isSellerAmcPending) {
+						throw new SystemException("1001",
+								"You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with "
+										+ "Order no " + lResult.get("contract_number")
+										+ " Please wait for the Payment confirmation from the bank. In case you have not completed the previous AMC payment initiated via NEFT/ RTGS, please cancel the Payment Transaction for that Order");
+					}
 				BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				if (lTotalInCurrentFy.compareTo(lAmcLimit) == 1 || lTotalInCurrentFy.compareTo(lAmcLimit) == 0) {
 					isAmcRequired = true;
@@ -5517,7 +5521,7 @@ public class OrderServiceImpl implements IOrderService {
 			lTdsTransactionAmount = lTdsTransactionAmount.setScale(2,BigDecimal.ROUND_HALF_EVEN);
 			SellerTdsLedgerMaster lSellerTdsLedgerMaster = revenueServiceImpl.sellerTdsLedgerMaster(
 					lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionAmount,
-					lOrder.getPanNumber(), false, null, lFinancialYear);
+					lOrder.getPanNumber(), false, null, lFinancialYear, false);
 			lPercentage.put("is_tds_applicable", lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1"));
 			lPercentage.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
 			lPercentage.put("is_threshold_transaction", lSellerTdsLedgerMaster.getIsThresholdTransaction());
@@ -5543,7 +5547,7 @@ public class OrderServiceImpl implements IOrderService {
 			}
 		}
 		
-		Map<String, BigDecimal> lTdsAndTransactionChargeCumulation = revenueServiceImpl.cumulativeTranscationAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYear);
+		Map<String, BigDecimal> lTdsAndTransactionChargeCumulation = revenueServiceImpl.cumulativeTransactionAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYear);
 				
 		lPercentage.put("cumulative_tds_amount", lTdsAndTransactionChargeCumulation.get("tds_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
 		lPercentage.put("cumulative_tc_amount", lTdsAndTransactionChargeCumulation.get("tc_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
@@ -5770,8 +5774,9 @@ public class OrderServiceImpl implements IOrderService {
 				lTdsTransactionCharge = (BigDecimal) lTransactionChargeDetails.get("TRANSACTION_CHARGE");
 			}
 
-			SellerTdsLedgerMaster lSellerTdsLedgerMaster = new RevenueServiceImpl().sellerTdsLedgerMaster(lOrder.getSeller().getOrganizationId(), pContractNumber,
-					lTdsTransactionCharge, lOrder.getPanNumber(), true, lPaymentId, lFinancialYear);
+			SellerTdsLedgerMaster lSellerTdsLedgerMaster = new RevenueServiceImpl().sellerTdsLedgerMaster(
+					lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionCharge,
+					lOrder.getPanNumber(), true, lPaymentId, lFinancialYear, false);
 
 			LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 			String lStrInsertPaymentTransaction = QueryHelper.getQueryByName("insert_order_payment_transaction");

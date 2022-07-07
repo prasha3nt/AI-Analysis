@@ -31,7 +31,7 @@ import com.polaris.tools.LMDataAccessObject;
 public interface IRevenueService {
 	public boolean isSellerPaidAmc(String pPanNumber, String pFinancialYear) throws SystemException;
 
-	public boolean isSellerAmcPending(String pPanNumber, String pFinancialYear) throws SystemException;
+	public Map<String, Object> isSellerAmcPending(String pPanNumber, String pFinancialYear) throws SystemException;
 
 	public String getOrderTotalForCurrentFinancialYear(String pPanNumber, String pAmcFy) throws SystemException;
 
@@ -50,17 +50,15 @@ public interface IRevenueService {
 	public void sendAmcAndTcNotificationToSeller(JSONObject pMailDetailJson, String pPaymentStatus, String pFinancialYear);
 
 	public SellerTdsLedgerMaster sellerTdsLedgerMaster(String pOrgId, String pReferenceNumber, BigDecimal pBaseAmount,
-			String pPanNumber, boolean pPerformInsertion, String pPaymentId, String pFinancialYear) throws SystemException;
+			String pPanNumber, boolean pPerformInsertion, String pPaymentId, String pFinancialYear, boolean pIsEpbgTransaction) throws SystemException;
 
 	public boolean sellerTdsTransactionStatusHandler(String pOrgId, String pReferenceNumber, String pStatus,
 			String pPaymentId, String pPanNumber, String pFinancialYear) throws SystemException;
 
 	public boolean isTdsUploadPending(String pOrganizationId) throws Exception;
 	
-	public Map<String, BigDecimal> cumulativeTranscationAndTdsCharges(String pPanNumber, String pFinancialYear)
+	public Map<String, BigDecimal> cumulativeTransactionAndTdsCharges(String pPanNumber, String pFinancialYear)
 			throws SystemException;
-	
-	public boolean isTransactionInitiated(String pContractNumber) throws SystemException;
 	
 	public JSONObject insertTransactionEinvoiceData(Order pOrder, LMDataAccessObject pLMDataAccessObject)
 			throws JSONException, SystemException;
