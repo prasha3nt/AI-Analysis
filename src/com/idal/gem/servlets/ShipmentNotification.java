@@ -179,8 +179,8 @@ public class ShipmentNotification extends HttpServlet {
 		}
 	}
 
-	private void makeApiCall(HashMap<String, Object> pResultRow, LMDataAccessObject lDataAccessObject)
-			throws SystemException, SQLException {
+	private void makeApiCall(HashMap<String, Object> pResultRow, LMDataAccessObject lDataAccessObject) {
+		LoggerUtility.printDebugLog(LOGGER, "Enter makeApiCall: %s", pResultRow.toString());
 		String lShipmentNumber = "";
 		String url = "";
 		String input = "";
@@ -250,10 +250,16 @@ public class ShipmentNotification extends HttpServlet {
 					updateShipmentNotification(tryCount, lStrResponse, lShipmentNumber, action, url, lDataAccessObject);
 				}
 			}
-		} catch (SystemException | JSONException e) {
-			updateShipmentNotification(tryCount, lStrResponse, lShipmentNumber, action, url, lDataAccessObject);
-			lStrStatus = "FAILURE";
-			LOGGER.fatal("Exception in ShipmentNotification :: ", e);
+		} catch (SystemException | JSONException | SQLException e) {
+			try {
+				LoggerUtility.printDebugLog(LOGGER, "Exception in makeApicall :: %s", e);
+				updateShipmentNotification(tryCount, lStrResponse, lShipmentNumber, action, url, lDataAccessObject);
+				lStrStatus = "FAILURE";
+				LOGGER.fatal("Exception in makeApiCall :: ", e);
+			} catch (SystemException |SQLException e1) {
+				LoggerUtility.printDebugLog(LOGGER, "Exception in updateShipmentNotification :: %s", e1);
+				LOGGER.fatal("Exception in updateShipmentNotification :: ", e1);
+			}
 		}
 	}
 
