@@ -137,7 +137,7 @@ public class ShipmentNotification extends HttpServlet {
 				case "13":
 					lQueryParams.add("InProgress");
 					lQuery.append(
-							" AND modification_time <= now() - interval 30 minute  ORDER BY creation_time limit 200 ");
+							" AND `url` != ? AND modification_time <= now() - interval 30 minute  ORDER BY creation_time limit 200 ");
 					break;
 				default:
 					break;
@@ -145,9 +145,7 @@ public class ShipmentNotification extends HttpServlet {
 			}
 
 			lQueryParams.add("0");
-			if (!"13".equalsIgnoreCase(lRequestId)) {
-				lQueryParams.add(ConfigReader.getProperty("paymentSystemInvoicePushURL"));
-			}
+			lQueryParams.add(ConfigReader.getProperty("paymentSystemInvoicePushURL"));
 
 			lConnection = ServiceUtil.getInstance().getConnection();
 			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
