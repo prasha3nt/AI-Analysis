@@ -1974,7 +1974,9 @@ public class OrderServiceImpl implements IOrderService {
 										&& !lFilterJson.isNull("values")) {
 									lUpdatedFilterJsonArray.put(lFilterJson);
                                                                         // GEMFMT-1638
-									if (lFilterJson.getString("type").equalsIgnoreCase("addon")) {
+									if (lFilterJson.getString("type").equalsIgnoreCase("addon")
+											&& !(lFilterJson.getJSONArray("values").optString(0).equalsIgnoreCase("false"))
+												&& !(lFilterJson.getJSONArray("values").optString(0).equalsIgnoreCase(""))) {
 										if(lValuesJsonArray != null) {
 											for (int j = 0; j < lValuesJsonArray.length(); j++) {
 												JSONObject lValuesJson = lValuesJsonArray.getJSONObject(j);
