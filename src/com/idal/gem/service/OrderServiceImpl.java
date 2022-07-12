@@ -96,6 +96,7 @@ import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.interfaces.IServicesService;
+import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
@@ -1024,6 +1025,14 @@ public class OrderServiceImpl implements IOrderService {
 				}
 				if (logger.isDebugEnabled())
 					logger.debug("Consignee Added to Db ::  " + lstParamsConsignees.toString());
+			}
+			
+			IUtlityWS iUtlityWS = new UtilityWsImpl();
+			JSONObject lRequestJson = new JSONObject();
+			lRequestJson.put("userId", pOrder.getBuyer().getArxUserId());
+			JSONObject lResponseJson = iUtlityWS.getBuyerRatingData(lRequestJson.toString());
+			if (JSONUtility.isSuccessResponse(lResponseJson)) {
+				pOrder.setBuyerFlag(lResponseJson.getJSONObject("data").getString("color_number"));
 			}
 
 			updateAndRoute(pOrder);
@@ -8337,9 +8346,9 @@ public class OrderServiceImpl implements IOrderService {
 		long lLeftHours = TimeUnit.HOURS.convert(lDiff, TimeUnit.MILLISECONDS);
 		if (lLeftHours > 0) {
 			if (lLeftHours == 1) {
-				lRemainingHours = "Expiring within " + lLeftHours + " hour";
+				lRemainingHours = "Order will be auto accepted by the system in " + lLeftHours + " hour";
 			} else {
-				lRemainingHours = "Expiring within " + lLeftHours + " hours";
+				lRemainingHours = "Order will be auto accepted by the system in " + lLeftHours + " hours";
 			}
 		}
 		return lRemainingHours;

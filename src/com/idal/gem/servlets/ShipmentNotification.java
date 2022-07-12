@@ -135,9 +135,14 @@ public class ShipmentNotification extends HttpServlet {
 							" AND `url` != ? AND Date(creation_time) = Date(NOW()) ORDER BY creation_time limit 200 ");
 					break;
 				case "13":
-					lQueryParams.add("InProgress");
+					lQueryParams.add(LiteralConstants.INPROGRESS);
 					lQuery.append(
-							" AND modification_time <= now() - interval 30 minute  ORDER BY creation_time limit 200 ");
+							" AND `url` != ? AND modification_time <= now() - interval 30 minute  ORDER BY creation_time limit 200 ");
+					break;
+				case "14":
+					lQueryParams.add(LiteralConstants.INPROGRESS);
+					lQuery.append(
+							" AND `url` = ? AND modification_time <= now() - interval 30 minute  ORDER BY creation_time limit 200 ");
 					break;
 				default:
 					break;
@@ -145,9 +150,7 @@ public class ShipmentNotification extends HttpServlet {
 			}
 
 			lQueryParams.add("0");
-			if (!"13".equalsIgnoreCase(lRequestId)) {
-				lQueryParams.add(ConfigReader.getProperty("paymentSystemInvoicePushURL"));
-			}
+			lQueryParams.add(ConfigReader.getProperty("paymentSystemInvoicePushURL"));
 
 			lConnection = ServiceUtil.getInstance().getConnection();
 			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
@@ -157,7 +160,7 @@ public class ShipmentNotification extends HttpServlet {
 			if (StringUtils.isNotEmpty(queryResult)) {
 				LoggerUtility.printDebugLog(LOGGER, "No of records for lRequestId : %s :: No of records: %s",
 						lRequestId, queryResult.size());
-				if (!"13".equalsIgnoreCase(lRequestId)) {
+				if (!"13".equalsIgnoreCase(lRequestId) && !"14".equalsIgnoreCase(lRequestId) ) {
 					updateShipmentNotificationStatus(queryResult, lDataAccessObject);
 				}
 				for (final HashMap<String, Object> lResultRow : queryResult) {
@@ -179,8 +182,8 @@ public class ShipmentNotification extends HttpServlet {
 		}
 	}
 
-	private void makeApiCall(HashMap<String, Object> pResultRow, LMDataAccessObject lDataAccessObject)
-			throws SystemException, SQLException {
+	private void makeApiCall(HashMap<String, Object> pResultRow, LMDataAccessObject lDataAccessObject) {
+		LoggerUtility.printDebugLog(LOGGER, "Enter makeApiCall: %s", pResultRow.toString());
 		String lShipmentNumber = "";
 		String url = "";
 		String input = "";
@@ -198,10 +201,10 @@ public class ShipmentNotification extends HttpServlet {
 		}
 
 		tryCount = Integer.parseInt(pResultRow.get("try_count").toString());
-		final ClientResponse lResponse = WebServiceUtil.getClientResponse(url, input, MediaType.APPLICATION_JSON);
 		String lStrResponse = "";
 		String lStrStatus = "";
 		try {
+			final ClientResponse lResponse = WebServiceUtil.getClientResponse(url, input, MediaType.APPLICATION_JSON);
 			lStrResponse = lResponse.getEntity(String.class);
 			LoggerUtility.printDebugLog(LOGGER, "lStrResponse : %s", lStrResponse);
 			final JSONObject lJsonObject = new JSONObject(lStrResponse);
@@ -228,10 +231,13 @@ public class ShipmentNotification extends HttpServlet {
 					if (lJsonMeta.has("result")) {
 						LOGGER.debug(String.format("infi response result : %s", lShipmentNumber));
 						lStrStatus = lJsonMeta.getString("result");
-						if (lStrStatus.equalsIgnoreCase("success") || (lJsonMeta.has(LiteralConstants.MESSAGE) && (lJsonMeta
-								.getString(LiteralConstants.MESSAGE).equalsIgnoreCase("Shipment is already created")
-								|| lJsonMeta.getString(LiteralConstants.MESSAGE).equalsIgnoreCase("Shipment is already invoiced")
-								|| lJsonMeta.getString(LiteralConstants.MESSAGE).equalsIgnoreCase("Invoice number already found")))) {
+						if (lStrStatus.equalsIgnoreCase("success") || (lJsonMeta.has(LiteralConstants.MESSAGE)
+								&& (lJsonMeta.getString(LiteralConstants.MESSAGE)
+										.equalsIgnoreCase("Shipment is already created")
+										|| lJsonMeta.getString(LiteralConstants.MESSAGE)
+												.equalsIgnoreCase("Shipment is already invoiced")
+										|| lJsonMeta.getString(LiteralConstants.MESSAGE)
+												.equalsIgnoreCase("Invoice number already found")))) {
 							LOGGER.debug(String.format("infi response success : %s", lShipmentNumber));
 							moveInvoiceToHistory(lDataAccessObject, lShipmentNumber, url, input, lStrResponse,
 									lStrStatus, action);
@@ -250,10 +256,16 @@ public class ShipmentNotification extends HttpServlet {
 					updateShipmentNotification(tryCount, lStrResponse, lShipmentNumber, action, url, lDataAccessObject);
 				}
 			}
-		} catch (SystemException | JSONException e) {
-			updateShipmentNotification(tryCount, lStrResponse, lShipmentNumber, action, url, lDataAccessObject);
-			lStrStatus = "FAILURE";
-			LOGGER.fatal("Exception in ShipmentNotification :: ", e);
+		} catch (SystemException | JSONException | SQLException e) {
+			try {
+				LoggerUtility.printDebugLog(LOGGER, "Exception in makeApicall :: %s", e);
+				updateShipmentNotification(tryCount, lStrResponse, lShipmentNumber, action, url, lDataAccessObject);
+				lStrStatus = "FAILURE";
+				LOGGER.fatal("Exception in makeApiCall :: ", e);
+			} catch (SystemException | SQLException e1) {
+				LoggerUtility.printDebugLog(LOGGER, "Exception in updateShipmentNotification :: %s", e1);
+				LOGGER.fatal("Exception in updateShipmentNotification :: ", e1);
+			}
 		}
 	}
 
@@ -282,8 +294,9 @@ public class ShipmentNotification extends HttpServlet {
 	}
 
 	@SuppressWarnings("unchecked")
-	public void updateShipmentNotification(int pTryCount, final String pOutput, final String pShipmentNumber, final String pAction,
-			final String pUrl, LMDataAccessObject accessObject) throws SystemException, SQLException {
+	public void updateShipmentNotification(int pTryCount, final String pOutput, final String pShipmentNumber,
+			final String pAction, final String pUrl, LMDataAccessObject accessObject)
+			throws SystemException, SQLException {
 		pTryCount = pTryCount + 1;
 		final String queryToUpdateRow = QueryHelper.getQueryByName("update_shipmentnotification");
 		final List<Object> updateQueryParams = new ArrayList<>();
@@ -297,7 +310,8 @@ public class ShipmentNotification extends HttpServlet {
 	}
 
 	public void moveInvoiceToHistory(LMDataAccessObject accessObject, final String pShipmentNumber, final String pURL,
-			final String pInput, final String pOutput, final String pStatus, final String pAction) throws SystemException, SQLException {
+			final String pInput, final String pOutput, final String pStatus, final String pAction)
+			throws SystemException, SQLException {
 		final String queryToInsertInvoiceHistory = QueryHelper.getQueryByName("insert_invoiceHistory");
 		final List<String> paramsHistoryTable = new ArrayList<>();
 		paramsHistoryTable.add(pShipmentNumber);
