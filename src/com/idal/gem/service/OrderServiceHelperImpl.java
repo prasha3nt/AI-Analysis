@@ -141,7 +141,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lRecordId = this.insertOrderAmendmentDetail(pAmendmentDetailsJSON.getString("contract_number"),
 								lAmendmentJSON.getString("id"), lAmendmentJSON.getString("number"),
 								lAmendmentJSON.getString("type"), lAmendmentJSON.getString("letter_url"),
-								lBuyerJSON.getString("arx_user_id"), null, null, null, pAmendmentDetailsJSON.toString(),
+								lBuyerJSON.getString("arx_user_id"), null, null, null, pAmendmentDetailsJSON.toString(), null,
 								lmDataAccessObject);
 					}
 					if (lRecordId == 0) {
@@ -512,7 +512,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			Seller lSellerDetails = lDbOrder.getSeller();
 			int lRecordId = this.insertOrderAmendmentDetail(lContractNumber, "-1", "-1",
 					lAmendmentJson.getString("type"), "-1", lSellerDetails.getArx_seller_id(), null, "1",
-					pAmendmentDetailsJSON.toString(), null, pLMDataAccessObject);
+					pAmendmentDetailsJSON.toString(), null, null, pLMDataAccessObject);
 			if (lRecordId == 0) {
 				throw new Exception("Error while inserting in order amendment details");
 			}
@@ -559,7 +559,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 	private int insertOrderAmendmentDetail(String pContractNumber, String pMkpId, String pAmendmentNumber,
 			String pAmendmentType, String pAmendmentLetterUrl, String pAmendmentInitiatedBy, String pAdditionalDetails,
-			String pSellerAccepted, String pSellerRequest, String pBuyerRequest, LMDataAccessObject pLMDataAccessObject)
+			String pSellerAccepted, String pSellerRequest, String pBuyerRequest, String pAmendmentInitiatedDate, LMDataAccessObject pLMDataAccessObject)
 			throws SystemException {
 		String lInsertOrderAmendmentDetails = QueryHelper.getQueryByName("insert_order_amendment_details");
 		List<String> lOrderAmendmentDetailsParams = new ArrayList<>();
@@ -569,7 +569,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		lOrderAmendmentDetailsParams.add(pAmendmentType);
 		lOrderAmendmentDetailsParams.add(pAmendmentLetterUrl);
 		lOrderAmendmentDetailsParams.add(pAmendmentInitiatedBy);
+		if(pAmendmentInitiatedDate==null) {
 		lOrderAmendmentDetailsParams.add(StringUtils.getDateAsString(new Date(), "yyyy-MM-dd HH:mm:ss"));
+		}
+		else {
+		lOrderAmendmentDetailsParams.add(pAmendmentInitiatedDate);
+		}
 		lOrderAmendmentDetailsParams.add(pAdditionalDetails);
 		lOrderAmendmentDetailsParams.add(pSellerAccepted);
 		lOrderAmendmentDetailsParams.add(pBuyerRequest);
@@ -1187,14 +1192,15 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lAdditionalDetails.put("quantity", lAmendmentDetails.getDouble("qty"));
 					
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-					final int lRecordId = this.insertOrderAmendmentDetail(lContractNumber,
-							lAmendmentDetails.getString("mkp_reference_id"), "-1",
-							lAmendmentDetails.getString("amendment_type"), "-1",
-							lAmendmentDetails.getString("amendment_initiated_by"), lAdditionalDetails.toString(),
-							"-1", null, lAmendmentDetails.toString(), lmDataAccessObject);
-					if (lRecordId == 0) {
-						throw new SystemException("Error while inserting order amendment details");
-					}
+				final int lRecordId = this.insertOrderAmendmentDetail(lContractNumber,
+						lAmendmentDetails.getString("mkp_reference_id"), "-1",
+						lAmendmentDetails.getString("amendment_type"), "-1",
+						lAmendmentDetails.getString("amendment_initiated_by"), lAdditionalDetails.toString(), "-1",
+						null, lAmendmentDetails.toString(), lAmendmentDetails.getString("amendment_initiated_date"),
+						lmDataAccessObject);
+				if (lRecordId == 0) {
+					throw new SystemException("Error while inserting order amendment details");
+				}
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Amendment Request saved successfully");
 			}else {
