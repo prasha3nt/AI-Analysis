@@ -38,6 +38,7 @@ import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.FileUtility;
+import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
@@ -49,7 +50,7 @@ import com.sun.jersey.api.client.ClientResponse.Status;
 
 /**
  * 
- * @author amit1.k
+ * @author rishabh.goel
  * @since 1.0
  * @version 1.0
  *
@@ -98,7 +99,7 @@ public class EsignServiceImpl implements IEsignService {
 
 			final JSONArray lDocumentList = this.getDocumentList(lDataList, lResponse, lPdfStorePath,
 					lNasPdfStorePath, lShipmentNumber, lEditInvoice);
-			int lCount = lDocumentList.length();
+			final int lCount = lDocumentList.length();
 			final String lSignatureMethod = lInputJson.optString(LiteralConstants.SIGNATURE_METHOD,
 					LiteralConstants.ESIGN);
 			final String lEsignResponseURL = this.generateResponseUrl(lShipmentNumber, lTimeStamp.toString(),
@@ -308,39 +309,38 @@ public class EsignServiceImpl implements IEsignService {
 				lResponse = new JSONObject(response.getEntity(String.class));
 				LoggerUtility.printDebugLog(LOGGER, "lResponseJSON : ESIGN_GET_ESIGN_RESPONSE_URL : %s",
 						lResponse.toString());
-				final String lStatus = lResponse.optString(LiteralConstants.STATUS, null);
-				if (lStatus != null && Integer.toString(LiteralConstants.ONE).equalsIgnoreCase(lStatus)) {
+				final String lStatus = lResponse.optString(LiteralConstants.STATUS, "");
+				if (Integer.toString(LiteralConstants.ONE).equalsIgnoreCase(lStatus)) {
 					final JSONArray lDocumentList = lResponse.optJSONArray("documentList");
-					if (lDocumentList != null) {
-						if (lDocumentList.length() != lCount) {
-							throw new SystemException("All Documents are not signed. Please try again.");
-						}
-						
-						final String lFilePath =  this.moveFilesAfterSigning(lDocumentList);
-						
-						String lMessage;
-						String lMethod;
-						if(LiteralConstants.DSC.equalsIgnoreCase(lSignatureMethod)) {
-							lMessage = "DSC successfully done";
-							lMethod = LiteralConstants.DSC;
-						} else {
-							lMessage = "e-sign successfully done";
-							lMethod = LiteralConstants.ESIGN;
-						}
-						
-						updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), "Success");
-						
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lMessage);
-						if (isOldService) {
-							updateServiceEsignFlag(lRequestId, lMethod, lFilePath);
-						} else {
-							updateEsignFlag(lRequestId, lMethod, lFilePath);
-						}
-					} else {
-						throw new SystemException(lResponse.optString(LiteralConstants.ERRMSG, WorkflowConstants.FAILURE));
+					if (lDocumentList == null) {
+						throw new SystemException(
+								lResponse.optString(LiteralConstants.ERRMSG, WorkflowConstants.FAILURE));
 					}
-				} else if(lStatus != null && Integer.toString(LiteralConstants.TWO).equalsIgnoreCase(lStatus)) {
+					if (lDocumentList.length() != lCount) {
+						throw new SystemException("All Documents are not signed. Please try again.");
+					}
+
+					final String lFilePath = this.moveFilesAfterSigning(lDocumentList);
+
+					String lMessage = "e-sign successfully done";
+					String lMethod = LiteralConstants.ESIGN;
+					if (LiteralConstants.DSC.equalsIgnoreCase(lSignatureMethod)) {
+						lMessage = "DSC successfully done";
+						lMethod = LiteralConstants.DSC;
+					}
+					
+					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(),
+							LiteralConstants.SUCCESS);
+
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lMessage);
+					if (isOldService) {
+						updateServiceEsignFlag(lRequestId, lMethod, lFilePath);
+					} else {
+						updateEsignFlag(lRequestId, lMethod, lFilePath);
+					}
+
+				} else if(Integer.toString(LiteralConstants.TWO).equalsIgnoreCase(lStatus)){
 					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), "Pending");
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.ESIGN_TRANSACTION_PENDING);
@@ -348,7 +348,7 @@ public class EsignServiceImpl implements IEsignService {
 					throw new SystemException(lResponse.optString(LiteralConstants.ERRMSG, WorkflowConstants.FAILURE));
 				}
 			} else {
-				throw new SystemException( WorkflowConstants.FAILURE);
+				throw new SystemException(WorkflowConstants.FAILURE);
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getEsignedResponse : ", e);
@@ -450,18 +450,20 @@ public class EsignServiceImpl implements IEsignService {
 			final String lShipmentQuery = QueryHelper.getQueryByName("select_additional_details_by_shipment_number");
 			final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lShipmentQuery,
 					Collections.singletonList(pShipmentNumber));
+			final List<String> lListParamShipment = new ArrayList<>();
 			for (final HashMap<String, Object> lResultRow : lDataList) {
 				if (lResultRow.get(LiteralConstants.ADDITIONAL_DETAILS) != null) {
 					additionalDetails = lResultRow.get(LiteralConstants.ADDITIONAL_DETAILS).toString();
 				} else {
 					additionalDetails = "";
 				}
-				final JSONObject additionalDetailJson = new JSONObject(additionalDetails);
+				final JSONObject additionalDetailJson = JSONUtility.convertStringToJson(additionalDetails);
 				additionalDetailJson.put(LiteralConstants.IS_ESIGN_DONE, this.getSignatureMethod(pRefreance));
 				additionalDetails = additionalDetailJson.toString();
-				final List<String> lListParamShipment = new ArrayList<>();
+				lListParamShipment.clear();
 				lListParamShipment.add(additionalDetails);
-				final StringBuilder lUpdateQueryBuilder = new StringBuilder("update `shipment` set additional_details = ? ");
+				final StringBuilder lUpdateQueryBuilder = new StringBuilder(200);
+				lUpdateQueryBuilder.append("update `shipment` set additional_details = ? ");
 				if (!pFilePath.isEmpty()) {
 					lUpdateQueryBuilder.append(", seller_invoice_document_path = ?, seller_shipment_invoice_doc_name = ? ");
 					lListParamShipment.add(pFilePath);
@@ -521,10 +523,10 @@ public class EsignServiceImpl implements IEsignService {
 					lInputJson.toString(), MediaType.APPLICATION_JSON);
 			if (response.getStatus() == Status.OK.getStatusCode()) {
 				lResponse = new JSONObject(response.getEntity(String.class));
-				final String lStatus = lResponse.optString(LiteralConstants.STATUS, null);
-				if (lStatus != null && Integer.toString(LiteralConstants.ONE).equalsIgnoreCase(lStatus)) {
+				final String lStatus = lResponse.optString(LiteralConstants.STATUS, "");
+				if (Integer.toString(LiteralConstants.ONE).equalsIgnoreCase(lStatus)) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				} else if(lStatus != null && Integer.toString(LiteralConstants.TWO).equalsIgnoreCase(lStatus)){
+				} else if(Integer.toString(LiteralConstants.TWO).equalsIgnoreCase(lStatus)){
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -558,21 +560,21 @@ public class EsignServiceImpl implements IEsignService {
 					.getQueryByName("select_additional_details_by_billing_cycle_number");
 			final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lServiceBillingCycleQuery,
 					Collections.singletonList(pBillingCycleNumber));
+			final List<String> lListParamShipment = new ArrayList<>();
 			for (final HashMap<String, Object> lResultRow : lDataList) {
 				if (lResultRow.get(LiteralConstants.ADDITIONAL_DETAILS) != null) {
 					additionalDetails = lResultRow.get(LiteralConstants.ADDITIONAL_DETAILS).toString();
 				} else {
 					additionalDetails = "";
 				}
-				final JSONObject additionalDetailJson = new JSONObject(additionalDetails);
+				final JSONObject additionalDetailJson = JSONUtility.convertStringToJson(additionalDetails);
 				additionalDetailJson.put(LiteralConstants.IS_ESIGN_DONE, this.getSignatureMethod(pRefreance));
 				additionalDetails = additionalDetailJson.toString();
 			}
-
-			final List<String> lListParamShipment = new ArrayList<>();
+			lListParamShipment.clear();
 			lListParamShipment.add(additionalDetails);
-			final StringBuilder lUpdateQueryBuilder = new StringBuilder(
-					"update `service_billing_cycle` set additional_details = ? ");
+			final StringBuilder lUpdateQueryBuilder = new StringBuilder(200);
+			lUpdateQueryBuilder.append("update `service_billing_cycle` set additional_details = ? ");
 			if (!pFilePath.isEmpty()) {
 				lUpdateQueryBuilder.append(", seller_invoice_document_path = ?, seller_invoice_document_name = ? ");
 				lListParamShipment.add(pFilePath);
@@ -601,10 +603,10 @@ public class EsignServiceImpl implements IEsignService {
 		}
 	}
 
-	private String generateResponseUrlOrderAcceptance(final String pOrderId, final String pRequestId, final String pSignatureMethod) {
+	private String generateResponseUrlOrderAcceptance(final String pTransactionId, final String pRequestId, final String pSignatureMethod) {
 		final StringBuilder lResponseURL = new StringBuilder(100);
 		lResponseURL.append(ConfigReader.getProperty("ESIGN_RESPONSE_ORDER_ACCEPTANCE_BASE_URL"))
-				.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pOrderId, FMT_SECRET_KEY)))
+				.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pTransactionId, FMT_SECRET_KEY)))
 				.append("&requestId=")
 				.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pRequestId, FMT_SECRET_KEY)))
 				.append("&signatureMethod=")
@@ -620,11 +622,11 @@ public class EsignServiceImpl implements IEsignService {
 			final JSONObject lInputJson = new JSONObject(pRequest);
 
 			final Long lTimeStamp = new Date().getTime();
-			final String lOrderNumber = lInputJson.getString(LiteralConstants.TRANSACTIONID);
+			final String lOrderNumber = lInputJson.getString(LiteralConstants.CONTRACT_NUMBER);
 			final String lSignatureMethod = lInputJson.optString(LiteralConstants.SIGNATURE_METHOD, LiteralConstants.ESIGN);
 			final String lUserTicket =lInputJson.optString("userToken");
 			lInputJson.put("redirectingUrl",
-					generateResponseUrlOrderAcceptance(lOrderNumber, lTimeStamp.toString(), lSignatureMethod));
+					generateResponseUrlOrderAcceptance(lTimeStamp.toString(), lOrderNumber, lSignatureMethod));
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
 			if("DSC".equalsIgnoreCase(lSignatureMethod)) { //GEMFMT-2047 for DSC
 				lInputJson.put("userTicket", lUserTicket);
@@ -713,7 +715,7 @@ public class EsignServiceImpl implements IEsignService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
 			}
-		} catch (Exception e) {
+		} catch (SystemException | JSONException e) {
 			LOGGER.fatal("Exception in getEsignedResponseOrderAcceptance : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);

@@ -166,4 +166,8 @@ public class JSONUtility {
 	public static JSONObject getEmptyJSONObject() {
 		return new JSONObject();
 	}
+	
+	public static JSONObject convertStringToJson(String pInput) throws JSONException {
+		return new JSONObject(pInput);
+	}
 }
