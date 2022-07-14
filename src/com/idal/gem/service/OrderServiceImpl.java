@@ -76,6 +76,7 @@ import com.idal.gem.entities.OrderAmendmentDetails;
 import com.idal.gem.entities.OrderDeliverySlotDetails;
 import com.idal.gem.entities.OrderItem;
 import com.idal.gem.entities.PaymentPlan;
+import com.idal.gem.entities.Percent;
 import com.idal.gem.entities.ProRata;
 import com.idal.gem.entities.Seller;
 import com.idal.gem.entities.SellerAmcDetails;
@@ -86,6 +87,7 @@ import com.idal.gem.entities.ServiceLog;
 import com.idal.gem.entities.Shipment;
 import com.idal.gem.entities.ShipmentItem;
 import com.idal.gem.entities.Specification;
+import com.idal.gem.entities.TenderGstData;
 import com.idal.gem.events.GeneratePaymentReceipt;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IEpbgService;
@@ -682,6 +684,16 @@ public class OrderServiceImpl implements IOrderService {
 				lAdditionalDetailsJson.put("sku_id", item.getSkuId() != null ? item.getSkuId() : "-1");
 				lAdditionalDetailsJson.put("uom", item.getUom() != null ? item.getUom() : "");
 				lAdditionalDetailsJson.put("is_ict_variant", item.isIctVariant());
+				
+				if (item.getTenderGstData() != null && item.getTenderGstData().getPercent().getCessRate() != null
+						&& item.getTenderGstData().getPercent().getTaxRate() != null
+						&& item.getTenderGstData().getPercent().getCessInQuantum() != null) {
+					lAdditionalDetailsJson.put("tax_rate", item.getTenderGstData().getPercent().getTaxRate());
+					lAdditionalDetailsJson.put("cess_rate", item.getTenderGstData().getPercent().getCessRate());
+					lAdditionalDetailsJson.put("cess_in_quantum",
+							item.getTenderGstData().getPercent().getCessInQuantum());
+				}
+				
 				if (StringUtils.isNotEmpty(item.getPaymentPlans())) {
 					JSONArray lUpdatedPaymentPlanJsonArray = new JSONArray();
 					for (PaymentPlan paymentPlan : item.getPaymentPlans()) {
@@ -1963,7 +1975,8 @@ public class OrderServiceImpl implements IOrderService {
 									lUpdatedFilterJsonArray.put(lFilterJson);
 									// GEMFMT-1638
 									if (lFilterJson.getString("type").equalsIgnoreCase("addon")
-											&& lFilterJson.getJSONArray("values").optString(0).equalsIgnoreCase("true")) {
+											&& !(lFilterJson.getJSONArray("values").optString(0).equalsIgnoreCase("false"))
+												&& !(lFilterJson.getJSONArray("values").optString(0).equalsIgnoreCase(""))) {
 										if(lValuesJsonArray != null) {
 											for (int j = 0; j < lValuesJsonArray.length(); j++) {
 												JSONObject lValuesJson = lValuesJsonArray.getJSONObject(j);
@@ -2038,6 +2051,19 @@ public class OrderServiceImpl implements IOrderService {
 					if (StringUtils.isNotBlank(lResultSet.getString("orderitem_additional_details"))) {
 						JSONObject lAdditionalDetailsJson = new JSONObject(
 								lResultSet.getString("orderitem_additional_details"));
+						
+						if (lAdditionalDetailsJson.has("tax_rate") && lAdditionalDetailsJson.has("cess_rate")
+								&& lAdditionalDetailsJson.has("cess_in_quantum")) {
+							Percent percent = new Percent();
+							percent.setCessRate(lAdditionalDetailsJson.optString("cess_rate", ""));
+							percent.setCessInQuantum(lAdditionalDetailsJson.optString("cess_in_quantum", ""));
+							percent.setTaxRate(lAdditionalDetailsJson.optString("tax_rate", ""));
+
+							TenderGstData tenderGstData = new TenderGstData();
+							tenderGstData.setPercent(percent);
+							lOrderItem.setTenderGstData(tenderGstData);
+						}
+						
 						lOrderItem.setSkuId(lAdditionalDetailsJson.optString("sku_id", ""));
 						lOrderItem.setUom(lAdditionalDetailsJson.optString("uom", ""));
 						lOrderItem.setIctVariant(lAdditionalDetailsJson.has("is_ict_variant") ? lAdditionalDetailsJson.optBoolean("is_ict_variant", false) : false);
