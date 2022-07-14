@@ -997,9 +997,9 @@
 		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,OEM_SUBSCRIPTION_ID,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
 	]]>
 	</query>
-	<query name="select_contract_number_for_amc_pending">
+	<query name="select_contract_number_challan_number_for_amc">
 	<![CDATA[
-		select b.contract_number from ot_seller_amc_details a inner join order_payment_transaction b on b.PAYMENT_ID = a.PAYMENT_ID where a.pan_number = ? and a.amc_fy = ? and a.is_active = ? and a.transaction_status = ?
+		select b.contract_number, c.challan_number from ot_seller_amc_details a left join order_payment_transaction b on b.PAYMENT_ID = a.PAYMENT_ID left join ot_challan_master c on c.challan_number = a.PAYMENT_ID where a.pan_number = ? and a.amc_fy = ? and a.is_active = ? and a.transaction_status = ?
 	]]>
 	</query>
 	<query name="select_order_total_for_currentFinancialYear">

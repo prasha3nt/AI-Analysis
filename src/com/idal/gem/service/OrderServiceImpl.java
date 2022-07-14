@@ -56,6 +56,7 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.google.gson.reflect.TypeToken;
 import com.idal.gem.constants.DatePatternConstants;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.Amendment;
@@ -2943,7 +2944,7 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setIsSlabWiseTcApplicable(lResultSet.getString("is_slab_wise_tc_applicable"));
 					lOrder.setNewContractEndDate((lResultSet.getTimestamp("new_contract_end_date")));
 					lOrder.setIsSellerAmcPending(
-							(Boolean) new RevenueServiceImpl()
+							(boolean) new RevenueServiceImpl()
 									.isSellerAmcPending(lOrder.getPanNumber(),
 											DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()))
 									.get("result") ? "YES" : "NO");
@@ -5582,12 +5583,18 @@ public class OrderServiceImpl implements IOrderService {
 			if (!isSellerPaidAmc) {
 				Map<String, Object> lResult = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(),
 						lFinancialYear);
-				boolean isSellerAmcPending = (Boolean) lResult.get("result");
+				boolean isSellerAmcPending = (boolean) lResult.get("result");
 				if (isSellerAmcPending) {
-					throw new SystemException("1001",
-							"You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with "
-									+ "Order no " + lResult.get("contract_number")
-									+ " Please wait for the Payment confirmation from the bank. In case you have not completed the previous AMC payment initiated via NEFT/ RTGS, please cancel the Payment Transaction for that Order");
+					String lMessage = "You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with Order no %s"
+							+ "  Please wait for the Payment confirmation from the bank. In case you have not completed the previous AMC payment initiated via NEFT/ RTGS,"
+							+ " please cancel the Payment Transaction for that Order";
+					if(lResult.get(LiteralConstants.CONTRACT_NUMBER) != null) {
+						lMessage = String.format(lMessage, lResult.get(LiteralConstants.CONTRACT_NUMBER).toString());
+					} else if(lResult.get(LiteralConstants.CHALLAN_NUMBER) != null) {
+						lMessage = String.format(lMessage, lResult.get(LiteralConstants.CHALLAN_NUMBER).toString());						
+					}
+					
+					throw new SystemException("1001", lMessage);
 				}
 				BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				if (lTotalInCurrentFy.compareTo(lAmcLimit) == 1 || lTotalInCurrentFy.compareTo(lAmcLimit) == 0) {
