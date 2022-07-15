@@ -63,11 +63,17 @@ public class IncidentServiceImpl implements IIncidentService {
 			lCountQuery.append(QueryHelper.getQueryByName("seller_buyer_order_organization_data_incident_count"));
 			final StringBuilder lFilterQuery = new StringBuilder("");
 			final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
+			final String lStartDate = lRequest.optString("startDate");
+			final String lEndDate = lRequest.optString("endDate");
 			if (StringUtils.isNotBlank(lFilterString)) {
 				final JSONArray lFilterArray = new JSONArray(lFilterString);
 				if(lFilterArray.length() != 0 ) {
 					lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
 					lFilterQuery.append(this.getFilterMap(lFilterArray, lQueryParam));
+				} else if (lFilterArray.length() == 0 && StringUtils.isNotBlank(lStartDate) && StringUtils.isNotBlank(lEndDate)) {
+					lQueryParam.add(lStartDate);
+					lQueryParam.add(lEndDate);
+					lFilterQuery.append(" where (B.createOn) >= ? AND (B.createOn) <= ? ");
 				}
 			}
 			lCountQuery.append(lFilterQuery.toString());

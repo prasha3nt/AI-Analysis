@@ -10,8 +10,6 @@ package com.idal.gem.service;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -36,7 +34,6 @@ import com.idal.gem.entities.SellerTdsLedgerMaster.SellerTdsLedgerMasterBuilder;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.tools.ConfigReader;
-import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.QueryHelper;
@@ -71,9 +68,9 @@ public class RevenueServiceImpl implements IRevenueService {
 	}
 	
 	private Map<String, Object> isRecordPresent(final String pPanNumber, final String pFinancialYear, final String pStatus) throws SystemException {
-		final Map<String, Object> lResult= new HashMap<>();
+		final Map<String, Object> lResult = new HashMap<>();
 		lResult.put(LiteralConstants.RESULT, false);
-		final String lAmcDetailsQuery = QueryHelper.getQueryByName("select_contract_number_for_amc_pending");
+		final String lAmcDetailsQuery = QueryHelper.getQueryByName("select_contract_number_challan_number_for_amc");
 		final List<String> lQueryParams = new ArrayList<>();
 		lQueryParams.add(pPanNumber);
 		lQueryParams.add(pFinancialYear);
@@ -82,7 +79,12 @@ public class RevenueServiceImpl implements IRevenueService {
 		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAmcDetailsQuery, lQueryParams);
 		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
-			lResult.put("contract_number",lDataList.get(0).get("contract_number"));
+			if(lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER) != null) {
+				lResult.put(LiteralConstants.CONTRACT_NUMBER, lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER));
+			}
+			if(lDataList.get(0).get(LiteralConstants.CHALLAN_NUMBER) != null) {
+				lResult.put(LiteralConstants.CHALLAN_NUMBER, lDataList.get(0).get(LiteralConstants.CHALLAN_NUMBER));
+			}
 			lResult.put(LiteralConstants.RESULT,true);			
 		}
 		return lResult;
@@ -187,7 +189,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			LOGGER.fatal("Exception in updateSellerAmcDetails : ", e);
 			throw new SystemException("Error occured updateSellerAmcDetails" ,e.getMessage());
 		}
-		LoggerUtility.printDebugLog(LOGGER, "Leaving updateSellerAmcDetails : lResponse : %s" + lResponse);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving updateSellerAmcDetails : lResponse : %s", lResponse);
 		return lResponse;
 	}
 
