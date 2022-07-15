@@ -180,7 +180,7 @@
 	</query>
 	<query name="updateOrder">
 	<![CDATA[
-		UPDATE `order` set confirmed_at = ?,status = ?,email = ?,maxDeliveryDate = ?,purchaseMessages = ?,phoneNumber = ?,promotionAmountValue = ?,promotionAmountCurrency = ?,siteStatus = ?,isSubscriptionPaymentPurchase = ?,instructions = ?,totalValue = ?,totalCurrency = ?,minDeliveryDate = ?,deliveryDate = ?,paymentMethodsUsed = ?,shippingChargeValue = ?,shippingChargeCurrency = ?,totalQuantity = ?,buying_mode = ?,comments = ?,demandId = ?,demandNo = ?,demandCreatedAt=?,ddoId = ?,ddoCode = ?,purchaseId = ?,payAuthorityId = ?,paymentFlag = ?,extensionDate = ?,rejectedDate = ?,rejectedReason = ?,wfStage = ?,wfStatus = ?,wfAction = ?,stageCaption = ?,statusCaption = ?,project = ?,createOn = ?,lastUpdatedOn = ?,makerId = ?,checkerId = ?, acceptanceDate = ?, payment_id = ?, payment_transaction_charges = ?, cancellation_request_by_buyer_date = ?, is_bid_epbg_enable = ?, amended_purchase_number = ?, original_contract_url = ?,new_contract_end_date = ?,end_date = ?,additional_details=? WHERE contract_number = ?;
+		UPDATE `order` set confirmed_at = ?,status = ?,email = ?,maxDeliveryDate = ?,purchaseMessages = ?,phoneNumber = ?,promotionAmountValue = ?,promotionAmountCurrency = ?,siteStatus = ?,isSubscriptionPaymentPurchase = ?,instructions = ?,totalValue = ?,totalCurrency = ?,minDeliveryDate = ?,deliveryDate = ?,paymentMethodsUsed = ?,shippingChargeValue = ?,shippingChargeCurrency = ?,totalQuantity = ?,buying_mode = ?,comments = ?,demandId = ?,demandNo = ?,demandCreatedAt=?,ddoId = ?,ddoCode = ?,purchaseId = ?,payAuthorityId = ?,paymentFlag = ?,extensionDate = ?,rejectedDate = ?,rejectedReason = ?,wfStage = ?,wfStatus = ?,wfAction = ?,stageCaption = ?,statusCaption = ?,project = ?,createOn = ?,lastUpdatedOn = ?,makerId = ?,checkerId = ?, acceptanceDate = ?, payment_id = ?, payment_transaction_charges = ?, cancellation_request_by_buyer_date = ?, is_bid_epbg_enable = ?, amended_purchase_number = ?, original_contract_url = ?,new_contract_end_date = ?,end_date = ?,additional_details=?,Reason=? WHERE contract_number = ?;
 	]]>
 	</query>
 	
@@ -915,7 +915,7 @@
 	</query>
 	<query name="seller_buyer_order_organization_data_incident_count">
 	<![CDATA[
-		SELECT count(1) as no_of_records FROM `ORDER` B  
+		SELECT count(1) as no_of_records FROM `buyer` A INNER JOIN `ORDER` B on A.contract_number = B.contract_number INNER JOIN `seller` C on B.contract_number = C.contract_number  
 	]]>
 	</query>
 	<query name="seller_buyer_order_organization_data_incident_by_organization_id">

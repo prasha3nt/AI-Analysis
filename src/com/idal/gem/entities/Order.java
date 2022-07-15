@@ -107,6 +107,8 @@ public class Order extends WFEntity {
 	private JsonElement railwayExtraParams;
 	private boolean isStatusUpdateTransaction = false;
 	private String buyerFlag;
+	private String reason;
+	private String freightIntesive = "N";
 
 	public int getDdoId() {
 		return ddoId;
@@ -744,6 +746,23 @@ public class Order extends WFEntity {
 		this.buyerFlag = buyerFlag;
 	}
 
+	public String getReason() {
+		return reason;
+	}
+
+	public void setReason(String reason) {
+		this.reason = reason;
+	}
+	
+
+	public String getFreightIntesive() {
+		return freightIntesive;
+	}
+
+	public void setFreightIntesive(String freightIntesive) {
+		this.freightIntesive = freightIntesive;
+	}
+
 	public static String getCommaSepString(List<String> list) {
 		StringBuffer str = new StringBuffer("");
 		if (list != null) {
@@ -793,7 +812,6 @@ public class Order extends WFEntity {
 				+ showFrieghtItensiveOption + ", isAmendment=" + isAmendment + ", panNumber=" + panNumber
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", aud=" + aud + ", railwayExtraParams="
 				+ railwayExtraParams + ", isStatusUpdateTransaction=" + isStatusUpdateTransaction + ", buyerFlag="
-				+ buyerFlag + "]";
+				+ buyerFlag + ", reason=" + reason + ",  =" + freightIntesive + "]";
 	}
-
 }

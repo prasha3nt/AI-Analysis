@@ -544,6 +544,7 @@ public class OrderServiceImpl implements IOrderService {
 				itemRowDataAsArgument.add(item.getPdp_url());// 48
 				if (item.isFrieght_intensive()) {
 					itemRowDataAsArgument.add("Y");// 49
+					pOrder.setFreightIntesive("Y");
 				} else {
 					itemRowDataAsArgument.add("N");// 49
 				}
@@ -1282,6 +1283,7 @@ public class OrderServiceImpl implements IOrderService {
 			lUpdatePram.add(pOrder.getNewContractEndDate());
 			lUpdatePram.add(pOrder.getContract().getEnd_date());
 			lUpdatePram.add(pOrder.getAdditionalDetails());
+			lUpdatePram.add(pOrder.getReason());
 			lUpdatePram.add(pOrder.getNumber());
 
 			int isUpdateOrder = dataAccessObject.executeUpdate(lQueryUpdateOrder, lUpdatePram);
