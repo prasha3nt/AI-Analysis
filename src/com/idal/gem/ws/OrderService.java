@@ -1786,7 +1786,6 @@ public class OrderService {
 			lResponse = lOIOrderServiceHelper.serviceAmendmentRequest(pRequestData);
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in OrderService class serviceAmendmentRequest method: ", e);
-			LOGGER.fatal("Invalid JSon / No JSon found"); //doubt
 		}
 		LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService class serviceAmendmentRequest method with respomse %s", lResponse);
 		return lResponse.toString();
