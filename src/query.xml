@@ -915,7 +915,7 @@
 	</query>
 	<query name="seller_buyer_order_organization_data_incident_count">
 	<![CDATA[
-		SELECT count(1) as no_of_records FROM `ORDER` B  
+		SELECT count(1) as no_of_records FROM `buyer` A INNER JOIN `ORDER` B on A.contract_number = B.contract_number INNER JOIN `seller` C on B.contract_number = C.contract_number  
 	]]>
 	</query>
 	<query name="seller_buyer_order_organization_data_incident_by_organization_id">
