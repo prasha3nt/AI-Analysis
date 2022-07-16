@@ -625,6 +625,7 @@ public class EsignServiceImpl implements IEsignService {
 			lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());
 			lInputJson.put(LiteralConstants.REQUESTID, lTimeStamp.toString());
 			lInputJson.put(LiteralConstants.SIGNATURE_METHOD, lSignatureMethod);
+			lInputJson.put("orderId", lOrderNumber);
 
 			final ClientResponse response = WebServiceUtil.getClientResponse(
 					ConfigReader.getProperty("ESIGN_REQUEST_CONTRACT_URL"), lInputJson.toString(),
