@@ -2033,3 +2033,6 @@ ADD COLUMN financial_year VARCHAR(15) NULL DEFAULT NULL;
 
 INSERT INTO configproperties (`key`, `value`, isCached, isActive) VALUES('NEW_OEM_DASHBOARD_TDS_CUTOFF','2022-04-25T00:00:00','Y','Y');
 
+----------------------------GEMFMT-2127 India Post ----------------------
+ALTER TABLE `india_post_booking` ADD COLUMN `booking_type` VARCHAR(6) AFTER `booking_status`;
+-----------------------------------------------------------
