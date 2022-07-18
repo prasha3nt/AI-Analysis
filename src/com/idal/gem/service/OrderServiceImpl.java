@@ -1071,7 +1071,8 @@ public class OrderServiceImpl implements IOrderService {
 					MailNotificationUtility.sendAmcIntimationMail(pOrder);
 					//GEMFMT-1788 end
 			}
-			else if((pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)))
+			else if((pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)) &&
+					(pOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION)) )
 			MailNotificationUtility.notifySellerForOrderPlaced(pOrder.getContract().getNumber(),
 					WorkflowConstants.ORDER_PLACED_EVENT_ID, lLeftTime, "OrderPlacedNotification");
 			
