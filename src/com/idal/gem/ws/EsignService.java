@@ -244,4 +244,33 @@ public class EsignService {
 				pRequest);
 		return lResponse.toString();
 	}
+	
+	/**
+	 * To send upload PDF file path to Esign system to validate the PDF 
+	 * order acceptance (digitally signing a contract)
+	 * @param pContractNumber?(To find the corrent PDF)
+	 * @return 
+	 * @throws JSONException 
+	 */
+	@POST
+	@Path("/validatePdf")
+	public String validatePdf(final String pPdfUploadURL) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in validatePdf :: %s", pPdfUploadURL);
+		JSONObject lResponse = new JSONObject();
+		if (StringUtils.isNotBlank(pPdfUploadURL)) {
+				final EsignServiceImpl lIEserviceService = new EsignServiceImpl();
+				lResponse = lIEserviceService.validatePdf(pPdfUploadURL);
+		} else {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
+			} catch (JSONException e) {
+				LOGGER.fatal(String.format("JSONException in EsignService validatePdf  %s",
+						e.getMessage()));
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving EsignService validatePdf :: response ::  %s",
+				lResponse);
+		return lResponse.toString();
+	}
 }

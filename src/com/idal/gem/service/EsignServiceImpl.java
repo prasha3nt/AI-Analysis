@@ -775,4 +775,14 @@ public class EsignServiceImpl implements IEsignService {
 		 }
 		
 	}
+	
+	public JSONObject validatePdf(final String pPdfUploadURL) throws JSONException {
+		String lClientResponse = "false"; // E_SIGN_VALICATION_API CALL
+		if(lClientResponse.equalsIgnoreCase("false")) {
+			//Delete PDF via backend
+		}
+		
+		JSONObject lResponse = new JSONObject(lClientResponse);
+		return lResponse;
+	}
 }
