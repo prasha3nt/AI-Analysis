@@ -623,10 +623,11 @@ public class EsignServiceImpl implements IEsignService {
 					generateResponseUrlOrderAcceptance(lTimeStamp.toString(), lOrderNumber, lSignatureMethod));
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
 			lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());
-			lInputJson.put(LiteralConstants.REQUESTID, lTimeStamp.toString());
-			lInputJson.put(LiteralConstants.SIGNATURE_METHOD, lSignatureMethod);
-			lInputJson.put("orderId", lOrderNumber);
+			
 			lInputJson.put(LiteralConstants.TRANSACTIONID, lTimeStamp.toString());
+			lInputJson.put(LiteralConstants.REQUESTID, lOrderNumber);
+			lInputJson.put("orderId", lOrderNumber);
+			lInputJson.put(LiteralConstants.SIGNATURE_METHOD, lSignatureMethod);
 
 			final ClientResponse response = WebServiceUtil.getClientResponse(
 					ConfigReader.getProperty("ESIGN_REQUEST_CONTRACT_URL"), lInputJson.toString(),
