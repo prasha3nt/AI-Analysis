@@ -1554,6 +1554,8 @@ public class OrderServiceImpl implements IOrderService {
 				lAdditionalDetails.put("is_esign_done", pOrder.getIsEsignDone());
 			}
 			lDBOrder.setAdditionalDetails(lAdditionalDetails.toString());
+			if(pOrder.getReason() !=null)
+				lDBOrder.setReason(pOrder.getReason());
 
 			lResponse = updateAndRoute(lDBOrder);
 			lTransactionManager.commit();
