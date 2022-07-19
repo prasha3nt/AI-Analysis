@@ -623,11 +623,14 @@ public class EsignServiceImpl implements IEsignService {
 					generateResponseUrlOrderAcceptance(lTimeStamp.toString(), lOrderNumber, lSignatureMethod));
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
 			lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());
-			lInputJson.put(LiteralConstants.REQUESTID, lTimeStamp.toString());
-			lInputJson.put(LiteralConstants.SIGNATURE_METHOD, lSignatureMethod);
-			lInputJson.put("orderId", lOrderNumber);
+			
 			lInputJson.put(LiteralConstants.TRANSACTIONID, lTimeStamp.toString());
+			lInputJson.put(LiteralConstants.REQUESTID, lOrderNumber);
+			lInputJson.put("orderId", lOrderNumber);
+			lInputJson.put(LiteralConstants.SIGNATURE_METHOD, lSignatureMethod);
 
+			LoggerUtility.printDebugLog(LOGGER, "eSignRequestOrderAcceptance lRequestJSON : %s", lInputJson.toString());
+			
 			final ClientResponse response = WebServiceUtil.getClientResponse(
 					ConfigReader.getProperty("ESIGN_REQUEST_CONTRACT_URL"), lInputJson.toString(),
 					MediaType.APPLICATION_JSON);
@@ -673,6 +676,8 @@ public class EsignServiceImpl implements IEsignService {
 			lInputJson.put("orderId", AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(orderId), FMT_SECRET_KEY));
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
 
+			LoggerUtility.printDebugLog(LOGGER, "getEsignedResponseOrderAcceptance lRequestJSON : %s", lInputJson.toString());
+			
 			final ClientResponse response = WebServiceUtil.getClientResponse(
 					ConfigReader.getProperty("ESIGN_CONTRACT_RESPONSE_URL"), lInputJson.toString(),
 					MediaType.APPLICATION_JSON);
