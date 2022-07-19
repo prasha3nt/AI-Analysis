@@ -193,7 +193,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			LOGGER.fatal("Exception in updateSellerAmcDetails : ", e);
 			throw new SystemException("Error occured updateSellerAmcDetails" ,e.getMessage());
 		}
-		LoggerUtility.printDebugLog(LOGGER, "Leaving updateSellerAmcDetails : lResponse : %s" + lResponse);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving updateSellerAmcDetails : lResponse : %s", lResponse);
 		return lResponse;
 	}
 

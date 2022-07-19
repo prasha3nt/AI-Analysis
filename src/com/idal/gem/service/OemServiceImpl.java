@@ -613,7 +613,7 @@ public class OemServiceImpl implements IOemService {
 					lPayload.put("order_id", lOemSubscriptionDetailsId);
 					lPayload.put("buyer_id", lBuyerId);
 					// CCAvenue
-					lPayload.put("billing_name", "");//lOrder.getSeller().getOrganizationName());//need to discuss //TODO
+					lPayload.put("billing_name", lAddressJson.optString("name", ""));//lOrder.getSeller().getOrganizationName());//need to discuss //TODO
 					lPayload.put("billing_address", lAddressJson.optString("flatDoorBlock", "") + lAddressJson.optString("building", "")
 							+ lAddressJson.optString("roadStreetPost", "") + lAddressJson.optString("areaLocality", ""));
 					lPayload.put("billing_city", lAddressJson.optString("townCityDistrict", ""));
@@ -623,8 +623,8 @@ public class OemServiceImpl implements IOemService {
 					lPayload.put("billing_tel", lAddressJson.optString("mobileNo", ""));
 					lPayload.put("billing_email", lAddressJson.optString("emailId", ""));
 					// CCAvenue
-					// lPayload.put("request_type","OF");
-					// lPayload.put("seller_name",lOrder.getSeller().getOrganizationName());
+					lPayload.put("request_type","OF");
+					lPayload.put("seller_name",lAddressJson.optString("name", ""));
 					// lPayload.put("request_ip","-");
 					lRequestData.put("payload", lPayload);
 

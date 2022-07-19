@@ -5776,8 +5776,6 @@ public class OrderServiceImpl implements IOrderService {
 		try{
 			JSONObject lRequestData = new JSONObject();
 			Order lOrder = this.getOrder(pContractNumber);
-			String lOrderType = lOrder.getOffering_type();
-			BigDecimal lOrderAmount = lOrder.getTotal().getValue();
 			String lState = pAddress.optString("state", "");
 			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber,lState);
 			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(lTransactionChargeDetails.get("net_payable_amount").toString());
@@ -5798,7 +5796,7 @@ public class OrderServiceImpl implements IOrderService {
 			String lPaymentId = lCurrentTimeInMillSeconds.toString();
 			String lTransactionCharge = lBigDecimalTransactionCharge.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString();
 			String lOrderId = lOrder.getContract().getNumber();
-			String lBuyerId = lOrder.getBuyer().getArxUserId();
+			String lBuyerId = lOrder.getSeller().getOrganizationId();
 			String lAuthenticationData = "";
 
 			if(ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED") != null && ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED").equalsIgnoreCase("No")){
@@ -5839,8 +5837,8 @@ public class OrderServiceImpl implements IOrderService {
 			lPayload.put("billing_email",pAddress.optString("emailId", ""));
 			lPayload.put("product_info", "GEM-TRANSACTION-CHARGES");
 			//CCAvenue
-//			lPayload.put("request_type","OF");
-//			lPayload.put("seller_name",lOrder.getSeller().getOrganizationName());
+			lPayload.put("request_type","OF");
+			lPayload.put("seller_name",lOrder.getSeller().getOrganizationName());
 //			lPayload.put("request_ip","-");			
 			lRequestData.put("payload",lPayload);
 	 		lTransactionManager.begin();
