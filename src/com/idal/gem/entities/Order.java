@@ -103,6 +103,9 @@ public class Order extends WFEntity {
 	private String panNumber;
 	private String isSellerAmcPending;
 	private boolean isStatusUpdateTransaction = false;
+	private String buyerFlag;
+	private String reason;
+	private String freightIntesive = "N";
 
 	public int getDdoId() {
 		return ddoId;
@@ -716,6 +719,31 @@ public class Order extends WFEntity {
 		this.isStatusUpdateTransaction = isStatusUpdateTransaction;
 	}
 
+	public String getBuyerFlag() {
+		return buyerFlag;
+	}
+
+	public void setBuyerFlag(String buyerFlag) {
+		this.buyerFlag = buyerFlag;
+	}
+
+	public String getReason() {
+		return reason;
+	}
+
+	public void setReason(String reason) {
+		this.reason = reason;
+	}
+	
+
+	public String getFreightIntesive() {
+		return freightIntesive;
+	}
+
+	public void setFreightIntesive(String freightIntesive) {
+		this.freightIntesive = freightIntesive;
+	}
+
 	public static String getCommaSepString(List<String> list) {
 		StringBuffer str = new StringBuffer("");
 		if (list != null) {
@@ -764,7 +792,8 @@ public class Order extends WFEntity {
 				+ ", orderAmendmentDetails=" + orderAmendmentDetails + ", showFrieghtItensiveOption="
 				+ showFrieghtItensiveOption + ", isAmendment=" + isAmendment + ", panNumber=" + panNumber
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
-				+ isStatusUpdateTransaction + "]";
+				+ isStatusUpdateTransaction + ", buyerFlag=" + buyerFlag + ", reason=" + reason + ", freightIntesive="
+				+ freightIntesive + "]";
 	}
 
 }
