@@ -1013,11 +1013,22 @@
 		update order_amendment_details set seller_accepted = ? , seller_response = ? where id = ?; 
 	]]>
 	</query>
-	<!-- GEMFMT-2049 -->
+	<!-- START GEMFMT-2049 -->
 	<query name="insert_india_post_tracking">
 	<![CDATA[
 		INSERT INTO `india_post_tracking` (`article_id`, `trackingData`, `trackingDate`, `last_update_date`) VALUES (?,?,?,?);
 	]]>
 	</query>
+	<query name="update_india_post_tracking_data">
+	<![CDATA[
+		UPDATE `india_post_tracking` set `trackingData`=?, `trackingDate`=?, `last_update_date`=? where `article_id`=?;
+	]]>
+	</query>
+	<query name="select_india_post_tracking">
+	<![CDATA[
+		SELECT `trackingData` FROM `india_post_tracking` where `article_id` = ?;
+	]]>
+	</query>
+	<!-- END GEMFMT-2049 -->
 	
 </queries>

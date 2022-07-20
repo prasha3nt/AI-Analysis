@@ -403,6 +403,10 @@ public class WorkflowConstants {
 	public static final String IRN_GENERATED_FOR_TRANSACTION_CHARGES_NOTIFICATION_ACTION = "EInvoiceTransactionNotification";
 	public static final String IRN_GENERATED_FOR_AMC_CHARGES_NOTIFICATION_ACTION = "EInvoiceAMCNotification";
 	
+	/* START GEMFMT-2049*/
+	public static final String QUERY_UPDATE_INDIAPOST_TRACKING = "update_india_post_tracking_data";
+	public static final String QUERY_SELECT_INDIA_POST_TRACKING = "select_india_post_tracking";
+	
 	private WorkflowConstants() {
 
 	}
