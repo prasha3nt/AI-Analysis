@@ -78,11 +78,10 @@ public class OrderAutoAccepted extends HttpServlet {
 			logger.debug("Starting OrderAutoAccepted Servlet");
 		String lOrderExpireDurationAfterSpecificDate = ConfigReader.getProperty("orderExpirePeriodAfterSpecificDate");
 		String lCancelOrderDate = ConfigReader.getProperty("cancelOrderDate");
-		String lTransactionCutChargeLimit = ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT");
 		StringBuilder lStrQuery = new StringBuilder();
 		lStrQuery.append("select contract_number,wfStage,wfStatus,project from `order` ");
-		lStrQuery.append("where wfStage= ? AND wfStatus in (?) AND buying_mode not in (?, ?, ?, ?) AND `order`.totalValue <= ? ");
-		lStrQuery.append("AND payment_id = '-1' AND date(createOn) >= ? AND createOn <= now() - INTERVAL ");
+		lStrQuery.append("where wfStage= ? AND wfStatus in (?) AND buying_mode not in (?, ?, ?, ?)  ");
+		lStrQuery.append(" AND date(createOn) >= ? AND createOn <= now() - INTERVAL ");
 		lStrQuery.append(lOrderExpireDurationAfterSpecificDate);
 
 		List<String> lQueryParam = new ArrayList<String>();
@@ -92,7 +91,6 @@ public class OrderAutoAccepted extends HttpServlet {
 		lQueryParam.add(WorkflowConstants.DA_ORDER);
 		lQueryParam.add(WorkflowConstants.RA_ORDER);
 		lQueryParam.add(WorkflowConstants.SOFT_BID_ORDER);
-		lQueryParam.add(lTransactionCutChargeLimit);
 		lQueryParam.add(lCancelOrderDate);
 
 		Connection lConnection = null;
