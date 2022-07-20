@@ -670,9 +670,9 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			response.put(WorkflowConstants.DATA, formatTrackingResponseJson(trackingDetailsArr));
 			if(StringUtils.isBlank(pStatus) || !pStatus.equalsIgnoreCase(WorkflowConstants.CANCELLED)) {
 				try {
-					insertIndiaPostTrackingData(articleNumber, trackingDetailsArr);
+					insertUpdateIndiaPostTrackingData(articleNumber, trackingDetailsArr);
 				} catch (Exception e) {
-					LOG.fatal("Exception in insertIndiaPostTrackingData :: ", e);
+					LOG.fatal("Exception in insertUpdateIndiaPostTrackingData :: ", e);
 				}
 				updateIndiaPostData(articleNumber, WorkflowConstants.QUERY_UPDATE_INDIAPOST_DATA);
 			}
@@ -732,7 +732,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 	}
 	
 	/*-- Start GEMFMT-2049 --*/
-	private void insertIndiaPostTrackingData(final String pArticleNumber, final JSONArray pTrackingDetailsArr) throws Exception {
+	private void insertUpdateIndiaPostTrackingData(final String pArticleNumber, final JSONArray pTrackingDetailsArr) throws Exception {
 		
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		String lStrSelect = QueryHelper.getQueryByName(WorkflowConstants.QUERY_SELECT_INDIA_POST_TRACKING);
