@@ -1014,19 +1014,9 @@
 	]]>
 	</query>
 	<!-- START GEMFMT-2049 -->
-	<query name="insert_india_post_tracking">
+	<query name="insert_update_india_post_tracking_data">
 	<![CDATA[
-		INSERT INTO `india_post_tracking` (`article_id`, `trackingData`, `trackingDate`, `last_update_date`) VALUES (?,?,?,?);
-	]]>
-	</query>
-	<query name="update_india_post_tracking_data">
-	<![CDATA[
-		UPDATE `india_post_tracking` set `trackingData`=?, `trackingDate`=?, `last_update_date`=? where `article_id`=?;
-	]]>
-	</query>
-	<query name="select_india_post_tracking">
-	<![CDATA[
-		SELECT `trackingData` FROM `india_post_tracking` where `article_id` = ?;
+		INSERT INTO `india_post_tracking` (`article_id`, `tracking_data`, `tracking_date`) VALUES(?,?,?) ON DUPLICATE KEY UPDATE `tracking_data` = VALUES (tracking_data) ,`tracking_date`= VALUES (tracking_date);
 	]]>
 	</query>
 	<!-- END GEMFMT-2049 -->

@@ -734,49 +734,24 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 	/*-- Start GEMFMT-2049 --*/
 	private void insertUpdateIndiaPostTrackingData(final String pArticleNumber, final JSONArray pTrackingDetailsArr) throws Exception {
 		
-		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		String lStrSelect = QueryHelper.getQueryByName(WorkflowConstants.QUERY_SELECT_INDIA_POST_TRACKING);
-		List<String> lQueryParams = new ArrayList<>();
-		lQueryParams.add(pArticleNumber);
-		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrSelect, lQueryParams);
-		if (lDataList.size() < 0) {
-			String lStrInsertIndiaPostTracking = QueryHelper.getQueryByName("insert_india_post_tracking");
-			List<List> trackingDetails = new ArrayList<List>();
-			List<String> trackingData = new ArrayList<>();
-			trackingData.add(pArticleNumber);
-			trackingData.add(pTrackingDetailsArr.toString());
-			trackingData.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
-			trackingData.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
-			trackingDetails.add(trackingData);
-			int[] insertIndiaPostTracking = lmDataAccessObject.batchExecution(lStrInsertIndiaPostTracking,
-					trackingDetails);
-			
-			for (int k : insertIndiaPostTracking) {
-				if (k == 0) {
-					throw new SystemException("929", "");
-				}
-			}	
-		} else {
-			LMDataAccessObject lmDataAccess = new LMDataAccessObject();
-			int updateStatus = 0;
-			List<String> QueryParams = new ArrayList<>();
-			try {
-				String lStrUpdate = QueryHelper.getQueryByName(WorkflowConstants.QUERY_UPDATE_INDIAPOST_TRACKING);
-				QueryParams.add(pTrackingDetailsArr.toString());
-				QueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
-				QueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
-				QueryParams.add(pArticleNumber);
-				updateStatus = lmDataAccess.executeUpdate(lStrUpdate, QueryParams);
-			} catch (Exception e) {
-				LOG.fatal("Exception in updateLabelData :: ", e);
-			} finally {
-				lmDataAccess.setConnection(null);
-				if (LOG.isDebugEnabled()) {
-					LOG.debug("Update status : " + updateStatus);
-				}
+		LMDataAccessObject lmDataAccess = new LMDataAccessObject();
+		List<String> trackingData = new ArrayList<>();
+		trackingData.add(pArticleNumber);
+		trackingData.add(pTrackingDetailsArr.toString());
+		trackingData.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
+		int updateStatus = 0;
+		try {
+			String lStrUpdate = QueryHelper.getQueryByName(WorkflowConstants.QUERY_INSERT_UPDATE_INDIAPOST_TRACKING);
+			updateStatus = lmDataAccess.executeUpdate(lStrUpdate, trackingData);
+		} catch (Exception e) {
+			LOG.fatal("Exception in insertUpdateIndiaPostTrackingData :: ", e);
+		} finally {
+			lmDataAccess.setConnection(null);
+			if (LOG.isDebugEnabled()) {
+				LOG.debug("Update status : " + updateStatus);
 			}
 		}
-		
+			
 	}
 	/*-- End GEMFMT-2049 --*/
 	
