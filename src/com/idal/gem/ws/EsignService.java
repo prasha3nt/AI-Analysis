@@ -254,12 +254,12 @@ public class EsignService {
 	 */
 	@POST
 	@Path("/validatePdf")
-	public String validatePdf(final String pPdfUploadURL) throws JSONException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in validatePdf :: %s", pPdfUploadURL);
+	public String validatePdf(final String pPdfName, final String pPdfFilePath) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in validatePdf");
 		JSONObject lResponse = new JSONObject();
-		if (StringUtils.isNotBlank(pPdfUploadURL)) {
+		if (StringUtils.isNotBlank(pPdfFilePath)) {
 				final EsignServiceImpl lIEserviceService = new EsignServiceImpl();
-				lResponse = lIEserviceService.validatePdf(pPdfUploadURL);
+				lResponse = lIEserviceService.validatePdf(pPdfName,pPdfFilePath);
 		} else {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
