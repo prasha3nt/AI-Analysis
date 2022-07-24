@@ -2036,3 +2036,14 @@ INSERT INTO configproperties (`key`, `value`, isCached, isActive) VALUES('NEW_OE
 ----------------------------GEMFMT-2127 India Post ----------------------
 ALTER TABLE `india_post_booking` ADD COLUMN `booking_type` VARCHAR(6) AFTER `booking_status`;
 -----------------------------------------------------------
+
+----------------------------GEMFMT-2127 India Post ----------------------
+CREATE TABLE `india_post_tracking` (
+  `article_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `tracking_data` text,
+  `tracking_date` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`article_id`)
+);
+
+INSERT INTO `india_post_tracking` (`article_id`,`tracking_data`,`tracking_date`) SELECT `article_id`,`trackingData`,`trackingDate` FROM `india_post_booking`;
+-----------------------------------------------------------------

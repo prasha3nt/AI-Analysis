@@ -50,7 +50,7 @@ import com.sun.jersey.api.client.ClientResponse.Status;
 
 /**
  * 
- * @author amit1.k
+ * @author rishabh.goel
  * @since 1.0
  * @version 1.0
  *

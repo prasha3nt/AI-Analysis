@@ -9,6 +9,7 @@
 package com.idal.gem.events;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -42,6 +43,8 @@ public class WaitingForSellerPayment implements IWorkflowEvent {
 		if (StringUtils.isNotBlank(pEntity.getWfAction())
 				&& pEntity.getWfAction().equalsIgnoreCase(WorkflowConstants.GEMORDER_ACTION_PAYMENT_NOT_INITIATED)) {
 			this.orderCancellationRejectBySeller(pEntity);
+		}else if(pEntity.getStageCaption().equalsIgnoreCase("Order Accepted") && pEntity.getWfAction() == null ){
+			this.OrderAccepted(pEntity);
 		}
 	}
 
@@ -75,6 +78,41 @@ public class WaitingForSellerPayment implements IWorkflowEvent {
 			if (rowInsert < 0) {
 				logger.fatal("No row is inserted for this notification ");
 			}
+		} catch (JSONException jsonException) {
+			logger.fatal("Exception while preparejson to send in notification", jsonException);
+		} catch (SystemException systemException) {
+			logger.fatal("Exception while getting property from data base :: ", systemException);
+		} catch (Exception exception) {
+			logger.fatal(
+					"Exception while putting data in to order notification table :: HINT:- Data base exception :: ",
+					exception);
+		}
+	}
+	
+	public void OrderAccepted(WFEntity pEntity) {
+		Order lOrder = (Order) pEntity;
+		try {
+			JSONObject lJsonInfiRequest = new JSONObject();
+			lJsonInfiRequest.put("contract_number", lOrder.getContract().getNumber());
+			lJsonInfiRequest.put("acceptance_date", StringUtils.getDateAsString(new Date()));
+			JSONObject lJsonOrderAcceptance = new JSONObject();
+			String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
+			lJsonOrderAcceptance.put("auth_token", infiAuthToken);
+			lJsonOrderAcceptance.put("payload", lJsonInfiRequest);
+			String infiOrderAcceptedURL = ConfigReader.getProperty("infiOrderAcceptedURL");
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			
+			String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+			List<String> queryParams = new ArrayList<>();
+			queryParams.add(lOrder.getNumber());
+			queryParams.add(infiOrderAcceptedURL);
+			queryParams.add(lJsonOrderAcceptance.toString());
+			queryParams.add("");
+			queryParams.add("NEW");
+			queryParams.add("orderAccept");
+			int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams);
+			if (rowInsert != 1)
+				throw new SystemException("301", new Throwable());
 		} catch (JSONException jsonException) {
 			logger.fatal("Exception while preparejson to send in notification", jsonException);
 		} catch (SystemException systemException) {

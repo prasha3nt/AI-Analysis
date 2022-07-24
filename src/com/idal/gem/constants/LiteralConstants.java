@@ -70,6 +70,7 @@ public class LiteralConstants {
 	public static final String MESSAGE = "message";
 	public static final String INPROGRESS = "InProgress";
 	public static final String CHALLAN_NUMBER = "challan_number";
+	public static final String VERIFYORDERPAYMENTTRANSACTIONSTATUS = "VerifyOrderPaymentTransactionStatus";
 	
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
