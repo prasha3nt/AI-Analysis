@@ -316,4 +316,16 @@ public class EpbgService {
 		final IEpbgService lEpbgService = new EpbgServiceImpl();
 		return lEpbgService.getEpbgTdsCertificate(pChallanNumber);
 	}
+	
+	@POST
+	@Path("/epbgDetailsForAdmin")
+	public String epbgDetailsForAdmin(final String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in class EpbgService method epbgDetailsForAdmin with value : %s", pRequestData);
+		
+		final IEpbgService lEpbgService = new EpbgServiceImpl();
+		final JSONObject lResponse = lEpbgService.epbgDetailsForAdmin(pRequestData);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving class EpbgService method epbgDetailsForAdmin with response : %s", lResponse);
+		
+		return lResponse.toString();
+	}
 }

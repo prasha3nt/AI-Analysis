@@ -81,6 +81,10 @@ import sun.misc.BASE64Decoder;
 public class EpbgServiceImpl implements IEpbgService {
 	private static final Logger LOGGER = LogManager.getLogger(EpbgServiceImpl.class.getName());
 	private static final String FMT_SECRET_KEY = ConfigReader.getProperty("FMT_SECRET_KEY");
+	/**
+	 * contract number literal
+	 */
+	private static final String CONTRACT_NUMBER = LiteralConstants.CONTRACT_NUMBER;
 
 	@Override
 	public JSONObject createChallan(ChallanMaster pChallanMaster) throws SystemException {
@@ -3091,4 +3095,126 @@ public class EpbgServiceImpl implements IEpbgService {
 	}
 	return lResponse;
   }
+    
+   @Override 
+   public JSONObject epbgDetailsForAdmin(final String pRequestData) {
+		
+		LoggerUtility.printDebugLog(LOGGER, "Entering in class EpbgServiceImpl method epbgDetailsForAdmin pRequestData : %s", pRequestData);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final JSONObject lRequest = new JSONObject(pRequestData);
+			final int lStart = lRequest.optInt(LiteralConstants.START);
+			final int lNoOfRecords = lRequest.optInt("noofRecords");
+			if (lStart == 0 || lNoOfRecords == 0) {
+				throw new SystemException("Invalid/Missing query parameters");
+			}
+			final List<String> lQueryParam = new ArrayList<>();
+			final StringBuilder lFilterQuery = new StringBuilder("");
+			final String lFilterString = lRequest.optString("filters");
+			final JSONArray lFilterArray = new JSONArray(lFilterString);
+			if (StringUtils.isNotBlank(lFilterString)) {
+				lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
+				lFilterQuery.append(QueryHelper.getFilterMap(lFilterArray, lQueryParam));
+			}
+			final StringBuilder lPaginationQuery = new StringBuilder(QueryHelper.getQueryByName("select_epbg_details_for_admin"));
+			lPaginationQuery.append(lFilterQuery);
+			lPaginationQuery.append(" GROUP BY b.payment_id");
+			final String lSelectQuery = lPaginationQuery.append(" limit ").append(lStart).append(',').append(lNoOfRecords).toString();
+			final LMDataAccessObject lAccessObject = new LMDataAccessObject();
+			final List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lSelectQuery, lQueryParam);
+			if (StringUtils.isNotEmpty(lDataList)) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(LiteralConstants.DATA, this.constructEpbgResponse(lDataList));
+			}else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No data found");
+			}
+		}catch(Exception e) {
+			LOGGER.fatal("Exception in getQuaterlyTdsDetails : error: " , e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in epbgDetailsForAdmin ::  " , e1);
+			}
+		}
+		
+		LoggerUtility.printDebugLog(LOGGER, "Leaving class EpbgServiceImpl mrthod epbgDetailsForAdmin pRequestData : %s", lResponse);
+		return lResponse;
+	}
+   
+   private JSONArray constructEpbgResponse(final List<HashMap<String, Object>> lDataList) throws JSONException {
+		final JSONArray lJsonArray = new JSONArray();
+		JSONObject lResponseJson;
+		String lChallanNumber;
+		String lPaymentId;
+		String lAmount;
+		String lAmountWithoutTax;
+		String lPercentageCharge;
+		String lCGST;
+		String lSGST;
+		String lIGST;
+		String lRequestDate;
+		String lTransactionDate;
+		String lBankTransactionId;
+		String lInvoiceNumber;
+		String lBuyerId;
+		JSONObject lSellerAddress;
+		String lName;
+		String lState;
+		String lGSTIN;
+		String lIraNo;
+		String lAckNo;
+		String lAckDate;
+		String lTdsAmount;
+		String lTdsCertificatePath;
+		for (final HashMap<String, Object> lResultRow : lDataList) {
+			lResponseJson = JSONUtility.getEmptyJSONObject();
+			lChallanNumber = (String) lResultRow.get("challan_number");
+			lResponseJson.put("challan_number", lChallanNumber);
+			lPaymentId = (String) lResultRow.get("payment_id");
+			lResponseJson.put("transaction_id", lPaymentId);
+			lAmount = (String) lResultRow.get("amount");
+			lResponseJson.put("amount", lAmount);
+			lAmountWithoutTax = (String) lResultRow.get("amount_without_tax");
+			lResponseJson.put("amount_without_tax", lAmountWithoutTax);
+			lPercentageCharge = (String) lResultRow.get("percentage_charge");
+			lResponseJson.put("percentage_charge", lPercentageCharge);
+			lCGST = (String) lResultRow.get("cgst");
+			lResponseJson.put("cgst", lCGST);
+			lSGST = (String) lResultRow.get("sgst");
+			lResponseJson.put("sgst", lSGST);
+			lIGST = (String) lResultRow.get("igst");
+			lResponseJson.put("igst", lIGST);
+			lRequestDate = (String) lResultRow.get("request_date");
+			lResponseJson.put("request_date", lRequestDate);
+			lTransactionDate = (String) lResultRow.get("transaction_date");
+			lResponseJson.put("transaction_date", lTransactionDate);
+			lBankTransactionId = (String) lResultRow.get("bank_transaction_id");
+			lResponseJson.put("SBI_transaction_id", lBankTransactionId);
+			lInvoiceNumber = (String) lResultRow.get("invoice_number");
+			lResponseJson.put("invoice_number", lInvoiceNumber);
+			lBuyerId = (String) lResultRow.get("buyer_id");
+			lResponseJson.put("buyer_id", lBuyerId);
+			lSellerAddress = (JSONObject) lResultRow.get("seller_address");
+			lName = lSellerAddress.getString("name");
+			lResponseJson.put("name", lName);
+			lState = lSellerAddress.getString("state");
+			lResponseJson.put("state", lState);
+			lGSTIN = lSellerAddress.getString("gstin");
+			lResponseJson.put("gstin", lGSTIN);
+			lTdsAmount = (String) lResultRow.get("tds_amount");
+			lResponseJson.put("tds_amount", lTdsAmount);
+			lTdsCertificatePath = (String) lResultRow.get("tds_certificate_document_path");
+			lResponseJson.put("tds_certificate_document_path", lTdsCertificatePath);
+			lIraNo = lSellerAddress.getString("IRA_No");
+			lResponseJson.put("IRA_No", lIraNo);
+			lAckNo = lSellerAddress.getString("ACK_NO");
+			lResponseJson.put("ACK_NO", lAckNo);
+			lAckDate = lSellerAddress.getString("ACK_DATE");
+			lResponseJson.put("ACK_DATE", lAckDate);
+			lJsonArray.put(lResponseJson);
+		}
+		return lJsonArray;
+	}
 }	

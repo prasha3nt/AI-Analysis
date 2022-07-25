@@ -59,5 +59,6 @@ public interface IEpbgService {
 	public JSONObject getEpbgTdsFy(String pRequestData);
 	public Response getEpbgTdsCertificate(String pChallanNumber);
 	public JSONObject insertChallanEinvoiceData(ChallanMaster pChallanMaster) throws JSONException, SystemException;
+	public JSONObject epbgDetailsForAdmin(String pRequestData);
 	
 }
