@@ -372,9 +372,9 @@ public class OrderServiceImpl implements IOrderService {
 					&& !lBuyingMode.equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)) {
 				if (pOrder.getTender_details() != null && !pOrder.getTender_details().isJsonNull()) {
 					JsonObject lTenderDetailsJson = (JsonObject) pOrder.getTender_details();
-					if (lTenderDetailsJson.has("start_date") && !lTenderDetailsJson.get("start_date").isJsonNull()) {
+					if (lTenderDetailsJson.has("tech_open_date") && !lTenderDetailsJson.get("tech_open_date").isJsonNull()) {
 						Date lStartDate = StringUtils
-								.getDateFromString(lTenderDetailsJson.get("start_date").getAsString());
+								.getDateFromString(lTenderDetailsJson.get("tech_open_date").getAsString()); //Change start_date key to tech_open_date against jira no :GEMFMT-2066 
 						if (lStartDate.before(lAmcStartDate)) {
 							pOrder.setIsEligibleForPayment("Y");
 						}
