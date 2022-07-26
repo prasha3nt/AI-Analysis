@@ -32,6 +32,7 @@ import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.service.EpbgServiceImpl;
 import com.idal.gem.service.UtilityWsImpl;
 import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
@@ -102,7 +103,7 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 					lBuyerDetails.put("Gstin", lJsonSellerAddress.optString("gstin", "-"));
 					lBuyerDetails.put("LglNm", lJsonSellerAddress.optString("organizationName", lJsonSellerAddress.optString("name", "-")));
 					lBuyerDetails.put("TrdNm", lJsonSellerAddress.optString("organizationName", lJsonSellerAddress.optString("name", "-")));
-					if(!buyetGstin.equalsIgnoreCase("-"))
+					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin))
 						lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
 						else
 							lBuyerDetails.put("Pos", buyetGstin);
@@ -114,7 +115,7 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 					lBuyerDetails.put("Addr2", address);
 					lBuyerDetails.put("Loc", lJsonSellerAddress.optString("townCityDistrict", " "));
 					lBuyerDetails.put("Pin", Integer.valueOf(lJsonSellerAddress.optString("pinCode", " ")));
-					if(!buyetGstin.equalsIgnoreCase("-"))
+					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin))
 						lBuyerDetails.put("Stcd", buyetGstin.substring(0, 2));
 						else
 							lBuyerDetails.put("Stcd", buyetGstin);
