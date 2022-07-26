@@ -9,10 +9,7 @@
 package com.idal.gem.service;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -780,6 +777,7 @@ public class EsignServiceImpl implements IEsignService {
 	}
 	
 	public JSONObject validatePdf(final String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering validatePdf pRequest :: %s", pRequest);
 		JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequestJson = new JSONObject(pRequest);
@@ -801,14 +799,15 @@ public class EsignServiceImpl implements IEsignService {
 					MediaType.APPLICATION_JSON);
 	        JSONArray lClientResponseArray = new JSONArray(response.getEntity(String.class));
 	        JSONObject lClientResponse = lClientResponseArray.getJSONObject(0);
-			if(lClientResponse.has("fileName") && lClientResponse.has("status")) {
+			if(lClientResponse.has(LiteralConstants.FILE_NAME) && lClientResponse.has(LiteralConstants.STATUS)) {
 				lResponse = new JSONObject();
-				if(lClientResponse.getBoolean("status")) {
-					lResponse.put("status", true);
+				if(lClientResponse.getBoolean(LiteralConstants.STATUS)) {
+					lResponse.put(LiteralConstants.STATUS, true);
 				}
 				else {
-					lResponse.put("status", false);
-					//DELETE THE PDF IN UNSIGNED FOLDER
+					lResponse.put(LiteralConstants.STATUS, false);
+					File lFile = new File(lUnsignedPdfStorePath + "/" + lFilepath.replace(lFileStoreBasePath, ""));
+					lFile.delete();
 				}
 			}
 		} catch(Exception e) {
@@ -820,6 +819,7 @@ public class EsignServiceImpl implements IEsignService {
 				LOGGER.fatal("JSONException in validatePdf : ", e1);
 			}
 		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving validatePdf lResponse :: %s", lResponse);
 		return lResponse;
 	}
 }

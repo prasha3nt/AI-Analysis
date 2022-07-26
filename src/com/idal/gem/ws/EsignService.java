@@ -254,8 +254,8 @@ public class EsignService {
 	 */
 	@POST
 	@Path("/validatePdf")
-	public String validatePdf(final String pRequest) throws JSONException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in validatePdf");
+	public String validatePdf(final String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in validatePdf :: %s", pRequest);
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pRequest)) {
 				final IEsignService lIEserviceService = new EsignServiceImpl();
