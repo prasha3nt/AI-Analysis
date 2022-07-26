@@ -98,7 +98,10 @@ public class GenerateOemEinvoice extends HttpServlet {
 					lBuyerDetails.put("Gstin", lJsonSellerAddress.optString("gstin", "-"));
 					lBuyerDetails.put("LglNm", lJsonSellerAddress.optString("organizationName", lJsonSellerAddress.optString("name", "-")));
 					lBuyerDetails.put("TrdNm", lJsonSellerAddress.optString("organizationName", lJsonSellerAddress.optString("name", "-")));
-					lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
+					if(!buyetGstin.equalsIgnoreCase("-"))
+						lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
+						else
+							lBuyerDetails.put("Pos", buyetGstin);
 					String address = lJsonSellerAddress.optString("flatDoorBlock", " ")
 							+ lJsonSellerAddress.optString("building", " ")
 							+ lJsonSellerAddress.optString("roadStreetPost", " ")
@@ -107,7 +110,10 @@ public class GenerateOemEinvoice extends HttpServlet {
 					lBuyerDetails.put("Addr2", address);
 					lBuyerDetails.put("Loc", lJsonSellerAddress.optString("townCityDistrict", " "));
 					lBuyerDetails.put("Pin", Integer.valueOf(lJsonSellerAddress.optString("pinCode", " ")));
-					lBuyerDetails.put("Stcd", buyetGstin.substring(0, 2));
+					if(!buyetGstin.equalsIgnoreCase("-"))
+						lBuyerDetails.put("Stcd", buyetGstin.substring(0, 2));
+						else
+							lBuyerDetails.put("Stcd", buyetGstin);
 					lBuyerDetails.put("Ph", lJsonSellerAddress.optString("mobileNo", " "));
 					lBuyerDetails.put("Em", lJsonSellerAddress.optString("emailId", " "));
 
