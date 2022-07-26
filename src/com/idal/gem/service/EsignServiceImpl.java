@@ -9,7 +9,10 @@
 package com.idal.gem.service;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -776,14 +779,71 @@ public class EsignServiceImpl implements IEsignService {
 		
 	}
 	
-	public JSONObject validatePdf(final String pPdfFileName,final String pPdfFilePath) throws JSONException {
-		JSONObject lclientRequest = new JSONObject();
-		String lClientResponse = "false"; // E_SIGN_VALICATION_API CALL
-		if(lClientResponse.equalsIgnoreCase("false")) {
-			
+	public JSONObject validatePdf(final String pRequest) {
+		JSONObject lResponse = null;
+		try {
+			final JSONObject lRequestJson = new JSONObject(pRequest);
+			final String lFilename = lRequestJson.getString("filename");
+			final String lFilepath = lRequestJson.getString("filepath");
+			//copying this pdf to unsigned folder
+			File source = new File(lFilepath);
+	        File destination = new File("/TargetDest_unsignedFolder");
+	        FileInputStream fis = null;
+	        FileOutputStream fos = null;
+	        try {
+	        	fis = new FileInputStream(source);
+	            fos = new FileOutputStream(destination); 
+	            byte[] buffer = new byte[4096];
+	            int read;
+	            while ((read = fis.read(buffer)) != -1) {
+	                fos.write(buffer, 0, read);
+	            }
+	        } catch (IOException e) {
+	        	LOGGER.fatal("IOException in validatePdf : ", e);
+	        } finally {
+	            //close both streams
+	            if (fis != null) {
+	            	fis.close();
+	            }
+	            if (fos != null){
+	                fos.close();
+	            }
+	        }
+			//get the ref path for pdf in unsigned folder
+	        String lpdfRefPath = "";
+	        
+	        JSONObject lClientRequest = new JSONObject();
+	        lClientRequest.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
+	        JSONObject lJsonObject = new JSONObject();
+	        lJsonObject.put("fileName", lFilename);
+	        lJsonObject.put("relativePath", lpdfRefPath);
+	        JSONArray lJsonArray = new JSONArray();
+	        lJsonArray.put(lJsonObject);
+	        lClientRequest.put("documentList", lJsonArray);
+	        
+	        final String lEsignRequestURL = ConfigReader.getProperty("ESIGN_REQUEST_URL");
+	        final ClientResponse response = WebServiceUtil.getClientResponse(lEsignRequestURL, lClientRequest.toString(),
+					MediaType.APPLICATION_JSON);
+	        JSONArray lClientResponseArray = new JSONArray(response.getEntity(String.class));
+	        JSONObject lClientResponse = lClientResponseArray.getJSONObject(0);
+			if(lClientResponse.has("fileName") && lClientResponse.has("status")) {
+				lResponse = new JSONObject();
+				if(lClientResponse.getBoolean("status")) {
+					lResponse.put("status", true);
+				}
+				else {
+					lResponse.put("status", false);
+				}
+			}
+		} catch(Exception e) {
+			LOGGER.fatal("Exception in validatePdf : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in validatePdf : ", e1);
+			}
 		}
-		
-		JSONObject lResponse = new JSONObject(lClientResponse);
 		return lResponse;
 	}
 }
