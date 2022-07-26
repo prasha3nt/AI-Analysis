@@ -283,8 +283,7 @@ public class ShipmentNotification extends HttpServlet {
 		if (lSize != 0) {
 			final StringBuilder lUpdateQuery = new StringBuilder(
 					"update shipmentnotification set `status` = ? where shipment_number in (");
-			final String lQueryPlaceHolder = LMDataAccessObject.getQueryPlaceHolder(lShipmentNumbers);
-			lUpdateQuery.append(lQueryPlaceHolder).append(')');
+			lUpdateQuery.append(LMDataAccessObject.getQueryPlaceHolder(lSize)).append(')');
 			lShipmentNumbers.add(0, "InProgress");
 			final int lResult = pDataAccessObject.executeUpdate(lUpdateQuery.toString(), lShipmentNumbers);
 			if (lResult == 0) {

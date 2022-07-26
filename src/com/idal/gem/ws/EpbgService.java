@@ -21,8 +21,10 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.interfaces.IEpbgService;
 import com.idal.gem.service.EpbgServiceImpl;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 
@@ -35,19 +37,19 @@ import com.idal.gem.tools.WorkflowConstants;
  */
 @Path("/epbgws")
 public class EpbgService {
-	private static final Logger logger = LogManager.getLogger(EpbgService.class);
+	private static final Logger LOGGER = LogManager.getLogger(EpbgService.class);
 
 	@POST
 	@Path("/requestEpbg")
 	public String requestEpbg(String pInputData) {
 		JSONObject lReponse = new JSONObject();
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in requestEpbg : pInputData : " + pInputData);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in requestEpbg : pInputData : " + pInputData);
 
 		try {
 			JSONObject lInputJSON = new JSONObject(pInputData);
-			if (lInputJSON.has("contract_number")) {
-				String lContractNumber = lInputJSON.getString("contract_number");
+			if (lInputJSON.has(LiteralConstants.CONTRACT_NUMBER)) {
+				String lContractNumber = lInputJSON.getString(LiteralConstants.CONTRACT_NUMBER);
 				IEpbgService iEpbgService = new EpbgServiceImpl();
 				lReponse = iEpbgService.requestEpbg(lContractNumber);
 			} else {
@@ -55,12 +57,12 @@ public class EpbgService {
 				lReponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invaild input.");
 			}
 		} catch (Exception exception) {
-			logger.fatal("Exception in requestEpbg : ", exception);
+			LOGGER.fatal("Exception in requestEpbg : ", exception);
 			try {
 				lReponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lReponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Unable to request Epbg.");
 			} catch (Exception exception2) {
-				logger.fatal("exception while parse failure data into json object : requestEpbg : ", exception2);
+				LOGGER.fatal("exception while parse failure data into json object : requestEpbg : ", exception2);
 			}
 		}
 		return lReponse.toString();
@@ -70,23 +72,23 @@ public class EpbgService {
 	@Path("/checkEpbgStatus")
 	public String checkEpbgStatus(String pInputData) {
 		JSONObject lReponse = new JSONObject();
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in checkEpbgStatus : pInputData : " + pInputData);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in checkEpbgStatus : pInputData : " + pInputData);
 
 		try {
 			JSONObject lInputJSON = new JSONObject(pInputData);
-			if (lInputJSON.has("contract_number")) {
-				String lContractNumber = lInputJSON.getString("contract_number");
+			if (lInputJSON.has(LiteralConstants.CONTRACT_NUMBER)) {
+				String lContractNumber = lInputJSON.getString(LiteralConstants.CONTRACT_NUMBER);
 				IEpbgService iEpbgService = new EpbgServiceImpl();
 				lReponse = iEpbgService.checkEpbgStatus(lContractNumber);
 			}
 		} catch (Exception exception) {
-			logger.fatal("Exception in checkEpbgStatus : ", exception);
+			LOGGER.fatal("Exception in checkEpbgStatus : ", exception);
 			try {
 				lReponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lReponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Enable to check Epbg Status.");
 			} catch (Exception exception2) {
-				logger.fatal("Exception while parse failure data into json object : checkEpbgStatus : ", exception2);
+				LOGGER.fatal("Exception while parse failure data into json object : checkEpbgStatus : ", exception2);
 			}
 		}
 		return lReponse.toString();
@@ -95,8 +97,8 @@ public class EpbgService {
 	@POST
 	@Path("/getChallanByOrganizationId")
 	public String getChallanByOrganizationId(String pInput) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in getChallanByOrganizationId with orgId : " + pInput);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in getChallanByOrganizationId with orgId : " + pInput);
 		JSONObject lResponse = new JSONObject();
 		try {
 			if (pInput != null) {
@@ -106,12 +108,12 @@ public class EpbgService {
 				lResponse = epbgServiceImpl.getChallanByOrgId(orgId);
 			}
 		} catch (JSONException jsonException1) {
-			logger.fatal("Exception in getChallanByOrganizationId : ", jsonException1);
+			LOGGER.fatal("Exception in getChallanByOrganizationId : ", jsonException1);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
 			} catch (JSONException jsonException2) {
-				logger.fatal("Exception in getChallanByOrganizationId : while parsing the failure response : ",
+				LOGGER.fatal("Exception in getChallanByOrganizationId : while parsing the failure response : ",
 						jsonException2);
 			}
 		}
@@ -121,8 +123,8 @@ public class EpbgService {
 	@POST
 	@Path("/getLedgerDetailsOfSeller")
 	public String getLedgerDetailsOfSeller(String pInput) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in getLedgerDetailsOfSeller with orgId : " + pInput);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in getLedgerDetailsOfSeller with orgId : " + pInput);
 		JSONObject lResponse = new JSONObject();
 		try {
 			if (pInput != null) {
@@ -132,12 +134,12 @@ public class EpbgService {
 				lResponse = epbgServiceImpl.getLedgerDetailsOfSeller(orgId);
 			}
 		} catch (JSONException jsonException1) {
-			logger.fatal("Exception in getLedgerDetailsOfSeller : ", jsonException1);
+			LOGGER.fatal("Exception in getLedgerDetailsOfSeller : ", jsonException1);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
 			} catch (JSONException jsonException2) {
-				logger.fatal("Exception in getLedgerDetailsOfSeller : while parsing the failure response : ",
+				LOGGER.fatal("Exception in getLedgerDetailsOfSeller : while parsing the failure response : ",
 						jsonException2);
 			}
 		}
@@ -148,14 +150,14 @@ public class EpbgService {
 	@Produces("application/pdf")
 	@Path("/epbgpdf/{organizationId}")
 	public Response getEpbgPdf(@PathParam("organizationId") String pOrganizationId) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in getEpbgPdf : organizationId : " + pOrganizationId);
+	
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgPdf with value : %s", pOrganizationId);
 
 		try {
 			IEpbgService iEpbgService = new EpbgServiceImpl();
 			return iEpbgService.getEpbgPdf(pOrganizationId);
 		} catch (Exception e) {
-			logger.fatal("Exception in getEpbgPdf : ", e);
+			LOGGER.fatal("Exception in getEpbgPdf : ", e);
 			ResponseBuilder lResponse = Response.serverError();
 			return lResponse.build();
 		}
@@ -164,15 +166,15 @@ public class EpbgService {
 	@GET
 	@Produces("application/pdf")
 	@Path("/epbgchallanpdf/{challanNumber}")
-	public Response getEpbgChallanPdf(@PathParam("challanNumber") String pChallanNumber) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in getEpbgChallanPdf : challanNumber : " + pChallanNumber);
+	public Response getEpbgChallanPdf(@PathParam("challanNumber") final String pChallanNumber) {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in getEpbgChallanPdf : challanNumber : " + pChallanNumber);
 
 		try {
 			IEpbgService iEpbgService = new EpbgServiceImpl();
 			return iEpbgService.getEpbgChallanPdf(pChallanNumber);
 		} catch (Exception e) {
-			logger.fatal("Exception in getEpbgChallanPdf : ", e);
+			LOGGER.fatal("Exception in getEpbgChallanPdf : ", e);
 			ResponseBuilder lResponse = Response.serverError();
 			return lResponse.build();
 		}
@@ -181,8 +183,8 @@ public class EpbgService {
 	@POST
 	@Path("/getTaxPercentageByChallan")
 	public String getTaxPercentageByChallan(String pChallanDetails) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in getTaxPercentageByChallan : pChallanDetails : " + pChallanDetails);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in getTaxPercentageByChallan : pChallanDetails : " + pChallanDetails);
 
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pChallanDetails)) {
@@ -193,18 +195,18 @@ public class EpbgService {
 				IEpbgService lEpbgService = new EpbgServiceImpl();
 				lResponse = lEpbgService.getTaxPercentageByChallan(lChallanNumber, lState);
 			} catch (Exception e1) {
-				logger.fatal("Exception in getTaxPercentageByChallan : ", e1);
+				LOGGER.fatal("Exception in getTaxPercentageByChallan : ", e1);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e1.getMessage());
 				} catch (JSONException e2) {
-					logger.fatal("JSONException in getTaxPercentageByChallan : ", e2);
+					LOGGER.fatal("JSONException in getTaxPercentageByChallan : ", e2);
 				}
 			}
 		}
 
-		if (logger.isDebugEnabled())
-			logger.debug("Leaving getTaxPercentageByChallan : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Leaving getTaxPercentageByChallan : lResponse : " + lResponse);
 
 		return lResponse.toString();
 	}
@@ -212,8 +214,8 @@ public class EpbgService {
 	@POST
 	@Path("/initiateChallanPayment")
 	public String initiateChallanPayment(String pInputDetails) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in initiateChallanPayment : pInputDetails : " + pInputDetails);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in initiateChallanPayment : pInputDetails : " + pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pInputDetails)) {
@@ -221,18 +223,18 @@ public class EpbgService {
 				IEpbgService lEpbgService = new EpbgServiceImpl();
 				lResponse = lEpbgService.initiateChallanPayment(pInputDetails);
 			} catch (Exception e1) {
-				logger.fatal("Exception in initiateChallanPayment : ", e1);
+				LOGGER.fatal("Exception in initiateChallanPayment : ", e1);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e1.getMessage());
 				} catch (JSONException e2) {
-					logger.fatal("JSONException in initiateChallanPayment : ", e2);
+					LOGGER.fatal("JSONException in initiateChallanPayment : ", e2);
 				}
 			}
 		}
 
-		if (logger.isDebugEnabled())
-			logger.debug("Leaving initiateChallanPayment : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Leaving initiateChallanPayment : lResponse : " + lResponse);
 
 		return lResponse.toString();
 	}
@@ -240,8 +242,8 @@ public class EpbgService {
 	@POST
 	@Path("/updateChallanPaymentStatusByJsonResponse")
 	public String updateChallanPaymentStatusByJsonResponse(String pInputDetails) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in updateChallanPaymentStatusByJsonResponse : pInputDetails : " + pInputDetails);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in updateChallanPaymentStatusByJsonResponse : pInputDetails : " + pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pInputDetails)) {
@@ -249,18 +251,18 @@ public class EpbgService {
 				IEpbgService lEpbgService = new EpbgServiceImpl();
 				lResponse = lEpbgService.updateChallanPaymentStatusByJsonResponse(pInputDetails);
 			} catch (Exception e1) {
-				logger.fatal("Exception in updateChallanPaymentStatusByJsonResponse : ", e1);
+				LOGGER.fatal("Exception in updateChallanPaymentStatusByJsonResponse : ", e1);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e1.getMessage());
 				} catch (JSONException e2) {
-					logger.fatal("JSONException in updateChallanPaymentStatusByJsonResponse : ", e2);
+					LOGGER.fatal("JSONException in updateChallanPaymentStatusByJsonResponse : ", e2);
 				}
 			}
 		}
 
-		if (logger.isDebugEnabled())
-			logger.debug("Leaving updateChallanPaymentStatusByJsonResponse : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Leaving updateChallanPaymentStatusByJsonResponse : lResponse : " + lResponse);
 
 		return lResponse.toString();
 	}
@@ -269,16 +271,49 @@ public class EpbgService {
 	@Produces("application/pdf")
 	@Path("/epbgchallanpaymentreceipt/{id}")
 	public Response getEpbgChallanPaymentReceipt(@PathParam("id") String pChallanNumber) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in getEpbgChallanPaymentReceipt : id : " + pChallanNumber);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgChallanPaymentReceipt with value : %s", pChallanNumber);
 
 		try {
 			IEpbgService lIEpbgService = new EpbgServiceImpl();
 			return lIEpbgService.getEpbgChallanPaymentReceipt(pChallanNumber);
 		} catch (Exception e) {
-			logger.fatal("Exception in getEpbgChallanPaymentReceipt : ", e);
+			LOGGER.fatal("Exception in getEpbgChallanPaymentReceipt : ", e);
 			ResponseBuilder lResponse = Response.serverError();
 			return lResponse.build();
 		}
+	}
+	
+	@POST
+	@Path("/getEpbgTdsFy")
+	public String getEpbgTdsFy(final String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsFy with value : %s", pRequestData);
+		
+		final IEpbgService lEpbgService = new EpbgServiceImpl();
+		final JSONObject lResponse = lEpbgService.getEpbgTdsFy(pRequestData);
+		
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getEpbgTdsFy with response : %s", lResponse);
+		
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/getEpbgTdsDetails")
+	public String getEpbgTdsDetails(final String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsDetails with value : %s", pRequestData);
+		
+		final IEpbgService lEpbgService = new EpbgServiceImpl();
+		final JSONObject lResponse = lEpbgService.getEpbgTdsDetails(pRequestData);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getEpbgTdsDetails with response : %s", lResponse);
+		
+		return lResponse.toString();
+	}
+	
+	@GET
+	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
+	@Path("/epbgTdsCertificate/{challanNumber}")
+	public Response getEpbgTdsCertificate(@PathParam("challanNumber") final String pChallanNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsCertificate : %s", pChallanNumber);
+		final IEpbgService lEpbgService = new EpbgServiceImpl();
+		return lEpbgService.getEpbgTdsCertificate(pChallanNumber);
 	}
 }
