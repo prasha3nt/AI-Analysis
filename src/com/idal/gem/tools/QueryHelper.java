@@ -398,24 +398,19 @@ public class QueryHelper {
 		final int lSize = pFilterArray.length();
 		for (int i = 0; i < lSize; i++) {
 			lFilterObject = pFilterArray.getJSONObject(i);
-			lFilterColumn = lFilterObject.has("coloumn") ? lFilterObject.optString("coloumn") : lFilterObject.optString("columnname");
-			lFilterValue = lFilterObject.has("value") ? lFilterObject.optString("value") : lFilterObject.optString("columnvalue");
+			lFilterColumn = lFilterObject.optString("coloumn");
+			lFilterValue = lFilterObject.optString("value");
 			lFilterOperator = lFilterObject.optString("operator");
 			if (StringUtils.isNotBlank(lFilterColumn) && StringUtils.isNotBlank(lFilterValue)
 					&& StringUtils.isNotBlank(lFilterOperator)) {
 				if (CONTRACT_NUMBER.equalsIgnoreCase(lFilterColumn)) {
 					lFilterQuery.append("B.");
 				}
-				if (lFilterColumn.equalsIgnoreCase("transaction_status")) {
+				else if (lFilterColumn.equalsIgnoreCase("transaction_status") || lFilterColumn.equalsIgnoreCase("challan_number")) {
 					lFilterQuery.append("a.");
 				}
 				lFilterQuery.append(lFilterColumn);
-				//GEMFMT-1793
-				if(lFilterOperator.equals("<=") || lFilterOperator.equals(">=") || lFilterOperator.equals("=")){
-					lOperator = StringUtils.addLeftAndRightPadding(lFilterOperator, 1, 1, " ");
-				}else {
-					lOperator = StringUtils.addLeftAndRightPadding(StringUtils.getOperator(lFilterOperator), 1, 1, " ");
-				}
+				lOperator = StringUtils.addLeftAndRightPadding(StringUtils.getOperator(lFilterOperator), 1, 1, " ");
 				lFilterQuery.append(lOperator);
 				lFilterQuery.append('?');
 				if (" like ".equalsIgnoreCase(lOperator)) {
@@ -423,15 +418,12 @@ public class QueryHelper {
 				} else {
 					pQueryParam.add(lFilterValue);
 				}
+
 			} else {
 				throw new SystemException("Invalid filter object");
 			}
-			//GEMFMT-1793
-			if (!lFilterObject.has("connector") && lSize != LiteralConstants.ONE && i<lSize-1) {
+			if (lSize != LiteralConstants.ONE && i<lSize-1) {
 				lFilterQuery.append(AND_CONNECTOR);
-			}else if(lFilterObject.has("connector"))
-			{
-				lFilterQuery.append(StringUtils.addLeftAndRightPadding(lFilterObject.optString("connector"), 1, 1, " "));
 			}
 		}
 		return lFilterQuery.toString();

@@ -37,6 +37,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.ErrorMessageConstants;
 import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.ChallanMaster;
@@ -3109,6 +3110,8 @@ public class EpbgServiceImpl implements IEpbgService {
 				throw new SystemException("Invalid/Missing query parameters");
 			}
 			final List<String> lQueryParam = new ArrayList<>();
+			final StringBuilder lCountQuery = new StringBuilder();
+			lCountQuery.append(QueryHelper.getQueryByName("select_epbg_details_for_admin_count"));
 			final StringBuilder lFilterQuery = new StringBuilder("");
 			final String lFilterString = lRequest.optString("filters");
 			final JSONArray lFilterArray = new JSONArray(lFilterString);
@@ -3116,18 +3119,26 @@ public class EpbgServiceImpl implements IEpbgService {
 				lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
 				lFilterQuery.append(QueryHelper.getFilterMap(lFilterArray, lQueryParam));
 			}
-			final StringBuilder lPaginationQuery = new StringBuilder(QueryHelper.getQueryByName("select_epbg_details_for_admin"));
-			lPaginationQuery.append(lFilterQuery);
-			lPaginationQuery.append(" GROUP BY b.payment_id");
-			final String lSelectQuery = lPaginationQuery.append(" limit ").append(lStart).append(',').append(lNoOfRecords).toString();
+			lCountQuery.append(lFilterQuery.toString());
 			final LMDataAccessObject lAccessObject = new LMDataAccessObject();
-			final List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lSelectQuery, lQueryParam);
-			if (StringUtils.isNotEmpty(lDataList)) {
+			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lCountQuery.toString(), lQueryParam);
+			final int lCount = Integer.parseInt(lDataList.get(0).get(LiteralConstants.NO_OF_RECORD).toString());
+			lResponse.put(LiteralConstants.NO_OF_RECORD, lCount);
+			if (lCount == 0) {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				lResponse.put(LiteralConstants.DATA, this.constructEpbgResponse(lDataList));
-			}else {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No data found");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
+			} else {
+				final StringBuilder lPaginationQuery = new StringBuilder(
+						QueryHelper.getQueryByName("select_epbg_details_for_admin"));
+				lPaginationQuery.append(lFilterQuery);
+				lPaginationQuery.append(" GROUP BY b.payment_id");
+				final String lSelectQuery = lPaginationQuery.append(" limit ").append(lStart).append(',')
+						.append(lNoOfRecords).toString();
+				lDataList = lAccessObject.fetchValues(lSelectQuery, lQueryParam);
+				if (StringUtils.isNotEmpty(lDataList)) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(LiteralConstants.DATA, this.constructEpbgResponse(lDataList));
+				}
 			}
 		}catch(Exception e) {
 			LOGGER.fatal("Exception in getQuaterlyTdsDetails : error: " , e);
