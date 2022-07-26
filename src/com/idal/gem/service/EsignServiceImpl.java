@@ -780,48 +780,23 @@ public class EsignServiceImpl implements IEsignService {
 	}
 	
 	public JSONObject validatePdf(final String pRequest) {
-		JSONObject lResponse = null;
+		JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequestJson = new JSONObject(pRequest);
-			final String lFilename = lRequestJson.getString("filename");
 			final String lFilepath = lRequestJson.getString("filepath");
-			//copying this pdf to unsigned folder
-			File source = new File(lFilepath);
-	        File destination = new File("/TargetDest_unsignedFolder");
-	        FileInputStream fis = null;
-	        FileOutputStream fos = null;
-	        try {
-	        	fis = new FileInputStream(source);
-	            fos = new FileOutputStream(destination); 
-	            byte[] buffer = new byte[4096];
-	            int read;
-	            while ((read = fis.read(buffer)) != -1) {
-	                fos.write(buffer, 0, read);
-	            }
-	        } catch (IOException e) {
-	        	LOGGER.fatal("IOException in validatePdf : ", e);
-	        } finally {
-	            //close both streams
-	            if (fis != null) {
-	            	fis.close();
-	            }
-	            if (fos != null){
-	                fos.close();
-	            }
-	        }
-			//get the ref path for pdf in unsigned folder
-	        String lpdfRefPath = "";
-	        
-	        JSONObject lClientRequest = new JSONObject();
+			final String lNasStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			final String lFileStoreBasePath = ConfigReader.getProperty("FILE_STORE_BASE_PATH");
+			final String lUnsignedPdfStorePath = ConfigReader.getProperty("UNSIGNED_PDF_STORE_PATH");
+			final String lEsignRequestURL = ConfigReader.getProperty("ESIGN_REQUEST_URL");
+	        final JSONObject lSellerTaxInvoiceObj = this.getSellerTaxInvoiceJSONObj(lFilepath,
+					lFileStoreBasePath, lNasStoreBasePath, lUnsignedPdfStorePath, lResponse);
+
+	        final JSONObject lClientRequest = new JSONObject();
+	        final JSONArray lJsonArray = new JSONArray();
+	        lJsonArray.put(lSellerTaxInvoiceObj);
 	        lClientRequest.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
-	        JSONObject lJsonObject = new JSONObject();
-	        lJsonObject.put("fileName", lFilename);
-	        lJsonObject.put("relativePath", lpdfRefPath);
-	        JSONArray lJsonArray = new JSONArray();
-	        lJsonArray.put(lJsonObject);
 	        lClientRequest.put("documentList", lJsonArray);
 	        
-	        final String lEsignRequestURL = ConfigReader.getProperty("ESIGN_REQUEST_URL");
 	        final ClientResponse response = WebServiceUtil.getClientResponse(lEsignRequestURL, lClientRequest.toString(),
 					MediaType.APPLICATION_JSON);
 	        JSONArray lClientResponseArray = new JSONArray(response.getEntity(String.class));
@@ -833,6 +808,7 @@ public class EsignServiceImpl implements IEsignService {
 				}
 				else {
 					lResponse.put("status", false);
+					//DELETE THE PDF IN UNSIGNED FOLDER
 				}
 			}
 		} catch(Exception e) {
