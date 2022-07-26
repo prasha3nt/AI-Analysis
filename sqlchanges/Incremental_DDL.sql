@@ -1963,3 +1963,7 @@ COLLATE='utf8_unicode_ci'
 ENGINE=InnoDB
 AUTO_INCREMENT=1
 ;
+
+----------------------------GEMFMT-2127 India Post ----------------------
+ALTER TABLE `india_post_booking` ADD COLUMN `booking_type` VARCHAR(6) AFTER `booking_status`;
+-------------------------------------------------------------------------
