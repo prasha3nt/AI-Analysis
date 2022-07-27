@@ -5514,8 +5514,7 @@ public class OrderServiceImpl implements IOrderService {
 		LocalDate lOrderCreationDate = lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 		LocalDate lNewTransactionChargeRuleCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("NEW_TRANSACTION_CHARGE_CUTOFF"))
 				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-		if (lOrder.getWfStage().equals("OrderPlaced")
-				&& (lOrder.getWfStatus().equals("WaitingForSellerPayment")
+		if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 						|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
 				&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N")) {
 			String pOfferingType = lOrder.getOffering_type();
@@ -5581,8 +5580,7 @@ public class OrderServiceImpl implements IOrderService {
 			lPercentage.put("is_tc_applicable", true);
 			lPercentage.put("is_amc_applicable", false);
 			lPercentage.put("is_new_payment_structure", false);
-		} else if (lOrder.getWfStage().equals("OrderPlaced")
-				&& (lOrder.getWfStatus().equals("WaitingForSellerPayment")
+		} else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 						|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
 				&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
 			boolean isAmcRequired = false;
@@ -6560,8 +6558,7 @@ public class OrderServiceImpl implements IOrderService {
 									"Exception in updateAndRoute while putting the order into buyer cancellation request stage ::",
 									exception);
 						}
-					} else if ((lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-							&& lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
+					} else if (( lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
 							&& lDbOrder.getOffering_type()
 									.equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS))) {
 						try {
@@ -6583,8 +6580,7 @@ public class OrderServiceImpl implements IOrderService {
 						}
 					}
 					// for services
-					else if ((lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-							&& lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
+					else if ((lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
 							&& lDbOrder.getOffering_type()
 									.equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES))) {
 						lDbOrder.setBuyerCancellationrequestDate(new Date());
@@ -6633,8 +6629,7 @@ public class OrderServiceImpl implements IOrderService {
 									"Exception in updateAndRoute while putting the order into buyer cancellation request stage ::",
 									exception);
 						}
-					} else if ((lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-							&& (lDbOrder.getWfStatus().equals("WaitingForPaymentConfirmation")))) {
+					} else if (((lDbOrder.getWfStatus().equals("WaitingForPaymentConfirmation")))) {
 						if (lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS)) {
 							List<Consignee> consigneesList = lDbOrder.getConsignees();
 							for (Consignee consignee : consigneesList) {
@@ -6928,8 +6923,7 @@ public class OrderServiceImpl implements IOrderService {
 						|| lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 0) {
 					// --------------Case1 greater
 					// for goods
-					if ((lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-							&& lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
+					if ((lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
 							&& lDbOrder.getOffering_type()
 									.equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS))) {
 						try {
@@ -6951,8 +6945,7 @@ public class OrderServiceImpl implements IOrderService {
 						}
 					}
 					// for services
-					else if ((lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-							&& lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
+					else if ((lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
 							&& lDbOrder.getOffering_type()
 									.equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES))) {
 						lDbOrder.setBuyerCancellationrequestDate(new Date());
@@ -7003,8 +6996,7 @@ public class OrderServiceImpl implements IOrderService {
 						}
 					}
 					// ------------------------------Case 2 greater
-					else if ((lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-							&& (lDbOrder.getWfStatus().equals("WaitingForPaymentConfirmation")
+					else if (( (lDbOrder.getWfStatus().equals("WaitingForPaymentConfirmation")
 									|| (lDbOrder.getWfStatus().equals("WaitingForSellerConfirmation"))))
 							|| (lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_ACCEPTED)
 									&& lDbOrder.getWfStatus()
@@ -8325,20 +8317,16 @@ public class OrderServiceImpl implements IOrderService {
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "This order is eligible of amendment");
 						lResponse.put("isEligibleForAmendment", "Y");
 						if (orderAmount.compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1) {
-							if (wfStage.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-									&& wfStatus.equalsIgnoreCase("WaitingForSellerPayment")) {
+							if (wfStatus.equalsIgnoreCase("WaitingForSellerPayment")) {
 								lResponse.put("isTransactionChargesPaid", "N");
 							}
-							if (wfStage.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-									&& wfStatus.equalsIgnoreCase("WaitingForPaymentConfirmation")) {
+							if (wfStatus.equalsIgnoreCase("WaitingForPaymentConfirmation")) {
 								lResponse.put("isTransactionChargesPaid", "Y/WFPC");
 							}
-							if (wfStage.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-									&& wfStatus.equalsIgnoreCase("WaitingForSellerConfirmation")) {
+							if ( wfStatus.equalsIgnoreCase("WaitingForSellerConfirmation")) {
 								lResponse.put("isTransactionChargesPaid", "Y");
 							}
-							if (wfStage.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_ACCEPTED)
-									&& wfStatus.equalsIgnoreCase("OrderAccepted")) {
+							if ( wfStatus.equalsIgnoreCase("OrderAccepted")) {
 								lResponse.put("isTransactionChargesPaid", "Y");
 							}
 						} else {
