@@ -378,6 +378,12 @@ public class OrderServiceImpl implements IOrderService {
 						if (lStartDate.before(lAmcStartDate)) {
 							pOrder.setIsEligibleForPayment("Y");
 						}
+					}else if (lTenderDetailsJson.has("start_date") && !lTenderDetailsJson.get("start_date").isJsonNull()) {
+						Date lStartDate = StringUtils
+								.getDateFromString(lTenderDetailsJson.get("start_date").getAsString()); 
+						if (lStartDate.before(lAmcStartDate)) {
+							pOrder.setIsEligibleForPayment("Y");
+						}
 					}
 				}
 			}
