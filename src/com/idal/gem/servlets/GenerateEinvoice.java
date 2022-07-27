@@ -104,12 +104,18 @@ public class GenerateEinvoice extends HttpServlet {
 					lBuyerDetails.put("Gstin", lJsonSellerAddress.optString("gstin", "-"));
 					lBuyerDetails.put("LglNm", lOrder.getSeller().getOrganizationName());
 					lBuyerDetails.put("TrdNm", lOrder.getSeller().getOrganizationName());
+					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin))
 					lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
+					else
+						lBuyerDetails.put("Pos", buyetGstin);
 					lBuyerDetails.put("Addr1", lOrder.getSeller().getAddress());
 					lBuyerDetails.put("Addr2", lOrder.getSeller().getAddress());
 					lBuyerDetails.put("Loc", lJsonSellerAddress.optString("townCityDistrict", " "));
 					lBuyerDetails.put("Pin", Integer.valueOf(lOrder.getSeller().getZip()));
+					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin))
 					lBuyerDetails.put("Stcd", buyetGstin.substring(0, 2));
+					else
+						lBuyerDetails.put("Stcd", buyetGstin);
 					lBuyerDetails.put("Ph", lJsonSellerAddress.optString("mobileNo", " "));
 					lBuyerDetails.put("Em", lJsonSellerAddress.optString("emailId", " "));
 
