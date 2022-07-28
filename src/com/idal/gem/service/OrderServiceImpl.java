@@ -96,6 +96,7 @@ import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.interfaces.IServicesService;
+import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
@@ -207,6 +208,18 @@ public class OrderServiceImpl implements IOrderService {
 
 			Seller sellerDetail = pOrder.getSeller();
 			this.getUserDetails(sellerDetail.getArx_seller_id(), this.getUserTicket(), sellerDetail);
+			
+			IUtlityWS iUtlityWS = new UtilityWsImpl();
+			JSONObject lRequestJson = new JSONObject();
+			lRequestJson.put("userId", pOrder.getBuyer().getArxUserId());
+			JSONObject lResponseJson = iUtlityWS.getBuyerRatingData(lRequestJson.toString());
+			BuyerRating lBuyerRating = new BuyerRating();
+			if (JSONUtility.isSuccessResponse(lResponseJson)) {
+				pOrder.setBuyerFlag(lResponseJson.getJSONObject("data").getString("color_number"));
+				lBuyerRating.setCrac70Status(pOrder.getBuyerFlag());
+			//	pOrder.getBuyer().getBuyerRating().setCrac70Status(pOrder.getBuyerFlag());
+			}
+			pOrder.getBuyer().setBuyerRating(lBuyerRating);
 
 			JsonObject jsonSellerContractAddress = sellerDetail.getBilling_address().getAsJsonObject();
 			if(jsonSellerContractAddress.has("address") && !jsonSellerContractAddress.get("address").isJsonNull())
@@ -535,13 +548,11 @@ public class OrderServiceImpl implements IOrderService {
 				itemRowDataAsArgument.add(item.getReceivedQuantity());//46
 				itemRowDataAsArgument.add(item.getHsn_code());//47
 				itemRowDataAsArgument.add(item.getPdp_url());//48
-				if(item.isFrieght_intensive())
-				{
-					itemRowDataAsArgument.add("Y");//49
-				}
-				else
-				{
-					itemRowDataAsArgument.add("N");//49
+				if (item.isFrieght_intensive()) {
+					itemRowDataAsArgument.add("Y");// 49
+					pOrder.setFreightIntesive("Y");
+				} else {
+					itemRowDataAsArgument.add("N");// 49
 				}
 				itemRowDataAsArgument.add(pOrder.getOrderItems().get(i).getOffering_type());//50
 				itemRowDataAsArgument.add(pOrder.getOrderItems().get(i).getOffer_params().toString());//51
@@ -759,7 +770,10 @@ public class OrderServiceImpl implements IOrderService {
 			lBuyerParamList.add(lBuyer.getBuyerParentId());
 			lBuyerParamList.add(lBuyer.getBuyerOfficeZone());
 			lBuyerParamList.add(lBuyer.getBuyerMinistry());
-			lBuyerParamList.add("-1");
+			if(lBuyer.getBuyerRating() !=null && lBuyer.getBuyerRating().getCrac70Status() !=null)
+			lBuyerParamList.add(lBuyer.getBuyerRating().getCrac70Status());
+			else
+			lBuyerParamList.add("-1");	
 			lBuyerParamList.add("-1");
 			lBuyerParamList.add(lBuyer.getBuyerDesignation());
 			lBuyerParamList.add(lBuyer.getIsCpse());
@@ -1014,7 +1028,8 @@ public class OrderServiceImpl implements IOrderService {
 			}
 
 			String lLeftTime = this.getLeftTimeByDate(pOrder.getCreateOn());
-			if((pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)))
+			if((pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)) &&
+					(pOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION)))
 			MailNotificationUtility.notifySellerForOrderPlaced(pOrder.getContract().getNumber(),
 					WorkflowConstants.ORDER_PLACED_EVENT_ID, lLeftTime, "OrderPlacedNotification");
 
@@ -1234,6 +1249,7 @@ public class OrderServiceImpl implements IOrderService {
 			lUpdatePram.add(pOrder.getNewContractEndDate());
 			lUpdatePram.add(pOrder.getContract().getEnd_date());
 			lUpdatePram.add(pOrder.getAdditionalDetails());
+			lUpdatePram.add(pOrder.getReason());
 			lUpdatePram.add(pOrder.getNumber());
 
 			int isUpdateOrder = dataAccessObject.executeUpdate(lQueryUpdateOrder, lUpdatePram);
@@ -1494,6 +1510,8 @@ public class OrderServiceImpl implements IOrderService {
 				lAdditionalDetails.put("is_esign_done", pOrder.getIsEsignDone());
 			}
 			lDBOrder.setAdditionalDetails(lAdditionalDetails.toString());
+			if(pOrder.getReason() !=null)
+				lDBOrder.setReason(pOrder.getReason());
 
 			lResponse = updateAndRoute(lDBOrder);
 			lTransactionManager.commit();
@@ -2820,6 +2838,16 @@ public class OrderServiceImpl implements IOrderService {
 					lBuyer.setDepartmentName(lResultSet.getString("buyer_departmentName"));
 					lBuyer.setBuyerMinistry(lResultSet.getString("buyer_ministry"));
 					lBuyer.setBuyerOfficeZone(lResultSet.getString("buyer_office_zone"));
+					// Buyer Rating start
+					lBuyer.setBuyerRating(new BuyerRating());
+					String lColorNumber = lResultSet.getString("crac_70_status");
+					lBuyer.getBuyerRating().setColorNumber(lColorNumber);
+					String lColorName = StringUtils.getColorByNumber(lColorNumber);
+					if (StringUtils.isNotBlank(lColorNumber) && lColorNumber.equals("0"))
+						lBuyer.getBuyerRating().setIconRequired(true);
+					lBuyer.getBuyerRating().setCrac70Status(lColorName);
+					lBuyer.getBuyerRating().setCrac70Count(lResultSet.getString("crac_70_count"));
+					lBuyer.setBuyerDesignation(lResultSet.getString("buyer_designation"));
 					lOrder.setBuyer(lBuyer);
 				} else {
 					lOrder = lOrders.get(lOrderNumber);
@@ -5309,8 +5337,7 @@ public class OrderServiceImpl implements IOrderService {
 		LocalDate lOrderCreationDate = lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 		LocalDate lNewTransactionChargeRuleCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("NEW_TRANSACTION_CHARGE_CUTOFF"))
 				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-		if (lOrder.getWfStage().equals("OrderPlaced")
-				&& (lOrder.getWfStatus().equals("WaitingForSellerPayment")
+		if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 						|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
 				&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N")) {
 			String pOfferingType = lOrder.getOffering_type();
@@ -5373,8 +5400,7 @@ public class OrderServiceImpl implements IOrderService {
 			lPercentage.put("is_tc_applicable", true);
 			lPercentage.put("is_amc_applicable", false);
 			lPercentage.put("is_new_payment_structure", false);
-		} else if (lOrder.getWfStage().equals("OrderPlaced")
-				&& (lOrder.getWfStatus().equals("WaitingForSellerPayment")
+		} else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 						|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
 				&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
 			boolean isAmcRequired = false;
@@ -5384,8 +5410,9 @@ public class OrderServiceImpl implements IOrderService {
 			lAmount = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			IRevenueService lIRevenueService = new RevenueServiceImpl();
-			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(
-					lOrder.getSeller().getPanNumber(), lFinancialYear)).add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService
+					.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(), lFinancialYear))
+							.add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && lOrder.getAmendment()
 					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE)) {
 				Order lDbOrder = this.getOrder(lOrder.getAmendment().getAmended_purchase_number());
@@ -6288,8 +6315,7 @@ public class OrderServiceImpl implements IOrderService {
 									"Exception in updateAndRoute while putting the order into buyer cancellation request stage ::",
 									exception);
 						}
-					} else if ((lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-							&& lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
+					} else if (( lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
 							&& lDbOrder.getOffering_type()
 									.equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS))) {
 						try {
@@ -6311,8 +6337,7 @@ public class OrderServiceImpl implements IOrderService {
 						}
 					}
 					// for services
-					else if ((lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-							&& lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
+					else if ((lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
 							&& lDbOrder.getOffering_type()
 									.equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES))) {
 						lDbOrder.setBuyerCancellationrequestDate(new Date());
@@ -6361,8 +6386,7 @@ public class OrderServiceImpl implements IOrderService {
 									"Exception in updateAndRoute while putting the order into buyer cancellation request stage ::",
 									exception);
 						}
-					} else if ((lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-							&& (lDbOrder.getWfStatus().equals("WaitingForPaymentConfirmation")))) {
+					} else if (((lDbOrder.getWfStatus().equals("WaitingForPaymentConfirmation")))) {
 						if (lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS)) {
 							List<Consignee> consigneesList = lDbOrder.getConsignees();
 							for (Consignee consignee : consigneesList) {
@@ -6638,8 +6662,7 @@ public class OrderServiceImpl implements IOrderService {
 						|| lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 0) {
 					// --------------Case1 greater
 					// for goods
-					if ((lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-							&& lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
+					if ((lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
 							&& lDbOrder.getOffering_type()
 									.equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS))) {
 						try {
@@ -6661,8 +6684,7 @@ public class OrderServiceImpl implements IOrderService {
 						}
 					}
 					// for services
-					else if ((lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-							&& lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
+					else if ((lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
 							&& lDbOrder.getOffering_type()
 									.equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES))) {
 						lDbOrder.setBuyerCancellationrequestDate(new Date());
@@ -6713,8 +6735,7 @@ public class OrderServiceImpl implements IOrderService {
 						}
 					}
 					// ------------------------------Case 2 greater
-					else if ((lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-							&& (lDbOrder.getWfStatus().equals("WaitingForPaymentConfirmation")
+					else if (( (lDbOrder.getWfStatus().equals("WaitingForPaymentConfirmation")
 									|| (lDbOrder.getWfStatus().equals("WaitingForSellerConfirmation"))))
 							|| (lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_ACCEPTED)
 									&& lDbOrder.getWfStatus()
@@ -8001,20 +8022,16 @@ public class OrderServiceImpl implements IOrderService {
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "This order is eligible of amendment");
 						lResponse.put("isEligibleForAmendment", "Y");
 						if (orderAmount.compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1) {
-							if (wfStage.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-									&& wfStatus.equalsIgnoreCase("WaitingForSellerPayment")) {
+							if (wfStatus.equalsIgnoreCase("WaitingForSellerPayment")) {
 								lResponse.put("isTransactionChargesPaid", "N");
 							}
-							if (wfStage.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-									&& wfStatus.equalsIgnoreCase("WaitingForPaymentConfirmation")) {
+							if (wfStatus.equalsIgnoreCase("WaitingForPaymentConfirmation")) {
 								lResponse.put("isTransactionChargesPaid", "Y/WFPC");
 							}
-							if (wfStage.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
-									&& wfStatus.equalsIgnoreCase("WaitingForSellerConfirmation")) {
+							if ( wfStatus.equalsIgnoreCase("WaitingForSellerConfirmation")) {
 								lResponse.put("isTransactionChargesPaid", "Y");
 							}
-							if (wfStage.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_ACCEPTED)
-									&& wfStatus.equalsIgnoreCase("OrderAccepted")) {
+							if ( wfStatus.equalsIgnoreCase("OrderAccepted")) {
 								lResponse.put("isTransactionChargesPaid", "Y");
 							}
 						} else {
@@ -8057,9 +8074,9 @@ public class OrderServiceImpl implements IOrderService {
 		long lLeftHours = TimeUnit.HOURS.convert(lDiff, TimeUnit.MILLISECONDS);
 		if (lLeftHours > 0) {
 			if (lLeftHours == 1) {
-				lRemainingHours = "Expiring within " + lLeftHours + " hour";
+				lRemainingHours = "Order will be auto accepted by the system in " + lLeftHours + " hour";
 			} else {
-				lRemainingHours = "Expiring within " + lLeftHours + " hours";
+				lRemainingHours = "Order will be auto accepted by the system in " + lLeftHours + " hours";
 			}
 		}
 		return lRemainingHours;
@@ -8187,6 +8204,7 @@ public class OrderServiceImpl implements IOrderService {
 		}
 		return lDeliverySlotMap;
 	}
+	
 	private HashMap<String, OrderAmendmentDetails> getOrderAmendmentDetails(String pOrderId) throws SystemException {
 		HashMap<String, OrderAmendmentDetails> lOrderAmendmentDetailsMap = new HashMap<String, OrderAmendmentDetails>();
 		Boolean isAmendment = true;

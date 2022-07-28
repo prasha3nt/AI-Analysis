@@ -662,18 +662,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			List<String> lOrderList = new ArrayList<>();
 			for (HashMap<String, Object> lMap : lSelectQueryResult) {
 				lUpdateQueryParam = new ArrayList<>();
-				if (lMap.get("buying_mode").toString().equals(WorkflowConstants.DIRECT_PURCHASE)) {
-					lUpdateQueryParam.add(WfStageConstants.ORDER_PLACED);
-					lUpdateQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_CONFIRMATION);
-					lUpdateQueryParam.add(StageCaptionConstants.ORDER_PLACED);
-					lUpdateQueryParam.add(StatusCaptionConstants.WAITING_FOR_SELLER_CONFIRMATION);
-				} else {
 					lUpdateQueryParam.add(WfStageConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(WfStatusConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(StageCaptionConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(StatusCaptionConstants.ORDER_ACCEPTED);
 					lOrderList.add(lMap.get("contract_number").toString());
-				}
 				lUpdateQueryParam.add(lMap.get("contract_number").toString());
 				lQueryParamList.add(lUpdateQueryParam);
 			}

@@ -429,7 +429,7 @@ public class UtilityWsImpl implements IUtlityWS {
 						IOrderService iOrderService = new OrderServiceImpl();
 						Order lDbOrder = iOrderService.getOrder(lContractNumber);
 						TransactionManager lTransactionManager = new TransactionManager();
-						if (lDbOrder != null && lDbOrder.getWfStage().equals("OrderPlaced") && lDbOrder.getWfStatus().equals("WaitingForSellerPayment")) {
+						if (lDbOrder != null && lDbOrder.getWfStatus().equals("WaitingForSellerPayment")) {
 							Date lDateTransactionDate = new Date();
 							Long lCurrentTimeInMillSeconds = lDateTransactionDate.getTime();
 							String lPaymentId = lCurrentTimeInMillSeconds.toString();
