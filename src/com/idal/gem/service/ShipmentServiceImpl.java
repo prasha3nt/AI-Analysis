@@ -859,7 +859,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 			JSONArray bookingInputJsonArray = null;
 			JSONArray bookingJsonArray = null;
 			boolean isIndiaPostBookingSuccess = false;
-			String organizationId=null;
+			String organizationId = null;
+			String bookingType = null;
 			
 			if(StringUtils.isNotBlank(pShipment.getIndiaPostBookingDetails())) {
 				indiaPostBookingResponse = new IndiaPostServiceImpl().bookParcel(pShipment.getIndiaPostBookingDetails());
@@ -868,7 +869,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 					if(null != indiaPostBookingResponse && indiaPostBookingResponse.has(WorkflowConstants.RESPONSE_CODE) && 
 							indiaPostBookingResponse.getString(WorkflowConstants.RESPONSE_CODE).equals(WorkflowConstants.SUCCESS)) {
 						JSONObject requestjson = new JSONObject(pShipment.getIndiaPostBookingDetails());
-						organizationId=requestjson.optString("organizationId");
+						organizationId = requestjson.optString("organizationId");
+						bookingType = requestjson.optString("bookingType");
 						bookingInputJsonArray = indiaPostBookingResponse.getJSONArray(WorkflowConstants.INPUT_DATA);
 						bookingJsonArray = indiaPostBookingResponse.getJSONArray(WorkflowConstants.DATA);
 						if(bookingJsonArray.length() == bookingInputJsonArray.length()) {
@@ -1108,6 +1110,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					trackingIds.add(trackingId);
 					bookingData.add(trackingId);
 					bookingData.add(organizationId);
+					bookingData.add(bookingType);
 					bookingData.add(bookingInputJsonArray.get(i).toString());
 					bookingData.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
 					bookingData.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
