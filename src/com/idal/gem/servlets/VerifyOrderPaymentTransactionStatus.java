@@ -27,7 +27,6 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.idal.gem.constants.LiteralConstants;
@@ -87,11 +86,12 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		int lCount = checkCronStatus();
-		if(lCount == 0)
+		/*
+		 * int lCount = checkCronStatus(); if(lCount == 0)
+		 */
 		verifyPaymentStatus();
-		else
-			LOGGER.fatal("VerifyOrderPaymentTransactionStatus cron is already running");
+		// else
+		// logger.fatal("VerifyOrderPaymentTransactionStatus cron is already running");
 	}
 
 	public void verifyPaymentStatus() {
@@ -106,7 +106,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
-			this.insertCronStatusData();
+			// this.insertCronStatusData();
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lmDataAccessObject.setConnection(lConnection);
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery, lQueryParam);
@@ -118,7 +118,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		} catch (Exception e) {
 			LOGGER.fatal("Error while executing verify order payment transaction status", e);
 		} finally {
-			this.updateCronStatus();
+			// this.updateCronStatus();
 			if (lConnection != null) {
 				try {
 					lConnection.close();
@@ -130,10 +130,9 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			}
 		}
 		LoggerUtility.printDebugLog(LOGGER, "Finished Verify order payment transaction status");
-
 	}
-	
-	private void makeApiCall(HashMap<String, Object> lRow, String lClientId, String lClientToken,
+
+	private void makeApiCall(HashMap<String, Object> pRow, String lClientId, String lClientToken,
 			String lUrlPaymentStatus) {
 		String lBankTransactionId = "";
 		String lPaymentId = "";
@@ -147,23 +146,23 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		JSONObject lJsonData = null;
 		String lPaymentResponse = "";
 		try {
-			if (lRow.get("BANK_TRANSACTION_ID") != null) {
-				lBankTransactionId = lRow.get("BANK_TRANSACTION_ID").toString();
+			if (pRow.get("BANK_TRANSACTION_ID") != null) {
+				lBankTransactionId = pRow.get("BANK_TRANSACTION_ID").toString();
 			}
-			if (lRow.get("PAYMENT_ID") != null) {
-				lPaymentId = lRow.get("PAYMENT_ID").toString();
+			if (pRow.get("PAYMENT_ID") != null) {
+				lPaymentId = pRow.get("PAYMENT_ID").toString();
 			}
-			if (lRow.get("BILL_NUMBER") != null) {
-				lBillNumber = lRow.get("BILL_NUMBER").toString();
+			if (pRow.get("BILL_NUMBER") != null) {
+				lBillNumber = pRow.get("BILL_NUMBER").toString();
 			}
 
-			lTransactionCharge = new BigDecimal(lRow.get("AMOUNT").toString());
-			if (lRow.get("TRANSACTION_DATE") != null) {
-				Date lDateTransactionDate = (Date) lRow.get("TRANSACTION_DATE");
+			lTransactionCharge = new BigDecimal(pRow.get("AMOUNT").toString());
+			if (pRow.get("TRANSACTION_DATE") != null) {
+				Date lDateTransactionDate = (Date) pRow.get("TRANSACTION_DATE");
 				lStrTransactionDate = lTransactionDateFormat.format(lDateTransactionDate);
 			}
-			lOrderId = lRow.get("CONTRACT_NUMBER").toString();
-			lPaymentStatus = lRow.get("TRANSACTION_STATUS").toString();
+			lOrderId = pRow.get("CONTRACT_NUMBER").toString();
+			lPaymentStatus = pRow.get("TRANSACTION_STATUS").toString();
 			if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
 				lBankTransactionId = "";
 			}
@@ -192,6 +191,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			LOGGER.fatal(String.format("Error while verifying transaction status for paymentId %s: exception: %s",
 					lPaymentId, e));
 		}
+
 	}
 
 	private String getAuthenticationToken(String pPaymentId, String pClientId, String pBankTransactionId,
@@ -204,7 +204,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 				.append(pClientToken);
 		return EncryptionUtility.generateMD5(lAuthenticationData.toString());
 	}
-	
+
 	public boolean checkAuthenticationToken(JSONObject paymentData) {
 		boolean lIsDataAuthenticated = false;
 		try {
@@ -241,7 +241,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 	}
 
 	public int updatePaymentDoubleVerificationStatus(String pBankReferenceId, JSONObject pRequest, JSONObject pResponse,
-			String pOrderStatus, String pPaymentId, String pReceiptNumber) throws SQLException, SystemException {
+			String pOrderStatus, String pPaymentId, String pReceiptNumber) throws SystemException, SQLException {
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 		String lStrQueryUpdateSuccessTransaction = "update order_payment_transaction set BANK_TRANSACTION_ID = ? , invoice_number = ? ,VERIFICATION_REQUEST_DATE = ? , VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ?  where PAYMENT_ID = ?";
 		List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
@@ -255,7 +255,6 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		lOrderPaymentTransactionParamList.add(pPaymentId);
 		return lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction, lOrderPaymentTransactionParamList);
 	}
-
 
 	public void processPaymentDVerification(String pResponse, String pPaymentId, String pOrderid, JSONObject pRequest,
 			String oldStatus) {
@@ -368,7 +367,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			lTransactionManager.rollback();
 		}
 	}
-	
+
 	private int checkCronStatus() {
 		int totalNoOfRecords = 0;
 		try {
@@ -387,7 +386,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 
 		return totalNoOfRecords;
 	}
-	
+
 	private int insertCronStatusData() {
 		int recordInserted = 0;
 		try {
@@ -404,6 +403,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 
 		return recordInserted;
 	}
+
 	private int updateCronStatus() {
 		int recordInserted = 0;
 		try {
