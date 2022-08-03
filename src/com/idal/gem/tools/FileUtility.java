@@ -136,12 +136,18 @@ public class FileUtility {
 		return true;
 	}
 	
-	public static boolean deleteFile(final String pFilepath) throws IOException, SecurityException, NoSuchFileException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in deleteFile : pFilepath :: %s ", pFilepath);
-		Path lPath = Paths.get(pFilepath);
+	public static boolean deleteFile(final String pFilepath) throws SystemException{
 		boolean lResult = true;
-		Files.delete(lPath);
-		LoggerUtility.printDebugLog(LOGGER, "Leaving deleteFile");
+		try {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in deleteFile : pFilepath :: %s ", pFilepath);
+			Path lPath = Paths.get(pFilepath);
+			Files.delete(lPath);
+			LoggerUtility.printDebugLog(LOGGER, "Leaving deleteFile");
+			
+		}catch(IOException | SecurityException e) {
+			LOGGER.fatal("Exception while deleting file : ", e);
+			throw new SystemException(e.getMessage());
+		}
 		return lResult;
 	}
 
