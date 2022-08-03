@@ -895,6 +895,15 @@
 		UPDATE `india_post_booking` set `booking_status`=? where `article_id`=?
 	]]>
 	</query>
+	
+		<!-- START GEMFMT-2049/2167 -->
+	<query name="insert_india_post_tracking_data">
+	<![CDATA[
+		INSERT INTO `india_post_tracking` (`article_id`, `tracking_data`) VALUES(?,?);
+	]]>
+	</query>
+	<!-- END GEMFMT-2049 -->
+	
 	<!-- END Changes for Integration with India Post - GEMFMT-1804 -->
 		<!-- start Changes for Integration with E-invoice - GEMFMT-1805 -->
 	<query name="insert_einvoice">
@@ -1013,12 +1022,5 @@
 		update order_amendment_details set seller_accepted = ? , seller_response = ? where id = ?; 
 	]]>
 	</query>
-	<!-- START GEMFMT-2049 -->
-	<query name="insert_update_india_post_tracking_data">
-	<![CDATA[
-		INSERT INTO `india_post_tracking` (`article_id`, `tracking_data`, `tracking_date`) VALUES(?,?,?) ON DUPLICATE KEY UPDATE `tracking_data` = VALUES (tracking_data) ,`tracking_date`= VALUES (tracking_date);
-	]]>
-	</query>
-	<!-- END GEMFMT-2049 -->
 	
 </queries>

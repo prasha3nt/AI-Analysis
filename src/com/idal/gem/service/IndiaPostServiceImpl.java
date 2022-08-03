@@ -670,7 +670,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			response.put(WorkflowConstants.DATA, formatTrackingResponseJson(trackingDetailsArr));
 			if(StringUtils.isBlank(pStatus) || !pStatus.equalsIgnoreCase(WorkflowConstants.CANCELLED)) {
 				try {
-					insertUpdateIndiaPostTrackingData(articleNumber, trackingDetailsArr);
+					insertIndiaPostTrackingData(articleNumber, trackingDetailsArr);
 				} catch (Exception e) {
 					LOG.fatal("Exception in insertUpdateIndiaPostTrackingData :: ", e);
 				}
@@ -731,17 +731,16 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		}
 	}
 	
-	/*-- Start GEMFMT-2049 --*/
-	private void insertUpdateIndiaPostTrackingData(final String pArticleNumber, final JSONArray pTrackingDetailsArr) throws Exception {
+	/*-- Start GEMFMT-2049/2167 --*/
+	private void insertIndiaPostTrackingData(final String pArticleNumber, final JSONArray pTrackingDetailsArr) throws Exception {
 		
 		LMDataAccessObject lmDataAccess = new LMDataAccessObject();
 		List<String> trackingData = new ArrayList<>();
 		trackingData.add(pArticleNumber);
 		trackingData.add(pTrackingDetailsArr.toString());
-		trackingData.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
 		int updateStatus = 0;
 		try {
-			String lStrUpdate = QueryHelper.getQueryByName(WorkflowConstants.QUERY_INSERT_UPDATE_INDIAPOST_TRACKING);
+			String lStrUpdate = QueryHelper.getQueryByName(WorkflowConstants.QUERY_INSERT_INDIAPOST_TRACKING);
 			updateStatus = lmDataAccess.executeUpdate(lStrUpdate, trackingData);
 		} catch (Exception e) {
 			LOG.fatal("Exception in insertUpdateIndiaPostTrackingData :: ", e);
@@ -751,7 +750,6 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 				LOG.debug("Update status : " + updateStatus);
 			}
 		}
-			
 	}
 	/*-- End GEMFMT-2049 --*/
 	
