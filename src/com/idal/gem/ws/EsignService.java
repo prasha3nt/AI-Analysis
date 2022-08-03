@@ -18,6 +18,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.idal.gem.constants.ErrorMessageConstants;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IEsignService;
 import com.idal.gem.service.EsignServiceImpl;
@@ -262,7 +263,7 @@ public class EsignService {
 				lResponse = lIEserviceService.validatePdf(pRequest);
 		} else {
 			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(LiteralConstants.STATUS, false);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
 			} catch (JSONException e) {
 				LOGGER.fatal(String.format("JSONException in EsignService validatePdf  %s",

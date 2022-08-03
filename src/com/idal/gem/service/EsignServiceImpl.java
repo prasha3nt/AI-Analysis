@@ -10,8 +10,6 @@ package com.idal.gem.service;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -786,51 +784,52 @@ public class EsignServiceImpl implements IEsignService {
 		try {
 			final JSONObject lRequestJson = new JSONObject(pRequest);
 			final String lFilepath = lRequestJson.getString("filepath");
-// 			final String lNasStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-//			final String lFileStoreBasePath = ConfigReader.getProperty("FILE_STORE_BASE_PATH");
-//			final String lUnsignedPdfStorePath = ConfigReader.getProperty("UNSIGNED_PDF_STORE_PATH");
-//			final String lEsignRequestURL = ConfigReader.getProperty("ESIGN_PDF_VALIDATION_URL");
-//	        final JSONObject lSellerTaxInvoiceObj = this.getSellerTaxInvoiceJSONObj(lFilepath,
-//					lFileStoreBasePath, lNasStoreBasePath, lUnsignedPdfStorePath, lResponse);
-			String lFileName = "filepath.txt"; //lSellerTaxInvoiceObj.getString(LiteralConstants.FILE_NAME);
-			String lFilePath = "C:\\Users\\harshit.shankhdhar\\Documents"; //lSellerTaxInvoiceObj.getString(LiteralConstants.RELATIVE_PATH);
+ 			final String lNasStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			final String lFileStoreBasePath = ConfigReader.getProperty("FILE_STORE_BASE_PATH");
+			final String lUnsignedPdfStorePath = ConfigReader.getProperty("UNSIGNED_PDF_STORE_PATH");
+			final String lEsignRequestURL = ConfigReader.getProperty("ESIGN_PDF_VALIDATION_URL");
+	        final JSONObject lSellerTaxInvoiceObj = this.getSellerTaxInvoiceJSONObj(lFilepath,
+					lFileStoreBasePath, lNasStoreBasePath, lUnsignedPdfStorePath, lResponse);
+			String lFileName = lSellerTaxInvoiceObj.getString(LiteralConstants.FILE_NAME);
+			String lFilePath = lSellerTaxInvoiceObj.getString(LiteralConstants.RELATIVE_PATH);
 			String lExceptionMsg = null;
 
-//	        final JSONObject lClientRequest = new JSONObject();
-//	        final JSONArray lJsonArray = new JSONArray();
-//	        lJsonArray.put(lSellerTaxInvoiceObj);
-//	        lClientRequest.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
-//	        lClientRequest.put("documentList", lJsonArray);
+	        final JSONObject lClientRequest = new JSONObject();
+	        final JSONArray lJsonArray = new JSONArray();
+	        lJsonArray.put(lSellerTaxInvoiceObj);
+	        lClientRequest.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
+	        lClientRequest.put("documentList", lJsonArray);
 	        
-//	        final ClientResponse response = WebServiceUtil.getClientResponse(lEsignRequestURL, lClientRequest.toString(),
-//					MediaType.APPLICATION_JSON);
-	        JSONArray lClientResponseArray = new JSONArray("[{\"fileName\":\"160430.pdf\",\"status\":0}]"); // new JSONArray(response.getEntity(String.class));
-	        JSONObject lClientResponse = lClientResponseArray.getJSONObject(0);
-			if(lClientResponse.has(LiteralConstants.FILE_NAME) && lClientResponse.has(LiteralConstants.STATUS)) {
+	        final ClientResponse lClientResponse = WebServiceUtil.getClientResponse(lEsignRequestURL, lClientRequest.toString(),
+					MediaType.APPLICATION_JSON);
+	        JSONArray lClientResponseJsonArray = new JSONArray(lClientResponse.getEntity(String.class));
+	        JSONObject lClientResponseJsonObj = lClientResponseJsonArray.getJSONObject(0);
+			if(lClientResponseJsonObj.has(LiteralConstants.FILE_NAME) && lClientResponseJsonObj.has(LiteralConstants.STATUS)) {
 				lResponse = new JSONObject();
-				if(LiteralConstants.ONE == lClientResponse.optInt(LiteralConstants.STATUS)) {
+				if(LiteralConstants.ONE == lClientResponseJsonObj.optInt(LiteralConstants.STATUS)) {
 					lResponse.put(LiteralConstants.STATUS, true);
 					lIsValid = LiteralConstants.STR_ONE;
-				}
-				else {
+				} else {
 					lResponse.put(LiteralConstants.STATUS, false);
-					final String lUnSignedPdfPath = "C:\\Users\\harshit.shankhdhar\\Documents\\lUnSignedPdfPath.txt"; // lUnsignedPdfStorePath + File.separator + lSellerTaxInvoiceObj.getString(LiteralConstants.RELATIVE_PATH) + lSellerTaxInvoiceObj.getString(LiteralConstants.FILE_NAME);
+					final String lUnSignedPdfPath = lUnsignedPdfStorePath + lSellerTaxInvoiceObj.getString(LiteralConstants.RELATIVE_PATH) + lSellerTaxInvoiceObj.getString(LiteralConstants.FILE_NAME);
 					try {
 						if(FileUtility.deleteFile(lFilepath) && FileUtility.deleteFile(lUnSignedPdfPath)) {
 							lIsDeleted = LiteralConstants.STR_ONE;
 						}
-					}catch(Exception ex) {
+					}catch(SystemException ex) {
 						LOGGER.fatal("Exception in deleteFile : ", ex);
 						lExceptionMsg = ex.toString();
 					}
 				}
+			} else {
+				lResponse.put(LiteralConstants.STATUS, false);
 			}
-			this.insertFileRecordToDB(lFileName, lFilePath, lIsValid, lIsDeleted, lExceptionMsg);
+			this.insertPdfValidationRecord(lFileName, lFilePath, lIsValid, lIsDeleted, lExceptionMsg);
 			
-		} catch(Exception e) {
+		} catch(SystemException | SQLException | JSONException | FileNotFoundException e) {
 			LOGGER.fatal("Exception in validatePdf : ", e);
 			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(LiteralConstants.STATUS, false);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
 				LOGGER.fatal("JSONException in validatePdf : ", e1);
@@ -840,7 +839,7 @@ public class EsignServiceImpl implements IEsignService {
 		return lResponse;
 	}
 	
-	private void insertFileRecordToDB(final String pFilename, final String pFilepath, final String pIsValid, final String pIsDeleted, final String pExceptionMsg)
+	private void insertPdfValidationRecord(final String pFilename, final String pFilepath, final String pIsValid, final String pIsDeleted, final String pExceptionMsg)
 			throws SystemException, SQLException {
 		LoggerUtility.printDebugLog(LOGGER,
 				"Entering insertFileRecordToDB pFilename:: %s  pFilepath:: %s  isValid:: %s  isDeleted:: %s",
@@ -856,25 +855,6 @@ public class EsignServiceImpl implements IEsignService {
 		final int lResult = lDataAccessObj.executeUpdate(lInsertQuery, lInputParam);
 		if (lResult == 0) {
 			throw new SystemException("Exception while inserting file records");
-		}
-		LoggerUtility.printDebugLog(LOGGER, "Leaving insertFileRecordToDB");
-	}
-	
-	public void updateFileRecords(final String pId, final String pIsDeleted, final String pExceptionMsg, final String pTryCount) 
-			throws SystemException, SQLException {
-		LoggerUtility.printDebugLog(LOGGER,
-				"Entering updateFileRecords pId:: %s  isDeleted:: %s  pExceptionMsg:: %s  pTryCount:: %s ",
-				pId, pIsDeleted, pExceptionMsg, pTryCount);
-		final String lInsertQuery = QueryHelper.getQueryByName("update_esign_pdf_validation_history");
-		final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
-		final List<String> lInputParam = new ArrayList<>();
-		lInputParam.add(pIsDeleted);
-		lInputParam.add(pExceptionMsg);
-		lInputParam.add(pTryCount);
-		lInputParam.add(pId);
-		final int lResult = lDataAccessObj.executeUpdate(lInsertQuery, lInputParam);
-		if (lResult == 0) {
-			throw new SystemException("Exception while updating file records");
 		}
 		LoggerUtility.printDebugLog(LOGGER, "Leaving insertFileRecordToDB");
 	}

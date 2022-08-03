@@ -72,19 +72,27 @@ public class EsignPdfFilesDeletion extends HttpServlet {
 				final String lUnsignedPdfStorePathStr = lUnsignedPdfStoreBasePath + lFileRelPath + lFileName;
 				final Path lNasStorePath = Paths.get(lNasStorePathStr);
 				final Path lUnsignedPdfStorePath = Paths.get(lUnsignedPdfStorePathStr);
-				if(!Files.exists(lNasStorePath) && Files.exists(lUnsignedPdfStorePath)) {
+				
+				if(Files.exists(lNasStorePath)) { 
 					try {
-						if(FileUtility.deleteFile(lNasStorePathStr) && FileUtility.deleteFile(lUnsignedPdfStorePathStr)) {
-							lTryCount++;
-							lIsDeleted = LiteralConstants.STR_ONE;
-						}
+						FileUtility.deleteFile(lNasStorePathStr);
 					}catch(SystemException ex) {
 						LOGGER.fatal("Exception in deleteFile : ", ex);
-						lTryCount++;
-						lExceptionMsg = ex.getMessage();
+						lExceptionMsg = ex.toString();
 					}
 				}
-				updatePdfValidationRecords(String.valueOf(lId), lIsDeleted, lExceptionMsg, String.valueOf(lTryCount));
+				if(Files.exists(lUnsignedPdfStorePath)) {
+					try {
+						FileUtility.deleteFile(lUnsignedPdfStorePathStr);
+					}catch(SystemException ex) {
+						LOGGER.fatal("Exception in deleteFile : ", ex);
+						lExceptionMsg = ex.toString();
+					}
+				}
+				lTryCount++;
+				if(!Files.exists(lNasStorePath) && !Files.exists(lUnsignedPdfStorePath))
+					lIsDeleted = LiteralConstants.STR_ONE;
+				updatePdfValidationRecord(String.valueOf(lId), lIsDeleted, lExceptionMsg, String.valueOf(lTryCount));
 			}
 			
 		}catch(Exception e) {
@@ -93,7 +101,7 @@ public class EsignPdfFilesDeletion extends HttpServlet {
 		LoggerUtility.printDebugLog(LOGGER, "leaving Esign pdf files deletion");
     }
     
-    public void updatePdfValidationRecords(final String pId, final String pIsDeleted, final String pExceptionMsg, final String pTryCount) 
+    private void updatePdfValidationRecord(final String pId, final String pIsDeleted, final String pExceptionMsg, final String pTryCount) 
 			throws SystemException, SQLException {
 		LoggerUtility.printDebugLog(LOGGER,
 				"Entering updateFileRecords pId:: %s  isDeleted:: %s  pExceptionMsg:: %s  pTryCount:: %s ",
@@ -111,4 +119,5 @@ public class EsignPdfFilesDeletion extends HttpServlet {
 		}
 		LoggerUtility.printDebugLog(LOGGER, "Leaving insertFileRecordToDB");
 	}
+    
 }

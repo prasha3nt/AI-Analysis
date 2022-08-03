@@ -18,9 +18,7 @@ import java.io.OutputStream;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
-import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
@@ -142,12 +140,11 @@ public class FileUtility {
 			LoggerUtility.printDebugLog(LOGGER, "Entering in deleteFile : pFilepath :: %s ", pFilepath);
 			Path lPath = Paths.get(pFilepath);
 			Files.delete(lPath);
-			LoggerUtility.printDebugLog(LOGGER, "Leaving deleteFile");
-			
 		}catch(IOException | SecurityException e) {
 			LOGGER.fatal("Exception while deleting file : ", e);
 			throw new SystemException(e.getMessage());
 		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving deleteFile");
 		return lResult;
 	}
 
