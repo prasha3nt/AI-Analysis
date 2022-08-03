@@ -1013,25 +1013,5 @@
 		update order_amendment_details set seller_accepted = ? , seller_response = ? where id = ?; 
 	]]>
 	</query>
-	<!-- START GEMFMT-2049 -->
-	<query name="insert_update_india_post_tracking_data">
-	<![CDATA[
-		INSERT INTO `india_post_tracking` (`article_id`, `tracking_data`, `tracking_date`) VALUES(?,?,?) ON DUPLICATE KEY UPDATE `tracking_data` = VALUES (tracking_data) ,`tracking_date`= VALUES (tracking_date);
-	]]>
-	</query>
-	<!-- END GEMFMT-2049 -->
-	<!-- START GEMFMT-2084 -->>
-	<query name="insert_esign_pdf_validation_history">
-	<![CDATA[ 
-		INSERT INTO `esign_pdf_validation_history`(`filename`, `filepath`, `is_valid`, `is_deleted`, `error_msg`) 
-		VALUES (?,?,?,?,?)
-	]]>
-	</query>
-	<query name="update_esign_pdf_validation_history">
-	<![CDATA[ 
-		UPDATE `esign_pdf_validation_history` SET `is_deleted` = ?, `error_msg` = ?, `try_count` = ? WHERE `id` = ? 
-	]]>
-	</query>
-	<!-- END GEMFMT-2084 -->>
 	
 </queries>

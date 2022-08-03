@@ -132,7 +132,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		LoggerUtility.printDebugLog(LOGGER, "Finished Verify order payment transaction status");
 	}
 
-	private void makeApiCall(HashMap<String, Object> lRow, String lClientId, String lClientToken,
+	private void makeApiCall(HashMap<String, Object> pRow, String lClientId, String lClientToken,
 			String lUrlPaymentStatus) {
 		String lBankTransactionId = "";
 		String lPaymentId = "";
@@ -146,23 +146,23 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		JSONObject lJsonData = null;
 		String lPaymentResponse = "";
 		try {
-			if (lRow.get("BANK_TRANSACTION_ID") != null) {
-				lBankTransactionId = lRow.get("BANK_TRANSACTION_ID").toString();
+			if (pRow.get("BANK_TRANSACTION_ID") != null) {
+				lBankTransactionId = pRow.get("BANK_TRANSACTION_ID").toString();
 			}
-			if (lRow.get("PAYMENT_ID") != null) {
-				lPaymentId = lRow.get("PAYMENT_ID").toString();
+			if (pRow.get("PAYMENT_ID") != null) {
+				lPaymentId = pRow.get("PAYMENT_ID").toString();
 			}
-			if (lRow.get("BILL_NUMBER") != null) {
-				lBillNumber = lRow.get("BILL_NUMBER").toString();
+			if (pRow.get("BILL_NUMBER") != null) {
+				lBillNumber = pRow.get("BILL_NUMBER").toString();
 			}
 
-			lTransactionCharge = new BigDecimal(lRow.get("AMOUNT").toString());
-			if (lRow.get("TRANSACTION_DATE") != null) {
-				Date lDateTransactionDate = (Date) lRow.get("TRANSACTION_DATE");
+			lTransactionCharge = new BigDecimal(pRow.get("AMOUNT").toString());
+			if (pRow.get("TRANSACTION_DATE") != null) {
+				Date lDateTransactionDate = (Date) pRow.get("TRANSACTION_DATE");
 				lStrTransactionDate = lTransactionDateFormat.format(lDateTransactionDate);
 			}
-			lOrderId = lRow.get("CONTRACT_NUMBER").toString();
-			lPaymentStatus = lRow.get("TRANSACTION_STATUS").toString();
+			lOrderId = pRow.get("CONTRACT_NUMBER").toString();
+			lPaymentStatus = pRow.get("TRANSACTION_STATUS").toString();
 			if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
 				lBankTransactionId = "";
 			}

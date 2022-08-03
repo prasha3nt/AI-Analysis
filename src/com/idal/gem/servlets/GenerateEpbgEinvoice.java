@@ -107,12 +107,12 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 						lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
 						else
 							lBuyerDetails.put("Pos", buyetGstin);
-					String address = lJsonSellerAddress.optString("flatDoorBlock", " ")
-							+ lJsonSellerAddress.optString("building", " ")
-							+ lJsonSellerAddress.optString("roadStreetPost", " ")
+					String address1 = lJsonSellerAddress.optString("flatDoorBlock", " ")
+							+ lJsonSellerAddress.optString("building", " ");
+					String address2 =lJsonSellerAddress.optString("roadStreetPost", " ")
 							+ lJsonSellerAddress.optString("areaLocality", " ");
-					lBuyerDetails.put("Addr1", address);
-					lBuyerDetails.put("Addr2", address);
+					lBuyerDetails.put("Addr1", address1);
+					lBuyerDetails.put("Addr2", address2);
 					lBuyerDetails.put("Loc", lJsonSellerAddress.optString("townCityDistrict", " "));
 					lBuyerDetails.put("Pin", Integer.valueOf(lJsonSellerAddress.optString("pinCode", " ")));
 					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin))
