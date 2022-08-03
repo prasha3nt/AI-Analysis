@@ -1020,5 +1020,18 @@
 	]]>
 	</query>
 	<!-- END GEMFMT-2049 -->
+	<!-- START GEMFMT-2084 -->>
+	<query name="insert_esign_pdf_validation_history">
+	<![CDATA[ 
+		INSERT INTO `esign_pdf_validation_history`(`filename`, `filepath`, `is_valid`, `is_deleted`, `error_msg`) 
+		VALUES (?,?,?,?,?)
+	]]>
+	</query>
+	<query name="update_esign_pdf_validation_history">
+	<![CDATA[ 
+		UPDATE `esign_pdf_validation_history` SET `is_deleted` = ?, `error_msg` = ?, `try_count` = ? WHERE `id` = ? 
+	]]>
+	</query>
+	<!-- END GEMFMT-2084 -->>
 	
 </queries>

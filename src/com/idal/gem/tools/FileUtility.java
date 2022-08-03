@@ -18,7 +18,9 @@ import java.io.OutputStream;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
@@ -132,6 +134,15 @@ public class FileUtility {
 		}
 		LoggerUtility.printDebugLog(LOGGER, "Leaving copyFile");
 		return true;
+	}
+	
+	public static boolean deleteFile(final String pFilepath) throws IOException, SecurityException, NoSuchFileException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in deleteFile : pFilepath :: %s ", pFilepath);
+		Path lPath = Paths.get(pFilepath);
+		boolean lResult = true;
+		Files.delete(lPath);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving deleteFile");
+		return lResult;
 	}
 
 }

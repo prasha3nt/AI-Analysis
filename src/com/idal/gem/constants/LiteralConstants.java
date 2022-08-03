@@ -71,6 +71,8 @@ public class LiteralConstants {
 	public static final String INPROGRESS = "InProgress";
 	public static final String CHALLAN_NUMBER = "challan_number";
 	public static final String VERIFYORDERPAYMENTTRANSACTIONSTATUS = "VerifyOrderPaymentTransactionStatus";
+	public static final String STR_ONE = "1";
+	public static final String STR_ZERO = "0";
 	
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
