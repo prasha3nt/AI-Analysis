@@ -68,7 +68,7 @@ public class IncidentServiceImpl implements IIncidentService {
 			if (StringUtils.isNotBlank(lFilterString)) {
 				if (lFilterArray.length() != 0) {
 					lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
-					lFilterQuery.append(this.getFilterMap(lFilterArray, lQueryParam));
+					lFilterQuery.append(QueryHelper.getFilterMap(lFilterArray, lQueryParam));
 				} else if (lFilterArray.length() == 0 && StringUtils.isNotBlank(lStartDate) && StringUtils.isNotBlank(lEndDate)) {
 					lQueryParam.add(lStartDate);
 					lQueryParam.add(lEndDate);
@@ -131,45 +131,6 @@ public class IncidentServiceImpl implements IIncidentService {
 
 		lPaginationQuery.append("limit ").append(pStart - 1).append(',').append(pPageSize);
 		return lPaginationQuery.toString();
-	}
-
-	private String getFilterMap(final JSONArray pFilterArray, final List<String> pQueryParam)
-			throws SystemException, JSONException {
-		final StringBuilder lFilterQuery = new StringBuilder();
-		JSONObject lFilterObject;
-		String lFilterColumn;
-		String lFilterValue;
-		String lFilterOperator;
-		String lOperator;
-		final int lSize = pFilterArray.length();
-		for (int i = 0; i < lSize; i++) {
-			lFilterObject = pFilterArray.getJSONObject(i);
-			lFilterColumn = lFilterObject.optString("coloumn");
-			lFilterValue = lFilterObject.optString("value");
-			lFilterOperator = lFilterObject.optString("operator");
-			if (StringUtils.isNotBlank(lFilterColumn) && StringUtils.isNotBlank(lFilterValue)
-					&& StringUtils.isNotBlank(lFilterOperator)) {
-				if (CONTRACT_NUMBER.equalsIgnoreCase(lFilterColumn)) {
-					lFilterQuery.append("B.");
-				}
-				lFilterQuery.append(lFilterColumn);
-				lOperator = StringUtils.addLeftAndRightPadding(StringUtils.getOperator(lFilterOperator), 1, 1, " ");
-				lFilterQuery.append(lOperator);
-				lFilterQuery.append('?');
-				if (" like ".equalsIgnoreCase(lOperator)) {
-					pQueryParam.add("%" + lFilterValue + "%");
-				} else {
-					pQueryParam.add(lFilterValue);
-				}
-
-			} else {
-				throw new SystemException("Invalid filter object");
-			}
-			if (lSize != LiteralConstants.ONE) {
-				lFilterQuery.append(AND_CONNECTOR);
-			}
-		}
-		return lFilterQuery.toString();
 	}
 
 	private JSONArray constructIncidentResponse(final List<HashMap<String, Object>> lDataList) throws JSONException {
@@ -241,7 +202,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				final JSONArray lFilterArray = new JSONArray(lFilterString);
 				if (lFilterArray.length() != 0) {
 					lFilterQuery.append(AND_CONNECTOR);
-					lFilterQuery.append(this.getFilterMap(lFilterArray, lQueryParam));
+					lFilterQuery.append(QueryHelper.getFilterMap(lFilterArray, lQueryParam));
 				}
 			}
 			lCountQuery.append(lFilterQuery.toString());
@@ -307,7 +268,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				final JSONArray lFilterArray = new JSONArray(lFilterString);
 				if (lFilterArray.length() != 0) {
 					lFilterQuery.append(AND_CONNECTOR);
-					lFilterQuery.append(this.getFilterMap(lFilterArray, lQueryParam));
+					lFilterQuery.append(QueryHelper.getFilterMap(lFilterArray, lQueryParam));
 				}
 			}
 			lCountQuery.append(lFilterQuery.toString());

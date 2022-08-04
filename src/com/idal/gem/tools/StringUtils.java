@@ -415,6 +415,12 @@ public class StringUtils {
 		case "contains":
 			lOperator = "like";
 			break;
+		case "less_than_or_equal":
+			lOperator = "<=";
+			break;
+		case "greater_than_or_equal":
+			lOperator = ">=";
+			break;
 		default:
 			throw new SystemException("Invalid operator!!!");
 		}
