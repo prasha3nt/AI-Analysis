@@ -422,7 +422,7 @@ public class QueryHelper {
 			} else {
 				throw new SystemException("Invalid filter object");
 			}
-			if (lSize != LiteralConstants.ONE && i<lSize-1) {
+			if (lSize != LiteralConstants.ONE && i < lSize - 1) {
 				lFilterQuery.append(AND_CONNECTOR);
 			}
 		}
