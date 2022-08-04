@@ -439,4 +439,30 @@ public class UtilWS {
 		String decString = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pEncryptedVaue),ConfigReader.getProperty("FMT_SECRET_KEY")); 
 		return decString;
 	}
+	
+	@POST
+	@Path("/activeDashboardNotifications")
+	public String activeDashboardNotifications(String pNotificationDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in activeDashboardNotifications : " + pNotificationDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		IUtlityWS iUtlityWS = new UtilityWsImpl();
+		try {
+			JSONObject inputJson = new JSONObject(pNotificationDetails);
+			lResponse = iUtlityWS.activeDashboardNotifications(inputJson);
+		} catch (Exception e) {
+			logger.fatal("Exception in activeDashboardNotifications : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Unable to Select Dashboard Notification");
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in activeDashboardNotifications : ", e1);
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Exiting in activeDashboardNotifications : " + lResponse);
+		}
+		return lResponse.toString();
+	}
 }

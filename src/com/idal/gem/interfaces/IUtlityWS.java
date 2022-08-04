@@ -43,4 +43,5 @@ public interface IUtlityWS {
 	public JSONObject updateArxSahayConcent(JSONObject pArxSellerConcent);
 	public Map<String, Object> retrieveClientResponse(JSONObject requestJson, String responseCode,
 			String responseMessage) throws JSONException;
+	public JSONObject activeDashboardNotifications(JSONObject inputJson) throws JSONException;
 }
