@@ -2319,6 +2319,7 @@ public class UtilityWsImpl implements IUtlityWS {
 			String lLanguageType = inputJson.optString("LANGUAGE", "en_us");
 			List<String> lQueryParams = new ArrayList<String>();
 			lQueryParams.add(lLanguageType);
+			lQueryParams.add("DASHBOARDNOTF");
 			String lBulletinQuery = QueryHelper.getQueryByName("select_active_bulletin_notification_for_mobile_app");
 			List<HashMap<String, Object>> lDataList = lLmDataAccessObject.fetchValues(lBulletinQuery, lQueryParams);
 
