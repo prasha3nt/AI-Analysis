@@ -2312,7 +2312,7 @@ public class UtilityWsImpl implements IUtlityWS {
 			logger.debug("Entering in activeDashboardNotifications : inputJson : " + inputJson);
 		}
 		JSONObject lResponse = new JSONObject();
-		
+		List<JSONObject> lListArray =new ArrayList();
 		try {
 			
 			LMDataAccessObject lLmDataAccessObject = new LMDataAccessObject();
@@ -2322,9 +2322,18 @@ public class UtilityWsImpl implements IUtlityWS {
 			lQueryParams.add("DASHBOARDNOTF");
 			String lBulletinQuery = QueryHelper.getQueryByName("select_active_bulletin_notification_for_mobile_app");
 			List<HashMap<String, Object>> lDataList = lLmDataAccessObject.fetchValues(lBulletinQuery, lQueryParams);
-
+			
+			
+			
 			if (StringUtils.isNotEmpty(lDataList)) {
-				lResponse.put("data",lDataList);
+				
+				for (HashMap<String, Object> datalist: lDataList)
+				{
+				JSONObject lJsonObj	=new JSONObject();
+				lJsonObj.put("BULLETIN_MSG", datalist.get("BULLETIN_MSG"));
+				lListArray.add(lJsonObj);
+				}
+				lResponse.put("data",lListArray);
 				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.SUCCESS);
 			}else {
 				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.SUCCESS);
