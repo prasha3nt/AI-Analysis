@@ -1954,7 +1954,7 @@ public class OrderServiceImpl implements IOrderService {
 					lOrderItem.setPdp_url(lResultSet.getString("PDPUrl"));
 					lOrderItem.setFrieght_intensive(lResultSet.getBoolean("frieght_intensive"));
 					lOrderItem.setOffering_type(lResultSet.getString("itemOfferingType"));
-                                        JSONArray lValuesJsonArray = null;
+					JSONArray lValuesJsonArray = null;
 					if (StringUtils.isNotBlank(lResultSet.getString("order_item_rate_sheet"))) {
 						JSONObject lRateSheetDataJson = new JSONObject(lResultSet.getString("order_item_rate_sheet"));
 						if (lRateSheetDataJson.has("rate_sheet_items")
@@ -1962,9 +1962,9 @@ public class OrderServiceImpl implements IOrderService {
 								&& lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0).has("values")
 								&& lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0)
 										.getJSONArray("values") != null) {
-                                                        lValuesJsonArray = new JSONArray();
-							lValuesJsonArray = lRateSheetDataJson.getJSONArray("rate_sheet_items")
-									.getJSONObject(0).getJSONArray("values");
+							lValuesJsonArray = new JSONArray();
+							lValuesJsonArray = lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0)
+									.getJSONArray("values");
 							JSONArray lUpdatedValuesJsonArray = new JSONArray();
 							for (int i = 0; i < lValuesJsonArray.length(); i++) {
 								JSONObject lFilterJson = lValuesJsonArray.getJSONObject(i);
@@ -1986,13 +1986,13 @@ public class OrderServiceImpl implements IOrderService {
 							JSONArray lFilterJsonArray = lSearchDataJson.getJSONObject("service_params")
 									.getJSONArray("filters");
 							JSONArray lUpdatedFilterJsonArray = new JSONArray();
-                                                        JSONArray lDisplayAddon = new JSONArray(); // Array to store intersection-GEMFMT-1638
- 							for (int i = 0; i < lFilterJsonArray.length(); i++) {
+							JSONArray lDisplayAddon = new JSONArray(); // Array to store intersection-GEMFMT-1638
+							for (int i = 0; i < lFilterJsonArray.length(); i++) {
 								JSONObject lFilterJson = lFilterJsonArray.getJSONObject(i);
 								if (lFilterJson.has("type") && !lFilterJson.isNull("type") && lFilterJson.has("values")
 										&& !lFilterJson.isNull("values")) {
 									lUpdatedFilterJsonArray.put(lFilterJson);
-                                                                        // GEMFMT-1638
+									// GEMFMT-1638
 									if (lFilterJson.getString("type").equalsIgnoreCase("addon")
 											&& !(lFilterJson.getJSONArray("values").optString(0).equalsIgnoreCase("false"))
 												&& !(lFilterJson.getJSONArray("values").optString(0).equalsIgnoreCase(""))) {
@@ -2014,7 +2014,6 @@ public class OrderServiceImpl implements IOrderService {
 								}
 							}
 							lOrderItem.setDisplayAddon((JsonArray) new JsonParser().parse(lDisplayAddon.toString()));
-				
 							lSearchDataJson.getJSONObject("service_params").put("filters", lUpdatedFilterJsonArray);
 						}
 						lOrderItem.setSearch_data(new JsonParser().parse(lSearchDataJson.toString()));
@@ -2625,50 +2624,7 @@ public class OrderServiceImpl implements IOrderService {
 					}
 				}
 				lConsignees.put(lConsigneeArxId, lConsignee);
-				lShipments.put(shipmentNumber, lShipment);
-
-				/*
-				 * String lOrderAmendmentDetailsId =
-				 * lResultSet.getString("order_amendment_details_id"); if
-				 * (StringUtils.isNotBlank(lOrderAmendmentDetailsId)) { OrderAmendmentDetails
-				 * lOrderAmendmentDetails = new OrderAmendmentDetails(); if
-				 * (lOrderAmendmentDetailsMap.get(lOrderAmendmentDetailsId) == null) {
-				 * lOrderAmendmentDetails.setId(lOrderAmendmentDetailsId);
-				 * lOrderAmendmentDetails.setContractNumber(lResultSet.getString(
-				 * "contract_number"));
-				 * lOrderAmendmentDetails.setMkpReferenceId(lResultSet.getString(
-				 * "mkp_reference_id")); if
-				 * ("-1".equalsIgnoreCase(lOrderAmendmentDetails.getMkpReferenceId()) &&
-				 * "1".equalsIgnoreCase(lResultSet.getString("seller_accepted")) &&
-				 * (lResultSet.getString("amendment_accepted_by_buyer") == null ||
-				 * lResultSet.getString("amendment_accepted_by_buyer").equalsIgnoreCase(""))) {
-				 * isAmendment = false;
-				 * lOrderAmendmentDetails.setAmendmentStatus("Waiting for buyer approval"); }
-				 * else { if (lResultSet.getString("amendment_accepted_by_buyer") != null &&
-				 * lResultSet.getString("amendment_accepted_by_buyer").equalsIgnoreCase("0")) {
-				 * lOrderAmendmentDetails.setAmendmentAcceptedByBuyer(false);
-				 * lOrderAmendmentDetails.setAmendmentStatus("Rejected"); } else if
-				 * (lResultSet.getString("amendment_accepted_by_buyer") != null &&
-				 * lResultSet.getString("amendment_accepted_by_buyer").equalsIgnoreCase("1")) {
-				 * lOrderAmendmentDetails.setAmendmentAcceptedByBuyer(true);
-				 * lOrderAmendmentDetails.setAmendmentStatus("Accepted"); }
-				 * lOrderAmendmentDetails.setRejectedReason(lResultSet.getString(
-				 * "amendment_rejected_reason")); }
-				 * lOrderAmendmentDetails.setAmendmentNumber(lResultSet.getString(
-				 * "amendment_number")); lOrderAmendmentDetails
-				 * .setAmendmentInitiatedDate(lResultSet.getDate("amendment_initiated_date"));
-				 * lOrderAmendmentDetails.setAmendmentInitiatedBy(lResultSet.getString(
-				 * "amendment_initiated_by"));
-				 * lOrderAmendmentDetails.setAmendmentType(lResultSet.getString(
-				 * "order_amendment_type"));
-				 * lOrderAmendmentDetails.setAmendmentLetterUrl(lResultSet.getString(
-				 * "amendment_letter_url"));
-				 * lOrderAmendmentDetails.setSellerAccepted(lResultSet.getString(
-				 * "seller_accepted")); } else { lOrderAmendmentDetails =
-				 * lOrderAmendmentDetailsMap.get(lOrderAmendmentDetailsId); }
-				 * lOrderAmendmentDetailsMap.put(lOrderAmendmentDetailsId,
-				 * lOrderAmendmentDetails); }
-				 */
+				lShipments.put(shipmentNumber, lShipment);				
 				lOrder.setAmendment(isAmendment);
 			}
 			for (Entry<String, Consignee> e : lConsignees.entrySet()) {
@@ -3402,7 +3358,8 @@ public class OrderServiceImpl implements IOrderService {
 								if(lJsonEntity.has("entityDescr")){
 									seller.setOrganizationName(lJsonEntity.getString("entityDescr"));
 								}
-								if(lJsonEntity.has("entityEnv")) {
+								if(lJsonEntity.has("entityEnv"))
+								{
 									JSONObject entityEnv = lJsonEntity.getJSONObject("entityEnv");
 									if(entityEnv.has("is_cpse")) {
 										seller.setIsCpse(entityEnv.getString("is_cpse").equalsIgnoreCase("Y") ? "1" : "0");
@@ -8265,17 +8222,17 @@ public class OrderServiceImpl implements IOrderService {
 							lOrderAmendmentDetails.setMkpReferenceId(lResultSet.get("mkp_reference_id").toString());
 							if ("-1".equalsIgnoreCase(lOrderAmendmentDetails.getMkpReferenceId())
 									&& "1".equalsIgnoreCase(lResultSet.get("seller_accepted").toString())
-									&& (lResultSet.get("amendment_accepted_by_buyer") == null
-											|| lResultSet.get("amendment_accepted_by_buyer").toString().equalsIgnoreCase(""))) {
+									&& (lResultSet.get("is_amendment_accepted_by_buyer") == null
+											|| lResultSet.get("is_amendment_accepted_by_buyer").toString().equalsIgnoreCase(""))) {
 								isAmendment = false;
 								lOrderAmendmentDetails.setAmendmentStatus("Waiting for buyer approval");
 							} else {
-								if (lResultSet.get("amendment_accepted_by_buyer") != null
-										&& lResultSet.get("amendment_accepted_by_buyer").toString().equalsIgnoreCase("0")) {
+								if (lResultSet.get("is_amendment_accepted_by_buyer") != null
+										&& lResultSet.get("is_amendment_accepted_by_buyer").toString().equalsIgnoreCase("0")) {
 									lOrderAmendmentDetails.setAmendmentAcceptedByBuyer(false);
 									lOrderAmendmentDetails.setAmendmentStatus("Rejected");
-								} else if (lResultSet.get("amendment_accepted_by_buyer") != null
-										&& lResultSet.get("amendment_accepted_by_buyer").toString().equalsIgnoreCase("1")) {
+								} else if (lResultSet.get("is_amendment_accepted_by_buyer") != null
+										&& lResultSet.get("is_amendment_accepted_by_buyer").toString().equalsIgnoreCase("1")) {
 									lOrderAmendmentDetails.setAmendmentAcceptedByBuyer(true);
 									lOrderAmendmentDetails.setAmendmentStatus("Accepted");
 								}
@@ -8321,10 +8278,9 @@ public class OrderServiceImpl implements IOrderService {
 						OrderAmendmentDetails lOrderAmendmentDetails = new OrderAmendmentDetails();
 							if ("-1".equalsIgnoreCase(lOrderAmendmentDetails.getMkpReferenceId())
 									&& "1".equalsIgnoreCase(lResultSet.get("seller_accepted").toString())
-									&& (lResultSet.get("amendment_accepted_by_buyer") == null
-											|| lResultSet.get("amendment_accepted_by_buyer").toString().equalsIgnoreCase(""))) {
+									&& (lResultSet.get("is_amendment_accepted_by_buyer") == null
+											|| lResultSet.get("is_amendment_accepted_by_buyer").toString().equalsIgnoreCase(""))) {
 								isAmendment = false;
-								break;
 							} 						
 						}
 					}
