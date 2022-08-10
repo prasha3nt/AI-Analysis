@@ -1022,7 +1022,7 @@
 		update order_amendment_details set seller_accepted = ? , seller_response = ? where id = ?; 
 	]]>
 	</query>
-	<!-- START GEMFMT-2084 -->>
+	<!-- START GEMFMT-2084 -->
 	<query name="insert_esign_pdf_validation_history">
 	<![CDATA[ 
 		INSERT INTO `esign_pdf_validation_history`(`filename`, `filepath`, `is_valid`, `is_deleted`, `error_msg`) 
@@ -1034,7 +1034,7 @@
 		UPDATE `esign_pdf_validation_history` SET `is_deleted` = ?, `error_msg` = ?, `try_count` = ? WHERE `id` = ? 
 	]]>
 	</query>
-	<!-- END GEMFMT-2084 -->>
+	<!-- END GEMFMT-2084 -->
 	<!-- END GEMFMT-2049 -->
 	<!-- GEMFMT-1793 -->
 	<query name="select_epbg_details_for_admin">
