@@ -1967,3 +1967,18 @@ AUTO_INCREMENT=1
 ----------------------------GEMFMT-2127 India Post ----------------------
 ALTER TABLE `india_post_booking` ADD COLUMN `booking_type` VARCHAR(6) AFTER `booking_status`;
 -------------------------------------------------------------------------
+
+----------------------------GEMFMT-2084----------------------------------
+INSERT INTO `configproperties` (`number`, `key`, `value`, `isCached`, `isActive`) VALUES (212, 'ESIGN_PDF_VALIDATION_URL', 'http://esignapi-preprod.gemuat.gov.in:8380/esignservice/api/pdfcheck', 'Y', 'Y');
+
+CREATE TABLE IF NOT EXISTS `esign_pdf_validation_history` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `filename` varchar(255) NOT NULL,
+  `filepath` varchar(1000) NOT NULL,
+  `is_valid` tinyint(1) NOT NULL,
+  `is_deleted` tinyint(1) NOT NULL,
+  `error_msg` varchar(255) DEFAULT NULL,
+  `try_count` tinyint NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`)
+);
+----------------------------GEMFMT-2084----------------------------------
