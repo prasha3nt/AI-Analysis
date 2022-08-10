@@ -1289,4 +1289,88 @@ public class MailNotificationUtility {
 			LOGGER.fatal("Exception in notifySellerForAmendment: ", ex);
 		}
 	}
+
+	//GEMFMT-1720 starts
+	public static void notifySellerForAmendmentAcceptedByBuyer(String pContractNumber, String pAmendmentType,
+			String pAmendmentNumber) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in notifySellerForAmendmentAcceptedByBuyer" + pContractNumber);
+		try {
+			IOrderService lIOrderService = new OrderServiceImpl();
+			Order lOrder = lIOrderService.getOrder(pContractNumber);
+			JSONObject payLoadData = new JSONObject();
+			payLoadData.put("Contract_No", pContractNumber);
+			payLoadData.put("amendment_number", pAmendmentNumber);
+			
+			if (pAmendmentType.equalsIgnoreCase("DPRefixation"))
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+						MailEventConstants.BUYER_ACCEPTS_AMENDMENT_DP_REFIXATION_EMAIL_EVENT_ID, "BuyerAcceptAmendmentDPRefixation",
+						pContractNumber);
+			else if (pAmendmentType.equalsIgnoreCase("DPPerformanceCumExtension"))
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+						MailEventConstants.BUYER_ACCEPTS_AMENDMENT_DP_PERFORMANCE_CUM_EXTENSION_EMAIL_EVENT_ID, "BuyerAcceptAmendmentDPPerformanceCumExtension",
+						pContractNumber);
+		}
+		catch (Exception ex) {
+			LOGGER.fatal("Exception in notifySellerForAmendmentAcceptedByBuyer: ", ex);
+		}
+	}
+	
+	public static void notifySellerForAmendmentRejectedByBuyer(String pContractNumber, String pAmendmentType) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in notifySellerForAmendmentRejectedByBuyer" + pContractNumber);
+		try {
+			IOrderService lIOrderService = new OrderServiceImpl();
+			Order lOrder = lIOrderService.getOrder(pContractNumber);
+			JSONObject payLoadData = new JSONObject();
+			payLoadData.put("Contract_No", pContractNumber);
+			
+			if (pAmendmentType.equalsIgnoreCase("DPRefixation"))
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+						MailEventConstants.BUYER_REJECTS_AMENDMENT_DP_REFIXATION_EMAIL_EVENT_ID, "BuyerRejectAmendmentDPRefixation",
+						pContractNumber);
+			else if (pAmendmentType.equalsIgnoreCase("DPPerformanceCumExtension"))
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+						MailEventConstants.BUYER_REJECTS_AMENDMENT_DP_PERFORMANCE_CUM_EXTENSION_EMAIL_EVENT_ID, "BuyerRejectAmendmentDPPerformanceCumExtension",
+						pContractNumber);
+		}
+		catch (Exception ex) {
+			LOGGER.fatal("Exception in notifySellerForAmendmentRejectedByBuyer: ", ex);
+		}
+	}
+	//GEMFMT-1720 ends
+		//GEMFMT-2012 START
+		public static void generateEInvoiceNotification(JSONObject pInputParams) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Entering in generateEInvoiceNotification + ", pInputParams);
+			}
+			try {
+				String lEventId = "";
+				JSONObject lPaymentDetailJson = new JSONObject();
+				JSONArray lRecipientArray = getRecipientArray(
+						new OrderServiceImpl().getOrder(pInputParams.getString("order_number")),
+						WorkflowConstants.SELLER);
+				if(pInputParams.optString("isAmcApplicable").equalsIgnoreCase("Y")) {
+					lPaymentDetailJson.put("irn", pInputParams.getString("irn"));
+					lPaymentDetailJson.put("amcFY", pInputParams.getString("amcFY"));
+					String pNotificationAction=WorkflowConstants.IRN_GENERATED_FOR_AMC_CHARGES_NOTIFICATION_ACTION;
+					lEventId = MailEventConstants.IRN_GENERATED_FOR_AMC_EVENT_ID;
+					sendMail(lPaymentDetailJson, lRecipientArray, lEventId, pNotificationAction,
+							pInputParams.getString("order_number"));
+				}
+				else if(pInputParams.optString("isTcApplicable").equalsIgnoreCase("Y")) {
+					lPaymentDetailJson.put("irn", pInputParams.getString("irn"));
+					lPaymentDetailJson.put("order_number", pInputParams.getString("order_number"));
+					String pNotificationAction=WorkflowConstants.IRN_GENERATED_FOR_TRANSACTION_CHARGES_NOTIFICATION_ACTION;
+					lEventId = MailEventConstants.IRN_GENERATED_FOR_TRANSACTION_CHARGES_EVENT_ID;
+					sendMail(lPaymentDetailJson, lRecipientArray, lEventId, pNotificationAction,
+							pInputParams.getString("order_number"));
+				} 
+				
+			} catch (Exception exception) {
+				LOGGER.debug("Exception in generateEInvoiceNotification : ", exception);
+			}
+		}
+		
+		//GEMFMT-2012 END
 }

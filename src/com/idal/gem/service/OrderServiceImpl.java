@@ -8225,17 +8225,17 @@ public class OrderServiceImpl implements IOrderService {
 							lOrderAmendmentDetails.setMkpReferenceId(lResultSet.get("mkp_reference_id").toString());
 							if ("-1".equalsIgnoreCase(lOrderAmendmentDetails.getMkpReferenceId())
 									&& "1".equalsIgnoreCase(lResultSet.get("seller_accepted").toString())
-									&& (lResultSet.get("amendment_accepted_by_buyer") == null
-											|| lResultSet.get("amendment_accepted_by_buyer").toString().equalsIgnoreCase(""))) {
+									&& (lResultSet.get("is_amendment_accepted_by_buyer") == null
+											|| lResultSet.get("is_amendment_accepted_by_buyer").toString().equalsIgnoreCase(""))) {
 								isAmendment = false;
 								lOrderAmendmentDetails.setAmendmentStatus("Waiting for buyer approval");
 							} else {
-								if (lResultSet.get("amendment_accepted_by_buyer") != null
-										&& lResultSet.get("amendment_accepted_by_buyer").toString().equalsIgnoreCase("0")) {
+								if (lResultSet.get("is_amendment_accepted_by_buyer") != null
+										&& lResultSet.get("is_amendment_accepted_by_buyer").toString().equalsIgnoreCase("0")) {
 									lOrderAmendmentDetails.setAmendmentAcceptedByBuyer(false);
 									lOrderAmendmentDetails.setAmendmentStatus("Rejected");
-								} else if (lResultSet.get("amendment_accepted_by_buyer") != null
-										&& lResultSet.get("amendment_accepted_by_buyer").toString().equalsIgnoreCase("1")) {
+								} else if (lResultSet.get("is_amendment_accepted_by_buyer") != null
+										&& lResultSet.get("is_amendment_accepted_by_buyer").toString().equalsIgnoreCase("1")) {
 									lOrderAmendmentDetails.setAmendmentAcceptedByBuyer(true);
 									lOrderAmendmentDetails.setAmendmentStatus("Accepted");
 								}
@@ -8281,10 +8281,9 @@ public class OrderServiceImpl implements IOrderService {
 						OrderAmendmentDetails lOrderAmendmentDetails = new OrderAmendmentDetails();
 							if ("-1".equalsIgnoreCase(lOrderAmendmentDetails.getMkpReferenceId())
 									&& "1".equalsIgnoreCase(lResultSet.get("seller_accepted").toString())
-									&& (lResultSet.get("amendment_accepted_by_buyer") == null
-											|| lResultSet.get("amendment_accepted_by_buyer").toString().equalsIgnoreCase(""))) {
+									&& (lResultSet.get("is_amendment_accepted_by_buyer") == null
+											|| lResultSet.get("is_amendment_accepted_by_buyer").toString().equalsIgnoreCase(""))) {
 								isAmendment = false;
-								break;
 							} 						
 						}
 					}
