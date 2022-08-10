@@ -34,4 +34,6 @@ public interface IEsignService {
 	public JSONObject eSignRequestOrderAcceptance(String pRequest);
 
 	public JSONObject getEsignedResponseOrderAcceptance(String pRequest);
+	
+	public JSONObject validatePdf(String pRequest);
 }

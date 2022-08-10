@@ -905,4 +905,28 @@
 		select sum(total_value) as totalAmount from `ot_seller_amc_ledger_master` where pan_number = ? and amc_fy = ? and is_active = ?
 	]]>
 	</query>
+	<!-- START GEMFMT-2084 -->
+	<query name="insert_esign_pdf_validation_history">
+	<![CDATA[ 
+		INSERT INTO `esign_pdf_validation_history`(`filename`, `filepath`, `is_valid`, `is_deleted`, `error_msg`) 
+		VALUES (?,?,?,?,?)
+	]]>
+	</query>
+	<query name="update_esign_pdf_validation_history">
+	<![CDATA[ 
+		UPDATE `esign_pdf_validation_history` SET `is_deleted` = ?, `error_msg` = ?, `try_count` = ? WHERE `id` = ? 
+	]]>
+	</query>
+	<!-- END GEMFMT-2084 -->
+	<query name="get_epbg_tds_details">
+	<![CDATA[
+		select distinct a.challan_number, a.gem_challan_number, c.invoice_number, b.tds_certificate_document_path from ot_challan_master a inner join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number inner join ot_payment_transaction c on c.PAYMENT_ID = a.PAYMENT_ID 
+		where b.tds_fy = ? and b.organization_id = ? and month(b.createdOn) between ? and ? and b.is_tds_applicable = ? and b.is_active = ?
+	]]>
+	</query>
+	<query name="select_epbg_tds_certificate_document_path_by_payment_id">
+	<![CDATA[
+		select tds_certificate_document_path from ot_seller_tds_ledger_master where payment_id = ?
+	]]>
+	</query>
 </queries>

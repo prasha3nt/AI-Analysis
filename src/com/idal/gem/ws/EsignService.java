@@ -18,6 +18,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.idal.gem.constants.ErrorMessageConstants;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IEsignService;
 import com.idal.gem.service.EsignServiceImpl;
@@ -242,6 +243,35 @@ public class EsignService {
 		}
 		LoggerUtility.printDebugLog(LOGGER, "leaving EsignService getEsignedOrderAcceptanceResponse :: response ::  %s",
 				pRequest);
+		return lResponse.toString();
+	}
+	
+	/**
+	 * To send upload PDF file path to Esign system to validate the PDF 
+	 * order acceptance (digitally signing a contract)
+	 * @param pContractNumber?(To find the corrent PDF)
+	 * @return 
+	 * @throws JSONException 
+	 */
+	@POST
+	@Path("/validatePdf")
+	public String validatePdf(final String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in validatePdf :: %s", pRequest);
+		JSONObject lResponse = new JSONObject();
+		if (StringUtils.isNotBlank(pRequest)) {
+				final IEsignService lIEserviceService = new EsignServiceImpl();
+				lResponse = lIEserviceService.validatePdf(pRequest);
+		} else {
+			try {
+				lResponse.put(LiteralConstants.STATUS, false);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
+			} catch (JSONException e) {
+				LOGGER.fatal(String.format("JSONException in EsignService validatePdf  %s",
+						e.getMessage()));
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving EsignService validatePdf :: response ::  %s",
+				lResponse);
 		return lResponse.toString();
 	}
 }
