@@ -33,6 +33,7 @@ import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.service.UtilityWsImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
+import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
@@ -103,12 +104,22 @@ public class GenerateEinvoice extends HttpServlet {
 					lBuyerDetails.put("Gstin", lJsonSellerAddress.optString("gstin", "-"));
 					lBuyerDetails.put("LglNm", lOrder.getSeller().getOrganizationName());
 					lBuyerDetails.put("TrdNm", lOrder.getSeller().getOrganizationName());
+					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin))
 					lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
-					lBuyerDetails.put("Addr1", lOrder.getSeller().getAddress());
-					lBuyerDetails.put("Addr2", lOrder.getSeller().getAddress());
+					else
+						lBuyerDetails.put("Pos", buyetGstin);
+					String address1 = lJsonSellerAddress.optString("flatDoorBlock", " ")
+							+ lJsonSellerAddress.optString("building", " ");
+					String address2 =lJsonSellerAddress.optString("roadStreetPost", " ")
+							+ lJsonSellerAddress.optString("areaLocality", " ");
+					lBuyerDetails.put("Addr1", address1);
+					lBuyerDetails.put("Addr2", address2);
+					lBuyerDetails.put("Pin", Integer.valueOf(lJsonSellerAddress.optString("pinCode", " ")));
 					lBuyerDetails.put("Loc", lJsonSellerAddress.optString("townCityDistrict", " "));
-					lBuyerDetails.put("Pin", Integer.valueOf(lOrder.getSeller().getZip()));
+					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin))
 					lBuyerDetails.put("Stcd", buyetGstin.substring(0, 2));
+					else
+						lBuyerDetails.put("Stcd", buyetGstin);
 					lBuyerDetails.put("Ph", lJsonSellerAddress.optString("mobileNo", " "));
 					lBuyerDetails.put("Em", lJsonSellerAddress.optString("emailId", " "));
 
@@ -133,21 +144,13 @@ public class GenerateEinvoice extends HttpServlet {
 							? "Y"
 							: "N";
 					String lStrTcDetails = lDataList.get(i).get("tc_details").toString();
-					BigDecimal lHundread = new BigDecimal(100);
 					JSONObject lTcDetailsJson = new JSONObject();
 					if (StringUtils.isNotBlank(lStrTcDetails) && !lStrTcDetails.equalsIgnoreCase("-1")) {
 						lTcDetailsJson = new JSONObject(lStrTcDetails);
 					}
-					JSONObject invoiceTemplateJson = new JSONObject();
-					BigDecimal lPercentageCharge = null;
-					BigDecimal lPercentageCGST = null;
-					BigDecimal lPercentageSGST = null;
-					BigDecimal lPercentageIGST = null;
-					BigDecimal lPercentageCESS = null;
 					BigDecimal lCGST = null;
 					BigDecimal lSGST = null;
 					BigDecimal lIGST = null;
-					BigDecimal lCESS = null;
 					BigDecimal lTransactionCharge = null;
 					BigDecimal lTotalTransactionCharge = null;
 					BigDecimal lEinvoiceTotalTransactionCharge = new BigDecimal("0.00");
@@ -157,16 +160,6 @@ public class GenerateEinvoice extends HttpServlet {
 						JSONObject lNetTransactionDetails = lTcDetailsJson.getJSONObject("net_transaction_details");
 						if (lIsTcApplicable.equalsIgnoreCase("Y")) {
 							JSONObject lOrderTcDetailsJson = lTcDetailsJson.getJSONObject("order_transaction_details");
-							lPercentageCharge = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CHARGE").toString())
-									.multiply(lHundread).setScale(2);
-							lPercentageCGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CSGT").toString())
-									.multiply(lHundread).setScale(2);
-							lPercentageSGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_SGST").toString())
-									.multiply(lHundread).setScale(2);
-							lPercentageIGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_IGST").toString())
-									.multiply(lHundread).setScale(2);
-							lPercentageCESS = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CESS").toString())
-									.multiply(lHundread).setScale(2);
 							lTransactionCharge = new BigDecimal(
 									lOrderTcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2,
 											BigDecimal.ROUND_HALF_EVEN);
@@ -176,16 +169,18 @@ public class GenerateEinvoice extends HttpServlet {
 									BigDecimal.ROUND_HALF_EVEN);
 							lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2,
 									BigDecimal.ROUND_HALF_EVEN);
-							lCESS = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2,
-									BigDecimal.ROUND_HALF_EVEN);
 							if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
 							lTotalTransactionCharge = new BigDecimal(
 									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
 							}
 							else {
+								if(lOrderTcDetailsJson.has("TDS_AMOUNT"))
 								lTotalTransactionCharge = new BigDecimal(
 										lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2,
 												BigDecimal.ROUND_HALF_EVEN);
+								else
+									lTotalTransactionCharge = new BigDecimal(
+											lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
 							}
 							lEinvoiceTotalTransactionCharge = lTotalTransactionCharge;
 							JSONObject eInvoiceItemJson = new JSONObject();
@@ -288,6 +283,17 @@ public class GenerateEinvoice extends HttpServlet {
 								logger.debug("Order Number :: ", lOrder);
 								lOrder.setWfAction("paymentSuccessful");
 								generatePaymentReceipt.execute(lOrder);
+								String amcFY="";
+								if(lIsAmcApplicable.equalsIgnoreCase("Y")) {
+									amcFY=DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
+								}
+								JSONObject lInputParms= new JSONObject();
+								lInputParms.put("irn", lIrn);
+								lInputParms.put("order_number", lDataList.get(i).get("contract_number").toString());
+								lInputParms.put("amcFY", amcFY);
+								lInputParms.put("isTcApplicable", lIsTcApplicable);
+								lInputParms.put("isAmcApplicable", lIsAmcApplicable);
+								MailNotificationUtility.generateEInvoiceNotification(lInputParms);
 						  }
 						  
 					  }

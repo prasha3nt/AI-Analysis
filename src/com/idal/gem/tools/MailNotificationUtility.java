@@ -1339,4 +1339,38 @@ public class MailNotificationUtility {
 		}
 	}
 	//GEMFMT-1720 ends
+		//GEMFMT-2012 START
+		public static void generateEInvoiceNotification(JSONObject pInputParams) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Entering in generateEInvoiceNotification + ", pInputParams);
+			}
+			try {
+				String lEventId = "";
+				JSONObject lPaymentDetailJson = new JSONObject();
+				JSONArray lRecipientArray = getRecipientArray(
+						new OrderServiceImpl().getOrder(pInputParams.getString("order_number")),
+						WorkflowConstants.SELLER);
+				if(pInputParams.optString("isAmcApplicable").equalsIgnoreCase("Y")) {
+					lPaymentDetailJson.put("irn", pInputParams.getString("irn"));
+					lPaymentDetailJson.put("amcFY", pInputParams.getString("amcFY"));
+					String pNotificationAction=WorkflowConstants.IRN_GENERATED_FOR_AMC_CHARGES_NOTIFICATION_ACTION;
+					lEventId = MailEventConstants.IRN_GENERATED_FOR_AMC_EVENT_ID;
+					sendMail(lPaymentDetailJson, lRecipientArray, lEventId, pNotificationAction,
+							pInputParams.getString("order_number"));
+				}
+				else if(pInputParams.optString("isTcApplicable").equalsIgnoreCase("Y")) {
+					lPaymentDetailJson.put("irn", pInputParams.getString("irn"));
+					lPaymentDetailJson.put("order_number", pInputParams.getString("order_number"));
+					String pNotificationAction=WorkflowConstants.IRN_GENERATED_FOR_TRANSACTION_CHARGES_NOTIFICATION_ACTION;
+					lEventId = MailEventConstants.IRN_GENERATED_FOR_TRANSACTION_CHARGES_EVENT_ID;
+					sendMail(lPaymentDetailJson, lRecipientArray, lEventId, pNotificationAction,
+							pInputParams.getString("order_number"));
+				} 
+				
+			} catch (Exception exception) {
+				LOGGER.debug("Exception in generateEInvoiceNotification : ", exception);
+			}
+		}
+		
+		//GEMFMT-2012 END
 }
