@@ -119,7 +119,8 @@ public class OemService {
 	@Path("/updateSubscriptionPaymentStatusByJsonResponse")
 	public String updateSubscriptionPaymentStatusByJsonResponse(String pInputDetails) {
 		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in updateSubscriptionPaymentStatusByJsonResponse : pInputDetails : " + pInputDetails);
+			LOGGER.debug(
+					"Entering in updateSubscriptionPaymentStatusByJsonResponse : pInputDetails : " + pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pInputDetails)) {
@@ -209,7 +210,7 @@ public class OemService {
 			return lResponse.build();
 		}
 	}
-	
+
 	@POST
 	@Path("/getOemSubscriptionDetailsByArxId")
 	public String getOemSubscriptionDetailsByArxId(String pOemSubscriptionDetails) throws JSONException {
@@ -235,37 +236,35 @@ public class OemService {
 		}
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/getOemTdsFy")
 	public String getOemTdsFy(String pRequestData) {
-		
-			LoggerUtility.printDebugLog(LOGGER, "Entering in getOemTdsFy with value %s", pRequestData);
-		
-		
+
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemTdsFy with value %s", pRequestData);
+
 		JSONObject lResponse = new JSONObject();
 		IOemService lIOemService = new OemServiceImpl();
 		lResponse = lIOemService.getOemTdsFy(pRequestData);
-		
+
 		LoggerUtility.printDebugLog(LOGGER, "leaving getOemTdsFy with response: %s", lResponse);
 		return lResponse.toString();
 	}
 
-
 	@POST
 	@Path("/getOemFyTdsdetails")
 	public String getOemFyTdsdetails(String pRequestData) {
-		
+
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemFyTdsdetails with value %s", pRequestData);
-		
+
 		JSONObject lResponse = new JSONObject();
 		IOemService lIOemService = new OemServiceImpl();
 		lResponse = lIOemService.getOemFyTdsDetails(pRequestData);
-		
-			LoggerUtility.printDebugLog(LOGGER, "leaving getOemUploadTdsdetails with resposen: %s", lResponse);
+
+		LoggerUtility.printDebugLog(LOGGER, "leaving getOemUploadTdsdetails with resposen: %s", lResponse);
 		return lResponse.toString();
 	}
-	
+
 	/* GEMFMT-1878 */
 	@GET
 	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
@@ -281,5 +280,20 @@ public class OemService {
 			return lResponse.build();
 		}
 	}
-	
+
+	/* OEM Automation GEMFMT-1945 */
+	@POST
+	@Path("/getOemSubscriptionDetailsForAdmin")
+	public String getOemSubscriptionDetailsForAdmin(String pRequestData) throws SystemException, JSONException {
+
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemSubscriptionPaymentDetails %s", pRequestData);
+
+		IOemService lIOemService = new OemServiceImpl();
+		JSONObject lResponse = lIOemService.getOemSubscriptionPaymentDetails(pRequestData);
+
+		LoggerUtility.printDebugLog(LOGGER, "leaving getOemSubscriptionPaymentDetails with response: %s", lResponse);
+		return lResponse.toString();
+	}
+	/* OEM Automation GEMFMT-1945 */
+
 }
