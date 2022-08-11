@@ -483,7 +483,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								&& lEntityJson.getString("parentId").equalsIgnoreCase("SellerOrg")) {
 							JSONObject lEntityEnvJson = lEntityJson.getJSONObject("entityEnv");
 							if(lEntityEnvJson != null && lEntityEnvJson.has("CONSTITUTION_OF_FIRM") && StringUtils.isNotBlank(lEntityEnvJson.getString("CONSTITUTION_OF_FIRM"))
-									&& (lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("NRLM") || lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("government"))) {
+									&& (lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("NRLM") || lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("government") || lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("odop_nodal"))) {
 								lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
