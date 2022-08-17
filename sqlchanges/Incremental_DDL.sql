@@ -1966,7 +1966,19 @@ AUTO_INCREMENT=1
 
 ----------------------------GEMFMT-2127 India Post ----------------------
 ALTER TABLE `india_post_booking` ADD COLUMN `booking_type` VARCHAR(6) AFTER `booking_status`;
--------------------------------------------------------------------------
+-----------------------------------------------------------
+
+----------------------------GEMFMT-2127/ modification for GEMFMT-2167 India Post ----------------------
+CREATE TABLE `india_post_tracking` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `article_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `tracking_data` text,
+  `tracking_date` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) USING BTREE
+);
+
+INSERT INTO `india_post_tracking` (`article_id`,`tracking_data`,`tracking_date`) SELECT `article_id`,`trackingData`,`trackingDate` FROM `india_post_booking`;
+-----------------------------------------------------------------
 
 ----------------------------GEMFMT-2084----------------------------------
 INSERT INTO `configproperties` (`number`, `key`, `value`, `isCached`, `isActive`) VALUES (212, 'ESIGN_PDF_VALIDATION_URL', 'http://esignapi-preprod.gemuat.gov.in:8380/esignservice/api/pdfcheck', 'Y', 'Y');
