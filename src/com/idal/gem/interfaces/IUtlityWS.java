@@ -41,4 +41,5 @@ public interface IUtlityWS {
 	public JSONObject doCreateServiceLogs(String pInputDetails);
 	public Map<String, Object> retrieveClientResponse(JSONObject requestJson, String responseCode,
 			String responseMessage) throws JSONException;
+	public JSONObject activeDashboardNotifications(JSONObject inputJson) throws JSONException;
 }

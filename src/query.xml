@@ -929,4 +929,10 @@
 		select tds_certificate_document_path from ot_seller_tds_ledger_master where payment_id = ?
 	]]>
 	</query>
+	<query name="select_active_bulletin_notification_for_mobile_app">
+	<![CDATA[
+		SELECT BULLETIN_MSG FROM CT_BULLETIN_MB WHERE BULLETIN_ENABLED_IND ='Y' AND (BULLETIN_FROMDATE IS NULL OR DATE(BULLETIN_FROMDATE) <= DATE(NOW())) AND (BULLETIN_TODATE IS NULL OR DATE(BULLETIN_TODATE) >= DATE(NOW()))
+	AND LANGUAGE = ? AND BULLETIN_TITLE= ? ORDER BY BULLETIN_ID DESC
+	]]>
+	</query>
 </queries>
