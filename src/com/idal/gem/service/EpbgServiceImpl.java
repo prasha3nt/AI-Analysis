@@ -3118,7 +3118,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				lFilterQuery.append(QueryHelper.getFilterMap(lFilterArray, lQueryParam));
 			}
 				
-				final StringBuilder lSelectQuery = new StringBuilder(100);// change name
+				final StringBuilder lSelectQuery = new StringBuilder(100);
 				lSelectQuery.append(QueryHelper.getQueryByName("select_epbg_details_for_admin"));
 				lSelectQuery.append(lFilterQuery).append(" GROUP BY b.payment_id").append(" limit ").append(lStart-1).append(',')
 						.append(lNoOfRecords);
@@ -3136,7 +3136,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			LOGGER.fatal("Exception in epbgDetailsForAdmin : error: " , e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error while fetching the details");// change in error message 
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error while fetching the details"); 
 			} catch (JSONException e1) {
 				LOGGER.fatal("JSONException in epbgDetailsForAdmin ::  " , e1);
 			}

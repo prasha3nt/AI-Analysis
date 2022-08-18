@@ -46,6 +46,7 @@ import com.idal.gem.entities.Amount;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Freight;
 import com.idal.gem.entities.Order;
+import com.idal.gem.entities.OrderDeliverySlotDetails;
 import com.idal.gem.entities.OrderItem;
 import com.idal.gem.entities.PaymentPlan;
 import com.idal.gem.entities.Shipment;
@@ -61,6 +62,7 @@ import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.JSONUtility;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.MessageConstants;
 import com.idal.gem.tools.QueryHelper;
@@ -83,12 +85,12 @@ import com.sun.jersey.api.client.ClientResponse.Status;
  */
 public class ShipmentServiceImpl implements IShipmentService {
 
-	private static final Logger logger = LogManager.getLogger(ShipmentServiceImpl.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(ShipmentServiceImpl.class.getName());
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	public JSONObject updateShipment(Shipment pShipment,Connection pConnnection) throws SystemException, JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in updateShipment :: pShipment :: " + pShipment);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in updateShipment :: pShipment :: " + pShipment);
 		}
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -219,8 +221,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 			throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
 		}
 
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving updateShipment :: lResponse :: " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving updateShipment :: lResponse :: " + lResponse);
 		}
 		return lResponse;
 
@@ -245,7 +247,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					dataAccessObject.setConnection(null);
 				}
 			} catch (Exception e) {
-				logger.fatal("Unable to close connection in updateShipment :: ", e);
+				LOGGER.fatal("Unable to close connection in updateShipment :: ", e);
 			}
 		}
 		return lResponse;
@@ -254,8 +256,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 	@SuppressWarnings("rawtypes")
 	@Override
 	public Shipment getShipmentByNumber(String pShipmentNumber) throws SystemException, JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getShipmentByNumber :: pShipmentNumber :: " + pShipmentNumber);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getShipmentByNumber :: pShipmentNumber :: " + pShipmentNumber);
 		}
 		Connection lConnection = null;
 		PreparedStatement stmt = null;
@@ -563,14 +565,14 @@ public class ShipmentServiceImpl implements IShipmentService {
 						lShipment.setShipment_items(new ArrayList<ShipmentItem>());
 					lShipment.addShipmentItem(lShipmentItem);
 				} catch (Exception e1) {
-					logger.fatal("Exception in getShipmentByNumber while block :: ", e1);
+					LOGGER.fatal("Exception in getShipmentByNumber while block :: ", e1);
 				}
 			}
-			if (logger.isDebugEnabled()) {
-				logger.debug("getShipmentByNumber finished ");
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("getShipmentByNumber finished ");
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in fetchInvoicefromDB :: ", e);
+			LOGGER.fatal("Exception in fetchInvoicefromDB :: ", e);
 			throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
 		} finally {
 			try {
@@ -586,19 +588,19 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lConnection = null;
 				}
 			} catch (Exception e) {
-				logger.fatal("Exception in fetchInvoicefromDB :: ", e);
+				LOGGER.fatal("Exception in fetchInvoicefromDB :: ", e);
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving getShipmentByNumber :: lResponse :: ");
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving getShipmentByNumber :: lResponse :: ");
 		}
 		return lShipment;
 	}
 
 	@Override
 	public JSONObject updateAndRoute(Shipment pShipment) throws SystemException, JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in updateAndRoute :: pShipment :: " + pShipment);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in updateAndRoute :: pShipment :: " + pShipment);
 		}
 		JSONObject response = new JSONObject();
 		Shipment lDBShipment = null;
@@ -609,8 +611,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 			pShipment.setWfStatus(lDBShipment.getWfStatus());
 			pShipment.setProject(lDBShipment.getProject());
 			WorkflowService lWFservice = WorkflowService.getInstance();
-			if (logger.isDebugEnabled()) {
-				logger.debug("updateAndRoute :: " + pShipment);
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("updateAndRoute :: " + pShipment);
 			}
 			lWFservice.route(pShipment);
 			updateShipmentAudit(lDBShipment, "N");
@@ -621,11 +623,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 		} catch (Exception e) {
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			response.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			logger.fatal("Exception in updateAndRoute :: ", e);
+			LOGGER.fatal("Exception in updateAndRoute :: ", e);
 			throw new SystemException("100", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving updateAndRoute :: response :: " + response);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving updateAndRoute :: response :: " + response);
 		}
 		return response;
 	}
@@ -634,8 +636,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 	@Override
 	public JSONObject shipmentDispatch(Shipment pShipment) throws SystemException, JSONException {
 		JSONObject lResponse = new JSONObject();
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in shipmentDispatch :: pShipment :: " + pShipment);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in shipmentDispatch :: pShipment :: " + pShipment);
 		}
 		IShipmentService shipmentService = new ShipmentServiceImpl();
 		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
@@ -1153,18 +1155,18 @@ public class ShipmentServiceImpl implements IShipmentService {
 		}catch (SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE,WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Unable to generate invoice");
-			logger.fatal("Exception in shipment dispatch ::", e);
+			LOGGER.fatal("Exception in shipment dispatch ::", e);
 		}
 		catch (Exception e) {
 
 			lResponse.put(WorkflowConstants.RESPONSE_CODE,WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Unable to generate Invoice");
-			logger.fatal("Exception in shipment dispatch :: ", e);
+			LOGGER.fatal("Exception in shipment dispatch :: ", e);
 		}finally{
 			try{
 				lTransactionmanager.rollback();
 			}catch(Exception e){
-				logger.fatal("Unable to rollback connection in finally block of shipment dispatch",e);
+				LOGGER.fatal("Unable to rollback connection in finally block of shipment dispatch",e);
 			}
 			if (lConnection != null) {
 				try {
@@ -1172,20 +1174,20 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lmDataAccessObject.setConnection(null);
 					lConnection = null;
 				} catch (SQLException e) {
-					logger.fatal("Unable to close connection " + e.getMessage());
+					LOGGER.fatal("Unable to close connection " + e.getMessage());
 				}
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving shipmentDispatch :: lResponse :: " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving shipmentDispatch :: lResponse :: " + lResponse);
 		}
 		return lResponse;
 	}
 
 	@Override
 	public JSONObject shipmentDelivered(Shipment pShipment) throws SystemException, JSONException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in shipmentDelivered : " + pShipment);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in shipmentDelivered : " + pShipment);
 		JSONObject lResponse = new JSONObject();
 		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
 		Connection lConnection = null;
@@ -1241,7 +1243,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			try {
 				lTransactionmanager.rollback();
 			} catch (Exception e) {
-				logger.fatal("Failed to rollback transaction in shipment delivered", e);
+				LOGGER.fatal("Failed to rollback transaction in shipment delivered", e);
 			}
 			if (lConnection != null) {
 				try {
@@ -1249,12 +1251,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lmDataAccessObject.setConnection(null);
 					lConnection = null;
 				} catch (SQLException e) {
-					logger.fatal("Unable to close connection" + e.getMessage());
+					LOGGER.fatal("Unable to close connection" + e.getMessage());
 				}
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving shipmentDelivered : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving shipmentDelivered : lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
@@ -1262,8 +1264,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 	@Override
 	public JSONObject shipmentReceived(Shipment pShipment) throws SystemException, JSONException {
 		JSONObject lResponse = new JSONObject();
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in shipmentReceived :: pShipment :: " + pShipment);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in shipmentReceived :: pShipment :: " + pShipment);
 		}
 		SystemException systemExceptionObj = new SystemException("500", "");
 		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
@@ -1361,12 +1363,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, systemExceptionObj.getErrorCode());
-			logger.fatal("Exception in Shipment Received | PRC ", e);
+			LOGGER.fatal("Exception in Shipment Received | PRC ", e);
 		} finally {
 			try {
 				lTransactionmanager.rollback();
 			} catch (Exception e) {
-				logger.fatal("Failed to rollback transaction in Shipment received", e);
+				LOGGER.fatal("Failed to rollback transaction in Shipment received", e);
 			}
 			if (lConnection != null) {
 				try {
@@ -1374,12 +1376,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lmDataAccessObject.setConnection(null);
 					lConnection = null;
 				} catch (SQLException e) {
-					logger.fatal("Unable to close connection " + e.getMessage());
+					LOGGER.fatal("Unable to close connection " + e.getMessage());
 				}
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving shipmentReceived :: lResponse :: " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving shipmentReceived :: lResponse :: " + lResponse);
 		}
 		return lResponse;
 	}
@@ -1387,8 +1389,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 	@Override
 	public JSONObject shipmentAccepted(Shipment pShipment) throws SystemException, JSONException {
 		JSONObject lResponse = new JSONObject();
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in shipmentAccepted :: pShipment :: " + pShipment);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in shipmentAccepted :: pShipment :: " + pShipment);
 		}
 		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
 		Connection lConnection = null;
@@ -1514,12 +1516,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			logger.fatal("Exception in ShipmentAccepted | CRAC Call :: ", e);
+			LOGGER.fatal("Exception in ShipmentAccepted | CRAC Call :: ", e);
 		} finally {
 			try {
 				lTransactionmanager.rollback();
 			} catch (Exception e) {
-				logger.fatal("Failed to rollback transaction in shipment accepted", e);
+				LOGGER.fatal("Failed to rollback transaction in shipment accepted", e);
 			}
 			if (lConnection != null) {
 				try {
@@ -1527,19 +1529,19 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lmDataAccessObject.setConnection(null);
 					lConnection = null;
 				} catch (SQLException e) {
-					logger.fatal("Unable to close connection " + e.getMessage());
+					LOGGER.fatal("Unable to close connection " + e.getMessage());
 				}
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving shipmentReceived :: lResponse :: " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving shipmentReceived :: lResponse :: " + lResponse);
 		}
 		return lResponse;
 	}
 
 	public FileOutputStream getInvoicePDF(String shipmentNumber,FileOutputStream fileOutputStream){
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getInvoice PDF for " + shipmentNumber);			
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getInvoice PDF for " + shipmentNumber);			
 		}
 		FileInputStream input=null;
 		if (shipmentNumber != null) {
@@ -1571,8 +1573,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 			         while ((c = input.read()) != -1) {
 			        	 fileOutputStream.write(c);
 			         }
-					if (logger.isDebugEnabled()) {
-						logger.debug("leaving generateInvoicePDF successfully");
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("leaving generateInvoicePDF successfully");
 					}
 				}else 	if(fileNasExists){
 					input = new FileInputStream(pdfNasFile);
@@ -1580,8 +1582,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 			         while ((c = input.read()) != -1) {
 			        	 fileOutputStream.write(c);
 			         }
-					if (logger.isDebugEnabled()) {
-						logger.debug("leaving generateInvoicePDF successfully");
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("leaving generateInvoicePDF successfully");
 					}
 				}
 				else{
@@ -1598,10 +1600,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 					}     
 				}
 			} catch (SystemException syex) {
-				logger.fatal("SystemException in createInvoicePDF :: ", syex);
+				LOGGER.fatal("SystemException in createInvoicePDF :: ", syex);
 				return null;
 			} catch (Exception ex) {
-				logger.fatal("Exception in createInvoicePDF :: ", ex);
+				LOGGER.fatal("Exception in createInvoicePDF :: ", ex);
 				return null;
 			}
 			finally{
@@ -1609,7 +1611,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		            try {
 						input.close();
 					} catch (IOException e) {
-						logger.fatal("Exception in createInvoicePDF :: ", e);
+						LOGGER.fatal("Exception in createInvoicePDF :: ", e);
 					}
 		         }
 			}
@@ -1624,8 +1626,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 		JSONArray lPayloadArray = null;
 		boolean isOldPaymentStructure = false;
 		SystemException exceptionList = new SystemException("100", "");
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in shipment Payment :: payment details :: " + pShipmentPaymentDetails);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in shipment Payment :: payment details :: " + pShipmentPaymentDetails);
 		}
 		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
 		Connection lConnection = lServiceUtil.getConnection();
@@ -1871,12 +1873,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			logger.fatal("Exception in shipment payment :: ", e);
+			LOGGER.fatal("Exception in shipment payment :: ", e);
 		} finally {
 			try {
 				lTransactionManager.rollback();
 			} catch (Exception e) {
-				logger.fatal("Failed to rollback transaction in shipment payment method", e);
+				LOGGER.fatal("Failed to rollback transaction in shipment payment method", e);
 			}
 			if (lConnection != null) {
 				try {
@@ -1884,13 +1886,13 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lmDataAccessObject.setConnection(null);
 					lConnection = null;
 				} catch (SQLException e) {
-					logger.fatal("Unable to close connection " + e.getMessage());
+					LOGGER.fatal("Unable to close connection " + e.getMessage());
 				}
 			}
 		}
 
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving shipment payment  :: lResponse :: " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving shipment payment  :: lResponse :: " + lResponse);
 		}
 		return lResponse;
 	}
@@ -1917,7 +1919,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					dataAccessObject.setConnection(null);
 				}
 			} catch (Exception e) {
-				logger.fatal("Exception in shipment audit :: ", e);
+				LOGGER.fatal("Exception in shipment audit :: ", e);
 			}
 		}
 
@@ -2027,15 +2029,15 @@ public class ShipmentServiceImpl implements IShipmentService {
 		}
 		catch(Exception e)
 		{
-			logger.fatal("Unable to add Shipment to Audit " + e.getMessage());
+			LOGGER.fatal("Unable to add Shipment to Audit " + e.getMessage());
 			throw new SystemException("","");
 		}
 	}
 	@Override
 	public JSONObject generateDuplicateInvoice(Shipment pShipment) {
 		JSONObject response = new JSONObject();
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in generateDuplicateInvoice :: WFEntity Details :: " + pShipment);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in generateDuplicateInvoice :: WFEntity Details :: " + pShipment);
 		}
 		try {
 			String shipmentNumber = pShipment.getNumber();
@@ -2062,11 +2064,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 		} catch (Exception e) {
-			logger.debug("Exception in GenereateInvoice Event" + e.getMessage());
-			logger.fatal(e.getMessage(), e);
+			LOGGER.debug("Exception in GenereateInvoice Event" + e.getMessage());
+			LOGGER.fatal(e.getMessage(), e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving generateDuplicateInvoice");
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving generateDuplicateInvoice");
 		}
 		return response;
 	}
@@ -2074,32 +2076,56 @@ public class ShipmentServiceImpl implements IShipmentService {
 	@SuppressWarnings({ "static-access", "rawtypes", "resource" })
 	@Override
 	public JSONObject generateShipmentPreview(Shipment pShipment) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in generateShipmentPreview with shipment number :: " + pShipment);
-		}
-		JSONObject lResponse = new JSONObject();
+		
+		LoggerUtility.printDebugLog(LOGGER, "Entering in class ShipmentServiceImpl method generateShipmentPreview pRequestData : %s", pShipment);
+		final JSONObject lResponse = new JSONObject();
 		FileReader reader = null;
 		BufferedReader br =null;
 		try {
-			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+			final OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 			// Shipment lDbShipment = getShipmentByNumber(shipment_number);
-			Order lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
-			String templatePath = ConfigReader.getProperty("INVOICE_TEMPLATE_PATH");
-			File invoiceTemplateFile = new File(templatePath);
+			final Order lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+			//GEMFMT-2180
+			final List<ShipmentItem> shipedItemList = pShipment.getShipment_items();
+			final List<OrderItem> orderItemsList = lDbOrder.getOrder_items();
+			for (final ShipmentItem shipedItem : shipedItemList) {
+				for (final OrderItem orderitem : orderItemsList) {
+					if (shipedItem.getOrder_item_id().equals(orderitem.getItemId())) {
+						final List<OrderDeliverySlotDetails> deliverySlotsList = orderitem.getDeliverySlots();
+						for (final OrderDeliverySlotDetails deliverySlot : deliverySlotsList) {
+							if (deliverySlot.getConsigneeArxId().equals(pShipment.getConsignee_arx_id())
+									&& (shipedItem.getDeliverySlotId().isEmpty()
+											|| shipedItem.getDeliverySlotId() == null)) {
+								throw new SystemException("Exception slot not selected");
+//							    SystemException systemException = new SystemException("100", "");
+//							    systemException.addException(new SystemException("1252", new Throwable()));
+//								if (systemException.getMessage() != null) {
+//								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+//								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, systemException.getMessage());
+//							    return lResponse;
+//						}
+							}
+						}
+					}
+				}
+			}
+			//GEMFMT-2180
+			final String templatePath = ConfigReader.getProperty("INVOICE_TEMPLATE_PATH");
+			final File invoiceTemplateFile = new File(templatePath);
 			String tempString = "";
-			StringBuilder sb = new StringBuilder();
+			final StringBuilder sb = new StringBuilder();
 			 reader = new FileReader(invoiceTemplateFile);
 			 br = new BufferedReader(reader);
 			while ((tempString = br.readLine()) != null) {
 				sb.append(tempString);
 			}
 			if (pShipment.getShipment_items() != null) {
-				String parentshipmentNumber = pShipment.getParentShipmentNumber();
-				Shipment lParentShipment = getShipmentByNumber(parentshipmentNumber);
-				List<ShipmentItem> parentShipmentItems = lParentShipment.getShipment_items();
-				List<ShipmentItem> shipedItemList = pShipment.getShipment_items();
-				for (ShipmentItem shipedItem : shipedItemList) {
-					for (ShipmentItem parentshipmentItem : parentShipmentItems) {
+				final String parentshipmentNumber = pShipment.getParentShipmentNumber();
+				final Shipment lParentShipment = getShipmentByNumber(parentshipmentNumber);
+				final List<ShipmentItem> parentShipmentItems = lParentShipment.getShipment_items();
+				//List<ShipmentItem> shipedItemList = pShipment.getShipment_items();
+				for (final ShipmentItem shipedItem : shipedItemList) {
+					for (final ShipmentItem parentshipmentItem : parentShipmentItems) {
 						if (shipedItem.getOrder_item_id().equals(parentshipmentItem.getOrder_item_id())) {
 							shipedItem.setExpected_delivery_date(parentshipmentItem.getExpected_delivery_date());
 						}
@@ -2108,24 +2134,24 @@ public class ShipmentServiceImpl implements IShipmentService {
 			}
 			pShipment.setGemInvoiceNo("-");
 			pShipment.setCreateOn(new Date());
-			Map lMap = GenerateInvoice.getJSONForTemplate(pShipment, lDbOrder, true);
-			String finalString = sb.toString()
+			final Map lMap = GenerateInvoice.getJSONForTemplate(pShipment, lDbOrder, true);
+			final String finalString = sb.toString()
 					.replace("<img alt='GEM Logo' src=${invoiceTemplate.gemImageLogoPath}/>", "").replace(
 							"<span><a href='${invoiceTemplate.sellerTaxInvoiceUrl}'>Click here to download seller invoice</a></span><br/><br/><br/>",
 							"").replace("<img src=${invoiceTemplate.akamLogoPath} alt='Azadi Ka Amrit Mahotsav'>", "");
 			String lInvoiceHtml = GenerateInvoice.applyTemplate(finalString, lMap);
-			byte contentInByte[] = lInvoiceHtml.getBytes("UTF8");
+			final byte contentInByte[] = lInvoiceHtml.getBytes("UTF8");
 			lInvoiceHtml = new String(new com.sun.jersey.core.util.Base64().encode(contentInByte));
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put("invoice_html", lInvoiceHtml);
 		} catch (Exception e) {
-			logger.fatal("Exception while getting the invoice html content", e);
+			LOGGER.fatal("Exception while getting the invoice html content : error: " , e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Fail to get html");
 
 			} catch (Exception exc) {
-				logger.fatal("fail to response in json", exc);
+				LOGGER.fatal("fail to response in json ::  " , exc);
 			}
 		}finally {
 			try {
@@ -2136,7 +2162,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					br.close();
 				}
 			} catch (Exception e) {
-				logger.fatal("Exception in generateShipmentPreview with shipment number :: ", e);
+				LOGGER.fatal("Exception in generateShipmentPreview with shipment number :: ", e);
 			}
 		}
 
@@ -2145,8 +2171,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 	@Override
 	public JSONObject shipmentEdit(Shipment pShipment) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in updateShipment with the data :: " + pShipment);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in updateShipment with the data :: " + pShipment);
 		}
 		JSONObject lResponse = new JSONObject();
 		TransactionManager transactionManager = new TransactionManager();
@@ -2227,12 +2253,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 			transactionManager.commit();
 		} catch (Exception exception) {
 			transactionManager.rollback();
-			logger.fatal("Exception in update shipment value :: ", exception);
+			LOGGER.fatal("Exception in update shipment value :: ", exception);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Fail to update shipment");
 			} catch (Exception exc) {
-				logger.fatal("Exception While parsing failure response in json object");
+				LOGGER.fatal("Exception While parsing failure response in json object");
 			}
 		} finally {
 			transactionManager.rollback();
@@ -2242,8 +2268,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 	@Override
 	public JSONObject checkPrcCracByShipment(String pShipmentDetails) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in checkPrcCracByShipment : pShipmentDetails : " + pShipmentDetails);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in checkPrcCracByShipment : pShipmentDetails : " + pShipmentDetails);
 
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -2322,23 +2348,23 @@ public class ShipmentServiceImpl implements IShipmentService {
 			}
 		} catch (Exception e) {
 			try {
-				logger.fatal("Exception in checkPrcCracByShipment : ", e);
+				LOGGER.fatal("Exception in checkPrcCracByShipment : ", e);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException ex) {
-				logger.fatal("JSONException in checkPrcCracByShipment ", ex);
+				LOGGER.fatal("JSONException in checkPrcCracByShipment ", ex);
 			}
 		}
 
-		if (logger.isDebugEnabled())
-			logger.debug("Leaving checkPrcCracByShipment : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Leaving checkPrcCracByShipment : lResponse : " + lResponse);
 
 		return lResponse;
 	}
 
 	private JSONObject validateCheckPrcCracByShipmentJson(String pShipmentDetails) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in validateCheckPrcCracByShipmentJson : pShipmentDetails : " + pShipmentDetails);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in validateCheckPrcCracByShipmentJson : pShipmentDetails : " + pShipmentDetails);
 
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -2352,17 +2378,17 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid value for contract_number");
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in validateCheckPrcCracByShipmentJson : ", e);
+			LOGGER.fatal("Exception in validateCheckPrcCracByShipmentJson : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException ex) {
-				logger.fatal("JSONException in validateCheckPrcCracByShipmentJson ", ex);
+				LOGGER.fatal("JSONException in validateCheckPrcCracByShipmentJson ", ex);
 			}
 		}
 
-		if (logger.isDebugEnabled())
-			logger.debug("Leaving validateCheckPrcCracByShipmentJson : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Leaving validateCheckPrcCracByShipmentJson : lResponse : " + lResponse);
 
 		return lResponse;
 	}
@@ -2409,8 +2435,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 	@Override
 	public Response getSellerTaxInvoice(String pShipmentNumber) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getSellerTaxInvoice : " + pShipmentNumber);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getSellerTaxInvoice : " + pShipmentNumber);
 		}
 		ResponseBuilder lResponse;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -2438,7 +2464,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in getSellerTaxInvoice :: ", e);
+			LOGGER.fatal("Exception in getSellerTaxInvoice :: ", e);
 			lResponse = Response.serverError();
 			return lResponse.build();
 		}
@@ -2448,8 +2474,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 	@Override
 	public Response getSellerDeliveryProof(String pShipmentNumber) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getSellerDeliveryProof : " + pShipmentNumber);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getSellerDeliveryProof : " + pShipmentNumber);
 		}
 		ResponseBuilder lResponse;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -2477,7 +2503,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in getSellerDeliveryProof :: ", e);
+			LOGGER.fatal("Exception in getSellerDeliveryProof :: ", e);
 			lResponse = Response.serverError();
 			return lResponse.build();
 		}
@@ -2524,8 +2550,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 	@Override
 	public JSONObject serviceShipmentDispatch(Shipment pShipment) throws SystemException, JSONException {
 		JSONObject lResponse = new JSONObject();
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in shipmentDispatch :: pShipment :: " + pShipment);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in shipmentDispatch :: pShipment :: " + pShipment);
 		}
 		IShipmentService shipmentService = new ShipmentServiceImpl();
 		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
@@ -2896,17 +2922,17 @@ public class ShipmentServiceImpl implements IShipmentService {
 		} catch (SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Unable to generate invoice");
-			logger.fatal("Exception in service shipment dispatch ::", e);
+			LOGGER.fatal("Exception in service shipment dispatch ::", e);
 		} catch (Exception e) {
 
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Unable to generate Invoice");
-			logger.fatal("Exception in service shipment dispatch :: ", e);
+			LOGGER.fatal("Exception in service shipment dispatch :: ", e);
 		} finally {
 			try {
 				lTransactionmanager.rollback();
 			} catch (Exception e) {
-				logger.fatal("Unable to rollback connection in finally block of service shipment dispatch", e);
+				LOGGER.fatal("Unable to rollback connection in finally block of service shipment dispatch", e);
 			}
 			if (lConnection != null) {
 				try {
@@ -2914,12 +2940,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lmDataAccessObject.setConnection(null);
 					lConnection = null;
 				} catch (SQLException e) {
-					logger.fatal("Unable to close connection " + e.getMessage());
+					LOGGER.fatal("Unable to close connection " + e.getMessage());
 				}
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving serviceShipmentDispatch :: lResponse :: " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving serviceShipmentDispatch :: lResponse :: " + lResponse);
 		}
 		return lResponse;
 	}
@@ -2927,8 +2953,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 	@SuppressWarnings({ "static-access", "rawtypes", "resource" })
 	@Override
 	public JSONObject generateServiceShipmentPreview(Shipment pShipment) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in generateServiceShipmentPreview with shipment number :: " + pShipment);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in generateServiceShipmentPreview with shipment number :: " + pShipment);
 		}
 		JSONObject lResponse = new JSONObject();
 		FileReader reader = null;
@@ -2958,13 +2984,13 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put("invoice_html", lInvoiceHtml);
 		} catch (Exception e) {
-			logger.fatal("Exception while getting the invoice html content", e);
+			LOGGER.fatal("Exception while getting the invoice html content", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Fail to get html");
 
 			} catch (Exception exc) {
-				logger.fatal("fail to response in json", exc);
+				LOGGER.fatal("fail to response in json", exc);
 			}
 		}finally {
 			try {
@@ -2975,7 +3001,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					br.close();
 				}
 			} catch (Exception e) {
-				logger.fatal("Exception in generateServiceShipmentPreview with shipment number :: ", e);
+				LOGGER.fatal("Exception in generateServiceShipmentPreview with shipment number :: ", e);
 			}
 		}
 		return lResponse;
@@ -3014,13 +3040,13 @@ public class ShipmentServiceImpl implements IShipmentService {
 			JSONObject lSheetJson = new JSONObject();
 			lSheetJson.put("sheet", itemIdJson1);
 
-			if (logger.isDebugEnabled())
-				logger.debug("lSheetJson : " + lSheetJson.toString());
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("lSheetJson : " + lSheetJson.toString());
 
 			String lTotalData = WebServiceUtil.getResponse(lGetTotalURL, lSheetJson.toString(), "application/json",
 					WorkflowConstants.REQUEST_TYPE_POST);
 			if (!lTotalData.equals("")) {
-				logger.debug("lTotalData : " + lTotalData);
+				LOGGER.debug("lTotalData : " + lTotalData);
 				JSONObject lTotalDataJson = new JSONObject(lTotalData);
 				if (lTotalDataJson.has("result")) {
 					lJsonObject = lTotalDataJson.getJSONObject("result")
@@ -3029,15 +3055,15 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 			}
 		} catch (Exception ex) {
-			logger.fatal("Exception in getTotalForFulfilment ", ex);
+			LOGGER.fatal("Exception in getTotalForFulfilment ", ex);
 		}
 		return lJsonObject;
 	}
 
 	@Override
 	public Response getSellerSupportingDoc(String pShipmentNumber) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getSellerSupportingDoc : " + pShipmentNumber);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getSellerSupportingDoc : " + pShipmentNumber);
 		}
 		ResponseBuilder lResponse;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -3070,7 +3096,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in getSellerSupportingDoc :: ", e);
+			LOGGER.fatal("Exception in getSellerSupportingDoc :: ", e);
 			lResponse = Response.serverError();
 			return lResponse.build();
 		}
@@ -3081,8 +3107,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 	@Override
 	public JSONObject serviceShipmentAccepted(JSONObject pInputJson) throws SystemException, JSONException {
 		JSONObject lResponse = new JSONObject();
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in serviceShipmentAccepted :: pInputJson :: " + pInputJson);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in serviceShipmentAccepted :: pInputJson :: " + pInputJson);
 		}
 		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
 		Connection lConnection = null;
@@ -3180,12 +3206,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			logger.fatal("Exception in serviceShipmentAccepted | CRAC Call :: ", e);
+			LOGGER.fatal("Exception in serviceShipmentAccepted | CRAC Call :: ", e);
 		} finally {
 			try {
 				lTransactionmanager.rollback();
 			} catch (Exception e) {
-				logger.fatal("Failed to rollback transaction in Service shipment accepted", e);
+				LOGGER.fatal("Failed to rollback transaction in Service shipment accepted", e);
 			}
 			if (lConnection != null) {
 				try {
@@ -3193,20 +3219,20 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lmDataAccessObject.setConnection(null);
 					lConnection = null;
 				} catch (SQLException e) {
-					logger.fatal("Unable to close connection " + e.getMessage());
+					LOGGER.fatal("Unable to close connection " + e.getMessage());
 				}
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving serviceShipmentAccepted :: lResponse :: " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving serviceShipmentAccepted :: lResponse :: " + lResponse);
 		}
 		return lResponse;
 	}
 
 	private boolean isDuplicateBillingCycle(String pContractNumber, Date pBillingStartDate, Date pBillingEndDate,
 			String pConsigneeArxId) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in isDuplicateBillingCycle : pContractNumber : " + pContractNumber);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in isDuplicateBillingCycle : pContractNumber : " + pContractNumber);
 		}
 		boolean isDuplicateBillingCycle = false;
 		try {
@@ -3262,7 +3288,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 			}
 		} catch (Exception e) {
-			logger.fatal("Excpetion in isDuplicateBillingCycle : ", e);
+			LOGGER.fatal("Excpetion in isDuplicateBillingCycle : ", e);
 			throw new SystemException("100", e);
 		}
 		return isDuplicateBillingCycle;
@@ -3271,8 +3297,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 	@Override
 	public JSONObject serviceShipmentRejected(JSONObject pInputJson) throws SystemException, JSONException {
 		JSONObject lResponse = new JSONObject();
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in serviceShipmentRejected :: pInputJson :: " + pInputJson);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in serviceShipmentRejected :: pInputJson :: " + pInputJson);
 		}
 		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
 		Connection lConnection = null;
@@ -3345,12 +3371,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			logger.fatal("Exception in serviceShipmentRejected | CRAC Call :: ", e);
+			LOGGER.fatal("Exception in serviceShipmentRejected | CRAC Call :: ", e);
 		} finally {
 			try {
 				lTransactionmanager.rollback();
 			} catch (Exception e) {
-				logger.fatal("Failed to rollback transaction in serviceShipmentRejected", e);
+				LOGGER.fatal("Failed to rollback transaction in serviceShipmentRejected", e);
 			}
 			if (lConnection != null) {
 				try {
@@ -3358,20 +3384,20 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lmDataAccessObject.setConnection(null);
 					lConnection = null;
 				} catch (SQLException e) {
-					logger.fatal("Unable to close connection ", e.getMessage());
+					LOGGER.fatal("Unable to close connection ", e.getMessage());
 				}
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving serviceShipmentRejected :: lResponse :: " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving serviceShipmentRejected :: lResponse :: " + lResponse);
 		}
 		return lResponse;
 	}
 
 	@Override
 	public JSONObject getInvoiceEntity(String pArxUserId) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getInvoiceEntity : pArxUserId : " + pArxUserId);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getInvoiceEntity : pArxUserId : " + pArxUserId);
 		}
 		JSONObject lResponse = new JSONObject();
 		boolean isFailure = false;
@@ -3551,24 +3577,24 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			}
 		} catch (JSONException e) {
-			logger.fatal("Exception in getInvoiceEntity : ", e);
+			LOGGER.fatal("Exception in getInvoiceEntity : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				logger.fatal("JSONException in getInvoiceEntity : ", e1);
+				LOGGER.fatal("JSONException in getInvoiceEntity : ", e1);
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving getInvoiceEntity : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving getInvoiceEntity : lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
 
 	private JSONObject getEInvoiceData(String pInput) throws JSONException {
 		JSONObject lResponse = new JSONObject();
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getEInvoiceData : " + pInput);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getEInvoiceData : " + pInput);
 		}
 		String lSellerEinvoiceDeclaration = ConfigReader.getProperty("sellerEInvoiceDeclaration") + pInput + "&auth_token=" + ConfigReader.getProperty("INFI_AUTH_TOKEN");
 		String lUrlResponse = WebServiceUtil.getResponse(lSellerEinvoiceDeclaration, "", "",WorkflowConstants.REQUEST_TYPE_GET);
@@ -3581,16 +3607,16 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving getEInvoiceData : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving getEInvoiceData : lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
 
 	@Override
 	public Response getEwayBillDocument(String pShipmentNumber) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getEwayBillDocument : " + pShipmentNumber);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getEwayBillDocument : " + pShipmentNumber);
 		}
 		ResponseBuilder lResponse;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -3622,7 +3648,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in getEwayBillDocument :: ", e);
+			LOGGER.fatal("Exception in getEwayBillDocument :: ", e);
 			lResponse = Response.serverError();
 			return lResponse.build();
 		}
@@ -3632,8 +3658,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 	private JSONObject isMaxQuantityReached(String pContractNumber, BigDecimal pMaxQty, String pCode, BigDecimal pQty,
 			String pConsigneeArxId, String pOrderItemId) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in isMaxQuantityReached : pContractNumber : " + pContractNumber);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in isMaxQuantityReached : pContractNumber : " + pContractNumber);
 		}
 		boolean isMaxQuantityReached = false;
 		JSONObject lQtyJson = new JSONObject();
@@ -3688,7 +3714,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				isMaxQuantityReached = true;
 			lQtyJson.put("isMaxQuantityReached", isMaxQuantityReached);
 		} catch (Exception e) {
-			logger.fatal("Excpetion in isMaxQuantityReached : ", e);
+			LOGGER.fatal("Excpetion in isMaxQuantityReached : ", e);
 			throw new SystemException("100", e);
 		}
 		return lQtyJson;
@@ -3696,8 +3722,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 	@Override
 	public JSONObject raisePaymentRequest(String pShipmentNumber) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in raisePaymentRequest : pShipmentNumber : " + pShipmentNumber);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in raisePaymentRequest : pShipmentNumber : " + pShipmentNumber);
 		}
 		JSONObject lResponse = new JSONObject();
 		Shipment lDBShipment = null;
@@ -3733,8 +3759,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lPayloadJson.put("shipment_items", lShipmentItemsJsonArray);
 			lRequestJson.put("payload", lPayloadJson);
 			lRequestJson.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
-			if (logger.isDebugEnabled())
-				logger.debug("raisePaymentRequest : lRequestJson : " + lRequestJson.toString());
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("raisePaymentRequest : lRequestJson : " + lRequestJson.toString());
 
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			List<String> lQueryParams = new ArrayList<>();
@@ -3747,15 +3773,15 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lPayloadJson.put("workflow_id", lIctWorkflowID);
 			lRequestJson.put("payload", lPayloadJson);
 
-			if (logger.isDebugEnabled())
-				logger.debug("raisePaymentRequest : lRequestJson :: " + lRequestJson.toString());
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("raisePaymentRequest : lRequestJson :: " + lRequestJson.toString());
 
 			ClientResponse response = WebServiceUtil.getClientResponse(
 					ConfigReader.getProperty("RAISE_PAYMENT_REQUEST_URL"), lRequestJson.toString(),
 					MediaType.APPLICATION_JSON);
 			JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
-			if (logger.isDebugEnabled())
-				logger.debug("raisePaymentRequest : lResponseJSON : " + lResponseJSON.toString());
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("raisePaymentRequest : lResponseJSON : " + lResponseJSON.toString());
 			if (response.getStatus() == Status.OK.getStatusCode()) {
 				if (lResponseJSON.has("meta")
 						&& lResponseJSON.getJSONObject("meta").optString("result").equals("success")) {
@@ -3799,19 +3825,19 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in raisePaymentRequest :: ", e);
+			LOGGER.fatal("Exception in raisePaymentRequest :: ", e);
 		}
 
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving raisePaymentRequest : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving raisePaymentRequest : lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
 
 	@Override
 	public JSONObject paymentReleaseResponse(String pShipmentDetails) throws SystemException, JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in paymentReleaseResponse : pShipmentDetails : " + pShipmentDetails);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in paymentReleaseResponse : pShipmentDetails : " + pShipmentDetails);
 		}
 		JSONObject lPaymentPlanJson = new JSONObject();
 		JSONObject lShipmentItemsJson = new JSONObject();
@@ -3923,11 +3949,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			logger.fatal("Exception in paymentReleaseResponse :: ", e);
+			LOGGER.fatal("Exception in paymentReleaseResponse :: ", e);
 		}
 
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving paymentReleaseResponse : lResponse : " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving paymentReleaseResponse : lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
@@ -3961,16 +3987,16 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in generateDispatchSlipPdf : ", e);
+			LOGGER.fatal("Exception in generateDispatchSlipPdf : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			} catch (JSONException je) {
-				logger.fatal("JSONException in generateDispatchSlipPdf : ", je);
+				LOGGER.fatal("JSONException in generateDispatchSlipPdf : ", je);
 			}
 		}
 
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving generateDuplicateDispatchSlip");
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving generateDuplicateDispatchSlip");
 		}
 
 		return lResponse;
@@ -3978,8 +4004,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 	private JSONObject isMaxBaseTotalCostReached(String pContractNumber, BigDecimal pMaxTotalBaseCost,
 			BigDecimal pTotalBaseCost, String pConsigneeArxId, String pOrderItemId) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in isMaxBaseTotalCostReached : pContractNumber : " + pContractNumber);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in isMaxBaseTotalCostReached : pContractNumber : " + pContractNumber);
 		}
 		boolean isMaxTotalBaseCostReached = false;
 		JSONObject lQtyJson = new JSONObject();
@@ -4065,7 +4091,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lQtyJson.put("isMaxTotalBaseCostReached", isMaxTotalBaseCostReached);
 			}
 		} catch (Exception e) {
-			logger.fatal("Excpetion in isMaxBaseTotalCostReached : ", e);
+			LOGGER.fatal("Excpetion in isMaxBaseTotalCostReached : ", e);
 			throw new SystemException("100", e);
 		}
 		return lQtyJson;
@@ -4073,8 +4099,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 	private JSONObject isMaxAddOnPriceReached(String pContractNumber, List<Specification> pAddOnsObj,
 			JSONObject pAddOnsConsigneeMaxObj, String pConsigneeArxId, String pOrderItemId) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in isMaxAddOnPriceReached : pContractNumber : " + pContractNumber);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in isMaxAddOnPriceReached : pContractNumber : " + pContractNumber);
 		}
 		boolean isMaxAddOnPriceReached = false;
 		JSONObject lQtyJson = new JSONObject();
@@ -4165,7 +4191,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			}
 			lQtyJson.put("isMaxAddOnPriceReached", isMaxAddOnPriceReached);
 		} catch (Exception e) {
-			logger.fatal("Excpetion in isMaxAddOnPriceReached : ", e);
+			LOGGER.fatal("Excpetion in isMaxAddOnPriceReached : ", e);
 			throw new SystemException("100", e);
 		}
 		return lQtyJson;
@@ -4173,8 +4199,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 	@Override
 	public Response getPVCDocument(String pShipmentItemId) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getPVCDocument : " + pShipmentItemId);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getPVCDocument : " + pShipmentItemId);
 		}
 		ResponseBuilder lResponse;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -4205,7 +4231,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in getPVCDocument :: ", e);
+			LOGGER.fatal("Exception in getPVCDocument :: ", e);
 			lResponse = Response.serverError();
 			return lResponse.build();
 		}
@@ -4216,8 +4242,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 	@SuppressWarnings({ "static-access", "rawtypes", "resource" })
 	@Override
 	public JSONObject generateRailwayShipmentPreview(Shipment pShipment) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in generateShipmentPreview with shipment number :: " + pShipment);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in generateShipmentPreview with shipment number :: " + pShipment);
 		}
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -4259,13 +4285,13 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put("invoice_html", lInvoiceHtml);
 		} catch (Exception e) {
-			logger.fatal("Exception while getting the invoice html content", e);
+			LOGGER.fatal("Exception while getting the invoice html content", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Fail to get html");
 
 			} catch (Exception exc) {
-				logger.fatal("fail to response in json", exc);
+				LOGGER.fatal("fail to response in json", exc);
 			}
 		}
 
@@ -4276,8 +4302,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 	@Override
 	public JSONObject shipmentDispatchForRailway(Shipment pShipment) throws SystemException, JSONException {
 		JSONObject lResponse = new JSONObject();
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in shipmentDispatchForRailway :: pShipment :: " + pShipment);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in shipmentDispatchForRailway :: pShipment :: " + pShipment);
 		}
 		IShipmentService shipmentService = new ShipmentServiceImpl();
 		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
@@ -4602,18 +4628,18 @@ public class ShipmentServiceImpl implements IShipmentService {
 		}catch (SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE,WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Unable to generate invoice");
-			logger.fatal("Exception in shipment dispatch ::", e);
+			LOGGER.fatal("Exception in shipment dispatch ::", e);
 		}
 		catch (Exception e) {
 
 			lResponse.put(WorkflowConstants.RESPONSE_CODE,WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Unable to generate Invoice");
-			logger.fatal("Exception in shipmentDispatchForRailway :: ", e);
+			LOGGER.fatal("Exception in shipmentDispatchForRailway :: ", e);
 		}finally{
 			try{
 				lTransactionmanager.rollback();
 			}catch(Exception e){
-				logger.fatal("Unable to rollback connection in finally block of shipmentDispatchForRailway",e);
+				LOGGER.fatal("Unable to rollback connection in finally block of shipmentDispatchForRailway",e);
 			}
 			if (lConnection != null) {
 				try {
@@ -4621,20 +4647,20 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lmDataAccessObject.setConnection(null);
 					lConnection = null;
 				} catch (SQLException e) {
-					logger.fatal("Unable to close connection " + e.getMessage());
+					LOGGER.fatal("Unable to close connection " + e.getMessage());
 				}
 			}
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving shipmentDispatchForRailway :: lResponse :: " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving shipmentDispatchForRailway :: lResponse :: " + lResponse);
 		}
 		return lResponse;
 	}
 	
 	@Override
 	public JSONObject updateAndRouteForRailway(Shipment pShipment) throws SystemException, JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in updateAndRoute :: pShipment :: " + pShipment);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in updateAndRoute :: pShipment :: " + pShipment);
 		}
 		JSONObject response = new JSONObject();
 		Shipment lDBShipment = null;
@@ -4645,8 +4671,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 			pShipment.setWfStatus(lDBShipment.getWfStatus());
 			pShipment.setProject(lDBShipment.getProject());
 			WorkflowService lWFservice = WorkflowService.getInstance();
-			if (logger.isDebugEnabled()) {
-				logger.debug("updateAndRoute :: " + pShipment);
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("updateAndRoute :: " + pShipment);
 			}
 			lWFservice.route(pShipment);
 			updateShipmentAudit(lDBShipment, "N");
@@ -4657,11 +4683,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 		} catch (Exception e) {
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			response.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			logger.fatal("Exception in updateAndRoute :: ", e);
+			LOGGER.fatal("Exception in updateAndRoute :: ", e);
 			throw new SystemException("100", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving updateAndRoute :: response :: " + response);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving updateAndRoute :: response :: " + response);
 		}
 		return response;
 	}
@@ -4685,7 +4711,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					dataAccessObject.setConnection(null);
 				}
 			} catch (Exception e) {
-				logger.fatal("Unable to close connection in updateShipmentForRailway :: ", e);
+				LOGGER.fatal("Unable to close connection in updateShipmentForRailway :: ", e);
 			}
 		}
 		return lResponse;
@@ -4693,8 +4719,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 	
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	public JSONObject updateShipmentForRailway(Shipment pShipment,Connection pConnnection) throws SystemException, JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in updateShipmentForRailway :: pShipment :: " + pShipment);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in updateShipmentForRailway :: pShipment :: " + pShipment);
 		}
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -4824,8 +4850,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 			throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
 		}
 
-		if (logger.isDebugEnabled()) {
-			logger.debug("leaving updateShipmentForRailway :: lResponse :: " + lResponse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving updateShipmentForRailway :: lResponse :: " + lResponse);
 		}
 		return lResponse;
 
@@ -4834,8 +4860,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 	@Override
 	public JSONObject shipmentEditForRailway(Shipment pShipment) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in shipmentEditForRailway with the data :: " + pShipment);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in shipmentEditForRailway with the data :: " + pShipment);
 		}
 		JSONObject lResponse = new JSONObject();
 		TransactionManager transactionManager = new TransactionManager();
@@ -4916,12 +4942,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 			transactionManager.commit();
 		} catch (Exception exception) {
 			transactionManager.rollback();
-			logger.fatal("Exception in update shipment value :: ", exception);
+			LOGGER.fatal("Exception in update shipment value :: ", exception);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Fail to update shipment");
 			} catch (Exception exc) {
-				logger.fatal("Exception While parsing failure response in json object");
+				LOGGER.fatal("Exception While parsing failure response in json object");
 			}
 		} finally {
 			transactionManager.rollback();
@@ -4991,8 +5017,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Contract number is invalid.");
 		}	
 		}catch(Exception e) {
-			if (logger.isDebugEnabled())
-				logger.fatal("Exception checkShahayOrderInvoiceStatus : "+e.getLocalizedMessage());
+			if (LOGGER.isDebugEnabled())
+				LOGGER.fatal("Exception checkShahayOrderInvoiceStatus : "+e.getLocalizedMessage());
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 		}
@@ -5002,8 +5028,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 	@Override
 	public JSONObject invokeCabServiceInvoicing(JSONObject pInputJson) throws JSONException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in invokeCabServiceInvoicing :: pInputJson :: " + pInputJson);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in invokeCabServiceInvoicing :: pInputJson :: " + pInputJson);
 		}
 		JSONObject lResponse = new JSONObject();
 		String lStatementId = pInputJson.optString("statement_id", null);
