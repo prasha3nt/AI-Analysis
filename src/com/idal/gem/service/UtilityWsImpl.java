@@ -51,6 +51,7 @@ import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
@@ -2224,5 +2225,49 @@ public class UtilityWsImpl implements IUtlityWS {
 		responseMap.put(WorkflowConstants.RESPONSE_CODE, code);
 		responseMap.put(WorkflowConstants.RESPONSE_MESSAGE, message);
 		return responseMap;
+	}
+	
+	@Override
+	public JSONObject activeDashboardNotifications(JSONObject inputJson) throws JSONException{
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in activeDashboardNotifications : inputJson : " + inputJson);
+		}
+		JSONObject lResponse = new JSONObject();
+		List<JSONObject> lListArray =new ArrayList();
+		try {
+			
+			LMDataAccessObject lLmDataAccessObject = new LMDataAccessObject();
+			String lLanguageType = inputJson.optString("LANGUAGE", "en_us");
+			List<String> lQueryParams = new ArrayList<String>();
+			lQueryParams.add(lLanguageType);
+			lQueryParams.add("DASHBOARDNOTF");
+			String lBulletinQuery = QueryHelper.getQueryByName("select_active_bulletin_notification_for_mobile_app");
+			List<HashMap<String, Object>> lDataList = lLmDataAccessObject.fetchValues(lBulletinQuery, lQueryParams);
+			
+			
+			
+			if (StringUtils.isNotEmpty(lDataList)) {
+				
+				for (HashMap<String, Object> datalist: lDataList)
+				{
+				JSONObject lJsonObj	=new JSONObject();
+				lJsonObj.put("BULLETIN_MSG", datalist.get("BULLETIN_MSG"));
+				lListArray.add(lJsonObj);
+				}
+				lResponse.put("data",lListArray);
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.SUCCESS);
+			}else {
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.SUCCESS);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Data Found");
+			}
+			
+		} catch (Exception e) {
+			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Exiting in activeDashboardNotifications : lResponse: " + lResponse);
+		}
+		return lResponse;
 	}
 }
