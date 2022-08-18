@@ -7865,15 +7865,18 @@ public class OrderServiceImpl implements IOrderService {
 				String lStrQueryPaymentData = "";
 
 				if (noOfRec.equalsIgnoreCase("-1")) {
-					lStrQueryPaymentData = "SELECT A.*,B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,C.totalValue,D.`tds_amount`, D.`tds_certificate_document_path` from ( "
+					lStrQueryPaymentData = "SELECT A.*, E.ACK_NO, E.ACK_DATE, E.IRN_NO, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,C.totalValue,D.`tds_amount`, D.`tds_certificate_document_path` from ( "
 							+ lQueryPaymentTransaction
 							+ ") A INNER JOIN seller B ON A.contract_number = B.contract_number INNER JOIN `order` C ON A.contract_number = C.contract_number "
-							+ "LEFT JOIN `ot_seller_tds_ledger_master` D ON A.payment_id =  D.`payment_id`";
+							+ "LEFT JOIN `ot_seller_tds_ledger_master` D ON A.payment_id =  D.`payment_id`"
+							+ "LEFT JOIN transaction_einvoice E ON A.payment_id = E.payment_id";
 				} else {
-					lStrQueryPaymentData = "SELECT A.*,B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,C.totalValue,D.`tds_amount`, D.`tds_certificate_document_path` from ( "
-							+ lQueryPaymentTransaction + " limit " + start + "," + noOfRec
-							+ ") A INNER JOIN seller B ON A.contract_number = B.contract_number INNER JOIN `order` C ON A.contract_number = C.contract_number "
-							+ "LEFT JOIN `ot_seller_tds_ledger_master` D ON A.payment_id =  D.`payment_id`";
+					lStrQueryPaymentData = "SELECT A.*,  E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  B.organization_id,  B.organization_name,  B.seller_GSTIN,  B.seller_state,  C.totalValue,  D.tds_amount,  D.tds_certificate_document_path "
+							+ "from ( " +lQueryPaymentTransaction + " limit " + start + "," + noOfRec +") A "
+							+ "INNER JOIN seller B ON A.contract_number = B.contract_number "
+							+ "INNER JOIN order C ON A.contract_number = C.contract_number "
+							+ "LEFT JOIN ot_seller_tds_ledger_master D ON A.payment_id = D.payment_id "
+							+ "LEFT JOIN transaction_einvoice E ON A.payment_id = E.payment_id";
 				}
 				List lParamList = new ArrayList();
 				List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lStrQueryPaymentData,
@@ -7901,6 +7904,9 @@ public class OrderServiceImpl implements IOrderService {
 						String lAmountWithoutTax = (String) item.get("AMOUNT_WITHOUT_TAX");
 						String lTransactionStatus = (String) item.get("TRANSACTION_STATUS");
 						String lInvoiceNumber = (String) item.get("invoice_number");
+						String lInvoiceReferenceNumber = (String) item.get("IRN_NO");
+						String lAckNo = (String) item.get("ACK_NO");
+						Date lAckDate = (Date) item.get("ACK_DATE");						
 						String lTdsAmount = "";
 						if (item.get("tds_amount") != null)
 							lTdsAmount = (String) item.get("tds_amount");
@@ -7923,6 +7929,9 @@ public class OrderServiceImpl implements IOrderService {
 							lData.put("Amount_Without_tax", lAmountWithoutTax);
 							lData.put("Transaction_Status", lTransactionStatus);
 							lData.put("Invoice_number", lInvoiceNumber);
+							lData.put("IRN_NO", lInvoiceReferenceNumber);
+							lData.put("ACK_NO", lAckNo);
+							lData.put("ACK_DATE", lAckDate);					
 							lData.put("Invoice_url", ConfigReader.getProperty("FulfilmentBaseURL")
 									+ "fds?contractNumber=" + lContractNumber);
 							lData.put("contract_total_value", lContractAmount);

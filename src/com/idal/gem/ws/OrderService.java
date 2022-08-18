@@ -68,7 +68,7 @@ public class OrderService {
 	@Path("/createOrder")
 	public String createOrder(String pOrderDetails) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in createOrder :: pOrderDetails :: " + pOrderDetails);			
+			LOGGER.debug("Entering in createOrder :: pOrderDetails :: " + pOrderDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
@@ -84,7 +84,7 @@ public class OrderService {
 				LOGGER.fatal("SystemException in createOrder :: ", syex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,syex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in OrderService createOrder " + e.getMessage());
 				}
@@ -93,7 +93,7 @@ public class OrderService {
 				LOGGER.fatal("Exception in createOrder :: ", ex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,ex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in OrderService createOrder " + e.getMessage());
 				}
@@ -110,7 +110,7 @@ public class OrderService {
 	@Path("/updateOrder")
 	public String updateOrder(String pOrderDetails) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in updateOrder :: pOrderDetails :: " + pOrderDetails);			
+			LOGGER.debug("Entering in updateOrder :: pOrderDetails :: " + pOrderDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
@@ -129,12 +129,12 @@ public class OrderService {
 		}
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/cancelOrder")
 	public String orderCancelled(String pOrderDetails) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in cancelOrder :: pOrderDetails :: " + pOrderDetails);			
+			LOGGER.debug("Entering in cancelOrder :: pOrderDetails :: " + pOrderDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
@@ -146,18 +146,18 @@ public class OrderService {
 				LOGGER.fatal("SystemException in Order Cancelled :: ", syex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,syex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
 				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in Order Cancelled",e);
+					LOGGER.fatal("JSONException in Order Cancelled", e);
 				}
 
 			} catch (Exception ex) {
 				LOGGER.fatal("Exception in Order Cancelled :: ", ex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,ex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in Order Cancelled",e);
+					LOGGER.fatal("JSONException in Order Cancelled", e);
 				}
 			}
 		}
@@ -166,12 +166,12 @@ public class OrderService {
 		}
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/updateAndRoute")
 	public String updateAndRoute(String pOrderDetails) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in updateAndRoute :: pOrderDetails :: " + pOrderDetails);			
+			LOGGER.debug("Entering in updateAndRoute :: pOrderDetails :: " + pOrderDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
@@ -190,12 +190,12 @@ public class OrderService {
 		}
 		return lResponse.toString();
 	}
-	 
+
 	@POST
 	@Path("/getOrder")
 	public String getOrder(String pOrderDetails) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOrder :: pOrderDetails :: " + pOrderDetails);			
+			LOGGER.debug("Entering in getOrder :: pOrderDetails :: " + pOrderDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
@@ -204,8 +204,8 @@ public class OrderService {
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
 				String contractNumber = lJsonObject.getString("number");
 				Order lOrder = null;
-				if(contractNumber != null)
-					 lOrder = lOrderService.getOrder(contractNumber);
+				if (contractNumber != null)
+					lOrder = lOrderService.getOrder(contractNumber);
 				if (lOrder != null) {
 					String lStrOrder = StringUtils.convertEntityToJson(lOrder, Order.class);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -218,7 +218,7 @@ public class OrderService {
 			} catch (SystemException syex) {
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,syex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in OrderService getOrder " + e.getMessage());
 				}
@@ -227,7 +227,7 @@ public class OrderService {
 			} catch (Exception ex) {
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,ex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in OrderService getOrder " + e.getMessage());
 				}
@@ -236,17 +236,16 @@ public class OrderService {
 			}
 		}
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving getOrder :: response :: " );
+			LOGGER.debug("leaving getOrder :: response :: ");
 		}
 		return lResponse.toString();
 	}
-	
-	
+
 	@POST
 	@Path("/getOrders")
 	public String getOrders(String pOrderDetails) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOrders :: pOrderDetails :: " + pOrderDetails);			
+			LOGGER.debug("Entering in getOrders :: pOrderDetails :: " + pOrderDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
@@ -257,14 +256,14 @@ public class OrderService {
 				LOGGER.fatal("SystemException in getOrders :: ", syex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,syex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in OrderService getOrders " + e.getMessage());
 				}
 			} catch (Exception ex) {
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,ex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in OrderService getOrders " + e.getMessage());
 				}
@@ -281,7 +280,7 @@ public class OrderService {
 	@Path("/expireOrder")
 	public String expireOrder(String pOrderDetails) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in expireOrder :: pOrderDetails :: " + pOrderDetails);			
+			LOGGER.debug("Entering in expireOrder :: pOrderDetails :: " + pOrderDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
@@ -292,7 +291,7 @@ public class OrderService {
 			} catch (SystemException syex) {
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,syex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in OrderService expireOrder ", e);
 				}
@@ -300,9 +299,9 @@ public class OrderService {
 			} catch (Exception ex) {
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,ex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in OrderService expireOrder ",e);
+					LOGGER.fatal("JSONException in OrderService expireOrder ", e);
 				}
 				LOGGER.fatal("Exception in extendOrder :: ", ex);
 			}
@@ -312,12 +311,12 @@ public class OrderService {
 		}
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/rejectOrder")
 	public String rejectOrder(String pOrderDetails) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in rejectOrder :: pOrderDetails :: " + pOrderDetails);			
+			LOGGER.debug("Entering in rejectOrder :: pOrderDetails :: " + pOrderDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
@@ -329,17 +328,17 @@ public class OrderService {
 				LOGGER.fatal("SystemException in rejectOrder :: ", syex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,syex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
 				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in OrderService rejectOrder ",syex);
+					LOGGER.fatal("JSONException in OrderService rejectOrder ", syex);
 				}
 			} catch (Exception ex) {
 				LOGGER.fatal("Exception in rejectOrder :: ", ex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,ex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in OrderService rejectOrder ",ex);
+					LOGGER.fatal("JSONException in OrderService rejectOrder ", ex);
 				}
 			}
 		}
@@ -348,11 +347,12 @@ public class OrderService {
 		}
 		return lResponse.toString();
 	}
+
 	@POST
 	@Path("/acceptOrder")
 	public String acceptOrder(String pOrderDetails) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in acceptOrder :: pOrderDetails :: " + pOrderDetails);			
+			LOGGER.debug("Entering in acceptOrder :: pOrderDetails :: " + pOrderDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
@@ -364,17 +364,17 @@ public class OrderService {
 				LOGGER.fatal("SystemException in acceptOrder :: ", syex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,syex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
 				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in OrderService acceptOrder ",syex);
+					LOGGER.fatal("JSONException in OrderService acceptOrder ", syex);
 				}
 			} catch (Exception ex) {
 				LOGGER.fatal("Exception in acceptOrder :: ", ex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,ex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in OrderService acceptOrder ",ex);
+					LOGGER.fatal("JSONException in OrderService acceptOrder ", ex);
 				}
 			}
 		}
@@ -383,12 +383,12 @@ public class OrderService {
 		}
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/adhocOrderRoute")
 	public String adhocOrderRoute(String pOrderDetails) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in adhoc order Route :: pOrderDetails :: " + pOrderDetails);			
+			LOGGER.debug("Entering in adhoc order Route :: pOrderDetails :: " + pOrderDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
@@ -400,17 +400,17 @@ public class OrderService {
 				LOGGER.fatal("SystemException in adhoc route :: ", syex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,syex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
 				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in OrderService adhoc order route ",syex);
+					LOGGER.fatal("JSONException in OrderService adhoc order route ", syex);
 				}
 			} catch (Exception ex) {
 				LOGGER.fatal("Exception in adhocOrderRoute :: ", ex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,ex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in OrderService adhoc Order Route ",ex);
+					LOGGER.fatal("JSONException in OrderService adhoc Order Route ", ex);
 				}
 			}
 		}
@@ -418,38 +418,36 @@ public class OrderService {
 			LOGGER.debug("leaving adhoc Order Route :: lResponse :: " + lResponse);
 		}
 		return lResponse.toString();
-	}	
-	
+	}
+
 	@POST
 	@Path("/createServiceLog")
-	public String createServiceLog(String pServiceLogDetails)
-	{
-		if(LOGGER.isDebugEnabled())
-		LOGGER.debug("Entering in createServiceLog methos in Service class ::    ");
+	public String createServiceLog(String pServiceLogDetails) {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in createServiceLog methos in Service class ::    ");
 		ServiceLog lServiceLog = null;
 		JSONObject lResponse = new JSONObject();
-		try
-		{
+		try {
 			IOrderService orderSrv = new OrderServiceImpl();
 			lServiceLog = (ServiceLog) StringUtils.convertJsonToEntity(pServiceLogDetails, ServiceLog.class);
 			lResponse = orderSrv.createServiceLog(lServiceLog);
-		}
-		catch(Exception exception)
-		{
+		} catch (Exception exception) {
 			LOGGER.fatal("exception in Create Service Log Service Class :: " + exception);
 			try {
-				lResponse.put("Service Log id",lServiceLog.getService_log_id());
+				lResponse.put("Service Log id", lServiceLog.getService_log_id());
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Failure in sercice log creation");
 			} catch (JSONException e) {
-				
-				LOGGER.fatal("Exception in Converting the failure response to json in createServiceLog Service Class ::  " + e);
+
+				LOGGER.fatal(
+						"Exception in Converting the failure response to json in createServiceLog Service Class ::  "
+								+ e);
 			}
 		}
-		
+
 		return null;
 	}
-	
+
 	@POST
 	@Path("/getBillingCycles")
 	public String getBillingCycles(String pOrderDetails) {
@@ -496,7 +494,7 @@ public class OrderService {
 
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/getAggregateCycles")
 	public String getAggregateCycles(String pOrderDetails) {
@@ -633,7 +631,8 @@ public class OrderService {
 		}
 		try {
 			IOrderService iOrderService = new OrderServiceImpl();
-			ServiceAggregateCycle lServiceAggregateCycle = (ServiceAggregateCycle) StringUtils.convertJsonToEntity(pServiceAggregateCycle, ServiceAggregateCycle.class);
+			ServiceAggregateCycle lServiceAggregateCycle = (ServiceAggregateCycle) StringUtils
+					.convertJsonToEntity(pServiceAggregateCycle, ServiceAggregateCycle.class);
 			lResponse = iOrderService.updateAggregateCycleSellerData(lServiceAggregateCycle);
 		} catch (Exception exception) {
 			LOGGER.fatal("Exception while service call : updateServiceAggregateCycleSellerData : ", exception);
@@ -646,11 +645,13 @@ public class OrderService {
 	public String updateServiceAggregateCycleConsigneeData(String pServiceAggregateCycle) {
 		JSONObject lResponse = new JSONObject();
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in updateServiceAggregateCycleConsigneeData with input :: " + pServiceAggregateCycle);
+			LOGGER.debug(
+					"Entering in updateServiceAggregateCycleConsigneeData with input :: " + pServiceAggregateCycle);
 		}
 		try {
 			IOrderService iOrderService = new OrderServiceImpl();
-			ServiceAggregateCycle lServiceAggregateCycle = (ServiceAggregateCycle) StringUtils.convertJsonToEntity(pServiceAggregateCycle, ServiceAggregateCycle.class);
+			ServiceAggregateCycle lServiceAggregateCycle = (ServiceAggregateCycle) StringUtils
+					.convertJsonToEntity(pServiceAggregateCycle, ServiceAggregateCycle.class);
 			lResponse = iOrderService.updateAggregateCycleConsigneeData(lServiceAggregateCycle);
 		} catch (Exception exception) {
 			LOGGER.fatal("Exception while service	 call : updateServiceAggregateCycleConsigneeData :", exception);
@@ -664,7 +665,8 @@ public class OrderService {
 		JSONObject lResponse = new JSONObject();
 		try {
 			IOrderService iOrderService = new OrderServiceImpl();
-			ConsumableUnitData consumableUnitData = (ConsumableUnitData) StringUtils.convertJsonToEntity(pConsumableIdentity, ConsumableUnitData.class);
+			ConsumableUnitData consumableUnitData = (ConsumableUnitData) StringUtils
+					.convertJsonToEntity(pConsumableIdentity, ConsumableUnitData.class);
 			lResponse = iOrderService.createConsumableUnitData(consumableUnitData);
 		} catch (Exception exception) {
 			LOGGER.fatal("Exception while getting createConsumableUnitData : ", exception);
@@ -702,13 +704,13 @@ public class OrderService {
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
 				IOrderService lOrderService = new OrderServiceImpl();
 				JSONObject jsonObject = lOrderService.getLogDetails(lJsonObject);
-				/*if (jsonObject != null && jsonArray.length() > 0) {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("data", jsonArray);
-				} else {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Log cycle not found");
-				}*/
+				/*
+				 * if (jsonObject != null && jsonArray.length() > 0) {
+				 * lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				 * lResponse.put("data", jsonArray); } else {
+				 * lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				 * lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Log cycle not found"); }
+				 */
 			} catch (SystemException syex) {
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -753,43 +755,37 @@ public class OrderService {
 
 	@POST
 	@Path("/updateConsumableIdentityUnitData")
-	public String updateConsumableIdentity(String pInputData)
-	{
+	public String updateConsumableIdentity(String pInputData) {
 		JSONObject lReponse = new JSONObject();
-		if(LOGGER.isDebugEnabled())
-		{
+		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Enter in Consumable Identity Service :: " + pInputData);
 		}
-		try
-		{
+		try {
 			JSONObject inputJOSN = new JSONObject(pInputData);
-			if(inputJOSN.has("data") && inputJOSN.has("order_item_id") && inputJOSN.has("consignee_arx_id") && inputJOSN.has("contract_number"))
-			{
+			if (inputJOSN.has("data") && inputJOSN.has("order_item_id") && inputJOSN.has("consignee_arx_id")
+					&& inputJOSN.has("contract_number")) {
 				String contract_number = inputJOSN.getString("contract_number");
 				String order_item_id = inputJOSN.getString("order_item_id");
 				String consignee_arx_id = inputJOSN.getString("consignee_arx_id");
 				IOrderService orderService = new OrderServiceImpl();
-				List<ConsumableUnitData> consumableList = StringUtils.convertJsonToConsumableUnitDataList(inputJOSN.getJSONArray("data").toString(), ConsumableUnitData.class);
-				lReponse = orderService.updateConsumableUnitIFields(consumableList, contract_number, order_item_id, consignee_arx_id);
+				List<ConsumableUnitData> consumableList = StringUtils.convertJsonToConsumableUnitDataList(
+						inputJOSN.getJSONArray("data").toString(), ConsumableUnitData.class);
+				lReponse = orderService.updateConsumableUnitIFields(consumableList, contract_number, order_item_id,
+						consignee_arx_id);
 			}
-		}
-		catch(Exception exception)
-		{
+		} catch (Exception exception) {
 			LOGGER.fatal("Exception in Service Class ", exception);
-		
-			try
-			{
+
+			try {
 				lReponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lReponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Enable to update Data");
-			}
-			catch(Exception exception2)
-			{
+			} catch (Exception exception2) {
 				LOGGER.fatal("exception while parse failure data into json object .");
 			}
 		}
 		return lReponse.toString();
 	}
-	
+
 	@POST
 	@Path("/orderCancelBuyerRequest")
 	public String orderCancelBuyerRequest(String pOrderNuber) {
@@ -824,33 +820,27 @@ public class OrderService {
 
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/orderCancellationSellerResponse")
-	public String orderCancellationSellerResponse(String pOrderNuber)
-	{
-		if(LOGGER.isDebugEnabled())
+	public String orderCancellationSellerResponse(String pOrderNuber) {
+		if (LOGGER.isDebugEnabled())
 			LOGGER.debug("Enter in orderCancellationSellerResponse with inpur" + pOrderNuber);
 		JSONObject lResponse = new JSONObject();
-		try
-		{
+		try {
 			JSONObject inputJSON = null;
-			if(pOrderNuber != null)
-			{
+			if (pOrderNuber != null) {
 				inputJSON = new JSONObject(pOrderNuber);
-				if(inputJSON.has("contract_number") && inputJSON.has("response"))
-				{
+				if (inputJSON.has("contract_number") && inputJSON.has("response")) {
 					String contract_number = inputJSON.getString("contract_number");
 					String response = inputJSON.getString("response");
 					String reason = "";
 					IOrderService orderService = new OrderServiceImpl();
-					
+
 					lResponse = orderService.orderCancellationSellerResponse(contract_number, response, reason);
 				}
 			}
-		}
-		catch(Exception exception)
-		{
+		} catch (Exception exception) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				LOGGER.fatal("Exception in OrdeServiceImpl class :: ", exception);
@@ -861,7 +851,7 @@ public class OrderService {
 		}
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/approveOrRejectConsumableDataByConsignee")
 	public String approveOrRejectConsumableDataByConsignee(String pInputData) {
@@ -871,13 +861,15 @@ public class OrderService {
 
 		try {
 			JSONObject lInputJSON = new JSONObject(pInputData);
-			if (lInputJSON.has("order_item_id") && lInputJSON.has("consignee_arx_id") && lInputJSON.has("contract_number") && lInputJSON.has("consumable_data")) {
+			if (lInputJSON.has("order_item_id") && lInputJSON.has("consignee_arx_id")
+					&& lInputJSON.has("contract_number") && lInputJSON.has("consumable_data")) {
 				String lContractNumber = lInputJSON.getString("contract_number");
 				String lOrderItemId = lInputJSON.getString("order_item_id");
 				String lConsigneeArxId = lInputJSON.getString("consignee_arx_id");
 				JSONArray lConsumableData = lInputJSON.getJSONArray("consumable_data");
 				IOrderService orderService = new OrderServiceImpl();
-				lReponse = orderService.approveOrRejectConsumableDataByConsignee(lContractNumber, lOrderItemId, lConsigneeArxId, lConsumableData);
+				lReponse = orderService.approveOrRejectConsumableDataByConsignee(lContractNumber, lOrderItemId,
+						lConsigneeArxId, lConsumableData);
 			} else {
 				lReponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lReponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
@@ -888,93 +880,69 @@ public class OrderService {
 				lReponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lReponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Enable to approve consumable data.");
 			} catch (Exception exception2) {
-				LOGGER.fatal("exception while parse failure data into json object : approveOrRejectConsumableDataByConsignee : ", exception2);
+				LOGGER.fatal(
+						"exception while parse failure data into json object : approveOrRejectConsumableDataByConsignee : ",
+						exception2);
 			}
 		}
 		return lReponse.toString();
 	}
-	
+
 	@POST
 	@Path("/submitSellerAggregateCycle")
-	public String submitSellerAggregateCycle(String pInputData)
-	{
-		if(LOGGER.isDebugEnabled())
-		{
+	public String submitSellerAggregateCycle(String pInputData) {
+		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Enter in submitSellerAggregateCycle with agregate cycle id :: " + pInputData);
 		}
 		JSONObject lResponse = new JSONObject();
-		try
-		{
-			
+		try {
+
 			IOrderService orderService = new OrderServiceImpl();
 			JSONObject inputDataJson = new JSONObject(pInputData);
-			
-			if(inputDataJson.has("aggregate_cycle_id") || !inputDataJson.getString("aggregate_cycle_id").equals("0"))
-			{
+
+			if (inputDataJson.has("aggregate_cycle_id") || !inputDataJson.getString("aggregate_cycle_id").equals("0")) {
 				lResponse = orderService.submitSellerAggregateCycle(inputDataJson.getString("aggregate_cycle_id"));
-			}
-			else
-			{
+			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
 			}
-		}
-		catch (JSONException jsonException) 
-		{
-			try
-			{
+		} catch (JSONException jsonException) {
+			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
-			}
-			catch(JSONException jsonException2)
-			{
+			} catch (JSONException jsonException2) {
 				LOGGER.fatal("Exception while parsing the failure response ::", jsonException2);
 			}
-		}
-		catch(Exception exception)
-		{
+		} catch (Exception exception) {
 			LOGGER.fatal("Exception in submitSellerAggregateCycle method in service class :: ", exception);
 		}
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/submitConsigneeAggregateCycle")
-	public String submitConsigneeAggregateCycle(String pInputData)
-	{
-		if(LOGGER.isDebugEnabled())
-		{
+	public String submitConsigneeAggregateCycle(String pInputData) {
+		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Enter in submitSellerAggregateCycle with agregate cycle id :: " + pInputData);
 		}
 		JSONObject lResponse = new JSONObject();
-		try
-		{
+		try {
 			IOrderService orderService = new OrderServiceImpl();
 			JSONObject inputDataJson = new JSONObject(pInputData);
-			if(inputDataJson.has("aggregate_cycle_id") || !inputDataJson.getString("aggregate_cycle_id").equals("0"))
-			{
+			if (inputDataJson.has("aggregate_cycle_id") || !inputDataJson.getString("aggregate_cycle_id").equals("0")) {
 				lResponse = orderService.submitConsigneeAggregateCycle(inputDataJson.getString("aggregate_cycle_id"));
-			}
-			else
-			{
+			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
 			}
-		}
-		catch (JSONException jsonException) 
-		{
-			try
-			{
+		} catch (JSONException jsonException) {
+			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
-			}
-			catch(JSONException jsonException2)
-			{
+			} catch (JSONException jsonException2) {
 				LOGGER.fatal("Exception while parsing the failure response ::", jsonException2);
 			}
-		}
-		catch(Exception exception)
-		{
+		} catch (Exception exception) {
 			LOGGER.fatal("Exception in submitSellerAggregateCycle method in service class :: ", exception);
 		}
 		return lResponse.toString();
@@ -993,7 +961,8 @@ public class OrderService {
 			if (inputDataJson.has("service_start_date") || !inputDataJson.getString("service_start_date").equals("0")
 					|| inputDataJson.has("contract_number")
 					|| !inputDataJson.getString("contract_number").equals("0")) {
-				lResponse = orderService.updateServiceStartDate(inputDataJson.getString("service_start_date"), inputDataJson.getString("contract_number"));
+				lResponse = orderService.updateServiceStartDate(inputDataJson.getString("service_start_date"),
+						inputDataJson.getString("contract_number"));
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
@@ -1015,7 +984,7 @@ public class OrderService {
 	@POST
 	@Path("/generateDuplicatePaymentReceipt")
 	public String generateDuplicatePaymentReceipt(String input) {
-		if(LOGGER.isDebugEnabled())
+		if (LOGGER.isDebugEnabled())
 			LOGGER.debug("Entering in generateDuplicatePaymentReceipt with input :: " + input);
 
 		JSONObject lResponse = new JSONObject();
@@ -1031,89 +1000,68 @@ public class OrderService {
 
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/bidEpbgIntimitation")
-	public String bidEpbgIntimitation(String pInput)
-	{
-		if(LOGGER.isDebugEnabled())
-		{
+	public String bidEpbgIntimitation(String pInput) {
+		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Entering in bidEpbgIntimitation with data :: ", pInput);
 		}
 		JSONObject lRepsonse = new JSONObject();
-		
-		try
-		{
+
+		try {
 			JSONObject contractNumberObject = new JSONObject(pInput);
-			if(contractNumberObject != null)
-			{
+			if (contractNumberObject != null) {
 				EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
 				String contractNumber = contractNumberObject.getString("contract_number");
 				lRepsonse = epbgServiceImpl.bidEpbgIntimitation(contractNumber);
 			}
-		}
-		catch(JSONException jsonException)
-		{
+		} catch (JSONException jsonException) {
 			LOGGER.fatal("Exception in json ", jsonException);
 		}
-		
+
 		return lRepsonse.toString();
 	}
-	
+
 	@POST
 	@Path("/insertIssueBankDetailsBidEpbg")
-	public String insertIssueBankDetailsBidEpbg(String lInput)
-	{
-		if(LOGGER.isDebugEnabled())
-		{
+	public String insertIssueBankDetailsBidEpbg(String lInput) {
+		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Entering in insertIssueBankDetailsBidEpbg  :: ");
 		}
 		JSONObject lResponse = new JSONObject();
-		try
-		{
-			if(lInput != null)
-			{
+		try {
+			if (lInput != null) {
 				EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
 				JSONObject lInputJsonObject = new JSONObject(lInput);
 				lResponse = epbgServiceImpl.insertIssueBankDetailsBidEpbg(lInputJsonObject);
 			}
-		}
-		catch(Exception exception)
-		{
+		} catch (Exception exception) {
 			LOGGER.fatal("exception while insertIssueBankDetailsBidEpbg in service class ", exception);
 		}
-		
-		
+
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/getIssuerBankDetails")
-	public String getIssuerBankdetails(String input)
-	{
-		if(LOGGER.isDebugEnabled())
-		{
+	public String getIssuerBankdetails(String input) {
+		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Entering in getIssuerBankdetails with details ::", input);
 		}
 		JSONObject lRsponse = new JSONObject();
-		try
-		{
+		try {
 			JSONObject inputObject = new JSONObject(input);
 			String contractNumber = inputObject.getString("contract_number");
 			EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
 			lRsponse = epbgServiceImpl.getIssuerBankdetails(contractNumber);
-		}
-		catch(JSONException jsonException)
-		{
+		} catch (JSONException jsonException) {
 			LOGGER.fatal("Exception in input json which is comming from UI :: ", input);
-			try
-			{
+			try {
 				lRsponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lRsponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Input");
-			}
-			catch(JSONException jsonException2)
-			{
-				
+			} catch (JSONException jsonException2) {
+
 			}
 		}
 		return lRsponse.toString();
@@ -1123,7 +1071,7 @@ public class OrderService {
 	@Path("/getOrderStatsForSeller")
 	public String getOrderStatsForSeller(String pInputDetails) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOrderStatsForSeller :: input details :: " + pInputDetails);			
+			LOGGER.debug("Entering in getOrderStatsForSeller :: input details :: " + pInputDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		if (pInputDetails != null) {
@@ -1131,10 +1079,10 @@ public class OrderService {
 				IOrderService lOrderService = new OrderServiceImpl();
 				JSONObject lJsonObject = new JSONObject(pInputDetails);
 				String lOrganizationId = lJsonObject.getString("organization_id");
-				
-				if(lOrganizationId != null)
+
+				if (lOrganizationId != null)
 					lResponse = lOrderService.getOrderStatsForSeller(lOrganizationId);
-				else{
+				else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Organization id can not be blank");
 				}
@@ -1142,7 +1090,7 @@ public class OrderService {
 			} catch (Exception ex) {
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,ex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in OrderService getOrderStatsForSeller " + e.getMessage());
 				}
@@ -1151,18 +1099,16 @@ public class OrderService {
 			}
 		}
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving getOrderStatsForSeller :: response :: " );
+			LOGGER.debug("leaving getOrderStatsForSeller :: response :: ");
 		}
 		return lResponse.toString();
 	}
 
-
 	@POST
 	@Path("/getTransactionPaymentDetails")
 	public String getTransactionPaymentDetails(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getTransactionPaymentDetails :: pOrderDetails :: " + pOrderDetails);			
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getTransactionPaymentDetails with value %s", pOrderDetails); 
+		
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
 			try {
@@ -1172,15 +1118,13 @@ public class OrderService {
 				LOGGER.fatal("SystemException in getTransactionPaymentDetails :: ", syex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,syex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in OrderService getTransactionPaymentDetails " + e.getMessage());
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving getTransactionPaymentDetails");
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving getTransactionPaymentDetails %s", lResponse);
 		return lResponse.toString();
 	}
 
@@ -1188,7 +1132,7 @@ public class OrderService {
 	@Path("/getServiceInvoiceData")
 	public String getServiceInvoiceData(String pOrderDetails) {
 		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getServiceInvoiceData :: pOrderDetails : " + pOrderDetails);			
+			LOGGER.debug("Entering in getServiceInvoiceData :: pOrderDetails : " + pOrderDetails);
 
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pOrderDetails)) {
@@ -1239,12 +1183,12 @@ public class OrderService {
 
 		return lResponse.toString();
 	}
-	
- 	@POST
+
+	@POST
 	@Path("/regeneratePaymentReceipt")
 	public String regeneratePaymentReceipt(String pOrderDetails) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in regeneratePaymentReceipt :: pOrderDetails :: " + pOrderDetails);			
+			LOGGER.debug("Entering in regeneratePaymentReceipt :: pOrderDetails :: " + pOrderDetails);
 		}
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
@@ -1253,11 +1197,11 @@ public class OrderService {
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
 				String contractNumber = lJsonObject.getString("number");
 				lResponse = lOrderService.regeneratePaymentReceipt(contractNumber);
-				
+
 			} catch (Exception ex) {
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,ex.getMessage());
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in OrderService regeneratePaymentReceipt " + e.getMessage());
 				}
@@ -1265,82 +1209,81 @@ public class OrderService {
 			}
 		}
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving regeneratePaymentReceipt :: response :: " );
+			LOGGER.debug("leaving regeneratePaymentReceipt :: response :: ");
 		}
 		return lResponse.toString();
 	}
- 	
- 	
+
 	@GET
 	@Produces("application/pdf")
 	@Path("/paymentreceipt/{contractNumber}")
-	public Response generateInvoicePDF(@PathParam("contractNumber") String contractNumber){
+	public Response generateInvoicePDF(@PathParam("contractNumber") String contractNumber) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getInvoice PDF for " + contractNumber);			
+			LOGGER.debug("Entering in getInvoice PDF for " + contractNumber);
 		}
 		ResponseBuilder lResponse;
 		if (contractNumber != null) {
 			try {
 				IOrderService lIOrderService = new OrderServiceImpl();
 				Order lOrder = lIOrderService.getOrderOrNull(contractNumber);
-				if(lOrder != null) {
-				String pdfstorepath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
-				String lPaymentId = lOrder.getPaymentId();
-				
-				String lPercentageQuery = "select DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM ORDER_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
-				
-				LMDataAccessObject lAccessObject = new LMDataAccessObject();
-				List<String> lQueryParam = new ArrayList<String>();
-				lQueryParam.add(lPaymentId);				
-				List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery, lQueryParam);
-				if(lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
-				String lTransactionDate = lPercentageQueryResult.get(0).get("TRANSACTION_DATE").toString();
-				SimpleDateFormat lTransactionDateFormat =new SimpleDateFormat("dd-MMM-yyyy");
-				Date lDateTransactionDate =  lTransactionDateFormat.parse(lTransactionDate);
-				Calendar calendar = new GregorianCalendar();
-				calendar.setTime(lDateTransactionDate);
-				String year = String.valueOf(calendar.get(Calendar.YEAR));
-				String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
-				String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
-				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
-				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String lInvoiceStoragePath = basePath+year+lPdfstorepath;	
-				String pdfFilePath = pdfstorepath + File.separator + year + File.separator + month + File.separator + day +File.separator + lPaymentId + ".pdf";
-				String nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month + File.separator + day +File.separator + lPaymentId + ".pdf";
-				File pdfFile = new File(pdfFilePath);
-				boolean fileExists = pdfFile.exists();
-				File pdfFileNas = new File(nasPdfFilePath);
-				boolean fileExistsNas = pdfFileNas.exists();
-				if(fileExists){
-					lResponse = Response.ok((Object) pdfFile);
-					lResponse.header("Content-Disposition",
-							"attachment; "+pdfFile);
-					return lResponse.build();
-				}else if(fileExistsNas){
-					lResponse = Response.ok((Object) pdfFileNas);
-					lResponse.header("Content-Disposition",
-							"attachment; "+pdfFileNas);
-					return lResponse.build();
-				}
-				else{
-					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance().getBean("GeneratePaymentReceipt");
-					lWorkflowEvent.execute(lOrder);
-					pdfFile = new File(nasPdfFilePath);
-					fileExists = pdfFile.exists();
-					if(fileExists){
-						lResponse = Response.ok((Object) pdfFile);
-						lResponse.header("Content-Disposition","attachment; "+pdfFile);
+				if (lOrder != null) {
+					String pdfstorepath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+					String lPaymentId = lOrder.getPaymentId();
+
+					String lPercentageQuery = "select DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM ORDER_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
+
+					LMDataAccessObject lAccessObject = new LMDataAccessObject();
+					List<String> lQueryParam = new ArrayList<String>();
+					lQueryParam.add(lPaymentId);
+					List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
+							lQueryParam);
+					if (lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
+						String lTransactionDate = lPercentageQueryResult.get(0).get("TRANSACTION_DATE").toString();
+						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
+						Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
+						Calendar calendar = new GregorianCalendar();
+						calendar.setTime(lDateTransactionDate);
+						String year = String.valueOf(calendar.get(Calendar.YEAR));
+						String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
+						String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
+						String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+						String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+						// int lYear = Calendar.getInstance().get(Calendar.YEAR);
+						String lInvoiceStoragePath = basePath + year + lPdfstorepath;
+						String pdfFilePath = pdfstorepath + File.separator + year + File.separator + month
+								+ File.separator + day + File.separator + lPaymentId + ".pdf";
+						String nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
+								+ File.separator + day + File.separator + lPaymentId + ".pdf";
+						File pdfFile = new File(pdfFilePath);
+						boolean fileExists = pdfFile.exists();
+						File pdfFileNas = new File(nasPdfFilePath);
+						boolean fileExistsNas = pdfFileNas.exists();
+						if (fileExists) {
+							lResponse = Response.ok((Object) pdfFile);
+							lResponse.header("Content-Disposition", "attachment; " + pdfFile);
+							return lResponse.build();
+						} else if (fileExistsNas) {
+							lResponse = Response.ok((Object) pdfFileNas);
+							lResponse.header("Content-Disposition", "attachment; " + pdfFileNas);
+							return lResponse.build();
+						} else {
+							IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
+									.getBean("GeneratePaymentReceipt");
+							lWorkflowEvent.execute(lOrder);
+							pdfFile = new File(nasPdfFilePath);
+							fileExists = pdfFile.exists();
+							if (fileExists) {
+								lResponse = Response.ok((Object) pdfFile);
+								lResponse.header("Content-Disposition", "attachment; " + pdfFile);
+								return lResponse.build();
+							} else
+								return null;
+						}
+					} else {
+						lResponse = Response.status(404);
 						return lResponse.build();
-					} else 
-						return null;
-				 }
-				}
-				else {
-					lResponse = Response.status(404);
-					return lResponse.build();
-				}
-				}else {
+					}
+				} else {
 					lResponse = Response.status(404);
 					return lResponse.build();
 				}
@@ -1357,7 +1300,7 @@ public class OrderService {
 		lResponse = Response.status(404);
 		return lResponse.build();
 	}
-	
+
 	@POST
 	@Path("/getTaxPercentage")
 	public String getTaxPercentage(String pOrderDetails) {
@@ -1388,7 +1331,7 @@ public class OrderService {
 
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/initiateOrderPayment")
 	public String initiateOrderPayment(String pOrderDetails) {
@@ -1420,7 +1363,7 @@ public class OrderService {
 
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/cancelOrderPayment")
 	public String cancelOrderPayment(String pOrderDetails) {
@@ -1467,7 +1410,7 @@ public class OrderService {
 			return lResponse.build();
 		}
 	}
-	
+
 	@POST
 	@Path("/getOrderMeta")
 	public String getOrderMeta(String pInputPayload) {
@@ -1647,7 +1590,7 @@ public class OrderService {
 		}
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/getTimeBasedOrderReport")
 	public String getTimeBasedOrderReport(String pTimeFrame) {
@@ -1663,7 +1606,7 @@ public class OrderService {
 		}
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/validateOrderNumber")
 	public String validateOrderNumber(String pOrderDetailJson) {
@@ -1698,39 +1641,39 @@ public class OrderService {
 		}
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/getQuaterlyTdsDetails")
 	public String getQuaterlyTdsDetails(String pRequestData) {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Entering in getQuaterlyTdsDetails with value " + pRequestData);
 		}
-		
+
 		JSONObject lResponse = new JSONObject();
 		IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
 		lResponse = lOIOrderServiceHelper.getQuaterlyTdsDetails(pRequestData);
-		
+
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("leaving getQuaterlyTdsDetails with resposen: " + lResponse);
 		}
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/updateTdsCertificatePath")
 	public String updateTdsCertificatePath(String pRequestData) {
-		
+
 		LoggerUtility.printDebugLog(LOGGER, "Entering in updateTdsCertificatePath with value : %s", pRequestData);
-		
+
 		JSONObject lResponse = new JSONObject();
 		IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
 		lResponse = lOIOrderServiceHelper.updateTdsCertificatePath(pRequestData);
-		
+
 		LoggerUtility.printDebugLog(LOGGER, "leaving updateTdsCertificatePath with response: %s", lResponse);
-		
+
 		return lResponse.toString();
 	}
-	
+
 	@GET
 	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
 	@Path("/tdsCertificate/{contractNumber}")
@@ -1747,24 +1690,24 @@ public class OrderService {
 			return lResponse.build();
 		}
 	}
-	
+
 	@POST
 	@Path("/getFyTdsDetails")
 	public String getFyTdsDetails(String pRequestData) {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Entering in getFyTdsDetails with value " + pRequestData);
 		}
-		
+
 		JSONObject lResponse = new JSONObject();
 		IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
 		lResponse = lOIOrderServiceHelper.getFyTdsDetails(pRequestData);
-		
+
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("leaving getFyTdsDetails with resposen: " + lResponse);
 		}
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/isSellerAmcPending")
 	public String isSellerAmcPending(String pRequestData) {
@@ -1774,12 +1717,13 @@ public class OrderService {
 		LoggerUtility.printDebugLog(LOGGER, "leaving isSellerAmcPending with respomse %s", lResponse);
 		return lResponse.toString();
 	}
-	
-	//GEMFMT-1901
+
+	// GEMFMT-1901
 	@POST
 	@Path("/serviceAmendmentRequest")
 	public String serviceAmendmentRequest(String pRequestData) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in OrderService class serviceAmendmentRequest method with value %s", pRequestData);
+		LoggerUtility.printDebugLog(LOGGER,
+				"Entering in OrderService class serviceAmendmentRequest method with value %s", pRequestData);
 		JSONObject lResponse = new JSONObject();
 		try {
 			IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
@@ -1787,10 +1731,11 @@ public class OrderService {
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in OrderService class serviceAmendmentRequest method: ", e);
 		}
-		LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService class serviceAmendmentRequest method with respomse %s", lResponse);
+		LoggerUtility.printDebugLog(LOGGER,
+				"Leaving OrderService class serviceAmendmentRequest method with respomse %s", lResponse);
 		return lResponse.toString();
 	}
-	
+
 	@POST
 	@Path("/serviceSellerAmendmentResponse")
 	public String serviceSellerAmendmentResponse(String pRequestData) {
