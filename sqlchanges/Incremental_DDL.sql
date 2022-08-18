@@ -2036,3 +2036,30 @@ INSERT INTO configproperties (`key`, `value`, isCached, isActive) VALUES('NEW_OE
 ----------------------------GEMFMT-2127 India Post ----------------------
 ALTER TABLE `india_post_booking` ADD COLUMN `booking_type` VARCHAR(6) AFTER `booking_status`;
 -----------------------------------------------------------
+
+----------------------------GEMFMT-2127/ modification for GEMFMT-2167 India Post ----------------------
+CREATE TABLE `india_post_tracking` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `article_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `tracking_data` text,
+  `tracking_date` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) USING BTREE
+);
+
+INSERT INTO `india_post_tracking` (`article_id`,`tracking_data`,`tracking_date`) SELECT `article_id`,`trackingData`,`trackingDate` FROM `india_post_booking`;
+-----------------------------------------------------------------
+
+----------------------------GEMFMT-2084----------------------------------
+INSERT INTO `configproperties` (`number`, `key`, `value`, `isCached`, `isActive`) VALUES (212, 'ESIGN_PDF_VALIDATION_URL', 'http://100.65.244.111:8430/esignservice/api/pdfcheck', 'Y', 'Y');
+
+CREATE TABLE IF NOT EXISTS `esign_pdf_validation_history` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `filename` varchar(255) NOT NULL,
+  `filepath` varchar(1000) NOT NULL,
+  `is_valid` tinyint(1) NOT NULL,
+  `is_deleted` tinyint(1) NOT NULL,
+  `error_msg` varchar(255) DEFAULT NULL,
+  `try_count` tinyint NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`)
+);
+----------------------------GEMFMT-2084----------------------------------

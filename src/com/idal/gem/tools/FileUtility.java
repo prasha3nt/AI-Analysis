@@ -133,5 +133,19 @@ public class FileUtility {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving copyFile");
 		return true;
 	}
+	
+	public static boolean deleteFile(final String pFilepath) throws SystemException{
+		boolean lResult = true;
+		try {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in deleteFile : pFilepath :: %s ", pFilepath);
+			Path lPath = Paths.get(pFilepath);
+			Files.delete(lPath);
+		}catch(IOException | SecurityException e) {
+			LOGGER.fatal("Exception while deleting file : ", e);
+			throw new SystemException(e.getMessage());
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving deleteFile");
+		return lResult;
+	}
 
 }

@@ -775,4 +775,87 @@ public class EsignServiceImpl implements IEsignService {
 		 }
 		
 	}
+	
+	public JSONObject validatePdf(final String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering validatePdf pRequest :: %s", pRequest);
+		JSONObject lResponse = new JSONObject();
+		String lIsValid = LiteralConstants.STR_ZERO;
+		String lIsDeleted = LiteralConstants.STR_ZERO;
+		try {
+			final JSONObject lRequestJson = new JSONObject(pRequest);
+			final String lFilepath = lRequestJson.getString("filepath");
+ 			final String lNasStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			final String lFileStoreBasePath = ConfigReader.getProperty("FILE_STORE_BASE_PATH");
+			final String lUnsignedPdfStorePath = ConfigReader.getProperty("UNSIGNED_PDF_STORE_PATH");
+			final String lEsignRequestURL = ConfigReader.getProperty("ESIGN_PDF_VALIDATION_URL");
+	        final JSONObject lSellerTaxInvoiceObj = this.getSellerTaxInvoiceJSONObj(lFilepath,
+					lFileStoreBasePath, lNasStoreBasePath, lUnsignedPdfStorePath, lResponse);
+			String lFileName = lSellerTaxInvoiceObj.getString(LiteralConstants.FILE_NAME);
+			String lFilePath = lSellerTaxInvoiceObj.getString(LiteralConstants.RELATIVE_PATH);
+			String lExceptionMsg = null;
+
+	        final JSONObject lClientRequest = new JSONObject();
+	        final JSONArray lJsonArray = new JSONArray();
+	        lJsonArray.put(lSellerTaxInvoiceObj);
+	        lClientRequest.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
+	        lClientRequest.put("documentList", lJsonArray);
+	        
+	        final ClientResponse lClientResponse = WebServiceUtil.getClientResponse(lEsignRequestURL, lClientRequest.toString(),
+					MediaType.APPLICATION_JSON);
+	        JSONArray lClientResponseJsonArray = new JSONArray(lClientResponse.getEntity(String.class));
+	        JSONObject lClientResponseJsonObj = lClientResponseJsonArray.getJSONObject(0);
+			if(lClientResponseJsonObj.has(LiteralConstants.FILE_NAME) && lClientResponseJsonObj.has(LiteralConstants.STATUS)) {
+				lResponse = new JSONObject();
+				if(LiteralConstants.ONE == lClientResponseJsonObj.optInt(LiteralConstants.STATUS)) {
+					lResponse.put(LiteralConstants.STATUS, true);
+					lIsValid = LiteralConstants.STR_ONE;
+				} else {
+					lResponse.put(LiteralConstants.STATUS, false);
+					final String lUnSignedPdfPath = lUnsignedPdfStorePath + lSellerTaxInvoiceObj.getString(LiteralConstants.RELATIVE_PATH) + lSellerTaxInvoiceObj.getString(LiteralConstants.FILE_NAME);
+					try {
+						if(FileUtility.deleteFile(lFilepath) && FileUtility.deleteFile(lUnSignedPdfPath)) {
+							lIsDeleted = LiteralConstants.STR_ONE;
+						}
+					}catch(SystemException ex) {
+						LOGGER.fatal("Exception in deleteFile : ", ex);
+						lExceptionMsg = ex.toString();
+					}
+				}
+			} else {
+				lResponse.put(LiteralConstants.STATUS, false);
+			}
+			this.insertPdfValidationRecord(lFileName, lFilePath, lIsValid, lIsDeleted, lExceptionMsg);
+			
+		} catch(SystemException | SQLException | JSONException | FileNotFoundException e) {
+			LOGGER.fatal("Exception in validatePdf : ", e);
+			try {
+				lResponse.put(LiteralConstants.STATUS, false);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in validatePdf : ", e1);
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving validatePdf lResponse :: %s", lResponse);
+		return lResponse;
+	}
+	
+	private void insertPdfValidationRecord(final String pFilename, final String pFilepath, final String pIsValid, final String pIsDeleted, final String pExceptionMsg)
+			throws SystemException, SQLException {
+		LoggerUtility.printDebugLog(LOGGER,
+				"Entering insertFileRecordToDB pFilename:: %s  pFilepath:: %s  isValid:: %s  isDeleted:: %s",
+				pFilename, pFilepath, pIsValid, pIsDeleted);
+		final String lInsertQuery = QueryHelper.getQueryByName("insert_esign_pdf_validation_history");
+		final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
+		final List<String> lInputParam = new ArrayList<>();
+		lInputParam.add(pFilename);
+		lInputParam.add(pFilepath);
+		lInputParam.add(pIsValid);
+		lInputParam.add(pIsDeleted);
+		lInputParam.add(pExceptionMsg);
+		final int lResult = lDataAccessObj.executeUpdate(lInsertQuery, lInputParam);
+		if (lResult == 0) {
+			throw new SystemException("Exception while inserting file records");
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving insertFileRecordToDB");
+	}
 }

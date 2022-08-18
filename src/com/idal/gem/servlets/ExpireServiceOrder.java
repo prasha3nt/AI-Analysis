@@ -40,7 +40,7 @@ import com.polaris.tools.LMDataAccessObject;
  * @version 1.0
  * Servlet implementation class ExpireServiceOrder
  */
-@WebServlet("/ExpireServiceOrder")
+@WebServlet("/ExpireServiceOrderTemp")
 public class ExpireServiceOrder extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	private static final Logger logger = LogManager.getLogger(ExpireServiceOrder.class.getName());

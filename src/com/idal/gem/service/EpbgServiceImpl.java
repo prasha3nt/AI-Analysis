@@ -37,6 +37,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.ErrorMessageConstants;
 import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.ChallanMaster;
@@ -81,6 +82,10 @@ import sun.misc.BASE64Decoder;
 public class EpbgServiceImpl implements IEpbgService {
 	private static final Logger LOGGER = LogManager.getLogger(EpbgServiceImpl.class.getName());
 	private static final String FMT_SECRET_KEY = ConfigReader.getProperty("FMT_SECRET_KEY");
+	/**
+	 * contract number literal
+	 */
+	private static final String CONTRACT_NUMBER = LiteralConstants.CONTRACT_NUMBER;
 
 	@Override
 	public JSONObject createChallan(ChallanMaster pChallanMaster) throws SystemException {
@@ -3091,4 +3096,146 @@ public class EpbgServiceImpl implements IEpbgService {
 	}
 	return lResponse;
   }
+    
+   @Override 
+   public JSONObject epbgDetailsForAdmin(final String pRequestData) {
+		
+		LoggerUtility.printDebugLog(LOGGER, "Entering in class EpbgServiceImpl method epbgDetailsForAdmin pRequestData : %s", pRequestData);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final JSONObject lRequest = new JSONObject(pRequestData);
+			final int lStart = lRequest.optInt(LiteralConstants.START);
+			final int lNoOfRecords = lRequest.optInt("noOfRecords");
+			if (lNoOfRecords == 0 || lStart == 0 ) {
+				throw new SystemException("Invalid/Missing query parameters");
+			}
+			final List<String> lQueryParam = new ArrayList<>();
+			final StringBuilder lFilterQuery = new StringBuilder();
+			final String lFilterString = lRequest.optString("filters");
+			final JSONArray lFilterArray = new JSONArray(lFilterString);
+			if (StringUtils.isNotBlank(lFilterString)) {
+				lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
+				lFilterQuery.append(QueryHelper.getFilterMap(lFilterArray, lQueryParam));
+			}
+				
+				final StringBuilder lSelectQuery = new StringBuilder(100);// change name
+				lSelectQuery.append(QueryHelper.getQueryByName("select_epbg_details_for_admin"));
+				lSelectQuery.append(lFilterQuery).append(" GROUP BY b.payment_id").append(" limit ").append(lStart-1).append(',')
+						.append(lNoOfRecords);
+				final LMDataAccessObject lAccessObject = new LMDataAccessObject();
+				final List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lSelectQuery.toString(), lQueryParam);
+				if (StringUtils.isNotEmpty(lDataList)) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(LiteralConstants.DATA, this.constructEpbgResponse(lDataList));
+					lResponse.put(LiteralConstants.NO_OF_RECORD, lDataList.size());
+				}else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
+			}
+		}catch(SystemException | JSONException e) {
+			LOGGER.fatal("Exception in epbgDetailsForAdmin : error: " , e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error while fetching the details");// change in error message 
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in epbgDetailsForAdmin ::  " , e1);
+			}
+		}
+		
+		LoggerUtility.printDebugLog(LOGGER, "Leaving class EpbgServiceImpl mrthod epbgDetailsForAdmin pRequestData : %s", lResponse);
+		return lResponse;
+	}
+   
+	private JSONArray constructEpbgResponse(final List<HashMap<String, Object>> lDataList) throws JSONException {
+		final JSONArray lJsonArray = new JSONArray();
+		JSONObject lResponseJson;
+
+		for (final HashMap<String, Object> lResultRow : lDataList) {
+			String lChallanNumber;
+			String lPaymentId;
+			String lAmount;
+			String lAmountWithoutTax;
+			String lPercentageCharge;
+			String lCGST;
+			String lSGST;
+			String lIGST;
+			String lRequestDate;
+			String lTransactionDate;
+			String lBankTransactionId;
+			String lInvoiceNumber;
+			JSONObject lSellerAddress = new JSONObject(lResultRow.get("seller_address").toString());
+			String lName;
+			String lState;
+			String lGSTIN;
+			String lIraNo;
+			String lAckNo;
+			String lAckDate;
+			String lTdsAmount;
+			String lFulfilmentBaseUrl = ConfigReader.getProperty("FulfilmentBaseURL");
+			lResponseJson = JSONUtility.getEmptyJSONObject();
+			lChallanNumber = lResultRow.get("challan_number").toString();
+			lResponseJson.put("challan_number", lChallanNumber);
+			lPaymentId = lResultRow.get("payment_id").toString();
+			lResponseJson.put("transaction_id", lPaymentId);
+			lAmount = lResultRow.get("amount").toString();
+			lResponseJson.put("amount", lAmount);
+			lAmountWithoutTax = lResultRow.get("amount_without_tax").toString();
+			lResponseJson.put("amount_without_tax", lAmountWithoutTax);
+			lPercentageCharge = lResultRow.get("percentage_charge").toString();
+			lResponseJson.put("percentage_charge", lPercentageCharge);
+			lCGST = lResultRow.get("cgst").toString();
+			lResponseJson.put("cgst", lCGST);
+			lSGST = lResultRow.get("sgst").toString();
+			lResponseJson.put("sgst", lSGST);
+			lIGST = lResultRow.get("igst").toString();
+			lResponseJson.put("igst", lIGST);
+			lRequestDate = lResultRow.get("request_date").toString();
+			lResponseJson.put("request_date", lRequestDate);
+			lTransactionDate = lResultRow.get("transaction_date").toString();
+			lResponseJson.put("transaction_date", lTransactionDate);
+			if (lResultRow.get("bank_transaction_id") != null) {
+				lBankTransactionId = lResultRow.get("bank_transaction_id").toString();
+				lResponseJson.put("SBI_transaction_id", lBankTransactionId);
+			}
+			if (lResultRow.get("invoice_number") != null) {
+				lInvoiceNumber = lResultRow.get("invoice_number").toString();
+				lResponseJson.put("invoice_number", lInvoiceNumber);
+			}
+			lName = lSellerAddress.getString("name");
+			lResponseJson.put("name", lName);
+			lState = lSellerAddress.getString("state");
+			lResponseJson.put("state", lState);
+			lGSTIN = lSellerAddress.getString("gstin");
+			lResponseJson.put("gstin", lGSTIN);
+			if (lResultRow.get("tds_amount") != null) {
+				lTdsAmount = lResultRow.get("tds_amount").toString();
+				lResponseJson.put("tds_amount", lTdsAmount);
+			}
+			String lEpbgChallanUrl = lFulfilmentBaseUrl + "fds?epbgChallanNumber=" + lChallanNumber;
+			lResponseJson.put("epbg_challan_url", lEpbgChallanUrl);
+			String lEpbgChallanPaymentRecieptUrl = lFulfilmentBaseUrl + "fds?InvoepbgPaymentChallanNumbericeNumber="
+					+ lChallanNumber;
+			lResponseJson.put("epbg_challan_payment_reciept_url", lEpbgChallanPaymentRecieptUrl);
+			if (lResultRow.get("tds_certificate_document_path") != null) {
+				String lEpbgTdsCertificateUrl = lFulfilmentBaseUrl + "fds?EpbgTDSCertificate="
+						+ EncryptionUtility.doBase64Encode(
+								AESUtility.doEncrypt(lChallanNumber, ConfigReader.getProperty("FMT_SECRET_KEY")));
+				lResponseJson.put("epbg_tds_certificate_url", lEpbgTdsCertificateUrl);
+			}
+			if (lResultRow.get("IRA_No") != null) {
+				lIraNo = lResultRow.get("IRA_No").toString();
+				lResponseJson.put("IRA_No", lIraNo);
+			}
+			if (lResultRow.get("ACK_NO") != null) {
+				lAckNo = lResultRow.get("ACK_NO").toString();
+				lResponseJson.put("ACK_NO", lAckNo);
+			}
+			if (lResultRow.get("ACK_DATE") != null) {
+				lAckDate = lResultRow.get("ACK_DATE").toString();
+				lResponseJson.put("ACK_DATE", lAckDate);
+			}
+			lJsonArray.put(lResponseJson);
+		}
+		return lJsonArray;
+	}
 }	

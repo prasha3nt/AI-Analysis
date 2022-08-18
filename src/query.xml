@@ -890,11 +890,20 @@
 	]]>
 	</query>
 	
-	<query name="update_india_post_tracking_data">
+	<query name="update_india_post_data">
 	<![CDATA[
-		UPDATE `india_post_booking` set `booking_status`=?, `trackingData`=?, `trackingDate`=?, `lastUpdatedOn`=? where `article_id`=?
+		UPDATE `india_post_booking` set `booking_status`=? where `article_id`=?
 	]]>
 	</query>
+	
+		<!-- START GEMFMT-2049/2167 -->
+	<query name="insert_india_post_tracking_data">
+	<![CDATA[
+		INSERT INTO `india_post_tracking` (`article_id`, `tracking_data`) VALUES(?,?);
+	]]>
+	</query>
+	<!-- END GEMFMT-2049 -->
+	
 	<!-- END Changes for Integration with India Post - GEMFMT-1804 -->
 		<!-- start Changes for Integration with E-invoice - GEMFMT-1805 -->
 	<query name="insert_einvoice">
@@ -1013,5 +1022,44 @@
 		update order_amendment_details set seller_accepted = ? , seller_response = ? where id = ?; 
 	]]>
 	</query>
-	
+	<!-- START GEMFMT-2084 -->
+	<query name="insert_esign_pdf_validation_history">
+	<![CDATA[ 
+		INSERT INTO `esign_pdf_validation_history`(`filename`, `filepath`, `is_valid`, `is_deleted`, `error_msg`) 
+		VALUES (?,?,?,?,?)
+	]]>
+	</query>
+	<query name="update_esign_pdf_validation_history">
+	<![CDATA[ 
+		UPDATE `esign_pdf_validation_history` SET `is_deleted` = ?, `error_msg` = ?, `try_count` = ? WHERE `id` = ? 
+	]]>
+	</query>
+	<!-- END GEMFMT-2084 -->
+	<!-- END GEMFMT-2049 -->
+	<!-- GEMFMT-1793 -->
+	<query name="select_epbg_details_for_admin">
+	<![CDATA[
+		SELECT a.payment_id, a.challan_number, a.amount, a.amount_without_tax, a.percentage_charge, a.cgst, a.sgst, a.igst, a.request_date, a.transaction_date, a.bank_transaction_id, a.invoice_number, a.seller_address, SUM(b.tds_amount) AS tds_amount, b.tds_certificate_document_path, c.ACK_NO, c.ACK_DATE, c.IRN_NO FROM ot_payment_transaction a LEFT JOIN ot_seller_tds_ledger_master b ON a.challan_number=b.payment_id LEFT JOIN transaction_einvoice c ON a.payment_id = c.PAYMENT_ID
+	]]>
+	</query>
+	<query name="select_active_bulletin_notification_for_mobile_app">
+	<![CDATA[
+		SELECT BULLETIN_MSG
+		FROM CT_BULLETIN_MB
+	WHERE BULLETIN_ENABLED_IND='Y' AND (BULLETIN_FROMDATE IS NULL OR DATE(BULLETIN_FROMDATE) <= DATE(NOW())) AND (BULLETIN_TODATE IS NULL OR DATE(BULLETIN_TODATE) >= DATE(NOW()))
+	AND LANGUAGE = ? AND BULLETIN_TITLE= ? ORDER BY BULLETIN_ID DESC
+	]]>
+	</query>
+	<!-- START GEMFMT-1945 -->
+	<query name="oem_subscription_payment_details">
+	<![CDATA[
+	SELECT A.PAYMENT_ID,A.oem_subscription_details_id,A.REQUEST_DATE,A.BANK_TRANSACTION_ID,A.AMOUNT,A.TRANSACTION_DATE, A.CGST, A.SGST, A.IGST, A.invoice_number,A.tds_certificate_document_path,A.SELLER_ADDRESS,A.TRANSACTION_STATUS,B.subscription_start_date,B.subscription_end_date,B.arx_seller_id,C.IRN_NO,C.ACK_NO,C.ACK_DATE FROM oem_payment_transaction A 
+        LEFT JOIN oem_subscription_details B 
+        ON A.PAYMENT_ID = B.payment_id 
+        LEFT JOIN 
+        transaction_einvoice C 
+        ON B.payment_id = C.PAYMENT_ID
+	]]>
+	</query>
+	<!-- END GEMFMT-1945 -->
 </queries>
