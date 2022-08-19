@@ -2086,24 +2086,24 @@ public class ShipmentServiceImpl implements IShipmentService {
 			// Shipment lDbShipment = getShipmentByNumber(shipment_number);
 			final Order lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
 			//GEMFMT-2180
-			final List<ShipmentItem> shipedItemList = pShipment.getShipment_items();
-			final List<OrderItem> orderItemsList = lDbOrder.getOrder_items();
-			for (final ShipmentItem shipedItem : shipedItemList) {
-				for (final OrderItem orderitem : orderItemsList) {
-					if (shipedItem.getOrder_item_id().equals(orderitem.getItemId())) {
-						final List<OrderDeliverySlotDetails> deliverySlotsList = orderitem.getDeliverySlots();
-						for (final OrderDeliverySlotDetails deliverySlot : deliverySlotsList) {
-							if (deliverySlot.getConsigneeArxId().equals(pShipment.getConsignee_arx_id())
-									&& (shipedItem.getDeliverySlotId().isEmpty()
-											|| shipedItem.getDeliverySlotId() == null)) {
-								throw new SystemException("Exception slot not selected");
-//							    SystemException systemException = new SystemException("100", "");
-//							    systemException.addException(new SystemException("1252", new Throwable()));
-//								if (systemException.getMessage() != null) {
-//								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-//								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, systemException.getMessage());
-//							    return lResponse;
-//						}
+			final List<ShipmentItem> lShippedItemList = pShipment.getShipment_items();
+			final List<OrderItem> lOrderItemsList = lDbOrder.getOrder_items();
+			for (final ShipmentItem lShippedItem : lShippedItemList) {
+				for (final OrderItem lOrderitem : lOrderItemsList) {
+					if (lShippedItem.getOrder_item_id().equals(lOrderitem.getItemId())) {
+						final List<OrderDeliverySlotDetails> lDeliverySlotsList = lOrderitem.getDeliverySlots();
+						for (final OrderDeliverySlotDetails lDeliverySlot : lDeliverySlotsList) {
+							if (lDeliverySlot.getConsigneeArxId().equals(pShipment.getConsignee_arx_id())
+									&& (lShippedItem.getDeliverySlotId().isEmpty()
+											|| lShippedItem.getDeliverySlotId() == null)) {
+								SystemException systemException = new SystemException("100", "");
+								systemException.addException(new SystemException("1253", new Throwable()));
+								if (systemException.getMessage() != null) {
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											(SystemException.getListException(systemException)));
+									return lResponse;
+								}
 							}
 						}
 					}
@@ -2124,7 +2124,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				final Shipment lParentShipment = getShipmentByNumber(parentshipmentNumber);
 				final List<ShipmentItem> parentShipmentItems = lParentShipment.getShipment_items();
 				//List<ShipmentItem> shipedItemList = pShipment.getShipment_items();
-				for (final ShipmentItem shipedItem : shipedItemList) {
+				for (final ShipmentItem shipedItem : lShippedItemList) {
 					for (final ShipmentItem parentshipmentItem : parentShipmentItems) {
 						if (shipedItem.getOrder_item_id().equals(parentshipmentItem.getOrder_item_id())) {
 							shipedItem.setExpected_delivery_date(parentshipmentItem.getExpected_delivery_date());
