@@ -9550,7 +9550,6 @@ public class OrderServiceImpl implements IOrderService {
 	
 	private HashMap<String, OrderAmendmentDetails> getOrderAmendmentDetails(String pOrderId) throws SystemException {
 		HashMap<String, OrderAmendmentDetails> lOrderAmendmentDetailsMap = new HashMap<String, OrderAmendmentDetails>();
-		Boolean isAmendment = true;
 		try {
 			String lDelivreySlotQuery = QueryHelper.getQueryByName("get_order_amendment_details_by_ordernumber");
 			List<String> lInputParam = new ArrayList<String>();
@@ -9570,7 +9569,6 @@ public class OrderServiceImpl implements IOrderService {
 									&& "1".equalsIgnoreCase(lResultSet.get("seller_accepted").toString())
 									&& (lResultSet.get("is_amendment_accepted_by_buyer") == null
 											|| lResultSet.get("is_amendment_accepted_by_buyer").toString().equalsIgnoreCase(""))) {
-								isAmendment = false;
 								lOrderAmendmentDetails.setAmendmentStatus("Waiting for buyer approval");
 							} else {
 								if (lResultSet.get("is_amendment_accepted_by_buyer") != null
@@ -9637,6 +9635,8 @@ public class OrderServiceImpl implements IOrderService {
 					String lOrderAmendmentDetailsId = lResultSet.get("id").toString();
 					if (StringUtils.isNotBlank(lOrderAmendmentDetailsId)) {
 						OrderAmendmentDetails lOrderAmendmentDetails = new OrderAmendmentDetails();
+						if(lResultSet.get("mkp_reference_id") != null)
+						lOrderAmendmentDetails.setMkpReferenceId(lResultSet.get("mkp_reference_id").toString());
 							if ("-1".equalsIgnoreCase(lOrderAmendmentDetails.getMkpReferenceId())
 									&& "1".equalsIgnoreCase(lResultSet.get("seller_accepted").toString())
 									&& (lResultSet.get("is_amendment_accepted_by_buyer") == null
