@@ -1621,8 +1621,7 @@ public class OemServiceImpl implements IOemService {
 	}
 
 	@SuppressWarnings("unused")
-	private JSONArray constructOemSubscriptionResponse(final List<HashMap<String, Object>> lDataList)
-			throws JSONException {
+	private JSONArray constructOemSubscriptionResponse(final List<HashMap<String, Object>> lDataList) throws JSONException {
 		final JSONArray lJsonArray = new JSONArray();
 		JSONObject lResponseJson;
 
@@ -1638,7 +1637,7 @@ public class OemServiceImpl implements IOemService {
 			String lIgst;
 			String lInvoiceNumber;
 			String lTdsCertificateDocumentPath;
-			JSONObject lSellerAddress = new JSONObject(lResultRow.get("seller_address").toString());
+			JSONObject lSellerAddress = new JSONObject(lResultRow.get("SELLER_ADDRESS").toString());
 			String lState;
 			String lGstin;
 			String lOemName;
@@ -1680,16 +1679,16 @@ public class OemServiceImpl implements IOemService {
 				lInvoiceNumber = lResultRow.get("invoice_number").toString();
 				lResponseJson.put("invoice_number", lInvoiceNumber);
 			}
-			if (lResultRow.get("tds_certificate_document_path").toString() != null) {
+			if (lResultRow.get("tds_certificate_document_path") != null) {
 				lTdsCertificateDocumentPath = lResultRow.get("tds_certificate_document_path").toString();
 				lResponseJson.put("tds_certificate_document_path", lTdsCertificateDocumentPath);
 			}
-			lState = lResultRow.get(lSellerAddress.optString("state")).toString();
+			lState = lSellerAddress.getString("state");
 			lResponseJson.put("state", lState);
-			lGstin = lResultRow.get(lSellerAddress.optString("gstin")).toString();
-			lResponseJson.put("gstin", lState);
-			lOemName = lResultRow.get(lSellerAddress.optString("name")).toString();
-			lResponseJson.put("name", lState);
+			lGstin = lSellerAddress.getString("gstin");
+			lResponseJson.put("gstin", lGstin);
+			lOemName = lSellerAddress.getString("name");
+			lResponseJson.put("name", lOemName);
 			lArxSellerId = lResultRow.get("arx_seller_id").toString();
 			lResponseJson.put("arx_seller_id", lArxSellerId);
 			if (lResultRow.get("IRN_NO").toString() != null) {
