@@ -2101,7 +2101,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 								if (systemException.getMessage() != null) {
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-											(SystemException.getListException(systemException)));
+											(SystemException.getListException(systemException).getJSONObject(0).get("message").toString()));
 									return lResponse;
 								}
 							}
