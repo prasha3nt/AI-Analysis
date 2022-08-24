@@ -45,6 +45,7 @@ import com.idal.gem.entities.Amount;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Freight;
 import com.idal.gem.entities.Order;
+import com.idal.gem.entities.OrderDeliverySlotDetails;
 import com.idal.gem.entities.OrderItem;
 import com.idal.gem.entities.PaymentPlan;
 import com.idal.gem.entities.Shipment;
@@ -2108,8 +2109,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				String parentshipmentNumber = pShipment.getParentShipmentNumber();
 				Shipment lParentShipment = getShipmentByNumber(parentshipmentNumber);
 				List<ShipmentItem> parentShipmentItems = lParentShipment.getShipment_items();
-				List<ShipmentItem> shipedItemList = pShipment.getShipment_items();
-				for (ShipmentItem shipedItem : shipedItemList) {
+				//List<ShipmentItem> shipedItemList = pShipment.getShipment_items();
+				for (ShipmentItem shipedItem : lShippedItemList) {
 					for (ShipmentItem parentshipmentItem : parentShipmentItems) {
 						if (shipedItem.getOrder_item_id().equals(parentshipmentItem.getOrder_item_id())) {
 							shipedItem.setExpected_delivery_date(parentshipmentItem.getExpected_delivery_date());
