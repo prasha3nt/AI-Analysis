@@ -2070,6 +2070,31 @@ public class ShipmentServiceImpl implements IShipmentService {
 			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 			// Shipment lDbShipment = getShipmentByNumber(shipment_number);
 			Order lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+			//GEMFMT-2180
+			final List<ShipmentItem> lShippedItemList = pShipment.getShipment_items();
+			final List<OrderItem> lOrderItemsList = lDbOrder.getOrder_items();
+			for (final ShipmentItem lShippedItem : lShippedItemList) {
+				for (final OrderItem lOrderitem : lOrderItemsList) {
+					if (lShippedItem.getOrder_item_id().equals(lOrderitem.getItemId())) {
+						final List<OrderDeliverySlotDetails> lDeliverySlotsList = lOrderitem.getDeliverySlots();
+						for (final OrderDeliverySlotDetails lDeliverySlot : lDeliverySlotsList) {
+							if (lDeliverySlot.getConsigneeArxId().equals(pShipment.getConsignee_arx_id())
+									&& (lShippedItem.getDeliverySlotId().isEmpty()
+											|| lShippedItem.getDeliverySlotId() == null)) {
+								SystemException systemException = new SystemException("100", "");
+								systemException.addException(new SystemException("1253", new Throwable()));
+								if (systemException.getMessage() != null) {
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											(SystemException.getListException(systemException).getJSONObject(0).get("message").toString()));
+									return lResponse;
+								}
+							}
+						}
+					}
+				}
+			}
+			//GEMFMT-2180
 			String templatePath = ConfigReader.getProperty("INVOICE_TEMPLATE_PATH");
 			File invoiceTemplateFile = new File(templatePath);
 			String tempString = "";
