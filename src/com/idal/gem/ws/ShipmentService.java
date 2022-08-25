@@ -424,7 +424,7 @@ public class ShipmentService {
 
 	@POST
 	@Path("/generateInvoicePreview")
-	public String getnerateInvoicePreview(String pShipment) {
+	public String generateInvoicePreview(String pShipment) {
 		if (logger.isDebugEnabled()) {
 			logger.debug("Entering in getnerateInvoicePreview in service class with shipment number " + pShipment);
 		}

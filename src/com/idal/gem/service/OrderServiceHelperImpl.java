@@ -550,7 +550,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Leaving raiseAmendmentRequest : lResponse : " + lResponse);
 		}
-
 		return lResponse;
 	}
 

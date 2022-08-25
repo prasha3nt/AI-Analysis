@@ -46,6 +46,7 @@ import com.idal.gem.entities.Amount;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Freight;
 import com.idal.gem.entities.Order;
+import com.idal.gem.entities.OrderDeliverySlotDetails;
 import com.idal.gem.entities.OrderItem;
 import com.idal.gem.entities.PaymentPlan;
 import com.idal.gem.entities.Shipment;
@@ -2071,6 +2072,31 @@ public class ShipmentServiceImpl implements IShipmentService {
 			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 			// Shipment lDbShipment = getShipmentByNumber(shipment_number);
 			Order lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+			//GEMFMT-2180
+			final List<ShipmentItem> lShippedItemList = pShipment.getShipment_items();
+			final List<OrderItem> lOrderItemsList = lDbOrder.getOrder_items();
+			for (final ShipmentItem lShippedItem : lShippedItemList) {
+				for (final OrderItem lOrderitem : lOrderItemsList) {
+					if (lShippedItem.getOrder_item_id().equals(lOrderitem.getItemId())) {
+						final List<OrderDeliverySlotDetails> lDeliverySlotsList = lOrderitem.getDeliverySlots();
+						for (final OrderDeliverySlotDetails lDeliverySlot : lDeliverySlotsList) {
+							if (lDeliverySlot.getConsigneeArxId().equals(pShipment.getConsignee_arx_id())
+									&& (lShippedItem.getDeliverySlotId().isEmpty()
+											|| lShippedItem.getDeliverySlotId() == null)) {
+								SystemException systemException = new SystemException("100", "");
+								systemException.addException(new SystemException("1253", new Throwable()));
+								if (systemException.getMessage() != null) {
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											(SystemException.getListException(systemException).getJSONObject(0).get("message").toString()));
+									return lResponse;
+								}
+							}
+						}
+					}
+				}
+			}
+			//GEMFMT-2180
 			String templatePath = ConfigReader.getProperty("INVOICE_TEMPLATE_PATH");
 			File invoiceTemplateFile = new File(templatePath);
 			String tempString = "";
@@ -2084,8 +2110,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				String parentshipmentNumber = pShipment.getParentShipmentNumber();
 				Shipment lParentShipment = getShipmentByNumber(parentshipmentNumber);
 				List<ShipmentItem> parentShipmentItems = lParentShipment.getShipment_items();
-				List<ShipmentItem> shipedItemList = pShipment.getShipment_items();
-				for (ShipmentItem shipedItem : shipedItemList) {
+				//List<ShipmentItem> shipedItemList = pShipment.getShipment_items();
+				for (ShipmentItem shipedItem : lShippedItemList) {
 					for (ShipmentItem parentshipmentItem : parentShipmentItems) {
 						if (shipedItem.getOrder_item_id().equals(parentshipmentItem.getOrder_item_id())) {
 							shipedItem.setExpected_delivery_date(parentshipmentItem.getExpected_delivery_date());
@@ -2624,8 +2650,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 							pShipment.getConsignee_arx_id(), pShipment.getShipment_items().get(i).getOrder_item_id());
 					if (ltotalBaseCostJsonObject != null && ltotalBaseCostJsonObject.has("isMaxTotalBaseCostReached")) {
 						if (ltotalBaseCostJsonObject.getBoolean("isMaxTotalBaseCostReached")) {
+							String lServiceName = pShipment.getShipment_items().get(i).getTitle();
+							String lFieldName = pShipment.getShipment_items().get(i).getOutputData().getDisplayName();
 							SystemException lSystemException = new SystemException("1238",
-									"total base cost can not be greater than "
+									"For " + lServiceName + ", the amount entered in "
+										+ lFieldName + " cannot be greater than "
 											+ ltotalBaseCostJsonObject.getString("remainingTotalBaseCost"));
 							systemException.addException(lSystemException);
 						}
