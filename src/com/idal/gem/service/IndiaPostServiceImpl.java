@@ -669,7 +669,12 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		if (IndiaPostServiceHelperImpl.isJSONArrayNotNull(trackingDetailsArr)) {
 			response.put(WorkflowConstants.DATA, formatTrackingResponseJson(trackingDetailsArr));
 			if(StringUtils.isBlank(pStatus) || !pStatus.equalsIgnoreCase(WorkflowConstants.CANCELLED)) {
-				updateIndiaPostTrackingData(articleNumber, trackingDetailsArr, WorkflowConstants.QUERY_UPDATE_TRACKING_DATA);
+				try {
+					insertIndiaPostTrackingData(articleNumber, trackingDetailsArr);
+				} catch (Exception e) {
+					LOG.fatal("Exception in insertUpdateIndiaPostTrackingData :: ", e);
+				}
+				updateIndiaPostData(articleNumber, WorkflowConstants.QUERY_UPDATE_INDIAPOST_DATA);
 			}
 		}else if(null != trackingResponse){
 			response.put(WorkflowConstants.RESPONSE_STATUS, trackingResponse);
@@ -706,7 +711,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 	 * @param labelUrl
 	 * @return
 	 */
-	private void updateIndiaPostTrackingData(final String pArticleNumber, final JSONArray pTrackingDetailsArr, final String pQuery) {
+	private void updateIndiaPostData(final String pArticleNumber, final String pQuery) {
 
 		LMDataAccessObject lmDataAccess = new LMDataAccessObject();
 		int updateStatus = 0;
@@ -714,9 +719,6 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			String lStrUpdate = QueryHelper.getQueryByName(pQuery);
 			List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(WorkflowConstants.IN_PROGRESS);
-			lQueryParams.add(pTrackingDetailsArr.toString());
-			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
-			lQueryParams.add(IndiaPostServiceHelperImpl.getCurrentDate(WorkflowConstants.IP_DATE_TIME_FORMAT));
 			lQueryParams.add(pArticleNumber);
 			updateStatus = lmDataAccess.executeUpdate(lStrUpdate, lQueryParams);
 		} catch (Exception e) {
@@ -728,6 +730,28 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 			}
 		}
 	}
+	
+	/*-- Start GEMFMT-2049/2167 --*/
+	private void insertIndiaPostTrackingData(final String pArticleNumber, final JSONArray pTrackingDetailsArr) throws Exception {
+		
+		LMDataAccessObject lmDataAccess = new LMDataAccessObject();
+		List<String> trackingData = new ArrayList<>();
+		trackingData.add(pArticleNumber);
+		trackingData.add(pTrackingDetailsArr.toString());
+		int updateStatus = 0;
+		try {
+			String lStrUpdate = QueryHelper.getQueryByName(WorkflowConstants.QUERY_INSERT_INDIAPOST_TRACKING);
+			updateStatus = lmDataAccess.executeUpdate(lStrUpdate, trackingData);
+		} catch (Exception e) {
+			LOG.fatal("Exception in insertUpdateIndiaPostTrackingData :: ", e);
+		} finally {
+			lmDataAccess.setConnection(null);
+			if (LOG.isDebugEnabled()) {
+				LOG.debug("Update status : " + updateStatus);
+			}
+		}
+	}
+	/*-- End GEMFMT-2049 --*/
 	
 	@Override
 	public JSONObject cancelBooking(final String articleNumber, final boolean pUpdateBypassed) throws JSONException {
