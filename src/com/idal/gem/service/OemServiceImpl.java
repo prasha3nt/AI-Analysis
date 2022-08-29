@@ -893,6 +893,10 @@ public class OemServiceImpl implements IOemService {
 			lDBOemSubscriptionDetails.setWfAction(pOemSubscriptionDetails.getWfAction());
 			lDBOemSubscriptionDetails.setPaymentId(pOemSubscriptionDetails.getPaymentId());
 			lDBOemSubscriptionDetails.setTransactionCharges(pOemSubscriptionDetails.getTransactionCharges());
+			//GEMFMT-2131 start
+			lDBOemSubscriptionDetails.setSubscriptionStartDate(pOemSubscriptionDetails.getSubscriptionStartDate());
+			lDBOemSubscriptionDetails.setSubscriptionEndDate(pOemSubscriptionDetails.getSubscriptionEndDate());
+			//GEMFMT-2131 end
 			lResponse = updateAndRoute(lDBOemSubscriptionDetails);
 			lTransactionManager.commit();
 		} catch (Exception e) {
@@ -1134,6 +1138,11 @@ public class OemServiceImpl implements IOemService {
 					lOemSubscriptionDetails.setWfAction("paymentSuccessful");
 					lOemSubscriptionDetails.setPaymentId(lBillNumber);
 					lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmountPaid));
+					//GEMFMT-2131 start
+					LocalDate currentDate = LocalDate.now();
+					lOemSubscriptionDetails.setSubscriptionStartDate(Date.from(currentDate.atStartOfDay(ZoneId.systemDefault()).toInstant()));
+					lOemSubscriptionDetails.setSubscriptionEndDate(Date.from(currentDate.plusYears(1).atStartOfDay(ZoneId.systemDefault()).toInstant()));
+					//GEMFMT-2131 end
 					this.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
 					this.insertOemEinvoiceData(lOemSubscriptionDetails);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
