@@ -981,13 +981,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lUpdateTdsCertificatePathQuery = new StringBuilder("update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where is_active = '1' and reference_number in (");
 		}
 		
-		for(int i = 0 ; i < pQueryParamSize ; i++) {
-			lUpdateTdsCertificatePathQuery.append("?");
-			if ( i != pQueryParamSize - 1) {
-				lUpdateTdsCertificatePathQuery.append(",");
-			}
-		}
-		lUpdateTdsCertificatePathQuery.append(")");
+		lUpdateTdsCertificatePathQuery.append(LMDataAccessObject.getQueryPlaceHolder(pQueryParamSize)).append(")");
 		return lUpdateTdsCertificatePathQuery.toString();
 	}
 
