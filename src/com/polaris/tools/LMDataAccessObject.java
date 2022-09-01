@@ -339,11 +339,11 @@ public class LMDataAccessObject {
 		return totalNoOfRecords;
 	}
 
-	public static synchronized String getQueryPlaceHolder(List list) {
+	public static synchronized String getQueryPlaceHolder(int pSize) {
 		StringBuilder sb = new StringBuilder();
-		for (int i = 0; i < list.size(); i++) {
+		for (int i = 0; i < pSize; i++) {
 			sb.append("?");
-			if (i + 1 < list.size()) {
+			if (i + 1 < pSize) {
 				sb.append(",");
 			}
 		}
