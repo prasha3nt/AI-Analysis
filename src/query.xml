@@ -1053,7 +1053,7 @@
 	<!-- START GEMFMT-1945 -->
 	<query name="oem_subscription_payment_details">
 	<![CDATA[
-	SELECT A.PAYMENT_ID,A.oem_subscription_details_id,A.REQUEST_DATE,A.BANK_TRANSACTION_ID,A.AMOUNT,A.TRANSACTION_DATE, A.CGST, A.SGST, A.IGST, A.invoice_number,A.tds_certificate_document_path,A.SELLER_ADDRESS,A.TRANSACTION_STATUS,B.subscription_start_date,B.subscription_end_date,B.arx_seller_id,C.IRN_NO,C.ACK_NO,C.ACK_DATE FROM oem_payment_transaction A 
+	SELECT A.PAYMENT_ID,A.oem_subscription_details_id,A.REQUEST_DATE,A.BANK_TRANSACTION_ID,A.AMOUNT,A.TRANSACTION_DATE, A.CGST, A.SGST, A.IGST, A.invoice_number,A.SELLER_ADDRESS,A.TRANSACTION_STATUS,A.tds_amount,A.tds_certificate_document_path,B.subscription_start_date,B.subscription_end_date,B.arx_seller_id,C.IRN_NO,C.ACK_NO,C.ACK_DATE FROM oem_payment_transaction A 
         LEFT JOIN oem_subscription_details B 
         ON A.PAYMENT_ID = B.payment_id 
         LEFT JOIN 

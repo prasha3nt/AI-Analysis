@@ -1645,7 +1645,7 @@ public class OemServiceImpl implements IOemService {
 			String lSgst;
 			String lIgst;
 			String lInvoiceNumber;
-			String lTdsCertificateDocumentPath;
+			String lTdsCertificateDocumentUrl;
 			JSONObject lSellerAddress = new JSONObject(lResultRow.get("SELLER_ADDRESS").toString());
 			String lState;
 			String lGstin;
@@ -1656,7 +1656,10 @@ public class OemServiceImpl implements IOemService {
 			String lAckDate;
 			String lSubscriptionStartDate;
 			String lSubscriptionEndDate;
-			String lInvoiceDownloadPath;
+			String lInvoiceDownloadUrl;
+			String lTdsAmount;
+			String lEncryptedOemId = EncryptionUtility.doBase64Encode(
+					AESUtility.doEncrypt("oem_subscription_details_id", ConfigReader.getProperty("FMT_SECRET_KEY")));
 			String lFulfilmentBaseUrl = ConfigReader.getProperty("FulfilmentBaseURL");
 			if (lResultRow.get("PAYMENT_ID").toString() != null) {
 				lPaymentId = lResultRow.get("PAYMENT_ID").toString();
@@ -1688,10 +1691,6 @@ public class OemServiceImpl implements IOemService {
 				lInvoiceNumber = lResultRow.get("invoice_number").toString();
 				lResponseJson.put("invoice_number", lInvoiceNumber);
 			}
-			if (lResultRow.get("tds_certificate_document_path") != null) {
-				lTdsCertificateDocumentPath = lResultRow.get("tds_certificate_document_path").toString();
-				lResponseJson.put("tds_certificate_document_path", lTdsCertificateDocumentPath);
-			}
 			lState = lSellerAddress.getString("state");
 			lResponseJson.put("state", lState);
 			lGstin = lSellerAddress.getString("gstin");
@@ -1720,11 +1719,16 @@ public class OemServiceImpl implements IOemService {
 				lSubscriptionEndDate = lResultRow.get("subscription_end_date").toString();
 				lResponseJson.put("subscription_end_date", lSubscriptionEndDate);
 			}
+			lInvoiceDownloadUrl = lFulfilmentBaseUrl + "fds?OEMSubscriptionNumber="+lEncryptedOemId;
+			lResponseJson.put("oem_invoice_download_url", lInvoiceDownloadUrl);
+			
 			if (lResultRow.get("tds_certificate_document_path") != null) {
-				 lInvoiceDownloadPath = lFulfilmentBaseUrl + "fds?OEMSubscriptionNumber=="
-						+ EncryptionUtility.doBase64Encode(
-								AESUtility.doEncrypt("oem_subscription_details_id", ConfigReader.getProperty("FMT_SECRET_KEY")));
-				lResponseJson.put("oem_envoice_download_path", lInvoiceDownloadPath);
+				lTdsCertificateDocumentUrl = lFulfilmentBaseUrl + "fds?OemTDSCertificate=" + lEncryptedOemId;
+				lResponseJson.put("tds_certificate_download_url", lTdsCertificateDocumentUrl);
+			}			
+			if (lResultRow.get("tds_amount") != null) {
+				lTdsAmount = lResultRow.get("tds_amount").toString();
+				lResponseJson.put("tds_amount", lTdsAmount);
 			}
 			
 			lJsonArray.put(lResponseJson);
