@@ -9,8 +9,13 @@
 
 package com.idal.gem.ws;
 
+import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -274,4 +279,46 @@ public class EsignService {
 				lResponse);
 		return lResponse.toString();
 	}
+	
+	/* START changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
+	/**
+	 * To initiate the digital verification of invoices and receive the redirection URL to trigger
+	 * the validation and movement of unsigned files to signed folder.  
+	 * @param pEsignStatus
+	 * @param pSignInput
+	 * @return
+	 * @throws JSONException
+	 */
+	@GET
+	@Path("/digitalSignRedirection/{esignStatus}/{signInput}")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response digitalSignRedirection(@PathParam("esignStatus") String pEsignStatus,
+			@PathParam("signInput") String pSignInput) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in digitalSignRedirection :: %s :: %s", pEsignStatus, pSignInput);
+
+		JSONObject lResponse = new JSONObject();
+		try {
+			if (StringUtils.isNotBlank(pSignInput)) {
+				final IEsignService lIEserviceService = new EsignServiceImpl();
+
+				if (pEsignStatus.equals("request")) {
+					lResponse = lIEserviceService.digitalSignRequestRedirection(pSignInput);
+				} else if (pEsignStatus.equals("response")) {
+					lResponse = lIEserviceService.digitalSignResponseRedirection(pSignInput);
+				} else {
+					throw new SystemException(ErrorMessageConstants.INVALID_REQUEST);
+				}
+			} else {
+				throw new SystemException(ErrorMessageConstants.INVALID_REQUEST);
+			}
+		} catch (Exception e) {
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
+			LOGGER.fatal(String.format("Exception in EsignService digitalSignRedirection %s", e.getMessage()));
+		}
+
+		LoggerUtility.printDebugLog(LOGGER, "Exiting digitalSignRedirection");
+		return Response.status(200).entity(lResponse.toString()).build();
+	}
+	/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 }
