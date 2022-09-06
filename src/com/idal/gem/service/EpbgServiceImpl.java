@@ -3213,7 +3213,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			}
 			String lEpbgChallanUrl = lFulfilmentBaseUrl + "fds?epbgChallanNumber=" + lChallanNumber;
 			lResponseJson.put("epbg_challan_url", lEpbgChallanUrl);
-			String lEpbgChallanPaymentRecieptUrl = lFulfilmentBaseUrl + "fds?InvoepbgPaymentChallanNumbericeNumber="
+			String lEpbgChallanPaymentRecieptUrl = lFulfilmentBaseUrl + "fds?epbgPaymentChallanNumber="
 					+ lChallanNumber;
 			lResponseJson.put("epbg_challan_payment_reciept_url", lEpbgChallanPaymentRecieptUrl);
 			if (lResultRow.get("tds_certificate_document_path") != null) {
