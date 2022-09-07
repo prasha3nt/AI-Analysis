@@ -63,7 +63,7 @@ public class EsignServiceImpl implements IEsignService {
 
 	@Override
 	public JSONObject eSignRequest(final String pRequest) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getEsignedResponse : %s", pRequest);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in eSignRequest : %s", pRequest);
 		JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lInputJson = new JSONObject(pRequest);
@@ -71,12 +71,17 @@ public class EsignServiceImpl implements IEsignService {
 			final boolean isOldService = lInputJson.getBoolean("isOldService");
 			final Long lTimeStamp = new Date().getTime();
 			final String lShipmentNumber = lInputJson.getString(LiteralConstants.TRANSACTIONID);
-
+			final String lUserTicket =lInputJson.optString("userToken");
+			
 			lInputJson.put(LiteralConstants.TRANSACTIONID, lTimeStamp.toString());
 			lInputJson.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
 			lInputJson.put(LiteralConstants.REQUESTID, lShipmentNumber);
 			lInputJson.remove("editInvoice");
 
+			/* START changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
+			final boolean lIsSystemTriggered = lInputJson.optString(LiteralConstants.INITIATOR).equalsIgnoreCase(LiteralConstants.MANUAL) ? false : true;
+			lInputJson.remove(LiteralConstants.INITIATOR);
+			/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 
 			String lPdfStorePath;
 			String lNasPdfStorePath;
@@ -102,10 +107,14 @@ public class EsignServiceImpl implements IEsignService {
 			final String lSignatureMethod = lInputJson.optString(LiteralConstants.SIGNATURE_METHOD,
 					LiteralConstants.ESIGN);
 			final String lEsignResponseURL = this.generateResponseUrl(lShipmentNumber, lTimeStamp.toString(),
-					String.valueOf(lCount), String.valueOf(isOldService), lSignatureMethod);
+					String.valueOf(lCount), String.valueOf(isOldService), lSignatureMethod, lIsSystemTriggered);
 			lInputJson.put("documentList", lDocumentList);
 			lInputJson.put("esignResponseUrl", lEsignResponseURL);
-			lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());
+			if("DSC".equalsIgnoreCase(lSignatureMethod) && lIsSystemTriggered) { //GEMFMT-2047 for DSC // Adding AND condition as part of GEMFMT-2204 
+				lInputJson.put("userTicket", lUserTicket);
+			}else {
+				lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());	
+			}
 			lInputJson.put(LiteralConstants.SIGNATURE_METHOD, lSignatureMethod);
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
 			final String lEsignRequestURL = ConfigReader.getProperty("ESIGN_REQUEST_URL");
@@ -254,10 +263,17 @@ public class EsignServiceImpl implements IEsignService {
 	}
 
 	private String generateResponseUrl(final String pRequestId, final String pTransactionId, final String pCount,
-			final String pIsOldService, final String pSignatureMethod) {
+			final String pIsOldService, final String pSignatureMethod, final boolean pIsSystemTriggered) {
 		final StringBuilder lResponseURL = new StringBuilder(100);
-		lResponseURL.append(ConfigReader.getProperty("ESIGN_RESPONSE_BASE_URL"))
-				.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pTransactionId, FMT_SECRET_KEY)))
+		/* START changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
+		if(!pIsSystemTriggered) {
+			lResponseURL.append(ConfigReader.getProperty("DIGITAL_SIGN_REDIRECTION_URL"));
+		}else {
+			lResponseURL.append(ConfigReader.getProperty("ESIGN_RESPONSE_BASE_URL"));
+		}
+		/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
+		
+		lResponseURL.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pTransactionId, FMT_SECRET_KEY)))
 				.append("&requestId=")
 				.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pRequestId, FMT_SECRET_KEY)))
 				.append("&c=").append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pCount, FMT_SECRET_KEY)))
@@ -277,6 +293,9 @@ public class EsignServiceImpl implements IEsignService {
 		final JSONObject lInputJson = new JSONObject();
 		try {
 			final JSONObject lRequestJson = new JSONObject(pRequest);
+			/* START changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
+			final boolean lIsSystemTriggered = lRequestJson.optString(LiteralConstants.INITIATOR).equalsIgnoreCase(LiteralConstants.MANUAL) ? false : true;
+			/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 			lTransactionId = AESUtility.doDecrypt(
 					EncryptionUtility.doBase64Decode(lRequestJson.getString(LiteralConstants.TRANSACTIONID)),
 					FMT_SECRET_KEY);
@@ -329,14 +348,19 @@ public class EsignServiceImpl implements IEsignService {
 
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lMessage);
-					if (isOldService) {
-						updateServiceEsignFlag(lRequestId, lMethod, lFilePath);
-					} else {
-						updateEsignFlag(lRequestId, lMethod, lFilePath);
+					if(lIsSystemTriggered) { /* Adding changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
+						if (isOldService) {
+							updateServiceEsignFlag(lRequestId, lMethod, lFilePath);
+						} else {
+							updateEsignFlag(lRequestId, lMethod, lFilePath);
+						}
 					}
 
 				} else if(Integer.toString(LiteralConstants.TWO).equalsIgnoreCase(lStatus)){
-					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), "Pending");
+					/* START changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
+					String lSignStatus =  lIsSystemTriggered ? "Pending" : LiteralConstants.FAILURE;
+					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), lSignStatus);
+					/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.ESIGN_TRANSACTION_PENDING);
 				} else {
@@ -619,18 +643,21 @@ public class EsignServiceImpl implements IEsignService {
 			final Long lTimeStamp = new Date().getTime();
 			final String lOrderNumber = lInputJson.getString(LiteralConstants.CONTRACT_NUMBER);
 			final String lSignatureMethod = lInputJson.optString(LiteralConstants.SIGNATURE_METHOD, LiteralConstants.ESIGN);
+			final String lUserTicket =lInputJson.optString("userToken");
 			lInputJson.put("redirectingUrl",
 					generateResponseUrlOrderAcceptance(lTimeStamp.toString(), lOrderNumber, lSignatureMethod));
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
-			lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());
+			if("DSC".equalsIgnoreCase(lSignatureMethod)) { //GEMFMT-2047 for DSC
+				lInputJson.put("userTicket", lUserTicket);
+			}else {
+				lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());	
+			}
 			
 			lInputJson.put(LiteralConstants.TRANSACTIONID, lTimeStamp.toString());
 			lInputJson.put(LiteralConstants.REQUESTID, lOrderNumber);
 			lInputJson.put("orderId", lOrderNumber);
 			lInputJson.put(LiteralConstants.SIGNATURE_METHOD, lSignatureMethod);
 
-			LoggerUtility.printDebugLog(LOGGER, "eSignRequestOrderAcceptance lRequestJSON : %s", lInputJson.toString());
-			
 			final ClientResponse response = WebServiceUtil.getClientResponse(
 					ConfigReader.getProperty("ESIGN_REQUEST_CONTRACT_URL"), lInputJson.toString(),
 					MediaType.APPLICATION_JSON);
@@ -676,8 +703,6 @@ public class EsignServiceImpl implements IEsignService {
 			lInputJson.put("orderId", AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(orderId), FMT_SECRET_KEY));
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
 
-			LoggerUtility.printDebugLog(LOGGER, "getEsignedResponseOrderAcceptance lRequestJSON : %s", lInputJson.toString());
-			
 			final ClientResponse response = WebServiceUtil.getClientResponse(
 					ConfigReader.getProperty("ESIGN_CONTRACT_RESPONSE_URL"), lInputJson.toString(),
 					MediaType.APPLICATION_JSON);
@@ -709,7 +734,7 @@ public class EsignServiceImpl implements IEsignService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
 			}
-		}  catch (SystemException | JSONException e) {
+		} catch (SystemException | JSONException e) {
 			LOGGER.fatal("Exception in getEsignedResponseOrderAcceptance : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -852,4 +877,52 @@ public class EsignServiceImpl implements IEsignService {
 		}
 		LoggerUtility.printDebugLog(LOGGER, "Leaving insertFileRecordToDB");
 	}
+	
+	/* START changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
+	/**
+	 * Method to validate and map the input request for digital sign request in case of manual trigger.
+	 */
+	public JSONObject digitalSignRequestRedirection(
+			String pSignInput
+			) throws JSONException, SystemException {
+		
+		JSONObject lResponse = null;
+		 
+		String lSignInput = new String(EncryptionUtility.doBase64Decode(pSignInput));
+		JSONObject lInputJson = new JSONObject(lSignInput);
+		String lShipmentNumber = lInputJson.optString(LiteralConstants.TRANSACTIONID, null);
+		
+		if (StringUtils.isNotBlank(lShipmentNumber)) {
+			lInputJson.put(LiteralConstants.INITIATOR, LiteralConstants.MANUAL);
+			lInputJson.put("isOldService", lInputJson.optBoolean("isOldService", false));
+			lResponse = this.eSignRequest(lInputJson.toString());
+		} else {
+			throw new SystemException(ErrorMessageConstants.INVALID_REQUEST);
+		}
+		return lResponse;
+	}
+	
+	/**
+	 * Method to map the input request into JSON object for digital sign response in case of manual trigger.
+	 */
+	public JSONObject digitalSignResponseRedirection(
+			String pSignInput
+			) throws JSONException {
+
+		JSONObject lInputJson = new JSONObject();
+		JSONObject lResponse = null;
+		
+		if(pSignInput.contains("&")) {
+			String[] inputParams = pSignInput.split("&");
+			for (String inputParam : inputParams) {
+				if(inputParam.contains("=")) {
+					String[] inputs = inputParam.split("=");
+					lInputJson.put(inputs[0], inputs[1]);
+				}
+			}
+		}
+		lResponse = this.getEsignedResponse(lInputJson.toString());
+		return lResponse;
+	}
+	/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 }

@@ -70,6 +70,10 @@ public class LiteralConstants {
 	public static final String VERIFYORDERPAYMENTTRANSACTIONSTATUS = "VerifyOrderPaymentTransactionStatus";
 	public static final String STR_ONE = "1";
 	public static final String STR_ZERO = "0";
+	/* START changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
+	public static final String INITIATOR = "initiator";
+	public static final String MANUAL = "manual";
+	/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 	
 	private LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");

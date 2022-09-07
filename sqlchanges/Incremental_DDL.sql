@@ -2049,3 +2049,7 @@ CREATE TABLE IF NOT EXISTS `esign_pdf_validation_history` (
   PRIMARY KEY (`id`)
 );
 ----------------------------GEMFMT-2084----------------------------------
+
+----------------------------GEMFMT-2204---------------------------------- 
+INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('DIGITAL_SIGN_REDIRECTION_URL', 'http://100.65.232.218:8280/GEMWS/rest/esignws/digitalSignRedirection/response/initiator=manual&transactionId=', 'Y', 'Y');
+-------------------------------------------------------------------------
