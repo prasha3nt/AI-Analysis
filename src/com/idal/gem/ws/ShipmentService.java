@@ -9,6 +9,7 @@
 package com.idal.gem.ws;
 
 import java.io.File;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Calendar;
@@ -1153,5 +1154,28 @@ public class ShipmentService {
 		return lResponse.toString();
 	}
 	
+	//GEMFMT-2148
+	@POST
+	@Path("/isMaxBaseTotalCostReached")
+	public String isMaxBaseTotalCostReached(String pInputJson) throws JSONException, SystemException {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in cabServiceInvoiceCreation :: pInputJson :: " + pInputJson);			
+		}
+		JSONObject lResponse = new JSONObject();
+		if(pInputJson != null && !pInputJson.isEmpty()) {
+			JSONObject lInputJson = new JSONObject(pInputJson);
+			String Order_number = lInputJson.getString("Order_number");
+			BigDecimal MaxTotalBaseCost = new BigDecimal(lInputJson.getString("MaxTotalBaseCost"));
+			BigDecimal TotalBaseCost = new BigDecimal(lInputJson.getString("TotalBaseCost"));
+			String Consignee_arx_id = lInputJson.getString("Consignee_arx_id");
+			String Order_item_id = lInputJson.getString("Order_item_id");
+			IShipmentService iShipmentService = new ShipmentServiceImpl();
+			lResponse = iShipmentService.isMaxBaseTotalCostReached(Order_number,MaxTotalBaseCost,TotalBaseCost,Consignee_arx_id,Order_item_id);			
+		} else {
+			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+		}
+		return lResponse.toString();
+	}
 
 }
