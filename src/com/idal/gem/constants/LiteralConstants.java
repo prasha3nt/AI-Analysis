@@ -77,7 +77,10 @@ public class LiteralConstants {
 	public static final String INITIATOR = "initiator";
 	public static final String MANUAL = "manual";
 	/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
-	
+	//esign start
+	public static final String ESIGN_CANCEL_ERROR_MSG = "Cancelled by the user";
+	public static final String CANCELLED = "Cancelled";
+	//esign end
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
 	  }
