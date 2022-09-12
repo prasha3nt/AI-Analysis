@@ -1062,4 +1062,12 @@
 	]]>
 	</query>
 	<!-- END GEMFMT-1945 -->
+	<!-- Start GEMFMT-2131 -->
+	<query name="select_previous_subscription_end_date">
+	<![CDATA[
+	SELECT subscription_end_date FROM oem_subscription_details WHERE arx_seller_id=? AND isActive=?;
+	]]>
+	</query>
+	<!-- END GEMFMT-2131 -->
+	
 </queries>
