@@ -4122,6 +4122,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 							if (lServiceAdditionalDetailsJson.has("addOns")) {
 								JSONObject addOnToatlObj = lServiceAdditionalDetailsJson.getJSONObject("addOns");
 								if (addOnToatlObj != null) {
+								if(addOnToatlObj.has(pAddOnsObj.get(addOnCount).getCode())){
 									JSONObject tempAddon = addOnToatlObj
 											.getJSONObject(pAddOnsObj.get(addOnCount).getCode());
 									String lShipmentAcceptedDataQuery = QueryHelper
@@ -4151,6 +4152,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 													.add(new BigDecimal(tempAddon.getDouble(("value").toString())));
 									}
 								}
+							}
 							}
 						}
 					}
