@@ -1159,7 +1159,7 @@ public class ShipmentService {
 	@Path("/isMaxBaseTotalCostReached")
 	public String isMaxBaseTotalCostReached(String pInputJson) throws JSONException, SystemException {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in cabServiceInvoiceCreation :: pInputJson :: " + pInputJson);			
+			LOGGER.debug("Entering in isMaxBaseTotalCostReached :: pInputJson :: " + pInputJson);			
 		}
 		JSONObject lResponse = new JSONObject();
 		if(pInputJson != null && !pInputJson.isEmpty()) {
