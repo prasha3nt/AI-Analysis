@@ -1146,7 +1146,7 @@ public class OemServiceImpl implements IOemService {
 					lQueryParam.add(lOemSubscriptionDetails.getArxSellerId());
 					lQueryParam.add("Y");
 					List<HashMap<String, Object>> lQueryResult = lmDataAccessObject.fetchValues(lPreviousSubscriptionQuery, lQueryParam);
-					if(!lQueryResult.isEmpty()) {
+					if(!lQueryResult.isEmpty() && lQueryResult.size() == 2) {
 					Date lPreviousSubscriptionEndDate = (Date) lQueryResult.get(0).get("subscription_end_date");
 					currentDate.setTime(lPreviousSubscriptionEndDate);
 					currentDate.add(Calendar.DATE, 1);
