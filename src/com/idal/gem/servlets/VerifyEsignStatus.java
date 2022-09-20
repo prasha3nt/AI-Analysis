@@ -101,7 +101,12 @@ public class VerifyEsignStatus extends HttpServlet{
 				}
 				//e-sign change
 				else {
+					if(lTryCount>=5)
+					{
+						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(),"Abandon", Integer.toString(lTryCount+1));
+					} else {
 					lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(),"pending", Integer.toString(lTryCount+1));
+					}
 				}
 			}
 		} catch (SystemException | JSONException | SQLException e) {
