@@ -36,11 +36,33 @@ public class IncidentManagementService {
 	}
 	
 	@POST
+	@Path("/getSellerBuyerCountAsAdmin")
+	public String getSellerBuyerCountAsAdmin(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerCountDetailsAsAdmin pRequest: %s", pRequest);
+		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
+		JSONObject lResponse = lIncidentServiceImpl.getSellerBuyerCountAsAdmin(pRequest);
+		LoggerUtility.printDebugLog(LOGGER, "leaving getSellerBuyerCountDetailsAsAdmin with lResponse: %s", lResponse); 
+		 
+		return lResponse.toString();
+	}
+	
+	@POST
 	@Path("/getSellerBuyerOrderDetailsByOrgId")
 	public String getSellerBuyerOrderDetailsByOrgId(String pRequest) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderDetailsByOrgId pRequest: %s", pRequest);
 		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
 		JSONObject lResponse = lIncidentServiceImpl.getSellerBuyerOrderDetailsByOrgId(pRequest);
+		LoggerUtility.printDebugLog(LOGGER, "leaving getSellerBuyerDetailsAsAdmin with lResponse: %s", lResponse); 
+		 
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/getSellerBuyerOrderCountByOrgId")
+	public String getSellerBuyerOrderCountByOrgId(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderDetailsByOrgId pRequest: %s", pRequest);
+		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
+		JSONObject lResponse = lIncidentServiceImpl.getSellerBuyerOrderCountByOrgId(pRequest);
 		LoggerUtility.printDebugLog(LOGGER, "leaving getSellerBuyerDetailsAsAdmin with lResponse: %s", lResponse); 
 		 
 		return lResponse.toString();
@@ -58,6 +80,17 @@ public class IncidentManagementService {
 	}
 	
 	@POST
+	@Path("/getSellerBuyerOrderCountByBuyerId")
+	public String getSellerBuyerOrderCountByBuyerId(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderDetailsByBuyerId pRequest: %s", pRequest);
+		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
+		JSONObject lResponse = lIncidentServiceImpl.getSellerBuyerOrderCountByBuyerId(pRequest);
+		LoggerUtility.printDebugLog(LOGGER, "leaving getSellerBuyerOrderDetailsByBuyerId with lResponse: %s", lResponse); 
+		 
+		return lResponse.toString();
+	}
+	
+	@POST
 	@Path("/getContractByConsigneeId")
 	public String getContractByConsigneeId(String pRequest) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getContractByConsigneeId pRequest: %s", pRequest);
@@ -67,4 +100,5 @@ public class IncidentManagementService {
 		 
 		return lResponse.toString();
 	}
+	
 }
