@@ -1655,6 +1655,7 @@ public class OemServiceImpl implements IOemService {
 			String lPaymentId;
 			String lRequestDate;
 			String lBankTransactionId;
+			String lSubscriptionID = lResultRow.get("oem_subscription_details_id").toString();
 			String lAmount;
 			String lTransactionDate;
 			String lCgst;
@@ -1674,9 +1675,11 @@ public class OemServiceImpl implements IOemService {
 			String lSubscriptionEndDate;
 			String lInvoiceDownloadUrl;
 			String lTdsAmount;
-			String lEncryptedOemId = EncryptionUtility.doBase64Encode(
-					AESUtility.doEncrypt("oem_subscription_details_id", ConfigReader.getProperty("FMT_SECRET_KEY")));
-			String lFulfilmentBaseUrl = ConfigReader.getProperty("FulfilmentBaseURL");
+						
+			String lFulfilmentBaseUrl = ConfigReader.getProperty("FulfilmentBaseURL");		
+			
+			String lEncryptedOemId = EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(lSubscriptionID, ConfigReader.getProperty("FMT_SECRET_KEY")));
+			
 			if (lResultRow.get("PAYMENT_ID").toString() != null) {
 				lPaymentId = lResultRow.get("PAYMENT_ID").toString();
 				lResponseJson.put("PAYMENT_ID", lPaymentId);
