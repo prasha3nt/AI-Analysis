@@ -4002,7 +4002,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 
-	private JSONObject isMaxBaseTotalCostReached(String pContractNumber, BigDecimal pMaxTotalBaseCost,
+	@Override
+	public JSONObject isMaxBaseTotalCostReached(String pContractNumber, BigDecimal pMaxTotalBaseCost,
 			BigDecimal pTotalBaseCost, String pConsigneeArxId, String pOrderItemId) throws SystemException {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Entering in isMaxBaseTotalCostReached : pContractNumber : " + pContractNumber);
@@ -4122,6 +4123,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 							if (lServiceAdditionalDetailsJson.has("addOns")) {
 								JSONObject addOnToatlObj = lServiceAdditionalDetailsJson.getJSONObject("addOns");
 								if (addOnToatlObj != null) {
+								if(addOnToatlObj.has(pAddOnsObj.get(addOnCount).getCode())){
 									JSONObject tempAddon = addOnToatlObj
 											.getJSONObject(pAddOnsObj.get(addOnCount).getCode());
 									String lShipmentAcceptedDataQuery = QueryHelper
@@ -4151,6 +4153,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 													.add(new BigDecimal(tempAddon.getDouble(("value").toString())));
 									}
 								}
+							}
 							}
 						}
 					}
