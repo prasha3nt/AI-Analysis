@@ -52,7 +52,7 @@ public class IncidentManagementService {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderDetailsByOrgId pRequest: %s", pRequest);
 		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
 		JSONObject lResponse = lIncidentServiceImpl.getSellerBuyerOrderDetailsByOrgId(pRequest);
-		LoggerUtility.printDebugLog(LOGGER, "leaving getSellerBuyerOrderDetailsByOrgId with lResponse: %s", lResponse); 
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerOrderDetailsByOrgId with lResponse: %s", lResponse); 
 		 
 		return lResponse.toString();
 	}

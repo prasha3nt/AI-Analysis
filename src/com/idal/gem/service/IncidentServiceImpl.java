@@ -394,7 +394,7 @@ public class IncidentServiceImpl implements IIncidentService {
 			return lResponse;		
 		}
 		
-//apply filter on getSellerBuyerOrderCountByBuyerId and getSellerBuyerOrderDetailsByBuyerId 
+//Apply filter on getSellerBuyerOrderCountByBuyerId and getSellerBuyerOrderDetailsByBuyerId 
 		public String filterOnSellerBuyerDetailsByBuyerId(final String pRequest,List<String> lQueryParam) {
 			final StringBuilder lFilterQuery = new StringBuilder("");
 			try {
@@ -417,7 +417,7 @@ public class IncidentServiceImpl implements IIncidentService {
 		return lFilterQuery.toString();
 	}	
 		
-//apply filter on getSellerBuyerOrderDetailsByOrgId and getSellerBuyerOrderCountByOrgId	
+//Apply filter on getSellerBuyerOrderDetailsByOrgId and getSellerBuyerOrderCountByOrgId	
 		public String filterOnSellerBuyerDetailsByOrgId(final String pRequest,List<String> lQueryParam) {
 			final StringBuilder lFilterQuery = new StringBuilder("");
 			try {
@@ -437,7 +437,7 @@ public class IncidentServiceImpl implements IIncidentService {
 		return lFilterQuery.toString();
 	}
 
-//apply filter on getSellerBuyerOrderDetailsByOrgId and getSellerBuyerOrderCountByOrgId	
+//Apply filter on getSellerBuyerOrderDetailsByOrgId and getSellerBuyerOrderCountByOrgId	
 		public String filterOnSellerBuyerDetailsAsAdmin(final String pRequest,List<String> lQueryParam) {
 			final StringBuilder lFilterQuery = new StringBuilder("");
 			try {
