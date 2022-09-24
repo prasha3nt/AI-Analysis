@@ -83,8 +83,20 @@ public class EsignServiceImpl implements IEsignService {
 			
 			List<String> lQueryParam = new ArrayList<String>();
 			lQueryParam.add(lInputJson.getString(LiteralConstants.REQUESTID));
+			lQueryParam.add("Pending");
 
 			List<HashMap<String, Object>> lQueryResult = lDataAccessObj.fetchValues(lRegenateQuery, lQueryParam);
+			if(!lQueryResult.isEmpty()) {
+				final String lUpdateQuery = QueryHelper.getQueryByName("update_esign_transaction_log_status");
+				 final List<String> lInputParam = new ArrayList<>();
+				 lInputParam.add("Regenerated");
+				 lInputParam.add(lQueryResult.get(0).get("transaction_id").toString());
+				 lInputParam.add(lQueryResult.get(0).get("request_id").toString());
+				 final int lResult = lDataAccessObj.executeUpdate(lUpdateQuery, lInputParam);
+				 if (lResult == 0) {
+					 throw new SystemException("Exception while updating esign logs");
+				 }
+			}
 
 			/* START changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 			final boolean lIsSystemTriggered = lInputJson.optString(LiteralConstants.INITIATOR).equalsIgnoreCase(LiteralConstants.MANUAL) ? false : true;
