@@ -76,7 +76,7 @@ public class OrderService {
 				IOrderService orderSrv = new OrderServiceImpl();
 				Order lOrder = (Order) StringUtils.convertJsonToEntity(pOrderDetails, Order.class);
 				if (lOrder.getAud() == null) {
-					lResponse = orderSrv.createOrder(lOrder, pOrderDetails);
+					lResponse = orderSrv.insertOrder(lOrder, pOrderDetails);
 				} else {
 					lResponse = orderSrv.createOrderForRailway(lOrder, pOrderDetails);
 				}
@@ -1276,8 +1276,10 @@ public class OrderService {
 								lResponse = Response.ok((Object) pdfFile);
 								lResponse.header("Content-Disposition", "attachment; " + pdfFile);
 								return lResponse.build();
-							} else
-								return null;
+							} else {
+								lResponse = Response.status(404);
+							return lResponse.build();
+							}
 						}
 					} else {
 						lResponse = Response.status(404);
@@ -1743,6 +1745,30 @@ public class OrderService {
 		IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
 		JSONObject lResponse = lOIOrderServiceHelper.serviceSellerAmendmentResponse(pRequestData);
 		LoggerUtility.printDebugLog(LOGGER, "leaving serviceSellerAmendmentResponse with respomse %s", lResponse);
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/routeOrderByContractNumber")
+	public String routeOrderByContractNumber(String pOrderDetails) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in updateOrder :: pOrderDetails :: " + pOrderDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pOrderDetails != null) {
+			try {
+				IOrderService orderSrv = new OrderServiceImpl();
+				Order lOrder = (Order) StringUtils.convertJsonToEntity(pOrderDetails, Order.class);
+				lResponse = orderSrv.updateOrder(lOrder);
+			} catch (SystemException syex) {
+				LOGGER.fatal("SystemException in updateOrder :: ", syex);
+			} catch (Exception ex) {
+				LOGGER.fatal("Exception in updateOrder :: ", ex);
+			}
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving updateOrder :: response :: " + lResponse);
+		}
 		return lResponse.toString();
 	}
 }

@@ -141,4 +141,8 @@ public interface IOrderService {
 	public JSONObject getContractPreview(String pOrderNumber);
 	
 	public JSONObject createOrderForRailway(Order pOrder, String pJsonOrder) throws SystemException, JSONException;
+	
+	public JSONObject insertOrder(Order pOrder, String pJsonOrder) throws SystemException, JSONException;
+	
+	public JSONObject UpdateAndRouteOrder(Order pOrder) throws SystemException, JSONException;
 }
