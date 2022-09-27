@@ -76,7 +76,7 @@ public class OrderService {
 				IOrderService orderSrv = new OrderServiceImpl();
 				Order lOrder = (Order) StringUtils.convertJsonToEntity(pOrderDetails, Order.class);
 				if (lOrder.getAud() == null) {
-					lResponse = orderSrv.insertOrder(lOrder, pOrderDetails);
+					lResponse = orderSrv.createOrder(lOrder, pOrderDetails);
 				} else {
 					lResponse = orderSrv.createOrderForRailway(lOrder, pOrderDetails);
 				}
