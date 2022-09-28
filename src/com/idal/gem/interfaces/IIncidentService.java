@@ -14,8 +14,8 @@ public interface IIncidentService {
 	
 	public JSONObject getSellerBuyerCountAsAdmin(String pRequest);
 	
-	public JSONObject getSellerBuyerOrderCountByOrgId(final String pRequest);
+	public JSONObject getSellerBuyerOrderCountByOrgId(String pRequest);
 	
-	public JSONObject getSellerBuyerOrderCountByBuyerId(final String pRequest);
+	public JSONObject getSellerBuyerOrderCountByBuyerId(String pRequest);
 
 }

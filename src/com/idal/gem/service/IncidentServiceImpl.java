@@ -323,7 +323,7 @@ public class IncidentServiceImpl implements IIncidentService {
 	
 //IM API Separation getSellerBuyerOrderCountByOrgId
 	@Override
-	public JSONObject getSellerBuyerOrderCountByOrgId(final String pRequest) {
+	public JSONObject getSellerBuyerOrderCountByOrgId(String pRequest) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderCountByOrgId pRequest: %s", pRequest);
 		final JSONObject lResponse = new JSONObject();
 		try {
@@ -361,7 +361,7 @@ public class IncidentServiceImpl implements IIncidentService {
 	
 // IM API Separation getSellerBuyerOrderCountByBuyerId
 		@Override
-		public JSONObject getSellerBuyerOrderCountByBuyerId(final String pRequest) {
+		public JSONObject getSellerBuyerOrderCountByBuyerId(String pRequest) {
 			LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderCountByBuyerId pRequest: %s", pRequest);
 			final JSONObject lResponse = new JSONObject();
 			try {
