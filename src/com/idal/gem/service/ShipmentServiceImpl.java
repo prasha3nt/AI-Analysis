@@ -41,6 +41,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.idal.gem.constants.WfStageConstants;
+import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.Amount;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Freight;
@@ -2181,7 +2182,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 				lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
 				int lInvoiceNoCount = getSellerInvoiceCountForCurrentFinancialYear(
-						lDbOrder.getSeller().getArx_seller_id(), lDbShipment.getInvoiceDate(),
+						lDbOrder.getSeller().getOrganizationId(), lDbShipment.getInvoiceDate(),
 						pShipment.getSellerInvoiceNo());
 				if (lInvoiceNoCount > 0) {
 					SystemException lSystemException = new SystemException("1217", new Throwable());
@@ -4104,6 +4105,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 							if (lServiceAdditionalDetailsJson.has("addOns")) {
 								JSONObject addOnToatlObj = lServiceAdditionalDetailsJson.getJSONObject("addOns");
 								if (addOnToatlObj != null) {
+									if(addOnToatlObj.has(pAddOnsObj.get(addOnCount).getCode())){
 									JSONObject tempAddon = addOnToatlObj
 											.getJSONObject(pAddOnsObj.get(addOnCount).getCode());
 									String lShipmentAcceptedDataQuery = QueryHelper
@@ -4133,6 +4135,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 													.add(new BigDecimal(tempAddon.getDouble(("value").toString())));
 									}
 								}
+							}
 							}
 						}
 					}
