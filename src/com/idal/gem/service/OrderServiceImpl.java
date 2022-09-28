@@ -305,7 +305,7 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderParamList.add("OrderPlaced");
 			lOrderParamList.add("OrderPlaced");
 			lOrderParamList.add("");
-			lOrderParamList.add("Order Placed");
+			lOrderParamList.add("Order Placed (Under Process)");
 			lOrderParamList.add("Order Placed");
 			lOrderParamList.add("GEMOrder");
 			lOrderParamList.add(StringUtils.getDateAsString(pOrder.getCreateOn()));
@@ -470,6 +470,14 @@ public class OrderServiceImpl implements IOrderService {
 				pOrder.setIsSlabWiseTcApplicable("N");
 			}
 			lOrderParamList.add(pOrder.getIsSlabWiseTcApplicable());
+			//aditional Details related to spliting			
+			JSONObject lAdditionalDetails = new JSONObject();
+			lAdditionalDetails.put("isTransactionChargesRequired", pOrder.getIsTransactionChargesRequired());
+			lAdditionalDetails.put("isTcOrAmcPaymentRequired", pOrder.getIsTcOrAmcPaymentRequired());
+			lAdditionalDetails.put("isEligibleForPayment", pOrder.getIsEligibleForPayment());
+			lAdditionalDetails.put("isBuyerFlag", pOrder.getBuyerFlag());
+			lOrderParamList.add(lAdditionalDetails.toString());
+			//aditional Details related to spliting		
 			lOrderParamList.add("{}");
 			lOrderParamList.add("");
 
@@ -1051,9 +1059,6 @@ public class OrderServiceImpl implements IOrderService {
 				if (logger.isDebugEnabled())
 					logger.debug("Consignee Added to Db ::  " + lstParamsConsignees.toString());
 			}
-			
-			updateAndRoute(pOrder);
-
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			response.put(WorkflowConstants.RESPONSE_MESSAGE, "Order saved successfully");
 			response.put("orderNo", pOrder.getNumber());
@@ -1062,45 +1067,6 @@ public class OrderServiceImpl implements IOrderService {
 
 			if (logger.isDebugEnabled()) {
 				logger.debug("In createOrder : lTransactionManager.commit() ");
-			}
-
-			String lLeftTime = this.getLeftTimeByDate(pOrder.getCreateOn());
-			if (pOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
-					&& lIRevenueService.isCabOrderAutoAcceptedTc(pOrder)) {
-				MailNotificationUtility.sendCabOrderPlacedMail(pOrder);
-				//GEMFMT-1788 start
-				String lPanNumber= pOrder.getSeller().getPanNumber(); 
-				BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(
-						sellerDetail.getPanNumber(), lFinancialYear))
-								.add(pOrder.getTotal().getValue());
-				if(!lIRevenueService.isSellerPaidAmc(lPanNumber,lFinancialYear) && 
-						(lTotalInCurrentFy.compareTo(lAmcLimit) == 1 
-						|| lTotalInCurrentFy.compareTo(lAmcLimit) == 0))
-					MailNotificationUtility.sendAmcIntimationMail(pOrder);
-					//GEMFMT-1788 end
-			}
-			else if((pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)) &&
-					(pOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION)) )
-			MailNotificationUtility.notifySellerForOrderPlaced(pOrder.getContract().getNumber(),
-					WorkflowConstants.ORDER_PLACED_EVENT_ID, lLeftTime, "OrderPlacedNotification");
-			
-			if ((pOrder.getBuying_mode().equals("RA") || pOrder.getBuying_mode().equals("Tender")
-					|| pOrder.getBuying_mode().equals("DA")) && pOrder.getIsBidEpbgEnable().equals("Yes")) {
-				MailNotificationUtility.bidEpbgEnableMailToSeller(pOrder);
-			}
-			if (pOrder.getAmendment() != null && pOrder.getAmendment().getAmended_purchase_number() != null
-					&& !pOrder.getAmendment().getAmended_purchase_number().equals("-1")) {
-				if (pOrder.getAmendment().getAmendment_type()
-						.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_DELIVERY_DATE_EXTENSION)) {
-					MailNotificationUtility.orderAmendmentNotification(pOrder.getContract().getNumber(),
-							pOrder.getAmendment().getAmended_purchase_number());
-				} else if (pOrder.getAmendment().getAmendment_type()
-						.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE)) {
-					MailNotificationUtility.quantityIncresingAmendmentNotification(pOrder);
-				} else if (pOrder.getAmendment().getAmendment_type()
-						.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE)) {
-					MailNotificationUtility.notifySellerForServiceQuantityIncreases(pOrder.getContract().getNumber());
-				}
 			}
 		} catch (SQLException e) {
 			response.put("orderNo", pOrder.getContract().getNumber());
@@ -1144,37 +1110,6 @@ public class OrderServiceImpl implements IOrderService {
 				long timeElapsed = finish - start;
 				logger.fatal("createOrder ended total time taken " + timeElapsed + " ms, for order "
 						+ pOrder.getContract().getNumber());
-				/*
-				 * if (response.has(WorkflowConstants.RESPONSE_CODE) &&
-				 * (response.getString(WorkflowConstants.RESPONSE_CODE).equals(WorkflowConstants
-				 * .FAILURE) && addedRow == 1)) { String mailSubject =
-				 * "Fulfilment | Order Fail | " + pOrder.getContract().getNumber(); String
-				 * mailBody =
-				 * StringUtils.blindMailContentForOrderFail(pOrder.getContract().getNumber(),
-				 * response.getString(WorkflowConstants.RESPONSE_CODE), response.toString(),
-				 * StringUtils.getDateAsString(new Date()), pJsonOrder); JSONArray
-				 * recipientDetails = new JSONArray(); JSONObject recipientDetailsObject = new
-				 * JSONObject(); JSONArray recipients = new JSONArray();
-				 * 
-				 * JSONObject recipient1 = new JSONObject(); recipient1.put("firstName",
-				 * "Amit"); recipient1.put("lastName", "Chaudhary");
-				 * recipient1.put("mobileNumber", "9971967957"); recipient1.put("arxUserId",
-				 * " "); recipient1.put("emailId", "amit1.k@intellectdesign.com");
-				 * 
-				 * recipients.put(recipient1);
-				 * 
-				 * recipientDetailsObject.put("recipients", recipients);
-				 * recipientDetailsObject.put("recipientCategory", "GEM");
-				 * 
-				 * recipientDetails.put(recipientDetailsObject);
-				 * 
-				 * JSONObject notificationData = new JSONObject();
-				 * notificationData.put("subject", mailSubject); notificationData.put("message",
-				 * mailBody);
-				 * 
-				 * MailNotificationUtility.sendBlindMail(recipientDetails, notificationData,
-				 * pOrder.getContract().getNumber(), "OrderFailNotificationTo"); }
-				 */
 			} catch (Exception m) {
 
 			}
@@ -1866,6 +1801,20 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setIsSlabWiseTcApplicable(lResultSet.getString("is_slab_wise_tc_applicable"));
 					lOrder.setNewContractEndDate((lResultSet.getTimestamp("new_contract_end_date")));
 					lOrder.setAdditionalDetails(lResultSet.getString("order_additional_details"));
+					//spliting changes start
+					if (StringUtils.isNotBlank(lResultSet.getString("order_additional_details"))) {
+					JSONObject lOrderAdditionalDetails = new JSONObject(lResultSet.getString("order_additional_details"));
+					if(lOrderAdditionalDetails.has("isTransactionChargesRequired"))
+					lOrder.setIsTransactionChargesRequired(lOrderAdditionalDetails.getString("isTransactionChargesRequired"));
+					if(lOrderAdditionalDetails.has("isTcOrAmcPaymentRequired"))
+					lOrder.setIsTcOrAmcPaymentRequired(lOrderAdditionalDetails.getString("isTcOrAmcPaymentRequired"));
+					if(lOrderAdditionalDetails.has("isEligibleForPayment"))
+					lOrder.setIsEligibleForPayment(lOrderAdditionalDetails.getString("isEligibleForPayment"));
+					if(lOrderAdditionalDetails.has("isBuyerFlag"))
+					lOrder.setBuyerFlag(lOrderAdditionalDetails.getString("isBuyerFlag"));
+					}
+					//spliting changes start
+					
 					if (lResultSet.getString("order_source") != null
 							&& !lResultSet.getString("order_source").equals("")) {
 						lOrder.setAud(lResultSet.getString("order_source"));
@@ -2025,6 +1974,8 @@ public class OrderServiceImpl implements IOrderService {
 					lOrderItem.setHsn_code(lResultSet.getString("HSNCode"));
 					lOrderItem.setPdp_url(lResultSet.getString("PDPUrl"));
 					lOrderItem.setFrieght_intensive(lResultSet.getBoolean("frieght_intensive"));
+					if(lOrderItem.isFrieght_intensive())
+						lOrder.setFreightIntesive("Y");
 					lOrderItem.setOffering_type(lResultSet.getString("itemOfferingType"));
 					JSONArray lValuesJsonArray = null;
 					if (StringUtils.isNotBlank(lResultSet.getString("order_item_rate_sheet"))) {
@@ -9651,5 +9602,86 @@ public class OrderServiceImpl implements IOrderService {
 			throw new SystemException("Error at fetching amendment details", e);
 		}
 		return isAmendment;
+	}
+	
+	//spliting new API
+	@SuppressWarnings("unchecked")
+	public JSONObject UpdateAndRouteOrder(Order pOrder) throws SystemException,JSONException {
+		Thread.currentThread().setName("ContractNumber" + pOrder.getContract().getNumber());
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in UpdateAndRouteOrder : pOrder :" + pOrder);
+		}
+		long start = System.currentTimeMillis();
+		logger.fatal("UpdateAndRouteOrder started for order " + pOrder.getContract().getNumber());
+		JSONObject response = new JSONObject();
+		TransactionManager lTransactionManager = new TransactionManager();
+		lTransactionManager.begin();
+		Connection lConnection = null;
+		SystemException systemException = null;
+		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+		try {
+			ServiceUtil lServiceUtil = ServiceUtil.getInstance();
+			lConnection = lServiceUtil.getConnection();
+			lMDataAccessObject.setConnection(lConnection);
+			updateAndRoute(pOrder);
+			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+			response.put(WorkflowConstants.RESPONSE_MESSAGE, "Order modified successfully");
+			response.put("orderNo", pOrder.getNumber());
+
+			lTransactionManager.commit();
+
+			if (logger.isDebugEnabled()) {
+				logger.debug("In UpdateAndRouteOrder : lTransactionManager.commit() ");
+			}
+			IRevenueService lIRevenueService =  new RevenueServiceImpl();
+			String lLeftTime = this.getLeftTimeByDate(pOrder.getCreateOn());
+			if((pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)) &&
+					(pOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION)) )
+			MailNotificationUtility.notifySellerForOrderPlaced(pOrder.getContract().getNumber(),
+					WorkflowConstants.ORDER_PLACED_EVENT_ID, lLeftTime, "OrderPlacedNotification");
+			
+			if ((pOrder.getBuying_mode().equals("RA") || pOrder.getBuying_mode().equals("Tender")
+					|| pOrder.getBuying_mode().equals("DA")) && pOrder.getIsBidEpbgEnable().equals("Yes")) {
+				MailNotificationUtility.bidEpbgEnableMailToSeller(pOrder);
+			}
+			if (pOrder.getAmendment() != null && pOrder.getAmendment().getAmended_purchase_number() != null
+					&& !pOrder.getAmendment().getAmended_purchase_number().equals("-1")) {
+				if (pOrder.getAmendment().getAmendment_type()
+						.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_DELIVERY_DATE_EXTENSION)) {
+					MailNotificationUtility.orderAmendmentNotification(pOrder.getContract().getNumber(),
+							pOrder.getAmendment().getAmended_purchase_number());
+				} else if (pOrder.getAmendment().getAmendment_type()
+						.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE)) {
+					MailNotificationUtility.quantityIncresingAmendmentNotification(pOrder);
+				} else if (pOrder.getAmendment().getAmendment_type()
+						.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE)) {
+					MailNotificationUtility.notifySellerForServiceQuantityIncreases(pOrder.getContract().getNumber());
+				}
+			}
+		} catch (Exception e) {
+			response.put("orderNo", pOrder.getContract().getNumber());
+			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			response.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			logger.fatal("Exception in UpdateAndRouteOrder :: ", e);
+		} finally {
+			try {
+				lTransactionManager.rollback();
+			} catch (Exception e) {
+				logger.fatal("Failed to rollback transaction in UpdateAndRouteOrder", e);
+			}
+			try {
+				if (lConnection != null) {
+					lConnection.close();
+					lConnection = null;
+					lMDataAccessObject.setConnection(null);
+				}
+			} catch (Exception e) {
+				logger.fatal("Exception in UpdateAndRouteOrder :: ", e);
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving UpdateAndRouteOrder :: response :: " + response);
+		}
+		return response;
 	}
 }
