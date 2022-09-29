@@ -11,5 +11,11 @@ public interface IIncidentService {
 	public JSONObject getSellerBuyerOrderDetailsByBuyerId(String pRequest);
 
 	public JSONObject getContractByConsigneeId(String pRequest);
+	
+	public JSONObject getSellerBuyerCountAsAdmin(String pRequest);
+	
+	public JSONObject getSellerBuyerOrderCountByOrgId(String pRequest);
+	
+	public JSONObject getSellerBuyerOrderCountByBuyerId(String pRequest);
 
 }
