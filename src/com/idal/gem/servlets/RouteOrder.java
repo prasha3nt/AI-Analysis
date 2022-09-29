@@ -71,7 +71,7 @@ public class RouteOrder extends HttpServlet {
 
 	public void RouteOrders(HttpServletRequest request, HttpServletResponse response) {
 		if (logger.isDebugEnabled())
-			logger.debug("Starting Expire Order Servlet");
+			logger.debug("Starting Route Order Servlet");
 		StringBuilder lStrQuery = new StringBuilder();
 		lStrQuery.append("SELECT contract_number,wfStage,wfStatus,project FROM `order`  WHERE wfStatus = ? and createOn <= now() - INTERVAL 5 MINUTE LIMIT 500");
 		List<String> lQueryParam = new ArrayList<String>();
