@@ -78,24 +78,26 @@ public class EsignServiceImpl implements IEsignService {
 			lInputJson.put(LiteralConstants.REQUESTID, lShipmentNumber);
 			lInputJson.remove("editInvoice");
 			
-			String lRegenateQuery = QueryHelper.getQueryByName("select_regenerated_invoice");
+			String lRegenerateQuery = QueryHelper.getQueryByName("select_regenerated_invoice");
 			final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
 			
 			List<String> lQueryParam = new ArrayList<String>();
 			lQueryParam.add(lInputJson.getString(LiteralConstants.REQUESTID));
-			lQueryParam.add("Pending");
+			lQueryParam.add(LiteralConstants.PENDING);
 
-			List<HashMap<String, Object>> lQueryResult = lDataAccessObj.fetchValues(lRegenateQuery, lQueryParam);
-			if(!lQueryResult.isEmpty()) {
+			List<HashMap<String, Object>> lQueryResult = lDataAccessObj.fetchValues(lRegenerateQuery, lQueryParam);
+			if(!lQueryResult.isEmpty()&& lQueryResult != null) {
 				final String lUpdateQuery = QueryHelper.getQueryByName("update_esign_transaction_log_status");
+				for (final HashMap<String, Object> lResultRow : lQueryResult) {
 				 final List<String> lInputParam = new ArrayList<>();
 				 lInputParam.add("Regenerated");
-				 lInputParam.add(lQueryResult.get(0).get("transaction_id").toString());
-				 lInputParam.add(lQueryResult.get(0).get("request_id").toString());
+				 lInputParam.add(lResultRow.get("transaction_id").toString());
+				 lInputParam.add(lResultRow.get("request_id").toString());
 				 final int lResult = lDataAccessObj.executeUpdate(lUpdateQuery, lInputParam);
 				 if (lResult == 0) {
 					 throw new SystemException("Exception while updating esign logs");
 				 }
+				}
 			}
 
 			/* START changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
@@ -116,7 +118,6 @@ public class EsignServiceImpl implements IEsignService {
 				lShipmentQuery = QueryHelper.getQueryByName("select_shipment_by_shipment_number");
 			}
 
-			//final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
 
 			final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lShipmentQuery,
 					Collections.singletonList(lShipmentNumber));

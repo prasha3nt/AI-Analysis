@@ -80,6 +80,8 @@ public class LiteralConstants {
 	//esign start
 	public static final String ESIGN_CANCEL_ERROR_MSG = "Cancelled by the user";
 	public static final String CANCELLED = "Cancelled";
+	public static final String ABANDON = "Abandon";
+	public static final String PENDING = "Pending";
 	//esign end
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");

@@ -91,8 +91,6 @@ public class VerifyEsignStatus extends HttpServlet{
 					lResponse = lEsignService.getEsignedResponse(lRequest.toString());
 					LoggerUtility.printDebugLog(LOGGER, "lResponse: %s", lResponse);
 				} else if(WorkflowConstants.FAILURE.equalsIgnoreCase(lResponseCode) && !lResponse.has(WorkflowConstants.RESPONSE_MESSAGE)) {
-					//lTransactionId = lResultRow.get(LiteralConstants.TRANSACTION_ID).toString();
-					//lRequestId = lResultRow.get(LiteralConstants.REQUEST_ID).toString();
 					if(lResponse.optString(LiteralConstants.ERRMSG).equalsIgnoreCase(LiteralConstants.ESIGN_CANCEL_ERROR_MSG)) {
 						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), "Cancelled", Integer.toString(lTryCount+1));
 					} else {
@@ -103,9 +101,9 @@ public class VerifyEsignStatus extends HttpServlet{
 				else {
 					if(lTryCount>=5)
 					{
-						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(),"Abandon", Integer.toString(lTryCount+1));
+						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.ABANDON, Integer.toString(lTryCount+1));
 					} else {
-					lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(),"pending", Integer.toString(lTryCount+1));
+					lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.PENDING, Integer.toString(lTryCount+1));
 					}
 				}
 			}
