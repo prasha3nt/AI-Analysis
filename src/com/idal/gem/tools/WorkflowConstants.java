@@ -46,6 +46,7 @@ public class WorkflowConstants {
 	public static final String AMENDMENT_TYPE_DELIVERY_DATE_EXTENSION = "DeliveryDateExtension";
 	public static final String AMENDMENT_TYPE_QUANTITY_INCREASE = "QuantityIncrease";
 	public static final String AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE = "ServiceQuantityIncrease";
+	public static final String AMENDMENT_TYPE_CONTRACT_EXTENSION = "ContractExtension";
 
 	public static final String GEMORDER_STAGE_ORDER_PLACED = "OrderPlaced";
 	public static final String GEMORDER_STAGE_ORDER_ACCEPTED = "OrderAccepted";
