@@ -71,8 +71,9 @@ public class EsignServiceImpl implements IEsignService {
 			final boolean isOldService = lInputJson.getBoolean("isOldService");
 			final Long lTimeStamp = new Date().getTime();
 			final String lShipmentNumber = lInputJson.getString(LiteralConstants.TRANSACTIONID);
-			final String lUserTicket =lInputJson.optString("userToken");
-			
+			final String lUserTicket = lInputJson.optString("userToken");
+			String lTransactionId = null;
+			String lRequestId = null;
 			lInputJson.put(LiteralConstants.TRANSACTIONID, lTimeStamp.toString());
 			lInputJson.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
 			lInputJson.put(LiteralConstants.REQUESTID, lShipmentNumber);
@@ -86,13 +87,15 @@ public class EsignServiceImpl implements IEsignService {
 			lQueryParam.add(LiteralConstants.PENDING);
 
 			List<HashMap<String, Object>> lQueryResult = lDataAccessObj.fetchValues(lRegenerateQuery, lQueryParam);
-			if(!lQueryResult.isEmpty()&& lQueryResult != null) {
+			if(lQueryResult != null && !lQueryResult.isEmpty()) {
 				final String lUpdateQuery = QueryHelper.getQueryByName("update_esign_transaction_log_status");
 				for (final HashMap<String, Object> lResultRow : lQueryResult) {
 				 final List<String> lInputParam = new ArrayList<>();
+				 lTransactionId = lResultRow.get("transaction_id").toString();
+				 lRequestId = lResultRow.get("request_id").toString();
 				 lInputParam.add("Regenerated");
-				 lInputParam.add(lResultRow.get("transaction_id").toString());
-				 lInputParam.add(lResultRow.get("request_id").toString());
+				 lInputParam.add(lTransactionId);
+				 lInputParam.add(lRequestId);
 				 final int lResult = lDataAccessObj.executeUpdate(lUpdateQuery, lInputParam);
 				 if (lResult == 0) {
 					 throw new SystemException("Exception while updating esign logs");
