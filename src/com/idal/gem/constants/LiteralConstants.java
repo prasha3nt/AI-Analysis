@@ -82,6 +82,8 @@ public class LiteralConstants {
 	public static final String CANCELLED = "Cancelled";
 	public static final String ABANDON = "Abandon";
 	public static final String PENDING = "Pending";
+	public static final int THREE = 3;
+	public static final int FOUR = 4;
 	//esign end
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
