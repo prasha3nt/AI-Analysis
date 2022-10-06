@@ -192,8 +192,7 @@ public class StringUtils {
 	public static String getDateAsString(Date pDate, String pPattern) {
 		if (pDate != null && StringUtils.isNotBlank(pPattern)) {
 			SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pPattern);
-			String lStrDate = simpleDateFormat.format(pDate);
-			return lStrDate;
+			return simpleDateFormat.format(pDate);
 		} else {
 			return null;
 		}
@@ -473,5 +472,14 @@ public class StringUtils {
 			}
 		}
 		return lMap;
+	}
+	
+	public static String getCheckedValue(final Map<String, Object> pResultRow, final String pKey) {
+		final Object lObj = pResultRow.get(pKey);
+		String lValue = null; 
+		if(lObj != null) {
+			lValue = lObj.toString();
+		}
+		return lValue; 
 	}
 }

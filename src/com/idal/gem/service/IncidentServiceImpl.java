@@ -57,20 +57,23 @@ public class IncidentServiceImpl implements IIncidentService {
 			if (lStart == 0 || lPageSize == 0) {
 				throw new SystemException("Invalid/Missing query parameters");
 			}
+			final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
+			final String lStartDate = lRequest.optString(LiteralConstants.STARTDATE);
+			final String lEndDate = lRequest.optString(LiteralConstants.ENDDATE);
 			final List<String> lQueryParam = new ArrayList<>();
-			final String lFilterQueryResult = filterOnSellerBuyerDetailsAsAdmin(pRequest,lQueryParam);
+			final String lQuery = this.getQueryWithFilter(lFilterString, lStartDate, lEndDate, lQueryParam,
+					"seller_buyer_order_organization_data_incident");
 			final JSONObject lSortObj = lRequest.optJSONObject(LiteralConstants.SORTBY);
-			final String lSelectQuery = this.getPaginationQuery("seller_buyer_order_organization_data_incident",
-					lPageSize, lStart, lFilterQueryResult, lSortObj);
+			final String lSelectQuery = this.getPaginationQuery(lQuery, lPageSize, lStart, lSortObj);
 			final LMDataAccessObject lAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lSelectQuery,lQueryParam);
-				if (StringUtils.isNotEmpty(lDataList)) {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(LiteralConstants.DATA, this.constructIncidentResponse(lDataList));
-				}else {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
-				}
+			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lSelectQuery, lQueryParam);
+			if (StringUtils.isNotEmpty(lDataList)) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(LiteralConstants.DATA, this.constructIncidentResponse(lDataList));
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
+			}
 
 		} catch (SystemException | JSONException e) {
 			try {
@@ -86,10 +89,10 @@ public class IncidentServiceImpl implements IIncidentService {
 		return lResponse;
 	}
 
-	private String getPaginationQuery(final String pQueryName, final int pPageSize, final int pStart,
-			final String pFilterQuery, final JSONObject pSortObj) throws SystemException {
-		final StringBuilder lPaginationQuery = new StringBuilder(QueryHelper.getQueryByName(pQueryName));
-		lPaginationQuery.append(pFilterQuery).append(" order by ");
+	private String getPaginationQuery(final String pQuery, final int pPageSize, final int pStart,
+			final JSONObject pSortObj) throws SystemException {
+		final StringBuilder lPaginationQuery = new StringBuilder(pQuery);
+		lPaginationQuery.append(" order by ");
 
 		if (pSortObj != null) {
 			final String lColumn = pSortObj.optString("column");
@@ -114,44 +117,24 @@ public class IncidentServiceImpl implements IIncidentService {
 	private JSONArray constructIncidentResponse(final List<HashMap<String, Object>> lDataList) throws JSONException {
 		final JSONArray lJsonArray = new JSONArray();
 		JSONObject lResponseJson;
-		String lContractNumber;
-		String lBuyerArxUserId;
-		String lBuyerPostId;
-		String lBuyerParentId;
-		String lBuyerOrgName;
-		String lArxSellerId;
-		String lSellerOrgId;
-		String lStatus;
-		String lTotalValue;
-		String lOfferingType;
-		String lSellerOrgName;
-		String lCreationDate;
 		for (final HashMap<String, Object> lResultRow : lDataList) {
 			lResponseJson = JSONUtility.getEmptyJSONObject();
-			lContractNumber = (String) lResultRow.get(CONTRACT_NUMBER);
-			lResponseJson.put(CONTRACT_NUMBER, lContractNumber);
-			lBuyerArxUserId = (String) lResultRow.get("buyer_arx_user_id");
-			lResponseJson.put("buyer_arx_user_id", lBuyerArxUserId);
-			lBuyerPostId = (String) lResultRow.get("buyer_post_id");
-			lResponseJson.put("buyer_post_id", lBuyerPostId);
-			lBuyerParentId = (String) lResultRow.get(LiteralConstants.BUYER_PARENT_ID);
-			lResponseJson.put(LiteralConstants.BUYER_PARENT_ID, lBuyerParentId);
-			lBuyerOrgName = (String) lResultRow.get("buyer_organizationName");
-			lResponseJson.put("buyer_organizationName", lBuyerOrgName);
-			lArxSellerId = (String) lResultRow.get("arx_seller_id");
-			lResponseJson.put("arx_seller_id", lArxSellerId);
-			lSellerOrgId = (String) lResultRow.get("seller_organization_id");
-			lResponseJson.put("seller_organization_id", lSellerOrgId);
-			lStatus = (String) lResultRow.get("status");
-			lResponseJson.put("status", lStatus);
-			lTotalValue = (String) lResultRow.get("totalValue");
-			lResponseJson.put("totalValue", lTotalValue);
-			lOfferingType = (String) lResultRow.get("offering_type");
-			lResponseJson.put("offering_type", lOfferingType);
-			lSellerOrgName = (String) lResultRow.get("seller_organizationName");
-			lResponseJson.put("seller_organizationName", lSellerOrgName);
-			lCreationDate = lResultRow.get("createOn").toString();
-			lResponseJson.put("creation_date", lCreationDate);
+			lResponseJson.put(CONTRACT_NUMBER, StringUtils.getCheckedValue(lResultRow, CONTRACT_NUMBER));
+			lResponseJson.put("buyer_arx_user_id", StringUtils.getCheckedValue(lResultRow, "buyer_arx_user_id"));
+			lResponseJson.put("buyer_post_id", StringUtils.getCheckedValue(lResultRow, "buyer_post_id"));
+			lResponseJson.put(LiteralConstants.BUYER_PARENT_ID,
+					StringUtils.getCheckedValue(lResultRow, LiteralConstants.BUYER_PARENT_ID));
+			lResponseJson.put("buyer_organizationName",
+					StringUtils.getCheckedValue(lResultRow, "buyer_organizationName"));
+			lResponseJson.put("arx_seller_id", StringUtils.getCheckedValue(lResultRow, "arx_seller_id"));
+			lResponseJson.put("seller_organization_id",
+					StringUtils.getCheckedValue(lResultRow, "seller_organization_id"));
+			lResponseJson.put("status", StringUtils.getCheckedValue(lResultRow, "status"));
+			lResponseJson.put("totalValue", StringUtils.getCheckedValue(lResultRow, "totalValue"));
+			lResponseJson.put("offering_type", StringUtils.getCheckedValue(lResultRow, "offering_type"));
+			lResponseJson.put("seller_organizationName",
+					StringUtils.getCheckedValue(lResultRow, "seller_organizationName"));
+			lResponseJson.put("creation_date", StringUtils.getCheckedValue(lResultRow, "createOn"));
 			lJsonArray.put(lResponseJson);
 		}
 		return lJsonArray;
@@ -169,19 +152,23 @@ public class IncidentServiceImpl implements IIncidentService {
 			if (lStart == 0 || lPageSize == 0 || StringUtils.isEmpty(lOrganizationId)) {
 				throw new SystemException("Invalid/Missing organization id, page parameters");
 			}
+			final String lStartDate = lRequest.optString(LiteralConstants.STARTDATE);
+			final String lEndDate = lRequest.optString(LiteralConstants.ENDDATE);
+			final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
+
 			final List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(lOrganizationId);
-			final String lFilterQueryResult = filterOnSellerBuyerDetailsByOrgId(pRequest,lQueryParam);
-				final JSONObject lSortObj = lRequest.optJSONObject(LiteralConstants.SORTBY);
-				final String lSelectQuery = this.getPaginationQuery(
-						"seller_buyer_order_organization_data_incident_by_organization_id", lPageSize, lStart,
-						lFilterQueryResult, lSortObj);
-				final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
-				List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lSelectQuery, lQueryParam);
-				if (StringUtils.isNotEmpty(lDataList)) {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(LiteralConstants.DATA, this.constructIncidentResponse(lDataList));
-			}else {
+			final String lQuery = this.getQueryWithFilter(lFilterString, lStartDate, lEndDate, lQueryParam,
+					"seller_buyer_order_organization_data_incident_by_organization_id");
+
+			final JSONObject lSortObj = lRequest.optJSONObject(LiteralConstants.SORTBY);
+			final String lSelectQuery = this.getPaginationQuery(lQuery, lPageSize, lStart, lSortObj);
+			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lSelectQuery, lQueryParam);
+			if (StringUtils.isNotEmpty(lDataList)) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(LiteralConstants.DATA, this.constructIncidentResponse(lDataList));
+			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
 			}
@@ -199,6 +186,7 @@ public class IncidentServiceImpl implements IIncidentService {
 
 		return lResponse;
 	}
+
 	@Override
 	public JSONObject getSellerBuyerOrderDetailsByBuyerId(final String pRequest) {
 
@@ -213,22 +201,28 @@ public class IncidentServiceImpl implements IIncidentService {
 			if (StringUtils.isEmpty(lBuyerParentId) || lStart == 0 || lPageSize == 0) {
 				throw new SystemException("Invalid/Missing buyer parent id, page parameters");
 			}
+
+			final String lStartDate = lRequest.optString(LiteralConstants.STARTDATE);
+			final String lEndDate = lRequest.optString(LiteralConstants.ENDDATE);
+			final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
+
 			final List<String> lQueryParam = new ArrayList<>();
-			final String lFilterQueryResult = filterOnSellerBuyerDetailsByBuyerId(pRequest,lQueryParam);
-				final JSONObject lSortObj = lRequest.optJSONObject(LiteralConstants.SORTBY);
-				final String lSelectQuery = this.getPaginationQuery(
-						"seller_buyer_order_organization_data_incident_by_buyer_parent_id", lPageSize, lStart,
-						lFilterQueryResult, lSortObj);
-				final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
-				List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lSelectQuery, lQueryParam);
-				if (StringUtils.isNotEmpty(lDataList)) {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(LiteralConstants.DATA, this.constructIncidentResponse(lDataList));
-			}else {
+			lQueryParam.add(lBuyerParentId);
+			lQueryParam.add("0");
+			lQueryParam.add("OrderCancelled");
+			final String lQuery = this.getQueryWithFilter(lFilterString, lStartDate, lEndDate, lQueryParam,
+					"seller_buyer_order_organization_data_incident_by_buyer_parent_id");
+			final JSONObject lSortObj = lRequest.optJSONObject(LiteralConstants.SORTBY);
+			final String lSelectQuery = this.getPaginationQuery(lQuery, lPageSize, lStart, lSortObj);
+			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lSelectQuery, lQueryParam);
+			if (StringUtils.isNotEmpty(lDataList)) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(LiteralConstants.DATA, this.constructIncidentResponse(lDataList));
+			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
 			}
-
 
 		} catch (SystemException | JSONException e) {
 			try {
@@ -242,7 +236,7 @@ public class IncidentServiceImpl implements IIncidentService {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerOrderDetailsByOrgId lResponse : %s", lResponse);
 		return lResponse;
 	}
-	
+
 	@Override
 	public JSONObject getContractByConsigneeId(final String pRequest) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getContractByConsigneeId pRequest: %s", pRequest);
@@ -285,20 +279,22 @@ public class IncidentServiceImpl implements IIncidentService {
 		}
 		return lResponse;
 	}
-	
+
 //IM API Separation getSellerBuyerCountAsAdmin
 	@Override
-	public JSONObject getSellerBuyerCountAsAdmin(final String pRequest) {		
+	public JSONObject getSellerBuyerCountAsAdmin(final String pRequest) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerCountAsAdmin pRequest: %s", pRequest);
 		final JSONObject lResponse = new JSONObject();
 		try {
+			final JSONObject lRequest = new JSONObject(pRequest);
+			final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
+			final String lStartDate = lRequest.optString(LiteralConstants.STARTDATE);
+			final String lEndDate = lRequest.optString(LiteralConstants.ENDDATE);
 			final List<String> lQueryParam = new ArrayList<>();
-			final StringBuilder lCountQuery = new StringBuilder();
-			lCountQuery.append(QueryHelper.getQueryByName("seller_buyer_order_organization_data_incident_count"));
-			final String lFilterQueryResult = filterOnSellerBuyerDetailsAsAdmin(pRequest,lQueryParam);
-			lCountQuery.append(lFilterQueryResult);
+			final String lQuery = this.getQueryWithFilter(lFilterString, lStartDate, lEndDate, lQueryParam,
+					"seller_buyer_order_organization_data_incident_count");
 			final LMDataAccessObject lAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lCountQuery.toString(), lQueryParam);
+			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lQuery, lQueryParam);
 			final int lCount = Integer.parseInt(lDataList.get(0).get(LiteralConstants.NO_OF_RECORD).toString());
 			lResponse.put(LiteralConstants.NO_OF_RECORD, lCount);
 			if (lCount == 0) {
@@ -306,21 +302,20 @@ public class IncidentServiceImpl implements IIncidentService {
 			}
 			lResponse.put(LiteralConstants.NO_OF_RECORD, lCount);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+		} catch (SystemException | JSONException e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in getSellerBuyerCountAsAdmin :: ", e1);
+			}
 		}
-	    catch (SystemException | JSONException e) {
-		try {
-			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-		} catch (JSONException e1) {
-			LOGGER.fatal("JSONException in getSellerBuyerCountAsAdmin :: ", e1);
-		}
+
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerCountAsAdmin lResponse : %s", lResponse);
+
+		return lResponse;
 	}
 
-	LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerCountAsAdmin lResponse : %s", lResponse);
-
-	return lResponse;
-	}
-	
 //IM API Separation getSellerBuyerOrderCountByOrgId
 	@Override
 	public JSONObject getSellerBuyerOrderCountByOrgId(String pRequest) {
@@ -328,137 +323,113 @@ public class IncidentServiceImpl implements IIncidentService {
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequest = new JSONObject(pRequest);
+			final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
+			final String lStartDate = lRequest.optString(LiteralConstants.STARTDATE);
+			final String lEndDate = lRequest.optString(LiteralConstants.ENDDATE);
 			final List<String> lQueryParam = new ArrayList<>();
-			final StringBuilder lCountQuery = new StringBuilder();
 			final String lOrganizationId = lRequest.optString("organization_id", null);
+			if (StringUtils.isEmpty(lOrganizationId)) {
+				throw new SystemException("Invalid/Missing organization id");
+			}
 			lQueryParam.add(lOrganizationId);
-			lCountQuery.append(QueryHelper
-					.getQueryByName("seller_buyer_order_organization_data_incident_by_organization_id_count"));
-			final String lFilterQueryResult = filterOnSellerBuyerDetailsByOrgId(pRequest,lQueryParam);
-			lCountQuery.append(lFilterQueryResult);
+			final String lQuery = this.getQueryWithFilter(lFilterString, lStartDate, lEndDate, lQueryParam,
+					"seller_buyer_order_organization_data_incident_by_organization_id_count");
 			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lCountQuery.toString(),
-					lQueryParam);
+			List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lQuery, lQueryParam);
 			final int lCount = Integer.parseInt(lDataList.get(0).get(LiteralConstants.NO_OF_RECORD).toString());
 			if (lCount == 0) {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
 			}
 			lResponse.put(LiteralConstants.NO_OF_RECORD, lCount);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-	}catch (SystemException | JSONException e) {
-		try {
-			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-		} catch (JSONException e1) {
-			LOGGER.fatal("JSONException in getSellerBuyerOrderCountByOrgId :: ", e1);
+		} catch (SystemException | JSONException e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in getSellerBuyerOrderCountByOrgId :: ", e1);
+			}
 		}
+
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerOrderCountByOrgId lResponse : %s", lResponse);
+
+		return lResponse;
 	}
 
-	LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerOrderCountByOrgId lResponse : %s", lResponse);
-
-	return lResponse;
-}
-	
 // IM API Separation getSellerBuyerOrderCountByBuyerId
-		@Override
-		public JSONObject getSellerBuyerOrderCountByBuyerId(String pRequest) {
-			LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderCountByBuyerId pRequest: %s", pRequest);
-			final JSONObject lResponse = new JSONObject();
-			try {
-				final List<String> lQueryParam = new ArrayList<>();
-				final StringBuilder lCountQuery = new StringBuilder();
-				lCountQuery.append(QueryHelper
-						.getQueryByName("seller_buyer_order_organization_data_incident_by_buyer_parent_id_count"));
-				final String lFilterQueryResult = filterOnSellerBuyerDetailsByBuyerId(pRequest,lQueryParam);
-
-				lCountQuery.append(lFilterQueryResult);
-				final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
-				List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lCountQuery.toString(),
-						lQueryParam);
-				final int lCount = Integer.parseInt(lDataList.get(0).get(LiteralConstants.NO_OF_RECORD).toString());
-				if (lCount == 0) {
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
-				}
-				lResponse.put(LiteralConstants.NO_OF_RECORD, lCount);
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-			}catch (SystemException | JSONException e) {
-				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-				} catch (JSONException e1) {
-					LOGGER.fatal("JSONException in getSellerBuyerOrderCountByOrgId :: ", e1);
-				}
-			}
-
-			LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerOrderCountByBuyerId lResponse : %s", lResponse);
-			return lResponse;		
-		}
-		
-//Apply filter on getSellerBuyerOrderCountByBuyerId and getSellerBuyerOrderDetailsByBuyerId 
-		public String filterOnSellerBuyerDetailsByBuyerId(final String pRequest,List<String> lQueryParam) {
-			final StringBuilder lFilterQuery = new StringBuilder("");
-			try {
+	@Override
+	public JSONObject getSellerBuyerOrderCountByBuyerId(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderCountByBuyerId pRequest: %s", pRequest);
+		final JSONObject lResponse = new JSONObject();
+		try {
 			final JSONObject lRequest = new JSONObject(pRequest);
+
 			final String lBuyerParentId = lRequest.optString(LiteralConstants.BUYER_PARENT_ID, null);
+			if (StringUtils.isEmpty(lBuyerParentId)) {
+				throw new SystemException("Invalid/Missing buyer parent id");
+			}
+			final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
+			final String lStartDate = lRequest.optString(LiteralConstants.STARTDATE);
+			final String lEndDate = lRequest.optString(LiteralConstants.ENDDATE);
+			final List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(lBuyerParentId);
 			lQueryParam.add("0");
 			lQueryParam.add("OrderCancelled");
-			final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
-				if (StringUtils.isNotBlank(lFilterString)) {
-					final JSONArray lFilterArray = new JSONArray(lFilterString);
-					if (lFilterArray.length() != 0) {
-					lFilterQuery.append(AND_CONNECTOR);
-					lFilterQuery.append(QueryHelper.getFilterMap(lFilterArray, lQueryParam));
-					}
+			final String lQuery = this.getQueryWithFilter(lFilterString, lStartDate, lEndDate, lQueryParam,
+					"seller_buyer_order_organization_data_incident_by_buyer_parent_id_count");
+			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lQuery, lQueryParam);
+			final int lCount = Integer.parseInt(lDataList.get(0).get(LiteralConstants.NO_OF_RECORD).toString());
+			if (lCount == 0) {
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
 			}
-		}catch (SystemException | JSONException e){
-			LOGGER.fatal("JSONException in filterOnSellerBuyer :: ", e);
-		}
-		return lFilterQuery.toString();
-	}	
-		
-//Apply filter on getSellerBuyerOrderDetailsByOrgId and getSellerBuyerOrderCountByOrgId	
-		public String filterOnSellerBuyerDetailsByOrgId(final String pRequest,List<String> lQueryParam) {
-			final StringBuilder lFilterQuery = new StringBuilder("");
+			lResponse.put(LiteralConstants.NO_OF_RECORD, lCount);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+		} catch (SystemException | JSONException e) {
 			try {
-				final JSONObject lRequest = new JSONObject(pRequest);
-				final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
-				if (StringUtils.isNotBlank(lFilterString)) {
-					final JSONArray lFilterArray = new JSONArray(lFilterString);
-					if (lFilterArray.length() != 0) {
-						lFilterQuery.append(AND_CONNECTOR);
-						lFilterQuery.append(QueryHelper.getFilterMap(lFilterArray, lQueryParam));
-					}
-				}
-			
-		}catch (SystemException | JSONException e){
-			LOGGER.fatal("JSONException in filterOnSellerBuyerDetailsByOrgId :: ", e);
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in getSellerBuyerOrderCountByOrgId :: ", e1);
+			}
 		}
-		return lFilterQuery.toString();
+
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerOrderCountByBuyerId lResponse : %s", lResponse);
+		return lResponse;
 	}
 
-//Apply filter on getSellerBuyerOrderDetailsByOrgId and getSellerBuyerOrderCountByOrgId	
-		public String filterOnSellerBuyerDetailsAsAdmin(final String pRequest,List<String> lQueryParam) {
-			final StringBuilder lFilterQuery = new StringBuilder("");
-			try {
-				final JSONObject lRequest = new JSONObject(pRequest);
-				final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
-				final String lStartDate = lRequest.optString("startDate");
-				final String lEndDate = lRequest.optString("endDate");
-				final JSONArray lFilterArray = new JSONArray(lFilterString);
-				if (StringUtils.isNotBlank(lFilterString)) {
-					if (lFilterArray.length() != 0) {
-						lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
-						lFilterQuery.append(QueryHelper.getFilterMap(lFilterArray, lQueryParam));
-					} else if (lFilterArray.length() == 0 && StringUtils.isNotBlank(lStartDate) && StringUtils.isNotBlank(lEndDate)) {
-						lQueryParam.add(lStartDate);
-						lQueryParam.add(lEndDate);
-						lFilterQuery.append(" where (B.createOn) >= ? AND (B.createOn) <= ? ");
-					}
+	public String getQueryWithFilter(final String pFilterString, final String pStartDate, final String pEndDate,
+			List<String> lQueryParam, String pQueryName) {
+		final StringBuilder lQuery = new StringBuilder(100);
+		try {
+			lQuery.append(QueryHelper.getQueryByName(pQueryName));
+			final StringBuilder lFilterQuery = new StringBuilder();
+			if (StringUtils.isNotBlank(pStartDate) && StringUtils.isNotBlank(pEndDate)) {
+				lQueryParam.add(pStartDate);
+				lQueryParam.add(pEndDate);
+				if (!lQuery.toString().contains("where")) {
+					lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
+				} else {
+					lFilterQuery.append(AND_CONNECTOR);
+				}
+				lFilterQuery.append("(B.createOn) >= ? AND (B.createOn) <= ? ");
 			}
-		}catch (SystemException | JSONException e){
+
+			if (StringUtils.isNotBlank(pFilterString)) {
+				final JSONArray lFilterArray = new JSONArray(pFilterString);
+				if (lFilterArray.length() != 0) {
+					if (!lQuery.toString().contains("where")) {
+						lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
+					} else {
+						lFilterQuery.append(AND_CONNECTOR);
+					}
+					lFilterQuery.append(QueryHelper.getFilterMap(lFilterArray, lQueryParam));
+				}
+			}
+			lQuery.append(lFilterQuery);
+		} catch (SystemException | JSONException e) {
 			LOGGER.fatal("JSONException in filterOnSellerBuyerDetailsAsAdmin :: ", e);
 		}
-		return lFilterQuery.toString();
-   } 
+		return lQuery.toString();
+	}
 }

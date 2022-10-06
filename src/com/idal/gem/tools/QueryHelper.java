@@ -398,15 +398,14 @@ public class QueryHelper {
 		final int lSize = pFilterArray.length();
 		for (int i = 0; i < lSize; i++) {
 			lFilterObject = pFilterArray.getJSONObject(i);
-			lFilterColumn = lFilterObject.optString("coloumn");
+			lFilterColumn = lFilterObject.optString("column");
 			lFilterValue = lFilterObject.optString("value");
 			lFilterOperator = lFilterObject.optString("operator");
 			if (StringUtils.isNotBlank(lFilterColumn) && StringUtils.isNotBlank(lFilterValue)
 					&& StringUtils.isNotBlank(lFilterOperator)) {
 				if (CONTRACT_NUMBER.equalsIgnoreCase(lFilterColumn)) {
 					lFilterQuery.append("B.");
-				}
-				else if (lFilterColumn.equalsIgnoreCase("transaction_status") || lFilterColumn.equalsIgnoreCase("challan_number")) {
+				} else if (lFilterColumn.equalsIgnoreCase("transaction_status") || lFilterColumn.equalsIgnoreCase("challan_number")) {
 					lFilterQuery.append("a.");
 				}
 				lFilterQuery.append(lFilterColumn);
