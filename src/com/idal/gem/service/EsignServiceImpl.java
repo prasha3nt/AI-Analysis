@@ -87,19 +87,22 @@ public class EsignServiceImpl implements IEsignService {
 			lQueryParam.add(LiteralConstants.PENDING);
 
 			List<HashMap<String, Object>> lQueryResult = lDataAccessObj.fetchValues(lRegenerateQuery, lQueryParam);
-			if(lQueryResult != null && !lQueryResult.isEmpty()) {
+			if (lQueryResult != null && !lQueryResult.isEmpty()) {
 				final String lUpdateQuery = QueryHelper.getQueryByName("update_esign_transaction_log_status");
+				List<List> lInpurParamsBatchList = new ArrayList<>();
 				for (final HashMap<String, Object> lResultRow : lQueryResult) {
-				 final List<String> lInputParam = new ArrayList<>();
-				 lTransactionId = lResultRow.get("transaction_id").toString();
-				 lRequestId = lResultRow.get("request_id").toString();
-				 lInputParam.add("Regenerated");
-				 lInputParam.add(lTransactionId);
-				 lInputParam.add(lRequestId);
-				 final int lResult = lDataAccessObj.executeUpdate(lUpdateQuery, lInputParam);
-				 if (lResult == 0) {
-					 throw new SystemException("Exception while updating esign logs");
-				 }
+					final List<String> lInputParam = new ArrayList<>();
+					lTransactionId = lResultRow.get("transaction_id").toString();
+					lRequestId = lResultRow.get("request_id").toString();
+					lInputParam.add("Regenerated");
+					lInputParam.add(lTransactionId);
+					lInputParam.add(lRequestId);
+					lInpurParamsBatchList.add(lInputParam);
+				}
+				int[] lNumberOfItemsInserted = lDataAccessObj.batchExecution(lUpdateQuery, lInpurParamsBatchList);
+				for (int lInsertedItemIndex : lNumberOfItemsInserted) {
+					if (lInsertedItemIndex == 0)
+						throw new SystemException("1234", new Throwable());
 				}
 			}
 
