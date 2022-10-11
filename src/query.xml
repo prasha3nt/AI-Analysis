@@ -941,4 +941,11 @@
 		SELECT DISTINCT a.tds_fy FROM ot_seller_tds_ledger_master a inner JOIN ot_challan_master b on a.payment_id = b.challan_number where a.tds_certificate_document_path is null AND a.organization_id= ? AND a.is_active= ? order BY a.tds_fy
 	]]>
 	</query>
+	<!-- Start GEMFMT-2131 -->
+	<query name="select_previous_subscription_end_date">
+	<![CDATA[
+	SELECT subscription_end_date FROM oem_subscription_details WHERE arx_seller_id=? AND isActive=? ORDER BY oem_subscription_details_id;
+	]]>
+	</query>
+	<!-- END GEMFMT-2131 -->
 </queries>
