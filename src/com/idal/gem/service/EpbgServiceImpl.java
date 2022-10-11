@@ -1110,9 +1110,11 @@ public class EpbgServiceImpl implements IEpbgService {
 
 	// ------------------------------------- Bid EPBG Transaction
 	// ----------------------------------------------
-	public JSONObject bidEpbgIntimitation(String contractNumber) {
+	public JSONObject bidEpbgIntimitation(String lContractNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in bidEpbgIntimitation with contract_number  :: %s",
-				contractNumber);
+				lContractNumber);
+		String contractNumber=AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lContractNumber), 
+				ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
 		TransactionManager transactionManager = new TransactionManager();
 
 		OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
@@ -1639,13 +1641,15 @@ public class EpbgServiceImpl implements IEpbgService {
 	}
 
 	@Override
-	public Response getBidEpbgPdf(String pContractNumber) {
+	public Response getBidEpbgPdf(String lContractNumber) {
 		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getBidEpbgPdf : contractNumber :: " + pContractNumber);
+			LOGGER.debug("Entering in getBidEpbgPdf : contractNumber :: " + lContractNumber);
 
 		ResponseBuilder lResponse;
-		if (StringUtils.isNotBlank(pContractNumber)) {
+		if (StringUtils.isNotBlank(lContractNumber)) {
 			try {
+				String pContractNumber=AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lContractNumber), 
+						ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				String epbgDocumentQuery = "select epbg_request_document_path from bid_epbg_transaction where contract_number = ?";
 				List<String> epbgDocumentQueryParam = new ArrayList<>();
