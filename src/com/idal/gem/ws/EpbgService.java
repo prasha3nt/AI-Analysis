@@ -42,10 +42,8 @@ public class EpbgService {
 	@POST
 	@Path("/requestEpbg")
 	public String requestEpbg(String pInputData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in requestEpbg : pInputData : %s", pInputData);
 		JSONObject lReponse = new JSONObject();
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in requestEpbg : pInputData : " + pInputData);
-
 		try {
 			JSONObject lInputJSON = new JSONObject(pInputData);
 			if (lInputJSON.has(LiteralConstants.CONTRACT_NUMBER)) {
@@ -71,10 +69,9 @@ public class EpbgService {
 	@POST
 	@Path("/checkEpbgStatus")
 	public String checkEpbgStatus(String pInputData) {
-		JSONObject lReponse = new JSONObject();
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in checkEpbgStatus : pInputData : " + pInputData);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in checkEpbgStatus : pInputData : %s", pInputData);
 
+		JSONObject lReponse = new JSONObject();
 		try {
 			JSONObject lInputJSON = new JSONObject(pInputData);
 			if (lInputJSON.has(LiteralConstants.CONTRACT_NUMBER)) {
@@ -97,8 +94,7 @@ public class EpbgService {
 	@POST
 	@Path("/getChallanByOrganizationId")
 	public String getChallanByOrganizationId(String pInput) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getChallanByOrganizationId with orgId : " + pInput);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getChallanByOrganizationId with orgId : %s", pInput);
 		JSONObject lResponse = new JSONObject();
 		try {
 			if (pInput != null) {
@@ -123,8 +119,7 @@ public class EpbgService {
 	@POST
 	@Path("/getLedgerDetailsOfSeller")
 	public String getLedgerDetailsOfSeller(String pInput) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getLedgerDetailsOfSeller with orgId : " + pInput);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getLedgerDetailsOfSeller with orgId : %s", pInput);
 		JSONObject lResponse = new JSONObject();
 		try {
 			if (pInput != null) {
@@ -150,9 +145,7 @@ public class EpbgService {
 	@Produces("application/pdf")
 	@Path("/epbgpdf/{organizationId}")
 	public Response getEpbgPdf(@PathParam("organizationId") String pOrganizationId) {
-	
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgPdf with value : %s", pOrganizationId);
-
 		try {
 			IEpbgService iEpbgService = new EpbgServiceImpl();
 			return iEpbgService.getEpbgPdf(pOrganizationId);
@@ -167,8 +160,7 @@ public class EpbgService {
 	@Produces("application/pdf")
 	@Path("/epbgchallanpdf/{challanNumber}")
 	public Response getEpbgChallanPdf(@PathParam("challanNumber") final String pChallanNumber) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getEpbgChallanPdf : challanNumber : " + pChallanNumber);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgChallanPdf : challanNumber : %s", pChallanNumber);
 
 		try {
 			IEpbgService iEpbgService = new EpbgServiceImpl();
@@ -183,8 +175,7 @@ public class EpbgService {
 	@POST
 	@Path("/getTaxPercentageByChallan")
 	public String getTaxPercentageByChallan(String pChallanDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getTaxPercentageByChallan : pChallanDetails : " + pChallanDetails);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getTaxPercentageByChallan : pChallanDetails : : %s", pChallanDetails);
 
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pChallanDetails)) {
@@ -205,17 +196,14 @@ public class EpbgService {
 			}
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving getTaxPercentageByChallan : lResponse : " + lResponse);
-
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getTaxPercentageByChallan : lResponse : %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/initiateChallanPayment")
 	public String initiateChallanPayment(String pInputDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in initiateChallanPayment : pInputDetails : " + pInputDetails);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in initiateChallanPayment : pInputDetails : %s", pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pInputDetails)) {
@@ -233,8 +221,7 @@ public class EpbgService {
 			}
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving initiateChallanPayment : lResponse : " + lResponse);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving initiateChallanPayment : lResponse :  %s", lResponse);
 
 		return lResponse.toString();
 	}
@@ -242,8 +229,7 @@ public class EpbgService {
 	@POST
 	@Path("/updateChallanPaymentStatusByJsonResponse")
 	public String updateChallanPaymentStatusByJsonResponse(String pInputDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in updateChallanPaymentStatusByJsonResponse : pInputDetails : " + pInputDetails);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateChallanPaymentStatusByJsonResponse : pInputDetails : %s", pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pInputDetails)) {
@@ -260,10 +246,7 @@ public class EpbgService {
 				}
 			}
 		}
-
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving updateChallanPaymentStatusByJsonResponse : lResponse : " + lResponse);
-
+		LoggerUtility.printDebugLog(LOGGER,"Leaving updateChallanPaymentStatusByJsonResponse : lResponse : %s", lResponse);
 		return lResponse.toString();
 	}
 
