@@ -92,7 +92,7 @@ public class VerifyEsignStatus extends HttpServlet{
 					LoggerUtility.printDebugLog(LOGGER, "lResponse: %s", lResponse);
 				} else if(WorkflowConstants.FAILURE.equalsIgnoreCase(lResponseCode) && !lResponse.has(WorkflowConstants.RESPONSE_MESSAGE)) {
 					if(lResponse.optString(LiteralConstants.ERRMSG).equalsIgnoreCase(LiteralConstants.ESIGN_CANCEL_ERROR_MSG)) {
-						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), "Cancelled", Integer.toString(lTryCount+1));
+						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.CANCELLED, Integer.toString(lTryCount+1));
 					} else {
 						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.FAILURE, Integer.toString(lTryCount+1));
 					}

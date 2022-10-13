@@ -94,7 +94,7 @@ public class EsignServiceImpl implements IEsignService {
 					final List<String> lInputParam = new ArrayList<>();
 					lTransactionId = lResultRow.get("transaction_id").toString();
 					lRequestId = lResultRow.get("request_id").toString();
-					lInputParam.add("Regenerated");
+					lInputParam.add(LiteralConstants.REGENRATED);
 					lInputParam.add(lTransactionId);
 					lInputParam.add(lRequestId);
 					lInpurParamsBatchList.add(lInputParam);
@@ -391,7 +391,7 @@ public class EsignServiceImpl implements IEsignService {
 					/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.ESIGN_TRANSACTION_PENDING);
-				} else if(Integer.toString(LiteralConstants.THREE).equalsIgnoreCase(lStatus) || Integer.toString(LiteralConstants.FOUR).equalsIgnoreCase(lStatus)){
+				} else if(LiteralConstants.DSC.equalsIgnoreCase(lSignatureMethod) && (LiteralConstants.THREE.equalsIgnoreCase(lStatus) || LiteralConstants.FOUR.equalsIgnoreCase(lStatus))){
 					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), LiteralConstants.FAILURE, Integer.toString(lTryCount));
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponse.optString(LiteralConstants.ERRMSG));
