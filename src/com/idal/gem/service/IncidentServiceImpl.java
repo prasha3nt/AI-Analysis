@@ -101,7 +101,11 @@ public class IncidentServiceImpl implements IIncidentService {
 				if (CONTRACT_NUMBER.equalsIgnoreCase(lColumn)) {
 					lPaginationQuery.append("B.");
 				}
-				lPaginationQuery.append(lColumn);
+				if("creation_date".equalsIgnoreCase(lColumn)) {
+					lPaginationQuery.append("createOn");
+				} else {
+					lPaginationQuery.append(lColumn);
+				}
 				lPaginationQuery.append(StringUtils.addLeftAndRightPadding(lValue, 1, 1, " "));
 			} else {
 				throw new SystemException("Invalid Sort object");
@@ -403,30 +407,28 @@ public class IncidentServiceImpl implements IIncidentService {
 		final StringBuilder lQuery = new StringBuilder(100);
 		try {
 			lQuery.append(QueryHelper.getQueryByName(pQueryName));
-			final StringBuilder lFilterQuery = new StringBuilder();
 			if (StringUtils.isNotBlank(pStartDate) && StringUtils.isNotBlank(pEndDate)) {
 				lQueryParam.add(pStartDate);
 				lQueryParam.add(pEndDate);
 				if (!lQuery.toString().contains("where")) {
-					lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
+					lQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
 				} else {
-					lFilterQuery.append(AND_CONNECTOR);
+					lQuery.append(AND_CONNECTOR);
 				}
-				lFilterQuery.append("(B.createOn) >= ? AND (B.createOn) <= ? ");
+				lQuery.append("(B.createOn) >= ? AND (B.createOn) <= ? ");
 			}
 
 			if (StringUtils.isNotBlank(pFilterString)) {
 				final JSONArray lFilterArray = new JSONArray(pFilterString);
 				if (lFilterArray.length() != 0) {
 					if (!lQuery.toString().contains("where")) {
-						lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
+						lQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
 					} else {
-						lFilterQuery.append(AND_CONNECTOR);
+						lQuery.append(AND_CONNECTOR);
 					}
-					lFilterQuery.append(QueryHelper.getFilterMap(lFilterArray, lQueryParam));
+					lQuery.append(QueryHelper.getFilterMap(lFilterArray, lQueryParam));
 				}
 			}
-			lQuery.append(lFilterQuery);
 		} catch (SystemException | JSONException e) {
 			LOGGER.fatal("JSONException in filterOnSellerBuyerDetailsAsAdmin :: ", e);
 		}

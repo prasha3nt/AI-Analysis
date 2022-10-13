@@ -398,7 +398,7 @@ public class QueryHelper {
 		final int lSize = pFilterArray.length();
 		for (int i = 0; i < lSize; i++) {
 			lFilterObject = pFilterArray.getJSONObject(i);
-			lFilterColumn = lFilterObject.optString("column");
+			lFilterColumn = lFilterObject.optString("coloumn");
 			lFilterValue = lFilterObject.optString("value");
 			lFilterOperator = lFilterObject.optString("operator");
 			if (StringUtils.isNotBlank(lFilterColumn) && StringUtils.isNotBlank(lFilterValue)
@@ -408,7 +408,12 @@ public class QueryHelper {
 				} else if (lFilterColumn.equalsIgnoreCase("transaction_status") || lFilterColumn.equalsIgnoreCase("challan_number")) {
 					lFilterQuery.append("a.");
 				}
-				lFilterQuery.append(lFilterColumn);
+				
+				if("creation_date".equalsIgnoreCase(lFilterColumn)) {
+					lFilterQuery.append("createOn");
+				} else {
+					lFilterQuery.append(lFilterColumn);
+				}
 				lOperator = StringUtils.addLeftAndRightPadding(StringUtils.getOperator(lFilterOperator), 1, 1, " ");
 				lFilterQuery.append(lOperator);
 				lFilterQuery.append('?');
