@@ -60,7 +60,8 @@ public class VerifyEsignStatus extends HttpServlet{
 	private void verifyEsignStatus() {
 		LoggerUtility.printDebugLog(LOGGER, "Starting verify esign status");
 		final EsignServiceImpl lEsignService = new EsignServiceImpl();
-		String lStrQuery = "select transaction_id, request_id, redirection_url FROM esign_transaction_log WHERE `STATUS` = ? AND method = ? AND createdOn <= now() - INTERVAL 10 MINUTE order by id desc";
+		//e-sign changes
+		String lStrQuery = "select transaction_id, request_id, redirection_url, try_count FROM esign_transaction_log WHERE `STATUS` = ? AND method = ? AND createdOn <= now() - INTERVAL 10 MINUTE order by id desc";
 		final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
 		try {
 			final List<String> lQueryParam = new ArrayList<>();
@@ -73,8 +74,11 @@ public class VerifyEsignStatus extends HttpServlet{
 			String lRequestId;
 			String lRedirectionUrl;
 			String lResponseCode;
+			int lTryCount;
 			for(final HashMap<String, Object> lResultRow : lDataList) {
 				lTransactionId = lResultRow.get(LiteralConstants.TRANSACTION_ID).toString();
+				lRequestId = lResultRow.get(LiteralConstants.REQUEST_ID).toString();
+				lTryCount = (int)lResultRow.get("try_count");
 				lRequest.put(LiteralConstants.TRANSACTIONID, lTransactionId);
 				lResponse = lEsignService.getEsignedStatus(lRequest.toString());
 				lResponseCode = lResponse.optString(WorkflowConstants.RESPONSE_CODE, "");
@@ -82,12 +86,25 @@ public class VerifyEsignStatus extends HttpServlet{
 					lRedirectionUrl = lResultRow.get("redirection_url").toString();
 					Map<String, String> lQueryParams = StringUtils.getQueryMap(lRedirectionUrl);
 					lRequest = new JSONObject(lQueryParams);
+					//e-sign changes
+					lRequest.put("try_count", lTryCount+1);
 					lResponse = lEsignService.getEsignedResponse(lRequest.toString());
 					LoggerUtility.printDebugLog(LOGGER, "lResponse: %s", lResponse);
 				} else if(WorkflowConstants.FAILURE.equalsIgnoreCase(lResponseCode) && !lResponse.has(WorkflowConstants.RESPONSE_MESSAGE)) {
-					lTransactionId = lResultRow.get(LiteralConstants.TRANSACTION_ID).toString();
-					lRequestId = lResultRow.get(LiteralConstants.REQUEST_ID).toString();
-					lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.FAILURE);
+					if(lResponse.optString(LiteralConstants.ERRMSG).equalsIgnoreCase(LiteralConstants.ESIGN_CANCEL_ERROR_MSG)) {
+						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.CANCELLED, Integer.toString(lTryCount+1));
+					} else {
+						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.FAILURE, Integer.toString(lTryCount+1));
+					}
+				}
+				//e-sign change
+				else {
+					if(lTryCount>=5)
+					{
+						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.ABANDON, Integer.toString(lTryCount+1));
+					} else {
+					lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.PENDING, Integer.toString(lTryCount+1));
+					}
 				}
 			}
 		} catch (SystemException | JSONException | SQLException e) {

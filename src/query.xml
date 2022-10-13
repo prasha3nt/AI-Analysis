@@ -956,7 +956,7 @@
 	</query>
 	<query name="update_esign_transaction_log">
 	<![CDATA[
-		update esign_transaction_log set input_esign_response = ?, output_esign_response = ?, `status` = ? where transaction_id = ? and request_id = ?
+		update esign_transaction_log set input_esign_response = ?, output_esign_response = ?, `status` = ? try_count = ? where transaction_id = ? and request_id = ?
 	]]>
 	</query>
 	<!-- GEMFMT-1924 -->
@@ -1039,7 +1039,7 @@
 	<!-- GEMFMT-1793 -->
 	<query name="select_epbg_details_for_admin">
 	<![CDATA[
-		SELECT a.payment_id, a.challan_number, a.amount, a.amount_without_tax, a.percentage_charge, a.cgst, a.sgst, a.igst, a.request_date, a.transaction_date, a.bank_transaction_id, a.invoice_number, a.seller_address, SUM(b.tds_amount) AS tds_amount, b.tds_certificate_document_path, c.ACK_NO, c.ACK_DATE, c.IRN_NO FROM ot_payment_transaction a LEFT JOIN ot_seller_tds_ledger_master b ON a.challan_number=b.payment_id LEFT JOIN transaction_einvoice c ON a.payment_id = c.PAYMENT_ID
+		SELECT a.payment_id, d.gem_challan_number AS challan_number, a.amount, a.amount_without_tax, a.percentage_charge, a.cgst, a.sgst, a.igst, a.request_date, a.transaction_date, a.bank_transaction_id, a.invoice_number, a.seller_address, SUM(b.tds_amount) AS tds_amount, b.tds_certificate_document_path, c.ACK_NO, c.ACK_DATE, c.IRN_NO FROM ot_payment_transaction a LEFT JOIN ot_seller_tds_ledger_master b ON a.challan_number=b.payment_id LEFT JOIN transaction_einvoice c ON a.payment_id = c.PAYMENT_ID LEFT JOIN ot_challan_master d ON a.challan_number = d.challan_number
 	]]>
 	</query>
 	<query name="select_active_bulletin_notification_for_mobile_app">
@@ -1069,5 +1069,15 @@
 	]]>
 	</query>
 	<!-- END GEMFMT-2131 -->
-	
+	<query name="select_regenerated_invoice">
+	<![CDATA[
+	SELECT transaction_id, request_id FROM esign_transaction_log WHERE request_id = ? AND `status`= ? ;
+	]]>
+	</query>
+	<query name="update_esign_transaction_log_status">
+	<![CDATA[
+	UPDATE esign_transaction_log SET `status` = ? WHERE transaction_id = ? AND request_id = ? ;
+	]]>
+	</query>
+
 </queries>
