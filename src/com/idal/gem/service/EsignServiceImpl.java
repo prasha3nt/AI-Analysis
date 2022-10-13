@@ -71,12 +71,40 @@ public class EsignServiceImpl implements IEsignService {
 			final boolean isOldService = lInputJson.getBoolean("isOldService");
 			final Long lTimeStamp = new Date().getTime();
 			final String lShipmentNumber = lInputJson.getString(LiteralConstants.TRANSACTIONID);
-			final String lUserTicket =lInputJson.optString("userToken");
-			
+			final String lUserTicket = lInputJson.optString("userToken");
+			String lTransactionId = null;
+			String lRequestId = null;
 			lInputJson.put(LiteralConstants.TRANSACTIONID, lTimeStamp.toString());
 			lInputJson.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
 			lInputJson.put(LiteralConstants.REQUESTID, lShipmentNumber);
 			lInputJson.remove("editInvoice");
+			
+			String lRegenerateQuery = QueryHelper.getQueryByName("select_regenerated_invoice");
+			final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
+			
+			List<String> lQueryParam = new ArrayList<String>();
+			lQueryParam.add(lInputJson.getString(LiteralConstants.REQUESTID));
+			lQueryParam.add(LiteralConstants.PENDING);
+
+			List<HashMap<String, Object>> lQueryResult = lDataAccessObj.fetchValues(lRegenerateQuery, lQueryParam);
+			if (lQueryResult != null && !lQueryResult.isEmpty()) {
+				final String lUpdateQuery = QueryHelper.getQueryByName("update_esign_transaction_log_status");
+				List<List> lInpurParamsBatchList = new ArrayList<>();
+				for (final HashMap<String, Object> lResultRow : lQueryResult) {
+					final List<String> lInputParam = new ArrayList<>();
+					lTransactionId = lResultRow.get("transaction_id").toString();
+					lRequestId = lResultRow.get("request_id").toString();
+					lInputParam.add(LiteralConstants.REGENRATED);
+					lInputParam.add(lTransactionId);
+					lInputParam.add(lRequestId);
+					lInpurParamsBatchList.add(lInputParam);
+				}
+				int[] lNumberOfItemsInserted = lDataAccessObj.batchExecution(lUpdateQuery, lInpurParamsBatchList);
+				for (int lInsertedItemIndex : lNumberOfItemsInserted) {
+					if (lInsertedItemIndex == 0)
+						throw new SystemException("1234", new Throwable());
+				}
+			}
 
 			/* START changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 			final boolean lIsSystemTriggered = lInputJson.optString(LiteralConstants.INITIATOR).equalsIgnoreCase(LiteralConstants.MANUAL) ? false : true;
@@ -96,7 +124,6 @@ public class EsignServiceImpl implements IEsignService {
 				lShipmentQuery = QueryHelper.getQueryByName("select_shipment_by_shipment_number");
 			}
 
-			final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
 
 			final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lShipmentQuery,
 					Collections.singletonList(lShipmentNumber));
@@ -290,6 +317,7 @@ public class EsignServiceImpl implements IEsignService {
 		JSONObject lResponse = new JSONObject();
 		String lTransactionId = "";
 		String lRequestId = "";
+		int lTryCount = 1;
 		final JSONObject lInputJson = new JSONObject();
 		try {
 			final JSONObject lRequestJson = new JSONObject(pRequest);
@@ -342,9 +370,9 @@ public class EsignServiceImpl implements IEsignService {
 						lMessage = "DSC successfully done";
 						lMethod = LiteralConstants.DSC;
 					}
-					
+					lTryCount = lRequestJson.has("try_count")? Integer.parseInt(lRequestJson.getString("try_count")) : 1;
 					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(),
-							LiteralConstants.SUCCESS);
+							LiteralConstants.SUCCESS, Integer.toString(lTryCount));
 
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lMessage);
@@ -359,10 +387,14 @@ public class EsignServiceImpl implements IEsignService {
 				} else if(Integer.toString(LiteralConstants.TWO).equalsIgnoreCase(lStatus)){
 					/* START changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 					String lSignStatus =  lIsSystemTriggered ? "Pending" : LiteralConstants.FAILURE;
-					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), lSignStatus);
+					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), lSignStatus, Integer.toString(lTryCount));
 					/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.ESIGN_TRANSACTION_PENDING);
+				} else if(LiteralConstants.DSC.equalsIgnoreCase(lSignatureMethod) && (LiteralConstants.THREE.equalsIgnoreCase(lStatus) || LiteralConstants.FOUR.equalsIgnoreCase(lStatus))){
+					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), LiteralConstants.FAILURE, Integer.toString(lTryCount));
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponse.optString(LiteralConstants.ERRMSG));
 				} else {
 					throw new SystemException(lResponse.optString(LiteralConstants.ERRMSG, WorkflowConstants.FAILURE));
 				}
@@ -372,8 +404,12 @@ public class EsignServiceImpl implements IEsignService {
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getEsignedResponse : ", e);
 			try {
+				if(e.getMessage().equalsIgnoreCase(LiteralConstants.ESIGN_CANCEL_ERROR_MSG)) {
+					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(),
+							LiteralConstants.CANCELLED, Integer.toString(lTryCount));
+				}
 				updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(),
-						LiteralConstants.FAILURE);
+						LiteralConstants.FAILURE, Integer.toString(lTryCount));
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException | SystemException | SQLException e1) {
@@ -770,7 +806,7 @@ public class EsignServiceImpl implements IEsignService {
 	}
 
 	public void updateEsignLog(final String pTransactionId, final String pRequestId, final String pInputJSON,
-			final String pOutput, final String pStatus) throws SystemException, SQLException {
+			final String pOutput, final String pStatus, final String pTryCount) throws SystemException, SQLException {
 		LoggerUtility.printDebugLog(LOGGER,
 				"Entering updateEsignLog pTransactionId:: %s  pRequestId:: %s  pInputJSON:: %s  pOutput:: %s ",
 				pTransactionId, pRequestId, pInputJSON, pOutput);
@@ -787,6 +823,7 @@ public class EsignServiceImpl implements IEsignService {
 			 lInputParam.add(pStatus);
 			 lInputParam.add(pTransactionId);
 			 lInputParam.add(pRequestId);
+			 lInputParam.add(pTryCount);
 			 final int lResult = lDataAccessObj.executeUpdate(lUpdateQuery, lInputParam);
 			 if (lResult == 0) {
 				 throw new SystemException("Exception while updating esign logs");
