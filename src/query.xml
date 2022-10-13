@@ -944,4 +944,11 @@
 	AND LANGUAGE = ? AND BULLETIN_TITLE= ? ORDER BY BULLETIN_ID DESC
 	]]>
 	</query>
+	<!-- Start GEMFMT-2131 -->
+	<query name="select_previous_subscription_end_date">
+	<![CDATA[
+	SELECT subscription_end_date FROM oem_subscription_details WHERE arx_seller_id=? AND isActive=? ORDER BY oem_subscription_details_id;
+	]]>
+	</query>
+	<!-- END GEMFMT-2131 -->
 </queries>

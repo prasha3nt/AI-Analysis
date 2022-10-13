@@ -788,6 +788,29 @@ public class OemServiceImpl implements IOemService {
 			lTransactionManager.begin();
 			OemSubscriptionDetails lDBOemSubscriptionDetails = this
 					.fetchOemSubscriptionDetailsFromDB(pOemSubscriptionDetails.getOemSubscriptionDetailsId());
+			//GEMFMT-2131 start
+			if(pOemSubscriptionDetails.getWfAction() == "paymentSuccessful") {
+			Calendar currentDate = Calendar.getInstance();
+			final String lPreviousSubscriptionQuery = QueryHelper.getQueryByName("select_previous_subscription_end_date");
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List<String> lQueryParam = new ArrayList<>();
+			lQueryParam.add(lDBOemSubscriptionDetails.getArxSellerId());
+			lQueryParam.add("Y");
+			List<HashMap<String, Object>> lQueryResult = lmDataAccessObject.fetchValues(lPreviousSubscriptionQuery, lQueryParam);
+			if(!lQueryResult.isEmpty() && lQueryResult.size() == 2) {
+			Date lPreviousSubscriptionEndDate = (Date) lQueryResult.get(0).get("subscription_end_date");
+			currentDate.setTime(lPreviousSubscriptionEndDate);
+			currentDate.add(Calendar.DATE, 1);
+			lDBOemSubscriptionDetails.setSubscriptionStartDate(currentDate.getTime());
+			currentDate.add(Calendar.YEAR, 1);
+			lDBOemSubscriptionDetails.setSubscriptionEndDate(currentDate.getTime());
+			} else {
+				lDBOemSubscriptionDetails.setSubscriptionStartDate(currentDate.getTime());
+				currentDate.add(Calendar.YEAR, 1);
+				lDBOemSubscriptionDetails.setSubscriptionEndDate(currentDate.getTime());
+			}
+			}
+			//GEMFMT-2131 end
 			lDBOemSubscriptionDetails.setWfAction(pOemSubscriptionDetails.getWfAction());
 			lDBOemSubscriptionDetails.setPaymentId(pOemSubscriptionDetails.getPaymentId());
 			lDBOemSubscriptionDetails.setTransactionCharges(pOemSubscriptionDetails.getTransactionCharges());

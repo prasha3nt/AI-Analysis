@@ -49,11 +49,13 @@ import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.interfaces.IWorkflowEvent;
+import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.FileUtility;
 import com.idal.gem.tools.JSONUtility;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.MessageConstants;
 import com.idal.gem.tools.QueryHelper;
@@ -1063,11 +1065,11 @@ public class EpbgServiceImpl implements IEpbgService {
 	}
 
 	//------------------------------------- Bid EPBG Transaction ----------------------------------------------
-	public JSONObject bidEpbgIntimitation(String contractNumber)
+	public JSONObject bidEpbgIntimitation(String pContractNumber)
 	{
-		if(logger.isDebugEnabled()){
-			logger.debug("Entering in bidEpbgIntimitation with contract_number  ::" + contractNumber);
-		}
+		LoggerUtility.printDebugLog(logger, "Entering in bidEpbgIntimitation with contract_number  ::%s", pContractNumber);
+		String contractNumber=AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pContractNumber), 
+				ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
 		TransactionManager transactionManager = new TransactionManager();
 		
 		OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
@@ -1657,16 +1659,17 @@ public class EpbgServiceImpl implements IEpbgService {
 
 	@Override
 	public Response getBidEpbgPdf(String pContractNumber) {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering in getBidEpbgPdf : contractNumber :: " + pContractNumber);
+		LoggerUtility.printDebugLog(logger, "Entering in getBidEpbgPdf : contractNumber :: %s", pContractNumber);
 
 		ResponseBuilder lResponse;
 		if (StringUtils.isNotBlank(pContractNumber)) {
 			try {
+				String lDecryptedContractNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pContractNumber), 
+						ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				String epbgDocumentQuery = "select epbg_request_document_path from bid_epbg_transaction where contract_number = ?";
 				List<String> epbgDocumentQueryParam = new ArrayList<>();
-				epbgDocumentQueryParam.add(pContractNumber);
+				epbgDocumentQueryParam.add(lDecryptedContractNumber);
 				List<HashMap<String, Object>> epbgDocumentDataList = lmDataAccessObject.fetchValues(epbgDocumentQuery,
 						epbgDocumentQueryParam);
 				if (StringUtils.isNotEmpty(epbgDocumentDataList)) {
@@ -1683,12 +1686,12 @@ public class EpbgServiceImpl implements IEpbgService {
 					}
 				} else {
 					IOrderService lIOrderService = new OrderServiceImpl();
-					Order lOrder = lIOrderService.getOrder(pContractNumber);
+					Order lOrder = lIOrderService.getOrder(lDecryptedContractNumber);
 					if (lOrder != null && !lOrder.getAmendment().getAmended_purchase_number().equalsIgnoreCase("-1")) {
-						pContractNumber = lOrder.getAmendment().getAmended_purchase_number();
+						lDecryptedContractNumber = lOrder.getAmendment().getAmended_purchase_number();
 					}
 					List<String> lepbgDocumentQueryParam = new ArrayList<>();
-					lepbgDocumentQueryParam.add(pContractNumber);
+					lepbgDocumentQueryParam.add(lDecryptedContractNumber);
 					List<HashMap<String, Object>> lEpbgDocumentDataList = lmDataAccessObject
 							.fetchValues(epbgDocumentQuery, lepbgDocumentQueryParam);
 					if (StringUtils.isNotEmpty(lEpbgDocumentDataList)) {
