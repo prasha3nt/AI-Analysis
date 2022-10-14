@@ -87,7 +87,7 @@ public class LiteralConstants {
 	public static final String FOUR = "4";
 	//esign end
 	public static final String STARTDATE = "startDate";
-	public static final String ENDDATE = "startDate";
+	public static final String ENDDATE = "endDate";
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
 	  }
