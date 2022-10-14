@@ -3160,6 +3160,7 @@ public class EpbgServiceImpl implements IEpbgService {
 
 		for (final HashMap<String, Object> lResultRow : lDataList) {
 			String lChallanNumber;
+			String lGemChallanNumber;
 			String lPaymentId;
 			String lAmount;
 			String lAmountWithoutTax;
@@ -3182,7 +3183,8 @@ public class EpbgServiceImpl implements IEpbgService {
 			String lFulfilmentBaseUrl = ConfigReader.getProperty("FulfilmentBaseURL");
 			lResponseJson = JSONUtility.getEmptyJSONObject();
 			lChallanNumber = lResultRow.get("challan_number").toString();
-			lResponseJson.put("challan_number", lChallanNumber);
+			lGemChallanNumber = lResultRow.get("gem_challan_number").toString();
+			lResponseJson.put("challan_number", lGemChallanNumber);
 			lPaymentId = lResultRow.get("payment_id").toString();
 			lResponseJson.put("transaction_id", lPaymentId);
 			lAmount = lResultRow.get("amount").toString();
