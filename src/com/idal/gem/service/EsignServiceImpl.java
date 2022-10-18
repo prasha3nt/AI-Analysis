@@ -821,9 +821,10 @@ public class EsignServiceImpl implements IEsignService {
 			 lInputParam.add(pInputJSON);
 			 lInputParam.add(pOutput);
 			 lInputParam.add(pStatus);
+			 lInputParam.add(pTryCount);
 			 lInputParam.add(pTransactionId);
 			 lInputParam.add(pRequestId);
-			 lInputParam.add(pTryCount);
+			 
 			 final int lResult = lDataAccessObj.executeUpdate(lUpdateQuery, lInputParam);
 			 if (lResult == 0) {
 				 throw new SystemException("Exception while updating esign logs");
