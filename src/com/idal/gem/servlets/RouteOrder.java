@@ -91,7 +91,7 @@ public class RouteOrder extends HttpServlet {
 				for (int i = 0; i < lDataList.size(); i++) {
 					try {
 						lOrder = orderServiceImpl.getOrder(lDataList.get(i).get("contract_number").toString());
-						orderServiceImpl.UpdateAndRouteOrder(lOrder);
+						orderServiceImpl.updateAndRouteOrder(lOrder);
 					}catch(Exception ex) {
 						logger.fatal("Error while executing auto UpdateAndRouteOrder scheduler"+ lOrder.getNumber() , ex);
 					}

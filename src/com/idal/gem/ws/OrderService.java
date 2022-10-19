@@ -67,9 +67,7 @@ public class OrderService {
 	@POST
 	@Path("/createOrder")
 	public String createOrder(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in createOrder :: pOrderDetails :: " + pOrderDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in createOrder :: pOrderDetails :: %s", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
 			try {
@@ -100,18 +98,14 @@ public class OrderService {
 
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving createOrder :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving createOrder :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/updateOrder")
 	public String updateOrder(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in updateOrder :: pOrderDetails :: " + pOrderDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateOrder :: pOrderDetails :: %s", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
 			try {
@@ -124,18 +118,14 @@ public class OrderService {
 				LOGGER.fatal("Exception in updateOrder :: ", ex);
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving updateOrder :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving updateOrder :: response ::  %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/cancelOrder")
 	public String orderCancelled(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in cancelOrder :: pOrderDetails :: " + pOrderDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in cancelOrder :: pOrderDetails :: %s", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
 			try {
@@ -161,18 +151,15 @@ public class OrderService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving orderCancelled :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving orderCancelled :: response :: %s", lResponse);
+		
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/updateAndRoute")
 	public String updateAndRoute(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in updateAndRoute :: pOrderDetails :: " + pOrderDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateAndRoute :: pOrderDetails :: %s", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
 			try {
@@ -185,18 +172,14 @@ public class OrderService {
 				LOGGER.fatal("Exception in updateAndRoute :: ", ex);
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving updateAndRoute :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving updateAndRoute :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/getOrder")
 	public String getOrder(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOrder :: pOrderDetails :: " + pOrderDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOrder :: pOrderDetails :: %s", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
 			try {
@@ -235,18 +218,15 @@ public class OrderService {
 				LOGGER.fatal("Exception in getOrder :: ", ex);
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving getOrder :: response :: ");
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving getOrder :: response :: ");
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/getOrders")
 	public String getOrders(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOrders :: pOrderDetails :: " + pOrderDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOrders :: pOrderDetails :: %s", pOrderDetails);
+
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
 			try {
@@ -270,18 +250,14 @@ public class OrderService {
 				LOGGER.fatal("Exception in getOrder :: ", ex);
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving getOrders");
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving getOrders");
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/expireOrder")
 	public String expireOrder(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in expireOrder :: pOrderDetails :: " + pOrderDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in expireOrder :: pOrderDetails :: %s", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
 			try {
@@ -306,18 +282,14 @@ public class OrderService {
 				LOGGER.fatal("Exception in extendOrder :: ", ex);
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving expireOrder :: lResponse :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving expireOrder :: lResponse ::  %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/rejectOrder")
 	public String rejectOrder(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in rejectOrder :: pOrderDetails :: " + pOrderDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in rejectOrder :: pOrderDetails :: %s", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
 			try {
@@ -342,18 +314,14 @@ public class OrderService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving rejectOrder :: lResponse :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving rejectOrder :: lResponse ::  %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/acceptOrder")
 	public String acceptOrder(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in acceptOrder :: pOrderDetails :: " + pOrderDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in acceptOrder :: pOrderDetails :: %s", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
 			try {
@@ -378,18 +346,14 @@ public class OrderService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving acceptOrder :: lResponse :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving acceptOrder :: lResponse :: %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/adhocOrderRoute")
 	public String adhocOrderRoute(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in adhoc order Route :: pOrderDetails :: " + pOrderDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in adhoc order Route :: pOrderDetails :: %s", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
 			try {
@@ -414,17 +378,14 @@ public class OrderService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving adhoc Order Route :: lResponse :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving adhoc Order Route :: lResponse :: %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/createServiceLog")
 	public String createServiceLog(String pServiceLogDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in createServiceLog methos in Service class ::    ");
+		LoggerUtility.printDebugLog(LOGGER, "Entering in createServiceLog methos in Service class :: %s", pServiceLogDetails);
 		ServiceLog lServiceLog = null;
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -1769,6 +1730,21 @@ public class OrderService {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("leaving updateOrder :: response :: " + lResponse);
 		}
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/checkPaymentStatus")
+	public String checkPaymentStatus(String pOrderDetails) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in checkPaymentStatus :: %s", pOrderDetails);
+		JSONObject lResponse = new JSONObject();
+		try{
+			IOrderServiceHelper lOrderService = new OrderServiceHelperImpl();
+			lResponse = lOrderService.checkPaymentStatus(pOrderDetails);
+		}catch (JSONException e) {
+			LOGGER.fatal("JSONException in checkPaymentStatus :: ", e);
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving checkPaymentStatus ::", lResponse);
 		return lResponse.toString();
 	}
 }

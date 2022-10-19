@@ -61,4 +61,6 @@ public interface IOrderServiceHelper {
 	public JSONObject serviceSellerAmendmentResponse(String pRequestData);
 
 	public JSONObject serviceAmendmentRequest(String pRequestData) throws SystemException, JSONException;
+	
+	public JSONObject checkPaymentStatus(String pOrderDetails) throws JSONException;
 }

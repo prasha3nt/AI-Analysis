@@ -9606,7 +9606,7 @@ public class OrderServiceImpl implements IOrderService {
 	
 	//spliting new API
 	@SuppressWarnings("unchecked")
-	public JSONObject UpdateAndRouteOrder(Order pOrder) throws SystemException,JSONException {
+	public JSONObject updateAndRouteOrder(Order pOrder) throws SystemException,JSONException {
 		Thread.currentThread().setName("ContractNumber" + pOrder.getContract().getNumber());
 		if (logger.isDebugEnabled()) {
 			logger.debug("Entering in UpdateAndRouteOrder : pOrder :" + pOrder);

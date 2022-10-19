@@ -43,6 +43,7 @@ import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IRevenueService;
+import com.idal.gem.servlets.VerifyOrderPaymentTransactionStatus;
 import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
@@ -1296,6 +1297,62 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 
 		LoggerUtility.printDebugLog(LOGGER, "Leaving in serviceSellerAmendmentResponse lResponse : %s", lResponse);
+		return lResponse;
+	}
+
+	@Override
+	public JSONObject checkPaymentStatus(String pOrderDetails) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering checkPaymentStatus :: pOrderDetails :: %s", pOrderDetails);
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lRequest = new JSONObject(pOrderDetails);
+			String lPaymentId = lRequest.getString(LiteralConstants.PAYMENT_ID);
+			String lQuery = QueryHelper.getQueryByName("select_payment_details_check_payemnt_status");
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery,
+					Collections.singletonList(lPaymentId));
+			if (StringUtils.isNotEmpty(lDataList)) {
+				for (HashMap<String, Object> lRecord : lDataList) {
+					String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
+					String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
+					String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
+					VerifyOrderPaymentTransactionStatus lVerifyOrderPaymentStatus = new VerifyOrderPaymentTransactionStatus();
+					lResponse = lVerifyOrderPaymentStatus.makeApiCall(lRecord, lClientId, lClientToken,
+							lUrlPaymentStatus);
+					String lPaymentStatus = lResponse.optString(LiteralConstants.PAYMENT_STATUS);
+					String lResponseMessage = null;
+					if (lPaymentStatus != null) {
+						switch (lPaymentStatus) {
+						case "Success":
+							lResponseMessage = "Your transaction was successful. Kindly check the payment receipt on the orders listing page.";
+							break;
+						case "Failure":
+							lResponseMessage = "Your transaction failed. Kindly reinitiate the payment.";
+							break;
+						case "Pending":
+							lResponseMessage = "We are awaiting the payment confirmation from the payment gateway. If the Payment mode was Netbanking, it may take 1-2 hours. For Neft/ RTGS,"
+									+ " kindly ensure that you have made the payment & it may take upto 48 hours to reflect in the system.";
+							break;
+						default:
+							lResponseMessage = "";
+							break;
+
+						}
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponseMessage);
+					} else {
+						throw new SystemException("Something went wrong!!!");
+					}
+				}
+			} else {
+				throw new SystemException("No Transaction found with paymentId " + lPaymentId);
+			}
+		} catch (SystemException e) {
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+
+		LoggerUtility.printDebugLog(LOGGER, "Leaving in checkPaymentStatus lResponse : %s", lResponse);
 		return lResponse;
 	}
 }
