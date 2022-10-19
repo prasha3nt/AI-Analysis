@@ -18,6 +18,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.ResponseBuilder;
@@ -1313,6 +1314,19 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					Collections.singletonList(lPaymentId));
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for (HashMap<String, Object> lRecord : lDataList) {
+					Date lCheckStatusTime = (Date) lRecord.get("check_status_time");
+					Date lNow = new Date();
+					if(lCheckStatusTime != null) {
+						long lTimeDifference = TimeUnit.MILLISECONDS.toMinutes(lNow.getTime() - lCheckStatusTime.getTime()) % 60;
+						if(lTimeDifference <= 5) {
+							throw new SystemException("Kindly retry after 5 minutes!!");
+						}
+					}
+					lQuery = QueryHelper.getQueryByName("update_check_status_date");
+					List<String> lQueryParam = new ArrayList<>();
+					lQueryParam.add(StringUtils.getDateAsString(lNow));
+					lQueryParam.add(lPaymentId);
+					lmDataAccessObject.executeUpdate(lQuery, lQueryParam);
 					String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
 					String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
 					String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
@@ -1347,7 +1361,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			} else {
 				throw new SystemException("No Transaction found with paymentId " + lPaymentId);
 			}
-		} catch (SystemException e) {
+		} catch (SystemException | SQLException e) {
+			LOGGER.fatal("Exception in checkPaymentStatus:: ", e);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 		}
