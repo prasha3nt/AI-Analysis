@@ -85,6 +85,7 @@ public class LiteralConstants {
 	public static final String REGENRATED = "Regenerated";
 	public static final String THREE = "3";
 	public static final String FOUR = "4";
+	public static final String  ERRORMESSAGE= "errorMessage";
 	//esign end
 	public static final String STARTDATE = "startDate";
 	public static final String ENDDATE = "endDate";
