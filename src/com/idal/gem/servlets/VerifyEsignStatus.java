@@ -78,7 +78,7 @@ public class VerifyEsignStatus extends HttpServlet{
 			for(final HashMap<String, Object> lResultRow : lDataList) {
 				lTransactionId = lResultRow.get(LiteralConstants.TRANSACTION_ID).toString();
 				lRequestId = lResultRow.get(LiteralConstants.REQUEST_ID).toString();
-				lTryCount = (int)lResultRow.get("try_count");
+				lTryCount = Integer.valueOf(lResultRow.get("try_count").toString());
 				lRequest.put(LiteralConstants.TRANSACTIONID, lTransactionId);
 				lResponse = lEsignService.getEsignedStatus(lRequest.toString());
 				lResponseCode = lResponse.optString(WorkflowConstants.RESPONSE_CODE, "");
