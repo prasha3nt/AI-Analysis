@@ -303,6 +303,7 @@ public class MailNotificationUtility {
 			}
 			payLoadData.put("consignees", consignees);
 			payLoadData.put("order_qty", StringUtils.getValueOrHyphen(String.valueOf(order_total_quantity)));
+			payLoadData.put("other_products_count", String.valueOf(lDbOrder.getOrderItems().size()-1));
 			sendMail(payLoadData, getRecipientArray(lDbOrder, WorkflowConstants.SELLER), eventId, notificationAction,
 					pContractNumber);
 			return "Success";
