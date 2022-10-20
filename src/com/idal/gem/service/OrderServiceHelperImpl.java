@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -1318,8 +1319,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					Date lNow = new Date();
 					if(lCheckStatusTime != null) {
 						long lTimeDifference = TimeUnit.MILLISECONDS.toMinutes(lNow.getTime() - lCheckStatusTime.getTime()) % 60;
+						String lInitiationTime = StringUtils.getTimeFromDate(lCheckStatusTime);
 						if(lTimeDifference <= 5) {
-							throw new SystemException("Kindly retry after 5 minutes!!");
+							Calendar lCal = Calendar.getInstance();
+							lCal.setTime(lCheckStatusTime);
+							lCal.add(Calendar.MINUTE, 5);
+							Date lNewDateTime = lCal.getTime();
+							String lNewTime = StringUtils.getTimeFromDate(lNewDateTime);
+							throw new SystemException("You initiated a request to check the status at " + lInitiationTime + ". Kindly try after " + lNewTime + ".");
 						}
 					}
 					lQuery = QueryHelper.getQueryByName("update_check_status_date");

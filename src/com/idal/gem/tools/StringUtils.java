@@ -482,4 +482,13 @@ public class StringUtils {
 		}
 		return lValue; 
 	}
+
+	public static String getTimeFromDate(Date pDate) {
+		String lTime = null;
+		if (pDate!= null) {
+			SimpleDateFormat simpleDateFormat = new SimpleDateFormat ("hh:mm aa");
+			lTime = simpleDateFormat.format(pDate);
+		} 
+		return lTime;
+	}
 }
