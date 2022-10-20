@@ -703,6 +703,17 @@ public class ShipmentServiceImpl implements IShipmentService {
 				int lInvoiceNoCount = this.getSellerInvoiceCountForCurrentFinancialYear(
 						lDbOrder.getSeller().getOrganizationId(), pShipment.getInvoiceDate(),
 						pShipment.getSellerInvoiceNo());
+				final List<ShipmentItem> lShippedItemList = pShipment.getShipment_items();
+				final List<OrderItem> lOrderItemsList = lDbOrder.getOrder_items();
+				for (final ShipmentItem lShippedItem : lShippedItemList) {
+					for (final OrderItem lOrderitem : lOrderItemsList) {
+						if(!lOrderitem.isPvcEnable() && (lShippedItem.getUnitPrice().getValue().compareTo(lOrderitem.getUnitPrice().getValue())!=0)) {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE,WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "You can't change value of unit price");
+							return lResponse;
+						}
+					}
+				}	
 
 				if (!lInvoiceType.equalsIgnoreCase("RECTIFICATION") && lInvoiceNoCount > 0) {
 					SystemException lSystemException = new SystemException("1217", new Throwable());
