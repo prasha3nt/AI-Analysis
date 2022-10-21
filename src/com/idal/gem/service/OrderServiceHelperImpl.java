@@ -1084,9 +1084,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					List<String> lTdsFyList = new ArrayList<>();
 					for (HashMap<String, Object> lMap : lSelectQueryResult) {
 						lTdsFyList.add(lMap.get(LiteralConstants.TDS_FY).toString());
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-						lResponse.put(LiteralConstants.TDS_FY, lTdsFyList);
 					}
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(LiteralConstants.TDS_FY, lTdsFyList);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(LiteralConstants.TDS_FY,	Collections.singletonList(DateUtility.getFinancialYearFromDateWithoutDate(new Date())));

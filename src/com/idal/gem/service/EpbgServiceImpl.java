@@ -2933,7 +2933,6 @@ public class EpbgServiceImpl implements IEpbgService {
 
 	@Override
 	public JSONObject getEpbgTdsFy(final String pRequestData) {
-		
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsFy pRequestData : %s", pRequestData);
 		final JSONObject lResponse = new JSONObject();
 		try {
@@ -2950,9 +2949,9 @@ public class EpbgServiceImpl implements IEpbgService {
 					final List<String> lTdsFyList = new ArrayList<>();
 					for (final HashMap<String, Object> lMap : lSelectQueryResult) {
 						lTdsFyList.add(lMap.get("tds_fy").toString());
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-						lResponse.put("tds_fy", lTdsFyList);
 					}
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put("tds_fy", lTdsFyList);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put("tds_fy",	Collections.singletonList(DateUtility.getFinancialYearFromDateWithoutDate(new Date())));
