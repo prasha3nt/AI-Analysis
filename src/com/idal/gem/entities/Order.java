@@ -109,7 +109,11 @@ public class Order extends WFEntity {
 	private String buyerFlag;
 	private String reason;
 	private String freightIntesive = "N";
-
+	/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+	@SerializedName("other_details")
+	private OtherDetails otherDetails;
+	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+	
 	public int getDdoId() {
 		return ddoId;
 	}
@@ -763,6 +767,16 @@ public class Order extends WFEntity {
 		this.freightIntesive = freightIntesive;
 	}
 
+	/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+	public OtherDetails getOtherDetails() {
+		return otherDetails;
+	}
+
+	public void setOtherDetails(OtherDetails otherDetails) {
+		this.otherDetails = otherDetails;
+	}
+	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+	
 	public static String getCommaSepString(List<String> list) {
 		StringBuffer str = new StringBuffer("");
 		if (list != null) {
@@ -812,6 +826,7 @@ public class Order extends WFEntity {
 				+ showFrieghtItensiveOption + ", isAmendment=" + isAmendment + ", panNumber=" + panNumber
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", aud=" + aud + ", railwayExtraParams="
 				+ railwayExtraParams + ", isStatusUpdateTransaction=" + isStatusUpdateTransaction + ", buyerFlag="
-				+ buyerFlag + ", reason=" + reason + ",  =" + freightIntesive + "]";
+				+ buyerFlag + ", reason=" + reason + ", freightIntesive=" + freightIntesive + ", otherDetails="
+				+ otherDetails + "]";
 	}
 }
