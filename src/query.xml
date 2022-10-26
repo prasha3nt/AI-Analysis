@@ -1091,7 +1091,7 @@
 	</query>
 	<query name="select_pending_order_payment_transaction">
 	<![CDATA[
-		select payment_id from order_payment_transaction where transaction_status = ? and contract_number = ? 	
+		select payment_id from order_payment_transaction where (transaction_status = ? or transaction_status = ?) and contract_number = ? 	
 	]]>
 	</query>
 </queries>

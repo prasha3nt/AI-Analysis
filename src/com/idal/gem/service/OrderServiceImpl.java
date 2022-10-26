@@ -5947,6 +5947,10 @@ public class OrderServiceImpl implements IOrderService {
 			JSONObject lRequestData = new JSONObject();
 			Order lOrder = this.getOrder(pContractNumber);
 			String lState = pAddress.optString("state", "");
+			IRevenueService lIRevenueService = new RevenueServiceImpl();
+			if(lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
+				throw new SystemException("Kindly retry after 15 mins");
+			}
 			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState);
 			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
 					lTransactionChargeDetails.get("net_payable_amount").toString());
@@ -6073,7 +6077,6 @@ public class OrderServiceImpl implements IOrderService {
 					lOrderPaymentTransactionParamList.add("N");
 				if (lTransactionChargeDetails.getBoolean("is_amc_applicable")) {
 					lOrderPaymentTransactionParamList.add("Y");
-					IRevenueService lIRevenueService = new RevenueServiceImpl();
 					SellerAmcDetails lSellerAmcDetails = new SellerAmcDetails();
 					lSellerAmcDetails.setOrgId(lOrder.getSeller().getOrganizationId());
 					lSellerAmcDetails.setPanNumber(lOrder.getSeller().getPanNumber());
