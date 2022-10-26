@@ -86,6 +86,34 @@
 								</table>
 								<table width="100%" border="0" cellpadding="6" style="border-collapse: collapse;margin-bottom: 10px;font-size:12px;border-top: 1px solid #ccc;">
 									<tr>
+										<#if invoiceTemplate.gstInvoiceOwner?? && invoiceTemplate.gstInvoiceOwner == "Consignee">
+											<td width="50%" valign="top">
+												<p style="margin: 0px;"><b>Bill To:</b></p>
+												<p style="margin: 0px;">
+													<#if invoiceTemplate.consignee.shipping_address.name??>
+													${invoiceTemplate.consignee.shipping_address.name} 
+													</#if>
+													<#if invoiceTemplate.consignee.shipping_address.address??>
+														${invoiceTemplate.consignee.shipping_address.address} 
+													</#if>
+													<#if invoiceTemplate.consignee.shipping_address.city??>
+														${invoiceTemplate.consignee.shipping_address.city} 
+													</#if>
+													<#if invoiceTemplate.consignee.shipping_address.state??>
+														${invoiceTemplate.consignee.shipping_address.state} 
+													</#if>
+													<#if invoiceTemplate.consignee.shipping_address.zip??>
+														${invoiceTemplate.consignee.shipping_address.zip} 
+													</#if>
+												</p>
+												<#if invoiceTemplate.consignee.gstin?? && invoiceTemplate.consignee.gstin != "">
+													<p style="margin: 0px;">GSTIN: <span>${invoiceTemplate.consignee.gstin}</span></p>
+												</#if>
+												<#if invoiceTemplate.consignee.organizationName?? && invoiceTemplate.consignee.organizationName != "">
+													<p style="margin: 0px;">Organization: <span>${invoiceTemplate.consignee.organizationName}</span></p>
+												</#if>
+											</td>
+										<#else>
 										<td width="50%" valign="top">
 											<p style="margin: 0px;"><b>Bill To:</b></p>
 											<p style="margin: 0px;">
@@ -112,6 +140,7 @@
 												<p style="margin: 0px;">Organization: <span>${invoiceTemplate.buyer.organizationName}</span></p>
 											</#if>
 										</td>
+										</#if>
 										<td width="50%" valign="top">
 											<p style="margin: 0px;"><b>Service Delivered To:</b></p>
 											<p style="margin: 0px;">
