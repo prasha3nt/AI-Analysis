@@ -3997,7 +3997,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 
-	private JSONObject isMaxBaseTotalCostReached(String pContractNumber, BigDecimal pMaxTotalBaseCost,
+	@Override
+	public JSONObject isMaxBaseTotalCostReached(String pContractNumber, BigDecimal pMaxTotalBaseCost,
 			BigDecimal pTotalBaseCost, String pConsigneeArxId, String pOrderItemId) throws SystemException {
 		if (logger.isDebugEnabled()) {
 			logger.debug("Entering in isMaxBaseTotalCostReached : pContractNumber : " + pContractNumber);

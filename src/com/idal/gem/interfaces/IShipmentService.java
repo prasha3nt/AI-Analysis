@@ -8,6 +8,8 @@
  */
 package com.idal.gem.interfaces;
 
+import java.math.BigDecimal;
+
 import javax.ws.rs.core.Response;
 
 import org.json.JSONException;
@@ -80,4 +82,6 @@ public interface IShipmentService {
 	public Response getPVCDocument(String pShipmentItemId);
 	
 	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws Exception; 
+	//GEMFMT-2148
+	public JSONObject isMaxBaseTotalCostReached(String pOrderNumber,BigDecimal pMaxTotalBaseCost, BigDecimal pTotalBaseCost, String pConsigneeArxId, String pOrderItemId) throws JSONException, SystemException;
 }
