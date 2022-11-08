@@ -23,6 +23,8 @@ import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.service.EsignServiceImpl;
 import com.idal.gem.tools.LoggerUtility;
+import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.idal.gem.ws.EsignService;
@@ -89,12 +91,30 @@ public class VerifyEsignStatus extends HttpServlet{
 					//e-sign changes
 					lRequest.put("try_count", lTryCount+1);
 					lResponse = lEsignService.getEsignedResponse(lRequest.toString());
+					//GEMFMT-1985 start
+					String lShipmentQuery = QueryHelper.getQueryByName("select_mail_parameters");
+					final List<String> lDataParams = new ArrayList<>();
+					lDataParams.add(lRequestId);
+					final List<HashMap<String, Object>> lResultList = lDataAccessObj.fetchValues(lShipmentQuery, lDataParams);
+					if(!lResultList.isEmpty()) {
+						MailNotificationUtility.notifySellerForInvoiceVerification((String)lResultList.get(0).get("contract_number"), (String)lResultList.get(0).get("gemInvoiceNo"), lResponseCode);
+					}
+					//GEMFMT-1985 ends
 					LoggerUtility.printDebugLog(LOGGER, "lResponse: %s", lResponse);
 				} else if(WorkflowConstants.FAILURE.equalsIgnoreCase(lResponseCode) && !lResponse.has(WorkflowConstants.RESPONSE_MESSAGE)) {
 					if(lResponse.optString(LiteralConstants.ERRMSG).equalsIgnoreCase(LiteralConstants.ESIGN_CANCEL_ERROR_MSG)) {
 						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.CANCELLED, Integer.toString(lTryCount+1));
 					} else {
 						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.FAILURE, Integer.toString(lTryCount+1));
+						//GEMFMT-1985 start
+						String lShipmentQuery = QueryHelper.getQueryByName("select_mail_parameters");
+						final List<String> lDataParams = new ArrayList<>();
+						lDataParams.add(lRequestId);
+						final List<HashMap<String, Object>> lResultList = lDataAccessObj.fetchValues(lShipmentQuery, lDataParams);
+						if(!lResultList.isEmpty()) {
+							MailNotificationUtility.notifySellerForInvoiceVerification((String)lResultList.get(0).get("contract_number"), (String)lResultList.get(0).get("gemInvoiceNo"), lResponseCode);
+						}
+						//GEMFMT-1985 ends
 					}
 				}
 				//e-sign change

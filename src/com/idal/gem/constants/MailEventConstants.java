@@ -32,5 +32,9 @@ public class MailEventConstants {
 	public static final String AMC_PAYMENT_INTIMATION_EMAIL_EVENT_ID="1407";
 	public static final String IRN_GENERATED_FOR_TRANSACTION_CHARGES_EVENT_ID="1464";
 	public static final String IRN_GENERATED_FOR_AMC_EVENT_ID="1465";
-	
+	//GEMFMT-1985 starts
+	public static final String ESIGN_INVOICE_VERIFICATION_SUCCESS_EMAIL_EVENT_ID = "";
+	public static final String ESIGN_INVOICE_VERIFICATION_FALIURE_EMAIL_EVENT_ID = "";
+	public static final String DSC_INVOICE_VERIFICATION_SUCCESS_EMAIL_EVENT_ID = "";
+	public static final String DSC_INVOICE_VERIFICATION_FALIURE_EMAIL_EVENT_ID = "";
 }
