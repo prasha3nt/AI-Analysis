@@ -76,6 +76,7 @@ import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderAmendmentDetails;
 import com.idal.gem.entities.OrderDeliverySlotDetails;
 import com.idal.gem.entities.OrderItem;
+import com.idal.gem.entities.OtherDetails;
 import com.idal.gem.entities.PaymentPlan;
 import com.idal.gem.entities.Percent;
 import com.idal.gem.entities.ProRata;
@@ -470,6 +471,11 @@ public class OrderServiceImpl implements IOrderService {
 			lAdditionalDetails.put("isTcOrAmcPaymentRequired", pOrder.getIsTcOrAmcPaymentRequired());
 			lAdditionalDetails.put("isEligibleForPayment", pOrder.getIsEligibleForPayment());
 			lAdditionalDetails.put("isBuyerFlag", pOrder.getBuyerFlag());
+			/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+			if(null != pOrder.getOtherDetails() && StringUtils.isNotBlank(pOrder.getOtherDetails().getGstInvoiceOwner())) {
+				lAdditionalDetails.put("gstInvoiceOwner", pOrder.getOtherDetails().getGstInvoiceOwner());				
+			}
+			/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 			lOrderParamList.add(lAdditionalDetails.toString());
 			//aditional Details related to spliting		
 
@@ -1763,6 +1769,13 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setIsEligibleForPayment(lOrderAdditionalDetails.getString("isEligibleForPayment"));
 					if(lOrderAdditionalDetails.has("isBuyerFlag"))
 					lOrder.setBuyerFlag(lOrderAdditionalDetails.getString("isBuyerFlag"));
+						/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+						if(lOrderAdditionalDetails.has("gstInvoiceOwner")) {
+							OtherDetails lOtherDetails = new OtherDetails();
+							lOtherDetails.setGstInvoiceOwner(lOrderAdditionalDetails.getString("gstInvoiceOwner"));	
+							lOrder.setOtherDetails(lOtherDetails);
+						}
+						/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 					}
 					//spliting changes start
 					lOrder.setAllowSlotInvoicing(lDeliverySlotDetails.size() > 0);
@@ -2160,6 +2173,10 @@ public class OrderServiceImpl implements IOrderService {
 					lConsignee.getShipping_address().setLandline(lResultSet.getString("consignee_landline"));
 					lConsignee.getShipping_address().setMobile(lResultSet.getString("consignee_mobile"));
 					lConsignee.setGstin(lResultSet.getString("consignee_gstin"));
+					/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+					lConsignee.setOrganizationName(lResultSet.getString("consignee_organizationName"));
+					lConsignee.setDepartmentName(lResultSet.getString("consignee_departmentName"));
+					/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 				} else {
 					lConsignee = lConsignees.get(lConsigneeArxId);
 				}
