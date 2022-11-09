@@ -1081,6 +1081,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			final List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(LiteralConstants.PENDING);
 			lQueryParams.add(LiteralConstants.INPROGRESS);
+			lQueryParams.add(LiteralConstants.SUCCESS);
 			lQueryParams.add(pContractNumber);
 			final List<HashMap<String, Object>> lDataList = lmDataObj.fetchValues(lQuery, lQueryParams);
 			if(lDataList != null && !lDataList.isEmpty()) {
