@@ -1670,11 +1670,11 @@ public class MailNotificationUtility {
 				
 				if (pResponse.equalsIgnoreCase(WorkflowConstants.SUCCESS))
 					sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
-							MailEventConstants.ESIGN_INVOICE_VERIFICATION_SUCCESS_EMAIL_EVENT_ID, "",
+							MailEventConstants.ESIGN_INVOICE_VERIFICATION_SUCCESS_EMAIL_EVENT_ID, WorkflowConstants.ESIGN_INVOICE_VERIFICATION_SUCCESS,
 							pContractNumber);
 				else if (pResponse.equalsIgnoreCase(WorkflowConstants.FAILURE))
 					sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
-							MailEventConstants.ESIGN_INVOICE_VERIFICATION_FALIURE_EMAIL_EVENT_ID, "",
+							MailEventConstants.ESIGN_INVOICE_VERIFICATION_FALIURE_EMAIL_EVENT_ID, WorkflowConstants.ESIGN_INVOICE_VERIFICATION_FAILURE,
 							pContractNumber);
 			}
 			catch (Exception ex) {
