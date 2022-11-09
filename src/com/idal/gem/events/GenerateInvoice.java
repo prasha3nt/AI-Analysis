@@ -512,9 +512,11 @@ public class GenerateInvoice implements IWorkflowEvent {
 			invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
 			// add invoiceTemplateJson in rootMap
 			/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+			String gstInvoiceOwner = "Buyer";
 			if(null != pOrder && null != pOrder.getOtherDetails()) {
-				invoiceTemplateJson.put("gstInvoiceOwner", pOrder.getOtherDetails().getGstInvoiceOwner());
+				gstInvoiceOwner = pOrder.getOtherDetails().getGstInvoiceOwner();
 			}
+			invoiceTemplateJson.put("gstInvoiceOwner", gstInvoiceOwner);
 			/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 			rootMap.put("invoiceTemplate", invoiceTemplateJson);
 			// add itemList in rootMap
@@ -947,9 +949,11 @@ public class GenerateInvoice implements IWorkflowEvent {
 			// add totalPrice in invoiceTemplate JSON
 			invoiceTemplateJson.put("totalPrice", totalPrice + "");
 			/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+			String gstInvoiceOwner = "Buyer";
 			if(null != pOrder && null != pOrder.getOtherDetails()) {
-				invoiceTemplateJson.put("gstInvoiceOwner", pOrder.getOtherDetails().getGstInvoiceOwner());
+				gstInvoiceOwner = pOrder.getOtherDetails().getGstInvoiceOwner();
 			}
+			invoiceTemplateJson.put("gstInvoiceOwner", gstInvoiceOwner);
 			/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 			// add invoiceTemplateJson in rootMap
 			rootMap.put("invoiceTemplate", invoiceTemplateJson);
@@ -1452,9 +1456,11 @@ public class GenerateInvoice implements IWorkflowEvent {
 			// add QRCode in invoiceTemplate JSON
 			invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
 			/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+			String gstInvoiceOwner = "Buyer";
 			if(null != pOrder && null != pOrder.getOtherDetails()) {
-				invoiceTemplateJson.put("gstInvoiceOwner", pOrder.getOtherDetails().getGstInvoiceOwner());
+				gstInvoiceOwner = pOrder.getOtherDetails().getGstInvoiceOwner();
 			}
+			invoiceTemplateJson.put("gstInvoiceOwner", gstInvoiceOwner);
 			/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 			// add invoiceTemplateJson in rootMap
 			rootMap.put("invoiceTemplate", invoiceTemplateJson);

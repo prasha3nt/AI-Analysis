@@ -309,9 +309,11 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 			templateData.put("total_amount_due", lTotalAmountDue.toString());
 			// total_amount_due end
 			/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+			String gstInvoiceOwner = "Buyer";
 			if(null != pOrder && null != pOrder.getOtherDetails()) {
-				templateData.put("gstInvoiceOwner", pOrder.getOtherDetails().getGstInvoiceOwner());
+				gstInvoiceOwner = pOrder.getOtherDetails().getGstInvoiceOwner();
 			}
+			templateData.put("gstInvoiceOwner", gstInvoiceOwner);
 			/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 			dataMap.put("invoiceTemplate", templateData);
 		} catch (Exception exception) {
