@@ -308,6 +308,13 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 			lTotalAmountDue = lProRataAmount.subtract(lCracDeductionAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			templateData.put("total_amount_due", lTotalAmountDue.toString());
 			// total_amount_due end
+			/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+			String gstInvoiceOwner = "Buyer";
+			if(null != pOrder && null != pOrder.getOtherDetails()) {
+				gstInvoiceOwner = pOrder.getOtherDetails().getGstInvoiceOwner();
+			}
+			templateData.put("gstInvoiceOwner", gstInvoiceOwner);
+			/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 			dataMap.put("invoiceTemplate", templateData);
 		} catch (Exception exception) {
 			logger.fatal("Exception in creating template data for service Invoice :: ", exception);

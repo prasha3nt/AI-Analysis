@@ -15,6 +15,7 @@
 			.gem-invoice-table{border-collapse:collapse;}
             .gem-invoice-table th{font-size:12px;}
             .gem-invoice-table td{font-size:12px;}
+			table td{word-wrap:break-word;}
 		</style>
 	</head>
 	<body id="gem-invoice-body" style ="font-family:'Arial',sans-serif;">
@@ -44,7 +45,7 @@
 			</tr>
 			<tr>
 				<td>
-					<table class="gem-invoice-table" border='0' width='100%' cellpadding='4'>
+					<table class="gem-invoice-table" border='0' width='100%' cellpadding='4' style="table-layout: fixed">
 						<tr>
 							<td>
 								<strong>SELLER DETAILS:</strong><br />
@@ -52,6 +53,7 @@
 									Address: <span><strong>${invoiceTemplate.seller.organizationName}</strong></span><br />
 								</#if>
 								<span>
+								
 									<#if invoiceTemplate.billingAddress.flatDoorBlock?? && invoiceTemplate.billingAddress.flatDoorBlock!="">
 										${invoiceTemplate.billingAddress.flatDoorBlock}, 
 									</#if>
@@ -115,7 +117,7 @@
 			</tr>
 			<tr>
 				<td colspan='2'>
-					<table class="gem-invoice-table" border='0'  width='100%' cellpadding='4'>
+					<table class="gem-invoice-table" border='0'  width='100%' cellpadding='4' style="table-layout: fixed"	>
 						<tr>
 							<td width='50%'>
 								<span><strong>SHIPPING TO:</strong></span><br />
@@ -130,6 +132,7 @@
 												${invoiceTemplate.consignee.shipping_address.city}
 											</#if>
 											</span><br />
+											
 										</#if>
 										<#if invoiceTemplate.consignee.shipping_address.state??>	
 											<span>${invoiceTemplate.consignee.shipping_address.state} 
@@ -147,6 +150,44 @@
 									</#if>
 								</#if>
 							</td>
+							<#if invoiceTemplate.gstInvoiceOwner?? && invoiceTemplate.gstInvoiceOwner == "Consignee">
+								<td width='50%'>
+									<span><strong>BILL TO:</strong></span><br />
+									<#if invoiceTemplate.consignee.shipping_address.name??>
+										Buyer Name: <span>${invoiceTemplate.consignee.shipping_address.name}</span>
+									</#if>
+									<span>
+										<br />
+										<#if invoiceTemplate.consignee.shipping_address.address??>
+											Address: ${invoiceTemplate.consignee.shipping_address.address}
+										</#if>
+										<#if invoiceTemplate.consignee.shipping_address.city??>
+											${invoiceTemplate.consignee.shipping_address.city}
+										</#if>
+										<#if invoiceTemplate.consignee.shipping_address.state??>
+											${invoiceTemplate.consignee.shipping_address.state}
+										</#if>
+										<#if invoiceTemplate.consignee.shipping_address.zip??>
+											${invoiceTemplate.consignee.shipping_address.zip}
+										</#if>
+										<#if invoiceTemplate.consignee.departmentName??>
+											${invoiceTemplate.consignee.departmentName}
+										</#if>
+										<#if invoiceTemplate.consignee.organizationName??>
+											${invoiceTemplate.consignee.organizationName}
+										</#if>
+									</span><br />
+									<#if invoiceTemplate.consignee.gstin??>
+										<span>GSTIN: ${invoiceTemplate.consignee.gstin}</span><br />
+									</#if>
+									<#if invoiceTemplate.consignee.departmentName??>
+										<span>Department: ${invoiceTemplate.consignee.departmentName}</span><br />
+									</#if>
+									<#if invoiceTemplate.consignee.organizationName??>
+										<span>Organisation: ${invoiceTemplate.consignee.organizationName}</span><br />
+									</#if>
+								</td>
+							<#else>
 							<td width='50%'>
 								<span><strong>BILL TO:</strong></span><br />
 								<#if invoiceTemplate.buyer.name??>
@@ -160,6 +201,7 @@
 									<#if invoiceTemplate.buyer.address??>
 										Address: ${invoiceTemplate.buyer.address}
 									</#if>
+									
 									<#if invoiceTemplate.buyer.city??>
 										${invoiceTemplate.buyer.city}
 									</#if>
@@ -192,6 +234,7 @@
 									<span>Ministry: ${invoiceTemplate.buyer.buyerMinistry}</span><br />
 								</#if>
 							</td>
+							</#if>
 						</tr>
 					</table>
 				</td>
