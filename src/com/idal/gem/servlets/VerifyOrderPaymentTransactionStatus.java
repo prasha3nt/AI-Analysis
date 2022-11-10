@@ -336,7 +336,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 						lOrder.setPaymentId(pPaymentId);
 						lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
 						lResponse.put(LiteralConstants.PAYMENT_STATUS, "Failure");
-						if (JSONUtility.isSuccessResponse(lResponse)) {
+						if (!JSONUtility.isSuccessResponse(lResponse)) {
 							throw new SystemException("Exception while updating order payment transaction status");
 						}
 						// send AMC/TC notification to seller
