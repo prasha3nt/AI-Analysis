@@ -111,6 +111,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			lmDataAccessObject.setConnection(lConnection);
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery, lQueryParam);
 			if (StringUtils.isNotEmpty(lDataList)) {
+				this.updateOrderPaymentTransactionStatus(lDataList, lmDataAccessObject);
 				for (HashMap<String, Object> lRow : lDataList) {
 					this.makeApiCall(lRow, lClientId, lClientToken, lUrlPaymentStatus);
 				}
@@ -424,5 +425,29 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		}
 
 		return recordInserted;
+	}
+	
+	private void updateOrderPaymentTransactionStatus(final List<HashMap<String, Object>> pQueryResult,
+			LMDataAccessObject pDataAccessObject) throws SystemException, SQLException {
+		final List<String> lPaymendIds = new ArrayList<>();
+		Object lPaymentId;
+		for (final HashMap<String, Object> lResultRow : pQueryResult) {
+			lPaymentId = lResultRow.get("PAYMENT_ID");
+			if (lPaymentId != null) {
+				lPaymendIds.add(lPaymentId.toString());
+			}
+		}
+		final int lSize = lPaymendIds.size();
+		if (lSize != 0) {
+			final StringBuilder lUpdateQuery = new StringBuilder(
+					"update order_payment_transaction set transaction_status = ? where payment_id in (");
+			final String lQueryPlaceHolder = LMDataAccessObject.getQueryPlaceHolder(lSize);
+			lUpdateQuery.append(lQueryPlaceHolder).append(')');
+			lPaymendIds.add(0, "InProgress");
+			final int lResult = pDataAccessObject.executeUpdate(lUpdateQuery.toString(), lPaymendIds);
+			if (lResult == 0) {
+				throw new SystemException("Exception while order payment transaction");
+			}
+		}
 	}
 }
