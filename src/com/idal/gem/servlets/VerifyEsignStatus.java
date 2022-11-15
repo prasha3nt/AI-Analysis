@@ -77,7 +77,7 @@ public class VerifyEsignStatus extends HttpServlet{
 			String lRedirectionUrl;
 			String lResponseCode;
 			int lTryCount;
-			if(!lDataList.isEmpty()) {
+			if(lDataList != null && !lDataList.isEmpty()) {
 			for(final HashMap<String, Object> lResultRow : lDataList) {
 				lTransactionId = lResultRow.get(LiteralConstants.TRANSACTION_ID).toString();
 				lRequestId = lResultRow.get(LiteralConstants.REQUEST_ID).toString();
