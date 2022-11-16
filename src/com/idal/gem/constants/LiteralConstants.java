@@ -70,6 +70,16 @@ public class LiteralConstants {
 	public static final String VERIFYORDERPAYMENTTRANSACTIONSTATUS = "VerifyOrderPaymentTransactionStatus";
 	public static final String STR_ONE = "1";
 	public static final String STR_ZERO = "0";
+	public static final String INITIATOR = "initiator";
+	public static final String MANUAL = "manual";
+	public static final String ESIGN_CANCEL_ERROR_MSG = "Cancelled by the user";
+	public static final String CANCELLED = "Cancelled";
+	public static final String ABANDON = "Abandon";
+	public static final String PENDING = "Pending";
+	public static final String REGENRATED = "Regenerated";
+	public static final String THREE = "3";
+	public static final String FOUR = "4";
+	public static final String  ERRORMESSAGE= "errorMessage";
 	
 	private LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");

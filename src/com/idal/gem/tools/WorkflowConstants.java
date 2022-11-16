@@ -399,6 +399,11 @@ public class WorkflowConstants {
 	/* START changes for E-Invoice functionality - GEMFMT-2264 */
 	public static final String SUCCESS_GSTIN_NA = "Success_GSTIN_NA";
 	/* END changes for E-Invoice functionality - GEMFMT-2264 */
+	
+	//GEMFMT-1985 starts
+	public static final String ESIGN_INVOICE_VERIFICATION_SUCCESS = "EsignInvoiceVerified";
+	public static final String ESIGN_INVOICE_VERIFICATION_FAILURE = "EsignInvoiceFailed";
+	//GEMFMT-1985 ends
 		
 	private WorkflowConstants() {
 

@@ -861,7 +861,7 @@
 	</query>
 	<query name="update_esign_transaction_log">
 	<![CDATA[
-		update esign_transaction_log set input_esign_response = ?, output_esign_response = ?, `status` = ? where transaction_id = ? and request_id = ?
+		update esign_transaction_log set input_esign_response = ?, output_esign_response = ?, `status` = ?, try_count = ? where transaction_id = ? and request_id = ?
 	]]>
 	</query>
 		<query name="insert_einvoice">
@@ -948,4 +948,19 @@
 	]]>
 	</query>
 	<!-- END GEMFMT-2131 -->
+	<query name="select_regenerated_invoice">
+	<![CDATA[
+		SELECT transaction_id, request_id FROM esign_transaction_log WHERE request_id = ? AND `status`= ? ;
+	]]>
+	</query>
+	<query name="update_esign_transaction_log_status">
+	<![CDATA[
+		UPDATE esign_transaction_log SET `status` = ? WHERE transaction_id = ? AND request_id = ? ;
+	]]>
+	</query>
+	<query name="select_mail_parameters">
+	<![CDATA[
+		SELECT shipment_number, contract_number, gemInvoiceNo FROM shipment WHERE shipment_number = ?; 	
+	]]>
+	</query>
 </queries>
