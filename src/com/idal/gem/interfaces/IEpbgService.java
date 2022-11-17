@@ -55,4 +55,7 @@ public interface IEpbgService {
 	public Response getEpbgChallanPaymentReceipt(String pChallanNumber);
 	public Order checkBidEpbgStatus(Order pOrder) throws SystemException;
 	public JSONObject insertChallanEinvoiceData(ChallanMaster pChallanMaster) throws JSONException, SystemException;
+	public JSONObject getEpbgTdsDetails(String pRequestData);
+	public JSONObject getEpbgTdsFy(String pRequestData);
+	public Response getEpbgTdsCertificate(String pChallanNumber);
 }

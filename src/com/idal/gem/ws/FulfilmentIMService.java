@@ -17,12 +17,12 @@ import com.idal.gem.tools.LoggerUtility;
  *
  */
 @Path("/incidentws")
-public class IncidentManagementService {
+public class FulfilmentIMService {
 
 	/**
-	 * logger for class IncidentServiceImpl
+	 * logger for class FulfilmentIMService
 	 */
-	private static final Logger LOGGER = LogManager.getLogger(IncidentManagementService.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(FulfilmentIMService.class.getName());
 
 	@POST
 	@Path("/getSellerBuyerDetailsAsAdmin")

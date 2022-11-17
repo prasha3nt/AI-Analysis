@@ -10,6 +10,7 @@ package com.idal.gem.service;
 
 import java.io.File;
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -700,9 +701,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 	@Override
 	public JSONObject getQuaterlyTdsDetails(String pRequestData) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getQuaterlyTdsDetails pRequestData : " + pRequestData);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getQuaterlyTdsDetails pRequestData : %s", pRequestData);
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lRequest = new JSONObject(pRequestData);
@@ -712,7 +711,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if(StringUtils.isNotBlank(lFinancialYear) && StringUtils.isNotBlank(lQuater) && StringUtils.isNotBlank(lOrganizationId)) {
 				String[] lQuaterArray = lQuater.split("-");
 				String lTdsDetailsQuery = QueryHelper.getQueryByName("select_ot_seller_tds_ledger_master_quater_details");
-				List<String> lQueryParam = new ArrayList<String>();
+				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(lOrganizationId);
 				lQueryParam.add(lQuaterArray[0]);
 				lQueryParam.add(lQuaterArray[1]);
@@ -729,8 +728,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lDataJson = new JSONObject();
 						String lContractNumber = lResultRow.get("reference_number").toString();
 						lDataJson.put("contract_number", lContractNumber);
-						lDataJson.put("invoice_number", lResultRow.get("invoice_number") != null ? lResultRow.get("invoice_number").toString() : "");
-						lDataJson.put("upload_status", lResultRow.get("tds_certificate_document_path") != null ? "uploaded" : "not_uploaded");
+						lDataJson.put(LiteralConstants.INVOICE_NUMBER, lResultRow.get(LiteralConstants.INVOICE_NUMBER) != null ? lResultRow.get(LiteralConstants.INVOICE_NUMBER).toString() : "");
+						lDataJson.put("upload_status", lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH) != null ? "uploaded" : "not_uploaded");
 						lDataJson.put("encoded_contract_number", EncryptionUtility.doBase64Encode(
 								AESUtility.doEncrypt(lContractNumber, ConfigReader.getProperty("FMT_SECRET_KEY"))));
 						
@@ -758,67 +757,71 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 		
 		
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving getQuaterlyTdsDetails lResponse : " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving getQuaterlyTdsDetails lResponse : %s", lResponse);
 		return lResponse;
 	}
 
 	@Override
-	public JSONObject updateTdsCertificatePath(String pRequestData) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in updateTdsCertificatePath pRequestData : " + pRequestData);
-		}
-		JSONObject lResponse = new JSONObject();
+	public JSONObject updateTdsCertificatePath(final String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateTdsCertificatePath pRequestData : %s", pRequestData);
+
+		final JSONObject lResponse = new JSONObject();
 		try {
-			JSONObject lRequest = new JSONObject(pRequestData);
-			String lFilePath = lRequest.optString("file_path");
-			String lContractList = lRequest.optString("contract_numbers");
-			if(StringUtils.isNotBlank(lFilePath) && StringUtils.isNotBlank(lContractList)) {
-				List<String> lQueryParams = new ArrayList<>();				
-				lQueryParams.addAll(Arrays.asList(lContractList.split(",")));
-				StringBuilder lUpdateTdsCertificatePathQuery =  new StringBuilder();
-				lUpdateTdsCertificatePathQuery.append("update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where reference_number in (");
-				for(int i = 0 ; i < lQueryParams.size() ; i++) {
-					lUpdateTdsCertificatePathQuery.append("?");
-					if ( i != lQueryParams.size() - 1) {
-						lUpdateTdsCertificatePathQuery.append(",");
+			final JSONObject lRequest = new JSONObject(pRequestData);
+			final String lFilePath = lRequest.optString("file_path");
+			
+			final String lParameterList = lRequest.optString("param_list");
+			if(StringUtils.isNotBlank(lFilePath) && StringUtils.isNotBlank(lParameterList)) {
+					final List<String> lQueryParams = new ArrayList<>();				
+					lQueryParams.addAll(Arrays.asList(lParameterList.split(",")));
+					String lUpdateCertificatePathQuery = getTdsPathUpdateQuery(lRequest, lQueryParams.size());
+					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					lQueryParams.add(0, lFilePath);
+					final int lResult = lmDataAccessObject.executeUpdate(lUpdateCertificatePathQuery, lQueryParams);
+					if(lResult == 0) {
+						throw new SystemException("Exception while updating tds file path");
 					}
-				}
-				lUpdateTdsCertificatePathQuery.append(")");
-				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				lQueryParams.add(0, lFilePath);
-				int lResult = lmDataAccessObject.executeUpdate(lUpdateTdsCertificatePathQuery.toString(), lQueryParams);
-				if(lResult == 0) {
-					throw new Exception("Exception while upldating file path");
-				}
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "File uploaded successfully!");
-			} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "File uploaded successfully!");
+			}else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid file path/contract_number");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid file path/contract_number/invoice_number");
 			}
-		} catch(Exception e) {
-			LOGGER.fatal("Exception in updateTdsCertificatePath :: pRequestData : " + pRequestData + " error: " + e);
+		} catch(SystemException | SQLException | JSONException e) {
+			LOGGER.fatal("Exception in updateTdsCertificatePath :: pRequestData :",e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Something went wrong!");
 			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in updateTdsCertificatePath ::  " + e1);
+				LOGGER.fatal("JSONException in updateTdsCertificatePath ::  ", e1);
 			}
 		}
 		
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving updateTdsCertificatePath lResponse : " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving updateTdsCertificatePath lResponse : %s", lResponse);
 		return lResponse;
+	}
+	
+	private String getTdsPathUpdateQuery(JSONObject pRequest, int pQueryParamSize) {
+		final boolean lIsOem = pRequest.optBoolean("isOemTransaction");
+		final boolean lIsEpbg = pRequest.optBoolean("isEpbgSeller");
+		StringBuilder lUpdateTdsCertificatePathQuery;
+		if(lIsOem) {
+			lUpdateTdsCertificatePathQuery = new StringBuilder("update oem_payment_transaction set tds_certificate_document_path = ? where oem_subscription_details_id in (");
+		}
+		else if(lIsEpbg){
+			lUpdateTdsCertificatePathQuery = new StringBuilder("update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where is_active = '1' and payment_id in (");
+		}
+		else {
+			lUpdateTdsCertificatePathQuery = new StringBuilder("update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where is_active = '1' and reference_number in (");
+		}
+		
+		lUpdateTdsCertificatePathQuery.append(LMDataAccessObject.getQueryPlaceHolder(pQueryParamSize)).append(")");
+		return lUpdateTdsCertificatePathQuery.toString();
 	}
 
 	@Override
 	public Response getTdsCertificate(String pContractNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getTdsCertificate : " + pContractNumber);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getTdsCertificate : %s", pContractNumber);
 		ResponseBuilder lResponse;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
@@ -830,14 +833,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lTdsDocumentQuery, lQueryParam);
 			if (StringUtils.isNotEmpty(lDataList)) {
 				HashMap<String, Object> lResultRow = lDataList.get(0);
-				if (lResultRow.get("tds_certificate_document_path") != null) {
-					String lTDSRequestDocPath = lResultRow.get("tds_certificate_document_path").toString();
+				if (lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH) != null) {
+					String lTDSRequestDocPath = lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH).toString();
 					if (StringUtils.isNotBlank(lTDSRequestDocPath)) {
 						File lPdfFile = new File(lTDSRequestDocPath);
 						boolean isFileExists = lPdfFile.exists();
 						if (isFileExists) {
 							lResponse = Response.ok((Object) lPdfFile);
-							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+							lResponse.header(LiteralConstants.CONTENT_DISPOSITION, "attachment; " + lPdfFile);
 							return lResponse.build();
 						}
 					}
@@ -895,16 +898,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 	@Override
 	public JSONObject getFyTdsDetails(String pRequestData) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getFyTdsDetails pRequestData : " + pRequestData);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getFyTdsDetails pRequestData : %s", pRequestData);
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lRequest = new JSONObject(pRequestData);
 			String lOrganizationId = lRequest.optString("organization_id");
 			if (StringUtils.isNotBlank(lOrganizationId)) {
 				String lSelectOrderQuery = QueryHelper.getQueryByName("select_tds_fy_ot_seller_tds_ledger_master");
-				List<String> lInputParam = new ArrayList<String>();
+				List<String> lInputParam = new ArrayList<>();
 				lInputParam.add(lOrganizationId);
 				lInputParam.add("Success");
 				lInputParam.add("1");
@@ -912,15 +913,15 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
 				if (lSelectQueryResult != null) {
-					List<String> tds_fyList = new ArrayList<>();
+					List<String> lTdsFyList = new ArrayList<>();
 					for (HashMap<String, Object> lMap : lSelectQueryResult) {
-						tds_fyList.add(lMap.get("tds_fy").toString());
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-						lResponse.put("tds_fy", tds_fyList);
+						lTdsFyList.add(lMap.get(LiteralConstants.TDS_FY).toString());
 					}
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(LiteralConstants.TDS_FY, lTdsFyList);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("tds_fy",	Collections.singletonList(DateUtility.getFinancialYearFromDateWithoutDate(new Date())));
+					lResponse.put(LiteralConstants.TDS_FY,	Collections.singletonList(DateUtility.getFinancialYearFromDateWithoutDate(new Date())));
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -936,14 +937,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			}
 		}
 
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Leaving in getFyTdsDetails pRequestData : " + pRequestData);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving in getFyTdsDetails lResponse : %s", lResponse);
 		return lResponse;
 	}
 	
-	
-
 	@Override
 	public JSONObject isSellerAmcPending(String pRequestData) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in isSellerAmcPending : %s", pRequestData);
