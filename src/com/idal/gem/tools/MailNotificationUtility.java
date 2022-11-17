@@ -1373,4 +1373,28 @@ public class MailNotificationUtility {
 		}
 		
 		//GEMFMT-2012 END
+		
+		public static void notifySellerForInvoiceVerification(String pContractNumber, String pInvoiceNumber, String pResponse) throws JSONException, SystemException {
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Entering in notifySellerForInvoiceVerification" + pContractNumber);
+			try {
+				IOrderService lIOrderService = new OrderServiceImpl();
+				Order lOrder = lIOrderService.getOrder(pContractNumber);
+				JSONObject payLoadData = new JSONObject();
+				payLoadData.put("invoice_number", pInvoiceNumber);
+				payLoadData.put("order_number", pContractNumber);
+				
+				if (pResponse.equalsIgnoreCase(WorkflowConstants.SUCCESS))
+					sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+							MailEventConstants.ESIGN_INVOICE_VERIFICATION_SUCCESS_EMAIL_EVENT_ID, WorkflowConstants.ESIGN_INVOICE_VERIFICATION_SUCCESS,
+							pContractNumber);
+				else if (pResponse.equalsIgnoreCase(WorkflowConstants.FAILURE))
+					sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+							MailEventConstants.ESIGN_INVOICE_VERIFICATION_FALIURE_EMAIL_EVENT_ID, WorkflowConstants.ESIGN_INVOICE_VERIFICATION_FAILURE,
+							pContractNumber);
+			}
+			catch (Exception ex) {
+				LOGGER.fatal("Exception in notifySellerForInvoiceVerification: ", ex);
+			}
+		}
 }
