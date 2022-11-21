@@ -40,4 +40,6 @@ public interface ICautionMoneyService {
 			String pReason, String pArxSellerId) throws SystemException, JSONException;
 	
 	public JSONObject withdrawalAmount(String pAcountDetails);
+	
+	public JSONObject getSellerThresholdLimitByArxId(String pArxUserId);
 }

@@ -246,4 +246,31 @@ public class CautionMoneyService {
 		}
 		return lResponse.toString();
 	}
+	
+	@POST
+	@Path("/getSellerThresholdLimitByArxId")
+	public String getSellerThresholdLimitByArxId(String pArxUserId) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getSellerThresholdLimitByArxId :: " + pArxUserId);
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pArxUserId != null) {
+			try {
+				ICautionMoneyService lICautionMoneyService = new CautionMoneyServiceImpl();
+				lResponse = lICautionMoneyService.getSellerThresholdLimitByArxId(pArxUserId);
+			} catch (Exception ex) {
+				logger.fatal("Exception in withdrawalAmount :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in CautionMoneyService getSellerThresholdLimitByArxId " + e.getMessage());
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving getSellerThresholdLimitByArxId :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
 }
