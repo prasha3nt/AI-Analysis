@@ -41,5 +41,5 @@ public interface ICautionMoneyService {
 	
 	public JSONObject withdrawalAmount(String pAcountDetails);
 	
-	public JSONObject getSellerThresholdLimitByArxId(String pArxUserId);
+	public JSONObject recalculateThreshold(String pUserDetails);
 }

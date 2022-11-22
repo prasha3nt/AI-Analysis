@@ -248,28 +248,28 @@ public class CautionMoneyService {
 	}
 	
 	@POST
-	@Path("/getSellerThresholdLimitByArxId")
-	public String getSellerThresholdLimitByArxId(String pArxUserId) {
+	@Path("/recalculateThreshold")
+	public String recalculateThreshold(String pUserDetails) {
 		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getSellerThresholdLimitByArxId :: " + pArxUserId);
+			logger.debug("Entering in recalculateThreshold :: " + pUserDetails);
 		}
 		JSONObject lResponse = new JSONObject();
-		if (pArxUserId != null) {
+		if (pUserDetails != null) {
 			try {
 				ICautionMoneyService lICautionMoneyService = new CautionMoneyServiceImpl();
-				lResponse = lICautionMoneyService.getSellerThresholdLimitByArxId(pArxUserId);
+				lResponse = lICautionMoneyService.recalculateThreshold(pUserDetails);
 			} catch (Exception ex) {
-				logger.fatal("Exception in withdrawalAmount :: ", ex);
+				logger.fatal("Exception in recalculateThreshold :: ", ex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
-					logger.fatal("JSONException in CautionMoneyService getSellerThresholdLimitByArxId " + e.getMessage());
+					logger.fatal("JSONException in CautionMoneyService recalculateThreshold " + e.getMessage());
 				}
 			}
 		}
 		if (logger.isDebugEnabled()) {
-			logger.debug("leaving getSellerThresholdLimitByArxId :: response :: " + lResponse);
+			logger.debug("leaving recalculateThreshold :: response :: " + lResponse);
 		}
 		return lResponse.toString();
 	}
