@@ -333,8 +333,8 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				JSONObject lDataJSON = new JSONObject();
 				lDataJSON.put("sellerAccountNo", lInputJson.getString("seller_account_no"));
 				lDataJSON.put("requestId", lTimeStamp.toString());
-				if(lInputJson.has("thresholdLimit")) {
-					lDataJSON.put("thresholdlimit", lInputJson.getString("thresholdLimit"));
+				if(lInputJson.has("threshold_limit")) {
+					lDataJSON.put("thresholdlimit", lInputJson.getString("threshold_limit"));
 				}
 
 				lRequestJSON.put("MERCHANTID", lInputJson.getString("merchant_id"));
@@ -1101,14 +1101,12 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			if (StringUtils.isNotBlank(pUserDetails)) {
 				JSONObject lInputJson = new JSONObject(pUserDetails);
 				if (lInputJson.has("arx_user_id") && StringUtils.isNotBlank(lInputJson.getString("arx_user_id"))) {
-					String lSellerThresholdLimit = "";
 					String lArxUserId = lInputJson.getString("arx_user_id");
 					JSONObject lSellerThresholdJson = this.recalculateThresholdByArxId(lArxUserId);
 					if (JSONUtility.isSuccessResponse(lSellerThresholdJson)
 							&& lSellerThresholdJson.has("threshold_limit")
 							&& StringUtils.isNotBlank(lSellerThresholdJson.getString("threshold_limit"))) {
-						lSellerThresholdLimit = lSellerThresholdJson.getString("threshold_limit");
-						lInputJson.put("threshold_limit", lSellerThresholdLimit);
+						lInputJson.put("threshold_limit", lSellerThresholdJson.getString("threshold_limit"));
 						lResponse = this.getBalanceEnquiry(lInputJson.toString());
 					} else {
 						lResponse = lSellerThresholdJson;
