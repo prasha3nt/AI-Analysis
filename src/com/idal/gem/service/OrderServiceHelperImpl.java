@@ -1435,7 +1435,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 		
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving fetchStateCode lResponse : " + lResponse);
+			LOGGER.debug("Leaving fetchStateCode lResponse : " + lResponse);
 		}
 
 		return lResponse;
