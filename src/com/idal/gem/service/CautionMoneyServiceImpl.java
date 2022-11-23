@@ -1132,7 +1132,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 	
 	private JSONObject recalculateThresholdByArxId(String pArxUserId) {
 		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getSellerThresholdLimitByArxId : pArxUserId : " + pArxUserId);
+			logger.debug("Entering in recalculateThresholdByArxId : pArxUserId : " + pArxUserId);
 		}
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -1172,6 +1172,9 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 											WorkflowConstants.SUCCESS);
+								}else {
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 								}
 							}
 							else if(lEntityEnvJson != null && lEntityEnvJson.has("registration_type") && 
@@ -1201,16 +1204,16 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Arx user id");
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in getSellerThresholdLimitByArxId : ", e);
+			logger.fatal("Exception in recalculateThresholdByArxId : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				logger.fatal("JSONException in getSellerThresholdLimitByArxId : ", e1);
+				logger.fatal("JSONException in recalculateThresholdByArxId : ", e1);
 			}
 		}
 		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving getSellerThresholdLimitByArxId : lResponse : " + lResponse);
+			logger.debug("Leaving recalculateThresholdByArxId : lResponse : " + lResponse);
 		}
 		return lResponse;
 	}
