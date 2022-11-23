@@ -54,7 +54,7 @@ class MyThread extends Thread{
 	
 }
 public class TestJava<R> {
-	// Comment by aman for PR requests
+	// Comment by aman for PR requests - Series 2
 	public static Integer i1;
 	//comment by rishabh
 	public static void main(String args[]) throws SystemException, JSONException {
