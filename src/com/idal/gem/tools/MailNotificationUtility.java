@@ -284,11 +284,13 @@ public class MailNotificationUtility {
 					}
 					String product_title = itemToShip.getTitle();
 					String product_qty = String.valueOf(lShipmentItem.getQuantity());
+					String quantity_unit = itemToShip.getUom();
 					String product_price = String.valueOf(itemToShip.getUnitPrice().getValue());
 					String product_expected_delivery_date = StringUtils.getDateAsString(lDbOrder.getConsignees().get(i)
 							.getParentShipment().getShipment_items().get(j).getExpected_delivery_date());
 					product.put("product_title", StringUtils.getValueOrHyphen(product_title));
-					product.put("qty", StringUtils.getValueOrHyphen(product_qty));
+					product.put("quantity", StringUtils.getValueOrHyphen(product_qty));
+					product.put("quantity_unit", StringUtils.getValueOrHyphen(quantity_unit));
 					product.put("price", StringUtils.getValueOrHyphen(product_price));
 					product.put("expected_delivery_date", StringUtils.getValueOrHyphen(product_expected_delivery_date));
 					product_per_consignee.put(product);
@@ -301,6 +303,13 @@ public class MailNotificationUtility {
 			}
 			payLoadData.put("consignees", consignees);
 			payLoadData.put("order_qty", StringUtils.getValueOrHyphen(String.valueOf(order_total_quantity)));
+			if (CollectionUtils.isNotEmpty(lDbOrder.getOrderItems())) {
+				if (lDbOrder.getOrderItems().size() == 1) {
+					payLoadData.put("other_products_count", "");
+				} else {
+					payLoadData.put("other_products_count", String.valueOf(lDbOrder.getOrderItems().size() - 1));
+				}
+			}
 			sendMail(payLoadData, getRecipientArray(lDbOrder, WorkflowConstants.SELLER), eventId, notificationAction,
 					pContractNumber);
 			return "Success";
