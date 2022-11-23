@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Intellect Design Arena.
+* Copyright (c) Intellect Design Arena.
  * Government E MarketPlace (GeM) - Managed Service Partner (MSP)
  * All rights reserved.
  *
@@ -17,13 +17,17 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.ResponseBuilder;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONArray;
@@ -44,7 +48,6 @@ import com.idal.gem.entities.ShipmentItem;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
-import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.servlets.VerifyOrderPaymentTransactionStatus;
 import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
@@ -1377,4 +1380,76 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving in checkPaymentStatus lResponse : %s", lResponse);
 		return lResponse;
 	}
+	
+	/* START changes for E-Invoice functionality - GEMFMT-2301 */
+	/**
+	 * Changes to fetch state code list based on the state specified in the address
+	 */
+	@Override
+	public JSONObject fetchStateCode(String pOrderDetails) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in fetchStateCode pBillingAddressState : " + pOrderDetails);
+		}
+		
+		JSONObject lResponse = new JSONObject();
+		String status = WorkflowConstants.FAILURE;
+		try {
+			JSONObject lRequest = new JSONObject(pOrderDetails);
+			
+			JSONArray billingAddressStates = fetchBillingAddressStates(lRequest);
+			if (billingAddressStates.length() > 0) { 
+				int statesCount = billingAddressStates.length();
+				Set<String> lUniqueStates = new HashSet<String>();
+				for(int j = 0; j < statesCount; j++) {
+					String lState = billingAddressStates.getString(j);
+					if(StringUtils.isNotBlank(lState)) {
+						lUniqueStates.add("%" +lState.trim().toUpperCase()+ "%");
+					}
+				}
+				
+				if (CollectionUtils.isNotEmpty(lUniqueStates)) {
+					StringBuilder lQuery = new StringBuilder("SELECT state_code, state_name from invoice_details_state_list where is_active = 1 && (");
+					List<String> lQueryParams = lUniqueStates.stream().map(s -> "upper(state_name) LIKE ?").collect(Collectors.toList());
+					lQuery.append(org.apache.commons.lang.StringUtils.join(lQueryParams, " OR ")).append(")");
+
+					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					List<HashMap<String, Object>> lStateList = lmDataAccessObject.fetchValues(lQuery.toString(), lUniqueStates.stream().collect(Collectors.toList()));
+					if (CollectionUtils.isNotEmpty(lStateList)) {
+						status = WorkflowConstants.SUCCESS;
+						lResponse.put("stateList", new JSONArray(
+								lStateList.stream().map((map) -> new JSONObject(map)).collect(Collectors.toList())));
+					} else {
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Data Found.");
+					}
+				}
+			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, status);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in fetchStateCode ::  " + e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in fetchStateCode ::  " + e1);
+			}
+		}
+		
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving fetchStateCode lResponse : " + lResponse);
+		}
+
+		return lResponse;
+	}
+	
+	private JSONArray fetchBillingAddressStates(JSONObject lRequest) throws JSONException {
+		JSONArray lBillingAddressStates = new JSONArray();
+		if(null != lRequest && lRequest.has(WorkflowConstants.BILLING_ADDRESS_STATE)){
+			String states = lRequest.getString(WorkflowConstants.BILLING_ADDRESS_STATE);
+			if(StringUtils.isNotBlank(states)) {
+				lBillingAddressStates = new JSONArray(states);
+			}
+		}
+		return lBillingAddressStates;
+	}
+	/* END changes for E-Invoice functionality - GEMFMT-2301 */
 }

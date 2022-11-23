@@ -491,4 +491,13 @@ public class StringUtils {
 		} 
 		return lTime;
 	}
+	
+	/* START changes for E-Invoice functionality - GEMFMT-2301 */
+	public static String subString(String input, int beginIndex, int endIndex) {
+		if(StringUtils.isNotBlank(input) && input.length() > endIndex) {
+			input = input.substring(beginIndex, endIndex);
+		}
+		return input;
+	}
+	/* END changes for E-Invoice functionality - GEMFMT-2301 */
 }

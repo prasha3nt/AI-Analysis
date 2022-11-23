@@ -114,12 +114,14 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 						/* END changes for E-Invoice functionality - GEMFMT-2264 */
 						lBuyerDetails.put("Pos", buyetGstin);
 					}
-					String address1 = lJsonSellerAddress.optString("flatDoorBlock", " ")
-							+ lJsonSellerAddress.optString("building", " ");
-					String address2 =lJsonSellerAddress.optString("roadStreetPost", " ")
-							+ lJsonSellerAddress.optString("areaLocality", " ");
-					lBuyerDetails.put("Addr1", address1);
-					lBuyerDetails.put("Addr2", address2);
+					/* START changes for E-Invoice functionality - GEMFMT-2301 */
+					String address1 = lJsonSellerAddress.optString("flatDoorBlock", " ");
+					String address2 = lJsonSellerAddress.optString("areaLocality", " ");
+
+					lBuyerDetails.put("Addr1", StringUtils.subString(address1, WorkflowConstants.INTEGER_ZERO, WorkflowConstants.INTEGER_ONE_HUNDRED));
+					lBuyerDetails.put("Addr2", StringUtils.subString(address2, WorkflowConstants.INTEGER_ZERO, WorkflowConstants.INTEGER_ONE_HUNDRED));
+					/* END changes for E-Invoice functionality - GEMFMT-2301 */
+					
 					lBuyerDetails.put("Loc", lJsonSellerAddress.optString("townCityDistrict", " "));
 					lBuyerDetails.put("Pin", Integer.valueOf(lJsonSellerAddress.optString("pinCode", " ")));
 					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin))
