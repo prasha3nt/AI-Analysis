@@ -308,6 +308,38 @@ public class LMDataAccessObject {
 		return pStatement;
 	}
 
+	public List<String> getNoOfContractRecord(String pQuery) throws SystemException {
+		//int totalNoOfRecords = -1;
+		List<String> noOfOrders = new ArrayList<String>();
+		StringBuilder lQueryCount = new StringBuilder();
+		lQueryCount.append("select contract_number  from (");
+		lQueryCount.append(pQuery);
+		lQueryCount.append(") as A");
+		ResultSet lResultSet = null;
+		Connection lConnection = null;
+		try {
+			lConnection = ServiceUtil.getInstance().getConnection();
+			PreparedStatement stmt = lConnection.prepareStatement(lQueryCount.toString());
+			lResultSet = stmt.executeQuery();
+			while (lResultSet.next()) {
+				//totalNoOfRecords = lResultSet.getInt("totalNoOfRecords");
+				noOfOrders.add("'"+lResultSet.getString("contract_number")+"'");
+			}
+		} catch (Exception e) {
+			throw new SystemException("100", e);
+		} finally {
+			try {
+				if (lConnection != null) {
+					lConnection.close();
+					lConnection = null;
+				}
+			} catch (SQLException e) {
+				logger.fatal("Unable to close connection in Get NoOfRecords", e);
+			}
+		}
+		return noOfOrders;
+	}
+
 	public int getNoOfRecords(String pQuery) throws SystemException {
 		int totalNoOfRecords = -1;
 		StringBuilder lQueryCount = new StringBuilder();
