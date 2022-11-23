@@ -55,7 +55,7 @@ class MyThread extends Thread{
 }
 public class TestJava<R> {
 	public static Integer i1;
-	//comment by rishabh
+	//comment by rishabhG
 	public static void main(String args[]) throws SystemException, JSONException {
 		IOrderService impl = new OrderServiceImpl();
 		Order lOrder = impl.getOrderOrNull("GEMC-511687763875035");
