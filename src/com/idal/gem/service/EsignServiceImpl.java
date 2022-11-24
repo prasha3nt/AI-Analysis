@@ -391,8 +391,12 @@ public class EsignServiceImpl implements IEsignService {
 					/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.ESIGN_TRANSACTION_PENDING);
-				} else if(LiteralConstants.THREE.equalsIgnoreCase(lStatus) || LiteralConstants.FOUR.equalsIgnoreCase(lStatus)){
-					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), LiteralConstants.FAILURE, Integer.toString(lTryCount));
+				} else if(LiteralConstants.THREE.equalsIgnoreCase(lStatus)){
+					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), LiteralConstants.CANCELLED, Integer.toString(lTryCount));
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponse.optString(LiteralConstants.ERRORMESSAGE));
+				} else if(LiteralConstants.FOUR.equalsIgnoreCase(lStatus)){
+					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), LiteralConstants.ABANDON, Integer.toString(lTryCount));
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponse.optString(LiteralConstants.ERRORMESSAGE));
 				} else {
@@ -404,10 +408,6 @@ public class EsignServiceImpl implements IEsignService {
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getEsignedResponse : ", e);
 			try {
-				if(e.getMessage().equalsIgnoreCase(LiteralConstants.ESIGN_CANCEL_ERROR_MSG)) {
-					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(),
-							LiteralConstants.CANCELLED, Integer.toString(lTryCount));
-				}
 				updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(),
 						LiteralConstants.FAILURE, Integer.toString(lTryCount));
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -583,6 +583,10 @@ public class EsignServiceImpl implements IEsignService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else if(Integer.toString(LiteralConstants.TWO).equalsIgnoreCase(lStatus)){
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
+				} else if(LiteralConstants.THREE.equalsIgnoreCase(lStatus)){
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, LiteralConstants.CANCELLED);					
+				} else if(LiteralConstants.FOUR.equalsIgnoreCase(lStatus)) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, LiteralConstants.ABANDON);					
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				}

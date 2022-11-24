@@ -23,6 +23,8 @@ import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.service.EsignServiceImpl;
 import com.idal.gem.tools.LoggerUtility;
+import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.idal.gem.ws.EsignService;
@@ -75,35 +77,52 @@ public class VerifyEsignStatus extends HttpServlet{
 			String lRedirectionUrl;
 			String lResponseCode;
 			int lTryCount;
-			for(final HashMap<String, Object> lResultRow : lDataList) {
-				lTransactionId = lResultRow.get(LiteralConstants.TRANSACTION_ID).toString();
-				lRequestId = lResultRow.get(LiteralConstants.REQUEST_ID).toString();
-				lTryCount = Integer.valueOf(lResultRow.get("try_count").toString());
-				lRequest.put(LiteralConstants.TRANSACTIONID, lTransactionId);
-				lResponse = lEsignService.getEsignedStatus(lRequest.toString());
-				lResponseCode = lResponse.optString(WorkflowConstants.RESPONSE_CODE, "");
-				if(WorkflowConstants.SUCCESS.equalsIgnoreCase(lResponseCode)) {
-					lRedirectionUrl = lResultRow.get("redirection_url").toString();
-					Map<String, String> lQueryParams = StringUtils.getQueryMap(lRedirectionUrl);
-					lRequest = new JSONObject(lQueryParams);
-					//e-sign changes
-					lRequest.put("try_count", lTryCount+1);
-					lResponse = lEsignService.getEsignedResponse(lRequest.toString());
-					LoggerUtility.printDebugLog(LOGGER, "lResponse: %s", lResponse);
-				} else if(WorkflowConstants.FAILURE.equalsIgnoreCase(lResponseCode) && !lResponse.has(WorkflowConstants.RESPONSE_MESSAGE)) {
-					if(lResponse.optString(LiteralConstants.ERRMSG).equalsIgnoreCase(LiteralConstants.ESIGN_CANCEL_ERROR_MSG)) {
-						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.CANCELLED, Integer.toString(lTryCount+1));
+			if (lDataList != null && !lDataList.isEmpty()) {
+				for (final HashMap<String, Object> lResultRow : lDataList) {
+					lTransactionId = lResultRow.get(LiteralConstants.TRANSACTION_ID).toString();
+					lRequestId = lResultRow.get(LiteralConstants.REQUEST_ID).toString();
+					lTryCount = Integer.valueOf(lResultRow.get("try_count").toString());
+					lRequest.put(LiteralConstants.TRANSACTIONID, lTransactionId);
+					lResponse = lEsignService.getEsignedStatus(lRequest.toString());
+					lResponseCode = lResponse.optString(WorkflowConstants.RESPONSE_CODE, "");
+					if (WorkflowConstants.SUCCESS.equalsIgnoreCase(lResponseCode)) {
+						lRedirectionUrl = lResultRow.get("redirection_url").toString();
+						Map<String, String> lQueryParams = StringUtils.getQueryMap(lRedirectionUrl);
+						lRequest = new JSONObject(lQueryParams);
+						// e-sign changes
+						lRequest.put("try_count", lTryCount + 1);
+						lResponse = lEsignService.getEsignedResponse(lRequest.toString());
+						LoggerUtility.printDebugLog(LOGGER, "lResponse: %s", lResponse);
+					} else if (LiteralConstants.ABANDON.equalsIgnoreCase(lResponseCode) || lTryCount >= 5) {
+						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(),
+								lResponse.toString(), LiteralConstants.ABANDON, Integer.toString(lTryCount + 1));
+					} else if (LiteralConstants.CANCELLED.equalsIgnoreCase(lResponseCode)) {
+						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(),
+								lResponse.toString(), LiteralConstants.CANCELLED, Integer.toString(lTryCount + 1));
+					} else if (WorkflowConstants.FAILURE.equalsIgnoreCase(lResponseCode)) {
+						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(),
+								lResponse.toString(), LiteralConstants.FAILURE, Integer.toString(lTryCount + 1));
 					} else {
-						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.FAILURE, Integer.toString(lTryCount+1));
+						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(),
+								lResponse.toString(), LiteralConstants.PENDING, Integer.toString(lTryCount + 1));
 					}
-				}
-				//e-sign change
-				else {
-					if(lTryCount>=5)
-					{
-						lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.ABANDON, Integer.toString(lTryCount+1));
-					} else {
-					lEsignService.updateEsignLog(lTransactionId, lRequestId, lRequest.toString(), lResponse.toString(), LiteralConstants.PENDING, Integer.toString(lTryCount+1));
+					if (WorkflowConstants.SUCCESS.equalsIgnoreCase(lResponseCode)
+							|| WorkflowConstants.FAILURE.equalsIgnoreCase(lResponseCode)) {
+						// GEMFMT-1985 start
+						String lShipmentQuery = QueryHelper.getQueryByName("select_mail_parameters");
+						final List<String> lDataParams = new ArrayList<>();
+						lDataParams.add(lRequestId);
+						final List<HashMap<String, Object>> lResultList = lDataAccessObj.fetchValues(lShipmentQuery,
+								lDataParams);
+						if (!lResultList.isEmpty() && lResultList.get(0).get("contract_number") != null
+								&& lResultList.get(0).get("contract_number") != ""
+								&& lResultList.get(0).get("gemInvoiceNo") != null
+								&& lResultList.get(0).get("gemInvoiceNo") != "") {
+							MailNotificationUtility.notifySellerForInvoiceVerification(
+									(String) lResultList.get(0).get("contract_number"),
+									(String) lResultList.get(0).get("gemInvoiceNo"), lResponseCode);
+						}
+						// GEMFMT-1985 ends
 					}
 				}
 			}

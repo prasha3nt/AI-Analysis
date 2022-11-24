@@ -1094,4 +1094,11 @@
 		select payment_id from order_payment_transaction where (transaction_status = ? or transaction_status = ? or transaction_status = ?) and contract_number = ? 	
 	]]>
 	</query>
+	<!-- Start GEMFMT-1985 -->
+	<query name="select_mail_parameters">
+	<![CDATA[
+		SELECT shipment_number, contract_number, gemInvoiceNo FROM shipment WHERE shipment_number = ?; 	
+	]]>
+	</query>
+	<!-- Ends GEMFMT-1985 -->
 </queries>

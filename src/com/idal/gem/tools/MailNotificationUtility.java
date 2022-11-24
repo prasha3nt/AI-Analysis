@@ -25,6 +25,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.google.gson.JsonArray;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.MailEventConstants;
 import com.idal.gem.entities.ChallanMaster;
 import com.idal.gem.entities.OemSubscriptionDetails;
@@ -303,7 +304,13 @@ public class MailNotificationUtility {
 			}
 			payLoadData.put("consignees", consignees);
 			payLoadData.put("order_qty", StringUtils.getValueOrHyphen(String.valueOf(order_total_quantity)));
-			payLoadData.put("other_products_count", String.valueOf(lDbOrder.getOrderItems().size()-1));
+			if (CollectionUtils.isNotEmpty(lDbOrder.getOrderItems())) {
+				if (lDbOrder.getOrderItems().size() == 1) {
+					payLoadData.put("other_products_count", "");
+				} else {
+					payLoadData.put("other_products_count", String.valueOf(lDbOrder.getOrderItems().size() - 1));
+				}
+			}
 			sendMail(payLoadData, getRecipientArray(lDbOrder, WorkflowConstants.SELLER), eventId, notificationAction,
 					pContractNumber);
 			return "Success";
@@ -1655,4 +1662,30 @@ public class MailNotificationUtility {
 		}
 		
 		//GEMFMT-2012 END
+		
+		//GEMFMT-1985 Starts
+		public static void notifySellerForInvoiceVerification(String pContractNumber, String pInvoiceNumber, String pResponse) throws JSONException, SystemException {
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Entering in notifySellerForInvoiceVerification" + pContractNumber);
+			try {
+				IOrderService lIOrderService = new OrderServiceImpl();
+				Order lOrder = lIOrderService.getOrder(pContractNumber);
+				JSONObject payLoadData = new JSONObject();
+				payLoadData.put("invoice_number", pInvoiceNumber);
+				payLoadData.put("order_number", pContractNumber);
+				
+				if (pResponse.equalsIgnoreCase(WorkflowConstants.SUCCESS))
+					sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+							MailEventConstants.ESIGN_INVOICE_VERIFICATION_SUCCESS_EMAIL_EVENT_ID, WorkflowConstants.ESIGN_INVOICE_VERIFICATION_SUCCESS,
+							pContractNumber);
+				else if (pResponse.equalsIgnoreCase(WorkflowConstants.FAILURE))
+					sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+							MailEventConstants.ESIGN_INVOICE_VERIFICATION_FALIURE_EMAIL_EVENT_ID, WorkflowConstants.ESIGN_INVOICE_VERIFICATION_FAILURE,
+							pContractNumber);
+			}
+			catch (Exception ex) {
+				LOGGER.fatal("Exception in notifySellerForInvoiceVerification: ", ex);
+			}
+		}
+		//GEMFMT-1985 ends
 }

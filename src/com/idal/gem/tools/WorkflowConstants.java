@@ -410,7 +410,18 @@ public class WorkflowConstants {
 	/* START changes for E-Invoice functionality - GEMFMT-2264 */
 	public static final String SUCCESS_GSTIN_NA = "Success_GSTIN_NA";
 	/* END changes for E-Invoice functionality - GEMFMT-2264 */
-		
+	
+	//GEMFMT-1985 starts
+	public static final String ESIGN_INVOICE_VERIFICATION_SUCCESS = "EsignInvoiceVerified";
+	public static final String ESIGN_INVOICE_VERIFICATION_FAILURE = "EsignInvoiceFailed";
+	//GEMFMT-1985 ends
+	
+	/* START changes for E-Invoice functionality - GEMFMT-2301 */
+	public static final int INTEGER_ZERO = 0;
+	public static final int INTEGER_ONE_HUNDRED = 100;
+	
+	public static final String BILLING_ADDRESS_STATE = "billingAddressStates";
+	/* END changes for E-Invoice functionality - GEMFMT-2301 */
 	private WorkflowConstants() {
 
 	}
