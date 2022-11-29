@@ -1461,11 +1461,17 @@ public class OrderServiceImpl implements IOrderService {
 					} else {
 						columnValue = "'" + columnValue + "'";
 					}
+					if (columnName.equals("buying_mode") && columnValue.equals("'%RA%'"))
+					{
+						operator="IN";
+						columnValue="('RA','softbid')";
+					}
 					String connector = "";
 					if (jsonObj.has("connector") && jsonObj.getString("connector") != null)
 						connector = jsonObj.getString("connector");
 					orderQuery.append(" " + columnName + " " + operator + " " + columnValue + " " + connector);
 					lOrderCountQuery.append(" " + columnName + " " + operator + " " + columnValue + " " + connector);
+					
 				}
 				lOrderCountQuery.append(" and wfStage != 'ContractChangeRequested'");
 				orderQuery.append(" and wfStage != 'ContractChangeRequested'");
