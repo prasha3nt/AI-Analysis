@@ -192,8 +192,7 @@ public class StringUtils {
 	public static String getDateAsString(Date pDate, String pPattern) {
 		if (pDate != null && StringUtils.isNotBlank(pPattern)) {
 			SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pPattern);
-			String lStrDate = simpleDateFormat.format(pDate);
-			return lStrDate;
+			return simpleDateFormat.format(pDate);
 		} else {
 			return null;
 		}
@@ -399,7 +398,7 @@ public class StringUtils {
 	public static String getMaskedvalue(String pInput) {
 		return org.apache.commons.lang.StringUtils.repeat("X", pInput.length());
 	}
-	
+
 	/**
 	 * Method to return equivalent operator for a filter operator
 	 * @param pFilterOperator
@@ -414,6 +413,12 @@ public class StringUtils {
 			break;
 		case "contains":
 			lOperator = "like";
+			break;
+		case "less_than_or_equal":
+			lOperator = "<=";
+			break;
+		case "greater_than_or_equal":
+			lOperator = ">=";
 			break;
 		default:
 			throw new SystemException("Invalid operator!!!");
@@ -468,4 +473,31 @@ public class StringUtils {
 		}
 		return lMap;
 	}
+	
+	public static String getCheckedValue(final Map<String, Object> pResultRow, final String pKey) {
+		final Object lObj = pResultRow.get(pKey);
+		String lValue = null; 
+		if(lObj != null) {
+			lValue = lObj.toString();
+		}
+		return lValue; 
+	}
+
+	public static String getTimeFromDate(Date pDate) {
+		String lTime = null;
+		if (pDate!= null) {
+			SimpleDateFormat simpleDateFormat = new SimpleDateFormat ("hh:mm aa");
+			lTime = simpleDateFormat.format(pDate);
+		} 
+		return lTime;
+	}
+	
+	/* START changes for E-Invoice functionality - GEMFMT-2301 */
+	public static String subString(String input, int beginIndex, int endIndex) {
+		if(StringUtils.isNotBlank(input) && input.length() > endIndex) {
+			input = input.substring(beginIndex, endIndex);
+		}
+		return input;
+	}
+	/* END changes for E-Invoice functionality - GEMFMT-2301 */
 }
