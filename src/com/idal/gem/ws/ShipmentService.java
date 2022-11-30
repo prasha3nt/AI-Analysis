@@ -1055,20 +1055,43 @@ public class ShipmentService {
 		if (logger.isDebugEnabled()) {
 			logger.debug("Entering in isMaxBaseTotalCostReached :: pInputJson :: " + pInputJson);			
 		}
+		String lStatus = WorkflowConstants.FAILURE;
 		JSONObject lResponse = new JSONObject();
-		if(pInputJson != null && !pInputJson.isEmpty()) {
-			JSONObject lInputJson = new JSONObject(pInputJson);
-			String Order_number = lInputJson.getString("Order_number");
-			BigDecimal MaxTotalBaseCost = new BigDecimal(lInputJson.getString("MaxTotalBaseCost"));
-			BigDecimal TotalBaseCost = new BigDecimal(lInputJson.getString("TotalBaseCost"));
-			String Consignee_arx_id = lInputJson.getString("Consignee_arx_id");
-			String Order_item_id = lInputJson.getString("Order_item_id");
-			IShipmentService iShipmentService = new ShipmentServiceImpl();
-			lResponse = iShipmentService.isMaxBaseTotalCostReached(Order_number,MaxTotalBaseCost,TotalBaseCost,Consignee_arx_id,Order_item_id);			
-		} else {
-			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+		try {
+			if (pInputJson != null && !pInputJson.isEmpty()) {
+				JSONObject lInputJson = new JSONObject(pInputJson);
+				if (!lInputJson.isNull("Order_number") && !lInputJson.isNull("MaxTotalBaseCost")
+						&& !lInputJson.isNull("TotalBaseCost") && !lInputJson.isNull("Consignee_arx_id")
+						&& !lInputJson.isNull("Order_item_id")) {
+					String lOrderNumber = lInputJson.optString("Order_number");
+					BigDecimal lMaxTotalBaseCost = new BigDecimal(lInputJson.getString("MaxTotalBaseCost"));
+					BigDecimal lTotalBaseCost = new BigDecimal(lInputJson.getString("TotalBaseCost"));
+					String lConsigneeArxId = lInputJson.optString("Consignee_arx_id");
+					String lOrderItemId = lInputJson.optString("Order_item_id");
+					if (StringUtils.isNotBlank(lOrderNumber) && StringUtils.isNotBlank(lConsigneeArxId)
+							&& StringUtils.isNotBlank(lOrderItemId)) {
+						lStatus = WorkflowConstants.SUCCESS;
+						IShipmentService iShipmentService = new ShipmentServiceImpl();
+						lResponse = iShipmentService.isMaxBaseTotalCostReached(lOrderNumber, lMaxTotalBaseCost,
+								lTotalBaseCost, lConsigneeArxId, lOrderItemId);
+					}
+				}
+			}
+			if (lStatus.equals(WorkflowConstants.FAILURE)) {
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+			}
+		}catch(Exception ex) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+			} catch (JSONException e) {
+				LOGGER.fatal("JSONException in ShipmentService isMaxBaseTotalCostReached " + e.getMessage());
+			}
+			LOGGER.fatal("Exception in ShipmentService isMaxBaseTotalCostReached:: ", ex);
 		}
+		
 		return lResponse.toString();
 	}
+
 }
