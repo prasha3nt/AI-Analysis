@@ -966,4 +966,10 @@
 		SELECT shipment_number, contract_number, gemInvoiceNo FROM shipment WHERE shipment_number = ?; 	
 	]]>
 	</query>
+		<!-- GEMFMT-1793 -->
+	<query name="select_epbg_details_for_admin">
+	<![CDATA[
+		SELECT a.payment_id, a.challan_number, d.gem_challan_number, a.amount, a.amount_without_tax, a.percentage_charge, a.cgst, a.sgst, a.igst, a.request_date, a.transaction_date, a.bank_transaction_id, a.invoice_number, a.seller_address, SUM(b.tds_amount) AS tds_amount, b.tds_certificate_document_path, c.ACK_NO, c.ACK_DATE, c.IRN_NO FROM ot_payment_transaction a LEFT JOIN ot_seller_tds_ledger_master b ON a.challan_number=b.payment_id LEFT JOIN transaction_einvoice c ON a.payment_id = c.PAYMENT_ID LEFT JOIN ot_challan_master d ON a.challan_number = d.challan_number
+	]]>
+	</query>
 </queries>

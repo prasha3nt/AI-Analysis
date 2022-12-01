@@ -58,4 +58,5 @@ public interface IEpbgService {
 	public JSONObject getEpbgTdsDetails(String pRequestData);
 	public JSONObject getEpbgTdsFy(String pRequestData);
 	public Response getEpbgTdsCertificate(String pChallanNumber);
+	public JSONObject epbgDetailsForAdmin(String pRequestData);
 }

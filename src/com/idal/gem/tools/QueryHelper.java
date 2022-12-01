@@ -16,16 +16,17 @@ import java.util.Map;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 
 /**
@@ -45,6 +46,17 @@ public class QueryHelper {
 	private static final String TAG_QUERIES = "queries";
 	private static final String TAG_QUERY = "query";
 	private static final String TAG_NAME = "name";
+	/**
+	 * query filter connector and
+	 */
+	private static final String AND_CONNECTOR = StringUtils.addLeftAndRightPadding("and", 1, 1, " ");
+
+	/**
+	 * contract number literal
+	 */
+	private static final String CONTRACT_NUMBER = LiteralConstants.CONTRACT_NUMBER;
+	
+	/**
 	
 	/**
 	 * 
@@ -374,5 +386,52 @@ public class QueryHelper {
 	private static boolean isDataValidForScript(JSONObject pDataJSON) {
 		
 		return true;
+	}
+	
+	
+	public static String getFilterMap(final JSONArray pFilterArray, final List<String> pQueryParam)
+			throws SystemException, JSONException {
+		final StringBuilder lFilterQuery = new StringBuilder();
+		JSONObject lFilterObject;
+		String lFilterColumn;
+		String lFilterValue;
+		String lFilterOperator;
+		String lOperator;
+		final int lSize = pFilterArray.length();
+		for (int i = 0; i < lSize; i++) {
+			lFilterObject = pFilterArray.getJSONObject(i);
+			lFilterColumn = lFilterObject.optString("coloumn");
+			lFilterValue = lFilterObject.optString("value");
+			lFilterOperator = lFilterObject.optString("operator");
+			if (StringUtils.isNotBlank(lFilterColumn) && StringUtils.isNotBlank(lFilterValue)
+					&& StringUtils.isNotBlank(lFilterOperator)) {
+				if (CONTRACT_NUMBER.equalsIgnoreCase(lFilterColumn)) {
+					lFilterQuery.append("B.");
+				} else if (lFilterColumn.equalsIgnoreCase("transaction_status") || lFilterColumn.equalsIgnoreCase("challan_number")) {
+					lFilterQuery.append("a.");
+				}
+				
+				if("creation_date".equalsIgnoreCase(lFilterColumn)) {
+					lFilterQuery.append("createOn");
+				} else {
+					lFilterQuery.append(lFilterColumn);
+				}
+				lOperator = StringUtils.addLeftAndRightPadding(StringUtils.getOperator(lFilterOperator), 1, 1, " ");
+				lFilterQuery.append(lOperator);
+				lFilterQuery.append('?');
+				if (" like ".equalsIgnoreCase(lOperator)) {
+					pQueryParam.add("%" + lFilterValue + "%");
+				} else {
+					pQueryParam.add(lFilterValue);
+				}
+
+			} else {
+				throw new SystemException("Invalid filter object");
+			}
+			if (lSize != LiteralConstants.ONE && i < lSize - 1) {
+				lFilterQuery.append(AND_CONNECTOR);
+			}
+		}
+		return lFilterQuery.toString();
 	}
 }
