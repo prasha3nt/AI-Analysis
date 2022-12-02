@@ -1378,7 +1378,6 @@ public class OrderServiceImpl implements IOrderService {
 		    try {
 		        String start = "0";
 		        String noOfRec = "10";
-		        String orderByString = " ORDER by confirmed_at ";
 		        String orderByDesc = "DESC";
 		        List < String > subCont = new ArrayList < String > ();
 		        String sellerId = "-1";
@@ -1444,6 +1443,8 @@ public class OrderServiceImpl implements IOrderService {
 		                lbuyerCountQuery.append(connector);
 		            }
 		            lbuyerCountQuery.append(" and a.wfStage != 'ContractChangeRequested'");
+		            lbuyerCountQuery.append(" ORDER by confirmed_at ");
+		            lbuyerCountQuery.append(orderByDesc);
 
 		        } else {
 		            for (int i = 0; i < filterObj.length(); i++) {
@@ -1476,6 +1477,8 @@ public class OrderServiceImpl implements IOrderService {
 		                lOrderCountQuery.append(connector);
 		            }
 		            lOrderCountQuery.append(" and wfStage != 'ContractChangeRequested'");
+		            lOrderCountQuery.append(" ORDER by confirmed_at ");
+		            lOrderCountQuery.append(orderByDesc);
 		        }
 		        if (inputObj.has("start")) {
 		            start = String.valueOf(inputObj.getInt("start"));
@@ -1494,12 +1497,13 @@ public class OrderServiceImpl implements IOrderService {
 		            logger.debug("OrderCountQuery =" + lOrderCountQuery.toString());
 		        if (lSearchOrderFlag) {
 		            try {
-		                List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lbuyerCountQuery.toString());
+		               // List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lbuyerCountQuery.toString());
+		            	List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lbuyerCountQuery.toString());
 		                totalNoOfRecords = noOfContractRecord.size();
 		                int noOfRecord = inputObj.getInt("start") + 10;
 		                if (noOfRecord > totalNoOfRecords)
 		                    noOfRecord = totalNoOfRecords;
-		                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord);
+		                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord); 
 		                recordString = subCont.toString().replace("[", "(").replace("]", ")");
 		            } catch (IndexOutOfBoundsException e) {
 		                logger.fatal("IndexOutOfBoundException in getOrder ::", e);
@@ -1524,6 +1528,7 @@ public class OrderServiceImpl implements IOrderService {
 		                    noOfRecord = totalNoOfRecords;
 		                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord);
 		                recordString = subCont.toString().replace("[", "(").replace("]", ")");
+		               
 		            } catch (IndexOutOfBoundsException e) {
 		                logger.fatal("IndexOutOfBoundException in getOrder ::", e);
 		            } catch (IllegalArgumentException e) {
@@ -1539,10 +1544,10 @@ public class OrderServiceImpl implements IOrderService {
 		                }
 		            }
 		        }
-
 		        orderQuery.append("contract_number IN ");
 		        orderQuery.append(recordString);
-		        orderQuery.append(orderByString);
+		        orderQuery.append(" GROUP BY confirmed_at");
+		        orderQuery.append(" ORDER BY confirmed_at ");
 		        orderQuery.append(orderByDesc);
 		        lOrderList = fetchOrdersfromDB(start, noOfRec, orderQuery.toString());
 		        if (lOrderList != null) {
