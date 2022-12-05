@@ -101,4 +101,14 @@ public class IncidentManagementService {
 		return lResponse.toString();
 	}
 	
+	@POST
+	@Path("/contractNumberNotRejected")
+	public String contractNumberNotRejected(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in contractNumberNotRejected pRequest: %s", pRequest);
+		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
+		JSONObject lResponse = lIncidentServiceImpl.contractNumberNotRejected(pRequest);
+		LoggerUtility.printDebugLog(LOGGER, "leaving contractNumberNotRejected with lResponse: %s", lResponse); 
+		return lResponse.toString();
+	}
+	
 }

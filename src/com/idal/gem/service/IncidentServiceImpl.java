@@ -434,4 +434,40 @@ public class IncidentServiceImpl implements IIncidentService {
 		}
 		return lQuery.toString();
 	}
+
+	@Override
+	public JSONObject contractNumberNotRejected(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in contractNumberNotRejected pRequest: %s", pRequest);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final JSONObject lRequest = new JSONObject(pRequest);
+			final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
+			final String lContractNumber = lRequest.optString(LiteralConstants.CONTRACT_NUMBER);
+			final List<String> lQueryParam = new ArrayList<>();
+			if (StringUtils.isEmpty(lContractNumber)) {
+				throw new SystemException("Invalid/Missing contract number");
+			}
+			lQueryParam.add(lContractNumber);
+			final String lQuery = this.getQueryWithFilter(lFilterString, null, null, lQueryParam, "select_buyer_seller_details_by_contract_number");
+			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lQuery, lQueryParam);
+			if (StringUtils.isNotEmpty(lDataList)) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(LiteralConstants.DATA, this.constructIncidentResponse(lDataList));
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
+			}
+		} catch (SystemException | JSONException e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in contractNumberNotRejected :: ", e1);
+			}
+		}
+
+		LoggerUtility.printDebugLog(LOGGER, "Leaving contractNumberNotRejected lResponse : %s", lResponse);
+		return lResponse;
+	}
 }

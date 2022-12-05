@@ -48,16 +48,6 @@ public class QueryHelper {
 	private static final String TAG_NAME = "name";
 	
 	/**
-	 * query filter connector and
-	 */
-	private static final String AND_CONNECTOR = StringUtils.addLeftAndRightPadding("and", 1, 1, " ");
-
-	/**
-	 * contract number literal
-	 */
-	private static final String CONTRACT_NUMBER = LiteralConstants.CONTRACT_NUMBER;
-	
-	/**
 	 * 
 	 * @return
 	 * @throws LMBusinessException
@@ -403,7 +393,7 @@ public class QueryHelper {
 			lFilterOperator = lFilterObject.optString("operator");
 			if (StringUtils.isNotBlank(lFilterColumn) && StringUtils.isNotBlank(lFilterValue)
 					&& StringUtils.isNotBlank(lFilterOperator)) {
-				if (CONTRACT_NUMBER.equalsIgnoreCase(lFilterColumn)) {
+				if (LiteralConstants.CONTRACT_NUMBER.equalsIgnoreCase(lFilterColumn) || LiteralConstants.ORGANIZATION_ID.equalsIgnoreCase(lFilterColumn)) {
 					lFilterQuery.append("B.");
 				} else if (lFilterColumn.equalsIgnoreCase("transaction_status") || lFilterColumn.equalsIgnoreCase("challan_number")) {
 					lFilterQuery.append("a.");
@@ -427,7 +417,7 @@ public class QueryHelper {
 				throw new SystemException("Invalid filter object");
 			}
 			if (lSize != LiteralConstants.ONE && i < lSize - 1) {
-				lFilterQuery.append(AND_CONNECTOR);
+				lFilterQuery.append(StringUtils.addLeftAndRightPadding("and", 1, 1, " "));
 			}
 		}
 		return lFilterQuery.toString();
