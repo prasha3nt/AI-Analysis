@@ -1552,7 +1552,11 @@ public class MailNotificationUtility {
 				buyerLocation.append(pOrder.getBuyer().getState());
 			}
 			payLoadData.put("buyer_office", StringUtils.getValueOrHyphen(buyerLocation.toString()));
-
+			//GEMFMT-1708 start
+			payLoadData.put("buyer_gst_number", pOrder.getBuyer().getGstin());
+			payLoadData.put("buyer_org_name", pOrder.getBuyer().getOrganizationName());
+			payLoadData.put("buyer_address", pOrder.getBuyer().getAddress());
+			//GEMFMT-1708 end
 			sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), MailEventConstants.CAB_ORDER_PLACED_EMAIL_EVENT_ID, "caborderplacednotification", pOrder.getContract().getNumber());
 		} catch (Exception e) {
 			LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
