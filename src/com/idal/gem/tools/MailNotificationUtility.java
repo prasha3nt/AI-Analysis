@@ -1692,4 +1692,21 @@ public class MailNotificationUtility {
 			}
 		}
 		//GEMFMT-1985 ends
+		//GEMFMT-1708 start
+		public static void notifySellerForUberAMCLimit (Order lOrder) {
+			try {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Entering in module for sending notification to seller for sendAmcIntimationMail-  "+ lOrder.getContract().getNumber());
+				}
+				JSONObject payLoadData = new JSONObject();
+				String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
+				payLoadData.put("amcFY", lFinancialYear);
+				
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER), MailEventConstants.UBER_AMC_LIMIT_REACHED_EVENT_ID, "UberAMCLimit", lOrder.getContract().getNumber());
+			}
+			catch (Exception e) {
+				LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
+			}
+		}
+		// GEMFMT-1708 end
 }
