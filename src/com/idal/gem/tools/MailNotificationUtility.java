@@ -207,6 +207,7 @@ public class MailNotificationUtility {
 			JSONObject payLoadData = new JSONObject();
 			payLoadData.put("order_number", StringUtils.getValueOrHyphen(lDbOrder.getContract().getNumber()));
 			payLoadData.put("order_date", StringUtils.getValueOrHyphen(lDbOrder.getConfirmedAt().toString()));
+			payLoadData.put("order_create_date", StringUtils.getDateAsString(lDbOrder.getConfirmedAt(),"dd-MM-yyyy"));
 			payLoadData.put("order_value", StringUtils.getValueOrHyphen(lDbOrder.getTotal().getValue().toString()));
 			payLoadData.put("buyer_name",
 					isMaskedValueNeedToDisplay
