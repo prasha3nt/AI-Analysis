@@ -20,4 +20,6 @@ public interface IIncidentService {
 
 	public JSONObject contractNumberNotRejected(String pRequest);
 
+	public JSONObject getCracDetailsByInvoiceNumber(String pRequest);
+
 }
