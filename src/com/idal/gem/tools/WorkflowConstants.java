@@ -396,6 +396,10 @@ public class WorkflowConstants {
 	
 	/* START GEMFMT-2049/2167*/
 	public static final String QUERY_INSERT_INDIAPOST_TRACKING = "insert_india_post_tracking_data";
+
+	/* START changes for E-Invoice functionality - GEMFMT-2264 */
+	public static final String SUCCESS_GSTIN_NA = "Success_GSTIN_NA";
+	/* END changes for E-Invoice functionality - GEMFMT-2264 */
 	
 	//GEMFMT-1985 starts
 	public static final String ESIGN_INVOICE_VERIFICATION_SUCCESS = "EsignInvoiceVerified";

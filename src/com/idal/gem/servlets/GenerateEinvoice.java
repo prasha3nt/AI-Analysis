@@ -100,14 +100,21 @@ public class GenerateEinvoice extends HttpServlet {
 					String lPaymentId = lDataList.get(i).get("PAYMENT_ID").toString();
 					JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
 					JSONObject lBuyerDetails = new JSONObject();
-					String buyetGstin = lJsonSellerAddress.optString("gstin", "-");
-					lBuyerDetails.put("Gstin", lJsonSellerAddress.optString("gstin", "-"));
+					String buyetGstin = lJsonSellerAddress.optString("gstin", "-").toUpperCase(); // Changes for E-Invoice functionality - GEMFMT-2264
+					/* START changes for E-Invoice functionality - GEMFMT-2264 */
+					boolean lIsBuyerGstinMissing = false;
+					/* END changes for E-Invoice functionality - GEMFMT-2264 */
+					lBuyerDetails.put("Gstin", buyetGstin);
 					lBuyerDetails.put("LglNm", lOrder.getSeller().getOrganizationName());
 					lBuyerDetails.put("TrdNm", lOrder.getSeller().getOrganizationName());
-					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin))
-					lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
-					else
+					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin)) {
+						lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
+					} else {
+						/* START changes for E-Invoice functionality - GEMFMT-2264 */
+						lIsBuyerGstinMissing = true;
+						/* END changes for E-Invoice functionality - GEMFMT-2264 */
 						lBuyerDetails.put("Pos", buyetGstin);
+					}
 					String address1 = lJsonSellerAddress.optString("flatDoorBlock", " ")
 							+ lJsonSellerAddress.optString("building", " ");
 					String address2 =lJsonSellerAddress.optString("roadStreetPost", " ")
@@ -259,6 +266,14 @@ public class GenerateEinvoice extends HttpServlet {
 						lGstinInfo.put("DocDtls", lDocDetails);
 						lMhInvoiceObject.put("gstn_info", lGstinInfo);						
 					}
+					
+					/* START changes for E-Invoice functionality - GEMFMT-2264 */
+					if(lIsBuyerGstinMissing) {
+						this.generateInvoice(lOrder, lMhInvoiceObject, null, lPaymentId, WorkflowConstants.SUCCESS_GSTIN_NA);
+						continue;
+					}
+					/* END changes for E-Invoice functionality - GEMFMT-2264 */
+					
 					String responseCode = WorkflowConstants.SUCCESS;
 					String responseMessage = null;
 					IUtlityWS iUtlityWS = new UtilityWsImpl();
@@ -298,14 +313,9 @@ public class GenerateEinvoice extends HttpServlet {
 						  
 					  }
 					  else {
-						  int result  = this.updateEinvoiceTransactionFailure(lMhInvoiceObject, responseJson, lPaymentId);
-						  if(result != 0)
-						  {
-							  GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
-								logger.debug("Order Number :: ", lOrder);
-								lOrder.setWfAction("paymentSuccessful");
-								generatePaymentReceipt.execute(lOrder);
-						  }
+						  /* START changes for E-Invoice functionality - GEMFMT-2264 */
+						  this.generateInvoice(lOrder, lMhInvoiceObject, responseJson, lPaymentId, "Failure");
+						  /* END changes for E-Invoice functionality - GEMFMT-2264 */
 					  }
 					}										
 				}catch (Exception ex) {
@@ -334,15 +344,40 @@ public class GenerateEinvoice extends HttpServlet {
 		lOrderPaymentTransactionParamList.add(pPaymentId);
 		return lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction, lOrderPaymentTransactionParamList);
 	}
-	public int updateEinvoiceTransactionFailure(JSONObject pMhRequest,JSONObject pMhResponse,String pPaymentId ) throws Exception {
+	public int updateEinvoiceTransactionFailure(JSONObject pMhRequest,JSONObject pMhResponse,String pPaymentId, String pStatus) throws Exception {
 		
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 		String lStrQueryUpdateSuccessTransaction = "UPDATE `transaction_einvoice` SET `EINVOICE_REQUEST_DATA` = ?,EINVOICE_RESPONSE_DATA = ?, STATUS = ? WHERE `PAYMENT_ID` = ?";
 		List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 		lOrderPaymentTransactionParamList.add(pMhRequest.toString());
-		lOrderPaymentTransactionParamList.add(pMhResponse.toString());
-		lOrderPaymentTransactionParamList.add("Failure");
+		if(null != pMhResponse) {
+			lOrderPaymentTransactionParamList.add(pMhResponse.toString());
+		}else {
+			lOrderPaymentTransactionParamList.add(WorkflowConstants.EMPTY_STRING);
+		}
+		lOrderPaymentTransactionParamList.add(pStatus);
 		lOrderPaymentTransactionParamList.add(pPaymentId);
 		return lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction, lOrderPaymentTransactionParamList);
 	}
+	
+	/* START changes for E-Invoice functionality - GEMFMT-2264 */
+	/**
+	 * Method call to generate invoice and update e-invoice Transaction details.
+	 * @param pOrder
+	 * @param pMhInvoiceObject
+	 * @param pResponseJson
+	 * @param pPaymentId
+	 * @param pStatus
+	 * @throws Exception
+	 */
+	private void generateInvoice(Order pOrder, JSONObject pMhInvoiceObject, JSONObject pResponseJson, String pPaymentId, String pStatus) throws Exception {
+		int result  = this.updateEinvoiceTransactionFailure(pMhInvoiceObject, pResponseJson, pPaymentId, pStatus);
+		if(result != 0) {
+			GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
+			logger.debug("Order Number :: ", pOrder);
+			pOrder.setWfAction("paymentSuccessful");
+			generatePaymentReceipt.execute(pOrder);
+		}
+	}
+	/* END changes for E-Invoice functionality - GEMFMT-2264 */
 }
