@@ -425,6 +425,7 @@ public class WorkflowConstants {
 	
 	/*START changes for GEMFMT-2279*/
 	public static final String SPEC_DATA = "spec_data";
+	public static final String ADDON = "addon";
 	/*END changes for GEMFMT-2279*/
 	private WorkflowConstants() {
 

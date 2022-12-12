@@ -2373,16 +2373,16 @@ public class OrderServiceImpl implements IOrderService {
 									}
 								}
 								/*
-								 * GEMFMT-2279 changes start 
+								 * GEMFMT-2279 changes START 
 								 * To update display name and hint for service bid order addons.
 								 */
 								if (specifications.has(WorkflowConstants.SPEC_DATA) && !specifications.isNull(WorkflowConstants.SPEC_DATA) 
-										&& specifications.getJSONObject(WorkflowConstants.SPEC_DATA).has("addon") 
-											&& !specifications.getJSONObject(WorkflowConstants.SPEC_DATA).isNull("addon")) {
-									JSONObject lAddonDisplay = specifications.getJSONObject(WorkflowConstants.SPEC_DATA).getJSONObject("addon");
+										&& specifications.getJSONObject(WorkflowConstants.SPEC_DATA).has(WorkflowConstants.ADDON) 
+											&& !specifications.getJSONObject(WorkflowConstants.SPEC_DATA).isNull(WorkflowConstants.ADDON)) {
+									JSONObject lAddonDisplay = specifications.getJSONObject(WorkflowConstants.SPEC_DATA).getJSONObject(WorkflowConstants.ADDON);
 									lOrderItem.setBidAddonDisplay(lAddonDisplay.toJSONArray(lAddonDisplay.names()));
 								}
-								//GEMFMT-2279 changes end.
+								/* GEMFMT-2279 changes END */
 							}
 						}
 					}

@@ -127,16 +127,10 @@ public class OrderItem extends Entity {
 	private JsonArray displayAddon;
 	@SerializedName("tender_gst_data")
 	private TenderGstData tenderGstData;
-	//GEMFMT-2279
+	//GEMFMT-2279 STARTS
 	private JSONArray bidAddonDisplay;
+	//GEMFMT-2279 END
 	
-	public JSONArray getBidAddonDisplay() {
-		return bidAddonDisplay;
-	}
-
-	public void setBidAddonDisplay(JSONArray bidAddonDisplay) {
-		this.bidAddonDisplay = bidAddonDisplay;
-	}
 	
 	public TenderGstData getTenderGstData() {
 		return tenderGstData;
@@ -788,6 +782,17 @@ public class OrderItem extends Entity {
 	public void setInvoicingParam(JsonElement invoicingParam) {
 		this.invoicingParam = invoicingParam;
 	}
+	
+	//GEMFMT-2279 changes START
+	public JSONArray getBidAddonDisplay() {
+		return bidAddonDisplay;
+	}
+	
+	public void setBidAddonDisplay(JSONArray bidAddonDisplay) {
+		this.bidAddonDisplay = bidAddonDisplay;
+	}
+	//GEMFMT-2279 changes END
+
 
 	@Override
 	public String toString() {
