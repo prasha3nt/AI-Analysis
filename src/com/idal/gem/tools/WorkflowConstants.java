@@ -422,6 +422,10 @@ public class WorkflowConstants {
 	
 	public static final String BILLING_ADDRESS_STATE = "billingAddressStates";
 	/* END changes for E-Invoice functionality - GEMFMT-2301 */
+	
+	/*START changes for GEMFMT-2279*/
+	public static final String SPEC_DATA = "spec_data";
+	/*END changes for GEMFMT-2279*/
 	private WorkflowConstants() {
 
 	}

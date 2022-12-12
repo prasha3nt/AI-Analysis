@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.json.JSONArray;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.annotations.SerializedName;
@@ -125,7 +127,16 @@ public class OrderItem extends Entity {
 	private JsonArray displayAddon;
 	@SerializedName("tender_gst_data")
 	private TenderGstData tenderGstData;
+	//GEMFMT-2279
+	private JSONArray bidAddonDisplay;
 	
+	public JSONArray getBidAddonDisplay() {
+		return bidAddonDisplay;
+	}
+
+	public void setBidAddonDisplay(JSONArray bidAddonDisplay) {
+		this.bidAddonDisplay = bidAddonDisplay;
+	}
 	
 	public TenderGstData getTenderGstData() {
 		return tenderGstData;
@@ -810,7 +821,7 @@ public class OrderItem extends Entity {
 				+ totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" + isPvcEnable
 				+ ", railwayExtraParams=" + railwayExtraParams + ", svcEnable=" + svcEnable + ", isSvcEnable="
 				+ isSvcEnable + ", invoicingParam=" + invoicingParam + ", displayAddon=" + displayAddon
-				+ ", tenderGstData=" + tenderGstData + "]";
+				+ ", tenderGstData=" + tenderGstData + ", bidAddonDisplay="+ bidAddonDisplay +"]";
 	}
 
 //	@Override
