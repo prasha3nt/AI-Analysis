@@ -111,4 +111,14 @@ public class IncidentManagementService {
 		return lResponse.toString();
 	}
 	
+	@POST
+	@Path("/getCracDetailsByInvoiceNumber")
+	public String getCracDetailsByInvoiceNumber(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getCracDetailsByInvoiceNumber pRequest: %s", pRequest);
+		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
+		JSONObject lResponse = lIncidentServiceImpl.getCracDetailsByInvoiceNumber(pRequest);
+		LoggerUtility.printDebugLog(LOGGER, "leaving getCracDetailsByInvoiceNumber with lResponse: %s", lResponse); 
+		return lResponse.toString();
+	}
+	
 }

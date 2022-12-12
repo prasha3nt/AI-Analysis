@@ -46,6 +46,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.google.common.collect.Lists;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -1366,104 +1367,236 @@ public class OrderServiceImpl implements IOrderService {
 	@Override
 	public JSONObject getOrders(String pOrderDetails) throws SystemException {
 		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getOrders :: pOrderDetails :: " + pOrderDetails);
+		    logger.debug("Entering in getOrders :: pOrderDetails :: " + pOrderDetails);
 		}
 		JSONObject response = new JSONObject();
 		JSONObject inputObj = null;
 		JSONArray filterObj = null;
+		String recordString = "";
 		StringBuilder orderQuery = new StringBuilder("select * from `order` ");
 		StringBuilder lOrderCountQuery = new StringBuilder("select * from `order` ");
+		StringBuilder lbuyerCountQuery = new StringBuilder("select a.* from `order` ");
+		boolean lSearchOrderFlag = false;
+		int totalNoOfRecords = 0;
+		String columnName = "";
+        String operator = "";
+        String columnValue = "";
+		List < Order > lOrderList;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		OrderServiceHelperImpl orderServiceHelperImpl = new OrderServiceHelperImpl();
 		if (pOrderDetails != null) {
-			try {
-				String start = "0";
-				String noOfRec = "10";
-				String sellerId = "-1";
-				String organizationId = "-1";
-				String lOrganizationId = "-1";
-				inputObj = new JSONObject(pOrderDetails);
-				filterObj = inputObj.getJSONArray("filters");
-				if (filterObj.length() > 0) {
-					orderQuery.append("where ");
-					lOrderCountQuery.append("where ");
-				}
-				for (int i = 0; i < filterObj.length(); i++) {
-					JSONObject jsonObj = filterObj.getJSONObject(i);
-					String columnName = jsonObj.getString("columnname");
-					String operator = jsonObj.getString("operator");
-					String columnValue = jsonObj.getString("columnvalue");
-					if (columnName.equals("organization_id") && StringUtils.isNotBlank(columnValue))
-						lOrganizationId = columnValue;
-					String dataType = "String";
-					if (jsonObj.has("dataType") && dataType.equalsIgnoreCase("String")) {
-						columnValue = "'" + columnValue + "'";
-					} else {
-						columnValue = "'" + columnValue + "'";
-					}
-					String connector = "";
-					if (jsonObj.has("connector") && jsonObj.getString("connector") != null)
-						connector = jsonObj.getString("connector");
-					orderQuery.append(" " + columnName + " " + operator + " " + columnValue + " " + connector);
-					lOrderCountQuery.append(" " + columnName + " " + operator + " " + columnValue + " " + connector);
-				}
-				lOrderCountQuery.append(" and wfStage != 'ContractChangeRequested'");
-				orderQuery.append(" and wfStage != 'ContractChangeRequested'");
-				if (inputObj.has("start")) {
-					start = String.valueOf(inputObj.getInt("start"));
-				}
-				if (inputObj.has("noofRecords") && inputObj.getInt("noofRecords") > 0) {
-					noOfRec = String.valueOf(inputObj.getInt("noofRecords"));
-				}
+		    try {
+		        String start = "0";
+		        String noOfRec = "10";
+		        String orderByDesc = "DESC";
+		        List < String > subCont = new ArrayList < String > ();
+		        String sellerId = "-1";
+		        String organizationId = "-1";
+		        String lOrganizationId = "-1";
+		        String buyerdepartmentName = " ";
+		        inputObj = new JSONObject(pOrderDetails);
+		        filterObj = inputObj.getJSONArray("filters");
+		        for (int i = 0; i < filterObj.length(); i++) {
+		            JSONObject jsonObj = filterObj.getJSONObject(i);
+		             columnName = jsonObj.getString("columnname");
+		             operator = jsonObj.getString("operator");
+		             columnValue = jsonObj.getString("columnvalue");
+		            if (columnName.equals("buyer_departmentName") && StringUtils.isNotBlank(columnValue)) {
+		                lSearchOrderFlag = true;
+		                lbuyerCountQuery.append("a INNER JOIN buyer b on a.contract_number = b.contract_number ");
+		            }
 
-				if (inputObj.has("organization_id")) {
-					organizationId = inputObj.getString("organization_id");
-				}
-				if (inputObj.has("sellerId")) {
-					sellerId = inputObj.getString("sellerId");
-				}
-				if (logger.isDebugEnabled())
-					logger.debug("OrderCountQuery =" + lOrderCountQuery.toString());
-				int totalNoOfRecords = lmDataAccessObject.getNoOfRecords(lOrderCountQuery.toString());
-				List<Order> lOrderList = fetchOrdersfromDB(start, noOfRec, orderQuery.toString());
-				if (lOrderList != null) {
-					Type listType = new TypeToken<List<Order>>() {
-					}.getType();
-					GsonBuilder gsonBuilder = new GsonBuilder();
-					gsonBuilder.registerTypeAdapter(Amount.class, amountSerializer);
-					Gson lgson = gsonBuilder.setDateFormat(WorkflowConstants.DATE_FORMAT).create();
-					String orderStr = lgson.toJson(lOrderList, listType);
-					JSONArray lJsonArray = new JSONArray(orderStr);
-					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					response.put("totalNoOfRecords", totalNoOfRecords);
-					response.put("data", lJsonArray);
-					response.put("NoOfRecords", lJsonArray.length());
-					response.put("OrderExpireDuration", ConfigReader.getProperty("orderExpirePeriod"));
-					response.put("PaymentEnabled", ConfigReader.getProperty("PAYMENT_ENABLED"));
-					response.put("LoggingEnabled", ConfigReader.getProperty("LOGGING_ENABLED"));
 
-				} else {
-					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					response.put(WorkflowConstants.RESPONSE_MESSAGE, "Order id not found");
-				}
-			} catch (JSONException jse) {
-				logger.fatal("JSONException in getOrder ::", jse);
-				throw new SystemException("100", jse);
-			} catch (Exception jse) {
-				logger.fatal("Exception in getOrder ::", jse);
-				throw new SystemException("100", jse);
-			} finally {
-				try {
-					if (lmDataAccessObject.getConnection() != null) {
-						lmDataAccessObject.getConnection().close();
-						lmDataAccessObject.setConnection(null);
-					}
-				} catch (Exception e) {
-					logger.fatal("JSONException in closing connnection ::", e);
-				}
-			}
+		            if (columnName.equals("title") && StringUtils.isNotBlank(columnValue)) {
+		                lSearchOrderFlag = true;
+		                lbuyerCountQuery.append("a INNER JOIN orderitem b on a.contract_number = b.contract_number ");
+		            }
+
+		            if (columnName.equals("confirmed_at") && StringUtils.isNotBlank(columnValue)) {
+		                orderByDesc = "ASC";
+		            }
+
+		        }
+
+		        if (filterObj.length() > 0) {
+
+		            orderQuery.append("where ");
+		            lOrderCountQuery.append("where ");
+		            lbuyerCountQuery.append("where ");
+		        }
+		        if (lSearchOrderFlag) {
+		            for (int i = 0; i < filterObj.length(); i++) {
+		                JSONObject jsonObj = filterObj.getJSONObject(i);
+		                columnName = jsonObj.getString("columnname");
+		                operator = jsonObj.getString("operator");
+		                columnValue = jsonObj.getString("columnvalue");
+		                if (columnName.equals("organization_id") && StringUtils.isNotBlank(columnValue))
+		                    lOrganizationId = columnValue;
+		                if (columnName.equals("offering_type") && StringUtils.isNotBlank(columnValue))
+		                    columnName = "a.".concat(columnName);
+		                String dataType = "String";
+		                if (jsonObj.has("dataType") && dataType.equalsIgnoreCase("String")) {
+		                    columnValue = "'" + columnValue + "'";
+		                } else {
+		                    columnValue = "'" + columnValue + "'";
+		                }
+		                String connector = "";
+		                if (jsonObj.has("connector") && jsonObj.getString("connector") != null)
+		                    connector = jsonObj.getString("connector");
+		                lbuyerCountQuery.append(" ");
+		                lbuyerCountQuery.append(columnName);
+		                lbuyerCountQuery.append(" ");
+		                lbuyerCountQuery.append(operator);
+		                lbuyerCountQuery.append(" ");
+		                lbuyerCountQuery.append(columnValue);
+		                lbuyerCountQuery.append(" ");
+		                lbuyerCountQuery.append(connector);
+		            }
+		            lbuyerCountQuery.append(" and a.wfStage != 'ContractChangeRequested'");
+		            lbuyerCountQuery.append(" ORDER by confirmed_at ");
+		            lbuyerCountQuery.append(orderByDesc);
+
+		        } else {
+		            for (int i = 0; i < filterObj.length(); i++) {
+		                JSONObject jsonObj = filterObj.getJSONObject(i);
+		                 columnName = jsonObj.getString("columnname");
+		                 operator = jsonObj.getString("operator");
+		                 columnValue = jsonObj.getString("columnvalue");
+		                if (columnName.equals("organization_id") && StringUtils.isNotBlank(columnValue))
+		                    lOrganizationId = columnValue;
+		                String dataType = "String";
+		                if (jsonObj.has("dataType") && dataType.equalsIgnoreCase("String")) {
+		                    columnValue = "'" + columnValue + "'";
+		                } else {
+		                    columnValue = "'" + columnValue + "'";
+		                }
+		                if (columnName.equals("buying_mode") && columnValue.equals("'%RA%'")) {
+		                    operator = "IN";
+		                    columnValue = "('RA','softbid')";
+		                }
+		                String connector = "";
+		                if (jsonObj.has("connector") && jsonObj.getString("connector") != null)
+		                    connector = jsonObj.getString("connector");
+		                lOrderCountQuery.append(" ");
+		                lOrderCountQuery.append(columnName);
+		                lOrderCountQuery.append(" ");
+		                lOrderCountQuery.append(operator);
+		                lOrderCountQuery.append(" ");
+		                lOrderCountQuery.append(columnValue);
+		                lOrderCountQuery.append(" ");
+		                lOrderCountQuery.append(connector);
+		            }
+		            lOrderCountQuery.append(" and wfStage != 'ContractChangeRequested'");
+		            lOrderCountQuery.append(" ORDER by confirmed_at ");
+		            lOrderCountQuery.append(orderByDesc);
+		        }
+		        if (inputObj.has("start")) {
+		            start = String.valueOf(inputObj.getInt("start"));
+		        }
+		        if (inputObj.has("noofRecords") && inputObj.getInt("noofRecords") > 0) {
+		            noOfRec = String.valueOf(inputObj.getInt("noofRecords"));
+		        }
+
+		        if (inputObj.has("organization_id")) {
+		            organizationId = inputObj.getString("organization_id");
+		        }
+		        if (inputObj.has("sellerId")) {
+		            sellerId = inputObj.getString("sellerId");
+		        }
+		        if (logger.isDebugEnabled())
+		            logger.debug("OrderCountQuery =" + lOrderCountQuery.toString());
+		        if (lSearchOrderFlag) {
+		            try {
+		               // List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lbuyerCountQuery.toString());
+		            	List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lbuyerCountQuery.toString());
+		                totalNoOfRecords = noOfContractRecord.size();
+		                int noOfRecord = inputObj.getInt("start") + 10;
+		                if (noOfRecord > totalNoOfRecords)
+		                    noOfRecord = totalNoOfRecords;
+		                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord); 
+		                recordString = subCont.toString().replace("[", "(").replace("]", ")");
+		            } catch (IndexOutOfBoundsException e) {
+		                logger.fatal("IndexOutOfBoundException in getOrder ::", e);
+		            } catch (IllegalArgumentException e) {
+		                logger.fatal("Exception in getOrder ::", e);
+		            } finally {
+		                try {
+		                    if (lmDataAccessObject.getConnection() != null) {
+		                        lmDataAccessObject.getConnection().close();
+		                        lmDataAccessObject.setConnection(null);
+		                    }
+		                } catch (Exception e) {
+		                    logger.fatal("JSONException in closing connnection ::", e);
+		                }
+		            }
+		        } else {
+		            try {
+		                List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lOrderCountQuery.toString());
+		                totalNoOfRecords = noOfContractRecord.size();
+		                int noOfRecord = inputObj.getInt("start") + 10;
+		                if (noOfRecord > totalNoOfRecords)
+		                    noOfRecord = totalNoOfRecords;
+		                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord);
+		                recordString = subCont.toString().replace("[", "(").replace("]", ")");
+		               
+		            } catch (IndexOutOfBoundsException e) {
+		                logger.fatal("IndexOutOfBoundException in getOrder ::", e);
+		            } catch (IllegalArgumentException e) {
+		                logger.fatal("Exception in getOrder ::", e);
+		            } finally {
+		                try {
+		                    if (lmDataAccessObject.getConnection() != null) {
+		                        lmDataAccessObject.getConnection().close();
+		                        lmDataAccessObject.setConnection(null);
+		                    }
+		                } catch (Exception e) {
+		                    logger.fatal("JSONException in closing connnection ::", e);
+		                }
+		            }
+		        }
+		        orderQuery.append("contract_number IN ");
+		        orderQuery.append(recordString);
+		        orderQuery.append(" GROUP BY confirmed_at");
+		        orderQuery.append(" ORDER BY confirmed_at ");
+		        orderQuery.append(orderByDesc);
+		        lOrderList = fetchOrdersfromDB(start, noOfRec, orderQuery.toString());
+		        if (lOrderList != null) {
+		            Type listType = new TypeToken < List < Order >> () {}.getType();
+		            GsonBuilder gsonBuilder = new GsonBuilder();
+		            gsonBuilder.registerTypeAdapter(Amount.class, amountSerializer);
+		            Gson lgson = gsonBuilder.setDateFormat(WorkflowConstants.DATE_FORMAT).create();
+		            String orderStr = lgson.toJson(lOrderList, listType);
+		            JSONArray lJsonArray = new JSONArray(orderStr);
+		            response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+		            response.put("totalNoOfRecords", totalNoOfRecords);
+		            response.put("data", lJsonArray);
+		            response.put("NoOfRecords", lJsonArray.length());
+		            response.put("OrderExpireDuration", ConfigReader.getProperty("orderExpirePeriod"));
+		            response.put("PaymentEnabled", ConfigReader.getProperty("PAYMENT_ENABLED"));
+		            response.put("LoggingEnabled", ConfigReader.getProperty("LOGGING_ENABLED"));
+		        } else {
+		            response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+		            response.put(WorkflowConstants.RESPONSE_MESSAGE, "Order id not found");
+		        }
+		    } catch (JSONException jse) {
+		        logger.fatal("JSONException in getOrder ::", jse);
+		        throw new SystemException("100", jse);
+		    } catch (Exception jse) {
+		        logger.fatal("Exception in getOrder ::", jse);
+		        throw new SystemException("100", jse);
+		    } finally {
+		        try {
+		            if (lmDataAccessObject.getConnection() != null) {
+		                lmDataAccessObject.getConnection().close();
+		                lmDataAccessObject.setConnection(null);
+		            }
+		        } catch (Exception e) {
+		            logger.fatal("JSONException in closing connnection ::", e);
+		        }
+		    }
 		}
 		if (logger.isDebugEnabled()) {
-			logger.debug("leaving getOrders :: response :: ");
+		    logger.debug("leaving getOrders :: response :: ");
 		}
 		return response;
 	}
@@ -2818,8 +2951,9 @@ public class OrderServiceImpl implements IOrderService {
 		return lOrder;
 	}
 
-	private List<Order> fetchOrdersfromDB(String pStartNumber, String pNoOfRecords, String pOrderQuery)
+	private List<Order> fetchOrdersfromDB_BACKUP(String pStartNumber, String pNoOfRecords, String pOrderQuery)
 			throws SystemException {
+		//This file is not in use backup for fetchOrdersfromDB
 		if (logger.isDebugEnabled()) {
 			logger.debug("Entering in fetchOrdersfromDB :: startNumber :: " + pStartNumber + " :: noOfRecords ::"
 					+ pNoOfRecords);
@@ -2836,7 +2970,7 @@ public class OrderServiceImpl implements IOrderService {
 					"select  A.*,B.*,C.*,D.*,A.start_date as order_start_date, A.end_date as order_end_date,A.totalValue as orderTotalValue,A.offering_type as orderOfferingType,B.offering_type as itemOfferingType,"
 							+ "A.version as order_version,B.version as order_item_version,A.totalCurrency as orderTotalCurrency,B.totalValue as itemTotalValue,B.totalCurrency as itemTotalCurrency,"
 							+ "B.quantity as itemQuantity,(select count(*) as total_no_consignee from consignee where contract_number=A.contract_number) as total_no_consignee,A.order_source as order_source"
-							+ " from (" + pOrderQuery + " ORDER by confirmed_at DESC LIMIT " + pStartNumber + ","
+							+ " from (" + pOrderQuery + " LIMIT " + pStartNumber + ","
 							+ pNoOfRecords + ") A ");
 			lStrBuilderQuery.append("INNER JOIN orderItem B ON A.contract_number = B.contract_number ");
 			lStrBuilderQuery.append("INNER JOIN buyer C ON A.contract_number = C.contract_number ");
@@ -3179,6 +3313,385 @@ public class OrderServiceImpl implements IOrderService {
 		return lListOrders;
 	}
 
+	
+	
+	private List<Order> fetchOrdersfromDB(String pStartNumber, String pNoOfRecords, String pOrderQuery)
+			throws SystemException {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in fetchOrdersfromDB :: startNumber :: " + pStartNumber + " :: noOfRecords ::"
+					+ pNoOfRecords);
+		}
+		Connection lConnection = null;
+		PreparedStatement lPreparedStatement = null;
+		ResultSet lResultSet = null;
+		List<Order> lListOrders = new ArrayList<Order>();
+		LinkedHashMap<String, Order> lOrders = new LinkedHashMap<String, Order>();
+		HashMap<String, OrderItem> lOrderItems = new HashMap<String, OrderItem>();
+		StringBuilder lStrBuilderQuery = new StringBuilder();
+		try {
+			lStrBuilderQuery.append(
+					"select  A.*,B.*,C.*,D.*,A.start_date as order_start_date, A.end_date as order_end_date,A.totalValue as orderTotalValue,A.offering_type as orderOfferingType,B.offering_type as itemOfferingType,"
+							+ "A.version as order_version,B.version as order_item_version,A.totalCurrency as orderTotalCurrency,B.totalValue as itemTotalValue,B.totalCurrency as itemTotalCurrency,"
+							+ "B.quantity as itemQuantity,(select count(*) as total_no_consignee from consignee where contract_number=A.contract_number) as total_no_consignee,A.order_source as order_source"
+							+ " from (" + pOrderQuery + " ) A ");
+			lStrBuilderQuery.append("INNER JOIN orderItem B ON A.contract_number = B.contract_number ");
+			lStrBuilderQuery.append("INNER JOIN buyer C ON A.contract_number = C.contract_number ");
+			lStrBuilderQuery.append("INNER JOIN seller D ON A.contract_number = D.contract_number ");
+//			lStrBuilderQuery.append("INNER JOIN (select contract_number ,count(*) as total_no_consignee from consignee group by contract_number) E ON E.contract_number = A.contract_number");
+//			lStrBuilderQuery.append(" ORDER BY A.confirmed_at DESC");
+			if (logger.isDebugEnabled())
+				logger.debug("GetOrders Final Query" + lStrBuilderQuery.toString());
+			lConnection = ServiceUtil.getInstance().getConnection();
+			lPreparedStatement = lConnection.prepareStatement(lStrBuilderQuery.toString());
+
+			// stmt.setInt(1, pOrderId);
+			lResultSet = lPreparedStatement.executeQuery();
+			while (lResultSet.next()) {
+				Order lOrder = new Order();
+				String lOrderNumber = lResultSet.getString("contract_number");
+				if (lOrders.get(lOrderNumber) == null) {
+					lOrder = new Order();
+					lOrder.setNumber(lResultSet.getString("contract_number"));
+					lOrder.setContract(new Contract());
+					lOrder.getContract().setNumber(lResultSet.getString("contract_number"));
+					lOrder.getContract().setEncodedNumber(EncryptionUtility.doBase64Encode(AESUtility
+							.doEncrypt(lOrderNumber, ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"))));
+					lOrder.getContract().setStart_date(lResultSet.getTimestamp("order_start_date"));
+					lOrder.getContract().setEnd_date(lResultSet.getTimestamp("order_end_date"));
+					lOrder.setConfirmedAt(lResultSet.getTimestamp("confirmed_at"));
+					lOrder.setStatus(lResultSet.getString("status"));
+					lOrder.setEmail(lResultSet.getString("email"));
+					lOrder.setMaxDeliveryDate(lResultSet.getDate("maxDeliveryDate"));
+					lOrder.setpurchaseMessages(
+							StringUtils.getListFrmComaSepString(lResultSet.getString("purchaseMessages")));
+					lOrder.setPhoneNumber(lResultSet.getInt("phoneNumber"));
+					lOrder.setPromotionAmount(new Amount());
+					lOrder.getPromotionAmount().setValue((lResultSet.getBigDecimal("promotionAmountValue")));
+					lOrder.getPromotionAmount().setCurrency(lResultSet.getString("promotionAmountCurrency"));
+					lOrder.setSiteStatus(lResultSet.getString("siteStatus"));
+					lOrder.setSubscriptionPaymentPurchase(
+							new Boolean(lResultSet.getString("isSubscriptionPaymentPurchase")));
+					lOrder.setInstructions(lResultSet.getString("instructions"));
+					lOrder.setTotal(new Amount());
+					lOrder.getTotal().setValue(lResultSet.getBigDecimal("orderTotalValue"));
+					lOrder.getTotal().setCurrency(lResultSet.getString("orderTotalCurrency"));
+					lOrder.setMinDeliveryDate(lResultSet.getDate("minDeliveryDate"));
+					lOrder.setDeliveryDate(lResultSet.getDate("deliveryDate"));
+					lOrder.setPaymentMethodsUsed(
+							StringUtils.getListFrmComaSepString(lResultSet.getString("paymentMethodsUsed")));
+					lOrder.setShippingCharge(new Amount());
+					lOrder.getShippingCharge().setValue(lResultSet.getBigDecimal("shippingChargeValue"));
+					lOrder.getShippingCharge().setCurrency(lResultSet.getString("shippingChargeCurrency"));
+					lOrder.setTotalQuantity(0);
+					lOrder.setBuying_mode(lResultSet.getString("buying_mode"));
+					lOrder.setPanNumber(lResultSet.getString("pan_number"));
+					lOrder.setComments(lResultSet.getString("comments"));
+					lOrder.setDemandId(lResultSet.getString("demandId"));
+					lOrder.setDemandNo(lResultSet.getString("demandNo"));
+					lOrder.setDdoId(lResultSet.getInt("ddoId"));
+					lOrder.setDdoCode(lResultSet.getString("ddoCode"));
+					lOrder.setPurchaseId(lResultSet.getInt("purchaseId"));
+					lOrder.setPayAuthorityId(lResultSet.getInt("payAuthorityId"));
+					lOrder.setPaymentFlag(lResultSet.getInt("paymentFlag"));
+					lOrder.setAcceptanceDate(lResultSet.getDate("acceptanceDate"));
+					lOrder.setExpireDate(lResultSet.getDate("expireDate"));
+					lOrder.setExtensionDate(lResultSet.getDate("extensionDate"));
+					lOrder.setRejectionDate(lResultSet.getDate("rejectedDate"));
+					lOrder.setRejectionReason(lResultSet.getString("rejectedReason"));
+					lOrder.setWfStage(lResultSet.getString("wfStage"));
+					lOrder.setWfStatus(lResultSet.getString("wfStatus"));
+					if (StringUtils.isNotBlank(lResultSet.getString("wfAction")))
+						lOrder.setWfAction(lResultSet.getString("wfAction"));
+					else
+						lOrder.setWfAction("-1");
+					lOrder.setStageCaption(lResultSet.getString("stageCaption"));
+					lOrder.setStatusCaption(lResultSet.getString("statusCaption"));
+					lOrder.setProject(lResultSet.getString("project"));
+					lOrder.setCreateOn(lResultSet.getTimestamp("createOn"));
+					lOrder.setLastUpdatedOn(lResultSet.getTimestamp("lastUpdatedOn"));
+					lOrder.setMakerId(lResultSet.getString("makerId"));
+					lOrder.setCheckerId(lResultSet.getString("checkerId"));
+					lOrder.setNoOfConsignees(lResultSet.getString("total_no_consignee"));
+					lOrder.setOffering_type(lResultSet.getString("orderOfferingType"));
+					lOrder.setVersion(lResultSet.getString("order_version"));
+					lOrder.setPaymentId(lResultSet.getString("payment_id"));
+					lOrder.setPaymentTransactionCharge(lResultSet.getBigDecimal("payment_transaction_charges"));
+					if (lResultSet.getString("tender_details") != null) {
+						lOrder.setTender_details(new JsonParser().parse(lResultSet.getString("tender_details")));
+					}
+					String lAmendmentPurchaseNumber = lResultSet.getString("amended_purchase_number");
+					lOrder.setAmendment(new Amendment());
+					lOrder.getAmendment().setAmended_purchase_number(lAmendmentPurchaseNumber);
+					lOrder.getAmendment().setEncodedNumber(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(
+							lAmendmentPurchaseNumber, ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"))));
+					lOrder.getAmendment().setOriginalContractUrl(lResultSet.getString("original_contract_url"));
+					lOrder.getAmendment().setAmendment_type(lResultSet.getString("amendment_type"));
+					lOrder.setFreightChargesLimit(new Amount());
+					lOrder.getFreightChargesLimit().setValue(lResultSet.getBigDecimal("freightChargeslimitValue"));
+					lOrder.getFreightChargesLimit().setCurrency(lResultSet.getString("freightChargeslimitCurrency"));
+					String lTransactionCutChargeLimit = ConfigReader.getProperty("transactionCutChargeLimit");
+					if (lOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1) {
+						lOrder.setRemainingExpireDuration("-1");
+					} else {
+						lOrder.setRemainingExpireDuration(this.getRemainingHoursByDate(lOrder.getCreateOn()));
+					}
+					lOrder.setIsSlabWiseTcApplicable(lResultSet.getString("is_slab_wise_tc_applicable"));
+					lOrder.setNewContractEndDate((lResultSet.getTimestamp("new_contract_end_date")));
+					lOrder.setIsSellerAmcPending(
+							(boolean) new RevenueServiceImpl()
+									.isSellerAmcPending(lOrder.getPanNumber(),
+											DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()))
+									.get("result") ? "YES" : "NO");
+					if (lResultSet.getString("order_source") != null
+							&& !lResultSet.getString("order_source").equals("")) {
+						lOrder.setAud(lResultSet.getString("order_source"));
+					}
+
+					Seller lSeller = new Seller();
+					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
+					lSeller.setName(lResultSet.getString("seller_name"));
+					lSeller.setNickName(lResultSet.getString("seller_nickName"));
+					lSeller.setMobile(lResultSet.getString("seller_phone_number"));
+					lSeller.setZip(lResultSet.getString("seller_zip"));
+					lSeller.setEmail(lResultSet.getString("seller_email"));
+					lSeller.setLandline(lResultSet.getString("seller_landline"));
+					lSeller.setCountry(lResultSet.getString("seller_country"));
+					lSeller.setState(lResultSet.getString("seller_state"));
+					lSeller.setAddress(lResultSet.getString("seller_address"));
+					lSeller.setLandmark(lResultSet.getString("seller_landmark"));
+					lSeller.setCity(lResultSet.getString("seller_city"));
+					lSeller.setBankAccountNo(lResultSet.getString("seller_bankAccountNo"));
+					lSeller.setIFSCCode(lResultSet.getString("seller_IFSCCode"));
+					lSeller.setGSTIN(lResultSet.getString("seller_GSTIN"));
+					lSeller.setOrganizationId(lResultSet.getString("organization_id"));
+					lOrder.setSeller(lSeller);
+
+					Buyer lBuyer = new Buyer();
+					lBuyer.setBuyerParentId(lResultSet.getString("buyer_parent_id"));
+					lBuyer.setArxUserId(lResultSet.getString("buyer_arx_user_id"));
+					lBuyer.setPostId(lResultSet.getString("buyer_post_id"));
+					lBuyer.setName(lResultSet.getString("buyer_name"));
+					lBuyer.setNickName(lResultSet.getString("buyer_nickName"));
+					lBuyer.setMobile(lResultSet.getString("buyer_phone_number"));
+					lBuyer.setZip(lResultSet.getString("buyer_zip"));
+					lBuyer.setEmail(lResultSet.getString("buyer_email"));
+					lBuyer.setLandline(lResultSet.getString("buyer_landline"));
+					lBuyer.setCountry(lResultSet.getString("buyer_country"));
+					lBuyer.setState(lResultSet.getString("buyer_state"));
+					lBuyer.setAddress(lResultSet.getString("buyer_address"));
+					lBuyer.setLandmark(lResultSet.getString("buyer_landmark"));
+					lBuyer.setCity(lResultSet.getString("buyer_city"));
+					lBuyer.setBankAccountNo(lResultSet.getString("buyer_bankAccountNo"));
+					lBuyer.setIFSCCode(lResultSet.getString("buyer_IFSCCode"));
+					lBuyer.setGstin(lResultSet.getString("buyer_GSTIN"));
+					lBuyer.setOrganizationName(lResultSet.getString("buyer_organizationName"));
+					lBuyer.setDepartmentName(lResultSet.getString("buyer_departmentName"));
+					lBuyer.setBuyerMinistry(lResultSet.getString("buyer_ministry"));
+					lBuyer.setBuyerOfficeZone(lResultSet.getString("buyer_office_zone"));
+					// Buyer Rating start
+					lBuyer.setBuyerRating(new BuyerRating());
+					String lColorNumber = lResultSet.getString("crac_70_status");
+					lBuyer.getBuyerRating().setColorNumber(lColorNumber);
+					String lColorName = StringUtils.getColorByNumber(lColorNumber);
+					if (StringUtils.isNotBlank(lColorNumber) && lColorNumber.equals("0"))
+						lBuyer.getBuyerRating().setIconRequired(true);
+					lBuyer.getBuyerRating().setCrac70Status(lColorName);
+					lBuyer.getBuyerRating().setCrac70Count(lResultSet.getString("crac_70_count"));
+					lBuyer.setBuyerDesignation(lResultSet.getString("buyer_designation"));
+					lOrder.setBuyer(lBuyer);
+				} else {
+					lOrder = lOrders.get(lOrderNumber);
+				}
+				String orderItemHashMapKey = lOrderNumber + "-" + lResultSet.getString("id");
+				String orderItemId = lResultSet.getString("id");
+				if (lOrderItems.get(orderItemHashMapKey) == null) {
+					OrderItem lOrderItem = new OrderItem();
+					lOrderItem.setItemId(lResultSet.getString("id"));
+					lOrderItem.setGiftWrap(new Boolean(lResultSet.getString("giftWrap")));
+					lOrderItem.setGiftWrapCharge(new Amount());
+					lOrderItem.getGiftWrapCharge().setValue(lResultSet.getBigDecimal("giftWrapChargeValue"));
+					lOrderItem.getGiftWrapCharge().setCurrency(lResultSet.getString("giftWrapChargeCurrency"));
+					lOrderItem.setExternalOrderItemId(lResultSet.getString("externalOrderItemId"));
+					lOrderItem.setBagId(lResultSet.getString("bagId"));
+					lOrderItem.setTogetherId(lResultSet.getString("togetherId"));
+					lOrderItem.setMaxDeliveryDate(lResultSet.getDate("max_delivery_date"));
+					lOrderItem.setDeliveryEstimate(lResultSet.getDate("delivery_estimate"));
+					lOrderItem.setItemAddedAt(lResultSet.getDate("item_added_at"));
+					lOrderItem.setWebSellingPrice(new Amount());
+					lOrderItem.getWebSellingPrice().setValue(lResultSet.getBigDecimal("webSellingPriceValue"));
+					lOrderItem.getWebSellingPrice().setCurrency(lResultSet.getString("webSellingPriceCurrency"));
+					lOrderItem.setQuantity(lResultSet.getInt("quantity"));
+					int lOrderQuantity = lOrder.getTotalQuantity();
+					lOrderQuantity = lOrderQuantity + lOrderItem.getQuantity();
+					lOrder.setTotalQuantity(lOrderQuantity);
+					lOrderItem.setPromotions(StringUtils.getListFrmComaSepString(lResultSet.getString("promotions")));
+					lOrderItem.setUnitPrice(new Amount());
+					lOrderItem.getUnitPrice().setValue(lResultSet.getBigDecimal("unit_price_value"));
+					lOrderItem.getUnitPrice().setCurrency(lResultSet.getString("unit_price_currency"));
+					lOrderItem.setPromotionAmount(new Amount());
+					lOrderItem.getPromotionAmount().setValue((lResultSet.getBigDecimal("promotionAmountValue")));
+					lOrderItem.getPromotionAmount().setCurrency(lResultSet.getString("promotionAmountCurrency"));
+					lOrderItem.setBuyable(lResultSet.getString("isBuyable"));
+					lOrderItem.setTaxCharge(new Amount());
+					lOrderItem.getTaxCharge().setValue((lResultSet.getBigDecimal("taxChargeValue")));
+					lOrderItem.getTaxCharge().setCurrency(lResultSet.getString("taxChargeCurrency"));
+					lOrderItem.setCodAvailable(lResultSet.getString("isCodAvailable"));
+					lOrderItem.setGiftMessage(lResultSet.getString("giftMessage"));
+					lOrderItem.setSubscribable(new Boolean(lResultSet.getString("subscribable")));
+					lOrderItem.setBasePrice(new Amount());
+					lOrderItem.getBasePrice().setValue(lResultSet.getBigDecimal("base_price_value"));
+					lOrderItem.getBasePrice().setCurrency(lResultSet.getString("base_price_currency"));
+					lOrderItem.setTotal(new Amount());
+					lOrderItem.getTotal().setValue((lResultSet.getBigDecimal("itemTotalValue")));
+					lOrderItem.getTotal().setCurrency(lResultSet.getString("itemTotalCurrency"));
+					lOrderItem.setWarranty(lResultSet.getString("warranty"));
+					lOrderItem.setTitle(lResultSet.getString("title"));
+					lOrderItem.setVariantId(lResultSet.getString("variant_id"));
+					lOrderItem.setMinDeliveryDate(lResultSet.getDate("min_delivery_date"));
+					lOrderItem.setDeliveryDate(lResultSet.getDate("delivery_date"));
+					lOrderItem.setImageUrl(lResultSet.getString("image_url"));
+					lOrderItem.setMaxAllowedQuantity(lResultSet.getInt("maxAllowedQuantity"));
+					lOrderItem.setShippingCharge(new Amount());
+					lOrderItem.getShippingCharge().setValue((lResultSet.getBigDecimal("shippingChargeValue")));
+					lOrderItem.getShippingCharge().setCurrency(lResultSet.getString("shippingChargeCurrency"));
+					lOrderItem.setPrimary(lResultSet.getString("isPrimary"));
+					lOrderItem.setVariantStatus(lResultSet.getString("variantStatus"));
+					lOrderItem.setCatalogId(lResultSet.getString("catalog_id"));
+					lOrderItem.setMinAllowedQuantity(lResultSet.getInt("minAllowedQuantity"));
+					if (StringUtils.isNotBlank(lResultSet.getString("dispatchedQty"))) {
+						lOrderItem.setDispatchedQuantity(lResultSet.getBigDecimal("dispatchedQty"));
+					} else {
+						lOrderItem.setDispatchedQuantity(new BigDecimal(WorkflowConstants.GEM_ZERO));
+					}
+					if (StringUtils.isNotBlank(lResultSet.getString("acceptedQty"))) {
+						lOrderItem.setAcceptedQuantity(lResultSet.getBigDecimal("acceptedQty"));
+					} else {
+						lOrderItem.setAcceptedQuantity(new BigDecimal(WorkflowConstants.GEM_ZERO));
+					}
+					if (StringUtils.isNotBlank(lResultSet.getString("rejectedQty"))) {
+						lOrderItem.setRejectedQuantity(lResultSet.getBigDecimal("rejectedQty"));
+					} else {
+						lOrderItem.setRejectedQuantity(new BigDecimal(WorkflowConstants.GEM_ZERO));
+					}
+					if (StringUtils.isNotBlank(lResultSet.getString("receivedQty"))) {
+						lOrderItem.setReceivedQuantity(lResultSet.getBigDecimal("receivedQty"));
+					} else {
+						lOrderItem.setReceivedQuantity(new BigDecimal(WorkflowConstants.GEM_ZERO));
+					}
+					lOrderItem.setHsn_code(lResultSet.getString("HSNCode"));
+					lOrderItem.setPdp_url(lResultSet.getString("PDPUrl"));
+					lOrderItem.setOffering_type(lResultSet.getString("itemOfferingType"));
+					if (lResultSet.getString("offer_params") != null) {
+						lOrderItem.setOffer_params(new JsonParser().parse(lResultSet.getString("offer_params")));
+					}
+					if (StringUtils.isNotBlank(lResultSet.getString("rate_sheet"))) {
+						JSONObject lRateSheetDataJson = new JSONObject(lResultSet.getString("rate_sheet"));
+						if (lRateSheetDataJson.has("rate_sheet_items")
+								&& lRateSheetDataJson.get("rate_sheet_items") != null
+								&& lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0).has("values")
+								&& lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0)
+										.getJSONArray("values") != null) {
+							JSONArray lValuesJsonArray = lRateSheetDataJson.getJSONArray("rate_sheet_items")
+									.getJSONObject(0).getJSONArray("values");
+							JSONArray lUpdatedValuesJsonArray = new JSONArray();
+							for (int i = 0; i < lValuesJsonArray.length(); i++) {
+								JSONObject lFilterJson = lValuesJsonArray.getJSONObject(i);
+								if (lFilterJson.has("type") && !lFilterJson.isNull("type") && lFilterJson.has("value")
+										&& !lFilterJson.isNull("value")) {
+									lUpdatedValuesJsonArray.put(lFilterJson);
+								}
+							}
+							lRateSheetDataJson.getJSONArray("rate_sheet_items").getJSONObject(0).put("values",
+									lUpdatedValuesJsonArray);
+						}
+						lOrderItem.setRate_sheet(new JsonParser().parse(lRateSheetDataJson.toString()));
+					}
+					if (lResultSet.getString("search_data") != null) {
+						JSONObject lSearchDataJson = new JSONObject(lResultSet.getString("search_data"));
+						if (lSearchDataJson.has("service_params") && lSearchDataJson.get("service_params") != null
+								&& lSearchDataJson.getJSONObject("service_params").has("filters")
+								&& lSearchDataJson.getJSONObject("service_params").getJSONArray("filters") != null) {
+							JSONArray lFilterJsonArray = lSearchDataJson.getJSONObject("service_params")
+									.getJSONArray("filters");
+							JSONArray lUpdatedFilterJsonArray = new JSONArray();
+							for (int i = 0; i < lFilterJsonArray.length(); i++) {
+								JSONObject lFilterJson = lFilterJsonArray.getJSONObject(i);
+								if (lFilterJson.has("type") && !lFilterJson.isNull("type") && lFilterJson.has("values")
+										&& !lFilterJson.isNull("values")) {
+									lUpdatedFilterJsonArray.put(lFilterJson);
+								}
+							}
+							lSearchDataJson.getJSONObject("service_params").put("filters", lUpdatedFilterJsonArray);
+						}
+						lOrderItem.setSearch_data(new JsonParser().parse(lSearchDataJson.toString()));
+					}
+					if (lResultSet.getString("billing_cycle") != null) {
+						lOrderItem.setBilling_cycle(lResultSet.getString("billing_cycle"));
+					}
+					if (lResultSet.getDate("service_start_date") != null) {
+						lOrderItem.setService_start_date(lResultSet.getDate("service_start_date"));
+					}
+					if (lResultSet.getDate("service_end_date") != null) {
+						lOrderItem.setService_end_date(lResultSet.getDate("service_end_date"));
+					}
+					// Add version at order item level
+					lOrderItem.setVersion(lResultSet.getString("order_item_version"));
+					lOrderItem.setIsFulfilmentRequired(lResultSet.getString("is_fulfilment_required"));
+					lOrderItem.setProductCategoryId(lResultSet.getString("product_category_id"));
+					lOrderItem.setDecimalQuantityEnabled(lResultSet.getBoolean("is_decimal_qty_enabled"));
+					lOrderItem.setFrieght_intensive(lResultSet.getBoolean("frieght_intensive"));
+					if (!lOrder.getShowFrieghtItensiveOption() && lOrderItem.isFrieght_intensive()) {
+						lOrder.setShowFrieghtItensiveOption(lOrderItem.isFrieght_intensive());
+					}
+					lOrderItems.put(orderItemHashMapKey, lOrderItem);
+					lOrder.addOrderItem(lOrderItem);
+				}
+
+				lOrders.put(lOrderNumber, lOrder);
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in fetchOrdersfromDB :: ", e);
+			throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
+		} finally {
+			try {
+				if (lResultSet != null) {
+					lResultSet.close();
+				}
+				if (lPreparedStatement != null) {
+					lPreparedStatement.close();
+				}
+				if (lConnection != null) {
+					lConnection.close();
+					lConnection = null;
+				}
+			} catch (Exception e) {
+				logger.fatal("Exception in fetchOrdersfromDB :: ", e);
+			}
+		}
+		lListOrders = new ArrayList<Order>(lOrders.values());
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving fetchOrdersfromDB :: lListOrders :: ");
+		}
+		return lListOrders;
+	}
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
 	public JSONObject updateAndRoute(Order pOrder) throws SystemException, JSONException {
 		if (logger.isDebugEnabled()) {
 			logger.debug("Entering in updateAndRoute :: pOrder :: " + pOrder);

@@ -1,5 +1,6 @@
 package com.idal.gem.service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -468,6 +469,50 @@ public class IncidentServiceImpl implements IIncidentService {
 		}
 
 		LoggerUtility.printDebugLog(LOGGER, "Leaving contractNumberNotRejected lResponse : %s", lResponse);
+		return lResponse;
+	}
+
+	@Override
+	public JSONObject getCracDetailsByInvoiceNumber(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getCracDetailsByInvoiceNumber pRequest: %s", pRequest);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final JSONObject lRequest = new JSONObject(pRequest);
+			final String lInvoiceNumber = lRequest.optString("invoice_number");
+			final String lContractNumber = lRequest.optString(LiteralConstants.CONTRACT_NUMBER);
+			final List<String> lQueryParam = new ArrayList<>();
+			if (StringUtils.isEmpty(lContractNumber) || StringUtils.isEmpty(lInvoiceNumber)) {
+				throw new SystemException("Invalid/Missing contract number, invoice number");
+			}
+			final String lQuery = QueryHelper.getQueryByName("select_crac_details_by_invoice_number");
+			lQueryParam.add(lInvoiceNumber);
+			lQueryParam.add(lContractNumber);
+			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lQuery, lQueryParam);
+			if (StringUtils.isNotEmpty(lDataList)) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				boolean isCracGenerated = StringUtils.isNotBlank((String) lDataList.get(0).get("crac_id"));
+				boolean isTotalQtyRejected = false;
+				lResponse.put("isCracGenerated", isCracGenerated);
+				if (isCracGenerated) {
+					BigDecimal lAcceptedQty = new BigDecimal((String) lDataList.get(0).get("acceptedQty"));
+					BigDecimal lRejectedQty = new BigDecimal((String) lDataList.get(0).get("rejectedQty"));
+					isTotalQtyRejected = lAcceptedQty.compareTo(lRejectedQty) == 0;
+				}
+				lResponse.put("isTotalQtyRejected", isTotalQtyRejected);
+			} else {
+				throw new SystemException(ErrorMessageConstants.DATA_NOT_FOUND_MSG);
+			}
+		} catch (SystemException | JSONException e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in getCracDetailsByInvoiceNumber :: ", e1);
+			}
+		}
+
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getCracDetailsByInvoiceNumber lResponse : %s", lResponse);
 		return lResponse;
 	}
 }
