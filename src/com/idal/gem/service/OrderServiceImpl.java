@@ -427,11 +427,6 @@ public class OrderServiceImpl implements IOrderService {
 							|| (lTotalInCurrentFy.compareTo(lAmcAndTcTotalLimit) == 1
 									|| lTotalInCurrentFy.compareTo(lAmcAndTcTotalLimit) == 0))) {
 						pOrder.setIsTcOrAmcPaymentRequired("Y");
-						//GEMFMT-1708 starts
-						if(pOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
-			                    && lIRevenueService.isCabOrderAutoAcceptedTc(pOrder))
-						MailNotificationUtility.notifySellerForUberAMCLimit(pOrder);
-						//GEMFMT-1708 ends
 					} else if (isSellerPaidAmc && (lAmendedAndCurrentTotal.compareTo(lTcLimitForFy) == 1
 							|| lAmendedAndCurrentTotal.compareTo(lTcLimitForFy) == 0)) {
 						pOrder.setIsTcOrAmcPaymentRequired("Y");
@@ -441,11 +436,6 @@ public class OrderServiceImpl implements IOrderService {
 								|| (lTotalInCurrentFy.compareTo(lAmcAndTcTotalLimit) == 1
 										|| lTotalInCurrentFy.compareTo(lAmcAndTcTotalLimit) == 0))) {
 					pOrder.setIsTcOrAmcPaymentRequired("Y");
-					//GEMFMT-1708 starts
-					if(pOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
-		                    && lIRevenueService.isCabOrderAutoAcceptedTc(pOrder))
-					MailNotificationUtility.notifySellerForUberAMCLimit(pOrder);
-					//GEMFMT-1708 ends
 				} else if (isSellerPaidAmc && (pOrder.getTotal().getValue().compareTo(lTcLimitForFy) == 1
 						|| pOrder.getTotal().getValue().compareTo(lTcLimitForFy) == 0)) {
 					pOrder.setIsTcOrAmcPaymentRequired("Y");
@@ -10181,8 +10171,26 @@ public class OrderServiceImpl implements IOrderService {
 			String lLeftTime = this.getLeftTimeByDate(pOrder.getCreateOn());
 			//GEMFMT-1708 start
 			if(pOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
-                    && lIRevenueService.isCabOrderAutoAcceptedTc(pOrder))
-                MailNotificationUtility.sendCabOrderPlacedMail(pOrder);
+                    && lIRevenueService.isCabOrderAutoAcceptedTc(pOrder)) {
+				MailNotificationUtility.sendCabOrderPlacedMail(pOrder);
+			}
+			
+			BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT"));
+			BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
+			BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			String lFinancialYear = DateUtility.getFinancialYearWithoutDate();
+			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(pOrder.getSeller().getPanNumber(), lFinancialYear);
+			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService
+					.getOrderTotalForCurrentFinancialYear(pOrder.getSeller().getPanNumber(), lFinancialYear))
+							.add(pOrder.getTotal().getValue());
+			if (!isSellerPaidAmc
+					&& ((lTotalInCurrentFy.compareTo(lAmcLimit) == 1 || lTotalInCurrentFy.compareTo(lAmcLimit) == 0)
+							|| (lTotalInCurrentFy.compareTo(lAmcAndTcTotalLimit) == 1
+									|| lTotalInCurrentFy.compareTo(lAmcAndTcTotalLimit) == 0))
+					&& pOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
+					&& lIRevenueService.isCabOrderAutoAcceptedTc(pOrder)) {
+				MailNotificationUtility.notifySellerForUberAMCLimit(pOrder);
+			}
 			//GEMFMT-1708 ends
 			if((pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)) &&
 					(pOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION)) )
