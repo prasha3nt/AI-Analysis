@@ -355,6 +355,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 							lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus,
 									lFinancialYear);
 						}
+						lResponse.put(LiteralConstants.PAYMENT_STATUS, "Pending");
 						this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
 								lOrderStatus, pPaymentId, lGemReceiptNumber);
 
