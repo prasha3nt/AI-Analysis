@@ -495,9 +495,9 @@ public class IncidentServiceImpl implements IIncidentService {
 				boolean isTotalQtyRejected = false;
 				lResponse.put("isCracGenerated", isCracGenerated);
 				if (isCracGenerated) {
-					BigDecimal lAcceptedQty = new BigDecimal((String) lDataList.get(0).get("acceptedQty"));
+					BigDecimal lReceivedQty = new BigDecimal((String) lDataList.get(0).get("receivedQty"));
 					BigDecimal lRejectedQty = new BigDecimal((String) lDataList.get(0).get("rejectedQty"));
-					isTotalQtyRejected = lAcceptedQty.compareTo(lRejectedQty) == 0;
+					isTotalQtyRejected = lReceivedQty.compareTo(lRejectedQty) == 0;
 				}
 				lResponse.put("isTotalQtyRejected", isTotalQtyRejected);
 			} else {
