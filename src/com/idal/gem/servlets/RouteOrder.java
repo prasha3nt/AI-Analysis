@@ -25,8 +25,10 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.idal.gem.entities.Order;
+import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.ServiceUtil;
 import com.polaris.tools.LMDataAccessObject;
 
@@ -40,7 +42,7 @@ import com.polaris.tools.LMDataAccessObject;
 @WebServlet("/RouteOrder")
 public class RouteOrder extends HttpServlet {
 	private static final long serialVersionUID = 1L;
-	private static final Logger logger = LogManager.getLogger(RouteOrder.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(RouteOrder.class.getName());
 
 	/**
 	 * @see HttpServlet#HttpServlet()
@@ -70,8 +72,7 @@ public class RouteOrder extends HttpServlet {
 	}
 
 	public void RouteOrders(HttpServletRequest request, HttpServletResponse response) {
-		if (logger.isDebugEnabled())
-			logger.debug("Starting Route Order Servlet");
+		LoggerUtility.printDebugLog(LOGGER, "Starting Route Order Servlet");
 		StringBuilder lStrQuery = new StringBuilder();
 		lStrQuery.append("SELECT contract_number,wfStage,wfStatus,project FROM `order`  WHERE wfStatus = ? and createOn <= now() - INTERVAL 5 MINUTE LIMIT 500");
 		List<String> lQueryParam = new ArrayList<String>();
@@ -86,31 +87,37 @@ public class RouteOrder extends HttpServlet {
 			IOrderService orderServiceImpl = new OrderServiceImpl();
 			Order lOrder = null;			
 			if (lDataList != null && lDataList.size() > 0) {
-				if (logger.isDebugEnabled())
-					logger.debug("No Of Routed Orders : " + lDataList.size());
+				LoggerUtility.printDebugLog(LOGGER, "No of orders to be Routed : %d", lDataList.size());
 				for (int i = 0; i < lDataList.size(); i++) {
 					try {
 						lOrder = orderServiceImpl.getOrder(lDataList.get(i).get("contract_number").toString());
-						orderServiceImpl.updateAndRouteOrder(lOrder);
+						if(null != lOrder) {
+							orderServiceImpl.updateAndRouteOrder(lOrder);							
+						}else {
+							throw new SystemException("UpdateAndRouteOrder scheduler : Received order value as null from getOrder " + lDataList.get(i).get("contract_number").toString());
+						}
 					}catch(Exception ex) {
-						logger.fatal("Error while executing auto UpdateAndRouteOrder scheduler"+ lOrder.getNumber() , ex);
+						try {
+							LOGGER.fatal("Error while executing auto UpdateAndRouteOrder scheduler " + lDataList.get(i).get("contract_number").toString() , ex.getMessage());
+						} catch (Exception e) {
+							LOGGER.fatal("Error while handling error in auto UpdateAndRouteOrder scheduler.", e);
+						}
 					}
 				}
 			}
 		} catch (Exception e) {
-			logger.fatal("Error while executing auto UpdateAndRouteOrder scheduler", e);
+			LOGGER.fatal("Error while executing auto UpdateAndRouteOrder scheduler", e);
 		} finally {
 			if (lConnection != null) {
 				try {
 					lConnection.close();
 				} catch (SQLException e) {
-					logger.fatal("Unable to close connection in UpdateAndRouteOrder Servlet");
+					LOGGER.fatal("Unable to close connection in UpdateAndRouteOrder Servlet");
 				}
 				lConnection = null;
 				lmDataAccessObject.setConnection(null);
 			}
 		}
-		if (logger.isDebugEnabled())
-			logger.debug("Finished UpdateAndRouteOrder Servlet");
+		LoggerUtility.printDebugLog(LOGGER, "Finished UpdateAndRouteOrder Servlet");
 	}
 }
