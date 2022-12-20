@@ -10181,7 +10181,7 @@ public class OrderServiceImpl implements IOrderService {
 			IRevenueService lIRevenueService =  new RevenueServiceImpl();
 			String lLeftTime = this.getLeftTimeByDate(pOrder.getCreateOn());
 			//GEMFMT-1708 start
-			if(pOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
+			if(pOrder.getOffering_type() != null && pOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
                     && lIRevenueService.isCabOrderAutoAcceptedTc(pOrder)) {
 				MailNotificationUtility.sendCabOrderPlacedMail(pOrder);
 			}
@@ -10190,6 +10190,7 @@ public class OrderServiceImpl implements IOrderService {
 			BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
 			BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			String lFinancialYear = DateUtility.getFinancialYearWithoutDate();
+			if(pOrder.getSeller().getPanNumber() != null || !pOrder.getSeller().getPanNumber().isEmpty()) {
 			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(pOrder.getSeller().getPanNumber(), lFinancialYear);
 			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService
 					.getOrderTotalForCurrentFinancialYear(pOrder.getSeller().getPanNumber(), lFinancialYear))
@@ -10201,6 +10202,7 @@ public class OrderServiceImpl implements IOrderService {
 					&& pOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
 					&& lIRevenueService.isCabOrderAutoAcceptedTc(pOrder)) {
 				MailNotificationUtility.notifySellerForUberAMCLimit(pOrder);
+			}
 			}
 			//GEMFMT-1708 ends
 			if((pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)) &&
