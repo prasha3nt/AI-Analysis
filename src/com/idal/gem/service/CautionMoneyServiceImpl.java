@@ -329,6 +329,9 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				JSONObject lDataJSON = new JSONObject();
 				lDataJSON.put("sellerAccountNo", lInputJson.getString("seller_account_no"));
 				lDataJSON.put("requestId", lTimeStamp.toString());
+				if(lInputJson.has("threshold_limit")) {
+					lDataJSON.put("thresholdlimit", lInputJson.getString("threshold_limit"));
+				}
 
 				lRequestJSON.put("MERCHANTID", lInputJson.getString("merchant_id"));
 				lRequestJSON.put("data", lDataJSON);
@@ -371,6 +374,9 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								lResponseJSON.getJSONObject("serviceresponse").get("accountBalance"));
 						lResponse.put("request_id", lResponseJSON.getJSONObject("serviceresponse").get("requestId"));
 						lResponse.put("status", lResponseJSON.getJSONObject("serviceresponse").get("status"));
+						if(lResponseJSON.getJSONObject("serviceresponse").has("thresholdlimit")) {
+							lResponse.put("threshold_limit", lResponseJSON.getJSONObject("serviceresponse").get("thresholdlimit"));
+						}
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 					} else {
