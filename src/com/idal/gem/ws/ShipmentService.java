@@ -1086,9 +1086,9 @@ public class ShipmentService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
 			} catch (JSONException e) {
-				LOGGER.fatal("JSONException in ShipmentService isMaxBaseTotalCostReached " + e.getMessage());
+				logger.fatal("JSONException in ShipmentService isMaxBaseTotalCostReached " + e.getMessage());
 			}
-			LOGGER.fatal("Exception in ShipmentService isMaxBaseTotalCostReached:: ", ex);
+			logger.fatal("Exception in ShipmentService isMaxBaseTotalCostReached:: ", ex);
 		}
 		
 		return lResponse.toString();

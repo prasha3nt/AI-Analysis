@@ -918,5 +918,130 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		}
 		return lResponse;
 	}
-
+	
+	public JSONObject recalculateThreshold(String pUserDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in recalculateThreshold : " + pUserDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			if (StringUtils.isNotBlank(pUserDetails)) {
+				JSONObject lInputJson = new JSONObject(pUserDetails);
+				if (lInputJson.has("arx_user_id") && StringUtils.isNotBlank(lInputJson.getString("arx_user_id"))) {
+					String lArxUserId = lInputJson.getString("arx_user_id");
+					JSONObject lSellerThresholdJson = this.recalculateThresholdByArxId(lArxUserId);
+					if (JSONUtility.isSuccessResponse(lSellerThresholdJson)
+							&& lSellerThresholdJson.has("threshold_limit")
+							&& StringUtils.isNotBlank(lSellerThresholdJson.getString("threshold_limit"))) {
+						lInputJson.put("threshold_limit", lSellerThresholdJson.getString("threshold_limit"));
+						lResponse = this.getBalanceEnquiry(lInputJson.toString());
+					} else {
+						lResponse = lSellerThresholdJson;
+					}
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			}
+		} catch (Exception ex) {
+			logger.fatal("Exception in recalculateThreshold : ", ex);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in recalculateThreshold : ", e1);
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving recalculateThreshold : lResponse : " + lResponse);
+		}
+		return lResponse;
+	}
+	
+	private JSONObject recalculateThresholdByArxId(String pArxUserId) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in recalculateThresholdByArxId : pArxUserId : " + pArxUserId);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			if (StringUtils.isNotBlank(pArxUserId)) {
+				JSONObject lArxResponseJSON = ArxUtility.getUserDetailsByArxUserId(pArxUserId);
+				if (JSONUtility.isSuccessResponse(lArxResponseJSON)) {
+					JSONArray lJsonEntityDetailsArray = lArxResponseJSON.getJSONObject("arx_data")
+							.getJSONArray("entityDetails");
+					for (int i = 0; i < lJsonEntityDetailsArray.length(); i++) {
+						JSONObject lEntityJson = lJsonEntityDetailsArray.getJSONObject(i);
+						if (lEntityJson != null && lEntityJson.has("parentId")
+								&& StringUtils.isNotBlank(lEntityJson.getString("parentId"))
+								&& lEntityJson.getString("parentId").equalsIgnoreCase("SellerOrg")) {
+							JSONObject lEntityEnvJson = lEntityJson.getJSONObject("entityEnv");
+							if(lEntityEnvJson != null && lEntityEnvJson.has("CONSTITUTION_OF_FIRM") && StringUtils.isNotBlank(lEntityEnvJson.getString("CONSTITUTION_OF_FIRM"))
+									&& (lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("NRLM") || lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("government") || lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("odop_nodal"))) {
+								lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+										WorkflowConstants.SUCCESS);
+							}
+							else if((lEntityEnvJson != null && lEntityEnvJson.has("is_msme_verified") && StringUtils.isNotBlank(lEntityEnvJson.getString("is_msme_verified"))
+									&& lEntityEnvJson.getString("is_msme_verified").equalsIgnoreCase("Yes")) && (lEntityEnvJson.has("msme_verification_details"))) {
+								String lStringMsmeVerificationDetails=lEntityEnvJson.getString("msme_verification_details");
+								JSONObject lMsmeVerificationDetailsJson = new JSONObject(lStringMsmeVerificationDetails); 
+								if(lMsmeVerificationDetailsJson!=null && lMsmeVerificationDetailsJson.has("gender") && 
+										StringUtils.isNotBlank(lMsmeVerificationDetailsJson.getString("gender")) && 
+										lMsmeVerificationDetailsJson.getString("gender").equalsIgnoreCase("Female")) {
+									lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											WorkflowConstants.SUCCESS);
+								}else if(lMsmeVerificationDetailsJson!=null && lMsmeVerificationDetailsJson.has("social_category") && 
+										StringUtils.isNotBlank(lMsmeVerificationDetailsJson.getString("social_category")) && 
+										(lMsmeVerificationDetailsJson.getString("social_category").equalsIgnoreCase("SC") || lMsmeVerificationDetailsJson.getString("social_category").equalsIgnoreCase("ST"))) {
+									lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											WorkflowConstants.SUCCESS);
+								}else {
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+								}
+							}
+							else if(lEntityEnvJson != null && lEntityEnvJson.has("registration_type") && 
+									StringUtils.isNotBlank(lEntityEnvJson.getString("registration_type"))
+									&& (lEntityEnvJson.getString("registration_type").equalsIgnoreCase("weaver") || lEntityEnvJson.getString("registration_type").equalsIgnoreCase("artisan"))) {
+								lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+										WorkflowConstants.SUCCESS);
+							}
+							else {
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+							}
+							break;
+						} else {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "SellerOrg is not available as parentId");
+						}
+					}
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Arx user id");
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in recalculateThresholdByArxId : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in recalculateThresholdByArxId : ", e1);
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving recalculateThresholdByArxId : lResponse : " + lResponse);
+		}
+		return lResponse;
+	}
 }
