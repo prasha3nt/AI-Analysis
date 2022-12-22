@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.json.JSONArray;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.annotations.SerializedName;
@@ -115,9 +117,12 @@ public class OrderItem extends Entity {
 	@SerializedName("pvc_enable")
 	private JsonElement pvcEnable;
 	private boolean isPvcEnable;
-	private JsonArray displayAddon;
+    private JsonArray displayAddon;
 	@SerializedName("tender_gst_data")
 	private TenderGstData tenderGstData;
+	//GEMFMT-2279 STARTS
+	private JSONArray bidAddonDisplay;
+	//GEMFMT-2279 END
 
 	public String getContractNumber() {
 		return contractNumber;
@@ -731,10 +736,10 @@ public class OrderItem extends Entity {
 		return displayAddon;
 	}
 
-	public void setDisplayAddon(JsonArray displayAddon) {
+    public void setDisplayAddon(JsonArray displayAddon) {
 		this.displayAddon = displayAddon;
 	}
-	
+
 	public TenderGstData getTenderGstData() {
 		return tenderGstData;
 	}
@@ -742,6 +747,16 @@ public class OrderItem extends Entity {
 	public void setTenderGstData(TenderGstData tenderGstData) {
 		this.tenderGstData = tenderGstData;
 	}
+	
+	//GEMFMT-2279 changes START
+	public JSONArray getBidAddonDisplay() {
+		return bidAddonDisplay;
+	}
+
+	public void setBidAddonDisplay(JSONArray bidAddonDisplay) {
+		this.bidAddonDisplay = bidAddonDisplay;
+	}
+	//GEMFMT-2279 changes END
 
 	@Override
 	public String toString() {
@@ -773,6 +788,6 @@ public class OrderItem extends Entity {
 				+ invoicingQuantityParams + ", paymentPlans=" + paymentPlans + ", isIctVariant=" + isIctVariant
 				+ ", totalBaseCost=" + totalBaseCost + ", addonPrice=" + addonPrice + ", totalBaseCostMax="
 				+ totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" + isPvcEnable + ", displayAddon="
-				+ displayAddon + ", tenderGstData=" + tenderGstData + "]";
+				+ displayAddon + ", tenderGstData=" + tenderGstData + ", bidAddonDisplay="+ bidAddonDisplay +"]";
 	}
 }

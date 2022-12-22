@@ -405,7 +405,11 @@ public class WorkflowConstants {
 	public static final String ESIGN_INVOICE_VERIFICATION_SUCCESS = "EsignInvoiceVerified";
 	public static final String ESIGN_INVOICE_VERIFICATION_FAILURE = "EsignInvoiceFailed";
 	//GEMFMT-1985 ends
-
+	
+	/*START changes for GEMFMT-2279*/
+	public static final String SPEC_DATA = "spec_data";
+	public static final String ADDON = "addon";
+	/*END changes for GEMFMT-2279*/
 	private WorkflowConstants() {
 
 	}

@@ -364,7 +364,7 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderParamList.add(pOrder.getAmendment().getAmendment_type());
 			// isEligibleForPayment change start
 			Date lAmcStartDate = StringUtils.getDateFromString(ConfigReader.getProperty("AMC_START_DATE"));// "2020-04-01T00:00:00"
-			String lBuyingMode = pOrder.getBuying_mode();		
+			String lBuyingMode = pOrder.getBuying_mode();
 			if (StringUtils.isNotBlank(lBuyingMode)
 					&& !lBuyingMode.equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)) {
 				if (pOrder.getTender_details() != null && !pOrder.getTender_details().isJsonNull()) {
@@ -2145,6 +2145,17 @@ public class OrderServiceImpl implements IOrderService {
 										lOrderItem.setOutputData(lSpecification);
 									}
 								}
+								/*
+								 * GEMFMT-2279 changes START 
+								 * To update display name and hint for service bid order addons.
+								 */
+								if (specifications.has(WorkflowConstants.SPEC_DATA) && !specifications.isNull(WorkflowConstants.SPEC_DATA) 
+										&& specifications.getJSONObject(WorkflowConstants.SPEC_DATA).has(WorkflowConstants.ADDON) 
+											&& !specifications.getJSONObject(WorkflowConstants.SPEC_DATA).isNull(WorkflowConstants.ADDON)) {
+									JSONObject lAddonDisplay = specifications.getJSONObject(WorkflowConstants.SPEC_DATA).getJSONObject(WorkflowConstants.ADDON);
+									lOrderItem.setBidAddonDisplay(lAddonDisplay.toJSONArray(lAddonDisplay.names()));
+								}
+								/* GEMFMT-2279 changes END */
 							}
 						}
 					}
@@ -2784,7 +2795,6 @@ public class OrderServiceImpl implements IOrderService {
 									.isSellerAmcPending(lOrder.getPanNumber(),
 											DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()))
 									.get("result") ? "YES" : "NO");
-
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
 					lSeller.setName(lResultSet.getString("seller_name"));
