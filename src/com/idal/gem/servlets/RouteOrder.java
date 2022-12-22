@@ -87,21 +87,19 @@ public class RouteOrder extends HttpServlet {
 			IOrderService orderServiceImpl = new OrderServiceImpl();
 			Order lOrder = null;			
 			if (lDataList != null && lDataList.size() > 0) {
+				String lContractNumber = null;
 				LoggerUtility.printDebugLog(LOGGER, "No of orders to be Routed : %d", lDataList.size());
 				for (int i = 0; i < lDataList.size(); i++) {
 					try {
-						lOrder = orderServiceImpl.getOrder(lDataList.get(i).get("contract_number").toString());
+						lContractNumber = lDataList.get(i).get("contract_number").toString();
+						lOrder = orderServiceImpl.getOrder(lContractNumber);
 						if(null != lOrder) {
 							orderServiceImpl.updateAndRouteOrder(lOrder);							
 						}else {
-							throw new SystemException("UpdateAndRouteOrder scheduler : Received order value as null from getOrder " + lDataList.get(i).get("contract_number").toString());
+							throw new SystemException("UpdateAndRouteOrder scheduler : Received order value as null from getOrder " + lContractNumber);
 						}
 					}catch(Exception ex) {
-						try {
-							LOGGER.fatal("Error while executing auto UpdateAndRouteOrder scheduler " + lDataList.get(i).get("contract_number").toString() , ex.getMessage());
-						} catch (Exception e) {
-							LOGGER.fatal("Error while handling error in auto UpdateAndRouteOrder scheduler.", e);
-						}
+						LOGGER.fatal("Error while executing auto UpdateAndRouteOrder scheduler " + lContractNumber , ex.getMessage());
 					}
 				}
 			}
