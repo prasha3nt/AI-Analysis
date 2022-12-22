@@ -71,7 +71,7 @@ public class NonResponsedCancellationRequestByBuyer extends HttpServlet {
 			for(HashMap<String, Object> data: orderList){
 				String orderNumber = data.get("contract_number").toString();
 				Order lDbOrder = orderServiceImpl.getOrder(orderNumber);
-				orderServiceImpl.orderCancellationSellerResponse(lDbOrder.getContract().getNumber(), "N","AUTO_REQUEST_REJECT");
+				orderServiceImpl.orderCancellationSellerResponse(lDbOrder.getContract().getNumber(), "N","AUTO_REQUEST_REJECT","");
 				MailNotificationUtility.autoRejectionOfBuyerCancellationRequest(lDbOrder);
 			}
 		}

@@ -72,7 +72,7 @@ public class NonResponsedCancellationRequestByBuyerForServiceOrderPCM extends Ht
 				String orderNumber = data.get("contract_number").toString();
 				Order lDbOrder = orderServiceImpl.getOrder(orderNumber);
 				orderServiceImpl.orderCancellationSellerResponse(lDbOrder.getContract().getNumber(), "Y",
-						"epbgAndTransactionChargesIsNotApplicable");
+						"epbgAndTransactionChargesIsNotApplicable","");
 				// MailNotificationUtility.autoRejectionOfBuyerCancellationRequest(lDbOrder);
 			}
 		} catch (Exception exception) {

@@ -1242,7 +1242,7 @@ public class OrderServiceImpl implements IOrderService {
 			lUpdatePram.add(pOrder.getAdditionalDetails());
 			lUpdatePram.add(pOrder.getReason());
 			lUpdatePram.add(pOrder.getNumber());
-
+			
 			int isUpdateOrder = dataAccessObject.executeUpdate(lQueryUpdateOrder, lUpdatePram);
 			if (isUpdateOrder == 0) {
 				throw new SystemException("909", "");
@@ -7201,7 +7201,7 @@ public class OrderServiceImpl implements IOrderService {
 		return lResponse;
 	}
 
-	public JSONObject orderCancellationSellerResponse(String orderNumber, String response, String reason) {
+	public JSONObject orderCancellationSellerResponse(String orderNumber, String response, String reason, String sellerRemark) {
 		if (logger.isDebugEnabled())
 			logger.debug("Enter in orderCancellationSellerResponse with input :: " + orderNumber + ", || " + response);
 
@@ -7260,6 +7260,17 @@ public class OrderServiceImpl implements IOrderService {
 				} else if (response.equals("N")) {
 					lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_REJECTED_BY_SELLER);
 					lDbOrder.setSellerResponseOnCancellationRequest(reason);
+					if (!StringUtils.isEmpty(sellerRemark) && sellerRemark!=null) {
+					JSONObject lAdditionalDetails = null;
+					if (StringUtils.isEmpty(lDbOrder.getAdditionalDetails())) {
+						lAdditionalDetails = new JSONObject();
+						lAdditionalDetails.put("seller_remark", sellerRemark);
+					} else {
+						lAdditionalDetails = new JSONObject(lDbOrder.getAdditionalDetails());
+						lAdditionalDetails.put("seller_remark", sellerRemark);
+					}
+					lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
+					}
 					updateAndRoute(lDbOrder);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
