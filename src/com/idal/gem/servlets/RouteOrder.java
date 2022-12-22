@@ -94,7 +94,7 @@ public class RouteOrder extends HttpServlet {
 						lContractNumber = lDataList.get(i).get("contract_number").toString();
 						lOrder = orderServiceImpl.getOrder(lContractNumber);
 						if(null != lOrder) {
-							orderServiceImpl.updateAndRouteOrder(lOrder);							
+							orderServiceImpl.UpdateAndRouteOrder(lOrder);							
 						}else {
 							throw new SystemException("UpdateAndRouteOrder scheduler : Received order value as null from getOrder " + lContractNumber);
 						}
