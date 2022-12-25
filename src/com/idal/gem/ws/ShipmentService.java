@@ -1200,4 +1200,34 @@ public class ShipmentService {
 		return lResponse.toString();
 	}
 
+	@POST
+	@Path("/checkSdacGenerated")
+	public String checkSdacGenerated(String pOrderDetails) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in checkSdacGenerated :: pOrderDetails :: " + pOrderDetails);			
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pOrderDetails != null) {
+			try {
+				IShipmentService iShipmentService = new ShipmentServiceImpl();
+				lResponse = iShipmentService.checkSdacGenerated(pOrderDetails);
+			} 
+			catch (Exception ex) {
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+				} catch (JSONException e) {
+					LOGGER.fatal("JSONException in ShipmentService checkSdacGenerated " + e.getMessage());
+				}
+				LOGGER.fatal("Exception in ShipmentService checkSdacGenerated:: ", ex);
+			}
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving ShipmentService checkSdacGenerated :: response :: " ,lResponse);
+		}
+		return lResponse.toString();
+
+	}
 }
+
+

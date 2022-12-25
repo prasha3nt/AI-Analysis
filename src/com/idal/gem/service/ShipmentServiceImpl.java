@@ -40,6 +40,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.ErrorMessageConstants;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.Amount;
@@ -5071,6 +5073,70 @@ public class ShipmentServiceImpl implements IShipmentService {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+		return lResponse;
+	}
+
+	@Override
+	public JSONObject checkSdacGenerated(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getCracDetailsByInvoiceNumber pRequest: %s", pRequest);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final JSONObject lRequest = new JSONObject(pRequest);
+			final String lInvoiceNumber = lRequest.optString("invoice_number");
+			final String lContractNumber = lRequest.optString(LiteralConstants.CONTRACT_NUMBER);
+			final List<String> lQueryParam = new ArrayList<>();
+			if (StringUtils.isEmpty(lContractNumber) || StringUtils.isEmpty(lInvoiceNumber)) {
+				throw new SystemException("Invalid/Missing contract number, invoice number");
+			}
+			final String lQuery = QueryHelper.getQueryByName("get_offering_type_by_contract_number");
+			lQueryParam.add(lContractNumber);
+			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lQuery, lQueryParam);
+			if (StringUtils.isNotEmpty(lDataList)) {
+				String lOfferingType = (String) lDataList.get(0).get("offering_type");
+				if(StringUtils.isNotBlank(lOfferingType) && lOfferingType.equalsIgnoreCase("services")) {
+					final String lQuerys = QueryHelper.getQueryByName("get_service_accepted_data_by_invovice_number");
+					lQueryParam.clear();
+					lQueryParam.add(lInvoiceNumber);
+					List<HashMap<String, Object>> lDataLists = lDataAccessObject.fetchValues(lQuerys, lQueryParam);
+					String isSdacGenerated = "false";
+					if (StringUtils.isNotEmpty(lDataLists) && StringUtils.isNotBlank((String) lDataLists.get(0).get("service_accepted_data")) 
+							&& lDataLists.get(0).get("service_accepted_data")!=null) {
+						System.out.println("lDataLists:: "+lDataLists.get(0).get("service_accepted_data"));
+						JSONObject lServiceAcceptedDataJson = new JSONObject(lDataLists.get(0).get("service_accepted_data").toString());
+						System.out.println("lServiceAcceptedData:: "+lServiceAcceptedDataJson);
+						isSdacGenerated=lServiceAcceptedDataJson.optString("is_rejected");
+						if(isSdacGenerated.equalsIgnoreCase("true")) {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							lResponse.put("isSdacGenerated",isSdacGenerated);
+						}else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put("isSdacGenerated","false");
+						}
+					}else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put("isSdacGenerated",isSdacGenerated);
+					}
+				}else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Given contract number is not service type");
+				}
+				//boolean isTotalQtyRejected = false;
+				//lResponse.put("isCracGenerated", isCracGenerated);
+				
+				//lResponse.put("isTotalQtyRejected", isTotalQtyRejected);
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
+			}	
+		} catch (SystemException | JSONException e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in getCracDetailsByInvoiceNumber :: ", e1);
+			}
 		}
 		return lResponse;
 	}

@@ -97,4 +97,6 @@ public interface IShipmentService {
 	
 	//GEMFMT-2148
 	public JSONObject isMaxBaseTotalCostReached(String pOrderNumber,BigDecimal pMaxTotalBaseCost, BigDecimal pTotalBaseCost, String pConsigneeArxId, String pOrderItemId) throws JSONException, SystemException;
+
+	public JSONObject checkSdacGenerated(String pOrderDetails);
 }

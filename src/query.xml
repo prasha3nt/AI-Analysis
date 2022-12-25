@@ -1114,4 +1114,14 @@
 		 where s.sellerInvoiceNo = ? and s.contract_number = ? group by s.crac_id;
 	]]>
 	</query>
+	<query name="get_offering_type_by_contract_number">
+	<![CDATA[
+		SELECT offering_type FROM `order` where contract_number = ?;
+	]]>	
+	</query>
+	<query name="get_service_accepted_data_by_invovice_number">
+	<![CDATA[
+		SELECT service_accepted_data FROM shipment WHERE  sellerInvoiceNo = ?;
+	]]>	
+	</query>
 </queries>
