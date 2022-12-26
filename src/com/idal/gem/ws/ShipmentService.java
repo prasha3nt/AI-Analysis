@@ -29,6 +29,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.ErrorMessageConstants;
 import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ServiceBillingCycle;
 import com.idal.gem.entities.Shipment;
@@ -1200,31 +1201,31 @@ public class ShipmentService {
 		return lResponse.toString();
 	}
 
+	/**check the sdac generated (for service) or not if generated is rejected or not**/
 	@POST
 	@Path("/checkSdacGenerated")
 	public String checkSdacGenerated(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in checkSdacGenerated :: pOrderDetails :: " + pOrderDetails);			
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in checkSdacGenerated :: pOrderDetails :: ", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
-		if (pOrderDetails != null) {
+		
 			try {
+				if (pOrderDetails != null) {
 				IShipmentService iShipmentService = new ShipmentServiceImpl();
 				lResponse = iShipmentService.checkSdacGenerated(pOrderDetails);
-			} 
+			}else {
+				throw new SystemException("Invalid/Missing contract number, invoice number");
+			}
+			}
 			catch (Exception ex) {
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,ErrorMessageConstants.INVALID_REQUEST);
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in ShipmentService checkSdacGenerated " + e.getMessage());
 				}
-				LOGGER.fatal("Exception in ShipmentService checkSdacGenerated:: ", ex);
 			}
-		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving ShipmentService checkSdacGenerated :: response :: " ,lResponse);
-		}
+		
+		LoggerUtility.printDebugLog(LOGGER, "leaving ShipmentService checkSdacGenerated :: response :: ", lResponse);
 		return lResponse.toString();
 
 	}

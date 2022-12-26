@@ -90,6 +90,9 @@ public class LiteralConstants {
 	public static final String STARTDATE = "startDate";
 	public static final String ENDDATE = "endDate";
 	public static final String PAYMENT_STATUS= "payment_status";
+	public static final String TRUE= "true";
+	public static final String FALSE= "false";
+	public static final String OFFERING_TYPE= "offering_type";
 	
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");

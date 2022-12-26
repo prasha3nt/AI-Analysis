@@ -5077,13 +5077,14 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 
+	/**check the sdac generated (for service) or not if generated is rejected or not**/
 	@Override
 	public JSONObject checkSdacGenerated(String pRequest) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getCracDetailsByInvoiceNumber pRequest: %s", pRequest);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in checkSdacGenerated pRequest: %s", pRequest);
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequest = new JSONObject(pRequest);
-			final String lInvoiceNumber = lRequest.optString("invoice_number");
+			final String lInvoiceNumber = lRequest.optString(LiteralConstants.INVOICE_NUMBER);
 			final String lContractNumber = lRequest.optString(LiteralConstants.CONTRACT_NUMBER);
 			final List<String> lQueryParam = new ArrayList<>();
 			if (StringUtils.isEmpty(lContractNumber) || StringUtils.isEmpty(lInvoiceNumber)) {
@@ -5094,48 +5095,46 @@ public class ShipmentServiceImpl implements IShipmentService {
 			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
 			List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lQuery, lQueryParam);
 			if (StringUtils.isNotEmpty(lDataList)) {
-				String lOfferingType = (String) lDataList.get(0).get("offering_type");
-				if(StringUtils.isNotBlank(lOfferingType) && lOfferingType.equalsIgnoreCase("services")) {
+				String lOfferingType = (String) lDataList.get(0).getOrDefault(LiteralConstants.OFFERING_TYPE,
+						WorkflowConstants.EMPTY_STRING);
+				if (StringUtils.isNotBlank(lOfferingType)
+						&& lOfferingType.equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) {
 					final String lQuerys = QueryHelper.getQueryByName("get_service_accepted_data_by_invovice_number");
 					lQueryParam.clear();
 					lQueryParam.add(lInvoiceNumber);
 					List<HashMap<String, Object>> lDataLists = lDataAccessObject.fetchValues(lQuerys, lQueryParam);
-					String isSdacGenerated = "false";
-					if (StringUtils.isNotEmpty(lDataLists) && StringUtils.isNotBlank((String) lDataLists.get(0).get("service_accepted_data")) 
-							&& lDataLists.get(0).get("service_accepted_data")!=null) {
-						System.out.println("lDataLists:: "+lDataLists.get(0).get("service_accepted_data"));
-						JSONObject lServiceAcceptedDataJson = new JSONObject(lDataLists.get(0).get("service_accepted_data").toString());
-						System.out.println("lServiceAcceptedData:: "+lServiceAcceptedDataJson);
-						isSdacGenerated=lServiceAcceptedDataJson.optString("is_rejected");
-						if(isSdacGenerated.equalsIgnoreCase("true")) {
+					String isSdacGenerated = LiteralConstants.FALSE;
+					if (StringUtils.isNotEmpty(lDataLists) && lDataLists.get(0).containsKey("service_accepted_data")
+							&& StringUtils.isNotBlank((String) lDataLists.get(0).get("service_accepted_data"))) {
+						JSONObject lServiceAcceptedDataJson = new JSONObject(
+								lDataLists.get(0).get("service_accepted_data").toString());
+						isSdacGenerated = lServiceAcceptedDataJson.optString("is_rejected");
+						if (isSdacGenerated.equalsIgnoreCase(LiteralConstants.TRUE)) {
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-							lResponse.put("isSdacGenerated",isSdacGenerated);
-						}else {
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-						lResponse.put("isSdacGenerated","false");
+							lResponse.put("isSdacGenerated", isSdacGenerated);
+						} else {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							lResponse.put("isSdacGenerated", LiteralConstants.FALSE);
 						}
-					}else {
+					} else {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-						lResponse.put("isSdacGenerated",isSdacGenerated);
+						lResponse.put("isSdacGenerated", isSdacGenerated);
 					}
-				}else {
+				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Given contract number is not service type");
 				}
-				//boolean isTotalQtyRejected = false;
-				//lResponse.put("isCracGenerated", isCracGenerated);
-				
-				//lResponse.put("isTotalQtyRejected", isTotalQtyRejected);
+
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
-			}	
+			}
 		} catch (SystemException | JSONException e) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getCracDetailsByInvoiceNumber :: ", e1);
+				LOGGER.fatal("JSONException in checkSdacGenerated :: ", e1);
 			}
 		}
 		return lResponse;
