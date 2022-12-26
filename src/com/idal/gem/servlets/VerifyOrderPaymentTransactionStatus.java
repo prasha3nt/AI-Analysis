@@ -342,12 +342,12 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 						// send AMC/TC notification to seller
 						lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
 					} else if (lOrderStatus.equalsIgnoreCase("Pending")) {
+						lResponse.put(LiteralConstants.PAYMENT_STATUS, "Pending");
 						if (oldStatus.equalsIgnoreCase("New")) {
 							lOrder.setPaymentId(pPaymentId);
 							lOrder.setPaymentTransactionCharge(new BigDecimal(lAmount));
 							lOrder.setWfAction("paymentPending");
 							lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
-							lResponse.put(LiteralConstants.PAYMENT_STATUS, "Pending");
 							if (!JSONUtility.isSuccessResponse(lResponse)) {
 								throw new SystemException("Exception while updating order payment transaction status");
 							}
