@@ -14,6 +14,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -24,7 +27,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import javax.ws.rs.core.Response;
@@ -1354,11 +1356,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for (HashMap<String, Object> lRecord : lDataList) {
 					Date lCheckStatusTime = (Date) lRecord.get("check_status_time");
-					Date lNow = new Date();
-					if(lCheckStatusTime != null) {
-						long lTimeDifference = TimeUnit.MILLISECONDS.toMinutes(lNow.getTime() - lCheckStatusTime.getTime()) % 60;
-						String lInitiationTime = StringUtils.getTimeFromDate(lCheckStatusTime);
+					LocalDateTime lCheckStatusLocalTime = ((Date) lRecord.get("check_status_time")).toInstant()
+							.atZone(ZoneId.systemDefault()).toLocalDateTime();
+					LocalDateTime lNow = LocalDateTime.now();
+					if(lCheckStatusLocalTime != null) {
+						Duration lDuration = Duration.between(lCheckStatusLocalTime, lNow);
+					    long lTimeDifference = Math.abs(lDuration.toMinutes());
 						if(lTimeDifference <= 5) {
+							String lInitiationTime = StringUtils.getTimeFromDate(lCheckStatusTime);
 							Calendar lCal = Calendar.getInstance();
 							lCal.setTime(lCheckStatusTime);
 							lCal.add(Calendar.MINUTE, 5);
@@ -1369,7 +1374,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					}
 					lQuery = QueryHelper.getQueryByName("update_check_status_date");
 					List<String> lQueryParam = new ArrayList<>();
-					lQueryParam.add(StringUtils.getDateAsString(lNow));
+					lQueryParam.add(StringUtils.getDateAsString(new Date()));
 					lQueryParam.add(lPaymentId);
 					lmDataAccessObject.executeUpdate(lQuery, lQueryParam);
 					String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
