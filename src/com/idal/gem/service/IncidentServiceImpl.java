@@ -473,8 +473,8 @@ public class IncidentServiceImpl implements IIncidentService {
 	}
 
 	@Override
-	public JSONObject getCracDetailsByInvoiceNumber(String pRequest) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getCracDetailsByInvoiceNumber pRequest: %s", pRequest);
+	public JSONObject getPrcCracDetailsByInvoiceNumber(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getPrcCracDetailsByInvoiceNumber pRequest: %s", pRequest);
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequest = new JSONObject(pRequest);
@@ -484,16 +484,18 @@ public class IncidentServiceImpl implements IIncidentService {
 			if (StringUtils.isEmpty(lContractNumber) || StringUtils.isEmpty(lInvoiceNumber)) {
 				throw new SystemException("Invalid/Missing contract number, invoice number");
 			}
-			final String lQuery = QueryHelper.getQueryByName("select_crac_details_by_invoice_number");
+			final String lQuery = QueryHelper.getQueryByName("select_prc_crac_details_by_invoice_number");
 			lQueryParam.add(lInvoiceNumber);
 			lQueryParam.add(lContractNumber);
 			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
 			List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lQuery, lQueryParam);
 			if (StringUtils.isNotEmpty(lDataList)) {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				boolean isPrcGenerated = StringUtils.isNotBlank((String) lDataList.get(0).get("prc_id"));
 				boolean isCracGenerated = StringUtils.isNotBlank((String) lDataList.get(0).get("crac_id"));
 				boolean isTotalQtyRejected = false;
 				lResponse.put("isCracGenerated", isCracGenerated);
+				lResponse.put("isPrcGenerated", isPrcGenerated);
 				if (isCracGenerated) {
 					BigDecimal lReceivedQty = new BigDecimal((String) lDataList.get(0).get("receivedQty"));
 					BigDecimal lRejectedQty = new BigDecimal((String) lDataList.get(0).get("rejectedQty"));
@@ -508,11 +510,11 @@ public class IncidentServiceImpl implements IIncidentService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getCracDetailsByInvoiceNumber :: ", e1);
+				LOGGER.fatal("JSONException in getPrcCracDetailsByInvoiceNumber :: ", e1);
 			}
 		}
 
-		LoggerUtility.printDebugLog(LOGGER, "Leaving getCracDetailsByInvoiceNumber lResponse : %s", lResponse);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getPrcCracDetailsByInvoiceNumber lResponse : %s", lResponse);
 		return lResponse;
 	}
 }

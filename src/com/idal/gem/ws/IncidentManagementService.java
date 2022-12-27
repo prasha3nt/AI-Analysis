@@ -112,12 +112,12 @@ public class IncidentManagementService {
 	}
 	
 	@POST
-	@Path("/getCracDetailsByInvoiceNumber")
+	@Path("/getPrcCracDetailsByInvoiceNumber")
 	public String getCracDetailsByInvoiceNumber(String pRequest) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getCracDetailsByInvoiceNumber pRequest: %s", pRequest);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getPrcCracDetailsByInvoiceNumber pRequest: %s", pRequest);
 		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
-		JSONObject lResponse = lIncidentServiceImpl.getCracDetailsByInvoiceNumber(pRequest);
-		LoggerUtility.printDebugLog(LOGGER, "leaving getCracDetailsByInvoiceNumber with lResponse: %s", lResponse); 
+		JSONObject lResponse = lIncidentServiceImpl.getPrcCracDetailsByInvoiceNumber(pRequest);
+		LoggerUtility.printDebugLog(LOGGER, "leaving getPrcCracDetailsByInvoiceNumber with lResponse: %s", lResponse); 
 		return lResponse.toString();
 	}
 	
