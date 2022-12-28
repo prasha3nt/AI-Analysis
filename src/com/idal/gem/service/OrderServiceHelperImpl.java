@@ -1350,6 +1350,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			JSONObject lRequest = new JSONObject(pOrderDetails);
 			String lPaymentId = lRequest.getString(LiteralConstants.PAYMENT_ID);
 			String lQuery = QueryHelper.getQueryByName("select_payment_details_check_payemnt_status");
+			String lStatus = null;
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery,
 					Collections.singletonList(lPaymentId));
@@ -1369,6 +1370,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							lCal.add(Calendar.MINUTE, 5);
 							Date lNewDateTime = lCal.getTime();
 							String lNewTime = StringUtils.getTimeFromDate(lNewDateTime);
+							lStatus = LiteralConstants.PENDING;
+							lResponse.put(LiteralConstants.PAYMENT_STATUS, lStatus);
 							throw new SystemException("You initiated a request to check the status at " + lInitiationTime + ". Kindly try after " + lNewTime + ".");
 						}
 					}
