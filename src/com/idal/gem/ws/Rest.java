@@ -37,7 +37,7 @@ public class Rest extends Application {
 		singletons.add(new CautionMoneyService());
 		singletons.add(new EsignService());
 		singletons.add(new IndiaPostService()); /* Added as part of changes for GEMFMT-1804 - Integration with India Post */
-		singletons.add(new IncidentManagementService()); /* Added as part of changes for FMT-IM separation */
+		singletons.add(new FulfilmentIMService()); /* Added as part of changes for FMT-IM separation */
 	}
 
 	@Override
