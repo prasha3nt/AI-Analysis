@@ -12,4 +12,6 @@ public interface IIncidentService {
 
 	public JSONObject getContractByConsigneeId(String pRequest);
 
+	public JSONObject getPrcCracDetailsByInvoiceNumber(String pRequest);
+
 }

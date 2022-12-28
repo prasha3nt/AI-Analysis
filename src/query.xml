@@ -969,4 +969,10 @@
 		SELECT a.payment_id, a.challan_number, d.gem_challan_number, a.amount, a.amount_without_tax, a.percentage_charge, a.cgst, a.sgst, a.igst, a.request_date, a.transaction_date, a.bank_transaction_id, a.invoice_number, a.seller_address, SUM(b.tds_amount) AS tds_amount, b.tds_certificate_document_path, c.ACK_NO, c.ACK_DATE, c.IRN_NO FROM ot_payment_transaction a LEFT JOIN ot_seller_tds_ledger_master b ON a.challan_number=b.payment_id LEFT JOIN transaction_einvoice c ON a.payment_id = c.PAYMENT_ID LEFT JOIN ot_challan_master d ON a.challan_number = d.challan_number
 	]]>
 	</query>
+	<query name="select_prc_crac_details_by_invoice_number">
+	<![CDATA[
+		select s.sellerInvoiceNo, s.prc_id, s.crac_id, sum(si.receivedQty) as receivedQty, sum(si.rejectedQty) as rejectedQty from shipment s 
+		inner join shipmentitem si on si.shipment_number = s.shipment_number where s.sellerInvoiceNo = ? and s.contract_number = ? group by s.crac_id;
+	]]>
+	</query>
 </queries>

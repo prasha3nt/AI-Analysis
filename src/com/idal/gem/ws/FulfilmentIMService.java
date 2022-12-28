@@ -67,4 +67,14 @@ public class FulfilmentIMService {
 		 
 		return lResponse.toString();
 	}
+	
+	@POST
+	@Path("/getPrcCracDetailsByInvoiceNumber")
+	public String getCracDetailsByInvoiceNumber(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getPrcCracDetailsByInvoiceNumber pRequest: %s", pRequest);
+		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
+		JSONObject lResponse = lIncidentServiceImpl.getPrcCracDetailsByInvoiceNumber(pRequest);
+		LoggerUtility.printDebugLog(LOGGER, "leaving getPrcCracDetailsByInvoiceNumber with lResponse: %s", lResponse); 
+		return lResponse.toString();
+	}
 }
