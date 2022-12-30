@@ -17,12 +17,12 @@ import com.idal.gem.tools.LoggerUtility;
  *
  */
 @Path("/incidentws")
-public class IncidentManagementService {
+public class FulfilmentIMService {
 
 	/**
 	 * logger for class IncidentServiceImpl
 	 */
-	private static final Logger LOGGER = LogManager.getLogger(IncidentManagementService.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(FulfilmentIMService.class.getName());
 
 	@POST
 	@Path("/getSellerBuyerDetailsAsAdmin")
@@ -98,6 +98,26 @@ public class IncidentManagementService {
 		JSONObject lResponse = lIncidentServiceImpl.getContractByConsigneeId(pRequest);
 		LoggerUtility.printDebugLog(LOGGER, "leaving getContractByConsigneeId with lResponse: %s", lResponse); 
 		 
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/contractNumberNotRejected")
+	public String contractNumberNotRejected(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in contractNumberNotRejected pRequest: %s", pRequest);
+		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
+		JSONObject lResponse = lIncidentServiceImpl.contractNumberNotRejected(pRequest);
+		LoggerUtility.printDebugLog(LOGGER, "leaving contractNumberNotRejected with lResponse: %s", lResponse); 
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/getPrcCracDetailsByInvoiceNumber")
+	public String getCracDetailsByInvoiceNumber(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getPrcCracDetailsByInvoiceNumber pRequest: %s", pRequest);
+		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
+		JSONObject lResponse = lIncidentServiceImpl.getPrcCracDetailsByInvoiceNumber(pRequest);
+		LoggerUtility.printDebugLog(LOGGER, "leaving getPrcCracDetailsByInvoiceNumber with lResponse: %s", lResponse); 
 		return lResponse.toString();
 	}
 	

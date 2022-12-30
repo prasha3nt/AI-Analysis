@@ -35,4 +35,6 @@ public class MailEventConstants {
 	//GEMFMT-1985 starts
 	public static final String ESIGN_INVOICE_VERIFICATION_SUCCESS_EMAIL_EVENT_ID = "1482";
 	public static final String ESIGN_INVOICE_VERIFICATION_FALIURE_EMAIL_EVENT_ID = "1483";
+	//GEMFMT-1708
+	public static final String UBER_AMC_LIMIT_REACHED_EVENT_ID = "1488";
 }

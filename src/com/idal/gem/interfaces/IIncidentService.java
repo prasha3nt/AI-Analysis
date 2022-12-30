@@ -18,4 +18,8 @@ public interface IIncidentService {
 	
 	public JSONObject getSellerBuyerOrderCountByBuyerId(String pRequest);
 
+	public JSONObject contractNumberNotRejected(String pRequest);
+
+	public JSONObject getPrcCracDetailsByInvoiceNumber(String pRequest);
+
 }

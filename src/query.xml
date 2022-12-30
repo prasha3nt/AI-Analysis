@@ -1101,4 +1101,17 @@
 	]]>
 	</query>
 	<!-- Ends GEMFMT-1985 -->
+	<query name="select_buyer_seller_details_by_contract_number">
+	<![CDATA[
+		SELECT A.contract_number, A.buyer_arx_user_id, A.buyer_post_id, A.buyer_parent_id, A.buyer_organizationName, B.arx_seller_id, B.organization_id as seller_organization_id,
+		 B.status, B.totalValue, B.offering_type, C.organization_name as seller_organizationName FROM `buyer` A INNER JOIN `ORDER` B on A.contract_number = B.contract_number
+		  INNER JOIN `seller` C on B.contract_number = C.contract_number where B.contract_number = ? AND (B.rejectedDate is NULL or A.crac_70_status != 0)
+	]]>
+	</query>
+	<query name="select_prc_crac_details_by_invoice_number">
+	<![CDATA[
+			select s.sellerInvoiceNo, s.prc_id, s.crac_id, sum(si.receivedQty) as receivedQty, sum(si.rejectedQty) as rejectedQty from shipment s inner join shipmentitem si on si.shipment_number = s.shipment_number
+			 where s.sellerInvoiceNo = ? and s.contract_number = ? group by s.crac_id;
+	]]>
+	</query>
 </queries>

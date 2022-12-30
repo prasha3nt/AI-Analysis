@@ -308,8 +308,11 @@ public class LMDataAccessObject {
 		return pStatement;
 	}
 
+	
+
 	public int getNoOfRecords(String pQuery) throws SystemException {
 		int totalNoOfRecords = -1;
+		//List<String> noOfOrders = new ArrayList<String>();
 		StringBuilder lQueryCount = new StringBuilder();
 		lQueryCount.append("select count(*) as totalNoOfRecords  from (");
 		lQueryCount.append(pQuery);
@@ -322,6 +325,7 @@ public class LMDataAccessObject {
 			lResultSet = stmt.executeQuery();
 			while (lResultSet.next()) {
 				totalNoOfRecords = lResultSet.getInt("totalNoOfRecords");
+				//noOfOrders.add(lResultSet.getString(1));
 			}
 		} catch (Exception e) {
 			throw new SystemException("100", e);

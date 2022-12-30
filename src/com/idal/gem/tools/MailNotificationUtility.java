@@ -208,6 +208,7 @@ public class MailNotificationUtility {
 			JSONObject payLoadData = new JSONObject();
 			payLoadData.put("order_number", StringUtils.getValueOrHyphen(lDbOrder.getContract().getNumber()));
 			payLoadData.put("order_date", StringUtils.getValueOrHyphen(lDbOrder.getConfirmedAt().toString()));
+			payLoadData.put("order_create_date", StringUtils.getDateAsString(lDbOrder.getConfirmedAt(),"dd-MM-yyyy"));
 			payLoadData.put("order_value", StringUtils.getValueOrHyphen(lDbOrder.getTotal().getValue().toString()));
 			payLoadData.put("buyer_name",
 					isMaskedValueNeedToDisplay
@@ -1530,9 +1531,7 @@ public class MailNotificationUtility {
 	}
 	public static void sendCabOrderPlacedMail(Order pOrder) {
 		try {
-			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug("Entering in module for sending notification to seller for sendCabOrderPlacedMail + ");
-			}
+			LoggerUtility.printDebugLog(LOGGER, "Entering in module for sending notification to seller for sendCabOrderPlacedMail ");
 
 			JSONObject payLoadData = new JSONObject();
 			payLoadData.put("order_number", pOrder.getContract().getNumber());
@@ -1552,7 +1551,14 @@ public class MailNotificationUtility {
 				buyerLocation.append(pOrder.getBuyer().getState());
 			}
 			payLoadData.put("buyer_office", StringUtils.getValueOrHyphen(buyerLocation.toString()));
-
+			//GEMFMT-1708 start
+			if (pOrder.getBuyer().getGstin() != null && pOrder.getBuyer().getOrganizationName() != null
+					&& pOrder.getBuyer().getAddress() != null) {
+				payLoadData.put("buyer_gst_number", pOrder.getBuyer().getGstin());
+				payLoadData.put("buyer_org_name", pOrder.getBuyer().getOrganizationName());
+				payLoadData.put("buyer_address", pOrder.getBuyer().getAddress());
+			}
+			//GEMFMT-1708 end
 			sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), MailEventConstants.CAB_ORDER_PLACED_EMAIL_EVENT_ID, "caborderplacednotification", pOrder.getContract().getNumber());
 		} catch (Exception e) {
 			LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
@@ -1688,4 +1694,21 @@ public class MailNotificationUtility {
 			}
 		}
 		//GEMFMT-1985 ends
+		//GEMFMT-1708 start
+		public static void notifySellerForUberAMCLimit (Order lOrder) {
+			try {
+				LoggerUtility.printDebugLog(LOGGER, "Entering in module for sending notification to seller for notifySellerForUberAMCLimit %s" + lOrder.getContract().getNumber());
+				JSONObject payLoadData = new JSONObject();
+				String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
+				if(lFinancialYear != null) {
+				payLoadData.put("amcFY", lFinancialYear);
+				
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER), MailEventConstants.UBER_AMC_LIMIT_REACHED_EVENT_ID, "UberAMCLimit", lOrder.getContract().getNumber());
+			}
+			}
+			catch (Exception e) {
+				LOGGER.fatal("Exception in notifySellerForUberAMCLimit: ", e);
+			}
+		}
+		// GEMFMT-1708 end
 }

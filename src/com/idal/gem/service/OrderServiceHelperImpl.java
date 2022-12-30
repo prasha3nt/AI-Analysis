@@ -10,7 +10,13 @@ package com.idal.gem.service;
 
 import java.io.File;
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -21,7 +27,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import javax.ws.rs.core.Response;
@@ -57,6 +62,7 @@ import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.QueryHelper;
+import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
 import com.idal.gem.tools.WorkflowConstants;
@@ -297,7 +303,38 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 		return lResponse;
 	}
-
+	
+	public List<String> getNoOfContractRecord(String pQuery) throws SystemException {
+		//int totalNoOfRecords = -1;
+		List<String> noOfOrders = new ArrayList<String>();
+		StringBuilder lQueryCount = new StringBuilder();
+		lQueryCount.append("select contract_number  from (");
+		lQueryCount.append(pQuery);
+		lQueryCount.append(") as A");
+		ResultSet lResultSet = null;
+		Connection lConnection = null;
+		try {
+			lConnection = ServiceUtil.getInstance().getConnection();
+			PreparedStatement stmt = lConnection.prepareStatement(lQueryCount.toString());
+			lResultSet = stmt.executeQuery();
+			while (lResultSet.next()) {
+				//totalNoOfRecords = lResultSet.getInt("totalNoOfRecords");
+				noOfOrders.add("'"+lResultSet.getString("contract_number")+"'");
+			}
+		} catch (Exception e) {
+			throw new SystemException("100", e);
+		} finally {
+			try {
+				if (lConnection != null) {
+					lConnection.close();
+					lConnection = null;
+				}
+			} catch (SQLException e) {
+				LOGGER.fatal("Unable to close connection in Get NoOfRecords", e);
+			}
+		}
+		return noOfOrders;
+	}
 	private Map<String, String> amendmentJsonValidator(JSONObject pAmendmentDetailsJSON) throws JSONException {
 		Map<String, String> lResultMap = new HashMap<>();
 		lResultMap.put("isValid", "true");
@@ -1313,28 +1350,34 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			JSONObject lRequest = new JSONObject(pOrderDetails);
 			String lPaymentId = lRequest.getString(LiteralConstants.PAYMENT_ID);
 			String lQuery = QueryHelper.getQueryByName("select_payment_details_check_payemnt_status");
+			String lStatus = null;
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery,
 					Collections.singletonList(lPaymentId));
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for (HashMap<String, Object> lRecord : lDataList) {
 					Date lCheckStatusTime = (Date) lRecord.get("check_status_time");
-					Date lNow = new Date();
-					if(lCheckStatusTime != null) {
-						long lTimeDifference = TimeUnit.MILLISECONDS.toMinutes(lNow.getTime() - lCheckStatusTime.getTime()) % 60;
-						String lInitiationTime = StringUtils.getTimeFromDate(lCheckStatusTime);
+					LocalDateTime lCheckStatusLocalTime = ((Date) lRecord.get("check_status_time")).toInstant()
+							.atZone(ZoneId.systemDefault()).toLocalDateTime();
+					LocalDateTime lNow = LocalDateTime.now();
+					if(lCheckStatusLocalTime != null) {
+						Duration lDuration = Duration.between(lCheckStatusLocalTime, lNow);
+					    long lTimeDifference = Math.abs(lDuration.toMinutes());
 						if(lTimeDifference <= 5) {
+							String lInitiationTime = StringUtils.getTimeFromDate(lCheckStatusTime);
 							Calendar lCal = Calendar.getInstance();
 							lCal.setTime(lCheckStatusTime);
 							lCal.add(Calendar.MINUTE, 5);
 							Date lNewDateTime = lCal.getTime();
 							String lNewTime = StringUtils.getTimeFromDate(lNewDateTime);
+							lStatus = LiteralConstants.PENDING;
+							lResponse.put(LiteralConstants.PAYMENT_STATUS, lStatus);
 							throw new SystemException("You initiated a request to check the status at " + lInitiationTime + ". Kindly try after " + lNewTime + ".");
 						}
 					}
 					lQuery = QueryHelper.getQueryByName("update_check_status_date");
 					List<String> lQueryParam = new ArrayList<>();
-					lQueryParam.add(StringUtils.getDateAsString(lNow));
+					lQueryParam.add(StringUtils.getDateAsString(new Date()));
 					lQueryParam.add(lPaymentId);
 					lmDataAccessObject.executeUpdate(lQuery, lQueryParam);
 					String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
