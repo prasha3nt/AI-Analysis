@@ -5757,8 +5757,13 @@ public class OrderServiceImpl implements IOrderService {
 			JSONObject lRequestData = new JSONObject();
 			Order lOrder = this.getOrder(pContractNumber);
 			String lState = pAddress.optString("state", "");
-			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber,lState);
-			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(lTransactionChargeDetails.get("net_payable_amount").toString());
+			IRevenueService lIRevenueService = new RevenueServiceImpl();
+			if(lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
+				throw new SystemException("Kindly retry after 15 mins");
+			}
+			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState);
+			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
+					lTransactionChargeDetails.get("net_payable_amount").toString());
 			Date dateRequest = new Date();
 			Long lCurrentTimeInMillSeconds = dateRequest.getTime();
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
@@ -5779,12 +5784,16 @@ public class OrderServiceImpl implements IOrderService {
 			String lBuyerId = lOrder.getSeller().getOrganizationId();
 			String lAuthenticationData = "";
 
-			if(ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED") != null && ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED").equalsIgnoreCase("No")){
-				//Old authenticationtoken				
-				lAuthenticationData = lPaymentId+":"+lClientId+":"+lRequestDate+":"+lBillNumber+":"+lTransactionCharge+":"+lClientToken+":"+lRedirectURL;
-			}else{
-				//New authenticationtoken
-				lAuthenticationData = lPaymentId+":"+lClientId+":"+lRequestDate+":"+lBillNumber+":"+lTransactionCharge+":"+lClientToken+":"+lRedirectURL+":"+lBankIfscCode+":"+lBankAccountNumber+":"+lBankAccountHolderName+":"+lOrderId;
+			if (ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED") != null
+					&& ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED").equalsIgnoreCase("No")) {
+				// Old authenticationtoken
+				lAuthenticationData = lPaymentId + ":" + lClientId + ":" + lRequestDate + ":" + lBillNumber + ":"
+						+ lTransactionCharge + ":" + lClientToken + ":" + lRedirectURL;
+			} else {
+				// New authenticationtoken
+				lAuthenticationData = lPaymentId + ":" + lClientId + ":" + lRequestDate + ":" + lBillNumber + ":"
+						+ lTransactionCharge + ":" + lClientToken + ":" + lRedirectURL + ":" + lBankIfscCode + ":"
+						+ lBankAccountNumber + ":" + lBankAccountHolderName + ":" + lOrderId;
 			}
 			//paymentid:clientid:request_date:token_no:amount:client_token:redirect_url:bank_ifsc_code:sbank_acc_no:sbank_acc_name:orderid
 
@@ -5877,7 +5886,6 @@ public class OrderServiceImpl implements IOrderService {
 					lOrderPaymentTransactionParamList.add("N");
 				if (lTransactionChargeDetails.getBoolean("is_amc_applicable")) {
 					lOrderPaymentTransactionParamList.add("Y");
-					IRevenueService lIRevenueService = new RevenueServiceImpl();
 					SellerAmcDetails lSellerAmcDetails = new SellerAmcDetails();
 					lSellerAmcDetails.setOrgId(lOrder.getSeller().getOrganizationId());
 					lSellerAmcDetails.setPanNumber(lOrder.getSeller().getPanNumber());
@@ -5898,8 +5906,10 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderPaymentTransactionParamList
 					.add(lTransactionChargeDetails.optBoolean("is_tds_applicable", false) ? 1 : 0);
 			lOrderPaymentTransactionParamList.add(lSellerTdsLedgerMaster.getTdsAmount());
+			lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(dateRequest));
 
-			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction, lOrderPaymentTransactionParamList);
+			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction,
+					lOrderPaymentTransactionParamList);
 			if (lQueryStatus != 1)
 				throw new SystemException("1000", "Unable to intitiate payment transaction");
 

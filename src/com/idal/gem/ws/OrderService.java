@@ -1727,5 +1727,20 @@ public class OrderService {
 		LoggerUtility.printDebugLog(LOGGER, "leaving isSellerAmcPending with respomse %s", lResponse);
 		return lResponse.toString();
 	}
+	
+	@POST
+	@Path("/checkPaymentStatus")
+	public String checkPaymentStatus(String pOrderDetails) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in checkPaymentStatus :: %s", pOrderDetails);
+		JSONObject lResponse = new JSONObject();
+		try{
+			IOrderServiceHelper lOrderService = new OrderServiceHelperImpl();
+			lResponse = lOrderService.checkPaymentStatus(pOrderDetails);
+		}catch (JSONException e) {
+			LOGGER.fatal("JSONException in checkPaymentStatus :: ", e);
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving checkPaymentStatus ::", lResponse);
+		return lResponse.toString();
+	}
 
 }

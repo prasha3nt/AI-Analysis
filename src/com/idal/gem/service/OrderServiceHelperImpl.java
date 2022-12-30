@@ -11,8 +11,12 @@ package com.idal.gem.service;
 import java.io.File;
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -42,6 +46,7 @@ import com.idal.gem.entities.ShipmentItem;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
+import com.idal.gem.servlets.VerifyOrderPaymentTransactionStatus;
 import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
@@ -970,6 +975,88 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 
 		LoggerUtility.printDebugLog(LOGGER, "Leaving in isSellerAmcPending lResponse : %s", lResponse);
+		return lResponse;
+	}
+	
+	@Override
+	public JSONObject checkPaymentStatus(String pOrderDetails) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering checkPaymentStatus :: pOrderDetails :: %s", pOrderDetails);
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lRequest = new JSONObject(pOrderDetails);
+			String lPaymentId = lRequest.getString(LiteralConstants.PAYMENT_ID);
+			String lQuery = QueryHelper.getQueryByName("select_payment_details_check_payemnt_status");
+			String lStatus = null;
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery,
+					Collections.singletonList(lPaymentId));
+			if (StringUtils.isNotEmpty(lDataList)) {
+				for (HashMap<String, Object> lRecord : lDataList) {
+					Date lCheckStatusTime = (Date) lRecord.get("check_status_time");
+					LocalDateTime lCheckStatusLocalTime = ((Date) lRecord.get("check_status_time")).toInstant()
+							.atZone(ZoneId.systemDefault()).toLocalDateTime();
+					LocalDateTime lNow = LocalDateTime.now();
+					if(lCheckStatusLocalTime != null) {
+						Duration lDuration = Duration.between(lCheckStatusLocalTime, lNow);
+					    long lTimeDifference = Math.abs(lDuration.toMinutes());
+						if(lTimeDifference <= 5) {
+							String lInitiationTime = StringUtils.getTimeFromDate(lCheckStatusTime);
+							Calendar lCal = Calendar.getInstance();
+							lCal.setTime(lCheckStatusTime);
+							lCal.add(Calendar.MINUTE, 5);
+							Date lNewDateTime = lCal.getTime();
+							String lNewTime = StringUtils.getTimeFromDate(lNewDateTime);
+							lStatus = LiteralConstants.PENDING;
+							lResponse.put(LiteralConstants.PAYMENT_STATUS, lStatus);
+							throw new SystemException("You initiated a request to check the status at " + lInitiationTime + ". Kindly try after " + lNewTime + ".");
+						}
+					}
+					lQuery = QueryHelper.getQueryByName("update_check_status_date");
+					List<String> lQueryParam = new ArrayList<>();
+					lQueryParam.add(StringUtils.getDateAsString(new Date()));
+					lQueryParam.add(lPaymentId);
+					lmDataAccessObject.executeUpdate(lQuery, lQueryParam);
+					String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
+					String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
+					String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
+					VerifyOrderPaymentTransactionStatus lVerifyOrderPaymentStatus = new VerifyOrderPaymentTransactionStatus();
+					lResponse = lVerifyOrderPaymentStatus.makeApiCall(lRecord, lClientId, lClientToken,
+							lUrlPaymentStatus);
+					String lPaymentStatus = lResponse.optString(LiteralConstants.PAYMENT_STATUS);
+					String lResponseMessage = null;
+					if (lPaymentStatus != null) {
+						switch (lPaymentStatus) {
+						case "Success":
+							lResponseMessage = "Your transaction was successful. Kindly check the payment receipt on the orders listing page.";
+							break;
+						case "Failure":
+							lResponseMessage = "Your transaction failed. Kindly reinitiate the payment.";
+							break;
+						case "Pending":
+							lResponseMessage = "We are awaiting the payment confirmation from the payment gateway. If the Payment mode was Netbanking, it may take 1-2 hours. For Neft/ RTGS,"
+									+ " kindly ensure that you have made the payment & it may take upto 48 hours to reflect in the system.";
+							break;
+						default:
+							lResponseMessage = "";
+							break;
+
+						}
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponseMessage);
+					} else {
+						throw new SystemException("Something went wrong!!!");
+					}
+				}
+			} else {
+				throw new SystemException("No Transaction found with paymentId " + lPaymentId);
+			}
+		} catch (SystemException | SQLException e) {
+			LOGGER.fatal("Exception in checkPaymentStatus:: ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+
+		LoggerUtility.printDebugLog(LOGGER, "Leaving in checkPaymentStatus lResponse : %s", lResponse);
 		return lResponse;
 	}
 }

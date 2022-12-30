@@ -1052,4 +1052,33 @@ public class RevenueServiceImpl implements IRevenueService {
 		return lResponse;
 	}
 	
+	@Override
+	public boolean isPendingTransactionPresent(String pContractNumber) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isPendingTransactionPresent : pContractNumber : %s", pContractNumber);
+		boolean lResult = false;
+		try {
+			final String lQuery = QueryHelper.getQueryByName("select_pending_order_payment_transaction");
+			final LMDataAccessObject lmDataObj = new LMDataAccessObject();
+			final List<String> lQueryParams = new ArrayList<>();
+			lQueryParams.add(LiteralConstants.PENDING);
+			lQueryParams.add(LiteralConstants.INPROGRESS);
+			lQueryParams.add(LiteralConstants.SUCCESS);
+			lQueryParams.add(pContractNumber);
+			final List<HashMap<String, Object>> lDataList = lmDataObj.fetchValues(lQuery, lQueryParams);
+			if(lDataList != null && !lDataList.isEmpty()) {
+				for(HashMap<String, Object> lRow: lDataList) {
+					String lPaymentId = (String) lRow.get("payment_id");
+					if(lPaymentId != null && !lPaymentId.isEmpty()) {
+						lResult = true;
+						break;
+					}
+				}
+			}
+		} catch (SystemException e) {
+			LOGGER.fatal("Exception in isPendingTransactionPresent : ", e);
+			throw new SystemException("Exception in isPendingTransactionPresent: " + e.getMessage());
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isPendingTransactionPresent : lResult : %s", String.valueOf(lResult));
+		return lResult;
+	}
 }
