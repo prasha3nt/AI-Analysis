@@ -245,4 +245,31 @@ public class CautionMoneyService {
 		}
 		return lResponse.toString();
 	}
+	
+	@POST
+	@Path("/recalculateThreshold")
+	public String recalculateThreshold(String pUserDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in recalculateThreshold :: " + pUserDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pUserDetails != null) {
+			try {
+				ICautionMoneyService lICautionMoneyService = new CautionMoneyServiceImpl();
+				lResponse = lICautionMoneyService.recalculateThreshold(pUserDetails);
+			} catch (Exception ex) {
+				logger.fatal("Exception in recalculateThreshold :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in CautionMoneyService recalculateThreshold " + e.getMessage());
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving recalculateThreshold :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
 }

@@ -34,4 +34,6 @@ public interface ICautionMoneyService {
 	public JSONObject createPenaltyRefundDetails(String pPenaltyRefundDetails);
 	
 	public JSONObject withdrawalAmount(String pAcountDetails);
+
+	public JSONObject recalculateThreshold(String pUserDetails);
 }
