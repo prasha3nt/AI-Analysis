@@ -1554,11 +1554,11 @@ public class MailNotificationUtility {
 				payLoadData.put("buyer_office", StringUtils.getValueOrHyphen(buyerLocation.toString()));
 				// GEMFMT-1708 start
 				payLoadData.put("buyer_gst_number",
-						pOrder.getBuyer().getGstin() != null ? pOrder.getBuyer().getGstin() : "");
+						pOrder.getBuyer().getGstin() != null ? pOrder.getBuyer().getGstin() : WorkflowConstants.EMPTY_STRING);
 				payLoadData.put("buyer_org_name",
-						pOrder.getBuyer().getOrganizationName() != null ? pOrder.getBuyer().getGstin() : "");
+						pOrder.getBuyer().getOrganizationName() != null ? pOrder.getBuyer().getGstin() : WorkflowConstants.EMPTY_STRING);
 				payLoadData.put("buyer_address",
-						pOrder.getBuyer().getAddress() != null ? pOrder.getBuyer().getGstin() : "");
+						pOrder.getBuyer().getAddress() != null ? pOrder.getBuyer().getGstin() : WorkflowConstants.EMPTY_STRING);
 			}
 			//GEMFMT-1708 end
 			sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), MailEventConstants.CAB_ORDER_PLACED_EMAIL_EVENT_ID, "caborderplacednotification", pOrder.getContract().getNumber());
