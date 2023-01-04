@@ -1543,18 +1543,23 @@ public class MailNotificationUtility {
 			payLoadData.put("contract_start_date", StringUtils.getDateAsString(pOrder.getContract().getStart_date()));
 			payLoadData.put("contract_end_date", StringUtils.getDateAsString(pOrder.getContract().getEnd_date()));
 			StringBuilder buyerLocation = new StringBuilder();
-			if (pOrder.getBuyer().getCity() != null) {
-				buyerLocation.append(pOrder.getBuyer().getCity());
-				buyerLocation.append(", ");
+			if (pOrder.getBuyer() != null) {
+				if (pOrder.getBuyer().getCity() != null) {
+					buyerLocation.append(pOrder.getBuyer().getCity());
+					buyerLocation.append(", ");
+				}
+				if (pOrder.getBuyer().getState() != null) {
+					buyerLocation.append(pOrder.getBuyer().getState());
+				}
+				payLoadData.put("buyer_office", StringUtils.getValueOrHyphen(buyerLocation.toString()));
+				// GEMFMT-1708 start
+				payLoadData.put("buyer_gst_number",
+						pOrder.getBuyer().getGstin() != null ? pOrder.getBuyer().getGstin() : "");
+				payLoadData.put("buyer_org_name",
+						pOrder.getBuyer().getOrganizationName() != null ? pOrder.getBuyer().getGstin() : "");
+				payLoadData.put("buyer_address",
+						pOrder.getBuyer().getAddress() != null ? pOrder.getBuyer().getGstin() : "");
 			}
-			if (pOrder.getBuyer().getState() != null) {
-				buyerLocation.append(pOrder.getBuyer().getState());
-			}
-			payLoadData.put("buyer_office", StringUtils.getValueOrHyphen(buyerLocation.toString()));
-			//GEMFMT-1708 start
-				payLoadData.put("buyer_gst_number", pOrder.getBuyer().getGstin() != null ? pOrder.getBuyer().getGstin() : "");
-				payLoadData.put("buyer_org_name", pOrder.getBuyer().getOrganizationName() != null ? pOrder.getBuyer().getGstin() : "");
-				payLoadData.put("buyer_address", pOrder.getBuyer().getAddress() != null ? pOrder.getBuyer().getGstin() : "");
 			//GEMFMT-1708 end
 			sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), MailEventConstants.CAB_ORDER_PLACED_EMAIL_EVENT_ID, "caborderplacednotification", pOrder.getContract().getNumber());
 		} catch (Exception e) {
