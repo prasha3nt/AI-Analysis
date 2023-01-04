@@ -1563,7 +1563,7 @@ public class MailNotificationUtility {
 			//GEMFMT-1708 end
 			sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), MailEventConstants.CAB_ORDER_PLACED_EMAIL_EVENT_ID, "caborderplacednotification", pOrder.getContract().getNumber());
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in notifySellerForAmendmentAcceptedByBuyer: ", e);
+			LOGGER.fatal("Exception in sendCabOrderPlacedMail: ", e);
 		}
 	}
 	//GEMFMT-1720 starts
