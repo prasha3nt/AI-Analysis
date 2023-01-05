@@ -1346,10 +1346,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	public JSONObject checkPaymentStatus(String pOrderDetails) throws JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering checkPaymentStatus :: pOrderDetails :: %s", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
+		String lWspaceId = "";
 		try {
 			JSONObject lRequest = new JSONObject(pOrderDetails);
 			String lPaymentId = lRequest.getString(LiteralConstants.PAYMENT_ID);
-			String lQuery = QueryHelper.getQueryByName("select_payment_details_check_payemnt_status");
+			lWspaceId = lRequest.getString("wspace_id");
+			String lQuery = QueryHelper.getQueryByName("select_payment_details_check_payment_status");
 			String lStatus = null;
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery,
@@ -1419,7 +1421,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 		}
-
+		lResponse.put("wspace_id", lWspaceId);
 		LoggerUtility.printDebugLog(LOGGER, "Leaving in checkPaymentStatus lResponse : %s", lResponse);
 		return lResponse;
 	}
