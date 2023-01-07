@@ -661,6 +661,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 					pShipment.getIsUnregisteredSeller() != null ? pShipment.getIsUnregisteredSeller() : false);
 			invoiceTemplateJson.put("isNormalTaxPayer",
 					pShipment.getIsNormalTaxPayer() != null ? pShipment.getIsNormalTaxPayer() : false);
+			//GEMFMT-1787 start
+			invoiceTemplateJson.put("isUberInvoice", pOrder.isUberInvoice());
 			if (StringUtils.isNotBlank(pShipment.geteInvoiceData())) {
 				JSONObject eInvoiceData = new JSONObject(pShipment.geteInvoiceData());
 				String lTurnOverAmount = eInvoiceData.optString("turnover", "0.0");
@@ -817,6 +819,56 @@ public class GenerateInvoice implements IWorkflowEvent {
 
 				// add item details in itemJson
 				itemJson.put("description", lOrderItem.getTitle());
+				//GEMFMT-1787 starts
+				if (pOrder.isUberInvoice()) {
+					itemJson.put("uberServiceFeeTaxableAmount",
+							pShipment.getShipment_items().get(0).getUber().getUberDetails()
+									.getUberServiceFeeTaxableAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()
+									+ "");
+					itemJson.put("uberServiceFeeGST", pShipment.getShipment_items().get(0).getUber().getUberDetails()
+							.getUberServiceFeeGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("uberServiceFeeTotal", pShipment.getShipment_items().get(0).getUber().getUberDetails()
+							.getUberServiceFeeTotal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("uberServiceFeeTaxRate",
+							pShipment.getShipment_items().get(0).getUber().getUberDetails().getUberServiceFeeTaxRate()
+									.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("uberServiceFeeSACCode",
+							pShipment.getShipment_items().get(0).getUber().getUberDetails().getUberServiceFeeSACCode()
+									.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("uberServiceFeeSGST", pShipment.getShipment_items().get(0).getUber().getUberDetails()
+							.getUberServiceSGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("uberServiceFeeRoundingOff",
+							pShipment.getShipment_items().get(0).getUber().getUberDetails()
+									.getUberServiceFeeRoundingOff().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()
+									+ "");
+					itemJson.put("uberDiscount", pShipment.getShipment_items().get(0).getUber().getUberDetails()
+							.getUberDiscount().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("uberServiceFeeIGST", pShipment.getShipment_items().get(0).getUber().getUberDetails()
+							.getUberServiceIGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("uberServiceFeeCGST", pShipment.getShipment_items().get(0).getUber().getUberDetails()
+							.getUberServiceFeeCGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("driverFeeSACCode", pShipment.getShipment_items().get(0).getUber().getDriverDetails()
+							.getDriverFeeSACCode().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("driverFeeTaxRate", pShipment.getShipment_items().get(0).getUber().getDriverDetails()
+							.getDriverFeeTaxRate().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("driverFeeCGST", pShipment.getShipment_items().get(0).getUber().getDriverDetails()
+							.getDriverFeeCGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("driverFeeRoundingOff",
+							pShipment.getShipment_items().get(0).getUber().getDriverDetails().getDriverFeeRoundinOff()
+									.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("driverFeeSGST", pShipment.getShipment_items().get(0).getUber().getDriverDetails()
+							.getDriverFeeSGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("driverFeeTaxableAmount",
+							pShipment.getShipment_items().get(0).getUber().getDriverDetails()
+									.getDriverFeeTaxableAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()
+									+ "");
+					itemJson.put("driverFeeIGST", pShipment.getShipment_items().get(0).getUber().getDriverDetails()
+							.getDriverFeeIGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("driverFeeTotal", pShipment.getShipment_items().get(0).getUber().getDriverDetails()
+							.getDriverFeeTotal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("driverFeeGST", pShipment.getShipment_items().get(0).getUber().getDriverDetails()
+							.getDriverFeeGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+				}
 				if (lOrderItem.getHsn_code() != null && !lOrderItem.getHsn_code().equalsIgnoreCase("null")) {
 					itemJson.put("hsnCode", lOrderItem.getHsn_code());
 				} else {

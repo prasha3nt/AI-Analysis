@@ -113,7 +113,18 @@ public class Order extends WFEntity {
 	@SerializedName("other_details")
 	private OtherDetails otherDetails;
 	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
-	
+	//GEMFMT-1787 starts
+	private boolean isUberInvoice = false;
+	//GEMFMT-1787 ends
+	public boolean isUberInvoice() {
+		return isUberInvoice;
+	}
+
+	public void setUberInvoice(boolean isUberInvoice) {
+		this.isUberInvoice = isUberInvoice;
+	}
+	//GEMFMT-1787 ends
+
 	public int getDdoId() {
 		return ddoId;
 	}
@@ -827,6 +838,6 @@ public class Order extends WFEntity {
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", aud=" + aud + ", railwayExtraParams="
 				+ railwayExtraParams + ", isStatusUpdateTransaction=" + isStatusUpdateTransaction + ", buyerFlag="
 				+ buyerFlag + ", reason=" + reason + ", freightIntesive=" + freightIntesive + ", otherDetails="
-				+ otherDetails + "]";
+				+ otherDetails + ", isUberInvoice=" + isUberInvoice + "]";
 	}
 }

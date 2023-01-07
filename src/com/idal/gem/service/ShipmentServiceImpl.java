@@ -154,11 +154,34 @@ public class ShipmentServiceImpl implements IShipmentService {
 			List<List> lListParamsShipmentItems = new ArrayList<List>();
 			for (int i = 0; i < lShipmentItems.size(); i++) {
 				ShipmentItem lShipmentItem = lShipmentItems.get(i);
+				//GEMFMT-1787 starts
+				BigDecimal CGST;
+				BigDecimal SGST;
+				BigDecimal GST;
+				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+				Order lOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+				if (lOrder.isUberInvoice()) {
+					CGST = lShipmentItem.getUber().getUberDetails()
+							.getUberServiceFeeCGST()
+							.add(pShipment.getShipment_items().get(i).getUber().getDriverDetails().getDriverFeeCGST());
+					SGST = lShipmentItem.getUber().getUberDetails()
+							.getUberServiceSGST()
+							.add(pShipment.getShipment_items().get(i).getUber().getDriverDetails().getDriverFeeSGST());
+					GST = lShipmentItem.getUber().getUberDetails()
+							.getUberServiceFeeGST()
+							.add(pShipment.getShipment_items().get(i).getUber().getDriverDetails().getDriverFeeGST());
+				} else {
+					CGST = lShipmentItem.getCGST();
+					SGST = lShipmentItem.getB_sgst()
+							.add(pShipment.getShipment_items().get(i).getB_igst())
+							.add(pShipment.getShipment_items().get(i).getB_utgst());
+					GST = lShipmentItem.getTotalGST();
+				}
 				List lListParamShipmentItem = new ArrayList();
 				lListParamShipmentItem.add(lShipmentItem.getHSNCode());
-				lListParamShipmentItem.add(lShipmentItem.getCGST());
-				lListParamShipmentItem.add(lShipmentItem.getSGST());
-				lListParamShipmentItem.add(lShipmentItem.getTotalGST());
+				lListParamShipmentItem.add(CGST);
+				lListParamShipmentItem.add(SGST);
+				lListParamShipmentItem.add(GST);
 				lListParamShipmentItem.add(lShipmentItem.getCESS());
 				lListParamShipmentItem.add(lShipmentItem.getUnitPrice().getValue());
 				lListParamShipmentItem.add(lShipmentItem.getUnitPrice().getCurrency());
@@ -2802,19 +2825,43 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 			for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
 				lShipmentItem = new ArrayList();
+				//GEMFMT-1787 starts
+				BigDecimal CGST;
+				BigDecimal SGST;
+				BigDecimal GST;
+				String uber = "";
+				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+				Order lOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+				if (lOrder.isUberInvoice()) {
+					CGST = pShipment.getShipment_items().get(i).getUber().getUberDetails()
+							.getUberServiceFeeCGST()
+							.add(pShipment.getShipment_items().get(i).getUber().getDriverDetails().getDriverFeeCGST());
+					SGST = pShipment.getShipment_items().get(i).getUber().getUberDetails()
+							.getUberServiceSGST()
+							.add(pShipment.getShipment_items().get(i).getUber().getDriverDetails().getDriverFeeSGST());
+					GST = pShipment.getShipment_items().get(i).getUber().getUberDetails()
+							.getUberServiceFeeGST()
+							.add(pShipment.getShipment_items().get(i).getUber().getDriverDetails().getDriverFeeGST());
+					uber = pShipment.getShipment_items().get(i).getUber().toString();
+				} else {
+					CGST = pShipment.getShipment_items().get(i).getCGST();
+					SGST = pShipment.getShipment_items().get(i).getB_sgst()
+							.add(pShipment.getShipment_items().get(i).getB_igst())
+							.add(pShipment.getShipment_items().get(i).getB_utgst());
+					GST = pShipment.getShipment_items().get(i).getTotalGST();
+				}
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getOrder_item_id());
 				lShipmentItem.add(shipmentNumber);
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getHSNCode());
-				lShipmentItem.add(pShipment.getShipment_items().get(i).getCGST());
+				lShipmentItem.add(CGST);
 				// lShipmentItem.add(pShipment.getShipment_items().get(i).getSGST());
-				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_sgst()
-						.add(pShipment.getShipment_items().get(i).getB_igst())
-						.add(pShipment.getShipment_items().get(i).getB_utgst()));
+				lShipmentItem.add(SGST);
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_sgst());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_igst());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_utgst());
-				lShipmentItem.add(pShipment.getShipment_items().get(i).getTotalGST());
+				lShipmentItem.add(GST);
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getCESS());
+				//GEMFMT-1787 ends
 				if (pShipment.getShipment_items().get(i).getFreight() == null) {
 					lShipmentItem.add(0.0);
 					lShipmentItem.add("INR");
