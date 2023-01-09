@@ -2398,14 +2398,6 @@ public class OrderServiceImpl implements IOrderService {
 
 					lOrder.addOrderItem(lOrderItem);
 				}
-				//GEMFMT-1787 starts
-				IRevenueService lIRevenueService =  new RevenueServiceImpl();
-				if(lOrder.getOffering_type() != null && lOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
-	                    && lIRevenueService.isCabOrderAutoAcceptedTc(lOrder))
-				{
-					lOrder.setUberInvoice(true);
-				}
-				//GEMFMT-1787 ends
 				String lConsigneeArxId = lResultSet.getString("consignee_arx_id");
 				Consignee lConsignee = new Consignee();
 				if (lConsignees.get(lConsigneeArxId) == null) {
@@ -2935,6 +2927,14 @@ public class OrderServiceImpl implements IOrderService {
 				} else {
 					lOrder.setDisplaySupplementaryInvoice(true);
 				}
+				//GEMFMT-1787 starts
+				IRevenueService lIRevenueService =  new RevenueServiceImpl();
+				if(lOrder.getOffering_type() != null && lOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
+	                    && lIRevenueService.isCabOrderAutoAcceptedTc(lOrder))
+				{
+					lOrder.setUberInvoice(true);
+				}
+				//GEMFMT-1787 ends
 			}
 		} catch (Exception e) {
 			logger.fatal("Exception in fetchOrderfromDB :: ", e);

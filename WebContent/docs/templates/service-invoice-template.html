@@ -291,6 +291,139 @@
 					<td>
 						<table class='table-with-border' cellpadding='4' style="border:1px solid black !important;width:100% !important;">
 							<#list itemList as item>
+							<!--GEMFMT-1787 starts-->
+								<#if invoiceTemplate.isUberInvoice>
+								<tr style='border:1px solid black !important;'>
+									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;'><strong>Service Name</strong></td>
+									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'><strong>Uber Service Fee SAC Code</strong></td>
+									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'><strong>Driver Service Fee SAC Code</strong></td>
+								</tr>
+								<tr style='border:1px solid black !important;'>
+									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;'>${item.description}</td>
+									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'>${item.uberServiceFeeSACCode}</td>
+									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'>${item.driverFeeSACCode}</td>
+								</tr>
+								<tr style='border:1px solid black !important;'>
+									<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
+										Uber Discount/ Adjustment<br />
+										
+										Other Adjustments<br />
+									</td>
+									<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
+										Rs. ${item.uberDiscount}<br />
+										
+										Rs. ${item.uberOtherAdjustments}<br />
+								</tr>
+									<tr style='border:1px solid black !important;'>
+										<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
+											<#if item.uberServiceFeeTaxableAmount?? && item.uberServiceFeeTaxableAmount != "">
+												Uber Service Fee Taxable Amount<br />
+											</#if>
+											<#if item.uberServiceFeeTaxRate?? && item.uberServiceFeeTaxRate !="">
+												Uber Service Fee Tax Rate<br />
+											</#if>
+											<#if item.uberServiceFeeCGST?? && item.uberServiceFeeCGST !="">
+												Uber Service Fee CGST<br />
+											</#if>
+											<#if item.uberServiceFeeSGST?? && item.uberServiceFeeSGST !="">
+												Uber Service Fee SGST<br />
+											</#if>
+											<#if item.uberServiceFeeIGST?? && item.uberServiceFeeIGST !="">
+												Uber Service Fee IGST<br />
+											</#if>
+											<#if item.uberServiceFeeRoundingOff?? && item.uberServiceFeeRoundingOff !="">
+												Uber Service Fee Rounding off<br />
+											</#if>
+										</td>
+										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
+											<#if item.uberServiceFeeTaxableAmount?? && item.uberServiceFeeTaxableAmount != "">
+												Rs. ${item.uberServiceFeeTaxableAmount}<br />
+											</#if>
+											<#if item.uberServiceFeeTaxRate?? && item.uberServiceFeeTaxRate !="">
+												${item.uberServiceFeeTaxRate}<br />
+											</#if>
+											<#if item.uberServiceFeeCGST?? && item.uberServiceFeeCGST !="">
+												Rs. ${item.uberServiceFeeCGST}<br />
+											</#if>
+											<#if item.uberServiceFeeSGST?? && item.uberServiceFeeSGST !="">
+												Rs. ${item.uberServiceFeeSGST}<br />
+											</#if>
+											<#if item.uberServiceFeeIGST?? && item.uberServiceFeeIGST !="">
+												Rs. ${item.uberServiceFeeIGST}<br />
+											</#if>
+											<#if item.uberServiceFeeRoundingOff?? && item.uberServiceFeeRoundingOff !="">
+												Rs. ${item.uberServiceFeeRoundingOff}<br />
+											</#if>
+										</td>
+									</tr>
+									<tr style='border:1px solid black !important;'>
+										<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
+										<#if item.uberServiceFeeTotal?? && item.uberServiceFeeTotal !="">
+												Uber Service Fee Total<br />
+										</#if>
+										</td>
+										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
+											<#if item.uberServiceFeeTotal?? && item.uberServiceFeeTotal !="">
+												Rs. ${item.uberServiceFeeTotal}<br />
+											</#if>
+										</td>
+									</tr>
+									<tr style='border:1px solid black !important;'>
+										<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
+											<#if item.driverFeeTaxableAmount?? && item.driverFeeTaxableAmount != "">
+												Driver Fee Taxable Amount<br />
+											</#if>
+											<#if item.driverFeeTaxRate?? && item.driverFeeTaxRate !="">
+												Driver Fee Tax Rate<br />
+											</#if>
+											<#if item.driverFeeCGST?? && item.driverFeeCGST !="">
+												Driver Fee CGST<br />
+											</#if>
+											<#if item.driverFeeSGST?? && item.driverFeeSGST !="">
+												Driver Fee SGST<br />
+											</#if>
+											<#if item.driverFeeIGST?? && item.driverFeeIGST !="">
+												Driver Fee IGST<br />
+											</#if>
+											<#if item.driverFeeRoundingOff?? && item.driverFeeRoundingOff !="">
+												Driver Fee Rounding off<br />
+											</#if>
+										</td>
+										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
+											<#if item.driverFeeTaxableAmount?? && item.driverFeeTaxableAmount != "">
+												Rs. ${item.driverFeeTaxableAmount}<br />
+											</#if>
+											<#if item.driverFeeTaxRate?? && item.driverFeeTaxRate !="">
+												${item.driverFeeTaxRate}<br />
+											</#if>
+											<#if item.driverFeeCGST?? && item.driverFeeCGST !="">
+												Rs. ${item.driverFeeCGST}<br />
+											</#if>
+											<#if item.driverFeeSGST?? && item.driverFeeSGST !="">
+												Rs. ${item.driverFeeSGST}<br />
+											</#if>
+											<#if item.driverFeeIGST?? && item.driverFeeIGST !="">
+												Rs. ${item.driverFeeIGST}<br />
+											</#if>
+											<#if item.driverFeeRoundingOff?? && item.driverFeeRoundingOff !="">
+												Rs. ${item.driverFeeRoundingOff}<br />
+											</#if>
+										</td>
+									</tr>
+									<tr style='border:1px solid black !important;'>
+										<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
+										<#if item.driverFeeTotal?? && item.driverFeeTotal !="">
+												Driver Fee Total<br />
+										</#if>
+										</td>
+										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
+											<#if item.driverFeeTotal?? && item.driverFeeTotal !="">
+												Rs. ${item.driverFeeTotal}<br />
+											</#if>
+										</td>
+									</tr>
+								<#else>
+								<!--GEMFMT-1787 ends-->
 								<tr style='border:1px solid black !important;'>
 									<td colspan='4' style='text-align: left;border:1px solid black !important;padding:5px !important;'><strong>Service Name</strong></td>
 									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'><strong>SAC Code</strong></td>

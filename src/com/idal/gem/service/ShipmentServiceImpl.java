@@ -158,18 +158,20 @@ public class ShipmentServiceImpl implements IShipmentService {
 				BigDecimal CGST;
 				BigDecimal SGST;
 				BigDecimal GST;
+				String uber = null;
 				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 				Order lOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
-				if (lOrder.isUberInvoice()) {
+				if (lOrder.isUberInvoice() && lShipmentItem.getUber()!= null && lShipmentItem.getUber().getUberDetails()!= null && lShipmentItem.getUber().getDriverDetails()!= null) {
 					CGST = lShipmentItem.getUber().getUberDetails()
 							.getUberServiceFeeCGST()
-							.add(pShipment.getShipment_items().get(i).getUber().getDriverDetails().getDriverFeeCGST());
+							.add(lShipmentItem.getUber().getDriverDetails().getDriverFeeCGST());
 					SGST = lShipmentItem.getUber().getUberDetails()
 							.getUberServiceSGST()
-							.add(pShipment.getShipment_items().get(i).getUber().getDriverDetails().getDriverFeeSGST());
+							.add(lShipmentItem.getUber().getDriverDetails().getDriverFeeSGST());
 					GST = lShipmentItem.getUber().getUberDetails()
 							.getUberServiceFeeGST()
-							.add(pShipment.getShipment_items().get(i).getUber().getDriverDetails().getDriverFeeGST());
+							.add(lShipmentItem.getUber().getDriverDetails().getDriverFeeGST());
+					uber = lShipmentItem.getUber().toString();
 				} else {
 					CGST = lShipmentItem.getCGST();
 					SGST = lShipmentItem.getB_sgst()
@@ -177,6 +179,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 							.add(pShipment.getShipment_items().get(i).getB_utgst());
 					GST = lShipmentItem.getTotalGST();
 				}
+				//GEMFMT-1787 ends
 				List lListParamShipmentItem = new ArrayList();
 				lListParamShipmentItem.add(lShipmentItem.getHSNCode());
 				lListParamShipmentItem.add(CGST);
@@ -215,6 +218,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lListParamShipmentItem.add(lShipmentItem.getFreight().getTotalValue());
 				lListParamShipmentItem.add(lShipmentItem.getServiceAcceptedData());
 				lListParamShipmentItem.add(lShipmentItem.getAdditionalDetails());
+				//GEMFMT-1787
+				lListParamShipmentItem.add(uber);
 
 				//Where clause params
 				lListParamShipmentItem.add(lShipmentItem.getOrder_item_id());
@@ -2829,7 +2834,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				BigDecimal CGST;
 				BigDecimal SGST;
 				BigDecimal GST;
-				String uber = "";
+				String uber = null;
 				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 				Order lOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
 				if (lOrder.isUberInvoice()) {
@@ -2960,6 +2965,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lInvoiceTypeJson.put("val", pShipment.getShipment_items().get(i).getInvoiceType().getVariableName());
 				lJsonObject1.put("invoice_type", lInvoiceTypeJson);
 				lShipmentItem.add(lJsonObject1.toString());
+				//GEMFMT-1787
+				lShipmentItem.add(uber);
 				pShipment.getShipment_items().get(i).setAdditionalDetails(lJsonObject1.toString());
 				lShipmentItems.add(lShipmentItem);
 			}

@@ -843,6 +843,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 									+ "");
 					itemJson.put("uberDiscount", pShipment.getShipment_items().get(0).getUber().getUberDetails()
 							.getUberDiscount().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+					itemJson.put("uberOtherAdjustments", pShipment.getShipment_items().get(0).getUber().getUberDetails()
+							.getUberOtherAdjustments().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
 					itemJson.put("uberServiceFeeIGST", pShipment.getShipment_items().get(0).getUber().getUberDetails()
 							.getUberServiceIGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
 					itemJson.put("uberServiceFeeCGST", pShipment.getShipment_items().get(0).getUber().getUberDetails()
