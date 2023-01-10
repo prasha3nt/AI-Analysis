@@ -48,8 +48,10 @@ import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IWorkflowEvent;
+import com.idal.gem.service.OemServiceImpl;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.QRCodeUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
@@ -68,6 +70,7 @@ import freemarker.template.TemplateException;
 public class GenerateInvoice implements IWorkflowEvent {
 
 	private static final Logger logger = LogManager.getLogger(GenerateInvoice.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(GenerateInvoice.class.getName());
 
 	@Override
 	public void execute(WFEntity pEntity) throws SystemException {
@@ -623,9 +626,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public static Map getJSONForServiceTemplate(Shipment pShipment, Order pOrder, boolean isPreview)
 			throws SystemException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering getJSONForTemplate: " + pShipment.getNumber());
-
+		LoggerUtility.printDebugLog(LOGGER, "Entering getJSONForTemplate: %s", pShipment.getNumber());
 		Map<String, Object> rootMap = new HashMap<>();
 		JSONObject invoiceTemplateJson = new JSONObject();
 		String pattern = "dd-MMM-yyyy";
@@ -1015,11 +1016,10 @@ public class GenerateInvoice implements IWorkflowEvent {
 			rootMap.put("itemList", itemList);
 			rootMap.put("addOns", lAddOnsList);
 		} catch (Exception e) {
-			logger.fatal("Exception in getJSONForTemplate: ", e);
+			LOGGER.fatal("Exception in getJSONForTemplate: ", e);
 			throw new SystemException("300", e);
 		}
-		if (logger.isDebugEnabled())
-			logger.debug("Leavenig getJSONForTemplate: invoice root map: " + rootMap);
+		LoggerUtility.printDebugLog(LOGGER, "Leavenig getJSONForTemplate: invoice root map: %s", rootMap);
 		return rootMap;
 	}
 
