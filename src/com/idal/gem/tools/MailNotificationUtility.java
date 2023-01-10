@@ -1534,14 +1534,15 @@ public class MailNotificationUtility {
 			LoggerUtility.printDebugLog(LOGGER, "Entering in module for sending notification to seller for sendCabOrderPlacedMail ");
 
 			JSONObject payLoadData = new JSONObject();
+			if(pOrder.getContract() != null) {
 			payLoadData.put("order_number", pOrder.getContract().getNumber());
-			payLoadData.put("order_create_date", StringUtils.getDateAsString(pOrder.getCreateOn(),"yyyy-MM-dd"));
-			payLoadData.put("buyer_org", pOrder.getBuyer().getOrganizationName());
-			payLoadData.put("buyer_phone_number", pOrder.getBuyer().getMobile());
-			payLoadData.put("buyer_email_id", pOrder.getBuyer().getEmail());
-			payLoadData.put("total_price", pOrder.getTotal().getValue());
 			payLoadData.put("contract_start_date", StringUtils.getDateAsString(pOrder.getContract().getStart_date(),"yyyy-MM-dd"));
 			payLoadData.put("contract_end_date", StringUtils.getDateAsString(pOrder.getContract().getEnd_date(),"yyyy-MM-dd"));
+			}
+			payLoadData.put("order_create_date", StringUtils.getDateAsString(pOrder.getCreateOn(),"yyyy-MM-dd"));
+			if(pOrder.getTotal() != null) {
+			payLoadData.put("total_price", pOrder.getTotal().getValue());
+			}
 			StringBuilder buyerLocation = new StringBuilder();
 			if (pOrder.getBuyer() != null) {
 				if (pOrder.getBuyer().getCity() != null) {
@@ -1551,6 +1552,9 @@ public class MailNotificationUtility {
 				if (pOrder.getBuyer().getState() != null) {
 					buyerLocation.append(pOrder.getBuyer().getState());
 				}
+				payLoadData.put("buyer_org", pOrder.getBuyer().getOrganizationName());
+				payLoadData.put("buyer_phone_number", pOrder.getBuyer().getMobile());
+				payLoadData.put("buyer_email_id", pOrder.getBuyer().getEmail());
 				payLoadData.put("buyer_office", StringUtils.getValueOrHyphen(buyerLocation.toString()));
 				// GEMFMT-1708 start
 				payLoadData.put("buyer_gst_number",
