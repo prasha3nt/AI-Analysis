@@ -1623,7 +1623,7 @@ public class OrderServiceImpl implements IOrderService {
 			if (StringUtils.isNotBlank(lDBOrder.getWfStatus())
 					&& lDBOrder.getWfStatus().equals(WorkflowConstants.GEM_ORDER_STAGE_WAITING_FOR_EPBG_CONFIRMATION)) {
 				lDBOrder.setWfAction(WorkflowConstants.GEMC_ORDER_ACTION_ACCEPT_ORDER_WITH_EPBG);
-			} else {
+			}else {
 				lDBOrder.setWfAction(WorkflowConstants.GEMC_ORDER_ACTION_ACCEPT_ORDER);
 			}
 			lDBOrder.setAcceptanceDate(pOrder.getAcceptanceDate());
@@ -6943,14 +6943,15 @@ public class OrderServiceImpl implements IOrderService {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "order already in cancelled State");
 					return lResponse;
 				}
-				if(lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES))
+				if(lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) {
 				if(pAmendmentDetailsJSON.has("is_buyer_rejected")&& !pAmendmentDetailsJSON.isNull("is_buyer_rejected")){
 				 Boolean lIsBuyerRejected = pAmendmentDetailsJSON.getBoolean("is_buyer_rejected");			 
 					if(lIsBuyerRejected == true) {
 						try {
 							lDbOrder.setRejectionReason(pRejectionReason);
 							lDbOrder.setBuyerCancellationrequestDate(new Date());
-							lResponse = cancelOrder(lDbOrder);
+							lDbOrder.setWfAction("cancellationRequestAcceptedBySellerForService");
+							lResponse = updateAndRoute(lDbOrder);
 							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
 							MailNotificationUtility.orderCancelledByBuyerMailToSeller(lDbOrder);
 						} catch (Exception exception) {
@@ -6966,6 +6967,49 @@ public class OrderServiceImpl implements IOrderService {
 						}
 					}					 
 				}
+				if(pAmendmentDetailsJSON.has("is_buyer_revoked_before_seller_action")&& !pAmendmentDetailsJSON.isNull("is_buyer_revoked_before_seller_action")){
+					Boolean lIsBuyerRevoked = pAmendmentDetailsJSON.getBoolean("is_buyer_revoked_before_seller_action");
+					if(lIsBuyerRevoked == true) {
+					if(lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER)) {
+						lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_REJECTED_BY_SELLER);
+						lDbOrder.setSellerResponseOnCancellationRequest("Cancellation Request Revoke By Buyer");
+						updateAndRoute(lDbOrder);
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+								"Cancellation Request Revoke By Buyer");
+						return lResponse;
+					}else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+								"Already Action Taken By Seller");
+						return lResponse;
+					}
+					
+				}
+				}
+				if((pAmendmentDetailsJSON.has("is_buyer_dropped_after_seller_rejection")&& !pAmendmentDetailsJSON.isNull("is_buyer_dropped_after_seller_rejection")) 
+						|| (pAmendmentDetailsJSON.has("is_auto_dropped_after_seller_rejection")&& !pAmendmentDetailsJSON.isNull("is_auto_dropped_after_seller_rejection")))
+				{
+					Boolean lIsBuyerDroppedRequest = pAmendmentDetailsJSON.getBoolean("is_buyer_dropped_after_seller_rejection");
+					//Boolean lIsBuyerAutoDroppedRequest = pAmendmentDetailsJSON.getBoolean("is_auto_dropped_after_seller_rejection");
+					if((lIsBuyerDroppedRequest == true)) {
+						if(!lDbOrder.getWfAction().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_COMPLETED)) {
+						lDbOrder.setWfAction("fullfillmentInProgress");
+						lDbOrder.setSellerResponseOnCancellationRequest("Cancellation Request Dropped By Buyer");
+						updateAndRoute(lDbOrder);
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+								"Cancellation Request Dropped By Buyer");
+						return lResponse;
+						}else {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+									"Order Already completed");
+							return lResponse;
+						}
+				}
+				 }
+			}
 				if (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == -1) {
 					// ------------------Case1
 					if (lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
@@ -7771,6 +7815,9 @@ public class OrderServiceImpl implements IOrderService {
 						lDbOrder.setWfAction(
 								WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_PCM);
 						lDbOrder.getContract().setEnd_date(lDbOrder.getNewContractEndDate());
+					}else if((StringUtils.isNotBlank(lDbOrder.getOffering_type()) && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) && (StringUtils.isNotBlank(lDbOrder.getWfStatus())
+							&& lDbOrder.getWfStatus().equals(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER))) {
+						lDbOrder.setWfAction("cancellationRequestAcceptedBySellerForService");
 					} else {
 						lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
 					}
@@ -7782,7 +7829,15 @@ public class OrderServiceImpl implements IOrderService {
 					MailNotificationUtility.cancellationRequestAcceptedBySellerMailToSeller(lDbOrder);
 					return lResponse;
 				} else if (response.equals("N")) {
-					lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_REJECTED_BY_SELLER);
+					if(!(lDbOrder.getWfAction().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_CANCELLED))||
+							!(lDbOrder.getWfAction().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_REJECTED))||
+							!(lDbOrder.getWfAction().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_COMPLETED))){
+						if(lDbOrder.getConsignees().get(0).getShipment().size()>0) {
+							lDbOrder.setWfAction("fullfillmentInProgress");	
+						}
+						else {
+						lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_REJECTED_BY_SELLER);
+					}
 					lDbOrder.setSellerResponseOnCancellationRequest(reason);
 					if (!StringUtils.isEmpty(sellerRemark) && sellerRemark!=null) {
 					JSONObject lAdditionalDetails = null;
@@ -7800,6 +7855,12 @@ public class OrderServiceImpl implements IOrderService {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 							"order cancellation request not accepted by seller");
 					return lResponse;
+				}else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+							"order Already cancelled or completed");
+					return lResponse;
+				}
 				}
 			} else if ((lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 0)
 					|| (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1)) {
