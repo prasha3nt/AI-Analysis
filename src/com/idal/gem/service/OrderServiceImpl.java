@@ -92,6 +92,7 @@ import com.idal.gem.entities.ShipmentItem;
 import com.idal.gem.entities.Specification;
 import com.idal.gem.entities.TenderGstData;
 import com.idal.gem.events.GeneratePaymentReceipt;
+import com.idal.gem.events.OrderAccepted;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.ICautionMoneyService;
 import com.idal.gem.interfaces.IEpbgService;
@@ -7851,6 +7852,10 @@ public class OrderServiceImpl implements IOrderService {
 					lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
 					}
 					updateAndRoute(lDbOrder);
+					if(lDbOrder.getWfAction().equalsIgnoreCase("fullfillmentInProgress")) {
+						OrderAccepted orderAccepted=new OrderAccepted();
+						orderAccepted.orderCancellationRejectBySeller(lDbOrder);
+					}
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 							"order cancellation request not accepted by seller");
