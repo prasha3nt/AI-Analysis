@@ -24,25 +24,27 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
+import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.service.RevenueServiceImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
+import com.idal.gem.tools.EncryptionUtility;
+import com.idal.gem.tools.JSONUtility;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
 import com.idal.gem.tools.WorkflowConstants;
-import com.idal.gem.tools.EncryptionUtility;
-import com.idal.gem.tools.JSONUtility;
-import com.idal.gem.tools.QueryHelper;
 import com.polaris.tools.LMDataAccessObject;
 import com.polaris.tools.WebServiceUtil;
 
@@ -57,7 +59,7 @@ import com.polaris.tools.WebServiceUtil;
 public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 
 	private static final long serialVersionUID = -1221595090357075692L;
-	private static final Logger logger = LogManager.getLogger(VerifyOrderPaymentTransactionStatus.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(VerifyOrderPaymentTransactionStatus.class.getName());
 
 	/**
 	 * @see HttpServlet#HttpServlet()
@@ -83,18 +85,15 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		int lCount = checkCronStatus();
-		if(lCount == 0)
-		verifyPaymentStatus(request, response);
-		else
-			logger.fatal("VerifyOrderPaymentTransactionStatus cron is already running");
+
+		verifyPaymentStatus();
+
 	}
 
-	public void verifyPaymentStatus(HttpServletRequest request, HttpServletResponse response) {
-		if (logger.isDebugEnabled())
-			logger.debug("Starting verify order  transaction status");
+	public void verifyPaymentStatus() {
+		LoggerUtility.printDebugLog(LOGGER, "Starting verify order  transaction status");
 		String lStrQuery = "select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ?) AND REQUEST_DATE <= now() - INTERVAL 10 MINUTE";
-		List<String> lQueryParam = new ArrayList<String>();
+		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add("Pending");
 		lQueryParam.add("New");
 		String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
@@ -103,117 +102,107 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
-			this.insertCronStatusData();
+
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lmDataAccessObject.setConnection(lConnection);
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery, lQueryParam);
-			if (lDataList != null && !lDataList.isEmpty()) {
-				for (int i = 0; i < lDataList.size(); i++) {
-					try {
-						String lBankTransactionId = "";
-						String lPaymentId = "";
-						String lBillNumber = "";
-						String lStrTransactionDate = "";
-
-						if (lDataList.get(i).get("BANK_TRANSACTION_ID") != null)
-							lBankTransactionId = lDataList.get(i).get("BANK_TRANSACTION_ID").toString();
-
-						if (lDataList.get(i).get("PAYMENT_ID") != null)
-							lPaymentId = lDataList.get(i).get("PAYMENT_ID").toString();
-
-						if (lDataList.get(i).get("BILL_NUMBER") != null)
-							lBillNumber = lDataList.get(i).get("BILL_NUMBER").toString();
-
-						BigDecimal lTransactionCharge = new BigDecimal(lDataList.get(i).get("AMOUNT").toString());
-
-						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-YYYY");
-
-						try {
-							if (lDataList.get(i).get("TRANSACTION_DATE") != null) {
-								Date lDateTransactionDate = (Date) lDataList.get(i).get("TRANSACTION_DATE");
-								lStrTransactionDate = lTransactionDateFormat.format(lDateTransactionDate);
-							}
-						} catch (Exception e) {
-
-						}
-						String lOrderId = lDataList.get(i).get("CONTRACT_NUMBER").toString();
-						String lPaymentStatus = lDataList.get(i).get("TRANSACTION_STATUS").toString();
-
-						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
-							lBankTransactionId = "";
-						}
-
-						String lRequestDate = String.valueOf(new Date().getTime());
-						StringBuilder lAuthenticationData = new StringBuilder();
-						lAuthenticationData.append(lPaymentId);
-						lAuthenticationData.append(":");
-						lAuthenticationData.append(lClientId);
-						lAuthenticationData.append(":");
-						lAuthenticationData.append(lBankTransactionId);
-						lAuthenticationData.append(":");
-						lAuthenticationData.append(lOrderId);
-						lAuthenticationData.append(":");
-						lAuthenticationData.append(lStrTransactionDate);
-						lAuthenticationData.append(":");
-						lAuthenticationData.append(lRequestDate.toString());
-						lAuthenticationData.append(":");
-						lAuthenticationData.append(lBillNumber);
-						lAuthenticationData.append(":");
-						lAuthenticationData.append(lTransactionCharge.toPlainString());
-						lAuthenticationData.append(":");
-						lAuthenticationData.append(lClientToken);
-
-						String lAuthenticationToken = EncryptionUtility.generateMD5(lAuthenticationData.toString());
-
-						JSONObject lJsonData = new JSONObject();
-
-						lJsonData.put("client_id", lClientId);
-						lJsonData.put("bank_transaction_id", lBankTransactionId);
-						lJsonData.put("order_id", lOrderId);
-						lJsonData.put("transaction_date", lStrTransactionDate);
-
-						lJsonData.put("payment_id", lPaymentId);
-						lJsonData.put("request_date", lRequestDate);
-						lJsonData.put("bill_number", lBillNumber);
-						lJsonData.put("amount", lTransactionCharge.toPlainString());
-						lJsonData.put("authentication", lAuthenticationToken);
-						lJsonData.put("transaction_type", "double_verification");
-
-						if (logger.isDebugEnabled())
-							logger.debug("Payment transaction Status request" + lJsonData.toString());
-
-						String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lJsonData.toString(),
-								WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
-						if (logger.isDebugEnabled())
-							logger.debug("Payment transaction Status response2" + lPaymentResponse);
-
-							this.processPaymentDVerification(lPaymentResponse, lPaymentId, lOrderId, lJsonData,
-									lPaymentStatus);
-					} catch (Exception e) {
-						logger.fatal("Error while verifying transaction status for paymentId ", e);
-					}
+			if (StringUtils.isNotEmpty(lDataList)) {
+				this.updateOrderPaymentTransactionStatus(lDataList, lmDataAccessObject);
+				for (HashMap<String, Object> lRow : lDataList) {
+					this.makeApiCall(lRow, lClientId, lClientToken, lUrlPaymentStatus);
 				}
 			}
-			
 		} catch (Exception e) {
-			logger.fatal("Error while executing verify order payment transaction status", e);
+			LOGGER.fatal("Error while executing verify order payment transaction status", e);
 		} finally {
-			this.updateCronStatus();
+			// this.updateCronStatus();
 			if (lConnection != null) {
 				try {
 					lConnection.close();
 				} catch (SQLException e) {
-					logger.fatal("Unable to close connection in verify order payment transaction status servlet", e);
+					LOGGER.fatal("Unable to close connection in verify order payment transaction status servlet", e);
 				}
 				lConnection = null;
 				lmDataAccessObject.setConnection(null);
 			}
 		}
-		if (logger.isDebugEnabled())
-			logger.debug("Finished Verify order payment transaction status");
-
+		LoggerUtility.printDebugLog(LOGGER, "Finished Verify order payment transaction status");
 	}
-	
+
+	public JSONObject makeApiCall(HashMap<String, Object> pRow, String lClientId, String lClientToken,
+			String lUrlPaymentStatus) {
+		String lBankTransactionId = "";
+		String lPaymentId = "";
+		String lBillNumber = "";
+		String lStrTransactionDate = "";
+		BigDecimal lTransactionCharge = null;
+		String lPaymentStatus = "";
+		String lOrderId = "";
+		SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-YYYY");
+		String lRequestDate = "";
+		JSONObject lJsonData = null;
+		String lPaymentResponse = "";
+		JSONObject lResponse = new JSONObject();
+		try {
+			if (pRow.get("BANK_TRANSACTION_ID") != null) {
+				lBankTransactionId = pRow.get("BANK_TRANSACTION_ID").toString();
+			}
+			if (pRow.get("PAYMENT_ID") != null) {
+				lPaymentId = pRow.get("PAYMENT_ID").toString();
+			}
+			if (pRow.get("BILL_NUMBER") != null) {
+				lBillNumber = pRow.get("BILL_NUMBER").toString();
+			}
+
+			lTransactionCharge = new BigDecimal(pRow.get("AMOUNT").toString());
+			if (pRow.get("TRANSACTION_DATE") != null) {
+				Date lDateTransactionDate = (Date) pRow.get("TRANSACTION_DATE");
+				lStrTransactionDate = lTransactionDateFormat.format(lDateTransactionDate);
+			}
+			lOrderId = pRow.get("CONTRACT_NUMBER").toString();
+			lPaymentStatus = pRow.get("TRANSACTION_STATUS").toString();
+			if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
+				lBankTransactionId = "";
+			}
+			lRequestDate = String.valueOf(new Date().getTime());
+
+			String lAuthenticationToken = this.getAuthenticationToken(lPaymentId, lClientId, lBankTransactionId,
+					lOrderId, lStrTransactionDate, lRequestDate, lBillNumber, lTransactionCharge, lClientToken);
+			lJsonData = JSONUtility.getEmptyJSONObject();
+			lJsonData.put("client_id", lClientId);
+			lJsonData.put("bank_transaction_id", lBankTransactionId);
+			lJsonData.put("order_id", lOrderId);
+			lJsonData.put("transaction_date", lStrTransactionDate);
+
+			lJsonData.put("payment_id", lPaymentId);
+			lJsonData.put("request_date", lRequestDate);
+			lJsonData.put("bill_number", lBillNumber);
+			lJsonData.put("amount", lTransactionCharge.toPlainString());
+			lJsonData.put("authentication", lAuthenticationToken);
+			lJsonData.put("transaction_type", "double_verification");
+			LoggerUtility.printDebugLog(LOGGER, "Payment transaction Status request %s", lJsonData.toString());
+			lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lJsonData.toString(),
+					WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
+			LoggerUtility.printDebugLog(LOGGER, "Payment transaction Status response2 %s", lPaymentResponse);
+			lResponse = this.processPaymentDVerification(lPaymentResponse, lPaymentId, lOrderId, lJsonData, lPaymentStatus);
+		} catch (Exception e) {
+			LOGGER.fatal(String.format("Error while verifying transaction status for paymentId %s: exception: %s",
+					lPaymentId, e));
+		}
+		return lResponse;
+	}
+
+	private String getAuthenticationToken(String pPaymentId, String pClientId, String pBankTransactionId,
+			String pOrderId, String pStrTransactionDate, String pRequestDate, String pBillNumber,
+			BigDecimal pTransactionCharge, String pClientToken) throws Exception {
+		StringBuilder lAuthenticationData = new StringBuilder();
+		lAuthenticationData.append(pPaymentId).append(":").append(pClientId).append(":").append(pBankTransactionId)
+				.append(":").append(pOrderId).append(":").append(pStrTransactionDate).append(":").append(pRequestDate)
+				.append(":").append(pBillNumber).append(":").append(pTransactionCharge.toPlainString()).append(":")
+				.append(pClientToken);
+		return EncryptionUtility.generateMD5(lAuthenticationData.toString());
+	}
+
 	public boolean checkAuthenticationToken(JSONObject paymentData) {
 		boolean lIsDataAuthenticated = false;
 		try {
@@ -223,7 +212,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			String lOrderId = paymentData.getString("order_no");
 			String lAmount = paymentData.getString("order_amt");
 			String lResponseAuthenticationToken = paymentData.getString("authentication");
-			String seller_p_trans_id = paymentData.getString("seller_p_trans_id");
+			String lSellerPTransId = paymentData.getString("seller_p_trans_id");
 			String lBillNumber = paymentData.getString("order_bill_number");
 
 			StringBuilder lAuthenticationData = new StringBuilder();
@@ -237,18 +226,20 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			lAuthenticationData.append(":");
 			lAuthenticationData.append(lBankReferenceId);
 			lAuthenticationData.append(":");
-			lAuthenticationData.append(seller_p_trans_id);
+			lAuthenticationData.append(lSellerPTransId);
 
 			String lAuthenticationToken = EncryptionUtility.generateMD5(lAuthenticationData.toString());
 			return lResponseAuthenticationToken.equals(lAuthenticationToken);
 		} catch (Exception e) {
-			logger.fatal("Error while authenting data for transaction payload" + paymentData.toString(), e);
+			LOGGER.fatal(
+					String.format("Error while authenting data for transaction payload %s ", paymentData.toString()),
+					e);
 		}
 		return lIsDataAuthenticated;
 	}
 
 	public int updatePaymentDoubleVerificationStatus(String pBankReferenceId, JSONObject pRequest, JSONObject pResponse,
-			String pOrderStatus, String pPaymentId, String pReceiptNumber) throws Exception {
+			String pOrderStatus, String pPaymentId, String pReceiptNumber) throws SystemException, SQLException {
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 		String lStrQueryUpdateSuccessTransaction = "update order_payment_transaction set BANK_TRANSACTION_ID = ? , invoice_number = ? ,VERIFICATION_REQUEST_DATE = ? , VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ?  where PAYMENT_ID = ?";
 		List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
@@ -263,8 +254,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		return lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction, lOrderPaymentTransactionParamList);
 	}
 
-
-	public void processPaymentDVerification(String pResponse, String pPaymentId, String pOrderid, JSONObject pRequest,
+	public JSONObject processPaymentDVerification(String pResponse, String pPaymentId, String pOrderid, JSONObject pRequest,
 			String oldStatus) {
 		TransactionManager lTransactionManager = new TransactionManager();
 		JSONObject lResponse = new JSONObject();
@@ -272,22 +262,23 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			JSONObject lJsonResponse = new JSONObject(pResponse);
 			String lGemReceiptNumber = "";
 			lTransactionManager.begin();
-			
+
 			if (lJsonResponse.has("response_code") && lJsonResponse.has("response_status")) {
 				if (lJsonResponse.getString("response_code").equalsIgnoreCase("401")
 						&& lJsonResponse.getString("response_status").equalsIgnoreCase("Error")) {
-				int result = this.updatePaymentDoubleVerificationStatus("", pRequest, lJsonResponse, "Failure", pPaymentId,
-							lGemReceiptNumber);
-				if(result == 0) {
-					throw new Exception("Exception while updating order payment transaction status");
-				}
+					int result = this.updatePaymentDoubleVerificationStatus("", pRequest, lJsonResponse, "Failure",
+							pPaymentId, lGemReceiptNumber);
+					if (result == 0) {
+						throw new SystemException("Exception while updating order payment transaction status");
+					}
 					IOrderService lIOrderService = new OrderServiceImpl();
 					Order lOrder = lIOrderService.getOrder(pOrderid);
 					lOrder.setWfAction("paymentFailed");
 					lOrder.setPaymentId(pPaymentId);
 					lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
+					lResponse.put(LiteralConstants.PAYMENT_STATUS, "Failure");
 					if (!JSONUtility.isSuccessResponse(lResponse)) {
-						throw new Exception("Exception while updating order payment transaction status");	
+						throw new SystemException("Exception while updating order payment transaction status");
 					}
 				}
 			} else {
@@ -316,123 +307,90 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 						int year = now.get(Calendar.YEAR);
 						String yearInString = String.valueOf(year);
 						lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
-						int result = this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
-								lOrderStatus, pPaymentId, lGemReceiptNumber);
-						if(result == 0) {
-							throw new Exception("Exception while updating order payment transaction status");
+						int result = this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest,
+								lJsonResponse, lOrderStatus, pPaymentId, lGemReceiptNumber);
+						if (result == 0) {
+							throw new SystemException("Exception while updating order payment transaction status");
 						}
 						lOrder.setPaymentId(pPaymentId);
 						lOrder.setPaymentTransactionCharge(new BigDecimal(lAmount));
 						lOrder.setWfAction("paymentSuccessful");
 						lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
-						if (JSONUtility.isSuccessResponse(lResponse)) {
-							// send AMC/TC notification to seller
-							lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
-						} else {
-							throw new Exception("Exception while updating order payment transaction status");
+						lResponse.put(LiteralConstants.PAYMENT_STATUS, "Success");
+						if (!JSONUtility.isSuccessResponse(lResponse)) {
+							throw new SystemException("Exception while updating order payment transaction status");
 						}
+						// send AMC/TC notification to seller
+						lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
 					} else if (lOrderStatus.equalsIgnoreCase("Failure")) {
-						int result = this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
-								lOrderStatus, pPaymentId, lGemReceiptNumber);
-						if(result == 0) {
-							throw new Exception("Exception while updating order payment transaction status");
+						int result = this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest,
+								lJsonResponse, lOrderStatus, pPaymentId, lGemReceiptNumber);
+						if (result == 0) {
+							throw new SystemException("Exception while updating order payment transaction status");
 						}
 						lOrder.setWfAction("paymentFailed");
 						lOrder.setPaymentId(pPaymentId);
 						lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
-						if (JSONUtility.isSuccessResponse(lResponse)) {
-							// send AMC/TC notification to seller
-							lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
-						} else {
-							throw new Exception("Exception while updating order payment transaction status");
+						lResponse.put(LiteralConstants.PAYMENT_STATUS, "Failure");
+						if (!JSONUtility.isSuccessResponse(lResponse)) {
+							throw new SystemException("Exception while updating order payment transaction status");
 						}
+						// send AMC/TC notification to seller
+						lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
 					} else if (lOrderStatus.equalsIgnoreCase("Pending")) {
-						boolean lFlag = true;
+						lResponse.put(LiteralConstants.PAYMENT_STATUS, "Pending");
 						if (oldStatus.equalsIgnoreCase("New")) {
 							lOrder.setPaymentId(pPaymentId);
 							lOrder.setPaymentTransactionCharge(new BigDecimal(lAmount));
 							lOrder.setWfAction("paymentPending");
 							lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
-							
-							if (JSONUtility.isSuccessResponse(lResponse)) {
-								// send AMC/TC notification to seller
-								lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
-							} else {
-								lFlag = false;
-								throw new Exception("Exception while updating order payment transaction status");
+							if (!JSONUtility.isSuccessResponse(lResponse)) {
+								throw new SystemException("Exception while updating order payment transaction status");
 							}
-						}											
-						if (lFlag) {
-							this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
-									lOrderStatus, pPaymentId, lGemReceiptNumber);
-						}						
+							// send AMC/TC notification to seller
+							lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus,
+									lFinancialYear);
+						}
+						this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
+								lOrderStatus, pPaymentId, lGemReceiptNumber);
+
 					}
 				} else {
-					logger.fatal("Error while verifying checksum - " + pRequest.toString() + " ----- " + pResponse);
+					LOGGER.fatal(String.format("Error while verifying checksum - %s  ----- %s", pRequest.toString(),
+							pResponse));
 				}
 			}
 			lTransactionManager.commit();
-		} catch (JSONException e) {
-			logger.fatal(
-					"Error while processing verifying payment transaction status " + pRequest.toString() + " ----- " + pResponse,
-					e);
 		} catch (Exception e) {
-			logger.fatal(
-					"Error while processing verifying payment transaction status" + pRequest.toString() + " ----- " + pResponse, e);
+			LOGGER.fatal(String.format("Error while processing verifying payment transaction status %s  ----- %s",
+					pRequest.toString(), pResponse), e);
 		} finally {
 			lTransactionManager.rollback();
 		}
+		return lResponse;
 	}
-	
-	private int checkCronStatus() {
-		int totalNoOfRecords = 0;
-		try {
-			String lCountQuery = QueryHelper.getQueryByName("select_cron_status_count");
-			List<String> lInputParamas = new ArrayList<>();
-			lInputParamas.add("VerifyOrderPaymentTransactionStatus");
-			lInputParamas.add("1");
-			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lCountQuery, lInputParamas);
-			if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
-				totalNoOfRecords = Integer.valueOf(lDataList.get(0).get("totalNoOfRecords").toString());
+
+	private void updateOrderPaymentTransactionStatus(final List<HashMap<String, Object>> pQueryResult,
+			LMDataAccessObject pDataAccessObject) throws SystemException, SQLException {
+		final List<String> lPaymendIds = new ArrayList<>();
+		Object lPaymentId;
+		for (final HashMap<String, Object> lResultRow : pQueryResult) {
+			lPaymentId = lResultRow.get("PAYMENT_ID");
+			if (lPaymentId != null) {
+				lPaymendIds.add(lPaymentId.toString());
 			}
-		} catch (Exception e) {
-            logger.fatal("Error in checkCronStatus"+ e);
 		}
-
-		return totalNoOfRecords;
-	}
-	
-	private int insertCronStatusData() {
-		int recordInserted = 0;
-		try {
-			String lCountQuery = QueryHelper.getQueryByName("insert_cron_status");
-			List<String> lInputParamas = new ArrayList<>();
-			lInputParamas.add("VerifyOrderPaymentTransactionStatus");
-			lInputParamas.add("Running");
-			lInputParamas.add("1");
-			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			 recordInserted = lmDataAccessObject.executeUpdate(lCountQuery, lInputParamas);
-		} catch (Exception e) {
-            logger.fatal("Error in insertCronStatusData"+ e);
+		final int lSize = lPaymendIds.size();
+		if (lSize != 0) {
+			final StringBuilder lUpdateQuery = new StringBuilder(
+					"update order_payment_transaction set transaction_status = ? where payment_id in (");
+			final String lQueryPlaceHolder = LMDataAccessObject.getQueryPlaceHolder(lSize);
+			lUpdateQuery.append(lQueryPlaceHolder).append(')');
+			lPaymendIds.add(0, "InProgress");
+			final int lResult = pDataAccessObject.executeUpdate(lUpdateQuery.toString(), lPaymendIds);
+			if (lResult == 0) {
+				throw new SystemException("Exception while order payment transaction");
+			}
 		}
-
-		return recordInserted;
-	}
-	private int updateCronStatus() {
-		int recordInserted = 0;
-		try {
-			String lCountQuery = QueryHelper.getQueryByName("update_cron_status");
-			List<String> lInputParamas = new ArrayList<>();
-			lInputParamas.add("Completed");
-			lInputParamas.add("0");
-			lInputParamas.add("VerifyOrderPaymentTransactionStatus");
-			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			 recordInserted = lmDataAccessObject.executeUpdate(lCountQuery, lInputParamas);
-		} catch (Exception e) {
-            logger.fatal("Error in updateCronStatus"+ e);
-		}
-
-		return recordInserted;
 	}
 }

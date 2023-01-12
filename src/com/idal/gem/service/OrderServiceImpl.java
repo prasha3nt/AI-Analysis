@@ -5765,8 +5765,13 @@ public class OrderServiceImpl implements IOrderService {
 			String lOrderType = lOrder.getOffering_type();
 			BigDecimal lOrderAmount = lOrder.getTotal().getValue();
 			String lState = pAddress.optString("state", "");
+			IRevenueService lIRevenueService = new RevenueServiceImpl();
+			if(lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
+				throw new SystemException("Kindly retry after 15 mins");
+			}
 			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber,lState);
-			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(lTransactionChargeDetails.get("net_payable_amount").toString());
+			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
+					lTransactionChargeDetails.get("net_payable_amount").toString());
 			Date dateRequest = new Date();
 			Long lCurrentTimeInMillSeconds = dateRequest.getTime();
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
@@ -5885,7 +5890,6 @@ public class OrderServiceImpl implements IOrderService {
 					lOrderPaymentTransactionParamList.add("N");
 				if (lTransactionChargeDetails.getBoolean("is_amc_applicable")) {
 					lOrderPaymentTransactionParamList.add("Y");
-					IRevenueService lIRevenueService = new RevenueServiceImpl();
 					SellerAmcDetails lSellerAmcDetails = new SellerAmcDetails();
 					lSellerAmcDetails.setOrgId(lOrder.getSeller().getOrganizationId());
 					lSellerAmcDetails.setPanNumber(lOrder.getSeller().getPanNumber());

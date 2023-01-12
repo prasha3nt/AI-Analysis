@@ -52,4 +52,6 @@ public interface IOrderServiceHelper {
 	public JSONObject getFyTdsDetails(String pRequestData);
 
 	public JSONObject isSellerAmcPending(String pRequestData);
+
+	public JSONObject checkPaymentStatus(String pOrderDetails) throws JSONException;
 }

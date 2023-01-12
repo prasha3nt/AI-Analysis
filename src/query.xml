@@ -978,4 +978,24 @@
 		inner join shipmentitem si on si.shipment_number = s.shipment_number where s.sellerInvoiceNo = ? and s.contract_number = ? group by s.crac_id;
 	]]>
 	</query>
+	<query name="select_epbg_tds_fy">
+	<![CDATA[
+		SELECT DISTINCT a.tds_fy FROM ot_seller_tds_ledger_master a inner JOIN ot_challan_master b on a.payment_id = b.challan_number where a.tds_certificate_document_path is null AND a.organization_id= ? AND a.is_active= ? order BY a.tds_fy
+	]]>
+	</query>
+	<query name="select_payment_details_check_payment_status">
+	<![CDATA[
+		select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS, check_status_time FROM ORDER_PAYMENT_TRANSACTION WHERE PAYMENT_ID = ?
+	]]>
+	</query>
+	<query name="update_check_status_date">
+	<![CDATA[
+		update ORDER_PAYMENT_TRANSACTION set check_status_time = ? where payment_id = ?	
+	]]>
+	</query>
+	<query name="select_pending_order_payment_transaction">
+	<![CDATA[
+		select payment_id from order_payment_transaction where (transaction_status = ? or transaction_status = ? or transaction_status = ?) and contract_number = ? 	
+	]]>
+	</query>
 </queries>

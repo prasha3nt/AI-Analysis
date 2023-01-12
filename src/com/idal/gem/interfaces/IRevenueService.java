@@ -62,4 +62,6 @@ public interface IRevenueService {
 	
 	public JSONObject insertTransactionEinvoiceData(Order pOrder, LMDataAccessObject pLMDataAccessObject)
 			throws JSONException, SystemException;
+	
+	public boolean isPendingTransactionPresent(String pContractNumber) throws SystemException;
 }
