@@ -1114,4 +1114,17 @@
 			 where s.sellerInvoiceNo = ? and s.contract_number = ? group by s.crac_id;
 	]]>
 	</query>
+	<!-- START GEMFMT-2285 -->
+	<query name="select_cancellation_request_initiated">
+	<![CDATA[
+			SELECT contract_number FROM `order` WHERE wfStatus= ?  AND wfAction= ? AND offering_type= ?
+            AND cancellation_request_by_buyer_date > DATE_SUB(cancellation_request_by_buyer_date, INTERVAL 24 HOUR)
+	]]>
+	</query>
+	<query name="select_cancellation_request_cancelled_service_order">
+	<![CDATA[
+			SELECT contract_number FROM `order` WHERE wfStatus=? AND wfAction=? AND offering_type= ? 
+			AND cancellation_request_by_buyer_date > DATE_SUB(cancellation_request_by_buyer_date, INTERVAL 30 day)
+	]]>
+	</query>
 </queries>
