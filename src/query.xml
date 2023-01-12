@@ -167,7 +167,7 @@
 		SELECT itemId,shipmentId,HSNCode,CGST,SGST,totalGST,CESS,frieght,unitPriceValue,unitPriceCurrency,itemUnit,totalValue,totalCurrency,dispatchedQty,receivedQty,acceptedQty,rejectedQty,remarks FROM shipmentItem where shipmentId = ?;
 	]]>
 	</query>
-	
+	<!-- GEMFMT-1787 -->
 	<query name="updateShipment">
 	<![CDATA[
 		UPDATE `shipment` SET `parentShipmentNumber` = ?,`gemInvoiceNo` = ?,`sellerInvoiceNo` = ?,`invoiceDate` = ?,`dispatchMode` = ?,`tracking_code` = ?,`tracking_url` = ?,`receivedDateTime` = ?,
