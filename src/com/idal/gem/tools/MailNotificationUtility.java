@@ -9,6 +9,7 @@
 package com.idal.gem.tools;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.logging.log4j.LogManager;
@@ -1724,7 +1726,10 @@ public class MailNotificationUtility {
 				IOrderService iOrderService = new OrderServiceImpl();
 				Order lDbOrder = iOrderService.getOrder(pContractNumber);
 				JSONObject lPayload = new JSONObject();
-				lPayload.put("contract_number", StringUtils.getValueOrHyphen(pContractNumber));
+				Date newDate = new Date(lDbOrder.getBuyerCancellationrequestDate().getTime() + TimeUnit.HOURS.toMillis(72));
+					SimpleDateFormat finalDate = new SimpleDateFormat("dd-MMM-yyyy");
+					lPayload.put("Date", finalDate.format(newDate.getTime()));
+				    lPayload.put("contract_number", StringUtils.getValueOrHyphen(pContractNumber));
 				
 				sendMail(lPayload, getRecipientArray(lDbOrder, WorkflowConstants.SELLER),
 						WorkflowConstants.SELLER_REMINDER_FOR_CANCELLATION_REQUEST_BY_BUYER_AFTER_24hr_EVENT_ID, "ReminderForPostContractCancellation",
