@@ -1118,13 +1118,13 @@
 	<query name="select_cancellation_request_initiated">
 	<![CDATA[
 			SELECT contract_number FROM `order` WHERE wfStatus= ?  AND wfAction= ? AND offering_type= ?
-            AND cancellation_request_by_buyer_date > DATE_SUB(cancellation_request_by_buyer_date, INTERVAL 24 HOUR)
+            AND cancellation_request_by_buyer_date < DATE_SUB(NOW(), INTERVAL 24 HOUR);
 	]]>
 	</query>
 	<query name="select_cancellation_request_cancelled_service_order">
 	<![CDATA[
 			SELECT contract_number FROM `order` WHERE wfStatus=? AND wfAction=? AND offering_type= ? 
-			AND cancellation_request_by_buyer_date > DATE_SUB(cancellation_request_by_buyer_date, INTERVAL 30 day)
+			AND cancellation_request_by_buyer_date < DATE_SUB(NOW(), INTERVAL 30 DAY);
 	]]>
 	</query>
 </queries>
