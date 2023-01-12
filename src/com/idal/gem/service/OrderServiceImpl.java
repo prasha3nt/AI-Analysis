@@ -2928,12 +2928,9 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setDisplaySupplementaryInvoice(true);
 				}
 				//GEMFMT-1787 starts
-				IRevenueService lIRevenueService =  new RevenueServiceImpl();
-				if(lOrder.getOffering_type() != null && lOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
-	                    && lIRevenueService.isCabOrderAutoAcceptedTc(lOrder))
-				{
-					lOrder.setUberInvoice(true);
-				}
+				lOrder.setUberInvoice(lOrder.getOffering_type() != null
+						&& lOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
+						&& new RevenueServiceImpl().isCabOrderAutoAcceptedTc(lOrder));
 				//GEMFMT-1787 ends
 			}
 		} catch (Exception e) {

@@ -122,17 +122,7 @@ public class Shipment extends WFEntity {
 	/* START Changes for Integration with India Post - GEMFMT-1804 */
 	private String indiaPostBookingDetails;
 	/* END Changes for Integration with India Post - GEMFMT-1804 */
-	//GEMFMT-1787 start
-	private Boolean isUberInvoice;
 	
-	public Boolean getIsUberInvoice() {
-		return isUberInvoice;
-	}
-
-	public void setIsUberInvoice(Boolean isUberInvoice) {
-		this.isUberInvoice = isUberInvoice;
-	}
-
 	public Date getVerification_date() {
 		return verification_date;
 	}
@@ -841,8 +831,7 @@ public class Shipment extends WFEntity {
 				+ ", displayEsignDocuments=" + displayEsignDocuments + ", isPaymentMode=" + isPaymentMode
 				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
 				+ eInvoiceData + ", railwayExtraParams=" + railwayExtraParams + ", rejectedReason=" + rejectedReason
-				+ ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" + indiaPostBookingDetails
-				+ ", isUberInvoice=" + isUberInvoice + "]";
+				+ ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" + indiaPostBookingDetails + "]";
 	}
 
 }

@@ -624,7 +624,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 	 * @throws SystemException
 	 */
 	@SuppressWarnings({ "rawtypes", "unchecked" })
-	public static Map getJSONForServiceTemplate(Shipment pShipment, Order pOrder, boolean isPreview)
+	public static Map getJSONForServiceTemplate(Shipment pShipment, Order pOrder)
 			throws SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering getJSONForTemplate: %s", pShipment.getNumber());
 		Map<String, Object> rootMap = new HashMap<>();
@@ -640,10 +640,10 @@ public class GenerateInvoice implements IWorkflowEvent {
 		}
 		SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
 		try {
-			BigDecimal totalFreightFee = new BigDecimal(0.0);
-			BigDecimal totalCESS = new BigDecimal(0.0);
-			BigDecimal totalCGST = new BigDecimal(0.0);
-			BigDecimal totalSGST = new BigDecimal(0.0);
+			BigDecimal totalFreightFee = new BigDecimal(WorkflowConstants.GEM_ZERO);
+			BigDecimal totalCESS = new BigDecimal(WorkflowConstants.GEM_ZERO);
+			BigDecimal totalCGST = new BigDecimal(WorkflowConstants.GEM_ZERO);
+			BigDecimal totalSGST = new BigDecimal(WorkflowConstants.GEM_ZERO);
 			Buyer lBuyer = pOrder.getBuyer();
 			Seller lSeller = pOrder.getSeller();
 			List<Consignee> lListConsignee = pOrder.getConsignees();
@@ -662,7 +662,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 					pShipment.getIsUnregisteredSeller() != null ? pShipment.getIsUnregisteredSeller() : false);
 			invoiceTemplateJson.put("isNormalTaxPayer",
 					pShipment.getIsNormalTaxPayer() != null ? pShipment.getIsNormalTaxPayer() : false);
-			//GEMFMT-1787 start
+			//GEMFMT-1787
 			invoiceTemplateJson.put("isUberInvoice", pOrder.isUberInvoice());
 			if (StringUtils.isNotBlank(pShipment.geteInvoiceData())) {
 				JSONObject eInvoiceData = new JSONObject(pShipment.geteInvoiceData());
@@ -824,54 +824,49 @@ public class GenerateInvoice implements IWorkflowEvent {
 				if (pOrder.isUberInvoice()) {
 					itemJson.put("uberServiceFeeTaxableAmount",
 							pShipment.getShipment_items().get(0).getUber().getUberDetails()
-									.getUberServiceFeeTaxableAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()
-									+ "");
+									.getUberServiceFeeTaxableAmount().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("uberServiceFeeGST", pShipment.getShipment_items().get(0).getUber().getUberDetails()
-							.getUberServiceFeeGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+							.getUberServiceFeeGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("uberServiceFeeTotal", pShipment.getShipment_items().get(0).getUber().getUberDetails()
-							.getUberServiceFeeTotal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
-					itemJson.put("uberServiceFeeTaxRate",
-							pShipment.getShipment_items().get(0).getUber().getUberDetails().getUberServiceFeeTaxRate()
-									.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
-					itemJson.put("uberServiceFeeSACCode",
-							pShipment.getShipment_items().get(0).getUber().getUberDetails().getUberServiceFeeSACCode()
-									.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+							.getUberServiceFeeTotal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+					itemJson.put("uberServiceFeeTaxRate", String.valueOf
+							(pShipment.getShipment_items().get(0).getUber().getUberDetails().getUberServiceFeeTaxRate()));
+					itemJson.put("uberServiceFeeSACCode", String.valueOf(
+							pShipment.getShipment_items().get(0).getUber().getUberDetails().getUberServiceFeeSACCode()));
 					itemJson.put("uberServiceFeeSGST", pShipment.getShipment_items().get(0).getUber().getUberDetails()
-							.getUberServiceSGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
-					itemJson.put("uberServiceFeeRoundingOff",
+							.getUberServiceSGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+					itemJson.put("uberServiceFeeRoundingOff", String.valueOf(
 							pShipment.getShipment_items().get(0).getUber().getUberDetails()
-									.getUberServiceFeeRoundingOff().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()
-									+ "");
+									.getUberServiceFeeRoundingOff()));
 					itemJson.put("uberDiscount", pShipment.getShipment_items().get(0).getUber().getUberDetails()
-							.getUberDiscount().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+							.getUberDiscount().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("uberOtherAdjustments", pShipment.getShipment_items().get(0).getUber().getUberDetails()
-							.getUberOtherAdjustments().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+							.getUberOtherAdjustments().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("uberServiceFeeIGST", pShipment.getShipment_items().get(0).getUber().getUberDetails()
-							.getUberServiceIGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+							.getUberServiceIGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("uberServiceFeeCGST", pShipment.getShipment_items().get(0).getUber().getUberDetails()
-							.getUberServiceFeeCGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
-					itemJson.put("driverFeeSACCode", pShipment.getShipment_items().get(0).getUber().getDriverDetails()
-							.getDriverFeeSACCode().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
-					itemJson.put("driverFeeTaxRate", pShipment.getShipment_items().get(0).getUber().getDriverDetails()
-							.getDriverFeeTaxRate().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+							.getUberServiceFeeCGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+					itemJson.put("driverFeeSACCode", String.valueOf(pShipment.getShipment_items().get(0).getUber().getDriverDetails()
+							.getDriverFeeSACCode()));
+					itemJson.put("driverFeeTaxRate", String.valueOf(pShipment.getShipment_items().get(0).getUber().getDriverDetails()
+							.getDriverFeeTaxRate()));
 					itemJson.put("driverFeeCGST", pShipment.getShipment_items().get(0).getUber().getDriverDetails()
-							.getDriverFeeCGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+							.getDriverFeeCGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("driverFeeRoundingOff",
-							pShipment.getShipment_items().get(0).getUber().getDriverDetails().getDriverFeeRoundinOff()
-									.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+							String.valueOf(pShipment.getShipment_items().get(0).getUber().getDriverDetails().getDriverFeeRoundinOff()));
 					itemJson.put("driverFeeSGST", pShipment.getShipment_items().get(0).getUber().getDriverDetails()
-							.getDriverFeeSGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+							.getDriverFeeSGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("driverFeeTaxableAmount",
 							pShipment.getShipment_items().get(0).getUber().getDriverDetails()
-									.getDriverFeeTaxableAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()
-									+ "");
+									.getDriverFeeTaxableAmount().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("driverFeeIGST", pShipment.getShipment_items().get(0).getUber().getDriverDetails()
-							.getDriverFeeIGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+							.getDriverFeeIGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("driverFeeTotal", pShipment.getShipment_items().get(0).getUber().getDriverDetails()
-							.getDriverFeeTotal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+							.getDriverFeeTotal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("driverFeeGST", pShipment.getShipment_items().get(0).getUber().getDriverDetails()
-							.getDriverFeeGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+							.getDriverFeeGST().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 				}
+				//GEMFMT-1787 ends
 				if (lOrderItem.getHsn_code() != null && !lOrderItem.getHsn_code().equalsIgnoreCase("null")) {
 					itemJson.put("hsnCode", lOrderItem.getHsn_code());
 				} else {
@@ -1049,7 +1044,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 			}
 			br.close();
 			// call generatePDF method to generate the invoice PDF
-			generatePDF(applyTemplate(sb.toString(), getJSONForServiceTemplate(pShipment, pOrder, false)), folderPath,
+			generatePDF(applyTemplate(sb.toString(), getJSONForServiceTemplate(pShipment, pOrder)), folderPath,
 					fileName, pShipment.getInvoiceDate());
 			if (logger.isDebugEnabled())
 				logger.debug("Leaving generateInvoice: " + pShipment.getNumber());

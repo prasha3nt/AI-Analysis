@@ -115,15 +115,6 @@ public class Order extends WFEntity {
 	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 	//GEMFMT-1787 starts
 	private boolean isUberInvoice = false;
-	//GEMFMT-1787 ends
-	public boolean isUberInvoice() {
-		return isUberInvoice;
-	}
-
-	public void setUberInvoice(boolean isUberInvoice) {
-		this.isUberInvoice = isUberInvoice;
-	}
-	//GEMFMT-1787 ends
 
 	public int getDdoId() {
 		return ddoId;
@@ -801,6 +792,16 @@ public class Order extends WFEntity {
 		}
 		return str.toString();
 	}
+
+	// GEMFMT-1787 starts
+	public boolean isUberInvoice() {
+		return isUberInvoice;
+	}
+
+	public void setUberInvoice(boolean isUberInvoice) {
+		this.isUberInvoice = isUberInvoice;
+	}
+	// GEMFMT-1787 ends
 
 	@Override
 	public String toString() {
