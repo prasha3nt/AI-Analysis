@@ -256,7 +256,9 @@ public class WorkflowConstants {
 	public static final String SERVICE_AFTER_APPROVED_AND_SUBMISSION_LOG_SHEET_EVENT_ID = "1333";
 	public static final String SERVICE_AFTER_NOT_SUBMISSION_LOG_SHEET_EVENT_ID = "1334";
 	public static final String SERVICE_STATUS_REJECTED = "Rejected";
-	
+	public static final String ORDER_FORCE_CANCELLATION_BY_BUYER_WITHOUT_SELLER_CONFIRMATION_EMAIL_EVENT_ID = "1495";
+	public static final String SELLER_REMINDER_FOR_CANCELLATION_REQUEST_BY_BUYER_AFTER_24hr_EVENT_ID = "1496";
+	public static final String ORDER_CANCELLATION_REQUEST_BY_BUYER_EMAIL_FOR_SERVICE_EVENT_ID = "1491";
 	/* START changes for GEMFMT-1804 - Integration with India Post */ 
 	public static final String EMPTY_STRING = "";
 	public static final String MH_RESPONSE = "MH_RESPONSE";
@@ -427,6 +429,10 @@ public class WorkflowConstants {
 	public static final String SPEC_DATA = "spec_data";
 	public static final String ADDON = "addon";
 	/*END changes for GEMFMT-2279*/
+	public static final String WFACTION_FULFILMENT_IN_PROGRESS = "fullfillmentInProgress";
+	public static final String WFSTATUS_WATING_FOR_INVOCING_POST_CANCELLATION = "WaitingForInvoicingPostCancellation";
+	public static final String WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE = "cancellationRequestAcceptedBySellerForService";
+	
 	private WorkflowConstants() {
 
 	}

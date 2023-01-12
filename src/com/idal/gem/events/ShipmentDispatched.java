@@ -473,11 +473,15 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				}
 			}
 			lOrderService.updateOrderItems(lOrder);
-			if (lOrder.getWfAction() == null || !(lOrder.getWfAction().equals("fullfillmentInProgress"))) {
+			if (lOrder.getWfAction() == null || (!lOrder.getWfAction().equals("fullfillmentInProgress") && !lOrder.getWfAction().equals("cancellationRequestAcceptedBySellerForService"))) {
 				lOrder.setWfAction("fullfillmentInProgress");
 				IOrderService lOrderServiceImpl = new OrderServiceImpl();
 				lOrderServiceImpl.updateAndRoute(lOrder);
-			} else {
+			}else if(lOrder.getWfAction().equals("cancellationRequestAcceptedBySellerForService")) {//GEMFMT-2285
+				lOrder.setWfAction("orderCompleted");
+				IOrderService lOrderServiceImpl = new OrderServiceImpl();
+				lOrderServiceImpl.updateAndRoute(lOrder);
+			}else {
 				IOrderService lOrderServiceImpl = new OrderServiceImpl();
 				lOrderServiceImpl.updateOrder(lOrder);
 			}
