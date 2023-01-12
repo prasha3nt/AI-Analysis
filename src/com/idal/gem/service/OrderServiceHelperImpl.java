@@ -19,7 +19,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -1365,16 +1364,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					if(lCheckStatusLocalTime != null) {
 						Duration lDuration = Duration.between(lCheckStatusLocalTime, lNow);
 					    long lTimeDifference = Math.abs(lDuration.toMinutes());
-						if(lTimeDifference <= 5) {
+						if(lTimeDifference < 5) {
 							String lInitiationTime = StringUtils.getTimeFromDate(lCheckStatusTime);
-							Calendar lCal = Calendar.getInstance();
-							lCal.setTime(lCheckStatusTime);
-							lCal.add(Calendar.MINUTE, 5);
-							Date lNewDateTime = lCal.getTime();
-							String lNewTime = StringUtils.getTimeFromDate(lNewDateTime);
 							lStatus = LiteralConstants.PENDING;
 							lResponse.put(LiteralConstants.PAYMENT_STATUS, lStatus);
-							throw new SystemException("You initiated a request to check the status at " + lInitiationTime + ". Kindly try after " + lNewTime + ".");
+							throw new SystemException("Request initiated at " + lInitiationTime + ".Kindly recheck after 5 Mins.");
 						}
 					}
 					lQuery = QueryHelper.getQueryByName("update_check_status_date");
@@ -1393,10 +1387,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					if (lPaymentStatus != null) {
 						switch (lPaymentStatus) {
 						case "Success":
-							lResponseMessage = "Your transaction was successful. Kindly check the payment receipt on the orders listing page.";
+							lResponseMessage = "Your Transaction was successful. Payment receipt available for Download.";
 							break;
 						case "Failure":
-							lResponseMessage = "Your transaction failed. Kindly reinitiate the payment.";
+							lResponseMessage = "Your Transaction was Failed. Kindly reinitate payment.";
 							break;
 						case "Pending":
 							lResponseMessage = "We are awaiting the payment confirmation from the payment gateway. If the Payment mode was Netbanking, it may take 1-2 hours. For Neft/ RTGS,"
