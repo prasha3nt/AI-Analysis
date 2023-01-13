@@ -5910,6 +5910,7 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderPaymentTransactionParamList
 					.add(lTransactionChargeDetails.optBoolean("is_tds_applicable", false) ? 1 : 0);
 			lOrderPaymentTransactionParamList.add(lSellerTdsLedgerMaster.getTdsAmount());
+			lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(dateRequest));
 
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction, lOrderPaymentTransactionParamList);
 			if (lQueryStatus != 1)

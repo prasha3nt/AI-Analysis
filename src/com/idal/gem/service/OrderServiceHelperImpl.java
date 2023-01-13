@@ -995,10 +995,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for (HashMap<String, Object> lRecord : lDataList) {
 					Date lCheckStatusTime = (Date) lRecord.get("check_status_time");
-					LocalDateTime lCheckStatusLocalTime = ((Date) lRecord.get("check_status_time")).toInstant()
-							.atZone(ZoneId.systemDefault()).toLocalDateTime();
-					LocalDateTime lNow = LocalDateTime.now();
-					if(lCheckStatusLocalTime != null) {
+					if(lCheckStatusTime != null) {
+						LocalDateTime lCheckStatusLocalTime = lCheckStatusTime.toInstant()
+								.atZone(ZoneId.systemDefault()).toLocalDateTime();
+						LocalDateTime lNow = LocalDateTime.now();
 						Duration lDuration = Duration.between(lCheckStatusLocalTime, lNow);
 					    long lTimeDifference = Math.abs(lDuration.toMinutes());
 						if(lTimeDifference < 5) {
