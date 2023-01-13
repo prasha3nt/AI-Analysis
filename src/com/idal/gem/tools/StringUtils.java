@@ -12,6 +12,9 @@ import java.io.File;
 import java.lang.reflect.Type;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -483,15 +486,6 @@ public class StringUtils {
 		return lValue; 
 	}
 
-	public static String getTimeFromDate(Date pDate) {
-		String lTime = null;
-		if (pDate!= null) {
-			SimpleDateFormat simpleDateFormat = new SimpleDateFormat ("hh:mm aa");
-			lTime = simpleDateFormat.format(pDate);
-		} 
-		return lTime;
-	}
-	
 	/* START changes for E-Invoice functionality - GEMFMT-2301 */
 	public static String subString(String input, int beginIndex, int endIndex) {
 		if(StringUtils.isNotBlank(input) && input.length() > endIndex) {
@@ -500,4 +494,28 @@ public class StringUtils {
 		return input;
 	}
 	/* END changes for E-Invoice functionality - GEMFMT-2301 */
+	
+	public static boolean isValidDate(String input) {
+		DateTimeFormatter dateFormatter = DateTimeFormatter.BASIC_ISO_DATE;
+		try {
+			LocalDate.parse(input, dateFormatter);
+		} catch(DateTimeParseException e) {
+			return false;
+		}
+		return true;
+	}
+	
+	/*public static boolean isValidDate(Date input) {
+			String pattern = "yyyy-MM-dd'T'HH:mm:ss";
+			SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
+			try {
+				simpleDateFormat.format(input);
+			} catch (ParseException e) {
+				logger.fatal("Error while converting Date from String in StrinUtils getDateFromString ", e);
+			}
+			return lDate;
+		} else {
+			return null;
+		}
+	}*/
 }

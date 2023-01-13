@@ -8,6 +8,7 @@
  */
 package com.idal.gem.tools;
 
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.IsoFields;
@@ -339,6 +340,15 @@ public class DateUtility {
 			return new String[] { "10", "12" };
 		}
 		return new String[] {};
+	}
+	
+	public static String getTimeFromDate(Date pDate) {
+		String lTime = null;
+		if (pDate!= null) {
+			SimpleDateFormat simpleDateFormat = new SimpleDateFormat ("hh:mm aa");
+			lTime = simpleDateFormat.format(pDate);
+		} 
+		return lTime;
 	}
 
 	public static void main(String... strings) {

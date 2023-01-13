@@ -1365,7 +1365,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						Duration lDuration = Duration.between(lCheckStatusLocalTime, lNow);
 					    long lTimeDifference = Math.abs(lDuration.toMinutes());
 						if(lTimeDifference < 5) {
-							String lInitiationTime = StringUtils.getTimeFromDate(lCheckStatusTime);
+							String lInitiationTime = DateUtility.getTimeFromDate(lCheckStatusTime);
 							lStatus = LiteralConstants.PENDING;
 							lResponse.put(LiteralConstants.PAYMENT_STATUS, lStatus);
 							throw new SystemException("Request initiated at " + lInitiationTime + ".Kindly recheck after 5 Mins.");
