@@ -1000,7 +1000,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				for (HashMap<String, Object> lRecord : lDataList) {
 					Date lCheckStatusTime = (Date) lRecord.get("check_status_time");
 					if(lCheckStatusTime != null) {
-						LocalDateTime lCheckStatusLocalTime = ((Date) lRecord.get("check_status_time")).toInstant()
+						LocalDateTime lCheckStatusLocalTime = lCheckStatusTime.toInstant()
 								.atZone(ZoneId.systemDefault()).toLocalDateTime();
 						LocalDateTime lNow = LocalDateTime.now();
 						Duration lDuration = Duration.between(lCheckStatusLocalTime, lNow);
