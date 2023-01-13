@@ -482,15 +482,6 @@ public class StringUtils {
 		}
 		return lValue; 
 	}
-
-	public static String getTimeFromDate(Date pDate) {
-		String lTime = null;
-		if (pDate!= null) {
-			SimpleDateFormat simpleDateFormat = new SimpleDateFormat ("hh:mm aa");
-			lTime = simpleDateFormat.format(pDate);
-		} 
-		return lTime;
-	}
 	
 	/* START changes for E-Invoice functionality - GEMFMT-2301 */
 	public static String subString(String input, int beginIndex, int endIndex) {
