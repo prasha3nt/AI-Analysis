@@ -40,6 +40,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.google.gson.JsonObject;
 import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.Amount;
@@ -89,9 +90,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	public JSONObject updateShipment(Shipment pShipment,Connection pConnnection) throws SystemException, JSONException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in updateShipment :: pShipment :: " + pShipment);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateShipment :: pShipment :: %s", pShipment);
 		JSONObject lResponse = new JSONObject();
 		try {
 			LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
@@ -151,14 +150,22 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lListParamShipment.add(pShipment.getNumber());
 		
 			List<ShipmentItem> lShipmentItems = pShipment.getShipment_items();
-			List<List> lListParamsShipmentItems = new ArrayList<List>();
+			List<List> lListParamsShipmentItems = new ArrayList<>();
 			for (int i = 0; i < lShipmentItems.size(); i++) {
 				ShipmentItem lShipmentItem = lShipmentItems.get(i);
+				//GEMFMT-1787 starts
+				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+				Order lOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+				JSONObject lGSTDetails = new JSONObject();
+				lGSTDetails = this.getShipmentGSTDetails(lShipmentItem, lOrder.isUberInvoice());
+				//GEMFMT-1787 ends
 				List lListParamShipmentItem = new ArrayList();
 				lListParamShipmentItem.add(lShipmentItem.getHSNCode());
-				lListParamShipmentItem.add(lShipmentItem.getCGST());
-				lListParamShipmentItem.add(lShipmentItem.getSGST());
-				lListParamShipmentItem.add(lShipmentItem.getTotalGST());
+				//GEMFMT-1787 starts
+				lListParamShipmentItem.add(lGSTDetails.get("CGST"));
+				lListParamShipmentItem.add(lGSTDetails.get("SGST"));
+				lListParamShipmentItem.add(lGSTDetails.get("GST"));
+				//GEMFMT-1787 ends
 				lListParamShipmentItem.add(lShipmentItem.getCESS());
 				lListParamShipmentItem.add(lShipmentItem.getUnitPrice().getValue());
 				lListParamShipmentItem.add(lShipmentItem.getUnitPrice().getCurrency());
@@ -192,6 +199,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lListParamShipmentItem.add(lShipmentItem.getFreight().getTotalValue());
 				lListParamShipmentItem.add(lShipmentItem.getServiceAcceptedData());
 				lListParamShipmentItem.add(lShipmentItem.getAdditionalDetails());
+				//GEMFMT-1787
+				lListParamShipmentItem.add(lGSTDetails.get("uber"));
 
 				//Where clause params
 				lListParamShipmentItem.add(lShipmentItem.getOrder_item_id());
@@ -221,9 +230,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
 		}
 
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving updateShipment :: lResponse :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving updateShipment :: lResponse :: %s", lResponse);
 		return lResponse;
 
 	}
@@ -2562,9 +2569,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 	@Override
 	public JSONObject serviceShipmentDispatch(Shipment pShipment) throws SystemException, JSONException {
 		JSONObject lResponse = new JSONObject();
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in shipmentDispatch :: pShipment :: " + pShipment);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in shipmentDispatch :: pShipment :: %s", pShipment);
 		IShipmentService shipmentService = new ShipmentServiceImpl();
 		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
 		Connection lConnection = null;
@@ -2797,24 +2802,30 @@ public class ShipmentServiceImpl implements IShipmentService {
 			pShipment.setEncryptedShipmentNumber(EncryptionUtility.doBase64Encode(
 					AESUtility.doEncrypt(String.valueOf(shipmentNumber), ConfigReader.getProperty("FMT_SECRET_KEY"))));
 
-			List<List> lShipmentItems = new ArrayList<List>();
+			List<List> lShipmentItems = new ArrayList<>();
 			List lShipmentItem = null;
 
 			for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
 				lShipmentItem = new ArrayList();
+				//GEMFMT-1787 starts
+				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+				Order lOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+				JSONObject lGSTDetails = new JSONObject();
+				lGSTDetails = this.getShipmentGSTDetails(pShipment.getShipment_items().get(i), lOrder.isUberInvoice());
+				//GEMFMT-1787 ends
+				
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getOrder_item_id());
 				lShipmentItem.add(shipmentNumber);
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getHSNCode());
-				lShipmentItem.add(pShipment.getShipment_items().get(i).getCGST());
+				lShipmentItem.add(lGSTDetails.get("CGST"));
 				// lShipmentItem.add(pShipment.getShipment_items().get(i).getSGST());
-				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_sgst()
-						.add(pShipment.getShipment_items().get(i).getB_igst())
-						.add(pShipment.getShipment_items().get(i).getB_utgst()));
+				lShipmentItem.add(lGSTDetails.get("SGST"));
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_sgst());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_igst());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_utgst());
-				lShipmentItem.add(pShipment.getShipment_items().get(i).getTotalGST());
+				lShipmentItem.add(lGSTDetails.get("GST"));
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getCESS());
+				//GEMFMT-1787 ends
 				if (pShipment.getShipment_items().get(i).getFreight() == null) {
 					lShipmentItem.add(0.0);
 					lShipmentItem.add("INR");
@@ -2913,6 +2924,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lInvoiceTypeJson.put("val", pShipment.getShipment_items().get(i).getInvoiceType().getVariableName());
 				lJsonObject1.put("invoice_type", lInvoiceTypeJson);
 				lShipmentItem.add(lJsonObject1.toString());
+				//GEMFMT-1787
+				lShipmentItem.add(lGSTDetails.get("uber"));
 				pShipment.getShipment_items().get(i).setAdditionalDetails(lJsonObject1.toString());
 				lShipmentItems.add(lShipmentItem);
 			}
@@ -2952,22 +2965,18 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lmDataAccessObject.setConnection(null);
 					lConnection = null;
 				} catch (SQLException e) {
-					LOGGER.fatal("Unable to close connection " + e.getMessage());
+					LOGGER.fatal("Unable to close connection :: %s", e.getMessage());
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving serviceShipmentDispatch :: lResponse :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving serviceShipmentDispatch :: lResponse :: %s", lResponse);
 		return lResponse;
 	}
 
 	@SuppressWarnings({ "static-access", "rawtypes", "resource" })
 	@Override
 	public JSONObject generateServiceShipmentPreview(Shipment pShipment) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in generateServiceShipmentPreview with shipment number :: " + pShipment);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in generateServiceShipmentPreview with shipment number :: %s", pShipment);
 		JSONObject lResponse = new JSONObject();
 		FileReader reader = null;
 		BufferedReader br = null;
@@ -2985,7 +2994,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			}
 			pShipment.setGemInvoiceNo("-");
 			pShipment.setCreateOn(new Date());
-			Map lMap = GenerateInvoice.getJSONForServiceTemplate(pShipment, lDbOrder, true);
+			Map lMap = GenerateInvoice.getJSONForServiceTemplate(pShipment, lDbOrder);
 			String finalString = sb.toString()
 					.replace("<img alt='GEM Logo' src=${invoiceTemplate.gemImageLogoPath}/>", "")
 					.replace("<span><a href='${invoiceTemplate.sellerTaxInvoiceUrl}'>Click here to download service provider invoice</a></span><br/><br/><br/>","")
@@ -5073,6 +5082,73 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 		}
 		return lResponse;
+	}
+	
+	private JSONObject getShipmentGSTDetails(ShipmentItem pShipmentItem, boolean isUberInvoice)
+			throws JSONException {
+		JSONObject lGSTDetails = new JSONObject();
+		BigDecimal lCGST;
+		BigDecimal lSGST;
+		BigDecimal lGST;
+		String lUber = new JsonObject().toString();
+		if (isUberInvoice && pShipmentItem.getUber() != null && pShipmentItem.getUber().getUberDetails() != null
+				&& pShipmentItem.getUber().getDriverDetails() != null) {
+			lCGST = pShipmentItem.getUber().getUberDetails().getUberServiceFeeCGST()
+					.add(pShipmentItem.getUber().getDriverDetails().getDriverFeeCGST());
+			lSGST = pShipmentItem.getUber().getUberDetails().getUberServiceSGST()
+					.add(pShipmentItem.getUber().getDriverDetails().getDriverFeeSGST());
+			lGST = pShipmentItem.getUber().getUberDetails().getUberServiceFeeGST()
+					.add(pShipmentItem.getUber().getDriverDetails().getDriverFeeGST());
+			JSONObject lJsonUber = new JSONObject();
+			JSONObject lJsonUberDetails = new JSONObject();
+			lJsonUberDetails.put("uberServiceFeeTotal",
+					pShipmentItem.getUber().getUberDetails().getUberServiceFeeTotal());
+			lJsonUberDetails.put("uberServiceTaxableAmount",
+					pShipmentItem.getUber().getUberDetails().getUberServiceFeeTaxableAmount());
+			lJsonUberDetails.put("uberDiscount", pShipmentItem.getUber().getUberDetails().getUberDiscount());
+			lJsonUberDetails.put("uberOtherAdjustments",
+					pShipmentItem.getUber().getUberDetails().getUberOtherAdjustments());
+			lJsonUberDetails.put("uberServiceFeeTaxRate",
+					pShipmentItem.getUber().getUberDetails().getUberServiceFeeTaxRate());
+			lJsonUberDetails.put("uberServiceFeeCGST",
+					pShipmentItem.getUber().getUberDetails().getUberServiceFeeCGST());
+			lJsonUberDetails.put("uberServiceSGST", pShipmentItem.getUber().getUberDetails().getUberServiceSGST());
+			lJsonUberDetails.put("uberServiceFeeSACCode",
+					pShipmentItem.getUber().getUberDetails().getUberServiceFeeSACCode());
+			lJsonUberDetails.put("uberServiceFeeGST", pShipmentItem.getUber().getUberDetails().getUberServiceFeeGST());
+			lJsonUberDetails.put("uberServiceFeeRoundingOff",
+					pShipmentItem.getUber().getUberDetails().getUberServiceFeeRoundingOff());
+
+			lJsonUber.put("uberDetails", lJsonUberDetails);
+
+			JSONObject lJsonDriverDetails = new JSONObject();
+			lJsonDriverDetails.put("driverFeeTotal", pShipmentItem.getUber().getDriverDetails().getDriverFeeTotal());
+			lJsonDriverDetails.put("driverFeeTaxableAmount",
+					pShipmentItem.getUber().getDriverDetails().getDriverFeeTaxableAmount());
+			lJsonDriverDetails.put("driverFeeTaxRate",
+					pShipmentItem.getUber().getDriverDetails().getDriverFeeTaxRate());
+			lJsonDriverDetails.put("driverFeeCGST", pShipmentItem.getUber().getDriverDetails().getDriverFeeCGST());
+			lJsonDriverDetails.put("driverFeeSGST", pShipmentItem.getUber().getDriverDetails().getDriverFeeSGST());
+			lJsonDriverDetails.put("driverFeeIGST", pShipmentItem.getUber().getDriverDetails().getDriverFeeIGST());
+			lJsonDriverDetails.put("driverFeeGST", pShipmentItem.getUber().getDriverDetails().getDriverFeeGST());
+			lJsonDriverDetails.put("driverFeeSACCode",
+					pShipmentItem.getUber().getDriverDetails().getDriverFeeSACCode());
+			lJsonDriverDetails.put("driverFeeRoundinOff",
+					pShipmentItem.getUber().getDriverDetails().getDriverFeeRoundinOff());
+
+			lJsonUber.put("driverDetails", lJsonDriverDetails);
+
+			lUber = lJsonUber.toString();
+		} else {
+			lCGST = pShipmentItem.getCGST();
+			lSGST = pShipmentItem.getB_sgst().add(pShipmentItem.getB_igst()).add(pShipmentItem.getB_utgst());
+			lGST = pShipmentItem.getTotalGST();
+		}
+		lGSTDetails.put("CGST", lCGST == null ? JSONObject.NULL : lCGST);
+		lGSTDetails.put("SGST", lSGST);
+		lGSTDetails.put("GST", lGST == null ? JSONObject.NULL : lGST);
+		lGSTDetails.put("uber", lUber);
+		return lGSTDetails;
 	}
 
 }

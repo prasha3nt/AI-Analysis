@@ -100,6 +100,8 @@ public class ShipmentItem extends Entity {
 	private String svcDocumentPath;
 	@SerializedName("svc_document_name")
 	private String svcDocumentName;
+	//GEMFMT-1787 starts
+	private Uber uber;
 	
 	public String getTitle() {
 		return title;
@@ -657,7 +659,15 @@ public class ShipmentItem extends Entity {
 	public void setSvcDocumentName(String svcDocumentName) {
 		this.svcDocumentName = svcDocumentName;
 	}
+	//GEMFMT-1787 start
+	public Uber getUber() {
+		return uber;
+	}
 
+	public void setUber(Uber uber) {
+		this.uber = uber;
+	}
+	//GEMFMT-1787 ends
 	@Override
 	public String toString() {
 		return "ShipmentItem [number=" + number + ", id=" + id + ", order_item_id=" + order_item_id + ", title=" + title
@@ -687,6 +697,6 @@ public class ShipmentItem extends Entity {
 				+ directFreightIntensive + ", pvcDocumentPath=" + pvcDocumentPath + ", pvcDocumentName="
 				+ pvcDocumentName + ", encryptedShipmentItemId=" + encryptedShipmentItemId + ", railwayExtraParams="
 				+ railwayExtraParams + ", svcDocumentPath=" + svcDocumentPath + ", svcDocumentName=" + svcDocumentName
-				+ "]";
+				+ ", uber=" + uber + "]";
 	}
 }

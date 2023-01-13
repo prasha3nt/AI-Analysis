@@ -2067,3 +2067,7 @@ CREATE TABLE IF NOT EXISTS `esign_pdf_validation_history` (
 ----------------------------GEMFMT-2204---------------------------------- 
 INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('DIGITAL_SIGN_REDIRECTION_URL', 'https://fulfilment.gem.gov.in/GEMWS/rest/esignws/digitalSignRedirection/response/initiator=manual&transactionId=', 'Y', 'Y');
 -------------------------------------------------------------------------
+----------------------------GEMFMT-1787----------------------------------
+ALTER TABLE shipmentitem 
+ADD COLUMN uber TEXT NULL DEFAULT NULL;
+----------------------------GEMFMT-1787----------------------------------

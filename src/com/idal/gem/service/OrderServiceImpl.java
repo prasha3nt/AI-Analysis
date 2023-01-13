@@ -2929,6 +2929,11 @@ public class OrderServiceImpl implements IOrderService {
 				} else {
 					lOrder.setDisplaySupplementaryInvoice(true);
 				}
+				//GEMFMT-1787 starts
+				lOrder.setUberInvoice(lOrder.getOffering_type() != null
+						&& lOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
+						&& new RevenueServiceImpl().isCabOrderAutoAcceptedTc(lOrder));
+				//GEMFMT-1787 ends
 			}
 		} catch (Exception e) {
 			logger.fatal("Exception in fetchOrderfromDB :: ", e);
