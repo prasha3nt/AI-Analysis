@@ -1256,10 +1256,10 @@ INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabeti
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('06', 'Haryana', 'HR');
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('07', 'Delhi', 'DL');
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('08', 'Rajasthan', 'RJ');
-INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('09', 'Uttar Pradesh', 'UP');
+INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('09', 'Uttarï¿½Pradesh', 'UP');
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('10', 'Bihar', 'BH');
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('11', 'Sikkim', 'SK');
-INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('12', 'Arunachal Pradesh', 'AR');
+INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('12', 'Arunachalï¿½Pradesh', 'AR');
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('13', 'Nagaland', 'NL');
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('14', 'Manipur', 'MN');
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('15', 'Mizoram', 'MI');
@@ -2067,3 +2067,8 @@ CREATE TABLE IF NOT EXISTS `esign_pdf_validation_history` (
 ----------------------------GEMFMT-2204---------------------------------- 
 INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('DIGITAL_SIGN_REDIRECTION_URL', 'https://fulfilment.gem.gov.in/GEMWS/rest/esignws/digitalSignRedirection/response/initiator=manual&transactionId=', 'Y', 'Y');
 -------------------------------------------------------------------------
+
+----------------------------GEMFMT-1787----------------------------------
+ALTER TABLE shipmentitem 
+ADD COLUMN uber TEXT NULL DEFAULT NULL;
+----------------------------GEMFMT-1787----------------------------------
