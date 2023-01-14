@@ -494,28 +494,4 @@ public class StringUtils {
 		return input;
 	}
 	/* END changes for E-Invoice functionality - GEMFMT-2301 */
-	
-	public static boolean isValidDate(String input) {
-		DateTimeFormatter dateFormatter = DateTimeFormatter.BASIC_ISO_DATE;
-		try {
-			LocalDate.parse(input, dateFormatter);
-		} catch(DateTimeParseException e) {
-			return false;
-		}
-		return true;
-	}
-	
-	/*public static boolean isValidDate(Date input) {
-			String pattern = "yyyy-MM-dd'T'HH:mm:ss";
-			SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
-			try {
-				simpleDateFormat.format(input);
-			} catch (ParseException e) {
-				logger.fatal("Error while converting Date from String in StrinUtils getDateFromString ", e);
-			}
-			return lDate;
-		} else {
-			return null;
-		}
-	}*/
 }
