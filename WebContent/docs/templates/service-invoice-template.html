@@ -293,27 +293,27 @@
 							<#list itemList as item>
 							<!--GEMFMT-1787 starts-->
 								<#if invoiceTemplate.isUberInvoice>
-								<tr style='border:1px solid black !important;'>
-									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;'><strong>Service Name</strong></td>
-									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'><strong>Uber Service Fee SAC Code</strong></td>
-									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'><strong>Driver Service Fee SAC Code</strong></td>
-								</tr>
-								<tr style='border:1px solid black !important;'>
-									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;'>${item.description}</td>
-									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'>${item.uberServiceFeeSACCode}</td>
-									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'>${item.driverFeeSACCode}</td>
-								</tr>
-								<tr style='border:1px solid black !important;'>
-									<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
-										Uber Discount/ Adjustment<br />
-										
-										Other Adjustments<br />
-									</td>
-									<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
-										Rs. ${item.uberDiscount}<br />
-										
-										Rs. ${item.uberOtherAdjustments}<br />
-								</tr>
+									<tr style='border:1px solid black !important;'>
+										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;'><strong>Service Name</strong></td>
+										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'><strong>Uber Service Fee SAC Code</strong></td>
+										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'><strong>Driver Service Fee SAC Code</strong></td>
+									</tr>
+									<tr style='border:1px solid black !important;'>
+										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;'>${item.description}</td>
+										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'>${item.uberServiceFeeSACCode}</td>
+										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'>${item.driverFeeSACCode}</td>
+									</tr>
+									<tr style='border:1px solid black !important;'>
+										<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
+											Uber Discount/ Adjustment<br />
+											
+											Other Adjustments<br />
+										</td>
+										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
+											Rs. ${item.uberDiscount}<br />
+											
+											Rs. ${item.uberOtherAdjustments}<br />
+									</tr>
 									<tr style='border:1px solid black !important;'>
 										<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
 											<#if item.uberServiceFeeTaxableAmount?? && item.uberServiceFeeTaxableAmount != "">
@@ -423,156 +423,139 @@
 										</td>
 									</tr>
 								<#else>
-								<!--GEMFMT-1787 ends-->
-								<tr style='border:1px solid black !important;'>
-									<td colspan='4' style='text-align: left;border:1px solid black !important;padding:5px !important;'><strong>Service Name</strong></td>
-									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'><strong>SAC Code</strong></td>
-								</tr>
-								<tr style='border:1px solid black !important;'>
-									<td colspan='4' style='text-align: left;border:1px solid black !important;padding:5px !important;'>${item.description}</td>
-									<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'>${item.itemSACCode}</td>
-								</tr>
-								<tr style='border:1px solid black !important;'>
-									<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
-										<#if (item.invoicingQuantityParams) ?has_content>
-											${item.invoicingQuantityParams.displayName}<br />
-										</#if>
-										${item.outputData.displayName}<small> inclusive all Taxes</small><br />
-										<#if (addOns)??>
-											<#if (addOns)?has_content>
-												<#list addOns as addOn>
-													<#if item.itemId?? && addOn.itemId?? && item.itemId == addOn.itemId>
-														${addOn.displayName}<br />
-													</#if>
-												</#list>
+									<!--GEMFMT-1787 ends-->
+									<tr style='border:1px solid black !important;'>
+										<td colspan='4' style='text-align: left;border:1px solid black !important;padding:5px !important;'><strong>Service Name</strong></td>
+										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'><strong>SAC Code</strong></td>
+									</tr>
+									<tr style='border:1px solid black !important;'>
+										<td colspan='4' style='text-align: left;border:1px solid black !important;padding:5px !important;'>${item.description}</td>
+										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'>${item.itemSACCode}</td>
+									</tr>
+									<tr style='border:1px solid black !important;'>
+										<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
+											<#if (item.invoicingQuantityParams) ?has_content>
+												${item.invoicingQuantityParams.displayName}<br />
 											</#if>
-										</#if>
-										Service Non Delivery Deduction<br />
-									</td>
-									<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
-										<#if (item.invoicingQuantityParams) ?has_content>
-											${item.serviceSuppliedQty}<br />
-										</#if>
-										Rs. ${item.totalBaseCost}<br />
-										<#if (addOns)??>
-											<#if (addOns)?has_content>
-												<#list addOns as addOn>
-													<#if item.itemId?? && addOn.itemId?? && item.itemId == addOn.itemId>
-														Rs. ${addOn.value}<br />
-													</#if>
-												</#list>
+											${item.outputData.displayName}<small> inclusive all Taxes</small><br />
+											<#if (addOns)??>
+												<#if (addOns)?has_content>
+													<#list addOns as addOn>
+														<#if item.itemId?? && addOn.itemId?? && item.itemId == addOn.itemId>
+															${addOn.displayName}<br />
+														</#if>
+													</#list>
+												</#if>
 											</#if>
-										</#if>
-										Rs. ${item.cracDeduction}<br />
-								</tr>
-								<tr style='border:1px solid black !important;'>
-									<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
-										<#if item.itemTaxableAmount?? && item.itemTaxableAmount !="">
-											Taxable Amount<br />
-										</#if>
-										<#if item.itemTaxRate?? && item.itemTaxRate !="">
-											Tax Rate (%)<br />
-										</#if>
-										<!-- CGST<br />
-										<#if item.itemIGST == '-1'>
-										SGST/UTGST/IGST<br />
-										<#else>
-										SGST <br />
-										IGST <br />
-										UTGST <br />
-										</#if>
-										Cess<br /> -->
-										<#if invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Intra-State" && invoiceTemplate.isNormalTaxPayer>
-											CGST<br />
-											SGST/UTGST <br />
-										<#elseif invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Inter-State" && invoiceTemplate.isNormalTaxPayer>
-											IGST <br />
-										<#else>
-											<#if invoiceTemplate.isNormalTaxPayer>
-											CGST<br />
-											<#if item.itemIGST == '-1'>
-												SGST/UTGST/IGST<br />
-											<#else>
-												SGST <br />
+											Service Non Delivery Deduction<br />
+										</td>
+										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
+											<#if (item.invoicingQuantityParams) ?has_content>
+												${item.serviceSuppliedQty}<br />
+											</#if>
+											Rs. ${item.totalBaseCost}<br />
+											<#if (addOns)??>
+												<#if (addOns)?has_content>
+													<#list addOns as addOn>
+														<#if item.itemId?? && addOn.itemId?? && item.itemId == addOn.itemId>
+															Rs. ${addOn.value}<br />
+														</#if>
+													</#list>
+												</#if>
+											</#if>
+											Rs. ${item.cracDeduction}<br />
+									</tr>
+									<tr style='border:1px solid black !important;'>
+										<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
+											<#if item.itemTaxableAmount?? && item.itemTaxableAmount !="">
+												Taxable Amount<br />
+											</#if>
+											<#if item.itemTaxRate?? && item.itemTaxRate !="">
+												Tax Rate (%)<br />
+											</#if>
+											<#if invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Intra-State" && invoiceTemplate.isNormalTaxPayer>
+												CGST<br />
+												SGST/UTGST <br />
+											<#elseif invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Inter-State" && invoiceTemplate.isNormalTaxPayer>
 												IGST <br />
-												UTGST <br />
-											</#if>
-											</#if>
-										</#if>
-										<#if item.itemCessRate?? && item.itemCessRate !="" && invoiceTemplate.isNormalTaxPayer>
-											Cess Rate (%)<br />
-										</#if>
-										<#if item.itemCessAmount?? && item.itemCessAmount !="" && invoiceTemplate.isNormalTaxPayer>
-											Cess Amount<br />
-										</#if>									
-										<#if item.itemCessInQuantum?? && item.itemCessInQuantum !="" && invoiceTemplate.isNormalTaxPayer>
-											Cess in Quantum<br />
-										</#if>									
-										<#if item.roundingOff?? && item.roundingOff !="" && item.roundingOff !="0">
-											Rounding Off<br />
-										</#if>									
-									</td>
-									<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
-										<#if item.itemTaxableAmount?? && item.itemTaxableAmount !="">
-											Rs. ${item.itemTaxableAmount}<br />
-										</#if>
-										<#if item.itemTaxRate?? && item.itemTaxRate !="">
-											${item.itemTaxRate}<br />
-										</#if>
-										<!-- Rs. ${item.itemCGST}<br />
-										<#if item.itemIGST == '-1'>
-										Rs. ${item.itemSGST_IGST_UTGST}<br />
-										<#else>
-										Rs. ${item.itemSGST}<br />
-										Rs. ${item.itemIGST}<br />
-										Rs. ${item.itemUTGST}<br />
-										</#if>
-										Rs. ${item.itemCESS}<br /> -->
-										<#if invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Intra-State" && invoiceTemplate.isNormalTaxPayer>
-											Rs. ${item.itemCGST}<br />
-										<#if item.itemSGST?? && item.itemSGST !="0.00">
-											Rs. ${item.itemSGST}<br />
-										<#elseif item.itemUTGST?? && item.itemUTGST !="0.00">
-											Rs. ${item.itemUTGST}<br />
-										<#else>
-											Rs. 0.00<br />
-										</#if>
-										<#elseif invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Inter-State" && invoiceTemplate.isNormalTaxPayer>
-											Rs. ${item.itemIGST}<br />
-										<#else>
-											<#if invoiceTemplate.isNormalTaxPayer>
-											Rs. ${item.itemCGST}<br />
-											<#if item.itemIGST == '-1'>
-												Rs. ${item.itemSGST_IGST_UTGST}<br />
 											<#else>
+												<#if invoiceTemplate.isNormalTaxPayer>
+												CGST<br />
+												<#if item.itemIGST == '-1'>
+													SGST/UTGST/IGST<br />
+												<#else>
+													SGST <br />
+													IGST <br />
+													UTGST <br />
+												</#if>
+												</#if>
+											</#if>
+											<#if item.itemCessRate?? && item.itemCessRate !="" && invoiceTemplate.isNormalTaxPayer>
+												Cess Rate (%)<br />
+											</#if>
+											<#if item.itemCessAmount?? && item.itemCessAmount !="" && invoiceTemplate.isNormalTaxPayer>
+												Cess Amount<br />
+											</#if>									
+											<#if item.itemCessInQuantum?? && item.itemCessInQuantum !="" && invoiceTemplate.isNormalTaxPayer>
+												Cess in Quantum<br />
+											</#if>									
+											<#if item.roundingOff?? && item.roundingOff !="" && item.roundingOff !="0">
+												Rounding Off<br />
+											</#if>									
+										</td>
+										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
+											<#if item.itemTaxableAmount?? && item.itemTaxableAmount !="">
+												Rs. ${item.itemTaxableAmount}<br />
+											</#if>
+											<#if item.itemTaxRate?? && item.itemTaxRate !="">
+												${item.itemTaxRate}<br />
+											</#if>
+											<#if invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Intra-State" && invoiceTemplate.isNormalTaxPayer>
+												Rs. ${item.itemCGST}<br />
+											<#if item.itemSGST?? && item.itemSGST !="0.00">
 												Rs. ${item.itemSGST}<br />
-												Rs. ${item.itemIGST}<br />
+											<#elseif item.itemUTGST?? && item.itemUTGST !="0.00">
 												Rs. ${item.itemUTGST}<br />
+											<#else>
+												Rs. 0.00<br />
 											</#if>
+											<#elseif invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Inter-State" && invoiceTemplate.isNormalTaxPayer>
+												Rs. ${item.itemIGST}<br />
+											<#else>
+												<#if invoiceTemplate.isNormalTaxPayer>
+												Rs. ${item.itemCGST}<br />
+												<#if item.itemIGST == '-1'>
+													Rs. ${item.itemSGST_IGST_UTGST}<br />
+												<#else>
+													Rs. ${item.itemSGST}<br />
+													Rs. ${item.itemIGST}<br />
+													Rs. ${item.itemUTGST}<br />
+												</#if>
+												</#if>
 											</#if>
-										</#if>
-										<#if item.itemCessRate?? && item.itemCessRate !="" && invoiceTemplate.isNormalTaxPayer>
-											${item.itemCessRate}<br />
-										</#if>
-										<#if item.itemCessAmount?? && item.itemCessAmount !="" && invoiceTemplate.isNormalTaxPayer>
-											Rs. ${item.itemCessAmount}<br />
-										</#if>
-										<#if item.itemCessInQuantum?? && item.itemCessInQuantum !="" && invoiceTemplate.isNormalTaxPayer>
-											Rs. ${item.itemCessInQuantum}<br />
-										</#if>
-										<#if item.roundingOff?? && item.roundingOff !="" && item.roundingOff !="0">
-											Rs. ${item.roundingOff}<br />
-										</#if>
-									</td>
-								</tr>
-								<tr>
-									<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
-										<strong>Total Price <small>inclusive all Taxes</small></strong><br />
-									</td>
-									<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
-										Rs. ${item.totalPrice}<br />
-									</td>
-								</tr>
+											<#if item.itemCessRate?? && item.itemCessRate !="" && invoiceTemplate.isNormalTaxPayer>
+												${item.itemCessRate}<br />
+											</#if>
+											<#if item.itemCessAmount?? && item.itemCessAmount !="" && invoiceTemplate.isNormalTaxPayer>
+												Rs. ${item.itemCessAmount}<br />
+											</#if>
+											<#if item.itemCessInQuantum?? && item.itemCessInQuantum !="" && invoiceTemplate.isNormalTaxPayer>
+												Rs. ${item.itemCessInQuantum}<br />
+											</#if>
+											<#if item.roundingOff?? && item.roundingOff !="" && item.roundingOff !="0">
+												Rs. ${item.roundingOff}<br />
+											</#if>
+										</td>
+									</tr>
+									<tr>
+										<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
+											<strong>Total Price <small>inclusive all Taxes</small></strong><br />
+										</td>
+										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
+											Rs. ${item.totalPrice}<br />
+										</td>
+									</tr>
+								</#if>
 							</#list>
 							<tr>
 								<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>

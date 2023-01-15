@@ -48,7 +48,6 @@ import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IWorkflowEvent;
-import com.idal.gem.service.OemServiceImpl;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.LoggerUtility;
@@ -69,13 +68,12 @@ import freemarker.template.TemplateException;
  */
 public class GenerateInvoice implements IWorkflowEvent {
 
-	private static final Logger logger = LogManager.getLogger(GenerateInvoice.class.getName());
 	private static final Logger LOGGER = LogManager.getLogger(GenerateInvoice.class.getName());
 
 	@Override
 	public void execute(WFEntity pEntity) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in execute :: WFEntity Details :: " + pEntity);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in execute :: WFEntity Details :: " + pEntity);
 		}
 		try {
 			Shipment lShipment = (Shipment) pEntity;
@@ -104,11 +102,11 @@ public class GenerateInvoice implements IWorkflowEvent {
 				generateInvoice(lShipment, lOrder, invoiceTemplatePath, pdfstorepath, fileName);
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in GenereateInvoice Event", e);
+			LOGGER.fatal("Exception in GenereateInvoice Event", e);
 			throw new SystemException("300", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving execute from GenerateInvoice execute: ");
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving execute from GenerateInvoice execute: ");
 		}
 	}
 	
@@ -125,8 +123,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 	 */
 	public static void generateInvoice(Shipment pShipment, Order pOrder, String invoiceTemplatePath, String folderPath,
 			String fileName) throws SystemException, JSONException, CConvertException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering generateInvoice: " + pShipment.getNumber());
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering generateInvoice: " + pShipment.getNumber());
 		File invoiceTemplateFile = new File(invoiceTemplatePath);
 		String tempString = "";
 		StringBuilder sb = new StringBuilder();
@@ -139,10 +137,10 @@ public class GenerateInvoice implements IWorkflowEvent {
 			// call generatePDF method to generate the invoice PDF
 			generatePDF(applyTemplate(sb.toString(), getJSONForTemplate(pShipment, pOrder, false)), folderPath, fileName,
 					pShipment.getInvoiceDate());
-			if (logger.isDebugEnabled())
-				logger.debug("Leaving generateInvoice: " + pShipment.getNumber());
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Leaving generateInvoice: " + pShipment.getNumber());
 		} catch (IOException e) {
-			logger.fatal("Exception in generateInvoice: ", e);
+			LOGGER.fatal("Exception in generateInvoice: ", e);
 			throw new SystemException("300", e);
 		}
 	}
@@ -156,8 +154,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 	 */
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public static Map getJSONForTemplate(Shipment pShipment, Order pOrder, boolean isPreview) throws SystemException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering getJSONForTemplate: " + pShipment.getNumber());
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering getJSONForTemplate: " + pShipment.getNumber());
 
 		HashMap<String, OrderDeliverySlotDetails> lDeliverySlotDetails = new HashMap<>();
 		for (OrderItem item : pOrder.getOrderItems()) {
@@ -525,11 +523,11 @@ public class GenerateInvoice implements IWorkflowEvent {
 			// add itemList in rootMap
 			rootMap.put("itemList", itemList);
 		} catch (Exception e) {
-			logger.fatal("Exception in getJSONForTemplate: ", e);
+			LOGGER.fatal("Exception in getJSONForTemplate: ", e);
 			throw new SystemException("300", e);
 		}
-		if (logger.isDebugEnabled())
-			logger.debug("Leavenig getJSONForTemplate: invoice root map: " + rootMap);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Leavenig getJSONForTemplate: invoice root map: " + rootMap);
 		return rootMap;
 	}
 
@@ -543,8 +541,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 	 */
 	@SuppressWarnings("rawtypes")
 	public static String applyTemplate(String templateContent, Map rootMap) throws JSONException, SystemException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering applyTemplate: ");
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering applyTemplate: ");
 		if (StringUtils.isEmpty(templateContent) || rootMap == null)
 			return null;
 		String updatedTemplateContent = null;
@@ -554,10 +552,10 @@ public class GenerateInvoice implements IWorkflowEvent {
 			Writer out = new StringWriter();
 			template.process(rootMap, out);
 			updatedTemplateContent = out.toString();
-			if (logger.isDebugEnabled())
-				logger.debug("Leaving applyTemplate: ");
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Leaving applyTemplate: ");
 		} catch (IOException | TemplateException e) {
-			logger.fatal("Exception in applyTemplate: ", e);
+			LOGGER.fatal("Exception in applyTemplate: ", e);
 			throw new SystemException("300", e);
 		}
 		return updatedTemplateContent;
@@ -575,8 +573,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 	@SuppressWarnings({ "rawtypes", "unchecked"})
 	private static void generatePDF(String content, String folderPath, String fileName, Date invoiceDate)
 			throws CConvertException, SystemException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering generatePDF: ");
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering generatePDF: ");
 		String fontPath = ConfigReader.getProperty("pdffontpath");
 		String fileBaseURL = ConfigReader.getProperty("fileBaseURL");
 		CYaHPConverter converter = null;
@@ -602,16 +600,16 @@ public class GenerateInvoice implements IWorkflowEvent {
 			converter.convertToPdf(content, IHtmlToPdfTransformer.A4P, headerFooterList, fileBaseURL, outpdf,
 					properties);
 			outpdf.flush();
-			if (logger.isDebugEnabled())
-				logger.debug("PDF file successfully created and saved at : " + pdfFilePath);
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("PDF file successfully created and saved at : " + pdfFilePath);
 		} catch (IOException e) {
-			logger.fatal("Exception in generatePDF: ", e);
+			LOGGER.fatal("Exception in generatePDF: ", e);
 			throw new SystemException("300", e);
 		} finally {
 //			if (converter != null)
 				//converter.destroy();
-			if (logger.isDebugEnabled())
-				logger.debug("Leaving generatePDF: ");
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Leaving generatePDF: ");
 		}
 	}
 	
@@ -1032,8 +1030,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 	 */
 	public static void generateServiceInvoice(Shipment pShipment, Order pOrder, String invoiceTemplatePath,
 			String folderPath, String fileName) throws SystemException, JSONException, CConvertException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering generateInvoice: " + pShipment.getNumber());
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering generateInvoice: " + pShipment.getNumber());
 		File invoiceTemplateFile = new File(invoiceTemplatePath);
 		String tempString = "";
 		StringBuilder sb = new StringBuilder();
@@ -1046,10 +1044,10 @@ public class GenerateInvoice implements IWorkflowEvent {
 			// call generatePDF method to generate the invoice PDF
 			generatePDF(applyTemplate(sb.toString(), getJSONForServiceTemplate(pShipment, pOrder)), folderPath,
 					fileName, pShipment.getInvoiceDate());
-			if (logger.isDebugEnabled())
-				logger.debug("Leaving generateInvoice: " + pShipment.getNumber());
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Leaving generateInvoice: " + pShipment.getNumber());
 		} catch (IOException e) {
-			logger.fatal("Exception in generateInvoice: ", e);
+			LOGGER.fatal("Exception in generateInvoice: ", e);
 			throw new SystemException("300", e);
 		}
 	}
@@ -1064,8 +1062,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 	 */
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public static Map getRailwayJSONForTemplate(Shipment pShipment, Order pOrder, boolean isPreview) throws SystemException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering getRailwayJSONForTemplate: " + pShipment.getNumber());
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering getRailwayJSONForTemplate: " + pShipment.getNumber());
 
 		HashMap<String, OrderDeliverySlotDetails> lDeliverySlotDetails = new HashMap<>();
 		for (OrderItem item : pOrder.getOrderItems()) {
@@ -1516,11 +1514,11 @@ public class GenerateInvoice implements IWorkflowEvent {
 			// add itemList in rootMap
 			rootMap.put("itemList", itemList);
 		} catch (Exception e) {
-			logger.fatal("Exception in getRailwayJSONForTemplate: ", e);
+			LOGGER.fatal("Exception in getRailwayJSONForTemplate: ", e);
 			throw new SystemException("300", e);
 		}
-		if (logger.isDebugEnabled())
-			logger.debug("Leavenig getRailwayJSONForTemplate: invoice root map: " + rootMap);
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Leavenig getRailwayJSONForTemplate: invoice root map: " + rootMap);
 		return rootMap;
 	}
 	
@@ -1537,8 +1535,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 	 */
 	public static void generateRailwayInvoice(Shipment pShipment, Order pOrder, String invoiceTemplatePath, String folderPath,
 			String fileName) throws SystemException, JSONException, CConvertException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering generateRailwayInvoice: " + pShipment.getNumber());
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering generateRailwayInvoice: " + pShipment.getNumber());
 		File invoiceTemplateFile = new File(invoiceTemplatePath);
 		String tempString = "";
 		StringBuilder sb = new StringBuilder();
@@ -1551,10 +1549,10 @@ public class GenerateInvoice implements IWorkflowEvent {
 			// call generatePDF method to generate the invoice PDF
 			generatePDF(applyTemplate(sb.toString(), getRailwayJSONForTemplate(pShipment, pOrder, false)), folderPath, fileName,
 					pShipment.getInvoiceDate());
-			if (logger.isDebugEnabled())
-				logger.debug("Leaving generateRailwayInvoice: " + pShipment.getNumber());
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Leaving generateRailwayInvoice: " + pShipment.getNumber());
 		} catch (IOException e) {
-			logger.fatal("Exception in generateRailwayInvoice: ", e);
+			LOGGER.fatal("Exception in generateRailwayInvoice: ", e);
 			throw new SystemException("300", e);
 		}
 	}

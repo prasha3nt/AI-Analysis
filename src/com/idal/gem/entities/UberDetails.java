@@ -7,7 +7,6 @@ public class UberDetails implements Serializable{
 	
 	
 	private static final long serialVersionUID = 5630509605619317044L;
-	//TODO saccode make as string or integer
 	private BigDecimal uberServiceFeeTotal;
 	private BigDecimal uberServiceFeeGST;
 	private BigDecimal uberDiscount;

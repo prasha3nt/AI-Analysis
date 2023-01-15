@@ -8,8 +8,11 @@
  */
 package com.idal.gem.tools;
 
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.IsoFields;
 import java.util.Calendar;
 import java.util.Date;
@@ -339,6 +342,32 @@ public class DateUtility {
 			return new String[] { "10", "12" };
 		}
 		return new String[] {};
+	}
+	
+	public static String getTimeFromDate(Date pDate) {
+		String lTime = null;
+		if (pDate!= null) {
+			SimpleDateFormat simpleDateFormat = new SimpleDateFormat ("hh:mm aa");
+			lTime = simpleDateFormat.format(pDate);
+		} 
+		return lTime;
+	}
+	
+	public static boolean isValidDate(String input) {
+		DateTimeFormatter dateFormatter = DateTimeFormatter.BASIC_ISO_DATE;
+		try {
+			LocalDate.parse(input, dateFormatter);
+		} catch(DateTimeParseException e) {
+			return false;
+		}
+		return true;
+	}
+	
+	public static boolean isValidDate(Date input) {
+		Calendar lCal = Calendar.getInstance();
+		lCal.setTime(input);
+		String lYear = String.valueOf(lCal.get(Calendar.YEAR));
+		return lYear.length() == 4;
 	}
 
 	public static void main(String... strings) {
