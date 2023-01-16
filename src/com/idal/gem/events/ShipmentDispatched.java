@@ -21,11 +21,13 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import com.idal.gem.entities.Consignee;
+import com.idal.gem.entities.DriverDetails;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderDeliverySlotDetails;
 import com.idal.gem.entities.OrderItem;
 import com.idal.gem.entities.Shipment;
 import com.idal.gem.entities.ShipmentItem;
+import com.idal.gem.entities.UberDetails;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
@@ -36,6 +38,7 @@ import com.idal.gem.service.ShipmentServiceImpl;
 import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
+import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
@@ -581,45 +584,36 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				
 				if(lOrder.isUberInvoice() && lShipmentItem.getUber() != null && lShipmentItem.getUber().getUberDetails() != null
 						&& lShipmentItem.getUber().getDriverDetails() != null) {
-					JSONObject lJsonUber = new JSONObject();
+					JSONObject lUber = new JSONObject();
 					JSONObject lJsonUberDetails = new JSONObject();
-					lJsonUberDetails.put("uberServiceFeeTotal",
-							lShipmentItem.getUber().getUberDetails().getUberServiceFeeTotal());
-					lJsonUberDetails.put("uberServiceTaxableAmount",
-							lShipmentItem.getUber().getUberDetails().getUberServiceFeeTaxableAmount());
-					lJsonUberDetails.put("uberDiscount", lShipmentItem.getUber().getUberDetails().getUberDiscount());
-					lJsonUberDetails.put("uberOtherAdjustments",
-							lShipmentItem.getUber().getUberDetails().getUberOtherAdjustments());
-					lJsonUberDetails.put("uberServiceFeeTaxRate",
-							lShipmentItem.getUber().getUberDetails().getUberServiceFeeTaxRate());
-					lJsonUberDetails.put("uberServiceFeeCGST",
-							lShipmentItem.getUber().getUberDetails().getUberServiceFeeCGST());
-					lJsonUberDetails.put("uberServiceSGST", lShipmentItem.getUber().getUberDetails().getUberServiceSGST());
-					lJsonUberDetails.put("uberServiceFeeSACCode",
-							lShipmentItem.getUber().getUberDetails().getUberServiceFeeSACCode());
-					lJsonUberDetails.put("uberServiceFeeGST", lShipmentItem.getUber().getUberDetails().getUberServiceFeeGST());
-					lJsonUberDetails.put("uberServiceFeeRoundingOff",
-							lShipmentItem.getUber().getUberDetails().getUberServiceFeeRoundingOff());
+					UberDetails lUberDetails = lShipmentItem.getUber().getUberDetails();
+					lJsonUberDetails.put("uberServiceFeeTotal", lUberDetails.getUberServiceFeeTotal());
+					lJsonUberDetails.put("uberServiceTaxableAmount", lUberDetails.getUberServiceFeeTaxableAmount());
+					lJsonUberDetails.put("uberDiscount", lUberDetails.getUberDiscount());
+					lJsonUberDetails.put("uberOtherAdjustments", lUberDetails.getUberOtherAdjustments());
+					lJsonUberDetails.put("uberServiceFeeTaxRate", lUberDetails.getUberServiceFeeTaxRate());
+					lJsonUberDetails.put("uberServiceFeeCGST", lUberDetails.getUberServiceFeeCGST());
+					lJsonUberDetails.put("uberServiceSGST", lUberDetails.getUberServiceSGST());
+					lJsonUberDetails.put("uberServiceFeeSACCode", lUberDetails.getUberServiceFeeSACCode());
+					lJsonUberDetails.put("uberServiceFeeGST", lUberDetails.getUberServiceFeeGST());
+					lJsonUberDetails.put("uberServiceFeeRoundingOff", lUberDetails.getUberServiceFeeRoundingOff());
 
-					lJsonUber.put("uberDetails", lJsonUberDetails);
-
+					lUber.put("uberDetails", lJsonUberDetails);
+					
+					DriverDetails lDriverDetails = lShipmentItem.getUber().getDriverDetails();
 					JSONObject lJsonDriverDetails = new JSONObject();
-					lJsonDriverDetails.put("driverFeeTotal", lShipmentItem.getUber().getDriverDetails().getDriverFeeTotal());
-					lJsonDriverDetails.put("driverFeeTaxableAmount",
-							lShipmentItem.getUber().getDriverDetails().getDriverFeeTaxableAmount());
-					lJsonDriverDetails.put("driverFeeTaxRate",
-							lShipmentItem.getUber().getDriverDetails().getDriverFeeTaxRate());
-					lJsonDriverDetails.put("driverFeeCGST", lShipmentItem.getUber().getDriverDetails().getDriverFeeCGST());
-					lJsonDriverDetails.put("driverFeeSGST", lShipmentItem.getUber().getDriverDetails().getDriverFeeSGST());
-					lJsonDriverDetails.put("driverFeeIGST", lShipmentItem.getUber().getDriverDetails().getDriverFeeIGST());
-					lJsonDriverDetails.put("driverFeeGST", lShipmentItem.getUber().getDriverDetails().getDriverFeeGST());
-					lJsonDriverDetails.put("driverFeeSACCode",
-							lShipmentItem.getUber().getDriverDetails().getDriverFeeSACCode());
-					lJsonDriverDetails.put("driverFeeRoundinOff",
-							lShipmentItem.getUber().getDriverDetails().getDriverFeeRoundinOff());
+					lJsonDriverDetails.put("driverFeeTotal", lDriverDetails.getDriverFeeTotal());
+					lJsonDriverDetails.put("driverFeeTaxableAmount", lDriverDetails.getDriverFeeTaxableAmount());
+					lJsonDriverDetails.put("driverFeeTaxRate", lDriverDetails.getDriverFeeTaxRate());
+					lJsonDriverDetails.put("driverFeeCGST", lDriverDetails.getDriverFeeCGST());
+					lJsonDriverDetails.put("driverFeeSGST", lDriverDetails.getDriverFeeSGST());
+					lJsonDriverDetails.put("driverFeeIGST", lDriverDetails.getDriverFeeIGST());
+					lJsonDriverDetails.put("driverFeeGST", lDriverDetails.getDriverFeeGST());
+					lJsonDriverDetails.put("driverFeeSACCode", lDriverDetails.getDriverFeeSACCode());
+					lJsonDriverDetails.put("driverFeeRoundinOff", lDriverDetails.getDriverFeeRoundinOff());
 
-					lJsonUber.put("driverDetails", lJsonDriverDetails);
-					lJsonItem.put("uber", lJsonUber);
+					lUber.put("driverDetails", lJsonUberDetails);
+					lJsonItem.put("uber", lUber);
 				} else {
 				//GEMFMT-1787 ends
 				JSONObject lJsonTotalBaseCost = new JSONObject();

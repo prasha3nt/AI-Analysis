@@ -151,11 +151,13 @@ public class ShipmentServiceImpl implements IShipmentService {
 		
 			List<ShipmentItem> lShipmentItems = pShipment.getShipment_items();
 			List<List> lListParamsShipmentItems = new ArrayList<>();
+			//GEMFMT-1787 starts
+			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+			Order lOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+			//GEMFMT-1787 ends
 			for (int i = 0; i < lShipmentItems.size(); i++) {
 				ShipmentItem lShipmentItem = lShipmentItems.get(i);
 				//GEMFMT-1787 starts
-				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
-				Order lOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
 				JSONObject lGSTDetails = this.getShipmentGSTDetails(lShipmentItem, lOrder.isUberInvoice());
 				//GEMFMT-1787 ends
 				List lListParamShipmentItem = new ArrayList();
@@ -4560,6 +4562,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 			List<List> lShipmentItems = new ArrayList<List>();
 			List lShipmentItem = null;
 
+			//GEMFMT-1787
+			String lEmptyJson = JSONUtility.getEmptyJSONObject().toString();
 			for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
 				lShipmentItem = new ArrayList();
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getOrder_item_id());
@@ -4634,9 +4638,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 							pShipment.getShipment_items().get(i).getPvcDocumentName());
 				pShipment.getShipment_items().get(i).setAdditionalDetails(lAdditionalDetails.toString());
 				lShipmentItem.add(lAdditionalDetails.toString());
-				lShipmentItems.add(lShipmentItem);
 				//GEMFMT-1787
-				lShipmentItem.add(new JsonObject().toString());
+				lShipmentItem.add(lEmptyJson);
+				lShipmentItems.add(lShipmentItem);
+				
 			}
 
 			int[] updateShipmentItem = lmDataAccessObject.batchExecution(lStrInsertShipmentItem, lShipmentItems);
@@ -4812,6 +4817,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 		
 			List<ShipmentItem> lShipmentItems = pShipment.getShipment_items();
 			List<List> lListParamsShipmentItems = new ArrayList<List>();
+			//GEMFMT-1787
+			String lEmptyJson = JSONUtility.getEmptyJSONObject().toString();
 			for (int i = 0; i < lShipmentItems.size(); i++) {
 				ShipmentItem lShipmentItem = lShipmentItems.get(i);
 				List lListParamShipmentItem = new ArrayList();
@@ -4853,7 +4860,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lListParamShipmentItem.add(lShipmentItem.getServiceAcceptedData());
 				lListParamShipmentItem.add(lShipmentItem.getAdditionalDetails());
 				//GEMFMT-1787
-				lListParamShipmentItem.add(new JsonObject().toString());
+				lListParamShipmentItem.add(lEmptyJson);
 				//Where clause params
 				lListParamShipmentItem.add(lShipmentItem.getOrder_item_id());
 				lListParamShipmentItem.add(pShipment.getNumber());
