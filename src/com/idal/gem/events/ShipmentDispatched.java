@@ -549,9 +549,11 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				
 				//GEMFMT-1787 starts
 				JSONObject lInvoiceTypeJson = new JSONObject();
+				if(lShipmentItem.getInvoiceType() != null) {
 				lInvoiceTypeJson.put("display_name", lShipmentItem.getInvoiceType().getDisplayName());
 				lInvoiceTypeJson.put("val", lShipmentItem.getInvoiceType().getVariableName());
 				lJsonItem.put("invoice_type", lInvoiceTypeJson);
+				}
 
 				JSONArray lQuantityParamsJsonArray = new JSONArray();
 				if (lShipmentItem.getInvoicingQuantityParams() != null) {
@@ -567,7 +569,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lJsonItem.put("invoicing_quantity_params", lQuantityParamsJsonArray);
 				
 				JSONObject addOnJson = new JSONObject();
-				if (!lShipmentItem.getServiceAddOn().isEmpty()) {
+				if (lShipmentItem.getServiceAddOn() != null && !lShipmentItem.getServiceAddOn().isEmpty()) {
 					for (int i = 0; i < lShipmentItem.getServiceAddOn().size(); i++) {
 						JSONObject addOnJson1 = new JSONObject();
 						addOnJson1.put("value", lShipmentItem.getServiceAddOn().get(i).getValue());
