@@ -167,7 +167,6 @@
 		SELECT itemId,shipmentId,HSNCode,CGST,SGST,totalGST,CESS,frieght,unitPriceValue,unitPriceCurrency,itemUnit,totalValue,totalCurrency,dispatchedQty,receivedQty,acceptedQty,rejectedQty,remarks FROM shipmentItem where shipmentId = ?;
 	]]>
 	</query>
-	<!-- GEMFMT-1787 -->
 	<query name="updateShipment">
 	<![CDATA[
 		UPDATE `shipment` SET `parentShipmentNumber` = ?,`gemInvoiceNo` = ?,`sellerInvoiceNo` = ?,`invoiceDate` = ?,`dispatchMode` = ?,`tracking_code` = ?,`tracking_url` = ?,`receivedDateTime` = ?,
@@ -184,7 +183,7 @@
 		UPDATE `order` set confirmed_at = ?,status = ?,email = ?,maxDeliveryDate = ?,purchaseMessages = ?,phoneNumber = ?,promotionAmountValue = ?,promotionAmountCurrency = ?,siteStatus = ?,isSubscriptionPaymentPurchase = ?,instructions = ?,totalValue = ?,totalCurrency = ?,minDeliveryDate = ?,deliveryDate = ?,paymentMethodsUsed = ?,shippingChargeValue = ?,shippingChargeCurrency = ?,totalQuantity = ?,buying_mode = ?,comments = ?,demandId = ?,demandNo = ?,demandCreatedAt=?,ddoId = ?,ddoCode = ?,purchaseId = ?,payAuthorityId = ?,paymentFlag = ?,extensionDate = ?,rejectedDate = ?,rejectedReason = ?,wfStage = ?,wfStatus = ?,wfAction = ?,stageCaption = ?,statusCaption = ?,project = ?,createOn = ?,lastUpdatedOn = ?,makerId = ?,checkerId = ?, acceptanceDate = ?, payment_id = ?, payment_transaction_charges = ?, cancellation_request_by_buyer_date = ?, is_bid_epbg_enable = ?, amended_purchase_number = ?, original_contract_url = ?,new_contract_end_date = ?,end_date = ?,additional_details=?,Reason=? WHERE contract_number = ?;
 	]]>
 	</query>
-	
+	<!-- GEMFMT-1787 -->
 	<query name="updateShipmentItems">
 	<![CDATA[
 		UPDATE `shipmentItem` SET `HSNCode` = ?,`CGST` = ?,`SGST` = ?,`totalGST` = ?,`CESS` = ?,`unitPriceValue` = ?,`unitPriceCurrency` = ?,`itemUnit` = ?,`totalValue` = ?,`totalCurrency` = ?,`quantity` = ?,`dispatchedQty` = ?,`receivedQty` = ?,`acceptedQty` = ?,`rejectedQty` = ?,`remarks` = ?,`reason` = ?,inspected_by=?,inspection_cert_no=?,date_of_inspection=?,agency_name=?,expected_delivery_date=?, freight_CGST=?,freight_SGST_UGST_IGST=?,freight_CESS=?,freight_GST=?,`frieghtValue` = ?,`frieghtCurrency` = ?,total_freight_value = ?, service_accepted_data = ?, additional_details = ? , uber = ? WHERE `order_item_id`  = ? AND `shipment_number` = ?;

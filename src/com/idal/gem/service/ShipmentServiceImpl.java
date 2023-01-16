@@ -1108,6 +1108,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 							pShipment.getShipment_items().get(i).getSvcDocumentName());
 				pShipment.getShipment_items().get(i).setAdditionalDetails(lAdditionalDetails.toString());
 				lShipmentItem.add(lAdditionalDetails.toString());
+				//GEMFMT-1787
+				lShipmentItem.add(new JsonObject().toString());
 				lShipmentItems.add(lShipmentItem);
 			}
 
@@ -4631,6 +4633,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				pShipment.getShipment_items().get(i).setAdditionalDetails(lAdditionalDetails.toString());
 				lShipmentItem.add(lAdditionalDetails.toString());
 				lShipmentItems.add(lShipmentItem);
+				//GEMFMT-1787
+				lShipmentItem.add(new JsonObject().toString());
 			}
 
 			int[] updateShipmentItem = lmDataAccessObject.batchExecution(lStrInsertShipmentItem, lShipmentItems);
@@ -4846,7 +4850,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lListParamShipmentItem.add(0.0);
 				lListParamShipmentItem.add(lShipmentItem.getServiceAcceptedData());
 				lListParamShipmentItem.add(lShipmentItem.getAdditionalDetails());
-
+				//GEMFMT-1787
+				lListParamShipmentItem.add(new JsonObject().toString());
 				//Where clause params
 				lListParamShipmentItem.add(lShipmentItem.getOrder_item_id());
 				lListParamShipmentItem.add(pShipment.getNumber());
