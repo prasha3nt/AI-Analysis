@@ -21,11 +21,13 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import com.idal.gem.entities.Consignee;
+import com.idal.gem.entities.DriverDetails;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderDeliverySlotDetails;
 import com.idal.gem.entities.OrderItem;
 import com.idal.gem.entities.Shipment;
 import com.idal.gem.entities.ShipmentItem;
+import com.idal.gem.entities.UberDetails;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
@@ -36,6 +38,7 @@ import com.idal.gem.service.ShipmentServiceImpl;
 import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
+import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
@@ -546,23 +549,14 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			for (ShipmentItem lShipmentItem : lpShipmentItems) {
 				JSONObject lJsonItem = new JSONObject();
 				lJsonItem.put("order_item_id", lShipmentItem.getOrder_item_id());
-
-				JSONObject lJsonTotalBaseCost = new JSONObject();
-				lJsonTotalBaseCost.put("value", lShipmentItem.getTotalBaseCost().getValue());
-				lJsonTotalBaseCost.put("currency", lShipmentItem.getTotalBaseCost().getCurrency());
-				lJsonItem.put("total_base_cost", lJsonTotalBaseCost);
-
-				JSONArray lServiceNonDeliveryDeductionJsonArray = new JSONArray();
-				JSONObject lJsonServiceNonDeliveryDeduction = new JSONObject();
-				lJsonServiceNonDeliveryDeduction.put("value", lShipmentItem.getCracDeduction().getValue());
-				lJsonServiceNonDeliveryDeduction.put("currency", lShipmentItem.getCracDeduction().getCurrency());
-				lServiceNonDeliveryDeductionJsonArray.put(lJsonServiceNonDeliveryDeduction);
-				lJsonItem.put("service_non_delivery_deduction", lServiceNonDeliveryDeductionJsonArray);
-
+				
+				//GEMFMT-1787 starts
 				JSONObject lInvoiceTypeJson = new JSONObject();
+				if(lShipmentItem.getInvoiceType() != null) {
 				lInvoiceTypeJson.put("display_name", lShipmentItem.getInvoiceType().getDisplayName());
 				lInvoiceTypeJson.put("val", lShipmentItem.getInvoiceType().getVariableName());
 				lJsonItem.put("invoice_type", lInvoiceTypeJson);
+				}
 
 				JSONArray lQuantityParamsJsonArray = new JSONArray();
 				if (lShipmentItem.getInvoicingQuantityParams() != null) {
@@ -576,9 +570,9 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					lQuantityParamsJsonArray.put(lQuantityParamsJsonObject);
 				}
 				lJsonItem.put("invoicing_quantity_params", lQuantityParamsJsonArray);
-
+				
 				JSONObject addOnJson = new JSONObject();
-				if (!lShipmentItem.getServiceAddOn().isEmpty()) {
+				if (lShipmentItem.getServiceAddOn() != null && !lShipmentItem.getServiceAddOn().isEmpty()) {
 					for (int i = 0; i < lShipmentItem.getServiceAddOn().size(); i++) {
 						JSONObject addOnJson1 = new JSONObject();
 						addOnJson1.put("value", lShipmentItem.getServiceAddOn().get(i).getValue());
@@ -587,81 +581,129 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					}
 					lJsonItem.put("addons", addOnJson);
 				}
+				
+				if (lOrder.isUberInvoice() && lShipmentItem.getUber() != null
+						&& lShipmentItem.getUber().getUberDetails() != null
+						&& lShipmentItem.getUber().getDriverDetails() != null) {
+					JSONObject lUber = new JSONObject();
+					JSONObject lJsonUberDetails = new JSONObject();
+					UberDetails lUberDetails = lShipmentItem.getUber().getUberDetails();
+					lJsonUberDetails.put("uberServiceFeeTotal", lUberDetails.getUberServiceFeeTotal());
+					lJsonUberDetails.put("uberServiceTaxableAmount", lUberDetails.getUberServiceFeeTaxableAmount());
+					lJsonUberDetails.put("uberDiscount", lUberDetails.getUberDiscount());
+					lJsonUberDetails.put("uberOtherAdjustments", lUberDetails.getUberOtherAdjustments());
+					lJsonUberDetails.put("uberServiceFeeTaxRate", lUberDetails.getUberServiceFeeTaxRate());
+					lJsonUberDetails.put("uberServiceFeeCGST", lUberDetails.getUberServiceFeeCGST());
+					lJsonUberDetails.put("uberServiceSGST", lUberDetails.getUberServiceSGST());
+					lJsonUberDetails.put("uberServiceFeeSACCode", lUberDetails.getUberServiceFeeSACCode());
+					lJsonUberDetails.put("uberServiceFeeGST", lUberDetails.getUberServiceFeeGST());
+					lJsonUberDetails.put("uberServiceFeeRoundingOff", lUberDetails.getUberServiceFeeRoundingOff());
 
-				JSONObject lJsonCgst = new JSONObject();
-				lJsonCgst.put("value", lShipmentItem.getCGST());
-				lJsonCgst.put("currency", lShipment.getTotal().getCurrency());
+					lUber.put("uberDetails", lJsonUberDetails);
 
-				JSONObject lJsonSgst = new JSONObject();
-				lJsonSgst.put("value", lShipmentItem.getSGST());
-				lJsonSgst.put("currency", lShipment.getTotal().getCurrency());
+					DriverDetails lDriverDetails = lShipmentItem.getUber().getDriverDetails();
+					JSONObject lJsonDriverDetails = new JSONObject();
+					lJsonDriverDetails.put("driverFeeTotal", lDriverDetails.getDriverFeeTotal());
+					lJsonDriverDetails.put("driverFeeTaxableAmount", lDriverDetails.getDriverFeeTaxableAmount());
+					lJsonDriverDetails.put("driverFeeTaxRate", lDriverDetails.getDriverFeeTaxRate());
+					lJsonDriverDetails.put("driverFeeCGST", lDriverDetails.getDriverFeeCGST());
+					lJsonDriverDetails.put("driverFeeSGST", lDriverDetails.getDriverFeeSGST());
+					lJsonDriverDetails.put("driverFeeIGST", lDriverDetails.getDriverFeeIGST());
+					lJsonDriverDetails.put("driverFeeGST", lDriverDetails.getDriverFeeGST());
+					lJsonDriverDetails.put("driverFeeSACCode", lDriverDetails.getDriverFeeSACCode());
+					lJsonDriverDetails.put("driverFeeRoundinOff", lDriverDetails.getDriverFeeRoundinOff());
 
-				JSONObject lJsonIgst = new JSONObject();
-				lJsonIgst.put("value", lShipmentItem.getB_igst());
-				lJsonIgst.put("currency", lShipment.getTotal().getCurrency());
+					lUber.put("driverDetails", lJsonDriverDetails);
+					lJsonItem.put("uber", lUber);
+				} else {
+					// GEMFMT-1787 ends
+					JSONObject lJsonTotalBaseCost = new JSONObject();
+					lJsonTotalBaseCost.put("value", lShipmentItem.getTotalBaseCost().getValue());
+					lJsonTotalBaseCost.put("currency", lShipmentItem.getTotalBaseCost().getCurrency());
+					lJsonItem.put("total_base_cost", lJsonTotalBaseCost);
 
-				JSONObject lJsonUTGST = new JSONObject();
-				lJsonUTGST.put("value", lShipmentItem.getB_utgst());
-				lJsonUTGST.put("currency", lShipmentItem.getB_utgst());
+					JSONArray lServiceNonDeliveryDeductionJsonArray = new JSONArray();
+					JSONObject lJsonServiceNonDeliveryDeduction = new JSONObject();
+					lJsonServiceNonDeliveryDeduction.put("value", lShipmentItem.getCracDeduction().getValue());
+					lJsonServiceNonDeliveryDeduction.put("currency", lShipmentItem.getCracDeduction().getCurrency());
+					lServiceNonDeliveryDeductionJsonArray.put(lJsonServiceNonDeliveryDeduction);
+					lJsonItem.put("service_non_delivery_deduction", lServiceNonDeliveryDeductionJsonArray);
 
-				JSONObject lJsonCess = new JSONObject();
-				lJsonCess.put("value", lShipmentItem.getCESS());
-				lJsonCess.put("currency", lShipment.getTotal().getCurrency());
+					JSONObject lJsonCgst = new JSONObject();
+					lJsonCgst.put("value", lShipmentItem.getCGST());
+					lJsonCgst.put("currency", lShipment.getTotal().getCurrency());
 
-				JSONObject lJsonFright = new JSONObject();
-				if (lShipmentItem.getFreight() != null && lShipmentItem.getFreight().getValue() != null) {
-					lJsonFright.put("value", lShipmentItem.getFreight().getTotalValue());
-					JSONObject lFreightCGST = new JSONObject();
-					lFreightCGST.put("value", lShipmentItem.getFreight().getCGST());
-					lFreightCGST.put("currency", lShipment.getTotal().getCurrency());
+					JSONObject lJsonSgst = new JSONObject();
+					lJsonSgst.put("value", lShipmentItem.getSGST());
+					lJsonSgst.put("currency", lShipment.getTotal().getCurrency());
 
-					JSONObject lFreightSGCT = new JSONObject();
-					// lFreightSGCT.put("value",lShipmentItem.getFreight().getSGST_UGST_IGST());
-					lFreightSGCT.put("value", lShipmentItem.getFreight().getSGST());
-					lFreightSGCT.put("currency", lShipment.getTotal().getCurrency());
+					JSONObject lJsonIgst = new JSONObject();
+					lJsonIgst.put("value", lShipmentItem.getB_igst());
+					lJsonIgst.put("currency", lShipment.getTotal().getCurrency());
 
-					JSONObject lFreightIGST = new JSONObject();
-					lFreightIGST.put("value", lShipmentItem.getFreight().getIGST());
-					lFreightIGST.put("currency", lShipment.getTotal().getCurrency());
+					JSONObject lJsonUTGST = new JSONObject();
+					lJsonUTGST.put("value", lShipmentItem.getB_utgst());
+					lJsonUTGST.put("currency", lShipmentItem.getB_utgst());
 
-					JSONObject lFreightUTGST = new JSONObject();
-					lFreightUTGST.put("value", lShipmentItem.getFreight().getUTGST());
-					lFreightUTGST.put("currency", lShipment.getTotal().getCurrency());
+					JSONObject lJsonCess = new JSONObject();
+					lJsonCess.put("value", lShipmentItem.getCESS());
+					lJsonCess.put("currency", lShipment.getTotal().getCurrency());
 
-					JSONObject lFreightCESS = new JSONObject();
-					lFreightCESS.put("value", lShipmentItem.getFreight().getCESS());
-					lFreightCESS.put("currency", lShipment.getTotal().getCurrency());
+					JSONObject lJsonFright = new JSONObject();
+					if (lShipmentItem.getFreight() != null && lShipmentItem.getFreight().getValue() != null) {
+						lJsonFright.put("value", lShipmentItem.getFreight().getTotalValue());
+						JSONObject lFreightCGST = new JSONObject();
+						lFreightCGST.put("value", lShipmentItem.getFreight().getCGST());
+						lFreightCGST.put("currency", lShipment.getTotal().getCurrency());
 
-					lJsonItem.put("freight_cgst", lFreightCGST);
-					lJsonItem.put("freight_sgst", lFreightSGCT);
-					lJsonItem.put("freight_igst", lFreightIGST);
-					lJsonItem.put("freight_utgst", lFreightUTGST);
-					lJsonItem.put("freight_cess", lFreightCESS);
+						JSONObject lFreightSGCT = new JSONObject();
+						// lFreightSGCT.put("value",lShipmentItem.getFreight().getSGST_UGST_IGST());
+						lFreightSGCT.put("value", lShipmentItem.getFreight().getSGST());
+						lFreightSGCT.put("currency", lShipment.getTotal().getCurrency());
 
-					if (StringUtils.isNotBlank(lShipmentItem.getAdditionalDetails())) {
-						JSONObject lAdditionalDetails = new JSONObject(lShipmentItem.getAdditionalDetails());
-						lJsonItem.put("gst_uq_name", lAdditionalDetails.optString("gst_uq_name"));
-						lJsonItem.put("gst_uq_code", lAdditionalDetails.optString("gst_uq_code"));
-						lJsonItem.put("taxable_amount", lAdditionalDetails.optString("taxable_amount"));
-						lJsonItem.put("tax_rate", lAdditionalDetails.optString("tax_rate"));
-						lJsonItem.put("cess_rate", lAdditionalDetails.optString("cess_rate"));
-						lJsonItem.put("cess_in_quantum", lAdditionalDetails.optString("cess_in_quantum"));
-						lJsonItem.put("rounding_off", lAdditionalDetails.optString("rounding_off"));
-						lJsonItem.put("cess_amount", lAdditionalDetails.optString("cess_amount"));
-					}
-				} else
-					lJsonFright.put("value", "0.0");
+						JSONObject lFreightIGST = new JSONObject();
+						lFreightIGST.put("value", lShipmentItem.getFreight().getIGST());
+						lFreightIGST.put("currency", lShipment.getTotal().getCurrency());
 
-				lJsonFright.put("currency", lShipment.getTotal().getCurrency());
+						JSONObject lFreightUTGST = new JSONObject();
+						lFreightUTGST.put("value", lShipmentItem.getFreight().getUTGST());
+						lFreightUTGST.put("currency", lShipment.getTotal().getCurrency());
 
-				lJsonItem.put("cgst", lJsonCgst);
-				lJsonItem.put("sgst", lJsonSgst);
-				lJsonItem.put("igst", lJsonIgst);
-				lJsonItem.put("utgst", lJsonUTGST);
-				lJsonItem.put("cess", lJsonCess);
+						JSONObject lFreightCESS = new JSONObject();
+						lFreightCESS.put("value", lShipmentItem.getFreight().getCESS());
+						lFreightCESS.put("currency", lShipment.getTotal().getCurrency());
 
-				lJsonItem.put("freight", lJsonFright);
+						lJsonItem.put("freight_cgst", lFreightCGST);
+						lJsonItem.put("freight_sgst", lFreightSGCT);
+						lJsonItem.put("freight_igst", lFreightIGST);
+						lJsonItem.put("freight_utgst", lFreightUTGST);
+						lJsonItem.put("freight_cess", lFreightCESS);
 
+						if (StringUtils.isNotBlank(lShipmentItem.getAdditionalDetails())) {
+							JSONObject lAdditionalDetails = new JSONObject(lShipmentItem.getAdditionalDetails());
+							lJsonItem.put("gst_uq_name", lAdditionalDetails.optString("gst_uq_name"));
+							lJsonItem.put("gst_uq_code", lAdditionalDetails.optString("gst_uq_code"));
+							lJsonItem.put("taxable_amount", lAdditionalDetails.optString("taxable_amount"));
+							lJsonItem.put("tax_rate", lAdditionalDetails.optString("tax_rate"));
+							lJsonItem.put("cess_rate", lAdditionalDetails.optString("cess_rate"));
+							lJsonItem.put("cess_in_quantum", lAdditionalDetails.optString("cess_in_quantum"));
+							lJsonItem.put("rounding_off", lAdditionalDetails.optString("rounding_off"));
+							lJsonItem.put("cess_amount", lAdditionalDetails.optString("cess_amount"));
+						}
+					} else
+						lJsonFright.put("value", "0.0");
+
+					lJsonFright.put("currency", lShipment.getTotal().getCurrency());
+
+					lJsonItem.put("cgst", lJsonCgst);
+					lJsonItem.put("sgst", lJsonSgst);
+					lJsonItem.put("igst", lJsonIgst);
+					lJsonItem.put("utgst", lJsonUTGST);
+					lJsonItem.put("cess", lJsonCess);
+
+					lJsonItem.put("freight", lJsonFright);
+
+				}
 				lJsonArrayItems.put(lJsonItem);
 			}
 			lJsonInfiRequest.put("items", lJsonArrayItems);

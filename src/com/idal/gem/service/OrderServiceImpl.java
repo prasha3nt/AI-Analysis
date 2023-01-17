@@ -2406,7 +2406,6 @@ public class OrderServiceImpl implements IOrderService {
 
 					lOrder.addOrderItem(lOrderItem);
 				}
-
 				String lConsigneeArxId = lResultSet.getString("consignee_arx_id");
 				Consignee lConsignee = new Consignee();
 				if (lConsignees.get(lConsigneeArxId) == null) {

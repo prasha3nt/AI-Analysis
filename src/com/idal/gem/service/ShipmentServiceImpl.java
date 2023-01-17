@@ -151,13 +151,14 @@ public class ShipmentServiceImpl implements IShipmentService {
 		
 			List<ShipmentItem> lShipmentItems = pShipment.getShipment_items();
 			List<List> lListParamsShipmentItems = new ArrayList<>();
+			//GEMFMT-1787 starts
+			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+			Order lOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+			//GEMFMT-1787 ends
 			for (int i = 0; i < lShipmentItems.size(); i++) {
 				ShipmentItem lShipmentItem = lShipmentItems.get(i);
 				//GEMFMT-1787 starts
-				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
-				Order lOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
-				JSONObject lGSTDetails = new JSONObject();
-				lGSTDetails = this.getShipmentGSTDetails(lShipmentItem, lOrder.isUberInvoice());
+				JSONObject lGSTDetails = this.getShipmentGSTDetails(lShipmentItem, lOrder.isUberInvoice());
 				//GEMFMT-1787 ends
 				List lListParamShipmentItem = new ArrayList();
 				lListParamShipmentItem.add(lShipmentItem.getHSNCode());
@@ -1018,7 +1019,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 					AESUtility.doEncrypt(String.valueOf(shipmentNumber), ConfigReader.getProperty("FMT_SECRET_KEY"))));
 			List<List> lShipmentItems = new ArrayList<List>();
 			List lShipmentItem = null;
-
+			
+			//GEMFMT-1787
+			String lEmptyJson = JSONUtility.getEmptyJSONObject().toString();
 			for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
 				lShipmentItem = new ArrayList();
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getOrder_item_id());
@@ -1108,6 +1111,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 							pShipment.getShipment_items().get(i).getSvcDocumentName());
 				pShipment.getShipment_items().get(i).setAdditionalDetails(lAdditionalDetails.toString());
 				lShipmentItem.add(lAdditionalDetails.toString());
+				//GEMFMT-1787
+				lShipmentItem.add(lEmptyJson);
 				lShipmentItems.add(lShipmentItem);
 			}
 
@@ -2804,14 +2809,15 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 			List<List> lShipmentItems = new ArrayList<>();
 			List lShipmentItem = null;
-
+			//GEMFMT-1787 start
+			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+			Order lOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+			//GEMFMT-1787 ends
+			
 			for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
 				lShipmentItem = new ArrayList();
 				//GEMFMT-1787 starts
-				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
-				Order lOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
-				JSONObject lGSTDetails = new JSONObject();
-				lGSTDetails = this.getShipmentGSTDetails(pShipment.getShipment_items().get(i), lOrder.isUberInvoice());
+				JSONObject lGSTDetails = this.getShipmentGSTDetails(pShipment.getShipment_items().get(i), lOrder.isUberInvoice());
 				//GEMFMT-1787 ends
 				
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getOrder_item_id());
@@ -4556,6 +4562,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 			List<List> lShipmentItems = new ArrayList<List>();
 			List lShipmentItem = null;
 
+			//GEMFMT-1787
+			String lEmptyJson = JSONUtility.getEmptyJSONObject().toString();
 			for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
 				lShipmentItem = new ArrayList();
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getOrder_item_id());
@@ -4630,7 +4638,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 							pShipment.getShipment_items().get(i).getPvcDocumentName());
 				pShipment.getShipment_items().get(i).setAdditionalDetails(lAdditionalDetails.toString());
 				lShipmentItem.add(lAdditionalDetails.toString());
+				//GEMFMT-1787
+				lShipmentItem.add(lEmptyJson);
 				lShipmentItems.add(lShipmentItem);
+				
 			}
 
 			int[] updateShipmentItem = lmDataAccessObject.batchExecution(lStrInsertShipmentItem, lShipmentItems);
@@ -4806,6 +4817,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 		
 			List<ShipmentItem> lShipmentItems = pShipment.getShipment_items();
 			List<List> lListParamsShipmentItems = new ArrayList<List>();
+			//GEMFMT-1787
+			String lEmptyJson = JSONUtility.getEmptyJSONObject().toString();
 			for (int i = 0; i < lShipmentItems.size(); i++) {
 				ShipmentItem lShipmentItem = lShipmentItems.get(i);
 				List lListParamShipmentItem = new ArrayList();
@@ -4846,7 +4859,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lListParamShipmentItem.add(0.0);
 				lListParamShipmentItem.add(lShipmentItem.getServiceAcceptedData());
 				lListParamShipmentItem.add(lShipmentItem.getAdditionalDetails());
-
+				//GEMFMT-1787
+				lListParamShipmentItem.add(lEmptyJson);
 				//Where clause params
 				lListParamShipmentItem.add(lShipmentItem.getOrder_item_id());
 				lListParamShipmentItem.add(pShipment.getNumber());
@@ -5090,7 +5104,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		BigDecimal lCGST;
 		BigDecimal lSGST;
 		BigDecimal lGST;
-		String lUber = new JsonObject().toString();
+		JSONObject lUber = new JSONObject();
 		if (isUberInvoice && pShipmentItem.getUber() != null && pShipmentItem.getUber().getUberDetails() != null
 				&& pShipmentItem.getUber().getDriverDetails() != null) {
 			lCGST = pShipmentItem.getUber().getUberDetails().getUberServiceFeeCGST()
@@ -5099,46 +5113,44 @@ public class ShipmentServiceImpl implements IShipmentService {
 					.add(pShipmentItem.getUber().getDriverDetails().getDriverFeeSGST());
 			lGST = pShipmentItem.getUber().getUberDetails().getUberServiceFeeGST()
 					.add(pShipmentItem.getUber().getDriverDetails().getDriverFeeGST());
-			JSONObject lJsonUber = new JSONObject();
-			JSONObject lJsonUberDetails = new JSONObject();
-			lJsonUberDetails.put("uberServiceFeeTotal",
+			JSONObject lUberDetails = new JSONObject();
+			lUberDetails.put("uberServiceFeeTotal",
 					pShipmentItem.getUber().getUberDetails().getUberServiceFeeTotal());
-			lJsonUberDetails.put("uberServiceTaxableAmount",
+			lUberDetails.put("uberServiceTaxableAmount",
 					pShipmentItem.getUber().getUberDetails().getUberServiceFeeTaxableAmount());
-			lJsonUberDetails.put("uberDiscount", pShipmentItem.getUber().getUberDetails().getUberDiscount());
-			lJsonUberDetails.put("uberOtherAdjustments",
+			lUberDetails.put("uberDiscount", pShipmentItem.getUber().getUberDetails().getUberDiscount());
+			lUberDetails.put("uberOtherAdjustments",
 					pShipmentItem.getUber().getUberDetails().getUberOtherAdjustments());
-			lJsonUberDetails.put("uberServiceFeeTaxRate",
+			lUberDetails.put("uberServiceFeeTaxRate",
 					pShipmentItem.getUber().getUberDetails().getUberServiceFeeTaxRate());
-			lJsonUberDetails.put("uberServiceFeeCGST",
+			lUberDetails.put("uberServiceFeeCGST",
 					pShipmentItem.getUber().getUberDetails().getUberServiceFeeCGST());
-			lJsonUberDetails.put("uberServiceSGST", pShipmentItem.getUber().getUberDetails().getUberServiceSGST());
-			lJsonUberDetails.put("uberServiceFeeSACCode",
+			lUberDetails.put("uberServiceSGST", pShipmentItem.getUber().getUberDetails().getUberServiceSGST());
+			lUberDetails.put("uberServiceFeeSACCode",
 					pShipmentItem.getUber().getUberDetails().getUberServiceFeeSACCode());
-			lJsonUberDetails.put("uberServiceFeeGST", pShipmentItem.getUber().getUberDetails().getUberServiceFeeGST());
-			lJsonUberDetails.put("uberServiceFeeRoundingOff",
+			lUberDetails.put("uberServiceFeeGST", pShipmentItem.getUber().getUberDetails().getUberServiceFeeGST());
+			lUberDetails.put("uberServiceFeeRoundingOff",
 					pShipmentItem.getUber().getUberDetails().getUberServiceFeeRoundingOff());
 
-			lJsonUber.put("uberDetails", lJsonUberDetails);
+			lUber.put("uberDetails", lUberDetails);
 
-			JSONObject lJsonDriverDetails = new JSONObject();
-			lJsonDriverDetails.put("driverFeeTotal", pShipmentItem.getUber().getDriverDetails().getDriverFeeTotal());
-			lJsonDriverDetails.put("driverFeeTaxableAmount",
+			JSONObject lDriverDetails = new JSONObject();
+			lDriverDetails.put("driverFeeTotal", pShipmentItem.getUber().getDriverDetails().getDriverFeeTotal());
+			lDriverDetails.put("driverFeeTaxableAmount",
 					pShipmentItem.getUber().getDriverDetails().getDriverFeeTaxableAmount());
-			lJsonDriverDetails.put("driverFeeTaxRate",
+			lDriverDetails.put("driverFeeTaxRate",
 					pShipmentItem.getUber().getDriverDetails().getDriverFeeTaxRate());
-			lJsonDriverDetails.put("driverFeeCGST", pShipmentItem.getUber().getDriverDetails().getDriverFeeCGST());
-			lJsonDriverDetails.put("driverFeeSGST", pShipmentItem.getUber().getDriverDetails().getDriverFeeSGST());
-			lJsonDriverDetails.put("driverFeeIGST", pShipmentItem.getUber().getDriverDetails().getDriverFeeIGST());
-			lJsonDriverDetails.put("driverFeeGST", pShipmentItem.getUber().getDriverDetails().getDriverFeeGST());
-			lJsonDriverDetails.put("driverFeeSACCode",
+			lDriverDetails.put("driverFeeCGST", pShipmentItem.getUber().getDriverDetails().getDriverFeeCGST());
+			lDriverDetails.put("driverFeeSGST", pShipmentItem.getUber().getDriverDetails().getDriverFeeSGST());
+			lDriverDetails.put("driverFeeIGST", pShipmentItem.getUber().getDriverDetails().getDriverFeeIGST());
+			lDriverDetails.put("driverFeeGST", pShipmentItem.getUber().getDriverDetails().getDriverFeeGST());
+			lDriverDetails.put("driverFeeSACCode",
 					pShipmentItem.getUber().getDriverDetails().getDriverFeeSACCode());
-			lJsonDriverDetails.put("driverFeeRoundinOff",
+			lDriverDetails.put("driverFeeRoundinOff",
 					pShipmentItem.getUber().getDriverDetails().getDriverFeeRoundinOff());
 
-			lJsonUber.put("driverDetails", lJsonDriverDetails);
+			lUber.put("driverDetails", lDriverDetails);
 
-			lUber = lJsonUber.toString();
 		} else {
 			lCGST = pShipmentItem.getCGST();
 			lSGST = pShipmentItem.getB_sgst().add(pShipmentItem.getB_igst()).add(pShipmentItem.getB_utgst());
@@ -5147,7 +5159,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		lGSTDetails.put("CGST", lCGST == null ? JSONObject.NULL : lCGST);
 		lGSTDetails.put("SGST", lSGST);
 		lGSTDetails.put("GST", lGST == null ? JSONObject.NULL : lGST);
-		lGSTDetails.put("uber", lUber);
+		lGSTDetails.put("uber", lUber.toString());
 		return lGSTDetails;
 	}
 
