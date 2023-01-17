@@ -1703,7 +1703,7 @@ public class MailNotificationUtility {
 		//GEMFMT-1708 start
 		public static void notifySellerForUberAMCLimit (Order lOrder) {
 			try {
-				LoggerUtility.printDebugLog(LOGGER, "Entering in module for sending notification to seller for notifySellerForUberAMCLimit %s" + lOrder.getContract().getNumber());
+				LoggerUtility.printDebugLog(LOGGER, "Entering in module for sending notification to seller for notifySellerForUberAMCLimit %s" , lOrder.getContract().getNumber());
 				JSONObject payLoadData = new JSONObject();
 				String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 				if(lFinancialYear != null) {
