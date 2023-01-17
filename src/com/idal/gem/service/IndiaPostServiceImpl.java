@@ -233,7 +233,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 				JSONObject tariffInput = pTariffInputArr.getJSONObject(i);
 				JSONObject tariffData = new JSONObject();
 				
-				String service = tariffInput.optString(WorkflowConstants.SERVICE, WorkflowConstants.SERVICE_RP).trim();
+				String service = tariffInput.optString(WorkflowConstants.SERVICE, WorkflowConstants.SERVICE_SP).trim(); // Changes for GEMFMT-2440
 				String sourcePincode = tariffInput.optString(WorkflowConstants.SOURCE_PINCODE, WorkflowConstants.EMPTY_STRING).trim();
 				String destPincode = tariffInput.optString(WorkflowConstants.DESTINATION_PINCODE, WorkflowConstants.EMPTY_STRING).trim();
 				String weight = tariffInput.optString(WorkflowConstants.WEIGHT, WorkflowConstants.EMPTY_STRING).trim();
