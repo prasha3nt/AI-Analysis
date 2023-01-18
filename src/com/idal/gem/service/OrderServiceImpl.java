@@ -3781,7 +3781,7 @@ public class OrderServiceImpl implements IOrderService {
 			systemExceptionObj.addException(systemExceptionStatus);
 		}
 		
-		if(!Pattern.matches("[0-9]{1,13}(\\.){0,1}[0-9]{0,3}", pOrder.getTotal().getValue().toString())) {
+		if(!Pattern.matches("[0-9]{1,14}(\\.){0,1}[0-9]{0,3}", pOrder.getTotal().getValue().toString())) {
 			SystemException systemExceptionStatus = new SystemException("261", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
 		}
