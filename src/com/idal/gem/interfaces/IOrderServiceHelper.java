@@ -54,4 +54,8 @@ public interface IOrderServiceHelper {
 	public JSONObject isSellerAmcPending(String pRequestData);
 
 	public JSONObject checkPaymentStatus(String pOrderDetails) throws JSONException;
+	
+	/* START changes for E-Invoice functionality - GEMFMT-2301 */
+	public JSONObject fetchStateCode(String pOrderDetails);
+	/* END changes for E-Invoice functionality - GEMFMT-2301 */
 }
