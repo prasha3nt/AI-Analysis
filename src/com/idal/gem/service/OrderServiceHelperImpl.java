@@ -1067,9 +1067,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	 */
 	@Override
 	public JSONObject fetchStateCode(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in fetchStateCode pBillingAddressState : " + pOrderDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in OrderServiceHelperImpl:fetchStateCode pBillingAddressState : %s", pOrderDetails);
 		
 		JSONObject lResponse = new JSONObject();
 		String status = WorkflowConstants.FAILURE;
@@ -1105,19 +1103,16 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			}
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, status);
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in fetchStateCode ::  " + e);
+			LOGGER.fatal("Exception in OrderServiceHelperImpl:fetchStateCode : " + e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in fetchStateCode ::  " + e1);
+				LOGGER.fatal("JSONException in OrderServiceHelperImpl:fetchStateCode : " + e1);
 			}
 		}
 		
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Leaving fetchStateCode lResponse : " + lResponse);
-		}
-
+		LoggerUtility.printDebugLog(LOGGER, "Leaving OrderServiceHelperImpl:fetchStateCode lResponse : %s", lResponse);
 		return lResponse;
 	}
 	

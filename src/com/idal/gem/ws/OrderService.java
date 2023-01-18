@@ -1752,25 +1752,21 @@ public class OrderService {
 	@POST
 	@Path("/fetchStateCode")
 	public String fetchStateCode(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in fetchStateCode with value " + pOrderDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in fetchStateCode with value : %s", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
 		try {
 			IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
 			lResponse = lOrderServiceHelper.fetchStateCode(pOrderDetails);
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in fetchStateCode : ", e);
+			LOGGER.fatal("Exception in OrderService:fetchStateCode : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in fetchStateCode : ", e1);
+				LOGGER.fatal("JSONException in OrderService:fetchStateCode : ", e1);
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Leaving fetchStateCode with response " + lResponse.toString());
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService:fetchStateCode with response : %s", lResponse.toString());
 		return lResponse.toString();
 	}
 	/* END changes for E-Invoice functionality - GEMFMT-2301 */
