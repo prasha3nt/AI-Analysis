@@ -7107,7 +7107,12 @@ public class OrderServiceImpl implements IOrderService {
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 									"Order successfully redirected to seller confirmation for cancellation request");
 							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_PENDING);
+							if(lDbOrder.getOffering_type()
+									.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)) {
+								MailNotificationUtility.buyerCancellationRequestMailToSellerForService(lDbOrder);
+							}else {
 							MailNotificationUtility.buyerCancellationRequestMailToSeller(lDbOrder);
+							}
 							if ((lDbOrder.getOffering_type()
 									.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES))
 									&& (lDbOrder.getBuyerCancellationrequestDate() != null
@@ -7187,7 +7192,12 @@ public class OrderServiceImpl implements IOrderService {
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 									"Order successfully redirected to seller confirmation for cancellation request");
 							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_PENDING);
+							if(lDbOrder.getOffering_type()
+									.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)) {
+								MailNotificationUtility.buyerCancellationRequestMailToSellerForService(lDbOrder);
+							}else {
 							MailNotificationUtility.buyerCancellationRequestMailToSeller(lDbOrder);
+							}
 						} catch (JSONException | SystemException exception) {
 							LOGGER.fatal(
 									"Exception in updateAndRoute while putting the order into buyer cancellation request stage ::",
@@ -7248,7 +7258,12 @@ public class OrderServiceImpl implements IOrderService {
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 									"Order successfully redirected to seller confirmation for cancellation request");
 							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_PENDING);
+							if(lDbOrder.getOffering_type()
+									.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)) {
+								MailNotificationUtility.buyerCancellationRequestMailToSellerForService(lDbOrder);
+							}else {
 							MailNotificationUtility.buyerCancellationRequestMailToSeller(lDbOrder);
+							}
 							if ((lDbOrder.getOffering_type()
 									.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES))
 									&& (lDbOrder.getBuyerCancellationrequestDate() != null
@@ -7342,7 +7357,12 @@ public class OrderServiceImpl implements IOrderService {
 									"Order successfully redirected to seller confirmation for cancellation request");
 							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_PENDING);
 							Date lcurruntDate = new Date();
+							if(lDbOrder.getOffering_type()
+									.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)) {
+								MailNotificationUtility.buyerCancellationRequestMailToSellerForService(lDbOrder);
+							}else {
 							MailNotificationUtility.buyerCancellationRequestMailToSeller(lDbOrder);
+							}
 							if (lDbOrder.getOffering_type()
 									.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)
 									&& lDbOrder.getIsBidEpbgEnable().equalsIgnoreCase("No")
@@ -7450,8 +7470,7 @@ public class OrderServiceImpl implements IOrderService {
 								Date lcurruntDate = new Date();
 								
 								if(lDbOrder.getOffering_type()
-										.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES) && 
-										lDbOrder.getWfAction().equalsIgnoreCase(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER)) {
+										.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)) {
 									MailNotificationUtility.buyerCancellationRequestMailToSellerForService(lDbOrder);
 								}else {
 								MailNotificationUtility.buyerCancellationRequestMailToSeller(lDbOrder);
@@ -7559,7 +7578,12 @@ public class OrderServiceImpl implements IOrderService {
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 									"Order successfully redirected to seller confirmation for cancellation request");
 							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_PENDING);
+							if(lDbOrder.getOffering_type()
+									.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)) {
+								MailNotificationUtility.buyerCancellationRequestMailToSellerForService(lDbOrder);
+							}else {
 							MailNotificationUtility.buyerCancellationRequestMailToSeller(lDbOrder);
+							}
 						} catch (JSONException | SystemException exception) {
 							LOGGER.fatal(
 									"Exception in updateAndRoute while putting the order into buyer cancellation request stage ::",
@@ -7639,7 +7663,12 @@ public class OrderServiceImpl implements IOrderService {
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 									"Order successfully redirected to seller confirmation for cancellation request");
 							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_PENDING);
+							if(lDbOrder.getOffering_type()
+									.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)) {
+								MailNotificationUtility.buyerCancellationRequestMailToSellerForService(lDbOrder);
+							}else {
 							MailNotificationUtility.buyerCancellationRequestMailToSeller(lDbOrder);
+							}
 							if ((lDbOrder.getOffering_type()
 									.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES))
 									&& (lDbOrder.getBuyerCancellationrequestDate() != null
@@ -7735,7 +7764,12 @@ public class OrderServiceImpl implements IOrderService {
 										"Order successfully redirected to seller confirmation for cancellation request");
 								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_PENDING);
 								Date lcurruntDate = new Date();
+								if(lDbOrder.getOffering_type()
+										.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)) {
+									MailNotificationUtility.buyerCancellationRequestMailToSellerForService(lDbOrder);
+								}else {
 								MailNotificationUtility.buyerCancellationRequestMailToSeller(lDbOrder);
+								}
 								if (lDbOrder.getOffering_type()
 										.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)
 										&& lDbOrder.getIsBidEpbgEnable().equalsIgnoreCase("No")
