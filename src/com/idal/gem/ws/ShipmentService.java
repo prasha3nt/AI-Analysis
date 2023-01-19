@@ -655,9 +655,15 @@ public class ShipmentService {
 	@POST
 	@Path("/updateSupplementaryInvoiceDetails")
 	public String updateSupplementaryInvoiceDetails(String pShipmentItemDetails) throws SystemException, JSONException {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in updateSupplementaryInvoiceDetails :: pShipmentItemDetails :: " + pShipmentItemDetails);
+		}
 		JSONObject inputJson = new JSONObject(pShipmentItemDetails);
 		IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
 		JSONObject lResponse = shipmentServiceImpl.updateSupplementaryInvoiceDetails(inputJson);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving updateSupplementaryInvoiceDetails :: response :: " + lResponse);
+		}
 		return lResponse.toString();
 	}
 
