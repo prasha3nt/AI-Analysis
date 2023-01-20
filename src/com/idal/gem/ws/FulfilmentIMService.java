@@ -5,6 +5,7 @@ import javax.ws.rs.Path;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.idal.gem.interfaces.IIncidentService;
@@ -26,73 +27,37 @@ public class FulfilmentIMService {
 
 	@POST
 	@Path("/getSellerBuyerDetailsAsAdmin")
-	public String getSellerBuyerDetailsAsAdmin(String pRequest) {
+	public String getSellerBuyerDetailsAsAdmin(String pRequest) throws JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerDetailsAsAdmin pRequest: %s", pRequest);
 		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
 		JSONObject lResponse = lIncidentServiceImpl.getSellerBuyerDetailsAsAdmin(pRequest);
 		LoggerUtility.printDebugLog(LOGGER, "leaving getSellerBuyerDetailsAsAdmin with lResponse: %s", lResponse); 
-		 
-		return lResponse.toString();
-	}
-	
-	@POST
-	@Path("/getSellerBuyerCountAsAdmin")
-	public String getSellerBuyerCountAsAdmin(String pRequest) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerCountAsAdmin pRequest: %s", pRequest);
-		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
-		JSONObject lResponse = lIncidentServiceImpl.getSellerBuyerCountAsAdmin(pRequest);
-		LoggerUtility.printDebugLog(LOGGER, "leaving getSellerBuyerCountAsAdmin with lResponse: %s", lResponse); 
-		 
 		return lResponse.toString();
 	}
 	
 	@POST
 	@Path("/getSellerBuyerOrderDetailsByOrgId")
-	public String getSellerBuyerOrderDetailsByOrgId(String pRequest) {
+	public String getSellerBuyerOrderDetailsByOrgId(String pRequest) throws JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderDetailsByOrgId pRequest: %s", pRequest);
 		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
 		JSONObject lResponse = lIncidentServiceImpl.getSellerBuyerOrderDetailsByOrgId(pRequest);
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerOrderDetailsByOrgId with lResponse: %s", lResponse); 
-		 
-		return lResponse.toString();
-	}
-	
-	@POST
-	@Path("/getSellerBuyerOrderCountByOrgId")
-	public String getSellerBuyerOrderCountByOrgId(String pRequest) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderCountByOrgId pRequest: %s", pRequest);
-		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
-		JSONObject lResponse = lIncidentServiceImpl.getSellerBuyerOrderCountByOrgId(pRequest);
-		LoggerUtility.printDebugLog(LOGGER, "leaving getSellerBuyerOrderCountByOrgId with lResponse: %s", lResponse); 
-		 
 		return lResponse.toString();
 	}
 	
 	@POST
 	@Path("/getSellerBuyerOrderDetailsByBuyerId")
-	public String getSellerBuyerOrderDetailsByBuyerId(String pRequest) {
+	public String getSellerBuyerOrderDetailsByBuyerId(String pRequest) throws JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderDetailsByBuyerId pRequest: %s", pRequest);
 		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
 		JSONObject lResponse = lIncidentServiceImpl.getSellerBuyerOrderDetailsByBuyerId(pRequest);
 		LoggerUtility.printDebugLog(LOGGER, "leaving getSellerBuyerOrderDetailsByBuyerId with lResponse: %s", lResponse); 
-		 
-		return lResponse.toString();
-	}
-	
-	@POST
-	@Path("/getSellerBuyerOrderCountByBuyerId")
-	public String getSellerBuyerOrderCountByBuyerId(String pRequest) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderCountByBuyerId pRequest: %s", pRequest);
-		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
-		JSONObject lResponse = lIncidentServiceImpl.getSellerBuyerOrderCountByBuyerId(pRequest);
-		LoggerUtility.printDebugLog(LOGGER, "leaving getSellerBuyerOrderCountByBuyerId with lResponse: %s", lResponse); 
-		 
 		return lResponse.toString();
 	}
 	
 	@POST
 	@Path("/getContractByConsigneeId")
-	public String getContractByConsigneeId(String pRequest) {
+	public String getContractByConsigneeId(String pRequest) throws JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getContractByConsigneeId pRequest: %s", pRequest);
 		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
 		JSONObject lResponse = lIncidentServiceImpl.getContractByConsigneeId(pRequest);
@@ -103,7 +68,7 @@ public class FulfilmentIMService {
 	
 	@POST
 	@Path("/contractNumberNotRejected")
-	public String contractNumberNotRejected(String pRequest) {
+	public String contractNumberNotRejected(String pRequest) throws JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in contractNumberNotRejected pRequest: %s", pRequest);
 		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
 		JSONObject lResponse = lIncidentServiceImpl.contractNumberNotRejected(pRequest);
@@ -113,7 +78,7 @@ public class FulfilmentIMService {
 	
 	@POST
 	@Path("/getPrcCracDetailsByInvoiceNumber")
-	public String getCracDetailsByInvoiceNumber(String pRequest) {
+	public String getCracDetailsByInvoiceNumber(String pRequest) throws JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getPrcCracDetailsByInvoiceNumber pRequest: %s", pRequest);
 		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
 		JSONObject lResponse = lIncidentServiceImpl.getPrcCracDetailsByInvoiceNumber(pRequest);

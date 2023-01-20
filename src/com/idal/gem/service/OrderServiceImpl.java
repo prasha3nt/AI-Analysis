@@ -36,7 +36,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import javax.ws.rs.core.MediaType;
@@ -47,7 +46,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import com.google.common.collect.Lists;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -1043,8 +1041,7 @@ public class OrderServiceImpl implements IOrderService {
 						systemException.addException(excShipmentItemtable);
 						break;
 					}
-					if (LOGGER.isDebugEnabled())
-						LOGGER.debug("New Shipment Item addded in ShipmentItem :: " + lListShipmentItem.toString());
+					LoggerUtility.printDebugLog(LOGGER, "New Shipment Item addded in ShipmentItem :: %s", lListShipmentItem.toString());
 				}
 				if (lListDeliverySlot.size() > 0) {
 					int[] deliverySlots = lMDataAccessObject.batchExecution(lStrInsertOrderDeliverySlot,
@@ -1056,9 +1053,7 @@ public class OrderServiceImpl implements IOrderService {
 							systemException.addException(excOrderDeliverySlotTable);
 							break;
 						}
-						if (LOGGER.isDebugEnabled())
-							LOGGER.debug("New Delivery slot Added in OrderDeliverySlotDetails :: "
-									+ lListDeliverySlot.toString());
+						LoggerUtility.printDebugLog(LOGGER, "New Delivery slot Added in OrderDeliverySlotDetails :: %s", lListDeliverySlot.toString());
 					}
 				}
 			}
@@ -1071,8 +1066,7 @@ public class OrderServiceImpl implements IOrderService {
 					systemException.addException(excConsigneetable);
 					break;
 				}
-				if (LOGGER.isDebugEnabled())
-					LOGGER.debug("Consignee Added to Db ::  " + lstParamsConsignees.toString());
+				LoggerUtility.printDebugLog(LOGGER, "Consignee Added to Db ::  %s", lstParamsConsignees.toString());
 			}
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			response.put(WorkflowConstants.RESPONSE_MESSAGE, "Order saved successfully");
@@ -1080,9 +1074,7 @@ public class OrderServiceImpl implements IOrderService {
 
 			lTransactionManager.commit();
 
-			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug("In createOrder : lTransactionManager.commit() ");
-			}
+			LoggerUtility.printDebugLog(LOGGER, "In createOrder : lTransactionManager.commit() ");
 		} catch (SQLException e) {
 			response.put("orderNo", pOrder.getContract().getNumber());
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -1138,9 +1130,7 @@ public class OrderServiceImpl implements IOrderService {
 				LOGGER.fatal("Exception in createOrder :: ", e);
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving createOrder :: response :: " + response);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving createOrder :: response :: %s", response.toString());
 		return response;
 	}
 
@@ -3780,8 +3770,8 @@ public class OrderServiceImpl implements IOrderService {
 			SystemException systemExceptionStatus = new SystemException("210", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
 		}
-		
-		if(!Pattern.matches("[0-9]{1,14}(\\.){0,1}[0-9]{0,3}", pOrder.getTotal().getValue().toString())) {
+		String pTotal = pOrder.getTotal().getValue().toString();
+		if(pTotal.split("\\.")[0].length() > 14) {
 			SystemException systemExceptionStatus = new SystemException("261", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
 		}

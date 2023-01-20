@@ -46,10 +46,8 @@ public class IncidentServiceImpl implements IIncidentService {
 	private static final String CONTRACT_NUMBER = LiteralConstants.CONTRACT_NUMBER;
 
 	@Override
-	public JSONObject getSellerBuyerDetailsAsAdmin(final String pRequest) {
-
+	public JSONObject getSellerBuyerDetailsAsAdmin(final String pRequest) throws JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerDetailsAsAdmin pRequest: %s", pRequest);
-
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequest = new JSONObject(pRequest);
@@ -77,16 +75,10 @@ public class IncidentServiceImpl implements IIncidentService {
 			}
 
 		} catch (SystemException | JSONException e) {
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getSellerBuyerDetailsAsAdmin :: ", e1);
-			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 		}
-
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerDetailsAsAdmin lResponse : %s", lResponse);
-
 		return lResponse;
 	}
 
@@ -102,7 +94,7 @@ public class IncidentServiceImpl implements IIncidentService {
 				if (CONTRACT_NUMBER.equalsIgnoreCase(lColumn)) {
 					lPaginationQuery.append("B.");
 				}
-				if("creation_date".equalsIgnoreCase(lColumn)) {
+				if ("creation_date".equalsIgnoreCase(lColumn)) {
 					lPaginationQuery.append("createOn");
 				} else {
 					lPaginationQuery.append(lColumn);
@@ -146,7 +138,7 @@ public class IncidentServiceImpl implements IIncidentService {
 	}
 
 	@Override
-	public JSONObject getSellerBuyerOrderDetailsByOrgId(final String pRequest) {
+	public JSONObject getSellerBuyerOrderDetailsByOrgId(final String pRequest) throws JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderDetailsByOrgId pRequest: %s", pRequest);
 		final JSONObject lResponse = new JSONObject();
 		try {
@@ -179,24 +171,16 @@ public class IncidentServiceImpl implements IIncidentService {
 			}
 
 		} catch (SystemException | JSONException e) {
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getSellerBuyerOrderDetailsByOrgId :: ", e1);
-			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 		}
-
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerOrderDetailsByOrgId lResponse : %s", lResponse);
-
 		return lResponse;
 	}
 
 	@Override
-	public JSONObject getSellerBuyerOrderDetailsByBuyerId(final String pRequest) {
-
+	public JSONObject getSellerBuyerOrderDetailsByBuyerId(final String pRequest) throws JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderDetails pRequest: %s", pRequest);
-
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequest = new JSONObject(pRequest);
@@ -206,11 +190,9 @@ public class IncidentServiceImpl implements IIncidentService {
 			if (StringUtils.isEmpty(lBuyerParentId) || lStart == 0 || lPageSize == 0) {
 				throw new SystemException("Invalid/Missing buyer parent id, page parameters");
 			}
-
 			final String lStartDate = lRequest.optString(LiteralConstants.STARTDATE);
 			final String lEndDate = lRequest.optString(LiteralConstants.ENDDATE);
 			final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
-
 			final List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(lBuyerParentId);
 			lQueryParam.add("0");
@@ -228,14 +210,9 @@ public class IncidentServiceImpl implements IIncidentService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
 			}
-
 		} catch (SystemException | JSONException e) {
-			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getSellerBuyerOrderDetailsByOrgId :: ", e1);
-			}
 		}
 
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerOrderDetailsByOrgId lResponse : %s", lResponse);
@@ -243,7 +220,7 @@ public class IncidentServiceImpl implements IIncidentService {
 	}
 
 	@Override
-	public JSONObject getContractByConsigneeId(final String pRequest) {
+	public JSONObject getContractByConsigneeId(final String pRequest) throws JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getContractByConsigneeId pRequest: %s", pRequest);
 		final JSONObject lResponse = new JSONObject();
 		try {
@@ -275,131 +252,9 @@ public class IncidentServiceImpl implements IIncidentService {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_REQUEST);
 			}
 		} catch (JSONException | SystemException e) {
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getContractByConsigneeId :: ", e1);
-			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 		}
-		return lResponse;
-	}
-
-//IM API Separation getSellerBuyerCountAsAdmin
-	@Override
-	public JSONObject getSellerBuyerCountAsAdmin(final String pRequest) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerCountAsAdmin pRequest: %s", pRequest);
-		final JSONObject lResponse = new JSONObject();
-		try {
-			final JSONObject lRequest = new JSONObject(pRequest);
-			final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
-			final String lStartDate = lRequest.optString(LiteralConstants.STARTDATE);
-			final String lEndDate = lRequest.optString(LiteralConstants.ENDDATE);
-			final List<String> lQueryParam = new ArrayList<>();
-			final String lQuery = this.getQueryWithFilter(lFilterString, lStartDate, lEndDate, lQueryParam,
-					"seller_buyer_order_organization_data_incident_count");
-			final LMDataAccessObject lAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lQuery, lQueryParam);
-			final int lCount = Integer.parseInt(lDataList.get(0).get(LiteralConstants.NO_OF_RECORD).toString());
-			lResponse.put(LiteralConstants.NO_OF_RECORD, lCount);
-			if (lCount == 0) {
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
-			}
-			lResponse.put(LiteralConstants.NO_OF_RECORD, lCount);
-			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-		} catch (SystemException | JSONException e) {
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getSellerBuyerCountAsAdmin :: ", e1);
-			}
-		}
-
-		LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerCountAsAdmin lResponse : %s", lResponse);
-
-		return lResponse;
-	}
-
-//IM API Separation getSellerBuyerOrderCountByOrgId
-	@Override
-	public JSONObject getSellerBuyerOrderCountByOrgId(String pRequest) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderCountByOrgId pRequest: %s", pRequest);
-		final JSONObject lResponse = new JSONObject();
-		try {
-			final JSONObject lRequest = new JSONObject(pRequest);
-			final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
-			final String lStartDate = lRequest.optString(LiteralConstants.STARTDATE);
-			final String lEndDate = lRequest.optString(LiteralConstants.ENDDATE);
-			final List<String> lQueryParam = new ArrayList<>();
-			final String lOrganizationId = lRequest.optString("organization_id", null);
-			if (StringUtils.isEmpty(lOrganizationId)) {
-				throw new SystemException("Invalid/Missing organization id");
-			}
-			lQueryParam.add(lOrganizationId);
-			final String lQuery = this.getQueryWithFilter(lFilterString, lStartDate, lEndDate, lQueryParam,
-					"seller_buyer_order_organization_data_incident_by_organization_id_count");
-			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lQuery, lQueryParam);
-			final int lCount = Integer.parseInt(lDataList.get(0).get(LiteralConstants.NO_OF_RECORD).toString());
-			if (lCount == 0) {
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
-			}
-			lResponse.put(LiteralConstants.NO_OF_RECORD, lCount);
-			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-		} catch (SystemException | JSONException e) {
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getSellerBuyerOrderCountByOrgId :: ", e1);
-			}
-		}
-
-		LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerOrderCountByOrgId lResponse : %s", lResponse);
-
-		return lResponse;
-	}
-
-// IM API Separation getSellerBuyerOrderCountByBuyerId
-	@Override
-	public JSONObject getSellerBuyerOrderCountByBuyerId(String pRequest) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderCountByBuyerId pRequest: %s", pRequest);
-		final JSONObject lResponse = new JSONObject();
-		try {
-			final JSONObject lRequest = new JSONObject(pRequest);
-
-			final String lBuyerParentId = lRequest.optString(LiteralConstants.BUYER_PARENT_ID, null);
-			if (StringUtils.isEmpty(lBuyerParentId)) {
-				throw new SystemException("Invalid/Missing buyer parent id");
-			}
-			final String lFilterString = lRequest.optString(LiteralConstants.FILTER);
-			final String lStartDate = lRequest.optString(LiteralConstants.STARTDATE);
-			final String lEndDate = lRequest.optString(LiteralConstants.ENDDATE);
-			final List<String> lQueryParam = new ArrayList<>();
-			lQueryParam.add(lBuyerParentId);
-			lQueryParam.add("0");
-			lQueryParam.add("OrderCancelled");
-			final String lQuery = this.getQueryWithFilter(lFilterString, lStartDate, lEndDate, lQueryParam,
-					"seller_buyer_order_organization_data_incident_by_buyer_parent_id_count");
-			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lQuery, lQueryParam);
-			final int lCount = Integer.parseInt(lDataList.get(0).get(LiteralConstants.NO_OF_RECORD).toString());
-			if (lCount == 0) {
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
-			}
-			lResponse.put(LiteralConstants.NO_OF_RECORD, lCount);
-			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-		} catch (SystemException | JSONException e) {
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getSellerBuyerOrderCountByOrgId :: ", e1);
-			}
-		}
-
-		LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerBuyerOrderCountByBuyerId lResponse : %s", lResponse);
 		return lResponse;
 	}
 
@@ -437,7 +292,7 @@ public class IncidentServiceImpl implements IIncidentService {
 	}
 
 	@Override
-	public JSONObject contractNumberNotRejected(String pRequest) {
+	public JSONObject contractNumberNotRejected(String pRequest) throws JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in contractNumberNotRejected pRequest: %s", pRequest);
 		final JSONObject lResponse = new JSONObject();
 		try {
@@ -449,7 +304,8 @@ public class IncidentServiceImpl implements IIncidentService {
 				throw new SystemException("Invalid/Missing contract number");
 			}
 			lQueryParam.add(lContractNumber);
-			final String lQuery = this.getQueryWithFilter(lFilterString, null, null, lQueryParam, "select_buyer_seller_details_by_contract_number");
+			final String lQuery = this.getQueryWithFilter(lFilterString, null, null, lQueryParam,
+					"select_buyer_seller_details_by_contract_number");
 			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
 			List<HashMap<String, Object>> lDataList = lDataAccessObject.fetchValues(lQuery, lQueryParam);
 			if (StringUtils.isNotEmpty(lDataList)) {
@@ -460,12 +316,8 @@ public class IncidentServiceImpl implements IIncidentService {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
 			}
 		} catch (SystemException | JSONException e) {
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in contractNumberNotRejected :: ", e1);
-			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 		}
 
 		LoggerUtility.printDebugLog(LOGGER, "Leaving contractNumberNotRejected lResponse : %s", lResponse);
@@ -473,7 +325,7 @@ public class IncidentServiceImpl implements IIncidentService {
 	}
 
 	@Override
-	public JSONObject getPrcCracDetailsByInvoiceNumber(String pRequest) {
+	public JSONObject getPrcCracDetailsByInvoiceNumber(String pRequest) throws JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getPrcCracDetailsByInvoiceNumber pRequest: %s", pRequest);
 		final JSONObject lResponse = new JSONObject();
 		try {
@@ -506,12 +358,8 @@ public class IncidentServiceImpl implements IIncidentService {
 				throw new SystemException(ErrorMessageConstants.DATA_NOT_FOUND_MSG);
 			}
 		} catch (SystemException | JSONException e) {
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getPrcCracDetailsByInvoiceNumber :: ", e1);
-			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 		}
 
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getPrcCracDetailsByInvoiceNumber lResponse : %s", lResponse);
