@@ -36,7 +36,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import javax.ws.rs.core.MediaType;
@@ -420,7 +419,11 @@ public class OrderServiceImpl implements IOrderService {
 						.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_DELIVERY_DATE_EXTENSION)) {
 					pOrder.setIsTcOrAmcPaymentRequired("N");
 				} else if (pOrder.getAmendment().getAmendment_type()
-						.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE)) {
+						.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE)
+						|| pOrder.getAmendment().getAmendment_type()
+								.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE)
+						|| pOrder.getAmendment().getAmendment_type()
+								.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_CONTRACT_EXTENSION)) {
 					BigDecimal lAmendedAndCurrentTotal = lAmendedOrder.getTotal().getValue()
 							.add(pOrder.getTotal().getValue());
 					if (!isSellerPaidAmc && ((lTotalInCurrentFy.compareTo(lAmcLimit) == 1
@@ -3121,8 +3124,8 @@ public class OrderServiceImpl implements IOrderService {
 			SystemException systemExceptionStatus = new SystemException("210", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
 		}
-		
-		if(!Pattern.matches("[0-9]{1,14}(\\.){0,1}[0-9]{0,3}", pOrder.getTotal().getValue().toString())) {
+		String pTotal = pOrder.getTotal().getValue().toString();
+		if(pTotal.split("\\.")[0].length() > 14) {
 			SystemException systemExceptionStatus = new SystemException("261", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
 		}
@@ -5342,8 +5345,10 @@ public class OrderServiceImpl implements IOrderService {
 			String lRuleType = "INTERSTATE";
 			String lTransactionCutChargeLimit = ConfigReader.getProperty("transactionCutChargeLimit");
 			BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO);
-			if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && lOrder.getAmendment()
-					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE)) {
+			if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && (lOrder.getAmendment()
+					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE) || lOrder.getAmendment()
+					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE) || lOrder.getAmendment()
+					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_CONTRACT_EXTENSION))) {
 				Order lDbOrder = this.getOrder(lOrder.getAmendment().getAmended_purchase_number());
 				if (lDbOrder != null) {
 					lPreviousTotal = lDbOrder.getTotal().getValue();
@@ -5411,8 +5416,10 @@ public class OrderServiceImpl implements IOrderService {
 			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService
 					.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(), lFinancialYear))
 							.add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-			if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && lOrder.getAmendment()
-					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE)) {
+			if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && (lOrder.getAmendment()
+					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE) || lOrder.getAmendment()
+					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE) || lOrder.getAmendment()
+					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_CONTRACT_EXTENSION))) {
 				Order lDbOrder = this.getOrder(lOrder.getAmendment().getAmended_purchase_number());
 				if (lDbOrder != null && lDbOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
 					lPreviousTotal = lDbOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -5783,7 +5790,7 @@ public class OrderServiceImpl implements IOrderService {
 			String lPaymentId = lCurrentTimeInMillSeconds.toString();
 			String lTransactionCharge = lBigDecimalTransactionCharge.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString();
 			String lOrderId = lOrder.getContract().getNumber();
-			String lBuyerId = lOrder.getSeller().getOrganizationId();
+			String lBuyerId = lOrder.getBuyer().getArxUserId();
 			String lAuthenticationData = "";
 
 			if (ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED") != null
@@ -8285,6 +8292,8 @@ public class OrderServiceImpl implements IOrderService {
 					String lOrderAmendmentDetailsId = lResultSet.get("id").toString();
 					if (StringUtils.isNotBlank(lOrderAmendmentDetailsId)) {
 						OrderAmendmentDetails lOrderAmendmentDetails = new OrderAmendmentDetails();
+						if(lResultSet.get("mkp_reference_id") != null)
+						lOrderAmendmentDetails.setMkpReferenceId(lResultSet.get("mkp_reference_id").toString());
 							if ("-1".equalsIgnoreCase(lOrderAmendmentDetails.getMkpReferenceId())
 									&& "1".equalsIgnoreCase(lResultSet.get("seller_accepted").toString())
 									&& (lResultSet.get("is_amendment_accepted_by_buyer") == null
