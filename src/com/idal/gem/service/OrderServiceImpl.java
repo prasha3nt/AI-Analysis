@@ -36,7 +36,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import javax.ws.rs.core.MediaType;
@@ -3126,7 +3125,8 @@ public class OrderServiceImpl implements IOrderService {
 			systemExceptionObj.addException(systemExceptionStatus);
 		}
 		
-		if(!Pattern.matches("[0-9]{1,14}(\\.){0,1}[0-9]{0,3}", pOrder.getTotal().getValue().toString())) {
+		String pTotal = pOrder.getTotal().getValue().toString();
+		if(pTotal.split("\\.")[0].length() > 14) {
 			SystemException systemExceptionStatus = new SystemException("261", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
 		}
