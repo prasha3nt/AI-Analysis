@@ -422,4 +422,33 @@ public class QueryHelper {
 		}
 		return lFilterQuery.toString();
 	}
+	
+	public static String getPaginationQuery(final String pQuery, final int pPageSize, final int pStart,
+			final JSONObject pSortObj) throws SystemException {
+		final String CONTRACT_NUMBER = LiteralConstants.CONTRACT_NUMBER;
+		final StringBuilder lPaginationQuery = new StringBuilder(pQuery);
+		lPaginationQuery.append(" order by ");
+		if (pSortObj != null) {
+			final String lColumn = pSortObj.optString("column");
+			final String lValue = pSortObj.optString("value");
+			if (StringUtils.isNotBlank(lColumn) && StringUtils.isNotBlank(lValue)) {
+				if (CONTRACT_NUMBER.equalsIgnoreCase(lColumn)) {
+					lPaginationQuery.append("B.");
+				}
+				if ("creation_date".equalsIgnoreCase(lColumn)) {
+					lPaginationQuery.append("createOn");
+				} else {
+					lPaginationQuery.append(lColumn);
+				}
+				lPaginationQuery.append(StringUtils.addLeftAndRightPadding(lValue, 1, 1, " "));
+			} else {
+				throw new SystemException("Invalid Sort object");
+			}
+		} else {
+			lPaginationQuery.append("B.createOn desc ");
+		}
+
+		lPaginationQuery.append("limit ").append(pStart - 1).append(',').append(pPageSize);
+		return lPaginationQuery.toString();
+	}
 }
