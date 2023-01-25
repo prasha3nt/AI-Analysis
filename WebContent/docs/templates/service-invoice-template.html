@@ -300,7 +300,7 @@
 									</tr>
 									<tr style='border:1px solid black !important;'>
 										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;'>${item.description}</td>
-										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'>${item.uberServiceFeeSACCode}</td>
+										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'>${item.itemSACCode}</td>
 										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'>${item.driverFeeSACCode}</td>
 									</tr>
 									<tr style='border:1px solid black !important;'>
@@ -310,62 +310,56 @@
 											Other Adjustments<br />
 										</td>
 										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
-											Rs. ${item.uberDiscount}<br />
+											Rs. ${item.cracDeduction}<br />
 											
 											Rs. ${item.uberOtherAdjustments}<br />
 									</tr>
 									<tr style='border:1px solid black !important;'>
 										<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
-											<#if item.uberServiceFeeTaxableAmount?? && item.uberServiceFeeTaxableAmount != "">
+											<#if item.itemTaxableAmount?? && item.itemTaxableAmount !="">
 												Uber Service Fee Taxable Amount<br />
 											</#if>
-											<#if item.uberServiceFeeTaxRate?? && item.uberServiceFeeTaxRate !="">
+											<#if item.itemTaxRate?? && item.itemTaxRate !="">
 												Uber Service Fee Tax Rate<br />
 											</#if>
-											<#if item.uberServiceFeeCGST?? && item.uberServiceFeeCGST !="">
+											<#if invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Intra-State" && invoiceTemplate.isNormalTaxPayer>
 												Uber Service Fee CGST<br />
+											<#if item.itemSGST?? && item.itemSGST !="0.00">
+												Uber Service Fee SGST/UTGST<br />
 											</#if>
-											<#if item.uberServiceFeeSGST?? && item.uberServiceFeeSGST !="">
-												Uber Service Fee SGST<br />
-											</#if>
-											<#if item.uberServiceFeeIGST?? && item.uberServiceFeeIGST !="">
+											<#elseif invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Inter-State" && invoiceTemplate.isNormalTaxPayer>
 												Uber Service Fee IGST<br />
 											</#if>
-											<#if item.uberServiceFeeRoundingOff?? && item.uberServiceFeeRoundingOff !="">
+											<#if item.roundingOff?? && item.roundingOff !="" && item.roundingOff !="0">
 												Uber Service Fee Rounding off<br />
 											</#if>
 										</td>
 										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
-											<#if item.uberServiceFeeTaxableAmount?? && item.uberServiceFeeTaxableAmount != "">
-												Rs. ${item.uberServiceFeeTaxableAmount}<br />
+											<#if item.itemTaxableAmount?? && item.itemTaxableAmount !="">
+												Rs. ${item.itemTaxableAmount}<br />
 											</#if>
-											<#if item.uberServiceFeeTaxRate?? && item.uberServiceFeeTaxRate !="">
-												${item.uberServiceFeeTaxRate}<br />
+											<#if item.itemTaxRate?? && item.itemTaxRate !="">
+												${item.itemTaxRate}<br />
 											</#if>
-											<#if item.uberServiceFeeCGST?? && item.uberServiceFeeCGST !="">
-												Rs. ${item.uberServiceFeeCGST}<br />
+											<#if invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Intra-State" && invoiceTemplate.isNormalTaxPayer>
+												Rs. ${item.itemCGST}<br />
+											<#if item.itemSGST?? && item.itemSGST !="0.00">
+												Rs. ${item.itemSGST}<br />
 											</#if>
-											<#if item.uberServiceFeeSGST?? && item.uberServiceFeeSGST !="">
-												Rs. ${item.uberServiceFeeSGST}<br />
+											<#elseif invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Inter-State" && invoiceTemplate.isNormalTaxPayer>
+												Rs. ${item.itemIGST}<br />
 											</#if>
-											<#if item.uberServiceFeeIGST?? && item.uberServiceFeeIGST !="">
-												Rs. ${item.uberServiceFeeIGST}<br />
-											</#if>
-											<#if item.uberServiceFeeRoundingOff?? && item.uberServiceFeeRoundingOff !="">
-												Rs. ${item.uberServiceFeeRoundingOff}<br />
+											<#if item.roundingOff?? && item.roundingOff !="" && item.roundingOff !="0">
+												Rs. ${item.roundingOff}<br />
 											</#if>
 										</td>
 									</tr>
 									<tr style='border:1px solid black !important;'>
 										<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
-										<#if item.uberServiceFeeTotal?? && item.uberServiceFeeTotal !="">
 												Uber Service Fee Total<br />
-										</#if>
 										</td>
 										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
-											<#if item.uberServiceFeeTotal?? && item.uberServiceFeeTotal !="">
-												Rs. ${item.uberServiceFeeTotal}<br />
-											</#if>
+												Rs. ${item.totalPrice}<br />
 										</td>
 									</tr>
 									<tr style='border:1px solid black !important;'>

@@ -157,16 +157,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 			//GEMFMT-1787 ends
 			for (int i = 0; i < lShipmentItems.size(); i++) {
 				ShipmentItem lShipmentItem = lShipmentItems.get(i);
-				//GEMFMT-1787 starts
-				//JSONObject lGSTDetails = this.getUberDetails(lShipmentItem, lOrder.isUberInvoice());
-				//GEMFMT-1787 ends
 				List lListParamShipmentItem = new ArrayList();
 				lListParamShipmentItem.add(lShipmentItem.getHSNCode());
-				//GEMFMT-1787 starts
 				lListParamShipmentItem.add(lShipmentItem.getCGST());
 				lListParamShipmentItem.add(lShipmentItem.getSGST());
 				lListParamShipmentItem.add(lShipmentItem.getTotalGST());
-				//GEMFMT-1787 ends
 				lListParamShipmentItem.add(lShipmentItem.getCESS());
 				lListParamShipmentItem.add(lShipmentItem.getUnitPrice().getValue());
 				lListParamShipmentItem.add(lShipmentItem.getUnitPrice().getCurrency());
@@ -2816,10 +2811,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 			
 			for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
 				lShipmentItem = new ArrayList();
-				//GEMFMT-1787 starts
-				//JSONObject lGSTDetails = this.getUberDetails(pShipment.getShipment_items().get(i), lOrder.isUberInvoice());
-				//GEMFMT-1787 ends
-				
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getOrder_item_id());
 				lShipmentItem.add(shipmentNumber);
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getHSNCode());
@@ -2833,7 +2824,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_utgst());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getTotalGST());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getCESS());
-				//GEMFMT-1787 ends
 				if (pShipment.getShipment_items().get(i).getFreight() == null) {
 					lShipmentItem.add(0.0);
 					lShipmentItem.add("INR");

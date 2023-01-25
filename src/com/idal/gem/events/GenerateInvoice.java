@@ -846,51 +846,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 						(lShipmentItem.getTotalPrice().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()));
 				//GEMFMT-1787 starts
 				if (pOrder.isUberInvoice()) {
-					if (StringUtils.isNotBlank(lShipmentItem.getAdditionalDetails())) {
-						JSONObject lAdditionalDetails = new JSONObject(lShipmentItem.getAdditionalDetails());
-						if (lAdditionalDetails != null && lAdditionalDetails.has("taxable_amount")
-								&& !lAdditionalDetails.getString("taxable_amount").equalsIgnoreCase("null")
-								&& !lAdditionalDetails.getString("taxable_amount").equalsIgnoreCase("")) {
-							itemJson.put("uberServiceFeeTaxableAmount", new BigDecimal(lAdditionalDetails.getString("taxable_amount"))
-									.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
-						} else {
-							itemJson.put("uberServiceFeeTaxableAmount", "");
-						}
-						if (lAdditionalDetails != null && lAdditionalDetails.has("tax_rate")
-								&& !lAdditionalDetails.getString("tax_rate").equalsIgnoreCase("null")
-								&& !lAdditionalDetails.getString("tax_rate").equalsIgnoreCase("")) {
-							itemJson.put("uberServiceFeeTaxRate", new BigDecimal(lAdditionalDetails.getString("tax_rate"))
-									.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
-						} else {
-							itemJson.put("uberServiceFeeTaxRate", "");
-						}
-						if (lAdditionalDetails != null && lAdditionalDetails.has("rounding_off")
-								&& !lAdditionalDetails.getString("rounding_off").equalsIgnoreCase("null")
-								&& !lAdditionalDetails.getString("rounding_off").equalsIgnoreCase("")) {
-							itemJson.put("uberServiceFeeRoundingOff", new BigDecimal(lAdditionalDetails.getString("rounding_off"))
-									.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
-						} else {
-							itemJson.put("uberServiceFeeRoundingOff", "");
-						}
-						if (lAdditionalDetails != null && lAdditionalDetails.has("sac_code")
-								&& !lAdditionalDetails.getString("sac_code").equalsIgnoreCase("null")
-								&& !lAdditionalDetails.getString("sac_code").equalsIgnoreCase("")) {
-							itemJson.put("uberServiceFeeSACCode", lAdditionalDetails.getString("sac_code") + "");
-						} else {
-							itemJson.put("uberServiceFeeSACCode", "");
-						}
-					} else {
-						itemJson.put("uberServiceFeeTaxableAmount", "");
-						itemJson.put("uberServiceFeeTaxRate", "");
-						itemJson.put("uberServiceFeeRoundingOff", "");
-						itemJson.put("uberServiceFeeSACCode", "");
-					}
-					itemJson.put("uberServiceFeeTotal", lShipmentItem.getTotalBaseCost().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
-					itemJson.put("uberServiceFeeSGST", itemSGST.toString());
-					itemJson.put("uberDiscount", lShipmentItem.getCracDeduction().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("uberOtherAdjustments", lShipmentItem.getUber().getOtherAdjustments().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
-					itemJson.put("uberServiceFeeIGST", itemIGST.toString());
-					itemJson.put("uberServiceFeeCGST", itemCGST.toString());
 					itemJson.put("driverFeeSACCode", String.valueOf(lShipmentItem.getUber().getSacCode()));
 					itemJson.put("driverFeeTaxRate", String.valueOf(lShipmentItem.getUber().getTaxRate()));
 					itemJson.put("driverFeeCGST", lShipmentItem.getUber().getCgst().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
@@ -901,7 +857,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 							lShipmentItem.getUber().getTaxableAmount().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("driverFeeIGST", lShipmentItem.getUber().getIgst().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("driverFeeTotal", lShipmentItem.getUber().getDriverFeeTotal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
-				} else {
+				} 
 				//GEMFMT-1787 ends
 				itemJson.put("totalBaseCost",
 						(lShipmentItem.getTotalBaseCost().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()));
@@ -1003,7 +959,6 @@ public class GenerateInvoice implements IWorkflowEvent {
 				itemJson.put("itemfreightCESS", itemfreightCESS.toString() + "");
 				itemJson.put("itemFreightTotalFee", itemFreightTotalFee.toString() + "");
 				//
-				}
 				itemJson.put("itemId", lOrderItem.getItemId());
 				// add itemJson in itemList
 				itemList.add(itemJson);
