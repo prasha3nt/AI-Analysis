@@ -7874,8 +7874,13 @@ public class OrderServiceImpl implements IOrderService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "order cancellation request accepted by seller");
 					lResponse.put(reason, lDbOrder.getSellerResponseOnCancellationRequest());
-					MailNotificationUtility.cancellationRequestAcceptedBySellerMailToBuyer(lDbOrder);
-					MailNotificationUtility.cancellationRequestAcceptedBySellerMailToSeller(lDbOrder);
+					if((StringUtils.isNotBlank(lDbOrder.getOffering_type()) && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES))) {
+						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToBuyerForService(lDbOrder);
+						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToSellerForService(lDbOrder);
+					}else {
+						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToBuyer(lDbOrder);
+						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToSeller(lDbOrder);
+					}
 					return lResponse;
 				} else if (response.equals("N")) {
 					if(!(lDbOrder.getWfAction().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_CANCELLED))||
@@ -7928,6 +7933,9 @@ public class OrderServiceImpl implements IOrderService {
 						lDbOrder.setWfAction(
 								WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_PCM);
 						lDbOrder.getContract().setEnd_date(lDbOrder.getNewContractEndDate());
+					} else if((StringUtils.isNotBlank(lDbOrder.getOffering_type()) && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) && (StringUtils.isNotBlank(lDbOrder.getWfStatus())
+							&& lDbOrder.getWfStatus().equals(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER))) {
+						lDbOrder.setWfAction("cancellationRequestAcceptedBySellerForService");
 					} else {
 						lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
 					}
@@ -7936,8 +7944,13 @@ public class OrderServiceImpl implements IOrderService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "order cancellation request accepted by seller");
 					lResponse.put(reason, lDbOrder.getSellerResponseOnCancellationRequest());
-					MailNotificationUtility.cancellationRequestAcceptedBySellerMailToBuyer(lDbOrder);
-					MailNotificationUtility.cancellationRequestAcceptedBySellerMailToSeller(lDbOrder);
+					if((StringUtils.isNotBlank(lDbOrder.getOffering_type()) && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES))) {
+						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToBuyerForService(lDbOrder);
+						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToSellerForService(lDbOrder);
+					}else {
+						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToBuyer(lDbOrder);
+						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToSeller(lDbOrder);
+					}
 					return lResponse;
 				} else if (response.equals("N")) {
 					try {
