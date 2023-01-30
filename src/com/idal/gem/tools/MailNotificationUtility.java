@@ -1766,12 +1766,12 @@ public class MailNotificationUtility {
 
 			try {
 				JSONObject payloadData = new JSONObject();
-				payloadData.put("order_number", pOrder.getContract().getNumber());
+				payloadData.put("contract_number", pOrder.getContract().getNumber());
 				payloadData.put("order_create_date", pOrder.getCreateOn());
 				payloadData.put("cancellation_date", pOrder.getRejectionDate());
 
 				sendMail(payloadData, getRecipientArray(pOrder, WorkflowConstants.SELLER),
-						WorkflowConstants.ORDER_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_EMAIL_TO_SELLER_EVENT_ID,
+						WorkflowConstants.ORDER_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_EMAIL_TO_SELLER_FOR_SERVICE_EVENT_ID,
 						WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER,
 						pOrder.getContract().getNumber());
 			} catch (Exception e) {
@@ -1782,7 +1782,7 @@ public class MailNotificationUtility {
 				LOGGER.debug("Leaving cancellationRequestAcceptedBySellerMailToSeller");
 			}
 		}
-		public static void cancellationRequestAcceptedBySellerMailToBuyerForService(Order pOrder) {
+		public static void cancellationRequestRejectedBySellerMailToSellerForService(Order pOrder) {
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("Entering in cancellationRequestAcceptedBySellerMailToBuyer");
 			}

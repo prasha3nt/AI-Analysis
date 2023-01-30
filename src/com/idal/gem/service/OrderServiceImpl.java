@@ -7875,7 +7875,7 @@ public class OrderServiceImpl implements IOrderService {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "order cancellation request accepted by seller");
 					lResponse.put(reason, lDbOrder.getSellerResponseOnCancellationRequest());
 					if((StringUtils.isNotBlank(lDbOrder.getOffering_type()) && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES))) {
-						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToBuyerForService(lDbOrder);
+						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToBuyer(lDbOrder);
 						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToSellerForService(lDbOrder);
 					}else {
 						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToBuyer(lDbOrder);
@@ -7908,6 +7908,9 @@ public class OrderServiceImpl implements IOrderService {
 					if(lDbOrder.getWfAction().equalsIgnoreCase("fullfillmentInProgress")) {
 						OrderAccepted orderAccepted=new OrderAccepted();
 						orderAccepted.orderCancellationRejectBySeller(lDbOrder);
+					}
+					if((StringUtils.isNotBlank(lDbOrder.getOffering_type()) && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES))) {
+						MailNotificationUtility.cancellationRequestRejectedBySellerMailToSellerForService(lDbOrder);
 					}
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
@@ -7945,7 +7948,7 @@ public class OrderServiceImpl implements IOrderService {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "order cancellation request accepted by seller");
 					lResponse.put(reason, lDbOrder.getSellerResponseOnCancellationRequest());
 					if((StringUtils.isNotBlank(lDbOrder.getOffering_type()) && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES))) {
-						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToBuyerForService(lDbOrder);
+						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToBuyer(lDbOrder);
 						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToSellerForService(lDbOrder);
 					}else {
 						MailNotificationUtility.cancellationRequestAcceptedBySellerMailToBuyer(lDbOrder);
