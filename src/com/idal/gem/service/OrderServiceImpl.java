@@ -6963,7 +6963,12 @@ public class OrderServiceImpl implements IOrderService {
 						if (lIsBuyerRevoked) {
 							if (lDbOrder.getWfStage().equalsIgnoreCase(
 									WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER)) {
-								lDbOrder.setWfAction("cancellationRequestRevokedByBuyer");
+								if(lDbOrder.getConsignees().get(0).getShipment().size()>0) {
+									lDbOrder.setWfAction(WorkflowConstants.WFACTION_FULFILMENT_IN_PROGRESS);	
+								}
+								else {
+									lDbOrder.setWfAction("cancellationRequestRevokedByBuyer");
+								}
 								lDbOrder.setSellerResponseOnCancellationRequest("Cancellation Request Revoke By Buyer");
 								updateAndRoute(lDbOrder);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
