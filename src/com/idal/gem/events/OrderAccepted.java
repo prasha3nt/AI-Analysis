@@ -64,14 +64,15 @@ public class OrderAccepted implements IWorkflowEvent {
 		if (pEntity.getWfAction() != null && (pEntity.getWfAction()
 				.equalsIgnoreCase(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_REJECTED_BY_SELLER)
 				|| pEntity.getWfAction()
-						.equalsIgnoreCase(WorkflowConstants.GEMORDER_ACTION_PAYMENT_SUCCESS_ORDER_ACCEPTED)
-						|| !pEntity.getWfAction()
-						.equalsIgnoreCase("cancellationRequestRevokedByBuyer"))) {
+						.equalsIgnoreCase(WorkflowConstants.GEMORDER_ACTION_PAYMENT_SUCCESS_ORDER_ACCEPTED))) {
 			this.orderCancellationRejectBySeller(pEntity);
 		} else if (pEntity.getWfAction() != null && (pEntity.getWfAction()
 				.equalsIgnoreCase(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_PCM))) {
 			this.cancellationRequestedAcceptedBySeller(pEntity);
-		} else {
+		}else if (pEntity.getWfAction() != null && (pEntity.getWfAction()
+				.equalsIgnoreCase(WorkflowConstants.CANCELLATION_REQUEST_REVOKED_BY_BUYER))){
+		}
+		else {
 			this.orderAccepted(pEntity);
 		}
 	}

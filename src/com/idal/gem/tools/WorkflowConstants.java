@@ -18,6 +18,7 @@ package com.idal.gem.tools;
 public class WorkflowConstants {
 
 	public static final String AUTO_REJECTION_OF_BUYER_CANCELLATION_REQUEST = "autoRejectionOfBuyerCancellationRequest";
+	public static final String  CANCELLATION_REQUEST_REVOKED_BY_BUYER= "cancellationRequestRevokedByBuyer";
 	public static final String CHALLAN_STATUS_DRAFT = "draft";
 	public static final String BUYER_CANCELLATION_REQUEST = "buyerCancellationRequest";
 	public static final String ACCEPTANCE_OF_BUYER_CANCELLATION_REQUEST = "acceptanceOfBuyerCancellationRequest";
