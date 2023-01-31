@@ -1759,4 +1759,47 @@ public class MailNotificationUtility {
 				
 			}
 		}
+		public static void cancellationRequestAcceptedBySellerMailToSellerForService(Order pOrder) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Entering in cancellationRequestAcceptedBySellerMailToSeller");
+			}
+
+			try {
+				JSONObject payloadData = new JSONObject();
+				payloadData.put("contract_number", pOrder.getContract().getNumber());
+				payloadData.put("order_create_date", pOrder.getCreateOn());
+				payloadData.put("cancellation_date", pOrder.getRejectionDate());
+
+				sendMail(payloadData, getRecipientArray(pOrder, WorkflowConstants.SELLER),
+						WorkflowConstants.ORDER_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_EMAIL_TO_SELLER_FOR_SERVICE_EVENT_ID,
+						WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER,
+						pOrder.getContract().getNumber());
+			} catch (Exception e) {
+				LOGGER.fatal("Exception in cancellationRequestAcceptedBySellerMailToSeller : ", e);
+			}
+
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Leaving cancellationRequestAcceptedBySellerMailToSeller");
+			}
+		}
+		public static void cancellationRequestRejectedBySellerMailToSellerForService(Order pOrder) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Entering in cancellationRequestAcceptedBySellerMailToBuyer");
+			}
+
+			try {
+				JSONObject payloadData = new JSONObject();
+				payloadData.put("contract_number", pOrder.getContract().getNumber());
+				sendMail(payloadData, getRecipientArray(pOrder, WorkflowConstants.BUYER),
+						WorkflowConstants.ORDER_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_EMAIL_TO_BUYER_FOR_SERVICE_EVENT_ID,
+						WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER,
+						pOrder.getContract().getNumber());
+			} catch (Exception e) {
+				LOGGER.fatal("Exception in cancellationRequestAcceptedBySellerMailToBuyer : ", e);
+			}
+
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Leaving cancellationRequestAcceptedBySellerMailToBuyer");
+			}
+		}
 }

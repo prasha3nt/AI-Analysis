@@ -48,8 +48,7 @@
 										<#if invoiceTemplate.billingAddress.flatDoorBlock?? && invoiceTemplate.billingAddress.flatDoorBlock!="">
 											${invoiceTemplate.billingAddress.flatDoorBlock}, 
 										</#if>
-										<#assign addr=invoiceTemplate.billingAddress?eval>
-										<#if addr.building?? && addr.building!="">
+										<#if invoiceTemplate.billingAddress.building?? && invoiceTemplate.billingAddress.building!="">
 											${invoiceTemplate.billingAddress.building}, 
 										</#if>
 										<#if invoiceTemplate.billingAddress.roadStreetPost?? && invoiceTemplate.billingAddress.roadStreetPost!="">
