@@ -6936,17 +6936,20 @@ public class OrderServiceImpl implements IOrderService {
 								lDbOrder.setWfAction("cancellationRequestAcceptedBySellerForService");
 								lResponse = updateAndRoute(lDbOrder);
 								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Force Cancel Request By Buyer");
 								MailNotificationUtility.orderCancelledByBuyerMailToSeller(lDbOrder);
 								
 								}
 								else {
+									lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order already completed or cancelled");
 								}
 							} catch (SystemException exception) {
 								LOGGER.fatal("Exception while cancel order :: ", exception);
 								try {
+									lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Failure while cancel order");
 								} catch (JSONException jsonException) {
@@ -6971,10 +6974,12 @@ public class OrderServiceImpl implements IOrderService {
 								}
 								lDbOrder.setSellerResponseOnCancellationRequest("Cancellation Request Revoke By Buyer");
 								updateAndRoute(lDbOrder);
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 										"Cancellation Request Revoke By Buyer");
 							} else {
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Already Action Taken By Seller");
 								
@@ -6998,10 +7003,12 @@ public class OrderServiceImpl implements IOrderService {
 								lDbOrder.setSellerResponseOnCancellationRequest(
 										"Cancellation Request Dropped By Buyer");
 								updateAndRoute(lDbOrder);*/
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 										"Cancellation Request Dropped By Buyer");
 							} else {
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order already completed or cancelled");
 							}
@@ -7019,11 +7026,13 @@ public class OrderServiceImpl implements IOrderService {
 								lAdditionalDetails.put("auto_dropped_after_seller_rejection", pAmendmentDetailsJSON);
 								lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
 								updateAndRoute(lDbOrder);
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 										"Cancellation Request Auto Dropped By Buyer");
 							} else {
-								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order Already completed");
 							}
 							return lResponse;
