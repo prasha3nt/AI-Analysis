@@ -6931,9 +6931,22 @@ public class OrderServiceImpl implements IOrderService {
 								if ((!lDbOrder.getWfAction()
 										.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_COMPLETED)) || (!lDbOrder.getWfAction()
 										.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_CANCELLED))) {
+								
+									if (pAmendmentDetailsJSON.has("cancellation_remarks")
+											&& !pAmendmentDetailsJSON.isNull("cancellation_remarks")) {
+										JSONObject lAdditionalDetails = null;
+										if (StringUtils.isEmpty(lDbOrder.getAdditionalDetails())) {
+											lAdditionalDetails = new JSONObject();
+											lAdditionalDetails.put("buyer_remark", pAmendmentDetailsJSON.get("cancellation_remarks"));
+										} else {
+											lAdditionalDetails = new JSONObject(lDbOrder.getAdditionalDetails());
+											lAdditionalDetails.put("buyer_remark", pAmendmentDetailsJSON.get("cancellation_remarks"));
+										}
+										lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
+										}
 								lDbOrder.setRejectionReason(pRejectionReason);
 								lDbOrder.setBuyerCancellationrequestDate(new Date());
-								lDbOrder.setWfAction("cancellationRequestAcceptedBySellerForService");
+								lDbOrder.setWfAction(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE);
 								lResponse = updateAndRoute(lDbOrder);
 								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -7887,7 +7900,7 @@ public class OrderServiceImpl implements IOrderService {
 						lDbOrder.getContract().setEnd_date(lDbOrder.getNewContractEndDate());
 					}else if((StringUtils.isNotBlank(lDbOrder.getOffering_type()) && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) && (StringUtils.isNotBlank(lDbOrder.getWfStatus())
 							&& lDbOrder.getWfStatus().equals(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER))) {
-						lDbOrder.setWfAction("cancellationRequestAcceptedBySellerForService");
+						lDbOrder.setWfAction(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE);
 					} else {
 						lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
 					}
