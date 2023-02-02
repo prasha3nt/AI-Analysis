@@ -24,39 +24,6 @@ public class FulfilmentIMService {
 	 * logger for class FulfilmentIMService
 	 */
 	private static final Logger LOGGER = LogManager.getLogger(FulfilmentIMService.class.getName());
-
-	@POST
-	@Path("/getSellerBuyerDetailsAsAdmin")
-	public String getSellerBuyerDetailsAsAdmin(String pRequest) throws JSONException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerDetailsAsAdmin pRequest: %s", pRequest);
-		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
-		JSONObject lResponse = lIncidentServiceImpl.getSellerBuyerDetailsAsAdmin(pRequest);
-		LoggerUtility.printDebugLog(LOGGER, "leaving getSellerBuyerDetailsAsAdmin with lResponse: %s", lResponse); 
-		 
-		return lResponse.toString();
-	}
-	
-	@POST
-	@Path("/getSellerBuyerOrderDetailsByOrgId")
-	public String getSellerBuyerOrderDetailsByOrgId(String pRequest) throws JSONException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderDetailsByOrgId pRequest: %s", pRequest);
-		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
-		JSONObject lResponse = lIncidentServiceImpl.getSellerBuyerOrderDetailsByOrgId(pRequest);
-		LoggerUtility.printDebugLog(LOGGER, "leaving getSellerBuyerDetailsAsAdmin with lResponse: %s", lResponse); 
-		 
-		return lResponse.toString();
-	}
-	
-	@POST
-	@Path("/getSellerBuyerOrderDetailsByBuyerId")
-	public String getSellerBuyerOrderDetailsByBuyerId(String pRequest) throws JSONException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerBuyerOrderDetailsByBuyerId pRequest: %s", pRequest);
-		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
-		JSONObject lResponse = lIncidentServiceImpl.getSellerBuyerOrderDetailsByBuyerId(pRequest);
-		LoggerUtility.printDebugLog(LOGGER, "leaving getSellerBuyerOrderDetailsByBuyerId with lResponse: %s", lResponse); 
-		 
-		return lResponse.toString();
-	}
 	
 	@POST
 	@Path("/getContractByConsigneeId")
