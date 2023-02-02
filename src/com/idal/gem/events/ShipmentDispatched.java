@@ -475,11 +475,13 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				}
 			}
 			lOrderService.updateOrderItems(lOrder);
-			if (lOrder.getWfAction() == null || (!lOrder.getWfAction().equals("fullfillmentInProgress") && !lOrder.getWfAction().equals("cancellationRequestAcceptedBySellerForService"))) {
+			if (lOrder.getWfAction() == null || (!lOrder.getWfAction().equals("fullfillmentInProgress") && (!lOrder.getWfAction().equals(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE) &&
+					!lOrder.getWfAction().equals(WorkflowConstants.WFACTION_FORCE_CANCELLATION_REQUEST_BY_BUYER_FOR_SERVICE)))) {
 				lOrder.setWfAction("fullfillmentInProgress");
 				IOrderService lOrderServiceImpl = new OrderServiceImpl();
 				lOrderServiceImpl.updateAndRoute(lOrder);
-			}else if(lOrder.getWfAction().equals("cancellationRequestAcceptedBySellerForService")) {//GEMFMT-2285
+			}else if(lOrder.getWfAction() != null && (lOrder.getWfAction().equals(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE)|| 
+					(lOrder.getWfAction().equals(WorkflowConstants.WFACTION_FORCE_CANCELLATION_REQUEST_BY_BUYER_FOR_SERVICE)))) {//GEMFMT-2285
 				lOrder.setWfAction("orderCompleted");
 				IOrderService lOrderServiceImpl = new OrderServiceImpl();
 				lOrderServiceImpl.updateAndRoute(lOrder);

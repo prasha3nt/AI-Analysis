@@ -99,7 +99,6 @@ public class AutoCancellationPostContractServiceOrder extends HttpServlet {
 					.getQueryByName("select_cancellation_request_cancelled_service_order");
 			List<String> queryParams = new ArrayList<>();
 			queryParams.add(WorkflowConstants.WFSTATUS_WATING_FOR_INVOCING_POST_CANCELLATION);
-			queryParams.add(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE);
 			queryParams.add(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES);
 
 			final List<HashMap<String, Object>> orderList = accessObject

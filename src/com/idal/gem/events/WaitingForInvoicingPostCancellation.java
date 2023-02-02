@@ -59,9 +59,6 @@ public class WaitingForInvoicingPostCancellation implements IWorkflowEvent {
 				.equalsIgnoreCase(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE)) {
 			this.cancellationRequeestedAcceptedBySeller(pEntity);
 		}
-		if (pEntity.getWfAction().equalsIgnoreCase("cancelOrder")) {
-			this.orderCancelled(pEntity);
-		}
 	}
 
 	private void cancellationRequeestedAcceptedBySeller(WFEntity pEntity) {
