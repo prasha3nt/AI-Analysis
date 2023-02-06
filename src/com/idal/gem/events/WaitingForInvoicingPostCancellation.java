@@ -56,7 +56,9 @@ public class WaitingForInvoicingPostCancellation implements IWorkflowEvent {
 	@Override
 	public void execute(WFEntity pEntity) throws SystemException {
 		if (pEntity.getWfAction()
-				.equalsIgnoreCase(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE)) {
+				.equalsIgnoreCase(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE)
+				||pEntity.getWfAction()
+				.equalsIgnoreCase(WorkflowConstants.WFACTION_NON_RESPONSED_CANCELLATION_BY_SYSTEM_FOR_SERVICE)) {
 			this.cancellationRequeestedAcceptedBySeller(pEntity);
 		}
 	}
@@ -70,6 +72,10 @@ public class WaitingForInvoicingPostCancellation implements IWorkflowEvent {
 			JSONObject payload = new JSONObject();
 			payload.put("contract_number", contractNumber);
 			payload.put("cancellation_response", "accepted");
+			if(pEntity.getWfAction()
+					.equalsIgnoreCase(WorkflowConstants.WFACTION_NON_RESPONSED_CANCELLATION_BY_SYSTEM_FOR_SERVICE)) {
+				payload.put("reason", "Non Responsed,Cancellation Request By System");
+			}else
 			payload.put("reason", reason);
 
 			inputJSON.put("payload", payload);

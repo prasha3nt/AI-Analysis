@@ -17,6 +17,7 @@ import org.apache.logging.log4j.Logger;
 import com.idal.gem.entities.Order;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -61,7 +62,7 @@ public class NonResponsedCancellationRequestByBuyerForServiceOrderPCM extends Ht
 		queryToGetOrders.append(" and date(cancellation_request_by_buyer_date) >= date(`start_date`) ");
 		queryToGetOrders.append(" and date(cancellation_request_by_buyer_date) < now() - interval ");
 		queryToGetOrders.append(pendingTimePeriod);
-		queryToGetOrders.append(" day");
+		queryToGetOrders.append(" Hour");
 		List<String> queryParams = new ArrayList<>();
 		queryParams.add("CancellationRequestedByBuyer");
 		queryParams.add("CancellationRequestedByBuyer");
@@ -72,7 +73,7 @@ public class NonResponsedCancellationRequestByBuyerForServiceOrderPCM extends Ht
 				String orderNumber = data.get("contract_number").toString();
 				Order lDbOrder = orderServiceImpl.getOrder(orderNumber);
 				orderServiceImpl.orderCancellationSellerResponse(lDbOrder.getContract().getNumber(), "Y",
-						"epbgAndTransactionChargesIsNotApplicable","");
+						"epbgAndTransactionChargesIsNotApplicable",WorkflowConstants.WFACTION_NON_RESPONSED_CANCELLATION_BY_SYSTEM_FOR_SERVICE);
 				// MailNotificationUtility.autoRejectionOfBuyerCancellationRequest(lDbOrder);
 			}
 		} catch (Exception exception) {

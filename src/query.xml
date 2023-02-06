@@ -1088,10 +1088,4 @@
             AND cancellation_request_by_buyer_date < DATE_SUB(NOW(), INTERVAL 24 HOUR);
 	]]>
 	</query>
-	<query name="select_cancellation_request_cancelled_service_order">
-	<![CDATA[
-			SELECT contract_number FROM `order` WHERE wfStatus=? AND offering_type= ? 
-			AND cancellation_request_by_buyer_date < DATE_SUB(NOW(), INTERVAL 30 DAY);
-	]]>
-	</query>
-</queries>
+	</queries>

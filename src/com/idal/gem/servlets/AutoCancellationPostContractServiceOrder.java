@@ -2,6 +2,7 @@ package com.idal.gem.servlets;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 
@@ -95,20 +96,27 @@ public class AutoCancellationPostContractServiceOrder extends HttpServlet {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in autoCancellationAfterPostContract Scheduler Method:");
 		LMDataAccessObject accessObject = new LMDataAccessObject();
 		try {
-			String lCancellationRequestInitiatedQuery = QueryHelper
-					.getQueryByName("select_cancellation_request_cancelled_service_order");
+			String pendingTimePeriod = ConfigReader
+					.getProperty("nonResponceAutoRejectionPeriodInDayForServiceOrder");
+			StringBuilder queryToGetOrders = new StringBuilder();
+			queryToGetOrders.append("SELECT contract_number FROM `order` WHERE wfStatus=? ");
+			queryToGetOrders.append("AND offering_type= ? ");
+			queryToGetOrders.append("AND cancellation_request_by_buyer_date < DATE_SUB(NOW(), INTERVAL ");	
+			queryToGetOrders.append(pendingTimePeriod);
+			queryToGetOrders.append(" DAY)");
 			List<String> queryParams = new ArrayList<>();
 			queryParams.add(WorkflowConstants.WFSTATUS_WATING_FOR_INVOCING_POST_CANCELLATION);
 			queryParams.add(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES);
 
-			final List<HashMap<String, Object>> orderList = accessObject
-					.fetchValues(lCancellationRequestInitiatedQuery.toString(), queryParams);
+			final List<HashMap<String, Object>> orderList = accessObject.fetchValues(queryToGetOrders.toString(),
+					queryParams);
 			if (CollectionUtils.isNotEmpty(orderList)) {
 				IOrderService iOrderService = new OrderServiceImpl();
 				for (HashMap<String, Object> data : orderList) {
 					String lOrderNumber = data.get("contract_number").toString();
 					if (!StringUtils.isEmpty(lOrderNumber)) {
 						Order lDbOrder = iOrderService.getOrder(lOrderNumber);
+						lDbOrder.setRejectionReason("Cancelled By System");
 						iOrderService.cancelOrder(lDbOrder);
 					}
 
