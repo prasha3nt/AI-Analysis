@@ -358,7 +358,7 @@
 												Uber Service Fee Total<br />
 										</td>
 										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
-												Rs. ${item.totalPrice}<br />
+												Rs. ${item.totalBaseCost}<br />
 										</td>
 									</tr>
 									<tr style='border:1px solid black !important;'>
@@ -373,7 +373,7 @@
 												Driver Fee CGST<br />
 											</#if>
 											<#if item.driverFeeSGST?? && item.driverFeeSGST !="">
-												Driver Fee SGST<br />
+												Driver Fee SGST/ UTGST<br />
 											</#if>
 											<#if item.driverFeeIGST?? && item.driverFeeIGST !="">
 												Driver Fee IGST<br />
