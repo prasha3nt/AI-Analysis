@@ -436,7 +436,7 @@ public class WorkflowConstants {
 	public static final String WFSTATUS_WATING_FOR_INVOCING_POST_CANCELLATION = "WaitingForInvoicingPostCancellation";
 	public static final String WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE = "cancellationRequestAcceptedBySellerForService";
 	public static final String WFACTION_FORCE_CANCELLATION_REQUEST_BY_BUYER_FOR_SERVICE = "forceCancellationRequestByBuyerForService";
-	
+	public static final String WFACTION_NON_RESPONSED_CANCELLATION_BY_SYSTEM_FOR_SERVICE = "nonResponsedCancellationRequestBySystemForService";
 	private WorkflowConstants() {
 
 	}
