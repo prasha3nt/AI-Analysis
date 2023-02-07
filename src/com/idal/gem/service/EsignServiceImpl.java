@@ -390,7 +390,7 @@ public class EsignServiceImpl implements IEsignService {
 					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), lSignStatus, Integer.toString(lTryCount));
 					/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.ESIGN_TRANSACTION_PENDING);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponse.optString(LiteralConstants.ERRORMESSAGE));
 				} else if(LiteralConstants.THREE.equalsIgnoreCase(lStatus)){
 					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), LiteralConstants.CANCELLED, Integer.toString(lTryCount));
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
