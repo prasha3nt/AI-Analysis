@@ -3074,7 +3074,9 @@ public class OrderServiceImpl implements IOrderService {
 					if (lOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1) {
 						lOrder.setRemainingExpireDuration("-1");
 					} else {
-						lOrder.setRemainingExpireDuration(this.getRemainingHoursByDate(lOrder.getCreateOn()));
+						if(null != lOrder.getCreateOn()) {
+							lOrder.setRemainingExpireDuration(this.getRemainingHoursByDate(lOrder.getCreateOn()));
+						}
 					}
 					lOrder.setIsSlabWiseTcApplicable(lResultSet.getString("is_slab_wise_tc_applicable"));
 					lOrder.setNewContractEndDate((lResultSet.getTimestamp("new_contract_end_date")));
@@ -3436,7 +3438,9 @@ public class OrderServiceImpl implements IOrderService {
 					if (lOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1) {
 						lOrder.setRemainingExpireDuration("-1");
 					} else {
-						lOrder.setRemainingExpireDuration(this.getRemainingHoursByDate(lOrder.getCreateOn()));
+						if(null != lOrder.getCreateOn()) {
+							lOrder.setRemainingExpireDuration(this.getRemainingHoursByDate(lOrder.getCreateOn()));
+						}
 					}
 					lOrder.setIsSlabWiseTcApplicable(lResultSet.getString("is_slab_wise_tc_applicable"));
 					lOrder.setNewContractEndDate((lResultSet.getTimestamp("new_contract_end_date")));

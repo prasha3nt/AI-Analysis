@@ -302,7 +302,9 @@ public class DateUtility {
 	
 	public static String getFinancialYearFromDateWithoutDate(Date pDate) {
 		Calendar lCal = Calendar.getInstance();
-		lCal.setTime(pDate);
+		if(null != pDate) {
+			lCal.setTime(pDate);
+		}
 		if (lCal.get(Calendar.MONTH) < Calendar.APRIL) {
 			return String.valueOf(lCal.get(Calendar.YEAR) - 1) + "-" + String.valueOf(lCal.get(Calendar.YEAR));
 		} else {
