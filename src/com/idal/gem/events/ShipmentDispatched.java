@@ -589,15 +589,15 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					lUber.put("OtherAdjustments", lUberDetails.getOtherAdjustments());
 
 					JSONObject lJsonDriverDetails = new JSONObject();
-					lJsonDriverDetails.put("driverFeeTotal", lUberDetails.getDriverFeeTotal());
-					lJsonDriverDetails.put("driverFeeTaxableAmount", lUberDetails.getTaxableAmount());
-					lJsonDriverDetails.put("driverFeeTaxRate", lUberDetails.getTaxRate());
-					lJsonDriverDetails.put("driverFeeCGST", lUberDetails.getCgst());
-					lJsonDriverDetails.put("driverFeeSGST", lUberDetails.getSgst());
-					lJsonDriverDetails.put("driverFeeIGST", lUberDetails.getIgst());
-					lJsonDriverDetails.put("driverFeeGST", lUberDetails.getGst());
-					lJsonDriverDetails.put("driverFeeSACCode", lUberDetails.getSacCode());
-					lJsonDriverDetails.put("driverFeeRoundinOff", lUberDetails.getRoundingOff());
+					lJsonDriverDetails.put("Total", lUberDetails.getDriverFeeTotal());
+					lJsonDriverDetails.put("TaxableAmount", lUberDetails.getTaxableAmount());
+					lJsonDriverDetails.put("TaxRate", lUberDetails.getTaxRate());
+					lJsonDriverDetails.put("CGST", lUberDetails.getCgst());
+					lJsonDriverDetails.put("SGST", lUberDetails.getSgst());
+					lJsonDriverDetails.put("IGST", lUberDetails.getIgst());
+					lJsonDriverDetails.put("GST", lUberDetails.getGst());
+					lJsonDriverDetails.put("SACCode", lUberDetails.getSacCode());
+					lJsonDriverDetails.put("RoundingOff", lUberDetails.getRoundingOff());
 
 					lUber.put("driverDetails", lJsonDriverDetails);
 					lJsonItem.put("uber", lUber);
