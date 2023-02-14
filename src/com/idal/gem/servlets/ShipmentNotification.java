@@ -137,7 +137,7 @@ public class ShipmentNotification extends HttpServlet {
 				case "13":
 					lQueryParams.add(LiteralConstants.INPROGRESS);
 					lQuery.append(
-							" AND `url` != ? AND modification_time <= now() - interval 30 minute  ORDER BY creation_time limit 200 ");
+							" AND `url` != ? AND modification_time <= now() - interval 30 minute AND try_count < 10 ORDER BY creation_time limit 500 ");
 					break;
 				case "14":
 					lQueryParams.add(LiteralConstants.INPROGRESS);
@@ -160,7 +160,7 @@ public class ShipmentNotification extends HttpServlet {
 			if (StringUtils.isNotEmpty(lResult)) {
 				LoggerUtility.printDebugLog(LOGGER, "No of records for lRequestId : %s :: No of records: %s",
 						lRequestId, lResult.size());
-				if (!"13".equalsIgnoreCase(lRequestId) && !"14".equalsIgnoreCase(lRequestId) ) {
+				if (!"13".equalsIgnoreCase(lRequestId) && !"14".equalsIgnoreCase(lRequestId) && !"2".equalsIgnoreCase(lRequestId) && !"4".equalsIgnoreCase(lRequestId) ) {
 					updateShipmentNotificationStatus(lResult, lDataAccessObject);
 				}
 				for (final HashMap<String, Object> lResultRow : lResult) {
