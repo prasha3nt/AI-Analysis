@@ -7988,7 +7988,7 @@ public class OrderServiceImpl implements IOrderService {
 			} else if ((lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 0)
 					|| (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1)) {
 				if (response.equals("Y")) {
-					lDbOrder.setRejectionReason(
+					lDbOrder.setSellerResponseOnCancellationRequest(
 							"order cancel due to cancellation raise by buyer and accepted by seller");
 					if (lDbOrder.getBuyerCancellationrequestDate() != null
 							&& lDbOrder.getContract().getStart_date() != null
