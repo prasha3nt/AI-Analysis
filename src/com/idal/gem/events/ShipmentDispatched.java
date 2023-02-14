@@ -586,8 +586,8 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				if (lOrder.isUberInvoice() && lShipmentItem.getUber() != null) {
 					JSONObject lUber = new JSONObject();
 					Uber lUberDetails = lShipmentItem.getUber();
+					if(lUberDetails != null) {
 					lUber.put("OtherAdjustments", lUberDetails.getOtherAdjustments());
-
 					JSONObject lJsonDriverDetails = new JSONObject();
 					lJsonDriverDetails.put("Total", lUberDetails.getDriverFeeTotal());
 					lJsonDriverDetails.put("TaxableAmount", lUberDetails.getTaxableAmount());
@@ -601,6 +601,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 
 					lUber.put("driverDetails", lJsonDriverDetails);
 					lJsonItem.put("uber", lUber);
+					}
 				}
 				// GEMFMT-1787 ends
 				JSONObject lJsonTotalBaseCost = new JSONObject();
