@@ -586,22 +586,21 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				if (lOrder.isUberInvoice() && lShipmentItem.getUber() != null) {
 					JSONObject lUber = new JSONObject();
 					Uber lUberDetails = lShipmentItem.getUber();
-					if(lUberDetails != null) {
-					lUber.put("OtherAdjustments", lUberDetails.getOtherAdjustments());
-					JSONObject lJsonDriverDetails = new JSONObject();
-					lJsonDriverDetails.put("Total", lUberDetails.getDriverFeeTotal());
-					lJsonDriverDetails.put("TaxableAmount", lUberDetails.getTaxableAmount());
-					lJsonDriverDetails.put("TaxRate", lUberDetails.getTaxRate());
-					lJsonDriverDetails.put("CGST", lUberDetails.getCgst());
-					lJsonDriverDetails.put("SGST", lUberDetails.getSgst());
-					lJsonDriverDetails.put("IGST", lUberDetails.getIgst());
-					lJsonDriverDetails.put("GST", lUberDetails.getGst());
-					lJsonDriverDetails.put("SACCode", lUberDetails.getSacCode());
-					lJsonDriverDetails.put("RoundingOff", lUberDetails.getRoundingOff());
-
-					lUber.put("driverDetails", lJsonDriverDetails);
-					lJsonItem.put("uber", lUber);
+					if (lUberDetails != null) {
+						lUber.put("OtherAdjustments", lUberDetails.getOtherAdjustments());
+						JSONObject lJsonDriverDetails = new JSONObject();
+						lJsonDriverDetails.put("Total", lUberDetails.getDriverFeeTotal());
+						lJsonDriverDetails.put("TaxableAmount", lUberDetails.getTaxableAmount());
+						lJsonDriverDetails.put("TaxRate", lUberDetails.getTaxRate());
+						lJsonDriverDetails.put("CGST", lUberDetails.getCgst());
+						lJsonDriverDetails.put("SGST", lUberDetails.getSgst());
+						lJsonDriverDetails.put("IGST", lUberDetails.getIgst());
+						lJsonDriverDetails.put("GST", lUberDetails.getGst());
+						lJsonDriverDetails.put("SACCode", lUberDetails.getSacCode());
+						lJsonDriverDetails.put("RoundingOff", lUberDetails.getRoundingOff());
+						lUber.put("driverDetails", lJsonDriverDetails);
 					}
+					lJsonItem.put("uber", lUber);
 				}
 				// GEMFMT-1787 ends
 				JSONObject lJsonTotalBaseCost = new JSONObject();
