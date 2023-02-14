@@ -15,6 +15,9 @@ import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -5140,5 +5143,56 @@ public class ShipmentServiceImpl implements IShipmentService {
 		}
 		return lUber.toString();
 	}
+	
+	@Override
+	public Response getSVCDocument(String pShipmentItemId) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getSVCDocument : " + pShipmentItemId);
+		}
+		ResponseBuilder lResponse;
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		String lSVCRequestDocPath = null;
+		try {
+			Path path = Paths.get(pShipmentItemId);
+			if(Files.exists(path)) {
+				lSVCRequestDocPath = pShipmentItemId;
+			} else {
+				String lShipmentItemNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pShipmentItemId),
+						ConfigReader.getProperty("FMT_SECRET_KEY"));
+				String lAdditionalDetailsQuery = QueryHelper.getQueryByName("select_additional_details_by_shipment_item_id");
+				List<String> lAdditionalDetailsQueryParam = new ArrayList<>();
+				lAdditionalDetailsQueryParam.add(lShipmentItemNumber);
+				List<HashMap<String, Object>> lAdditionalDetailsDataList = lmDataAccessObject.fetchValues(lAdditionalDetailsQuery,
+						lAdditionalDetailsQueryParam);
+				if (StringUtils.isNotEmpty(lAdditionalDetailsDataList)) {
+					HashMap<String, Object> lAdditionalDetailsData = lAdditionalDetailsDataList.get(0);
+					if (lAdditionalDetailsData.get("additional_details") != null) {
+						JSONObject lAdditionDetailsJson = new JSONObject(lAdditionalDetailsData.get("additional_details").toString());
+						if(lAdditionDetailsJson.has("svcDetails") && lAdditionDetailsJson.get("svcDetails") != null && !JSONUtility.isValueBlank(lAdditionDetailsJson, "svcDetails")) {
+							JSONObject lSVCDetailsJson = new JSONObject(lAdditionDetailsJson.get("svcDetails").toString());
+							if (lSVCDetailsJson.has("SUPPORTING_DOC_PATH"))
+								lSVCRequestDocPath = lSVCDetailsJson.getString("SUPPORTING_DOC_PATH");
+						}
+					}
+				}
+			}
+			if (StringUtils.isNotBlank(lSVCRequestDocPath)) {
+				File lPdfFile = new File(lSVCRequestDocPath);
+				boolean isFileExists = lPdfFile.exists();
+				if (isFileExists) {
+					lResponse = Response.ok((Object) lPdfFile);
+					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+					return lResponse.build();
+				}
+			}
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in getPVCDocument :: ", e);
+			lResponse = Response.serverError();
+			return lResponse.build();
+		}
+		lResponse = Response.status(404);
+		return lResponse.build();
+	}
 
 }
+
