@@ -84,7 +84,7 @@ public class ShipmentNotification extends HttpServlet {
 					break;
 				case "2":
 					lQueryParams.add(WorkflowConstants.PAYMENT_STATUS_FAILURE);
-					lQuery.append(" AND `url` != ? order by creation_time");
+					lQuery.append(" AND `url` != ? AND try_count < 200 order by creation_time");
 					break;
 				case "3":
 					lQueryParams.add(WorkflowConstants.NEW);
@@ -137,7 +137,7 @@ public class ShipmentNotification extends HttpServlet {
 				case "13":
 					lQueryParams.add(LiteralConstants.INPROGRESS);
 					lQuery.append(
-							" AND `url` != ? AND modification_time <= now() - interval 30 minute  ORDER BY creation_time limit 200 ");
+							" AND `url` != ? AND modification_time <= now() - interval 30 minute AND try_count < 10 ORDER BY creation_time limit 500 ");
 					break;
 				case "14":
 					lQueryParams.add(LiteralConstants.INPROGRESS);
@@ -160,7 +160,7 @@ public class ShipmentNotification extends HttpServlet {
 			if (StringUtils.isNotEmpty(queryResult)) {
 				LoggerUtility.printDebugLog(LOGGER, "No of records for lRequestId : %s :: No of records: %s",
 						lRequestId, queryResult.size());
-				if (!"13".equalsIgnoreCase(lRequestId) && !"14".equalsIgnoreCase(lRequestId) ) {
+				if (!"13".equalsIgnoreCase(lRequestId) && !"14".equalsIgnoreCase(lRequestId) && !"2".equalsIgnoreCase(lRequestId) && !"4".equalsIgnoreCase(lRequestId) ) {
 					updateShipmentNotificationStatus(queryResult, lDataAccessObject);
 				}
 				for (final HashMap<String, Object> lResultRow : queryResult) {
