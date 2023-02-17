@@ -1088,4 +1088,10 @@
             AND cancellation_request_by_buyer_date < DATE_SUB(NOW(), INTERVAL 24 HOUR);
 	]]>
 	</query>
+	<!--GEMFMT-1787 -->
+	<query name="select_shipment_by_contract_number">
+	<![CDATA[
+			SELECT shipment_number, totalvalue, service_accepted_data FROM shipment WHERE contract_number = ? AND consignee_arx_id = ?;
+	]]>
+	</query>
 	</queries>

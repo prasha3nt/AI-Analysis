@@ -5140,5 +5140,47 @@ public class ShipmentServiceImpl implements IShipmentService {
 		}
 		return lUber.toString();
 	}
+	
+	@Override
+	public JSONObject isMaxInvoiceAmountReached(String pContractNumber, BigDecimal pMaxTotalBaseCost,
+			BigDecimal pTotalInvoiceAmount, String pConsigneeArxId) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxInvoiceAmountReached : ContractNumber : %s", pContractNumber);
+		JSONObject lResponse = new JSONObject();
+		try {
+			boolean isMaxInvoiceAmountReached = false;
+			BigDecimal lTempInvoiceValue = new BigDecimal(WorkflowConstants.GEM_ZERO);
+			String lInvoiceAmountQuery = QueryHelper.getQueryByName("select_shipment_by_contract_number");
+			List<String> lInputParamas = new ArrayList<>();
+			lInputParamas.add(pContractNumber);
+			lInputParamas.add(pConsigneeArxId);
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lInvoiceAmountQuery,
+					lInputParamas);
+			for (int i = 0; i < lDataList.size(); i++) {
+				if (lDataList.get(i).get("totalvalue") != null) {
+					BigDecimal lInvoiceAmount = new BigDecimal(lDataList.get(i).get("totalvalue").toString());
+					if (lDataList.get(i).get("service_accepted_data") != null) {
+						JSONObject lServiceAcceptedData = new JSONObject(
+								lDataList.get(i).get("service_accepted_data").toString());
+
+						if (!(lServiceAcceptedData.has("is_rejected"))) {
+							lTempInvoiceValue = lTempInvoiceValue.add(lInvoiceAmount);
+						}
+					} else {
+						lTempInvoiceValue = lTempInvoiceValue.add(lInvoiceAmount);
+					}
+				}
+			}
+			lResponse.put("remainingInvoiceAmount", pMaxTotalBaseCost.subtract(lTempInvoiceValue).toString());
+			lTempInvoiceValue = lTempInvoiceValue.add(pTotalInvoiceAmount);
+			if (lTempInvoiceValue.compareTo(pMaxTotalBaseCost) > 0)
+				isMaxInvoiceAmountReached = true;
+			lResponse.put("isMaxInvoiceAmountReached", isMaxInvoiceAmountReached);
+		} catch (Exception e) {
+			LOGGER.fatal("Excpetion in isMaxInvoiceAmountReached : ", e);
+			throw new SystemException("100", e);
+		}
+		return lResponse;
+	}
 
 }

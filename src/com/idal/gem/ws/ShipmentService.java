@@ -1205,5 +1205,44 @@ public class ShipmentService {
 		
 		return lResponse.toString();
 	}
-
+	
+	//GEMFMT-1787 starts
+	@POST
+	@Path("/isMaxInvoiceAmountReached")
+	public String isMaxInvoiceAmountReached(String pInputJson) throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxInvoiceAmountReached : %s", pInputJson);
+		JSONObject lResponse = new JSONObject();
+		try {
+			if (pInputJson != null && !pInputJson.isEmpty()) {
+				JSONObject lInputJson = new JSONObject(pInputJson);
+				String lOrderNumber = lInputJson.optString("Order_number");
+				String lConsigneeArxId = lInputJson.optString("Consignee_arx_id");
+				if (StringUtils.isNotBlank(lOrderNumber) && StringUtils.isNotBlank(lConsigneeArxId)
+						&& !lInputJson.isNull("MaxTotalBaseCost") && !lInputJson.isNull("TotalInvoiceAmount")) {
+					BigDecimal lMaxTotalBaseCost = new BigDecimal(lInputJson.getString("MaxTotalBaseCost"));
+					BigDecimal lTotalInvoiceAmount = new BigDecimal(lInputJson.getString("TotalInvoiceAmount"));
+					IShipmentService iShipmentService = new ShipmentServiceImpl();
+					lResponse = iShipmentService.isMaxInvoiceAmountReached(lOrderNumber, lMaxTotalBaseCost,
+							lTotalInvoiceAmount, lConsigneeArxId);
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+			}
+		}catch(Exception ex) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+			} catch (JSONException e) {
+				LOGGER.fatal("JSONException in ShipmentService isMaxInvoiceAmountReached :: ", e);
+			}
+			LOGGER.fatal("Exception in ShipmentService isMaxInvoiceAmountReached:: ", ex);
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isMaxInvoiceAmountReached lResponse : %s", lResponse);
+		return lResponse.toString();
+	}
+	//GEMFMT-1787 ends
 }
