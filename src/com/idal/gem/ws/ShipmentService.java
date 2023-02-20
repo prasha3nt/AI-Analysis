@@ -1216,13 +1216,13 @@ public class ShipmentService {
 			if (pInputJson != null && !pInputJson.isEmpty()) {
 				JSONObject lInputJson = new JSONObject(pInputJson);
 				String lOrderNumber = lInputJson.optString("Order_number");
-				String lConsigneeArxId = lInputJson.optString("Consignee_arx_id");
+				String lConsigneeArxId = lInputJson.optString("consigneeArxId");
 				if (StringUtils.isNotBlank(lOrderNumber) && StringUtils.isNotBlank(lConsigneeArxId)
-						&& !lInputJson.isNull("MaxTotalBaseCost") && !lInputJson.isNull("TotalInvoiceAmount")) {
-					BigDecimal lMaxTotalBaseCost = new BigDecimal(lInputJson.getString("MaxTotalBaseCost"));
-					BigDecimal lTotalInvoiceAmount = new BigDecimal(lInputJson.getString("TotalInvoiceAmount"));
-					IShipmentService iShipmentService = new ShipmentServiceImpl();
-					lResponse = iShipmentService.isMaxInvoiceAmountReached(lOrderNumber, lMaxTotalBaseCost,
+						&& !lInputJson.isNull("MaxTotalBaseCost") && !lInputJson.isNull("totalInvoiceAmount")) {
+					BigDecimal lMaxTotalBaseCost = new BigDecimal(lInputJson.getString("maxTotalBaseCost"));
+					BigDecimal lTotalInvoiceAmount = new BigDecimal(lInputJson.getString("totalInvoiceAmount"));
+					IShipmentService lShipmentService = new ShipmentServiceImpl();
+					lResponse = lShipmentService.isMaxInvoiceAmountReached(lOrderNumber, lMaxTotalBaseCost,
 							lTotalInvoiceAmount, lConsigneeArxId);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
