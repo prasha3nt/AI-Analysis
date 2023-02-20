@@ -1527,6 +1527,21 @@ public class ShipmentServiceImpl implements IShipmentService {
 						}
 					}
 				}
+				// Start GEMFMT-2505
+				if (StringUtils.isNotBlank(pShipment.getClaimRefNo())) {
+					if (StringUtils.isNotBlank(lDBShipment.getAdditionalDetails())) {
+						JSONObject lAdditionalDetails = new JSONObject(
+								lDBShipment.getAdditionalDetails());
+						lAdditionalDetails.put("claimRefNo", pShipment.getClaimRefNo());
+						lDBShipment.setAdditionalDetails(lAdditionalDetails.toString());
+					} else {
+						JSONObject lAdditionalDetails = new JSONObject();
+						lAdditionalDetails.put("claimRefNo", pShipment.getClaimRefNo());
+						lDBShipment.setAdditionalDetails(lAdditionalDetails.toString());
+					}
+				}
+				//END GEMFMT -2505
+				
 				lDBShipment.setWfAction("ShipmentAccepted");
 				lResponse = updateAndRoute(lDBShipment);
 				lTransactionmanager.commit();
