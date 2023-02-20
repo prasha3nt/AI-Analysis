@@ -5156,18 +5156,20 @@ public class ShipmentServiceImpl implements IShipmentService {
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lInvoiceAmountQuery,
 					lInputParamas);
-			for (int i = 0; i < lDataList.size(); i++) {
-				if (lDataList.get(i).get("totalvalue") != null) {
-					BigDecimal lInvoiceAmount = new BigDecimal(lDataList.get(i).get("totalvalue").toString());
-					if (lDataList.get(i).get("service_accepted_data") != null) {
-						JSONObject lServiceAcceptedData = new JSONObject(
-								lDataList.get(i).get("service_accepted_data").toString());
+			if (lDataList != null) {
+				for (int i = 0; i < lDataList.size(); i++) {
+					if (lDataList.get(i).get("totalvalue") != null) {
+						BigDecimal lInvoiceAmount = new BigDecimal(lDataList.get(i).get("totalvalue").toString());
+						if (lDataList.get(i).get("service_accepted_data") != null) {
+							JSONObject lServiceAcceptedData = new JSONObject(
+									lDataList.get(i).get("service_accepted_data").toString());
 
-						if (!(lServiceAcceptedData.has("is_rejected"))) {
+							if (!(lServiceAcceptedData.has("is_rejected"))) {
+								lTempInvoiceValue = lTempInvoiceValue.add(lInvoiceAmount);
+							}
+						} else {
 							lTempInvoiceValue = lTempInvoiceValue.add(lInvoiceAmount);
 						}
-					} else {
-						lTempInvoiceValue = lTempInvoiceValue.add(lInvoiceAmount);
 					}
 				}
 			}
