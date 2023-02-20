@@ -482,7 +482,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lOrderServiceImpl.updateAndRoute(lOrder);
 			}else if(lOrder.getWfAction() != null && (lOrder.getWfAction().equals(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE)|| 
 					(lOrder.getWfAction().equals(WorkflowConstants.WFACTION_FORCE_CANCELLATION_REQUEST_BY_BUYER_FOR_SERVICE)))) {//GEMFMT-2285
-				lOrder.setWfAction("orderCompleted");
+				lOrder.setWfAction(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
 				IOrderService lOrderServiceImpl = new OrderServiceImpl();
 				lOrderServiceImpl.updateAndRoute(lOrder);
 			}else {
