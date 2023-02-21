@@ -5181,6 +5181,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 						if (lDataList.get(i).get("service_accepted_data") != null) {
 							JSONObject lServiceAcceptedData = new JSONObject(
 									lDataList.get(i).get("service_accepted_data").toString());
+<<<<<<< HEAD
+=======
+
+>>>>>>> branch 'sit.gcc' of https://openforge.gov.in/plugins/git/gem/gem-fulfillment-api.git
 							if (!(lServiceAcceptedData.has("is_rejected"))) {
 								lTempInvoiceValue = lTempInvoiceValue.add(lInvoiceAmount);
 							}

@@ -60,7 +60,7 @@ public class AutoCancellationPostContractServiceOrder extends HttpServlet {
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in AutoCancellationPostContractServiceOrder Scheduler:");
-		sendReminderMail();
+		//sendReminderMail();
 		autoCancellationAfterPostContract();
 		LoggerUtility.printDebugLog(LOGGER, "Leaving in AutoCancellationPostContractServiceOrder Scheduler:");
 	}
@@ -116,8 +116,20 @@ public class AutoCancellationPostContractServiceOrder extends HttpServlet {
 					String lOrderNumber = data.get("contract_number").toString();
 					if (!StringUtils.isEmpty(lOrderNumber)) {
 						Order lDbOrder = iOrderService.getOrder(lOrderNumber);
+						String lInvoiceStatus="";
+						int lShipmentSize=lDbOrder.getConsignees().get(0).getShipment().size();
+						if(lShipmentSize>0) {
+							lInvoiceStatus=lDbOrder.getConsignees().get(0).getShipment().get(lDbOrder.getConsignees()
+									.get(0).getShipment().size()-1).getInvoiceStatus();
+						}
 						lDbOrder.setRejectionReason("Cancelled By System");
-						iOrderService.cancelOrder(lDbOrder);
+						if((lInvoiceStatus==null || !lInvoiceStatus.equalsIgnoreCase("Rejected")) && lShipmentSize>0) {
+							lDbOrder.setWfAction(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
+							iOrderService.updateAndRoute(lDbOrder);
+						}else {
+							iOrderService.cancelOrder(lDbOrder);
+						}
+						
 					}
 
 				}
