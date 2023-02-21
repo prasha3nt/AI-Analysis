@@ -719,7 +719,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				for (final ShipmentItem lShippedItem : lShippedItemList) {
 					for (final OrderItem lOrderitem : lOrderItemsList) {
 						if(lShippedItem.getOrder_item_id().equalsIgnoreCase(lOrderitem.getItemId())) {
-						if(!lOrderitem.isPvcEnable() && (lShippedItem.getUnitPrice().getValue().compareTo(lOrderitem.getUnitPrice().getValue())!=0)) {
+						if(!lOrderitem.isPvcEnable() && (lShippedItem.getUnitPrice().getValue().compareTo(lOrderitem.getUnitPrice().getValue())!=0) && !lShippedItem.getAdditionalDetails().contains("svc_details")) {
 							lResponse.put(WorkflowConstants.RESPONSE_CODE,WorkflowConstants.FAILURE);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "You can't change value of unit price");
 							return lResponse;
@@ -1530,6 +1530,21 @@ public class ShipmentServiceImpl implements IShipmentService {
 						}
 					}
 				}
+				// Start GEMFMT-2505
+				if (StringUtils.isNotBlank(pShipment.getClaimRefNo())) {
+					if (StringUtils.isNotBlank(lDBShipment.getAdditionalDetails())) {
+						JSONObject lAdditionalDetails = new JSONObject(
+								lDBShipment.getAdditionalDetails());
+						lAdditionalDetails.put("claimRefNo", pShipment.getClaimRefNo());
+						lDBShipment.setAdditionalDetails(lAdditionalDetails.toString());
+					} else {
+						JSONObject lAdditionalDetails = new JSONObject();
+						lAdditionalDetails.put("claimRefNo", pShipment.getClaimRefNo());
+						lDBShipment.setAdditionalDetails(lAdditionalDetails.toString());
+					}
+				}
+				//END GEMFMT -2505
+				
 				lDBShipment.setWfAction("ShipmentAccepted");
 				lResponse = updateAndRoute(lDBShipment);
 				lTransactionmanager.commit();
@@ -5145,54 +5160,46 @@ public class ShipmentServiceImpl implements IShipmentService {
 	}
 	
 	@Override
-	public Response getSVCDocument(String pShipmentItemId) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getSVCDocument : " + pShipmentItemId);
-		}
-		ResponseBuilder lResponse;
-		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		String lSVCRequestDocPath = null;
+	public JSONObject isMaxInvoiceAmountReached(String pContractNumber, BigDecimal pMaxTotalBaseCost,
+			BigDecimal pTotalInvoiceAmount, String pConsigneeArxId) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxInvoiceAmountReached : ContractNumber : %s", pContractNumber);
+		JSONObject lResponse = new JSONObject();
 		try {
-			Path path = Paths.get(pShipmentItemId);
-			if(Files.exists(path)) {
-				lSVCRequestDocPath = pShipmentItemId;
-			} else {
-				String lShipmentItemNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pShipmentItemId),
-						ConfigReader.getProperty("FMT_SECRET_KEY"));
-				String lAdditionalDetailsQuery = QueryHelper.getQueryByName("select_additional_details_by_shipment_item_id");
-				List<String> lAdditionalDetailsQueryParam = new ArrayList<>();
-				lAdditionalDetailsQueryParam.add(lShipmentItemNumber);
-				List<HashMap<String, Object>> lAdditionalDetailsDataList = lmDataAccessObject.fetchValues(lAdditionalDetailsQuery,
-						lAdditionalDetailsQueryParam);
-				if (StringUtils.isNotEmpty(lAdditionalDetailsDataList)) {
-					HashMap<String, Object> lAdditionalDetailsData = lAdditionalDetailsDataList.get(0);
-					if (lAdditionalDetailsData.get("additional_details") != null) {
-						JSONObject lAdditionDetailsJson = new JSONObject(lAdditionalDetailsData.get("additional_details").toString());
-						if(lAdditionDetailsJson.has("svcDetails") && lAdditionDetailsJson.get("svcDetails") != null && !JSONUtility.isValueBlank(lAdditionDetailsJson, "svcDetails")) {
-							JSONObject lSVCDetailsJson = new JSONObject(lAdditionDetailsJson.get("svcDetails").toString());
-							if (lSVCDetailsJson.has("SUPPORTING_DOC_PATH"))
-								lSVCRequestDocPath = lSVCDetailsJson.getString("SUPPORTING_DOC_PATH");
+			boolean isMaxInvoiceAmountReached = false;
+			BigDecimal lTempInvoiceValue = new BigDecimal(WorkflowConstants.GEM_ZERO);
+			String lInvoiceAmountQuery = QueryHelper.getQueryByName("select_shipment_by_contract_number");
+			List<String> lInputParamas = new ArrayList<>();
+			lInputParamas.add(pContractNumber);
+			lInputParamas.add(pConsigneeArxId);
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lInvoiceAmountQuery,
+					lInputParamas);
+			if (lDataList != null) {
+				for (int i = 0; i < lDataList.size(); i++) {
+					if (lDataList.get(i).get("totalvalue") != null) {
+						BigDecimal lInvoiceAmount = new BigDecimal(lDataList.get(i).get("totalvalue").toString());
+						if (lDataList.get(i).get("service_accepted_data") != null) {
+							JSONObject lServiceAcceptedData = new JSONObject(
+									lDataList.get(i).get("service_accepted_data").toString());
+							if (!(lServiceAcceptedData.has("is_rejected"))) {
+								lTempInvoiceValue = lTempInvoiceValue.add(lInvoiceAmount);
+							}
+						} else {
+							lTempInvoiceValue = lTempInvoiceValue.add(lInvoiceAmount);
 						}
 					}
 				}
 			}
-			if (StringUtils.isNotBlank(lSVCRequestDocPath)) {
-				File lPdfFile = new File(lSVCRequestDocPath);
-				boolean isFileExists = lPdfFile.exists();
-				if (isFileExists) {
-					lResponse = Response.ok((Object) lPdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-					return lResponse.build();
-				}
-			}
+			lResponse.put("remainingInvoiceAmount", pMaxTotalBaseCost.subtract(lTempInvoiceValue).toString());
+			lTempInvoiceValue = lTempInvoiceValue.add(pTotalInvoiceAmount);
+			if (lTempInvoiceValue.compareTo(pMaxTotalBaseCost) > 0)
+				isMaxInvoiceAmountReached = true;
+			lResponse.put("isMaxInvoiceAmountReached", isMaxInvoiceAmountReached);
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in getPVCDocument :: ", e);
-			lResponse = Response.serverError();
-			return lResponse.build();
+			LOGGER.fatal("Excpetion in isMaxInvoiceAmountReached : ", e);
+			throw new SystemException("100", e);
 		}
-		lResponse = Response.status(404);
-		return lResponse.build();
+		return lResponse;
 	}
 
 }
-
