@@ -98,5 +98,7 @@ public interface IShipmentService {
 	//GEMFMT-2148
 	public JSONObject isMaxBaseTotalCostReached(String pOrderNumber,BigDecimal pMaxTotalBaseCost, BigDecimal pTotalBaseCost, String pConsigneeArxId, String pOrderItemId) throws JSONException, SystemException;
 	
-	public Response getSVCDocument(String pShipmentItemId);
+	//GEMFMT-1787
+	public JSONObject isMaxInvoiceAmountReached(String lOrderNumber, BigDecimal lMaxTotalBaseCost,
+			BigDecimal lTotalBaseCost, String lConsigneeArxId) throws JSONException, SystemException;
 }
