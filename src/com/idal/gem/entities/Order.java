@@ -115,6 +115,26 @@ public class Order extends WFEntity {
 	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 	//GEMFMT-1787 starts
 	private boolean isUberInvoice = false;
+	/*START changes for GEMFMT-1517*/
+	private List<Payments> payments = new ArrayList<Payments>();
+	private String payment_method;
+
+	public List<Payments> getPayments() {
+		return payments;
+	}
+
+	public void setPayments(List<Payments> payments) {
+		this.payments = payments;
+	}
+	
+	public String getPayment_method() {
+		return payment_method;
+	}
+
+	public void setPayment_method(String payment_method) {
+		this.payment_method = payment_method;
+	}
+	/*END changes for GEMFMT-1517*/
 
 	public int getDdoId() {
 		return ddoId;
@@ -839,6 +859,6 @@ public class Order extends WFEntity {
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", aud=" + aud + ", railwayExtraParams="
 				+ railwayExtraParams + ", isStatusUpdateTransaction=" + isStatusUpdateTransaction + ", buyerFlag="
 				+ buyerFlag + ", reason=" + reason + ", freightIntesive=" + freightIntesive + ", otherDetails="
-				+ otherDetails + ", isUberInvoice=" + isUberInvoice + "]";
+				+ otherDetails + ", isUberInvoice=" + isUberInvoice + ", payment_method=" + payment_method + "]";
 	}
 }
