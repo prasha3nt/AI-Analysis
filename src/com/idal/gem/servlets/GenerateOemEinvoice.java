@@ -43,7 +43,7 @@ import com.polaris.tools.LMDataAccessObject;
  * @version 1.0 Servlet implementation class VerifyOrderPaymentStatus
  * 
  */
-//@WebServlet("/GenerateOemEinvoice")
+@WebServlet("/GenerateOemEinvoice")
 public class GenerateOemEinvoice extends HttpServlet {
 
 	private static final long serialVersionUID = -1L;
