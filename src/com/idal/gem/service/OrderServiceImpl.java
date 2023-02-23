@@ -7914,7 +7914,7 @@ public class OrderServiceImpl implements IOrderService {
 			String lTransactionCutChargeLimit = ConfigReader.getProperty("transactionCutChargeLimit");
 			if (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == -1) {
 				if (response.equals("Y")) {
-					lDbOrder.setRejectionReason(
+					lDbOrder.setSellerResponseOnCancellationRequest(
 							"order cancel due to cancellation raise by buyer and accepted by seller");
 					lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
 					lDbOrder.setRejectionDate(new Date());
