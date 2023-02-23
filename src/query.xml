@@ -780,11 +780,9 @@
 	</query>
 	<query name = "select_oem_subscription_details_by_arx_id">
 	<![CDATA[
-			select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID  where TRANSACTION_STATUS= ? and arx_seller_id= ? limit 5;
+		select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID  where TRANSACTION_STATUS= ? and arx_seller_id= ? limit 5;
 	]]>
 	</query>
-	
-	
 	<!-- START Changes for Integration with India Post - GEMFMT-1804 -->
 	<query name="insert_india_post_booking">
 	<![CDATA[
