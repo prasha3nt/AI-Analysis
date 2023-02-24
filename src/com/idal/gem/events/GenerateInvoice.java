@@ -440,6 +440,16 @@ public class GenerateInvoice implements IWorkflowEvent {
 					} else {
 						itemJson.put("roundingOff", "");
 					}
+					/* START changes for GEMFMT-1517 */
+					if (lAdditionalDetails != null && lAdditionalDetails.has("svc_details")
+							&& !lAdditionalDetails.getString("svc_details").equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString("svc_details").equalsIgnoreCase("")) {
+						itemJson.put("isSvcEnabled", true + "");
+					} else {
+						itemJson.put("isSvcEnabled", false);
+					}
+					/* END changes for GEMFMT-1517 */
+					
 				} else {
 					itemJson.put("itemUQCCode", "");
 					itemJson.put("itemTaxableAmount", "");

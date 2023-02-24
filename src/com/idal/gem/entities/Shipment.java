@@ -122,6 +122,9 @@ public class Shipment extends WFEntity {
 	/* START Changes for Integration with India Post - GEMFMT-1804 */
 	private String indiaPostBookingDetails;
 	/* END Changes for Integration with India Post - GEMFMT-1804 */
+	/* START Addition of Claim reference number in CRAC API - GEMFMT-2505 */
+	private String claimRefNo;
+	/* END GEMFMT-2505 */
 	
 	public Date getVerification_date() {
 		return verification_date;
@@ -792,6 +795,16 @@ public class Shipment extends WFEntity {
 		this.indiaPostBookingDetails = indiaPostBookingDetails;
 	}
 	/* END Changes for Integration with India Post - GEMFMT-1804 */
+	
+	/* START GEMFMT-2505 */
+	public String getClaimRefNo() {
+		return claimRefNo;
+	}
+	
+	public void setClaimRefNo(String claimRefNo) {
+		this.claimRefNo = claimRefNo;
+	}
+	/* END GEMFMT-2505 */
 
 	@Override
 	public String toString() {
@@ -831,7 +844,7 @@ public class Shipment extends WFEntity {
 				+ ", displayEsignDocuments=" + displayEsignDocuments + ", isPaymentMode=" + isPaymentMode
 				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
 				+ eInvoiceData + ", railwayExtraParams=" + railwayExtraParams + ", rejectedReason=" + rejectedReason
-				+ ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" + indiaPostBookingDetails + "]";
+				+ ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" + indiaPostBookingDetails + ", claimRefNo=" + claimRefNo +"]";
 	}
 
 }

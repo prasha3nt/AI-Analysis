@@ -78,6 +78,7 @@ import com.idal.gem.entities.OrderDeliverySlotDetails;
 import com.idal.gem.entities.OrderItem;
 import com.idal.gem.entities.OtherDetails;
 import com.idal.gem.entities.PaymentPlan;
+import com.idal.gem.entities.Payments;
 import com.idal.gem.entities.Percent;
 import com.idal.gem.entities.ProRata;
 import com.idal.gem.entities.Seller;
@@ -489,6 +490,20 @@ public class OrderServiceImpl implements IOrderService {
 				lAdditionalDetails.put("gstInvoiceOwner", pOrder.getOtherDetails().getGstInvoiceOwner());				
 			}
 			/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+			//START changes for GEMFMT-1517
+			if(pOrder.getPayments() != null && !pOrder.getPayments().isEmpty()) {
+//				JSONArray lPaymentsArray = new JSONArray(pOrder.getPayments());
+//				JSONObject lPaymentsJson = lPaymentsArray.getJSONObject(0);
+				String lPaymentMethod = null;
+					for (Payments lPayments : pOrder.getPayments()) {
+						if (lPayments != null && StringUtils.isNotBlank(lPayments.getPaymentMethod())) {
+							lPaymentMethod = lPayments.getPaymentMethod();
+							break;
+						}
+					}
+				lAdditionalDetails.put("payment_method", lPaymentMethod);
+			}
+			//END changes for GEMFMT-1517
 			lOrderParamList.add(lAdditionalDetails.toString());
 			//aditional Details related to spliting		
 			lOrderParamList.add("{}");
@@ -1956,6 +1971,11 @@ public class OrderServiceImpl implements IOrderService {
 							lOrder.setOtherDetails(lOtherDetails);
 						}
 						/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+						/*START changes for GEMFMT-1517 */
+						if(lOrderAdditionalDetails.has("payment_method")) {
+							lOrder.setPayment_method(lOrderAdditionalDetails.getString("payment_method"));
+						}
+						/*END changes for GEMFMT-1517 */
 					}
 					//spliting changes start
 					
@@ -7894,7 +7914,7 @@ public class OrderServiceImpl implements IOrderService {
 			String lTransactionCutChargeLimit = ConfigReader.getProperty("transactionCutChargeLimit");
 			if (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == -1) {
 				if (response.equals("Y")) {
-					lDbOrder.setRejectionReason(
+					lDbOrder.setSellerResponseOnCancellationRequest(
 							"order cancel due to cancellation raise by buyer and accepted by seller");
 					lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
 					lDbOrder.setRejectionDate(new Date());
