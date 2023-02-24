@@ -539,6 +539,15 @@
 								</#if>
 							</td>
 						</tr>
+						<#list itemList as item>
+							<#if item.isSvcEnabled??>
+								<tr>
+									<td colspan='8'>
+										<font size = '3'> <strong>Note</strong> - GST rate has been modified in this invoice.<br/>
+									</td>
+								</tr>
+							</#if>
+						</#list>
 					</table>
 				</td>
 			</tr>
