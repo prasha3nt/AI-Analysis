@@ -188,13 +188,15 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
 							}
 						else {
-							if(lOrderTcDetailsJson.has("TDS_AMOUNT"))
-							lTotalTransactionCharge = new BigDecimal(
-									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2,
-											BigDecimal.ROUND_HALF_EVEN);
-							else
+							if(lOrderTcDetailsJson.has("TDS_AMOUNT")) {
+								lTotalTransactionCharge = new BigDecimal(
+										lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2,
+												BigDecimal.ROUND_HALF_EVEN);
+							}
+							else {
 								lTotalTransactionCharge = new BigDecimal(
 										lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+							}
 						}
 						lGrandTotal = lTotalTransactionCharge;
 					}

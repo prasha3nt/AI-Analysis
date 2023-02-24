@@ -2226,6 +2226,7 @@ public class UtilityWsImpl implements IUtlityWS {
 		responseMap.put(WorkflowConstants.RESPONSE_MESSAGE, message);
 		return responseMap;
 	}
+	
 	@Override
 	public JSONObject activeDashboardNotifications(JSONObject inputJson) throws JSONException{
 		if (logger.isDebugEnabled()) {

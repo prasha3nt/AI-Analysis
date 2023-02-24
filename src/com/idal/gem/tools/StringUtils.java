@@ -191,8 +191,7 @@ public class StringUtils {
 	public static String getDateAsString(Date pDate, String pPattern) {
 		if (pDate != null && StringUtils.isNotBlank(pPattern)) {
 			SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pPattern);
-			String lStrDate = simpleDateFormat.format(pDate);
-			return lStrDate;
+			return simpleDateFormat.format(pDate);
 		} else {
 			return null;
 		}

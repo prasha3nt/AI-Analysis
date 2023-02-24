@@ -51,7 +51,6 @@ public class Buyer implements Serializable {
 	@SerializedName("buyer_rating")
 	private BuyerRating buyerRating;
 	private String isCpse;
-
 	
 	public String getDepartmentName() {
 		return departmentName;

@@ -617,7 +617,8 @@ public class ShipmentItem extends Entity {
 
 	public void setEncryptedShipmentItemId(String encryptedShipmentItemId) {
 		this.encryptedShipmentItemId = encryptedShipmentItemId;
-	}	
+	}
+
 	public String getTitle() {
 		return title;
 	}

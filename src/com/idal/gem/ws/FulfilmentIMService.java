@@ -32,7 +32,6 @@ public class FulfilmentIMService {
 		IIncidentService lIncidentServiceImpl = new IncidentServiceImpl();
 		JSONObject lResponse = lIncidentServiceImpl.getContractByConsigneeId(pRequest);
 		LoggerUtility.printDebugLog(LOGGER, "leaving getContractByConsigneeId with lResponse: %s", lResponse); 
-		 
 		return lResponse.toString();
 	}
 	

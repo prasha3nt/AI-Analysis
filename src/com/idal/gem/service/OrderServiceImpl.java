@@ -3124,7 +3124,6 @@ public class OrderServiceImpl implements IOrderService {
 			SystemException systemExceptionStatus = new SystemException("210", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
 		}
-		
 		String pTotal = pOrder.getTotal().getValue().toString();
 		if(pTotal.split("\\.")[0].length() > 14) {
 			SystemException systemExceptionStatus = new SystemException("261", new Throwable());
@@ -5794,12 +5793,16 @@ public class OrderServiceImpl implements IOrderService {
 			String lBuyerId = lOrder.getBuyer().getArxUserId();
 			String lAuthenticationData = "";
 
-			if(ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED") != null && ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED").equalsIgnoreCase("No")){
-				//Old authenticationtoken				
-				lAuthenticationData = lPaymentId+":"+lClientId+":"+lRequestDate+":"+lBillNumber+":"+lTransactionCharge+":"+lClientToken+":"+lRedirectURL;
-			}else{
-				//New authenticationtoken
-				lAuthenticationData = lPaymentId+":"+lClientId+":"+lRequestDate+":"+lBillNumber+":"+lTransactionCharge+":"+lClientToken+":"+lRedirectURL+":"+lBankIfscCode+":"+lBankAccountNumber+":"+lBankAccountHolderName+":"+lOrderId;
+			if (ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED") != null
+					&& ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED").equalsIgnoreCase("No")) {
+				// Old authenticationtoken
+				lAuthenticationData = lPaymentId + ":" + lClientId + ":" + lRequestDate + ":" + lBillNumber + ":"
+						+ lTransactionCharge + ":" + lClientToken + ":" + lRedirectURL;
+			} else {
+				// New authenticationtoken
+				lAuthenticationData = lPaymentId + ":" + lClientId + ":" + lRequestDate + ":" + lBillNumber + ":"
+						+ lTransactionCharge + ":" + lClientToken + ":" + lRedirectURL + ":" + lBankIfscCode + ":"
+						+ lBankAccountNumber + ":" + lBankAccountHolderName + ":" + lOrderId;
 			}
 			//paymentid:clientid:request_date:token_no:amount:client_token:redirect_url:bank_ifsc_code:sbank_acc_no:sbank_acc_name:orderid
 

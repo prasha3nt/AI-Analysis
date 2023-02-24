@@ -732,7 +732,7 @@ public class RevenueServiceImpl implements IRevenueService {
 		return isSellerTdsLedgerMasterCreated;
 	}
 
-	public SellerTdsDetails isTdsLimitReached(final String pOrgId, final String pFinancialYear,
+	private SellerTdsDetails isTdsLimitReached(final String pOrgId, final String pFinancialYear,
 			final LMDataAccessObject pLMDataAccessObject, final String pPanNumber) throws SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in  isTdsLimitReached: pOrgId : %s :pFinancialYear: %s :pPanNumber: %s", pOrgId, pFinancialYear, pPanNumber);
 		final String lSellerTdsDetailsQuery = QueryHelper.getQueryByName("select_ot_seller_tds_details");

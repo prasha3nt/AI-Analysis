@@ -716,7 +716,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 						}
 					}
 				}	
-
 				if (!lInvoiceType.equalsIgnoreCase("RECTIFICATION") && lInvoiceNoCount > 0) {
 					SystemException lSystemException = new SystemException("1217", new Throwable());
 					systemException.addException(lSystemException);

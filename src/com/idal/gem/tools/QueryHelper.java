@@ -46,6 +46,7 @@ public class QueryHelper {
 	private static final String TAG_QUERIES = "queries";
 	private static final String TAG_QUERY = "query";
 	private static final String TAG_NAME = "name";
+	
 	/**
 	 * query filter connector and
 	 */
@@ -55,8 +56,6 @@ public class QueryHelper {
 	 * contract number literal
 	 */
 	private static final String CONTRACT_NUMBER = LiteralConstants.CONTRACT_NUMBER;
-	
-	/**
 	
 	/**
 	 * 
@@ -387,7 +386,6 @@ public class QueryHelper {
 		
 		return true;
 	}
-	
 	
 	public static String getFilterMap(final JSONArray pFilterArray, final List<String> pQueryParam)
 			throws SystemException, JSONException {
