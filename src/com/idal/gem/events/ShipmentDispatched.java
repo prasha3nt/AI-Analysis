@@ -610,6 +610,8 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				}
 				//GEMFMT-1787 starts
 				BigDecimal lCracDeduction = lShipmentItem.getCracDeduction().getValue();
+				String lTotalBaseCostCurrency = lShipmentItem.getTotalBaseCost().getCurrency();
+				String lCracDeductionCurrency = lShipmentItem.getCracDeduction().getCurrency();
 				if (lOrder.isUberInvoice() && lShipmentItem.getUber() != null) {
 					
 					lCracDeduction = new BigDecimal(WorkflowConstants.GEM_ZERO);
@@ -617,18 +619,18 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					Uber lUberDetails = lShipmentItem.getUber();
 					if (lUberDetails != null) {
 						
-						lUber.put("other_adjustments", this.getJsonAmount(lUberDetails.getOtherAdjustments(), lShipmentItem.getTotalBaseCost().getCurrency()));
-						lUber.put("uber_adjustments", this.getJsonAmount(lShipmentItem.getCracDeduction().getValue(), lShipmentItem.getCracDeduction().getCurrency()));
+						lUber.put("other_adjustments", this.getJsonAmount(lUberDetails.getOtherAdjustments(), lTotalBaseCostCurrency));
+						lUber.put("uber_adjustments", this.getJsonAmount(lShipmentItem.getCracDeduction().getValue(), lCracDeductionCurrency));
 						
 						JSONObject lJsonDriverDetails = new JSONObject();
 						
-						lJsonDriverDetails.put("total", this.getJsonAmount(lUberDetails.getDriverFeeTotal(), lShipmentItem.getTotalBaseCost().getCurrency()));
-						lJsonDriverDetails.put("taxable_amount", this.getJsonAmount(lUberDetails.getTaxableAmount(), lShipmentItem.getTotalBaseCost().getCurrency()));
-						lJsonDriverDetails.put("cgst", this.getJsonAmount(lUberDetails.getCgst(), lShipmentItem.getTotalBaseCost().getCurrency()));
-						lJsonDriverDetails.put("sgst", this.getJsonAmount(lUberDetails.getSgst(), lShipmentItem.getTotalBaseCost().getCurrency()));
-						lJsonDriverDetails.put("igst", this.getJsonAmount(lUberDetails.getIgst(), lShipmentItem.getTotalBaseCost().getCurrency()));
-						lJsonDriverDetails.put("gst", this.getJsonAmount(lUberDetails.getGst(), lShipmentItem.getTotalBaseCost().getCurrency()));
-						lJsonDriverDetails.put("rounding_off", this.getJsonAmount(new BigDecimal(lUberDetails.getRoundingOff()), lShipmentItem.getTotalBaseCost().getCurrency()));
+						lJsonDriverDetails.put("total", this.getJsonAmount(lUberDetails.getDriverFeeTotal(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put("taxable_amount", this.getJsonAmount(lUberDetails.getTaxableAmount(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put("cgst", this.getJsonAmount(lUberDetails.getCgst(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put("sgst", this.getJsonAmount(lUberDetails.getSgst(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put("igst", this.getJsonAmount(lUberDetails.getIgst(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put("gst", this.getJsonAmount(lUberDetails.getGst(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put("rounding_off", this.getJsonAmount(new BigDecimal(lUberDetails.getRoundingOff()), lTotalBaseCostCurrency));
 						
 						lJsonDriverDetails.put("tax_rate", lUberDetails.getTaxRate());
 						lJsonDriverDetails.put("sac_code", lUberDetails.getSacCode());
@@ -662,7 +664,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				JSONArray lServiceNonDeliveryDeductionJsonArray = new JSONArray();
 				JSONObject lJsonServiceNonDeliveryDeduction = new JSONObject();
 				lJsonServiceNonDeliveryDeduction.put("value", lCracDeduction);
-				lJsonServiceNonDeliveryDeduction.put("currency", lShipmentItem.getCracDeduction().getCurrency());
+				lJsonServiceNonDeliveryDeduction.put("currency", lCracDeductionCurrency);
 				lServiceNonDeliveryDeductionJsonArray.put(lJsonServiceNonDeliveryDeduction);
 				lJsonItem.put("service_non_delivery_deduction", lServiceNonDeliveryDeductionJsonArray);
 				
