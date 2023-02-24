@@ -5115,89 +5115,35 @@ public class ShipmentServiceImpl implements IShipmentService {
 		if (isUberInvoice && pShipmentItem.getUber() != null) {
 			JSONObject lAdditionalDetails = new JSONObject(pShipmentItem.getAdditionalDetails());
 			JSONObject lUberDetails = new JSONObject();
+			
+			String lTotalBaseCostCurrency = pShipmentItem.getTotalBaseCost().getCurrency();
+			
+			lUberDetails.put("other_adjustments", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getOtherAdjustments(), lTotalBaseCostCurrency));
 
-			JSONObject lJsonOtherAdjustmets = new JSONObject();
-			lJsonOtherAdjustmets.put("value", pShipmentItem.getUber().getOtherAdjustments());
-			lJsonOtherAdjustmets.put("currency", pShipmentItem.getTotalBaseCost().getCurrency());
-			lUberDetails.put("other_adjustments", lJsonOtherAdjustmets);
-
-			JSONObject lJsonUberAdjustments = new JSONObject();
-			lJsonUberAdjustments.put("value", pShipmentItem.getCracDeduction().getValue());
-			lJsonUberAdjustments.put("currency", pShipmentItem.getCracDeduction().getCurrency());
-			lUberDetails.put("uber_adjustments", lJsonUberAdjustments);
+			lUberDetails.put("uber_adjustments", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getCracDeduction().getValue(), lTotalBaseCostCurrency));
 
 			JSONObject lDriverDetails = new JSONObject();
 
-			JSONObject lJsonDriverTotal = new JSONObject();
-			lJsonDriverTotal.put("value", pShipmentItem.getUber().getDriverFeeTotal());
-			lJsonDriverTotal.put("currency", pShipmentItem.getTotalBaseCost().getCurrency());
-			lDriverDetails.put("total", lJsonDriverTotal);
-
-			JSONObject lJsonDriverTaxableAmount = new JSONObject();
-			lJsonDriverTaxableAmount.put("value", pShipmentItem.getUber().getTaxableAmount());
-			lJsonDriverTaxableAmount.put("currency", pShipmentItem.getTotalBaseCost().getCurrency());
-			lDriverDetails.put("taxable_amount", lJsonDriverTaxableAmount);
-
-			JSONObject lJsonDriverCgst = new JSONObject();
-			lJsonDriverCgst.put("value", pShipmentItem.getUber().getCgst());
-			lJsonDriverCgst.put("currency", pShipmentItem.getTotalBaseCost().getCurrency());
-			lDriverDetails.put("cgst", lJsonDriverCgst);
-
-			JSONObject lJsonDriverSgst = new JSONObject();
-			lJsonDriverSgst.put("value", pShipmentItem.getUber().getSgst());
-			lJsonDriverSgst.put("currency", pShipmentItem.getTotalBaseCost().getCurrency());
-			lDriverDetails.put("sgst", lJsonDriverSgst);
-
-			JSONObject lJsonDriverIgst = new JSONObject();
-			lJsonDriverIgst.put("value", pShipmentItem.getUber().getIgst());
-			lJsonDriverIgst.put("currency", pShipmentItem.getTotalBaseCost().getCurrency());
-			lDriverDetails.put("igst", lJsonDriverIgst);
-
-			JSONObject lJsonDriverGst = new JSONObject();
-			lJsonDriverGst.put("value", pShipmentItem.getUber().getGst());
-			lJsonDriverGst.put("currency", pShipmentItem.getTotalBaseCost().getCurrency());
-			lDriverDetails.put("gst", lJsonDriverGst);
-
-			JSONObject lJsonDriverRoundingOff = new JSONObject();
-			lJsonDriverRoundingOff.put("value", pShipmentItem.getUber().getRoundingOff());
-			lJsonDriverRoundingOff.put("currency", pShipmentItem.getTotalBaseCost().getCurrency());
-			lDriverDetails.put("rounding_off", lJsonDriverRoundingOff);
-
+			lDriverDetails.put("total", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getDriverFeeTotal(), lTotalBaseCostCurrency));
+			lDriverDetails.put("taxable_amount", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getTaxableAmount(), lTotalBaseCostCurrency));
+			lDriverDetails.put("cgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getCgst(), lTotalBaseCostCurrency));
+			lDriverDetails.put("sgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getSgst(), lTotalBaseCostCurrency));
+			lDriverDetails.put("igst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getIgst(), lTotalBaseCostCurrency));
+			lDriverDetails.put("gst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getGst(), lTotalBaseCostCurrency));
+			lDriverDetails.put("rounding_off", JSONUtility.convertAmountAndCurrencyToJson(BigDecimal.valueOf(pShipmentItem.getUber().getRoundingOff()), lTotalBaseCostCurrency));
 			lDriverDetails.put("tax_rate", pShipmentItem.getUber().getTaxRate());
-
 			lDriverDetails.put("sac_code", pShipmentItem.getUber().getSacCode());
-
 			lUberDetails.put("driver_details", lDriverDetails);
 
 			lUber.put("uber", lUberDetails);
 
 			lUber.put("tax_rate", lAdditionalDetails.optString("tax_rate"));
-
 			lUber.put("taxable_amount", lAdditionalDetails.optString("taxable_amount"));
-
-			JSONObject lJsonCgst = new JSONObject();
-			lJsonCgst.put("value", pShipmentItem.getCGST());
-			lJsonCgst.put("currency", pShipmentItem.getTotalBaseCost().getCurrency());
-			lUber.put("cgst", lJsonCgst);
-
-			JSONObject lJsonSgst = new JSONObject();
-			lJsonSgst.put("value",
-					pShipmentItem.getB_sgst().add(pShipmentItem.getB_igst()).add(pShipmentItem.getB_utgst()));
-			lJsonSgst.put("currency", pShipmentItem.getTotalBaseCost().getCurrency());
-			lUber.put("sgst", lJsonSgst);
-
-			JSONObject lJsonIgst = new JSONObject();
-			lJsonIgst.put("value", pShipmentItem.getB_igst());
-			lJsonIgst.put("currency", pShipmentItem.getTotalBaseCost().getCurrency());
-			lUber.put("igst", lJsonIgst);
-
-			JSONObject lJsonGst = new JSONObject();
-			lJsonGst.put("value", pShipmentItem.getTotalGST());
-			lJsonGst.put("currency", pShipmentItem.getTotalBaseCost().getCurrency());
-			lUber.put("gst", lJsonGst);
-
+			lUber.put("cgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getCGST(), lTotalBaseCostCurrency));
+			lUber.put("sgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getB_sgst().add(pShipmentItem.getB_igst()).add(pShipmentItem.getB_utgst()), lTotalBaseCostCurrency));
+			lUber.put("igst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getB_igst(), lTotalBaseCostCurrency));
+			lUber.put("gst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getTotalGST(), lTotalBaseCostCurrency));
 			lUber.put("rounding_off", lAdditionalDetails.optString("rounding_off"));
-
 			lUber.put("sac_code", lAdditionalDetails.optString("sac_code"));
 
 		}

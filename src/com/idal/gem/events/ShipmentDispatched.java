@@ -619,18 +619,18 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					Uber lUberDetails = lShipmentItem.getUber();
 					if (lUberDetails != null) {
 						
-						lUber.put("other_adjustments", this.getJsonAmount(lUberDetails.getOtherAdjustments(), lTotalBaseCostCurrency));
-						lUber.put("uber_adjustments", this.getJsonAmount(lShipmentItem.getCracDeduction().getValue(), lCracDeductionCurrency));
+						lUber.put("other_adjustments", JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getOtherAdjustments(), lTotalBaseCostCurrency));
+						lUber.put("uber_adjustments", JSONUtility.convertAmountAndCurrencyToJson(lShipmentItem.getCracDeduction().getValue(), lCracDeductionCurrency));
 						
 						JSONObject lJsonDriverDetails = new JSONObject();
 						
-						lJsonDriverDetails.put("total", this.getJsonAmount(lUberDetails.getDriverFeeTotal(), lTotalBaseCostCurrency));
-						lJsonDriverDetails.put("taxable_amount", this.getJsonAmount(lUberDetails.getTaxableAmount(), lTotalBaseCostCurrency));
-						lJsonDriverDetails.put("cgst", this.getJsonAmount(lUberDetails.getCgst(), lTotalBaseCostCurrency));
-						lJsonDriverDetails.put("sgst", this.getJsonAmount(lUberDetails.getSgst(), lTotalBaseCostCurrency));
-						lJsonDriverDetails.put("igst", this.getJsonAmount(lUberDetails.getIgst(), lTotalBaseCostCurrency));
-						lJsonDriverDetails.put("gst", this.getJsonAmount(lUberDetails.getGst(), lTotalBaseCostCurrency));
-						lJsonDriverDetails.put("rounding_off", this.getJsonAmount(new BigDecimal(lUberDetails.getRoundingOff()), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put("total", JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getDriverFeeTotal(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put("taxable_amount", JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getTaxableAmount(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put("cgst", JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getCgst(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put("sgst", JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getSgst(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put("igst", JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getIgst(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put("gst", JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getGst(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put("rounding_off", JSONUtility.convertAmountAndCurrencyToJson(BigDecimal.valueOf(lUberDetails.getRoundingOff()), lTotalBaseCostCurrency));
 						
 						lJsonDriverDetails.put("tax_rate", lUberDetails.getTaxRate());
 						lJsonDriverDetails.put("sac_code", lUberDetails.getSacCode());
@@ -1149,13 +1149,4 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			throw new SystemException("305", e);
 		}
 	}
-	
-	private JSONObject getJsonAmount(BigDecimal pValue, String pCurrency) throws JSONException {
-		JSONObject lJsonResult = new JSONObject();
-		lJsonResult.put("value", pValue);
-		lJsonResult.put("currency", pCurrency);
-		
-		return lJsonResult;
-	}
-
 }
