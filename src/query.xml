@@ -50,7 +50,11 @@
 	
 	<query name="insert_seller">
 	<![CDATA[
-	INSERT INTO seller(arx_seller_id,contract_number,seller_name,seller_nickName,seller_phone_number,seller_zip,seller_email,seller_landline,seller_country,seller_state,seller_address,seller_landmark,seller_city,seller_bankAccountNo,seller_IFSCCode,seller_GSTIN,organization_id,organization_name,order_transaction_ebg_enabled,is_exempted_from_transaction_charges,is_msme_verified,is_startup_verified,secondary_seller_details,pan_number,is_pan_verified, is_cpse)VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	INSERT INTO seller(arx_seller_id,contract_number,seller_name,seller_nickName,seller_phone_number,seller_zip,seller_email,seller_landline,seller_country,
+	seller_state,seller_address,seller_landmark,seller_city,seller_bankAccountNo,seller_IFSCCode,seller_GSTIN,organization_id,organization_name,
+	order_transaction_ebg_enabled,is_exempted_from_transaction_charges,is_msme_verified,is_startup_verified,secondary_seller_details,pan_number,
+	is_pan_verified, is_cpse) 
+	VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	
 	</query>
@@ -91,7 +95,7 @@
 		G.dispatchedQty as shipmentItemDispatchedQty,G.acceptedQty as shipmentItemAcceptedQty,G.rejectedQty as shipmentItemRejectedQty,G.receivedQty as shipmentReceivedQty,
 		F.additional_details as shipment_additional_details,G.additional_details as shipmentitem_additional_details,
 		F.service_accepted_data as shipment_service_accepted_data,G.service_accepted_data as shipment_item_service_accepted_data,
-		A.additional_details as order_additional_details, B.additional_details AS orderitem_additional_details  
+		A.additional_details as order_additional_details, B.additional_details AS orderitem_additional_details 
 		from `order` A 
 		INNER JOIN orderItem B ON A.contract_number = B.contract_number 
 		INNER JOIN buyer C ON A.contract_number = C.contract_number 
@@ -774,7 +778,11 @@
 			select distinct tds_fy from ot_seller_tds_ledger_master where tds_certificate_document_path is null and organization_id= ? and transaction_status= ? and is_tds_applicable= ? and is_active= ? order BY tds_fy desc;
 	]]>
 	</query>
-	
+	<query name = "select_oem_subscription_details_by_arx_id">
+	<![CDATA[
+		select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID  where TRANSACTION_STATUS= ? and arx_seller_id= ? limit 5;
+	]]>
+	</query>
 	<!-- START Changes for Integration with India Post - GEMFMT-1804 -->
 	<query name="insert_india_post_booking">
 	<![CDATA[
@@ -930,15 +938,8 @@
 	</query>
 	<query name="select_active_bulletin_notification_for_mobile_app">
 	<![CDATA[
-		SELECT BULLETIN_MSG
-		FROM CT_BULLETIN_MB
-	WHERE BULLETIN_ENABLED_IND='Y' AND (BULLETIN_FROMDATE IS NULL OR DATE(BULLETIN_FROMDATE) <= DATE(NOW())) AND (BULLETIN_TODATE IS NULL OR DATE(BULLETIN_TODATE) >= DATE(NOW()))
+		SELECT BULLETIN_MSG FROM CT_BULLETIN_MB WHERE BULLETIN_ENABLED_IND ='Y' AND (BULLETIN_FROMDATE IS NULL OR DATE(BULLETIN_FROMDATE) <= DATE(NOW())) AND (BULLETIN_TODATE IS NULL OR DATE(BULLETIN_TODATE) >= DATE(NOW()))
 	AND LANGUAGE = ? AND BULLETIN_TITLE= ? ORDER BY BULLETIN_ID DESC
-	]]>
-	</query>
-	<query name="select_epbg_tds_fy">
-	<![CDATA[
-		SELECT DISTINCT a.tds_fy FROM ot_seller_tds_ledger_master a inner JOIN ot_challan_master b on a.payment_id = b.challan_number where a.tds_certificate_document_path is null AND a.organization_id= ? AND a.is_active= ? order BY a.tds_fy
 	]]>
 	</query>
 	<!-- Start GEMFMT-2131 -->
@@ -973,6 +974,11 @@
 	<![CDATA[
 		select s.sellerInvoiceNo, s.prc_id, s.crac_id, sum(si.receivedQty) as receivedQty, sum(si.rejectedQty) as rejectedQty from shipment s 
 		inner join shipmentitem si on si.shipment_number = s.shipment_number where s.sellerInvoiceNo = ? and s.contract_number = ? group by s.crac_id;
+	]]>
+	</query>
+	<query name="select_epbg_tds_fy">
+	<![CDATA[
+		SELECT DISTINCT a.tds_fy FROM ot_seller_tds_ledger_master a inner JOIN ot_challan_master b on a.payment_id = b.challan_number where a.tds_certificate_document_path is null AND a.organization_id= ? AND a.is_active= ? order BY a.tds_fy
 	]]>
 	</query>
 	<query name="select_payment_details_check_payment_status">

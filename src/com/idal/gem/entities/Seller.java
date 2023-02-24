@@ -56,7 +56,7 @@ public class Seller implements Serializable {
 	@SerializedName("is_pan_verified")
 	private String isPanVerified;
 	private String isCpse;
-	
+
 	public boolean isStartupVerified() {
 		return isStartupVerified;
 	}

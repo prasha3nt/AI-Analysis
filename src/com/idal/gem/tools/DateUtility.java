@@ -352,8 +352,7 @@ public class DateUtility {
 		} 
 		return lTime;
 	}
-	
-	
+
 	public static boolean isValidDate(String input) {
 		DateTimeFormatter dateFormatter = DateTimeFormatter.BASIC_ISO_DATE;
 		try {
@@ -370,8 +369,7 @@ public class DateUtility {
 		String lYear = String.valueOf(lCal.get(Calendar.YEAR));
 		return lYear.length() == 4;
 	}
-
-
+	
 	public static void main(String... strings) {
 		Date pDate = new Date();
 		System.out.println(getWeekStartDate(pDate));

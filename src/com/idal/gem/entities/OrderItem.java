@@ -121,7 +121,7 @@ public class OrderItem extends Entity {
 	@SerializedName("tender_gst_data")
 	private TenderGstData tenderGstData;
 	//GEMFMT-2279 STARTS
-		private JSONArray bidAddonDisplay;
+	private JSONArray bidAddonDisplay;
 	//GEMFMT-2279 END
 
 	public String getContractNumber() {
@@ -731,10 +731,15 @@ public class OrderItem extends Entity {
 	public void setPvcEnable(boolean isPvcEnable) {
 		this.isPvcEnable = isPvcEnable;
 	}
+
+	public JsonArray getDisplayAddon() {
+		return displayAddon;
+	}
+
     public void setDisplayAddon(JsonArray displayAddon) {
 		this.displayAddon = displayAddon;
 	}
-        
+
 	public TenderGstData getTenderGstData() {
 		return tenderGstData;
 	}

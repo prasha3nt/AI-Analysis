@@ -1132,7 +1132,6 @@ public class OemServiceImpl implements IOemService {
 					String lPdfStorePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 					String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 					String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			//		int lYear = Calendar.getInstance().get(Calendar.YEAR);
 					String lPaymentId = lOemSubscriptionDetails.getPaymentId();
 
 					String lQuery = "select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM OEM_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
@@ -1262,7 +1261,7 @@ public class OemServiceImpl implements IOemService {
 		}
 		return lResponse;
 	}
-	
+
 	private JSONArray fetchOemSubscriptionDetailsByArxIdFromDB(String pSellerArxId)
 			throws SystemException {
 		if (logger.isDebugEnabled())
@@ -1272,9 +1271,7 @@ public class OemServiceImpl implements IOemService {
 		JSONArray lOemSubscriptionDetailsArray = null;
 		try {
 
-			String lOemSubscriptionDetailsQuery = "select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id "
-					+ "from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID"
-					+ " where TRANSACTION_STATUS=? and arx_seller_id=? limit 5;";
+			String lOemSubscriptionDetailsQuery = QueryHelper.getQueryByName("select_oem_subscription_details_by_arx_id");
 			List<String> lOemSubscriptionDetailsQueryParam = new ArrayList<>();
 			lOemSubscriptionDetailsQueryParam.add("Success");
 			lOemSubscriptionDetailsQueryParam.add(pSellerArxId);

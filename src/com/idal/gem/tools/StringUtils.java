@@ -182,8 +182,7 @@ public class StringUtils {
 		if (pDate != null) {
 			String pattern = "yyyy-MM-dd'T'HH:mm:ss";
 			SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
-			String lStrDate = simpleDateFormat.format(pDate);
-			return lStrDate;
+			return simpleDateFormat.format(pDate);
 		} else {
 			return null;
 		}
@@ -398,7 +397,7 @@ public class StringUtils {
 	public static String getMaskedvalue(String pInput) {
 		return org.apache.commons.lang.StringUtils.repeat("X", pInput.length());
 	}
-
+	
 	/**
 	 * Method to return equivalent operator for a filter operator
 	 * @param pFilterOperator
@@ -482,7 +481,7 @@ public class StringUtils {
 		}
 		return lValue; 
 	}
-	
+
 	/* START changes for E-Invoice functionality - GEMFMT-2301 */
 	public static String subString(String input, int beginIndex, int endIndex) {
 		if(StringUtils.isNotBlank(input) && input.length() > endIndex) {

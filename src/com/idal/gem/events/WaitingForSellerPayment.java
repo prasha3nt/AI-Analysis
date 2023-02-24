@@ -43,7 +43,7 @@ public class WaitingForSellerPayment implements IWorkflowEvent {
 		if (StringUtils.isNotBlank(pEntity.getWfAction())
 				&& pEntity.getWfAction().equalsIgnoreCase(WorkflowConstants.GEMORDER_ACTION_PAYMENT_NOT_INITIATED)) {
 			this.orderCancellationRejectBySeller(pEntity);
-		}else if(pEntity.getStageCaption().equalsIgnoreCase("Order Accepted") && pEntity.getWfAction() == null ){
+		}else if(pEntity.getStageCaption().equalsIgnoreCase("Order Accepted") && StringUtils.isEmpty(pEntity.getWfAction())){
 			this.OrderAccepted(pEntity);
 		}
 	}

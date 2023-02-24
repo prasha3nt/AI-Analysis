@@ -285,8 +285,8 @@ public class MailNotificationUtility {
 					}
 					String product_title = itemToShip.getTitle();
 					String product_qty = String.valueOf(lShipmentItem.getQuantity());
-					String quantity_unit = itemToShip.getUom();
 					String product_price = String.valueOf(itemToShip.getUnitPrice().getValue());
+					String quantity_unit = itemToShip.getUom();
 					String product_expected_delivery_date = StringUtils.getDateAsString(lDbOrder.getConsignees().get(i)
 							.getParentShipment().getShipment_items().get(j).getExpected_delivery_date());
 					product.put("product_title", StringUtils.getValueOrHyphen(product_title));

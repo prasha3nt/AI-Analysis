@@ -48,9 +48,9 @@ public interface IOrderServiceHelper {
 	public Response getTdsCertificate(String pContractNumber);
 
 	public void rollBackOrders(Order pOrder, LMDataAccessObject pLMDataAccessObject) throws Exception;
-
-	public JSONObject getFyTdsDetails(String pRequestData);
 	
+	public JSONObject getFyTdsDetails(String pRequestData);
+
 	public JSONObject isSellerAmcPending(String pRequestData);
 
 	public JSONObject checkPaymentStatus(String pOrderDetails) throws JSONException;

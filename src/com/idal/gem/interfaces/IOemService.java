@@ -44,7 +44,7 @@ public interface IOemService {
 	public Response getOemSubscriptionPaymentReceipt(String pOemSubscriptionDetailsId);
 
 	public int getOemSubscriptionInvoiceNumber() throws Exception;
-	
+
 	public JSONObject getOemSubscriptionDetailsByArxId(String pSellerArxId) throws JSONException;
 	
 	public JSONObject insertOemEinvoiceData(OemSubscriptionDetails pOemSubscriptionDetails) throws JSONException, SystemException;

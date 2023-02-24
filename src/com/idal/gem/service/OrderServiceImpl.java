@@ -5770,7 +5770,7 @@ public class OrderServiceImpl implements IOrderService {
 			if(lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
 				throw new SystemException("Kindly retry after 15 mins");
 			}
-			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState);
+			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber,lState);
 			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
 					lTransactionChargeDetails.get("net_payable_amount").toString());
 			Date dateRequest = new Date();
@@ -5917,8 +5917,7 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderPaymentTransactionParamList.add(lSellerTdsLedgerMaster.getTdsAmount());
 			lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(dateRequest));
 
-			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction,
-					lOrderPaymentTransactionParamList);
+			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction, lOrderPaymentTransactionParamList);
 			if (lQueryStatus != 1)
 				throw new SystemException("1000", "Unable to intitiate payment transaction");
 
@@ -8220,7 +8219,6 @@ public class OrderServiceImpl implements IOrderService {
 	
 	private HashMap<String, OrderAmendmentDetails> getOrderAmendmentDetails(String pOrderId) throws SystemException {
 		HashMap<String, OrderAmendmentDetails> lOrderAmendmentDetailsMap = new HashMap<String, OrderAmendmentDetails>();
-		Boolean isAmendment = true;
 		try {
 			String lDelivreySlotQuery = QueryHelper.getQueryByName("get_order_amendment_details_by_ordernumber");
 			List<String> lInputParam = new ArrayList<String>();
@@ -8240,7 +8238,6 @@ public class OrderServiceImpl implements IOrderService {
 									&& "1".equalsIgnoreCase(lResultSet.get("seller_accepted").toString())
 									&& (lResultSet.get("is_amendment_accepted_by_buyer") == null
 											|| lResultSet.get("is_amendment_accepted_by_buyer").toString().equalsIgnoreCase(""))) {
-								isAmendment = false;
 								lOrderAmendmentDetails.setAmendmentStatus("Waiting for buyer approval");
 							} else {
 								if (lResultSet.get("is_amendment_accepted_by_buyer") != null

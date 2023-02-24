@@ -332,7 +332,6 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				if(lInputJson.has("threshold_limit")) {
 					lDataJSON.put("thresholdlimit", lInputJson.getString("threshold_limit"));
 				}
-
 				lRequestJSON.put("MERCHANTID", lInputJson.getString("merchant_id"));
 				lRequestJSON.put("data", lDataJSON);
 				lRequestJSON.put("BANKNAME", lInputJson.getString("bank_name"));
@@ -1050,4 +1049,5 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		}
 		return lResponse;
 	}
+
 }

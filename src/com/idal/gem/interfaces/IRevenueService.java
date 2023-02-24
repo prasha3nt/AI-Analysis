@@ -54,8 +54,6 @@ public interface IRevenueService {
 
 	public boolean sellerTdsTransactionStatusHandler(String pOrgId, String pReferenceNumber, String pStatus,
 			String pPaymentId, String pPanNumber, String pFinancialYear) throws SystemException;
-	
-	public boolean isPendingTransactionPresent(String pContractNumber) throws SystemException;
 
 	public boolean isTdsUploadPending(String pOrganizationId) throws Exception;
 	
@@ -64,4 +62,6 @@ public interface IRevenueService {
 	
 	public JSONObject insertTransactionEinvoiceData(Order pOrder, LMDataAccessObject pLMDataAccessObject)
 			throws JSONException, SystemException;
+	
+	public boolean isPendingTransactionPresent(String pContractNumber) throws SystemException;
 }

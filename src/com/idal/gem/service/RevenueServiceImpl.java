@@ -10,8 +10,6 @@ package com.idal.gem.service;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -36,7 +34,6 @@ import com.idal.gem.entities.SellerTdsLedgerMaster.SellerTdsLedgerMasterBuilder;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.tools.ConfigReader;
-import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.QueryHelper;
@@ -148,7 +145,6 @@ public class RevenueServiceImpl implements IRevenueService {
 
 			final LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 			final int lResult = lMDataAccessObject.executeUpdate(lSellerAmcLedgerQuery, lQueryParams);
-			
 			if(lResult == 0) {
 				throw new SystemException("101","Exception while creating amc details");
 			}
