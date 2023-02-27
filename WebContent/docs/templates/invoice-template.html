@@ -362,7 +362,7 @@
 							</#list>
 							<#assign flag = false>
 							<#list itemList as item>
-							<#if item.itemUQCCode?? && item.itemUQCCode !="">							
+							<#if item.itemUQCCode?? && item.itemUQCCode !="" && item.itemUQCCode !="Select">							
 							<td width='8%' style="border:1px solid black !important;padding:5px !important;">GST UQ Name</td>
 							<#assign colspanValue = colspanValue + 1>
 							<#assign flag = true>
@@ -385,7 +385,7 @@
 								<#if item.itemUom?? && item.itemUom !="">
 									<td style='border:1px solid black !important;padding:5px !important;'>${item.itemUom}</td>
 								</#if>
-								<#if item.itemUQCCode?? && item.itemUQCCode !="">								
+								<#if item.itemUQCCode?? && item.itemUQCCode !="" && item.itemUQCCode !="Select">								
 									<td style='border:1px solid black !important;padding:5px !important;'>${item.itemUQCCode}</td>
 								<#elseif flag>
 								<td style='border:1px solid black !important;padding:5px !important;'></td>
