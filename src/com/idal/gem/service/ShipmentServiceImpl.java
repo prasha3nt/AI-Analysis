@@ -5252,4 +5252,39 @@ public class ShipmentServiceImpl implements IShipmentService {
 		lResponse = Response.status(404);
 		return lResponse.build();
 	}
+	//GEMFMT-2432 starts
+	@Override
+	public JSONObject getUninvoicedShipmentDetails(String pOrganizationId) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getUninvoicedShipmentDetails : OrganizationId : %s", pOrganizationId);
+		JSONObject lResponse = new JSONObject();
+		try {
+			if(pOrganizationId != null && !pOrganizationId.isEmpty()) {
+				String lInvoiceAmountQuery = QueryHelper.getQueryByName("select_uninvoiced_shipment_by_organization_id");
+				List<String> lInputParamas = new ArrayList<>();
+				lInputParamas.add(pOrganizationId);
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lInvoiceAmountQuery,
+						lInputParamas);
+				
+				JSONArray dataList = new JSONArray();
+				if (CollectionUtils.isNotEmpty(lDataList)) {
+					for (HashMap<String, Object> lData : lDataList) {
+						JSONObject data = new JSONObject(lData);
+						dataList.put(data);
+					}
+					lResponse.put(WorkflowConstants.DATA, dataList);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.ERR_NO_DATA_AVAILABLE);
+				}
+			}
+		} catch(Exception e) {
+			LOGGER.fatal("Excpetion in getUninvoicedShipmentDetails : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+		return lResponse;
+	}
+	
 }

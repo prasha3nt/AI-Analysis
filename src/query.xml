@@ -1094,4 +1094,10 @@
 			SELECT shipment_number, totalvalue, service_accepted_data FROM shipment WHERE contract_number = ? AND consignee_arx_id = ?;
 	]]>
 	</query>
+	<!--GEMFMT-2432 -->
+	<query name="select_uninvoiced_shipment_by_organization_id">
+	<![CDATA[
+			SELECT b.contract_number, b.shipment_number, a.order_item_id, c.title, a.unitPriceValue, a.quantity, a.acceptedQty  FROM shipmentitem a INNER JOIN shipment b ON a.shipment_number = b.shipment_number INNER JOIN orderitem c ON a.order_item_id = c.id WHERE b.contract_number IN (SELECT contract_number FROM  `order` WHERE organization_id = ? AND wfStage != 'OrderCompleted' AND wfStage !='OrderRejected' AND wfStage != 'OrderCancelled' AND offering_type='goods') AND b.parentShipmentNumber = '-1';
+	]]>
+	</query>
 	</queries>

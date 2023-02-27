@@ -1264,5 +1264,26 @@ public class ShipmentService {
 		}
 	}
 	//GEMFMT-1517 end
+	
+	//GEMFMT-2432 Starts
+	@POST
+	@Path("/getUninvoicedShipmentDetails")
+	public String getUninvoicedShipmentDetails(String pOrganizationId) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxInvoiceAmountReached : %s", pOrganizationId);
 
+		JSONObject lResponse = new JSONObject();
+		try {
+			if (pOrganizationId != null && !pOrganizationId.isEmpty()) {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				lResponse = lShipmentService.getUninvoicedShipmentDetails(pOrganizationId);
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+			}
+		} catch (JSONException e) {
+			LOGGER.fatal("JSONException in ShipmentService getUninvoicedShipmentDetails :: ", e);
+		}
+		return lResponse.toString();
+	}
+	//GEMFMT-2432 ends
 }

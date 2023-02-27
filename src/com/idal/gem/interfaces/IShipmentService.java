@@ -103,4 +103,7 @@ public interface IShipmentService {
 			BigDecimal lTotalBaseCost, String lConsigneeArxId) throws JSONException, SystemException;
 	
 	public Response getSVCDocument(String pShipmentItemId);
+
+	//GEMFMT-2432
+	public JSONObject getUninvoicedShipmentDetails(String pOrganizationId) throws JSONException;
 }
