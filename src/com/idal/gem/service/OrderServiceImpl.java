@@ -8080,7 +8080,8 @@ public class OrderServiceImpl implements IOrderService {
 								return lResponse;
 							}
 						} else if (lDbOrder.getOffering_type()
-								.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)) {
+								.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES) || lDbOrder.getOffering_type()
+								.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_GOODS)) { //GEMPRODSUP-27272) 
 							lDbOrder.setRejectionReason("");
 							lDbOrder.setWfAction("paymentNotInitiate");
 							updateAndRoute(lDbOrder);
