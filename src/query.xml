@@ -1097,7 +1097,7 @@
 	<!--GEMFMT-2432 -->
 	<query name="select_uninvoiced_shipment_by_organization_id">
 	<![CDATA[
-			SELECT s.contract_number, oi.title, oi.id as orderItemId, max(si.expected_delivery_date) as expected_delivery_date, sum(si.quantity) as quantity, sum(si.acceptedQty) as acceptedQty, si.unitPriceValue, s.shipment_number, c.consignee_arx_id, c.consignee_name, c.consignee_address, c.consignee_city, c.consignee_state, c.consignee_zip FROM shipment s inner join shipmentitem si on si.shipment_number = s.shipment_number inner join orderitem oi on oi.id = si.order_item_id inner JOIN consignee c ON c.consignee_arx_id = s.consignee_arx_id WHERE s.contract_number IN 
+			SELECT s.contract_number, oi.title, oi.id as orderItemId, max(si.expected_delivery_date) as expected_delivery_date, sum(si.quantity) as quantity, (si.quantity - si.dispatchedQty) AS uninvoicedQty, si.unitPriceValue, s.shipment_number, c.consignee_arx_id, c.consignee_name, c.consignee_address, c.consignee_city, c.consignee_state, c.consignee_zip FROM shipment s inner join shipmentitem si on si.shipment_number = s.shipment_number inner join orderitem oi on oi.id = si.order_item_id inner JOIN consignee c ON c.consignee_arx_id = s.consignee_arx_id WHERE s.contract_number IN 
 	]]>
 	</query>
 	<query name="select_orders_by_organization_id">
