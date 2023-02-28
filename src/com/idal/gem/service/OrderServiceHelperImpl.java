@@ -10,6 +10,9 @@ package com.idal.gem.service;
 
 import java.io.File;
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -58,6 +61,7 @@ import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.QueryHelper;
+import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
 import com.idal.gem.tools.WorkflowConstants;
@@ -298,7 +302,38 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 		return lResponse;
 	}
-
+	
+	public List<String> getNoOfContractRecord(String pQuery) throws SystemException {
+		//int totalNoOfRecords = -1;
+		List<String> noOfOrders = new ArrayList<String>();
+		StringBuilder lQueryCount = new StringBuilder();
+		lQueryCount.append("select contract_number  from (");
+		lQueryCount.append(pQuery);
+		lQueryCount.append(") as A");
+		ResultSet lResultSet = null;
+		Connection lConnection = null;
+		try {
+			lConnection = ServiceUtil.getInstance().getConnection();
+			PreparedStatement stmt = lConnection.prepareStatement(lQueryCount.toString());
+			lResultSet = stmt.executeQuery();
+			while (lResultSet.next()) {
+				//totalNoOfRecords = lResultSet.getInt("totalNoOfRecords");
+				noOfOrders.add("'"+lResultSet.getString("contract_number")+"'");
+			}
+		} catch (Exception e) {
+			throw new SystemException("100", e);
+		} finally {
+			try {
+				if (lConnection != null) {
+					lConnection.close();
+					lConnection = null;
+				}
+			} catch (SQLException e) {
+				LOGGER.fatal("Unable to close connection in Get NoOfRecords", e);
+			}
+		}
+		return noOfOrders;
+	}
 	private Map<String, String> amendmentJsonValidator(JSONObject pAmendmentDetailsJSON) throws JSONException {
 		Map<String, String> lResultMap = new HashMap<>();
 		lResultMap.put("isValid", "true");
