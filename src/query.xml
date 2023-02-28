@@ -1097,7 +1097,12 @@
 	<!--GEMFMT-2432 -->
 	<query name="select_uninvoiced_shipment_by_organization_id">
 	<![CDATA[
-			SELECT b.contract_number, b.shipment_number, a.order_item_id, c.title, a.unitPriceValue, a.quantity, a.acceptedQty  FROM shipmentitem a INNER JOIN shipment b ON a.shipment_number = b.shipment_number INNER JOIN orderitem c ON a.order_item_id = c.id WHERE b.contract_number IN (SELECT contract_number FROM  `order` WHERE organization_id = ? AND wfStage != 'OrderCompleted' AND wfStage !='OrderRejected' AND wfStage != 'OrderCancelled' AND offering_type='goods') AND b.parentShipmentNumber = '-1';
+			SELECT s.contract_number, oi.title, oi.id as orderItemId, max(si.expected_delivery_date), sum(si.quantity), sum(si.acceptedQty), si.unitPriceValue, s.shipment_number, c.consignee_arx_id, c.consignee_name, c.consignee_address, c.consignee_city, c.consignee_state, c.consignee_zip FROM shipment s inner join shipmentitem si on si.shipment_number = s.shipment_number inner join orderitem oi on oi.id = si.order_item_id inner JOIN consignee c ON c.consignee_arx_id = s.consignee_arx_id WHERE s.contract_number IN 
+	]]>
+	</query>
+	<query name="select_orders_by_organization_id">
+	<![CDATA[
+			SELECT contract_number FROM `order` WHERE offering_type = 'goods' AND organization_id = ? AND wfStage not in ('OrderCompleted','OrderRejected','OrderCancelled');
 	]]>
 	</query>
 	</queries>

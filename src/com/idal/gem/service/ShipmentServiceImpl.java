@@ -23,6 +23,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -44,6 +45,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.google.gson.JsonObject;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.Amount;
@@ -5250,20 +5252,21 @@ public class ShipmentServiceImpl implements IShipmentService {
 		JSONObject lResponse = new JSONObject();
 		try {
 			if(pOrganizationId != null && !pOrganizationId.isEmpty()) {
-				String lInvoiceAmountQuery = QueryHelper.getQueryByName("select_uninvoiced_shipment_by_organization_id");
+				String lContractNumbersQuery = QueryHelper.getQueryByName("select_orders_by_organization_id");
 				List<String> lInputParamas = new ArrayList<>();
 				lInputParamas.add(pOrganizationId);
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lInvoiceAmountQuery,
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lContractNumbersQuery,
 						lInputParamas);
-				
+
 				JSONArray dataList = new JSONArray();
 				if (CollectionUtils.isNotEmpty(lDataList)) {
 					for (HashMap<String, Object> lData : lDataList) {
 						JSONObject data = new JSONObject(lData);
 						dataList.put(data);
 					}
-					lResponse.put(WorkflowConstants.DATA, dataList);
+					JSONArray lResultData = this.getShipmentDetails(dataList);
+					lResponse.put(WorkflowConstants.DATA, lResultData);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
@@ -5278,4 +5281,45 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 	
+	private JSONArray getShipmentDetails(JSONArray pDataList) throws JSONException, SystemException {
+		String lUninvoicedShipmentPartialQuery = QueryHelper.getQueryByName("select_uninvoiced_shipment_by_organization_id");
+		final StringBuilder lUninvoicedShipmentQuery = new StringBuilder(50);
+		lUninvoicedShipmentQuery.append(lUninvoicedShipmentPartialQuery);
+		LocalDate lCurrentDate = LocalDate.now();
+		
+		
+		final StringBuilder lFetchContractNumberQuery = new StringBuilder(50);
+		lFetchContractNumberQuery.append("(");
+		String lContractNumber = "";
+		for (int i = 0; i < pDataList.length(); i++) {
+			    JSONObject lData = pDataList.getJSONObject(i);
+			    lFetchContractNumberQuery.append("'");
+				lContractNumber = lData.optString("contract_number");
+				lFetchContractNumberQuery.append(lContractNumber);
+				if(i == pDataList.length()-1) {
+					lFetchContractNumberQuery.append("'");
+				}
+				else {
+				lFetchContractNumberQuery.append("',");
+				}
+			}
+		lFetchContractNumberQuery.append(") ");
+		lUninvoicedShipmentQuery.append(lFetchContractNumberQuery);
+		lUninvoicedShipmentQuery.append("AND s.parentShipmentNumber = ? and si.expected_delivery_date < ? and si.dispatchedQty < si.quantity group by s.contract_number, oi.id, oi.title, si.unitPriceValue, c.consignee_arx_id, s.shipment_number;");
+		
+		List<String> lInputParamas = new ArrayList<>();
+		lInputParamas.add("-1");
+		lInputParamas.add(lCurrentDate.plusDays(60).toString());
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lUninvoicedShipmentQuery.toString(),
+				lInputParamas);
+		JSONArray dataList = new JSONArray();
+		if (CollectionUtils.isNotEmpty(lDataList)) {
+			for (HashMap<String, Object> lData : lDataList) {
+				JSONObject data = new JSONObject(lData);
+				dataList.put(data);
+			}
+		}
+		return dataList;
+	}
 }
