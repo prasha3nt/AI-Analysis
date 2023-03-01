@@ -953,10 +953,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lShipment.add(pShipment.getCreateOn());// createdOn 
 			lShipment.add(pShipment.getLastUpdatedOn()); // LastUpdated On
 			lShipment.add(pShipment.getSeller_invoice_document_path());
-			File lFile = new File(pShipment.getSeller_invoice_document_path());
-			if(!lFile.exists()) {
-				logger.fatal("ShipmentServiceImpl :: shipmentDispatch:: File not present at " + pShipment.getSeller_invoice_document_path());
-			}
 			lShipment.add(pShipment.getSeller_shipment_invoice_doc_name());
 			lShipment.add(pShipment.getVendorGstinStatus());
 			lShipment.add(pShipment.getTredsSellerEligible());
@@ -1145,6 +1141,13 @@ public class ShipmentServiceImpl implements IShipmentService {
 			/* END Changes for Integration with India Post - GEMFMT-1804 */
 			
 			lResponse = updateAndRoute(pShipment);			
+			
+			File lFile = new File(pShipment.getSeller_invoice_document_path());
+			if(!lFile.exists()) {
+				logger.fatal("ShipmentServiceImpl :: shipmentDispatch:: File not present at :: Order_number() :: " +
+						pShipment.getOrder_number()+ " :: Shipment number :: " + shipmentNumber + " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
+			}
+			
 			lResponse.put("gemInvoiceNo", lGemInvoiceNumber);
 			/* START Changes for Integration with India Post - GEMFMT-1804 */
 			if(isIndiaPostBookingSuccess && CollectionUtils.isNotEmpty(trackingIds)) {
@@ -2113,10 +2116,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 			}
 			//GEMFMT-2180
-			File lFile = new File(pShipment.getSeller_invoice_document_path());
-			if(!lFile.exists()) {
-				logger.fatal("ShipmentServiceImpl :: generateShipmentPreview:: File not present at " + pShipment.getSeller_invoice_document_path());
-			}
 			String templatePath = ConfigReader.getProperty("INVOICE_TEMPLATE_PATH");
 			File invoiceTemplateFile = new File(templatePath);
 			String tempString = "";
