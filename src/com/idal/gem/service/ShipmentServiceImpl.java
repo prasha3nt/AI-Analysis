@@ -22,6 +22,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -5281,32 +5282,39 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 	
-	private JSONArray getShipmentDetails(JSONArray pDataList) throws JSONException, SystemException {
-		String lUninvoicedShipmentPartialQuery = QueryHelper.getQueryByName("select_uninvoiced_shipment_by_organization_id");
+	private JSONArray getShipmentDetails(JSONArray pDataList) throws JSONException, SystemException, ParseException {
+		String lUninvoicedShipmentPartialQuery = QueryHelper
+				.getQueryByName("select_uninvoiced_shipment_by_organization_id");
 		final StringBuilder lUninvoicedShipmentQuery = new StringBuilder(50);
 		lUninvoicedShipmentQuery.append(lUninvoicedShipmentPartialQuery);
 		LocalDate lCurrentDate = LocalDate.now();
-		
-		
+		String lFormattedOrderDate;
+		SimpleDateFormat lOrderDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+
+		Boolean lIsDataUpdated = true;
+		String lOrderDate = "";
+		HashMap<String, String> lOrderDateMap = new HashMap<>();
 		final StringBuilder lFetchContractNumberQuery = new StringBuilder(50);
 		lFetchContractNumberQuery.append("(");
 		String lContractNumber = "";
 		for (int i = 0; i < pDataList.length(); i++) {
-			    JSONObject lData = pDataList.getJSONObject(i);
-			    lFetchContractNumberQuery.append("'");
-				lContractNumber = lData.optString("contract_number");
-				lFetchContractNumberQuery.append(lContractNumber);
-				if(i == pDataList.length()-1) {
-					lFetchContractNumberQuery.append("'");
-				}
-				else {
+			JSONObject lData = pDataList.getJSONObject(i);
+			lFetchContractNumberQuery.append("'");
+			lContractNumber = lData.optString("contract_number");
+			lOrderDate = lData.optString("order_date");
+			lOrderDateMap.put(lContractNumber, lOrderDate);
+			lFetchContractNumberQuery.append(lContractNumber);
+			if (i == pDataList.length() - 1) {
+				lFetchContractNumberQuery.append("'");
+			} else {
 				lFetchContractNumberQuery.append("',");
-				}
 			}
+		}
 		lFetchContractNumberQuery.append(") ");
 		lUninvoicedShipmentQuery.append(lFetchContractNumberQuery);
-		lUninvoicedShipmentQuery.append("AND s.parentShipmentNumber = ? and si.expected_delivery_date < ? and si.dispatchedQty < si.quantity group by s.contract_number, oi.id, oi.title, si.unitPriceValue, c.consignee_arx_id, s.shipment_number;");
-		
+		lUninvoicedShipmentQuery.append(
+				"AND s.parentShipmentNumber = ? and si.expected_delivery_date < ? and si.dispatchedQty < si.quantity group by s.contract_number, oi.id, oi.title, si.unitPriceValue, c.consignee_arx_id, s.shipment_number;");
+
 		List<String> lInputParamas = new ArrayList<>();
 		lInputParamas.add("-1");
 		lInputParamas.add(lCurrentDate.plusDays(60).toString());
@@ -5317,6 +5325,17 @@ public class ShipmentServiceImpl implements IShipmentService {
 		if (CollectionUtils.isNotEmpty(lDataList)) {
 			for (HashMap<String, Object> lData : lDataList) {
 				JSONObject data = new JSONObject(lData);
+				if (lOrderDateMap.containsKey(data.optString("contract_number"))) {
+					lFormattedOrderDate = new SimpleDateFormat("dd-MM-yyyy").format(lOrderDateFormat
+							.parse(lOrderDateMap.get(data.optString("contract_number")).replace(".0", "")));
+					data.put("order_date", lFormattedOrderDate);
+				}
+				// Dummy data
+				if (data.optString("contract_number").equals("GEMC-511687769790315")
+						|| data.optString("contract_number").equals("GEMC-511687785131976")) {
+					lIsDataUpdated = false;
+				}
+				data.put("isDataUpdated", lIsDataUpdated);
 				dataList.put(data);
 			}
 		}
