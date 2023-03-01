@@ -361,12 +361,18 @@
 							<#if item.itemUom?? && item.itemUom !="">
 							<td width='10%' style="border:1px solid black !important;padding:5px !important;">Measurement Unit</td>
 							<#assign colspanValue = colspanValue + 1>
+							<#break>
 							</#if>
-							<#if item.itemUQCCode?? && item.itemUQCCode !="">							
+							</#list>
+							<#assign flag = false>
+							<#list itemList as item>
+							<#if item.itemUQCCode?? && item.itemUQCCode !="" && item.itemUQCCode !="Select">							
 							<td width='8%' style="border:1px solid black !important;padding:5px !important;">GST UQ Name</td>
 							<#assign colspanValue = colspanValue + 1>
-							</#if>
+							<#assign flag = true>
 							<#break>
+							</#if>
+							
 							</#list>
 							<td width='9%' style='border:1px solid black !important;padding:5px !important;'>Supplied Qty</td>
 							<td width='14%' style='border:1px solid black !important;padding:5px !important;'>Unit Price</td>
@@ -383,8 +389,10 @@
 								<#if item.itemUom?? && item.itemUom !="">
 									<td style='border:1px solid black !important;padding:5px !important;'>${item.itemUom}</td>
 								</#if>
-								<#if item.itemUQCCode?? && item.itemUQCCode !="">
+								<#if item.itemUQCCode?? && item.itemUQCCode !="" && item.itemUQCCode !="Select">								
 									<td style='border:1px solid black !important;padding:5px !important;'>${item.itemUQCCode}</td>
+								<#elseif flag>
+								<td style='border:1px solid black !important;padding:5px !important;'></td>
 								</#if>
 								<td style='border:1px solid black !important;padding:5px !important;'>${item.suppliedQty}</td>
 								<td style='border:1px solid black !important;padding:5px !important;'>Rs. ${item.unitPrice}</td>							
