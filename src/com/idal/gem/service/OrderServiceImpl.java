@@ -10478,4 +10478,93 @@ public class OrderServiceImpl implements IOrderService {
 		}
 		return response;
 	}
+	
+	public JSONObject updatePendingOrder(String pOrderDetails) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in updatePendingOrder :: pOrderDetails :: " + pOrderDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		List<String> lQueryParams = new ArrayList<String>();
+		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+		TransactionManager lTransactionManager = new TransactionManager();
+		try {
+			lTransactionManager.begin();
+			JSONObject lOrderDetails = new JSONObject(pOrderDetails);
+			String lQuery = QueryHelper.getQueryByName("insert_bulk_order_update");
+			if(lOrderDetails != null ||  lOrderDetails.length() != 0) {
+				if( lOrderDetails.has("contract_number") && StringUtils.isNotBlank(lOrderDetails.getString("contract_number")) 
+						&& lOrderDetails.getString("contract_number") != JSONObject.NULL) {
+					lQueryParams.add(lOrderDetails.getString("contract_number"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Contract number not found");
+					return lResponse;
+				}
+				if( lOrderDetails.has("parent_shipment") && StringUtils.isNotBlank(lOrderDetails.getString("parent_shipment")) 
+						&& lOrderDetails.getString("contract_number") != JSONObject.NULL) {
+					lQueryParams.add(lOrderDetails.getString("parent_shipment"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "parent shipment number not found"); // we can also fetch this from getOrder
+					return lResponse;
+				}
+				if( lOrderDetails.has("order_type") && StringUtils.isNotBlank(lOrderDetails.getString("order_type")) 
+						&& lOrderDetails.getString("contract_number") != JSONObject.NULL) {
+					lQueryParams.add(lOrderDetails.getString("order_type"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order type not found");
+					return lResponse;
+				}
+				JSONObject lOrderUpdateDetails = new JSONObject(); // Details provided by seller for updating order
+				lOrderUpdateDetails.put("pending_shipment_status", lOrderDetails.optString("pending_shipment_status"));
+				lOrderUpdateDetails.put("qty_accepted_by_buyer", lOrderDetails.optString("qty_accepted_by_buyer"));
+				lOrderUpdateDetails.put("invoice_date", lOrderDetails.optString("invoice_date"));
+				lOrderUpdateDetails.put("accepted_qty_invoice_amount", lOrderDetails.optString("accepted_qty_invoice_amount"));
+				lOrderUpdateDetails.put("received_payment_amount", lOrderDetails.optString("received_payment_amount"));
+				lOrderUpdateDetails.put("received_payment_date", lOrderDetails.optString("received_payment_date"));
+				lOrderUpdateDetails.put("payment_proof_doc", lOrderDetails.optString("payment_proof_doc"));
+				lOrderUpdateDetails.put("balance_qty_status", lOrderDetails.optString("balance_qty_status"));
+				lOrderUpdateDetails.put("comments", lOrderDetails.optString("comments"));
+				lQueryParams.add(lOrderUpdateDetails.toString());
+
+				if( lOrderDetails.has("reason") && StringUtils.isNotBlank(lOrderDetails.getString("reason")) 
+							&& lOrderDetails.getString("contract_number") != JSONObject.NULL) { // need to check if reason is mandatory or not?
+					lQueryParams.add(lOrderDetails.getString("reason"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "reason not found");
+					return lResponse;
+				}
+				int lAddedRow = lMDataAccessObject.executeUpdate(lQuery, lQueryParams);
+				if (lAddedRow == 1) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Details saved successfully");
+				} else {
+					throw new SystemException("Error while inserting data in 'bulk_order_update' table", new Throwable());
+				}
+				lTransactionManager.commit();
+			}
+
+		} catch (Exception e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+				LOGGER.fatal("Exception in updatePendingOrder :: ", e);
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSON Exception in updatePendingOrder :: ", e);
+			}
+			finally {
+				try {
+					lTransactionManager.rollback();
+				} catch(Exception e1) {
+					LOGGER.fatal("Failed to rollback transaction in updatePendingOrder", e);
+				}
+			}
+		}
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("leaving updatePendingOrder :: lResponse :: " + lResponse);
+		
+		return lResponse;
+	}
 }

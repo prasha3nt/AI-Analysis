@@ -1105,4 +1105,9 @@
 			SELECT contract_number, createOn as order_date FROM `order` WHERE offering_type = 'goods' AND organization_id = ? AND wfStage not in ('OrderCompleted','OrderRejected','OrderCancelled');
 	]]>
 	</query>
+	<query name="insert_bulk_order_update">
+	<![CDATA[
+			INSERT INTO `bulk_order_update` ( `contract_number`, `parent_shipment`, `order_type`, `order_details`, `reason`, `createdOn`, `lastUpdatedOn`) VALUES (?,?,?,?,?,now(),now());
+	]]>
+	</query>
 	</queries>

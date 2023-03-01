@@ -1740,4 +1740,31 @@ public class OrderService {
 		return lResponse.toString();
 	}
 	/* END changes for E-Invoice functionality - GEMFMT-2301 */
+	
+	/* START changes for GEMFMT-2432 */
+	@POST
+	@Path("/updatePendingOrder")
+	public String updatePendingOrder(String pOrderDetails) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in fetchStateCode with value " + pOrderDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			IOrderService lOrderService = new OrderServiceImpl();
+			lResponse = lOrderService.updatePendingOrder(pOrderDetails);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in updatePendingOrder : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in updatePendingOrder : ", e1);
+			}
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving updatePendingOrder with response " + lResponse.toString());
+		}
+		return lResponse.toString();
+	}
+	/* END changes for GEMFMT-2432 */
 }
