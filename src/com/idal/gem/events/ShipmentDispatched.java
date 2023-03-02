@@ -281,7 +281,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					lJsonCgst.put("currency", lShipment.getTotal().getCurrency());
 	
 					JSONObject lJsonSgst = new JSONObject();
-					lJsonSgst.put("value", lShipmentItem.getSGST());
+					lJsonSgst.put("value", lShipmentItem.getB_sgst());
 					lJsonSgst.put("currency", lShipment.getTotal().getCurrency());
 	
 					JSONObject lJsonIgst = new JSONObject();
@@ -977,7 +977,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lJsonCgst.put("currency", lShipment.getTotal().getCurrency());
 
 				JSONObject lJsonSgst = new JSONObject();
-				lJsonSgst.put("value", lShipmentItem.getSGST());
+				lJsonSgst.put("value", lShipmentItem.getB_sgst());
 				lJsonSgst.put("currency", lShipment.getTotal().getCurrency());
 
 				JSONObject lJsonIgst = new JSONObject();
