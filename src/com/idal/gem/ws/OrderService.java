@@ -1766,5 +1766,34 @@ public class OrderService {
 		}
 		return lResponse.toString();
 	}
+	
+	@POST
+	@Path("/getPendingCracOrders")
+	public String getPendingCracOrders(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getPendingCracOrders");
+		JSONObject lResponse = new JSONObject();
+		JSONArray lResponseArray = new JSONArray();
+			try {
+				IOrderService orderSrv = new OrderServiceImpl();
+				lResponseArray = orderSrv.getPendingCracOrders(pRequest);
+				if (lResponseArray != null && lResponseArray.length() > 0) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put("data", lResponseArray);
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data not found");
+				}
+			} catch (Exception ex) {
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					LOGGER.fatal("JSONException in OrderService getOrders " + e.getMessage());
+				}
+				LOGGER.fatal("Exception in getOrder :: ", ex);
+			}
+		LoggerUtility.printDebugLog(LOGGER, "leaving getOrders");
+		return lResponse.toString();
+	}
 	/* END changes for GEMFMT-2432 */
 }

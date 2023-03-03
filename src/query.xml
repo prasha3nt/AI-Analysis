@@ -1115,4 +1115,15 @@
 			SELECT contract_number, orderItemId, order_details FROM bulk_order_update WHERE contract_number = ? AND orderItemId = ? and consignee_arx_id =?;
 	]]>
 	</query>
+	<query name="get_pending_crac_orders">
+	<![CDATA[
+			SELECT s.contract_number, s.shipment_number, s.consignee_arx_id, c.consignee_name, oi.id, oi.title, oi.quantity, oi.totalValue, o.createOn 
+			FROM shipment s 
+			INNER JOIN `order` o ON o.contract_number = s.contract_number
+			INNER JOIN consignee c ON c.contract_number = s.contract_number
+			INNER JOIN shipmentitem si ON si.shipment_number = s.shipment_number 
+			INNER JOIN orderitem oi on oi.id = si.order_item_id 
+			WHERE o.organization_id = ? AND s.parentShipmentNumber <> '-1' AND s.prc_id IS NULL AND s.crac_id IS NULL; 
+	]]>
+	</query>
 	</queries>

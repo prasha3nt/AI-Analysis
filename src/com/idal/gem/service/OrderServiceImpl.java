@@ -10567,4 +10567,47 @@ public class OrderServiceImpl implements IOrderService {
 		
 		return lResponse;
 	}
+	
+	public JSONArray getPendingCracOrders(String pRequest) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getPendingCracOrders");
+		}
+		JSONArray lResponseList = new JSONArray();
+		JSONObject lResponse = new JSONObject();
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		JSONObject lRequestJson = null;
+		String lOrganisationId = null;
+		try {
+			if(pRequest != null && !pRequest.isEmpty()) {
+				lRequestJson = new JSONObject(pRequest);
+			}
+			if(lRequestJson != null && lRequestJson.has("organization_id")){
+				lOrganisationId = lRequestJson.getString("organization_id");
+			}
+			String lQuery = QueryHelper.getQueryByName("get_pending_crac_orders");
+			List<String> lParamList = new ArrayList<>();
+			lParamList.add(lOrganisationId);
+			List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lQuery, lParamList);
+			if (StringUtils.isNotEmpty(listResult)) {
+				for (HashMap<String, Object> lResultRow : listResult) {
+					lResponse.put("contractNumber", lResultRow.get("contract_number"));
+					lResponse.put("shipmentNumber", lResultRow.get("shipment_number"));
+					lResponse.put("consigneeArxId", lResultRow.get("consignee_arx_id"));
+					lResponse.put("consigneeName", lResultRow.get("consignee_name"));
+					lResponse.put("orderItemId", lResultRow.get("id"));
+					lResponse.put("orderItemTitle", lResultRow.get("title"));
+					lResponse.put("totalQuantity", lResultRow.get("quantity"));
+					lResponse.put("totalValue", lResultRow.get("totalValue"));
+					lResponse.put("createOn", lResultRow.get("createOn"));
+					lResponseList.put(lResponse);
+				}
+			}		
+		} catch (SystemException | JSONException e) {
+			e.printStackTrace();
+		}
+		
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("leaving getPendingCracOrders :: lResponse :: " + lResponse);
+		return lResponseList;
+	}
 }

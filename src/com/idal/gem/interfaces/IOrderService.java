@@ -57,6 +57,8 @@ public interface IOrderService {
 	public JSONObject cancelOrder(Order pOrder);
 
 	public JSONObject adhocRoute(Order pOrderDetails);
+	
+	public JSONArray getPendingCracOrders(String pRequest);
 
 	public Order getOrderOrNull(String pOrderNumber);
 
