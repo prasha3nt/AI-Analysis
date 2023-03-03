@@ -1110,4 +1110,9 @@
 			INSERT INTO `bulk_order_update` ( `contract_number`, `parent_shipment`, `order_type`, `order_details`, `reason`, `createdOn`, `lastUpdatedOn`) VALUES (?,?,?,?,?,now(),now());
 	]]>
 	</query>
+	<query name="select_view_details_by_order_item_id">
+	<![CDATA[
+			SELECT contract_number, orderItemId, order_details FROM bulk_order_update WHERE contract_number = ? AND orderItemId = ? and consignee_arx_id =?;
+	]]>
+	</query>
 	</queries>

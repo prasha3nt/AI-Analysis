@@ -106,4 +106,6 @@ public interface IShipmentService {
 
 	//GEMFMT-2432
 	public JSONObject getUninvoicedShipmentDetails(String pOrganizationId) throws JSONException;
+
+	public JSONObject getViewShipmentDetails(String lContractNumber, String lOrderItemId, String lConsigneeArxId) throws JSONException;
 }

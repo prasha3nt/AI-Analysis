@@ -5341,4 +5341,35 @@ public class ShipmentServiceImpl implements IShipmentService {
 		}
 		return dataList;
 	}
+	
+	@Override
+	public JSONObject getViewShipmentDetails(String pContractNumber, String pOrderItemId, String pConsigneeArxId) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getViewShipmentDetails : OrderItemId : %s", pOrderItemId);
+		JSONObject lResponse = new JSONObject();
+		try {
+				String lViewDataQuery = QueryHelper.getQueryByName("select_view_details_by_order_item_id");
+				List<String> lInputParamas = new ArrayList<>();
+				lInputParamas.add(pContractNumber);
+				lInputParamas.add(pOrderItemId);
+				lInputParamas.add(pConsigneeArxId);
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lViewDataQuery,
+						lInputParamas);
+					
+					if(CollectionUtils.isNotEmpty(lDataList)) {
+					JSONObject data = new JSONObject(lDataList.get(0));
+				
+					lResponse.put(WorkflowConstants.DATA, data);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.ERR_NO_DATA_AVAILABLE);
+				}
+		} catch(Exception e) {
+			LOGGER.fatal("Excpetion in getViewShipmentDetails : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+		return lResponse;
+	}
 }

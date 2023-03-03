@@ -1293,5 +1293,36 @@ public class ShipmentService {
 		}
 		return lResponse.toString();
 	}
+	
+	@POST
+	@Path("/getViewShipmentDetails")
+	public String getViewShipmentDetails(String pInputJson) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getUninvoicedShipmentDetails : %s", pInputJson);
+
+		JSONObject lResponse = new JSONObject();
+		try {
+			if (pInputJson != null && !pInputJson.isEmpty()) {
+				JSONObject lInputJson = new JSONObject(pInputJson);
+				String lContractNumber = lInputJson.optString("contract_number");
+				String lOrderItemId = lInputJson.optString("orderItemId");
+				String lConsigneeArxId = lInputJson.optString("consignee_arx_id");
+
+				if (lContractNumber != null && !lContractNumber.isEmpty() && lOrderItemId != null
+						&& !lOrderItemId.isEmpty() && lConsigneeArxId != null && !lConsigneeArxId.isEmpty()) {
+					IShipmentService lShipmentService = new ShipmentServiceImpl();
+					lResponse = lShipmentService.getViewShipmentDetails(lContractNumber, lOrderItemId, lConsigneeArxId);
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+			}
+		} catch (JSONException e) {
+			LOGGER.fatal("JSONException in ShipmentService getViewShipmentDetails :: ", e);
+		}
+		return lResponse.toString();
+	}
 	//GEMFMT-2432 ends
 }
