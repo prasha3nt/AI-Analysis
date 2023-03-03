@@ -2844,10 +2844,11 @@ public class OrderServiceImpl implements IOrderService {
 		HashMap<String, OrderItem> lOrderItems = new HashMap<String, OrderItem>();
 		StringBuilder lStrBuilderQuery = new StringBuilder();
 		try {
-			lStrBuilderQuery.append("select  A.*,B.*,C.*,D.*,A.start_date as order_start_date, A.end_date as order_end_date,A.totalValue as orderTotalValue,A.offering_type as orderOfferingType,B.offering_type as itemOfferingType,"
-					+ "A.version as order_version,B.version as order_item_version,A.totalCurrency as orderTotalCurrency,B.totalValue as itemTotalValue,B.totalCurrency as itemTotalCurrency,"
-					+ "B.quantity as itemQuantity,(select count(*) as total_no_consignee from consignee where contract_number=A.contract_number) as total_no_consignee"
-					+ " from ("+pOrderQuery+" ORDER by confirmed_at DESC LIMIT "+pStartNumber+","+pNoOfRecords+") A ");
+			lStrBuilderQuery.append(
+					"select  A.*,B.*,C.*,D.*,A.start_date as order_start_date, A.end_date as order_end_date,A.totalValue as orderTotalValue,A.offering_type as orderOfferingType,B.offering_type as itemOfferingType,"
+							+ "A.version as order_version,B.version as order_item_version,A.totalCurrency as orderTotalCurrency,B.totalValue as itemTotalValue,B.totalCurrency as itemTotalCurrency,"
+							+ "B.quantity as itemQuantity,(select count(*) as total_no_consignee from consignee where contract_number=A.contract_number) as total_no_consignee,A.order_source as order_source"
+							+ " from (" + pOrderQuery + " ) A ");
 			lStrBuilderQuery.append("INNER JOIN orderItem B ON A.contract_number = B.contract_number ");
 			lStrBuilderQuery.append("INNER JOIN buyer C ON A.contract_number = C.contract_number ");
 			lStrBuilderQuery.append("INNER JOIN seller D ON A.contract_number = D.contract_number ");
@@ -2944,7 +2945,9 @@ public class OrderServiceImpl implements IOrderService {
 					if (lOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1) {
 						lOrder.setRemainingExpireDuration("-1");
 					} else {
-						lOrder.setRemainingExpireDuration(this.getRemainingHoursByDate(lOrder.getCreateOn()));
+						if(null != lOrder.getCreateOn()) {
+							lOrder.setRemainingExpireDuration(this.getRemainingHoursByDate(lOrder.getCreateOn()));
+						}
 					}
 					lOrder.setIsSlabWiseTcApplicable(lResultSet.getString("is_slab_wise_tc_applicable"));
 					lOrder.setNewContractEndDate((lResultSet.getTimestamp("new_contract_end_date")));
