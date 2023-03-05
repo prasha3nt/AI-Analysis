@@ -1107,7 +1107,7 @@
 	</query>
 	<query name="insert_bulk_order_update">
 	<![CDATA[
-			INSERT INTO `bulk_order_update` ( `contract_number`, `parent_shipment`, `order_type`, `order_details`, `reason`, `createdOn`, `lastUpdatedOn`) VALUES (?,?,?,?,?,now(),now());
+			INSERT INTO `bulk_order_update` ( `contract_number`, `parent_shipment`, `order_item_id`, `consignee_arx_id`, `order_type`, `order_details`, `reason`, `createdOn`, `lastUpdatedOn`) VALUES (?,?,?,?,?,?,?,now(),now());
 	]]>
 	</query>
 	<query name="select_view_details_by_order_item_id">

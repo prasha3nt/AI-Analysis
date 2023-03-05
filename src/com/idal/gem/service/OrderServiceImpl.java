@@ -10501,15 +10501,31 @@ public class OrderServiceImpl implements IOrderService {
 					return lResponse;
 				}
 				if( lOrderDetails.has("parent_shipment") && StringUtils.isNotBlank(lOrderDetails.getString("parent_shipment")) 
-						&& lOrderDetails.getString("contract_number") != JSONObject.NULL) {
+						&& lOrderDetails.getString("parent_shipment") != JSONObject.NULL) {
 					lQueryParams.add(lOrderDetails.getString("parent_shipment"));
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "parent shipment number not found"); // we can also fetch this from getOrder
 					return lResponse;
 				}
+				if( lOrderDetails.has("order_item_id") && StringUtils.isNotBlank(lOrderDetails.getString("order_item_id")) 
+						&& lOrderDetails.getString("order_item_id") != JSONObject.NULL) {
+					lQueryParams.add(lOrderDetails.getString("order_item_id"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "parent shipment number not found"); // we can also fetch this from getOrder
+					return lResponse;
+				}
+				if( lOrderDetails.has("consignee_arx_id") && StringUtils.isNotBlank(lOrderDetails.getString("consignee_arx_id")) 
+						&& lOrderDetails.getString("consignee_arx_id") != JSONObject.NULL) {
+					lQueryParams.add(lOrderDetails.getString("consignee_arx_id"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "parent shipment number not found"); // we can also fetch this from getOrder
+					return lResponse;
+				}
 				if( lOrderDetails.has("order_type") && StringUtils.isNotBlank(lOrderDetails.getString("order_type")) 
-						&& lOrderDetails.getString("contract_number") != JSONObject.NULL) {
+						&& lOrderDetails.getString("order_type") != JSONObject.NULL) {
 					lQueryParams.add(lOrderDetails.getString("order_type"));
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -10529,7 +10545,7 @@ public class OrderServiceImpl implements IOrderService {
 				lQueryParams.add(lOrderUpdateDetails.toString());
 
 				if( lOrderDetails.has("reason") && StringUtils.isNotBlank(lOrderDetails.getString("reason")) 
-							&& lOrderDetails.getString("contract_number") != JSONObject.NULL) { // need to check if reason is mandatory or not?
+							&& lOrderDetails.getString("reason") != JSONObject.NULL) { // need to check if reason is mandatory or not?
 					lQueryParams.add(lOrderDetails.getString("reason"));
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
