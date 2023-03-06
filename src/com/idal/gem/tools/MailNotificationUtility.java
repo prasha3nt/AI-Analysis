@@ -1795,8 +1795,8 @@ public class MailNotificationUtility {
 					payloadData.put("service_provider_remarks", "");
 				} else {
 					lAdditionalDetails = new JSONObject(pOrder.getAdditionalDetails());
-					if(lAdditionalDetails.has("buyer_remark")){
-						payloadData.put("service_provider_remarks", lAdditionalDetails.get("buyer_remark"));
+					if(lAdditionalDetails.has("seller_remark")){
+						payloadData.put("service_provider_remarks", lAdditionalDetails.get("seller_remark"));
 					}else
 						payloadData.put("service_provider_remarks", "");
 				}
