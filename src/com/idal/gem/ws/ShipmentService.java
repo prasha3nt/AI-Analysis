@@ -1281,11 +1281,11 @@ public class ShipmentService {
 					IShipmentService lShipmentService = new ShipmentServiceImpl();
 					lResponse = lShipmentService.getUninvoicedShipmentDetails(lOrganizationId);
 				} else {
-					lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 				}
 			} else {
-				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 			}
 		} catch (JSONException e) {
@@ -1312,11 +1312,11 @@ public class ShipmentService {
 					IShipmentService lShipmentService = new ShipmentServiceImpl();
 					lResponse = lShipmentService.getViewShipmentDetails(lContractNumber, lOrderItemId, lConsigneeArxId);
 				} else {
-					lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 				}
 			} else {
-				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 			}
 		} catch (JSONException e) {
