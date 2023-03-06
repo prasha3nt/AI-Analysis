@@ -501,11 +501,11 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				}
 			}
 			lOrderService.updateOrderItems(lOrder);
-			if (lOrder.getWfAction() == null || !(lOrder.getWfAction().equals("fullfillmentInProgress"))) {
+			if (lOrder.getWfAction() == null || !(lOrder.getWfAction().equals("fullfillmentInProgress") && !lOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.WFSTATUS_WATING_FOR_INVOCING_POST_CANCELLATION))) {
 				lOrder.setWfAction("fullfillmentInProgress");
 				IOrderService lOrderServiceImpl = new OrderServiceImpl();
 				lOrderServiceImpl.updateAndRoute(lOrder);
-			} else {
+			} else if (!lOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.WFSTATUS_WATING_FOR_INVOCING_POST_CANCELLATION)){
 				IOrderService lOrderServiceImpl = new OrderServiceImpl();
 				lOrderServiceImpl.updateOrder(lOrder);
 			}
