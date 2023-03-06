@@ -33,9 +33,11 @@ import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ServiceBillingCycle;
 import com.idal.gem.entities.Shipment;
 import com.idal.gem.exception.SystemException;
+import com.idal.gem.interfaces.IOemService;
 import com.idal.gem.interfaces.IServicesService;
 import com.idal.gem.interfaces.IShipmentService;
 import com.idal.gem.interfaces.IWorkflowEvent;
+import com.idal.gem.service.OemServiceImpl;
 import com.idal.gem.service.ServicesServiceImpl;
 import com.idal.gem.service.ShipmentServiceImpl;
 import com.idal.gem.tools.AESUtility;
@@ -1323,6 +1325,21 @@ public class ShipmentService {
 			LOGGER.fatal("JSONException in ShipmentService getViewShipmentDetails :: ", e);
 		}
 		return lResponse.toString();
+	}
+	
+	@GET
+	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
+	@Path("/getPdfForbulkPayment/{bulkPaymentId}")
+	public Response getPdfForbulkPayment(@PathParam("bulkPaymentId") String bulkPaymentId) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getPdfForbulkPayment : %s", bulkPaymentId);
+		try {
+			IShipmentService lShipmentService = new ShipmentServiceImpl();
+			return lShipmentService.getPdfForbulkPayment(bulkPaymentId);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in getPdfForbulkPayment : ", e);
+			ResponseBuilder lResponse = Response.noContent();
+			return lResponse.build();
+		}
 	}
 	//GEMFMT-2432 ends
 }

@@ -108,4 +108,8 @@ public interface IShipmentService {
 	public JSONObject getUninvoicedShipmentDetails(String pOrganizationId) throws JSONException;
 
 	public JSONObject getViewShipmentDetails(String lContractNumber, String lOrderItemId, String lConsigneeArxId) throws JSONException;
+
+	public Response getPdfForbulkPayment(String bulkPaymentId);
+
+	
 }

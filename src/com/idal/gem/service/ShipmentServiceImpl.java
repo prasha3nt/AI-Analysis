@@ -5359,30 +5359,26 @@ public class ShipmentServiceImpl implements IShipmentService {
 					if(CollectionUtils.isNotEmpty(lDataList)) {
 					JSONObject data = new JSONObject(lDataList.get(0));
 					JSONObject resultData = new JSONObject();
+					resultData.put("id",
+							EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(
+									data.get("id").toString(),
+									ConfigReader.getProperty("FMT_SECRET_KEY"))));
 					resultData.put("contract_number", data.optString("contract_number"));
 					resultData.put("order_item_id", data.optString("order_item_id"));
 					resultData.put("reason", data.optString("reason"));
 					String order_details=data.optString("order_details");
 					JSONObject convertJsonObj = new JSONObject(order_details);
-					if(convertJsonObj.has("received_payment_amount")){
-						resultData.put("received_payment_amount", convertJsonObj.get("received_payment_amount"));
-					}if(convertJsonObj.has("comments")){
-						resultData.put("comments", convertJsonObj.get("comments"));
-					}if(convertJsonObj.has("pending_shipment_status")){
-						resultData.put("pending_shipment_status", convertJsonObj.get("pending_shipment_status"));
-					}if(convertJsonObj.has("payment_proof_doc")){
-						resultData.put("payment_proof_doc", convertJsonObj.get("payment_proof_doc"));
-					}if(convertJsonObj.has("balance_qty_status")){
-						resultData.put("balance_qty_status", convertJsonObj.get("balance_qty_status"));
-					}if(convertJsonObj.has("received_payment_date")){
-						resultData.put("received_payment_date", convertJsonObj.get("received_payment_date"));
-					}if(convertJsonObj.has("accepted_qty_invoice_amount")){
-						resultData.put("accepted_qty_invoice_amount", convertJsonObj.get("accepted_qty_invoice_amount"));
-					}if(convertJsonObj.has("qty_accepted_by_buyer")){
-						resultData.put("qty_accepted_by_buyer", convertJsonObj.get("qty_accepted_by_buyer"));
-					}if(convertJsonObj.has("invoice_date")){
-						resultData.put("invoice_date", convertJsonObj.get("invoice_date"));
-					}
+						resultData.put("received_payment_amount", convertJsonObj.optString("received_payment_amount"));
+				
+						resultData.put("comments", convertJsonObj.optString("comments"));
+						resultData.put("pending_shipment_status", convertJsonObj.optString("pending_shipment_status"));
+						resultData.put("payment_proof_doc", convertJsonObj.optString("payment_proof_doc"));
+						resultData.put("balance_qty_status", convertJsonObj.optString("balance_qty_status"));
+						resultData.put("received_payment_date", convertJsonObj.optString("received_payment_date"));
+					
+						resultData.put("accepted_qty_invoice_amount", convertJsonObj.optString("accepted_qty_invoice_amount"));
+						resultData.put("qty_accepted_by_buyer", convertJsonObj.optString("qty_accepted_by_buyer"));
+						resultData.put("invoice_date", convertJsonObj.optString("invoice_date"));
 					lResponse.put(WorkflowConstants.DATA, resultData);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else {
@@ -5395,5 +5391,48 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 		}
 		return lResponse;
+	}
+	
+	@Override
+	public Response getPdfForbulkPayment(String pBulkPaymentId) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getPdfForbulkPayment : %s", pBulkPaymentId);
+		ResponseBuilder lResponse;
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		String bulkPaymentOrderPath="";
+		try {
+			final String lBulkPaymentId = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pBulkPaymentId),
+					ConfigReader.getProperty("FMT_SECRET_KEY"));
+			final String lBulkPayementDocumentQuery = QueryHelper
+					.getQueryByName("select_bulk_payment_path_by_id");
+			final List<String> lQueryParam = new ArrayList<>();
+			lQueryParam.add(lBulkPaymentId);
+			final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lBulkPayementDocumentQuery,
+					lQueryParam);
+			if (StringUtils.isNotEmpty(lDataList)) {
+				final HashMap<String, Object> lResultRow = lDataList.get(0);
+				if (lResultRow.get("order_details") != null) {
+					JSONObject convertJsonObj = new JSONObject(lResultRow.get("order_details").toString());
+					if(convertJsonObj.has("payment_proof_doc")){
+						bulkPaymentOrderPath=convertJsonObj.getString("payment_proof_doc");
+					}
+					//final String lTDSRequestDocPath = lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH).toString();
+					if (StringUtils.isNotBlank(bulkPaymentOrderPath)) {
+						final File lPdfFile = new File(bulkPaymentOrderPath);
+						final boolean isFileExists = lPdfFile.exists();
+						if (isFileExists) {
+							lResponse = Response.ok((Object) lPdfFile);
+							lResponse.header(LiteralConstants.CONTENT_DISPOSITION, "attachment; " + lPdfFile);
+							return lResponse.build();
+						}
+					}
+				}
+			}
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in getPdfForbulkPayment :: ", e);
+			lResponse = Response.serverError();
+			return lResponse.build();
+		}
+		lResponse = Response.status(404);
+		return lResponse.build();
 	}
 }

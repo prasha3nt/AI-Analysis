@@ -1112,7 +1112,7 @@
 	</query>
 	<query name="select_view_details_by_order_item_id">
 	<![CDATA[
-			SELECT contract_number, order_item_id,reason, order_details FROM bulk_order_update WHERE contract_number = ? AND order_item_id = ? and consignee_arx_id =?;
+			SELECT id,contract_number, order_item_id,reason, order_details FROM bulk_order_update WHERE contract_number = ? AND order_item_id = ? and consignee_arx_id =?;
 	]]>
 	</query>
 	<query name="get_pending_crac_orders">
@@ -1126,4 +1126,10 @@
 			WHERE o.organization_id = ? AND s.parentShipmentNumber <> '-1' AND s.prc_id IS NULL AND s.crac_id IS NULL; 
 	]]>
 	</query>
+	<query name="select_bulk_payment_path_by_id">
+	<![CDATA[
+			select order_details from bulk_order_update where id=?; 
+	]]>
+	</query>
+	
 	</queries>
