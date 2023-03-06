@@ -1,38 +1,20 @@
 package com.polaris.tools;
 
-import org.json.JSONArray;
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 import com.idal.gem.entities.Order;
-import com.idal.gem.entities.Shipment;
-import com.idal.gem.entities.WorkflowConfig;
 import com.idal.gem.events.GeneratePaymentReceipt;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IWorkflowEvent;
-import com.idal.gem.mq.MessageProducerUtility;
 import com.idal.gem.service.OrderServiceImpl;
-import com.idal.gem.service.ShipmentServiceImpl;
-import com.idal.gem.ws.OrderService;
-
-import java.io.BufferedReader;
-import java.io.DataOutputStream;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UnsupportedEncodingException;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
 /*import org.apache.commons.io.IOUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -58,132 +40,10 @@ public class TestJava<R> {
 	public static Integer i1;
 	//comment by risha
 	public static void main(String args[]) throws SystemException, JSONException {
-		IOrderService impl = new OrderServiceImpl();
-		Order lOrder = impl.getOrderOrNull("GEMC-511687763875035");
-		IWorkflowEvent lEvent = new GeneratePaymentReceipt();
-		lEvent.execute(lOrder);
-		//		String lWorkflowConfig = "{\"StageCaption\": \"Order Placed\",\"StatusCaption\": \"Order Placed\",\"WFStage\": \"OrderPlaced\",\"WFStatus\": \"OrderPlaced\",\"Project\": \"GEMOrder\",\"lEntryEvents\": [{\"Name\":\"GenerateInvoice\",\"Sync\":\"Y\"},{\"Name\":\"ShipmentDispatched\",\"Sync\":\"N\"}],\"ruleType\" : \"script\",\"exitBean\": \"\",\"Expression\" : \"if(entity.buying_mode == 'DA' || entity.buying_mode == 'RA' || entity.buying_mode == 'Tender'){return ['OrderAccepted','OrderAccepted'];}else {return ['OrderPlaced','WaitingForSellerConfirmation']; }\"}";
-//		
-//		try 
-//		{
-//			
-//			
-//			JSONObject objInRecipients = new JSONObject();
-//			objInRecipients.put("firstName", "");
-//			objInRecipients.put("lastName", "");
-//			objInRecipients.put("mobileNumber", "");
-//			objInRecipients.put("userNo", "");
-//			objInRecipients.put("emailId", "");
-//			
-//			JSONArray recipients = new JSONArray();
-//			recipients.put(objInRecipients);
-//			
-//			JSONObject objInMainArray = new JSONObject();
-//			objInMainArray.put("recipients", recipients);
-//			objInMainArray.put("recipientCategory", "GEM");
-//			
-//			JSONArray recepientArray = new JSONArray();
-//			recepientArray.put(objInMainArray);
-//			
-//			
-//			JSONObject payLoadData = new JSONObject();
-//			
-//			payLoadData.put("product_title", "");
-//			payLoadData.put("product_title", "");
-//			payLoadData.put("buyer_name", "");
-//			payLoadData.put("order_create_date", "");
-//			
-//			
-//			JSONObject dataToSend = new JSONObject();
-//			
-//			dataToSend.put("correlationId", "123124");
-//			dataToSend.put("eventId", "1002");
-//			dataToSend.put("notificationData", payLoadData);
-//			dataToSend.put("recipientDetails", recepientArray);
-//			dataToSend.put("referenceNumber", "");
-//			dataToSend.put("initiatingAppId", "");
-//			dataToSend.put("initiatingUser", "");
-//			
-//			System.out.println(dataToSend);
-//		} 
-//		catch (Exception e) 
-//		{
-//			// TODO Auto-generated catch block
-//			e.printStackTrace();
-//		}
-//		
-//		
-//
-//		Gson lgson = new Gson();
-//		WorkflowConfig lWrkflowConfig = lgson.fromJson(lWorkflowConfig,WorkflowConfig.class);
-//		System.out.println("1235");
-//		/*
-//		List<String> lList = new ArrayList<String>(Arrays.asList(new String[]{"A","B","C","D"}));
-//		for(String item :lList){
-//			if("D".equals(item))
-//				lList.add("E");
-//		}
-//		System.out.println(lList);
-//			int i2;
-//			i2=i1;
-//			System.out.println(i1 + "-" + i2);
-//*/		/*
-//		Thread t = new MyThread(){
-//			public void run(){
-//				System.out.println("test");
-//			}
-//		};
-//		t.start();
-//*/		/*try{
-//			throw new RuntimeException();
-//		}catch(Throwable e){
-//			System.out.println("A");
-//		}finally{
-//			System.out.println("B");
-//		}*/
-//		/*
-//		 * String lOrder = TestJava.fetchOrderfromDB("1010");
-//		 * System.out.println("-----"); System.out.println(lOrder);
-//		 * System.out.println("-----");
-//		 */
-//		/*
-//		 * List<Order> lOrderList = TestJava.fetchOrdersfromDB();
-//		 * System.out.println("-----"); JSONObject response = new JSONObject();
-//		 * JSONArray returnArrayObj = new JSONArray(); Type listType = new
-//		 * TypeToken<List<Order>>() {}.getType(); Gson lgson = new
-//		 * GsonBuilder().setDateFormat(WorkflowConstants.DATE_FORMAT).create();
-//		 * String orderStr = lgson.toJson(lOrderList, listType); JSONArray
-//		 * lJsonArray = new JSONArray(orderStr); response.put("responseCode",
-//		 * "SUCCESS"); response.put("totalNoOfRecords","2");
-//		 * response.put("data", lJsonArray); response.put("NoOfRecords",
-//		 * returnArrayObj.length()); System.out.println(response);
-//		 */
-//		// System.out.println(StringUtils.convertEntityToJson(lOrderList,
-//		// lOrderList.getClass()));
-//
-//		// TestJava.generateInvoicePDF("248100-5");
-//		// System.out.psrintln("-----");
-//		// TestJava.selectQueryExample();
-//		// TestJava.insertQueryExample();
-//		// System.out.println(TestJava.generateInvoiceHtmlText());
-//		//TestJava.addOrderToSolr();
-//
-//	}
-//public static void runMQExample(){
-//	try {
-//		ArrayList<Object> message=new ArrayList<>();
-//		message.add("sendEmail");
-//		Shipment lShipment = new Shipment();
-//		lShipment.setNumber("123");
-//		message.add(lShipment);
-//		MessageProducerUtility.sendMessage(message);
-//
-//	} catch (Exception e) {
-//		// TODO Auto-generated catch block
-//		e.printStackTrace();
-//	}
-
-}
+		JSONObject obj = new JSONObject();
+		obj.put("abcd", "1");
+		System.out.println();
+	}
 	public static void generateInvoice(){
 		IOrderService impl = new OrderServiceImpl();
 		Order lOrder = impl.getOrderOrNull("GEMC-511687763875035");

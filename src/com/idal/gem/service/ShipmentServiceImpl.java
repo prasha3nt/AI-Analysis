@@ -5358,8 +5358,32 @@ public class ShipmentServiceImpl implements IShipmentService {
 					
 					if(CollectionUtils.isNotEmpty(lDataList)) {
 					JSONObject data = new JSONObject(lDataList.get(0));
-				
-					lResponse.put(WorkflowConstants.DATA, data);
+					JSONObject resultData = new JSONObject();
+					resultData.put("contract_number", data.optString("contract_number"));
+					resultData.put("order_item_id", data.optString("order_item_id"));
+					resultData.put("reason", data.optString("reason"));
+					String order_details=data.optString("order_details");
+					JSONObject convertJsonObj = new JSONObject(order_details);
+					if(convertJsonObj.has("received_payment_amount")){
+						resultData.put("received_payment_amount", convertJsonObj.get("received_payment_amount"));
+					}if(convertJsonObj.has("comments")){
+						resultData.put("comments", convertJsonObj.get("comments"));
+					}if(convertJsonObj.has("pending_shipment_status")){
+						resultData.put("pending_shipment_status", convertJsonObj.get("pending_shipment_status"));
+					}if(convertJsonObj.has("payment_proof_doc")){
+						resultData.put("payment_proof_doc", convertJsonObj.get("payment_proof_doc"));
+					}if(convertJsonObj.has("balance_qty_status")){
+						resultData.put("balance_qty_status", convertJsonObj.get("balance_qty_status"));
+					}if(convertJsonObj.has("received_payment_date")){
+						resultData.put("received_payment_date", convertJsonObj.get("received_payment_date"));
+					}if(convertJsonObj.has("accepted_qty_invoice_amount")){
+						resultData.put("accepted_qty_invoice_amount", convertJsonObj.get("accepted_qty_invoice_amount"));
+					}if(convertJsonObj.has("qty_accepted_by_buyer")){
+						resultData.put("qty_accepted_by_buyer", convertJsonObj.get("qty_accepted_by_buyer"));
+					}if(convertJsonObj.has("invoice_date")){
+						resultData.put("invoice_date", convertJsonObj.get("invoice_date"));
+					}
+					lResponse.put(WorkflowConstants.DATA, resultData);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);

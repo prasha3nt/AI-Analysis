@@ -1112,7 +1112,7 @@
 	</query>
 	<query name="select_view_details_by_order_item_id">
 	<![CDATA[
-			SELECT contract_number, orderItemId, order_details FROM bulk_order_update WHERE contract_number = ? AND orderItemId = ? and consignee_arx_id =?;
+			SELECT contract_number, order_item_id,reason, order_details FROM bulk_order_update WHERE contract_number = ? AND order_item_id = ? and consignee_arx_id =?;
 	]]>
 	</query>
 	<query name="get_pending_crac_orders">
