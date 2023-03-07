@@ -26,6 +26,7 @@ import javax.ws.rs.core.Response.ResponseBuilder;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -34,10 +35,12 @@ import com.idal.gem.entities.ServiceBillingCycle;
 import com.idal.gem.entities.Shipment;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOemService;
+import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IServicesService;
 import com.idal.gem.interfaces.IShipmentService;
 import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.service.OemServiceImpl;
+import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.service.ServicesServiceImpl;
 import com.idal.gem.service.ShipmentServiceImpl;
 import com.idal.gem.tools.AESUtility;
@@ -1340,6 +1343,60 @@ public class ShipmentService {
 			ResponseBuilder lResponse = Response.noContent();
 			return lResponse.build();
 		}
+	}
+	
+	@POST
+	@Path("/updatePendingOrder")
+	public String updatePendingOrder(String pOrderDetails) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in fetchStateCode with value " + pOrderDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			IShipmentService lShipmentService = new ShipmentServiceImpl();
+			lResponse = lShipmentService.updatePendingOrder(pOrderDetails);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in updatePendingOrder : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in updatePendingOrder : ", e1);
+			}
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Leaving updatePendingOrder with response " + lResponse.toString());
+		}
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/getPendingCracOrders")
+	public String getPendingCracOrders(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getPendingCracOrders");
+		JSONObject lResponse = new JSONObject();
+		JSONArray lResponseArray = new JSONArray();
+			try {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				lResponseArray = lShipmentService.getPendingCracOrders(pRequest);
+				if (lResponseArray != null && lResponseArray.length() > 0) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put("data", lResponseArray);
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data not found");
+				}
+			} catch (Exception ex) {
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					LOGGER.fatal("JSONException in OrderService getOrders " + e.getMessage());
+				}
+				LOGGER.fatal("Exception in getOrder :: ", ex);
+			}
+		LoggerUtility.printDebugLog(LOGGER, "leaving getOrders");
+		return lResponse.toString();
 	}
 	//GEMFMT-2432 ends
 }

@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 
 import javax.ws.rs.core.Response;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -104,12 +105,17 @@ public interface IShipmentService {
 	
 	public Response getSVCDocument(String pShipmentItemId);
 
-	//GEMFMT-2432
+	//GEMFMT-2432 starts
 	public JSONObject getUninvoicedShipmentDetails(String pOrganizationId) throws JSONException;
 
 	public JSONObject getViewShipmentDetails(String lContractNumber, String lOrderItemId, String lConsigneeArxId) throws JSONException;
 
 	public Response getPdfForbulkPayment(String bulkPaymentId);
+
+	public JSONObject updatePendingOrder(String pOrderDetails);
+
+	public JSONArray getPendingCracOrders(String pRequest);
+	//GEMFMT-2432 ends
 
 	
 }

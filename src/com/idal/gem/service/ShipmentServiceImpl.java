@@ -5458,4 +5458,164 @@ public class ShipmentServiceImpl implements IShipmentService {
 		lResponse = Response.status(404);
 		return lResponse.build();
 	}
+	
+	public JSONObject updatePendingOrder(String pOrderDetails) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in updatePendingOrder :: pOrderDetails :: " + pOrderDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		List<String> lQueryParams = new ArrayList<String>();
+		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+		TransactionManager lTransactionManager = new TransactionManager();
+		try {
+			lTransactionManager.begin();
+			JSONObject lOrderDetails = new JSONObject(pOrderDetails);
+			String lQuery = QueryHelper.getQueryByName("insert_bulk_order_update");
+			if(lOrderDetails != null ||  lOrderDetails.length() != 0) {
+				if( lOrderDetails.has("contract_number") && StringUtils.isNotBlank(lOrderDetails.getString("contract_number")) 
+						&& lOrderDetails.getString("contract_number") != JSONObject.NULL) {
+					lQueryParams.add(lOrderDetails.getString("contract_number"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Contract number not found");
+					return lResponse;
+				}
+				if( lOrderDetails.has("parent_shipment") && StringUtils.isNotBlank(lOrderDetails.getString("parent_shipment")) 
+						&& lOrderDetails.getString("parent_shipment") != JSONObject.NULL) {
+					lQueryParams.add(lOrderDetails.getString("parent_shipment"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "parent shipment number not found"); // we can also fetch this from getOrder
+					return lResponse;
+				}
+				if( lOrderDetails.has("order_item_id") && StringUtils.isNotBlank(lOrderDetails.getString("order_item_id")) 
+						&& lOrderDetails.getString("order_item_id") != JSONObject.NULL) {
+					lQueryParams.add(lOrderDetails.getString("order_item_id"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "parent shipment number not found"); // we can also fetch this from getOrder
+					return lResponse;
+				}
+				if( lOrderDetails.has("consignee_arx_id") && StringUtils.isNotBlank(lOrderDetails.getString("consignee_arx_id")) 
+						&& lOrderDetails.getString("consignee_arx_id") != JSONObject.NULL) {
+					lQueryParams.add(lOrderDetails.getString("consignee_arx_id"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "parent shipment number not found"); // we can also fetch this from getOrder
+					return lResponse;
+				}
+				if( lOrderDetails.has("order_type") && StringUtils.isNotBlank(lOrderDetails.getString("order_type")) 
+						&& lOrderDetails.getString("order_type") != JSONObject.NULL) {
+					lQueryParams.add(lOrderDetails.getString("order_type"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order type not found");
+					return lResponse;
+				}
+				JSONObject lOrderUpdateDetails = new JSONObject(); // Details provided by seller for updating order
+				lOrderUpdateDetails.put("pending_shipment_status", lOrderDetails.optString("pending_shipment_status"));
+				lOrderUpdateDetails.put("qty_accepted_by_buyer", lOrderDetails.optString("qty_accepted_by_buyer"));
+				lOrderUpdateDetails.put("invoice_date", lOrderDetails.optString("invoice_date"));
+				lOrderUpdateDetails.put("accepted_qty_invoice_amount", lOrderDetails.optString("accepted_qty_invoice_amount"));
+				lOrderUpdateDetails.put("received_payment_amount", lOrderDetails.optString("received_payment_amount"));
+				lOrderUpdateDetails.put("received_payment_date", lOrderDetails.optString("received_payment_date"));
+				lOrderUpdateDetails.put("payment_proof_doc", lOrderDetails.optString("payment_proof_doc"));
+				lOrderUpdateDetails.put("balance_qty_status", lOrderDetails.optString("balance_qty_status"));
+				lOrderUpdateDetails.put("comments", lOrderDetails.optString("comments"));
+				lQueryParams.add(lOrderUpdateDetails.toString());
+
+				if( lOrderDetails.has("reason") && StringUtils.isNotBlank(lOrderDetails.getString("reason")) 
+							&& lOrderDetails.getString("reason") != JSONObject.NULL) { // need to check if reason is mandatory or not?
+					lQueryParams.add(lOrderDetails.getString("reason"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "reason not found");
+					return lResponse;
+				}
+				int lAddedRow = lMDataAccessObject.executeUpdate(lQuery, lQueryParams);
+				if (lAddedRow == 1) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Details saved successfully");
+				} else {
+					throw new SystemException("Error while inserting data in 'bulk_order_update' table", new Throwable());
+				}
+				lTransactionManager.commit();
+			}
+
+		} catch (Exception e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+				LOGGER.fatal("Exception in updatePendingOrder :: ", e);
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSON Exception in updatePendingOrder :: ", e);
+			}
+			finally {
+				try {
+					lTransactionManager.rollback();
+				} catch(Exception e1) {
+					LOGGER.fatal("Failed to rollback transaction in updatePendingOrder", e);
+				}
+			}
+		}
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("leaving updatePendingOrder :: lResponse :: " + lResponse);
+		
+		return lResponse;
+	}
+	
+	public JSONArray getPendingCracOrders(String pRequest) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getPendingCracOrders");
+		}
+		JSONArray lResponseList = new JSONArray();
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		JSONObject lRequestJson = null;
+		String lOrganisationId = null;
+		Boolean lIsDataUpdated = false;
+		try {
+			if(pRequest != null && !pRequest.isEmpty()) {
+				lRequestJson = new JSONObject(pRequest);
+			}
+			if(lRequestJson != null && lRequestJson.has("organization_id")){
+				lOrganisationId = lRequestJson.getString("organization_id");
+			}
+			String lQuery = QueryHelper.getQueryByName("get_pending_crac_orders");
+			List<String> lParamList = new ArrayList<>();
+			lParamList.add(lOrganisationId);
+			List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lQuery, lParamList);
+			if (StringUtils.isNotEmpty(listResult)) {
+				for (HashMap<String, Object> lResultRow : listResult) {
+					JSONObject lResponse = new JSONObject();
+					lResponse.put("contractNumber", lResultRow.get("contract_number"));
+					lResponse.put("shipmentNumber", lResultRow.get("shipment_number"));
+					lResponse.put("consigneeArxId", lResultRow.get("consignee_arx_id"));
+					lResponse.put("consigneeName", lResultRow.get("consignee_name"));
+					lResponse.put("orderItemId", lResultRow.get("id"));
+					lResponse.put("orderItemTitle", lResultRow.get("title"));
+					lResponse.put("totalQuantity", lResultRow.get("quantity"));
+					lResponse.put("totalValue", lResultRow.get("totalValue"));
+					lResponse.put("createOn", lResultRow.get("createOn"));
+					lResponse.put("gemInvoiceNo", lResultRow.get("gemInvoiceNo"));
+					lResponse.put("cracDate", lResultRow.get("crac_date"));
+					lResponse.put("cracQty", lResultRow.get("crac_qty"));
+					if (lResultRow.containsKey("contract_number") && lResultRow.get("contract_number") != null
+							&& !lResultRow.get("contract_number").toString().isEmpty() && lResultRow.containsKey("consignee_arx_id") && lResultRow.get("consignee_arx_id") != null
+									&& !lResultRow.get("consignee_arx_id").toString().isEmpty() && lResultRow.containsKey("id") && lResultRow.get("id") != null
+											&& !lResultRow.get("id").toString().isEmpty()) {
+						lIsDataUpdated = this.isOrderUpdated(lResultRow.get("contract_number").toString(),
+								lResultRow.get("consignee_arx_id").toString(), lResultRow.get("id").toString());
+					}
+					lResponse.put("isDataUpdated", lIsDataUpdated);
+					lResponseList.put(lResponse);
+				}
+			}		
+		} catch (SystemException | JSONException e) {
+			e.printStackTrace();
+		}
+		
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("leaving getPendingCracOrders :: lResponse :: " + lResponseList);
+		return lResponseList;
+	}
 }

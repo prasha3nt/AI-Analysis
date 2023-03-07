@@ -58,8 +58,6 @@ public interface IOrderService {
 
 	public JSONObject adhocRoute(Order pOrderDetails);
 	
-	public JSONArray getPendingCracOrders(String pRequest);
-
 	public Order getOrderOrNull(String pOrderNumber);
 
 	public JSONObject createServiceLog(ServiceLog pSericeLog);
@@ -146,6 +144,4 @@ public interface IOrderService {
 	
 	public JSONObject updateAndRouteOrder(Order pOrder) throws SystemException, JSONException;
 	
-	public JSONObject updatePendingOrder(String pOrderDetails);
-
 }
