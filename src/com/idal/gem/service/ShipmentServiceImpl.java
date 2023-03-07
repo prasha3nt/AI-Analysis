@@ -5391,7 +5391,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 				
 						resultData.put("comments", convertJsonObj.optString("comments"));
 						resultData.put("pending_shipment_status", convertJsonObj.optString("pending_shipment_status"));
-						resultData.put("payment_proof_doc", convertJsonObj.optString("payment_proof_doc"));
+						if(StringUtils.isNotBlank(convertJsonObj.optString("payment_proof_doc"))) {
+							resultData.put("payment_proof_doc", true);	
+						}else {
+							resultData.put("payment_proof_doc", false);
+						}
 						resultData.put("balance_qty_status", convertJsonObj.optString("balance_qty_status"));
 						resultData.put("received_payment_date", convertJsonObj.optString("received_payment_date"));
 					
