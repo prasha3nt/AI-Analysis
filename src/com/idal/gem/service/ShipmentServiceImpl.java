@@ -5291,7 +5291,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		String lFormattedOrderDate;
 		SimpleDateFormat lOrderDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
-		Boolean lIsDataUpdated = true;
+		Boolean lIsDataUpdated = false;
 		String lOrderDate = "";
 		HashMap<String, String> lOrderDateMap = new HashMap<>();
 		final StringBuilder lFetchContractNumberQuery = new StringBuilder(50);
@@ -5330,16 +5330,35 @@ public class ShipmentServiceImpl implements IShipmentService {
 							.parse(lOrderDateMap.get(data.optString("contract_number")).replace(".0", "")));
 					data.put("order_date", lFormattedOrderDate);
 				}
-				// Dummy data
-				if (data.optString("contract_number").equals("GEMC-511687769790315")
-						|| data.optString("contract_number").equals("GEMC-511687785131976")) {
-					lIsDataUpdated = false;
+				if (data.has("contract_number") && data.get("contract_number") != null
+						&& !JSONUtility.isValueBlank(data, "contract_number") && data.has("consignee_arx_id")
+						&& data.get("consignee_arx_id") != null && !JSONUtility.isValueBlank(data, "consignee_arx_id")
+						&& data.has("orderItemId") && data.get("orderItemId") != null
+						&& !JSONUtility.isValueBlank(data, "orderItemId")) {
+					lIsDataUpdated = this.isOrderUpdated(data.optString("contract_number"),
+							data.optString("consignee_arx_id"), data.optString("orderItemId"));
 				}
 				data.put("isDataUpdated", lIsDataUpdated);
 				dataList.put(data);
 			}
 		}
 		return dataList;
+	}
+	
+	private Boolean isOrderUpdated(String pContractNumber, String pConsigneeArxId, String pOrderitemId) throws SystemException {
+		Boolean lOderUpdated = false;
+		String lUpdatedOrderQuery = QueryHelper.getQueryByName("select_order_updated");
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<String> lInputParamas = new ArrayList<>();
+		lInputParamas.add(pContractNumber);
+		lInputParamas.add(pConsigneeArxId);
+		lInputParamas.add(pOrderitemId);
+		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lUpdatedOrderQuery,
+				lInputParamas);
+		if(CollectionUtils.isNotEmpty(lDataList) && lDataList.get(0).get("contract_number").equals(pContractNumber) ) {
+			lOderUpdated = true;
+		}
+		return lOderUpdated;
 	}
 	
 	@Override

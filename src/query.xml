@@ -1131,5 +1131,10 @@
 			select order_details from bulk_order_update where id=?; 
 	]]>
 	</query>
+	<query name="select_order_updated">
+	<![CDATA[
+			SELECT contract_number FROM bulk_order_update WHERE contract_number = ? AND consignee_arx_id = ? AND order_item_id = ? ;
+	]]>
+	</query>	
 	
 	</queries>
