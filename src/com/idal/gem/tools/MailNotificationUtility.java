@@ -1789,7 +1789,17 @@ public class MailNotificationUtility {
 
 			try {
 				JSONObject payloadData = new JSONObject();
+				JSONObject lAdditionalDetails = null;
 				payloadData.put("contract_number", pOrder.getContract().getNumber());
+				if (StringUtils.isEmpty(pOrder.getAdditionalDetails())) {
+					payloadData.put("service_provider_remarks", "");
+				} else {
+					lAdditionalDetails = new JSONObject(pOrder.getAdditionalDetails());
+					if(lAdditionalDetails.has("seller_remark")){
+						payloadData.put("service_provider_remarks", lAdditionalDetails.get("seller_remark"));
+					}else
+						payloadData.put("service_provider_remarks", "");
+				}
 				sendMail(payloadData, getRecipientArray(pOrder, WorkflowConstants.BUYER),
 						WorkflowConstants.ORDER_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_EMAIL_TO_BUYER_FOR_SERVICE_EVENT_ID,
 						WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER,

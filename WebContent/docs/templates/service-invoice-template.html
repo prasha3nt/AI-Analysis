@@ -304,17 +304,6 @@
 									</tr>
 									<tr style='border:1px solid black !important;'>
 										<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
-											Uber Discount/ Adjustment<br />
-											
-											Other Adjustments<br />
-										</td>
-										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
-											Rs. ${item.cracDeduction}<br />
-											
-											Rs. ${item.uberOtherAdjustments}<br />
-									</tr>
-									<tr style='border:1px solid black !important;'>
-										<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
 											<#if item.itemTaxableAmount?? && item.itemTaxableAmount !="">
 												Uber Service Fee Taxable Amount<br />
 											</#if>
@@ -414,6 +403,17 @@
 												Rs. ${item.driverFeeTotal}<br />
 											</#if>
 										</td>
+									</tr>
+									<tr style='border:1px solid black !important;'>
+										<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
+											Uber Discount/ Adjustment<br />
+											
+											Other Adjustments<br />
+										</td>
+										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
+											Rs. ${item.cracDeduction}<br />
+											
+											Rs. ${item.uberOtherAdjustments}<br />
 									</tr>
 								<#else>
 									<!--GEMFMT-1787 ends-->

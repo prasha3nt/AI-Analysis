@@ -281,7 +281,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					lJsonCgst.put("currency", lShipment.getTotal().getCurrency());
 	
 					JSONObject lJsonSgst = new JSONObject();
-					lJsonSgst.put("value", lShipmentItem.getSGST());
+					lJsonSgst.put("value", lShipmentItem.getB_sgst());
 					lJsonSgst.put("currency", lShipment.getTotal().getCurrency());
 	
 					JSONObject lJsonIgst = new JSONObject();
@@ -501,17 +501,11 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				}
 			}
 			lOrderService.updateOrderItems(lOrder);
-			if (lOrder.getWfAction() == null || (!lOrder.getWfAction().equals("fullfillmentInProgress") && (!lOrder.getWfAction().equals(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE) &&
-					!lOrder.getWfAction().equals(WorkflowConstants.WFACTION_FORCE_CANCELLATION_REQUEST_BY_BUYER_FOR_SERVICE)))) {
+			if (lOrder.getWfAction() == null || !(lOrder.getWfAction().equals("fullfillmentInProgress") && !lOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.WFSTATUS_WATING_FOR_INVOCING_POST_CANCELLATION))) {
 				lOrder.setWfAction("fullfillmentInProgress");
 				IOrderService lOrderServiceImpl = new OrderServiceImpl();
 				lOrderServiceImpl.updateAndRoute(lOrder);
-			}else if(lOrder.getWfAction() != null && (lOrder.getWfAction().equals(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE)|| 
-					(lOrder.getWfAction().equals(WorkflowConstants.WFACTION_FORCE_CANCELLATION_REQUEST_BY_BUYER_FOR_SERVICE)))) {//GEMFMT-2285
-				lOrder.setWfAction(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
-				IOrderService lOrderServiceImpl = new OrderServiceImpl();
-				lOrderServiceImpl.updateAndRoute(lOrder);
-			}else {
+			} else if (!lOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.WFSTATUS_WATING_FOR_INVOCING_POST_CANCELLATION)){
 				IOrderService lOrderServiceImpl = new OrderServiceImpl();
 				lOrderServiceImpl.updateOrder(lOrder);
 			}
@@ -977,7 +971,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lJsonCgst.put("currency", lShipment.getTotal().getCurrency());
 
 				JSONObject lJsonSgst = new JSONObject();
-				lJsonSgst.put("value", lShipmentItem.getSGST());
+				lJsonSgst.put("value", lShipmentItem.getB_sgst());
 				lJsonSgst.put("currency", lShipment.getTotal().getCurrency());
 
 				JSONObject lJsonIgst = new JSONObject();
