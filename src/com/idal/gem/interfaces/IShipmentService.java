@@ -9,6 +9,7 @@
 package com.idal.gem.interfaces;
 
 import java.math.BigDecimal;
+import java.text.ParseException;
 
 import javax.ws.rs.core.Response;
 
@@ -114,7 +115,7 @@ public interface IShipmentService {
 
 	public JSONObject updatePendingOrder(String pOrderDetails);
 
-	public JSONArray getPendingCracOrders(String pRequest);
+	public JSONArray getPendingCracOrders(String pRequest) throws ParseException;
 	//GEMFMT-2432 ends
 
 	

@@ -5317,7 +5317,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 		List<String> lInputParamas = new ArrayList<>();
 		lInputParamas.add("-1");
-		lInputParamas.add(lCurrentDate.plusDays(60).toString());
+		lInputParamas.add(lCurrentDate.minusDays(Long.parseLong(ConfigReader.getProperty("BULK_UPLOAD_CUTOFF_DAYS"))).toString());
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lUninvoicedShipmentQuery.toString(),
 				lInputParamas);
@@ -5564,7 +5564,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 	
-	public JSONArray getPendingCracOrders(String pRequest) {
+	public JSONArray getPendingCracOrders(String pRequest) throws ParseException {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Entering in getPendingCracOrders");
 		}
@@ -5573,6 +5573,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 		JSONObject lRequestJson = null;
 		String lOrganisationId = null;
 		Boolean lIsDataUpdated = false;
+		String lFormattedOrderDate;
+		SimpleDateFormat lOrderDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 		try {
 			if(pRequest != null && !pRequest.isEmpty()) {
 				lRequestJson = new JSONObject(pRequest);
@@ -5587,6 +5589,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 			if (StringUtils.isNotEmpty(listResult)) {
 				for (HashMap<String, Object> lResultRow : listResult) {
 					JSONObject lResponse = new JSONObject();
+					
+					lFormattedOrderDate = new SimpleDateFormat("dd-MM-yyyy").format(lOrderDateFormat
+							.parse(lResultRow.get("createOn").toString().replace(".0", "")));
+					
 					lResponse.put("contractNumber", lResultRow.get("contract_number"));
 					lResponse.put("shipmentNumber", lResultRow.get("shipment_number"));
 					lResponse.put("consigneeArxId", lResultRow.get("consignee_arx_id"));
@@ -5595,7 +5601,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lResponse.put("orderItemTitle", lResultRow.get("title"));
 					lResponse.put("totalQuantity", lResultRow.get("quantity"));
 					lResponse.put("totalValue", lResultRow.get("totalValue"));
-					lResponse.put("createOn", lResultRow.get("createOn"));
+					lResponse.put("createOn", lFormattedOrderDate);
 					lResponse.put("gemInvoiceNo", lResultRow.get("gemInvoiceNo"));
 					lResponse.put("cracDate", lResultRow.get("crac_date"));
 					lResponse.put("cracQty", lResultRow.get("crac_qty"));
