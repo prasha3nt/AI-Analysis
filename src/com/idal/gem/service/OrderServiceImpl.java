@@ -412,7 +412,7 @@ public class OrderServiceImpl implements IOrderService {
 					&& !lIRevenueService.isExemptedFromTc(pOrder)
 					&& (lAmendedOrder == null
 							|| (lAmendedOrder != null && lAmendedOrder.getCreateOn().after(lAmcStartDate)))
-					&& pOrder.getCreateOn().after(lAmcStartDate)
+					&& (null != pOrder.getCreateOn() && pOrder.getCreateOn().after(lAmcStartDate))
 					&& pOrder.getIsEligibleForPayment().equalsIgnoreCase("N")) {
 				BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService
@@ -1922,7 +1922,9 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setStatusCaption(lResultSet.getString("statusCaption"));
 					lOrder.setProject(lResultSet.getString("project"));
 					lOrder.setCreateOn(lResultSet.getTimestamp("createOn"));
-					lOrderCreatedOn = lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+					if(null != lOrder.getCreateOn()) {
+						lOrderCreatedOn = lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+					}
 					lOrder.setLastUpdatedOn(lResultSet.getTimestamp("lastUpdatedOn"));
 					lOrder.setMakerId(lResultSet.getString("makerId"));
 					lOrder.setCheckerId(lResultSet.getString("checkerId"));
@@ -2650,8 +2652,10 @@ public class OrderServiceImpl implements IOrderService {
 					} else {
 						lMaxExpectedDeliveryDate = lResultSet.getTimestamp("expected_delivery_date");
 					}
-					lShipmentItem
-							.setDisplayStaggeredDelivery(lOrderCreatedOn.compareTo(lStaggeredDeliveryCutOffDate) >= 0);
+					if(null != lOrderCreatedOn) {
+						lShipmentItem
+						.setDisplayStaggeredDelivery(lOrderCreatedOn.compareTo(lStaggeredDeliveryCutOffDate) >= 0);
+					}
 					String lDeliverySlotId = lResultSet.getString("delivery_slot_id");
 					lShipmentItem.setDeliverySlotId(lDeliverySlotId);
 					if (lDeliverySlotId != null && lDeliverySlotDetails.get(lDeliverySlotId) != null
@@ -2939,8 +2943,10 @@ public class OrderServiceImpl implements IOrderService {
 				} else {
 					lOrder.setDisplayGenerateInvoice(true);
 				}
-				lOrder.setDisplayGenerateInvoiceText(lOrderCreatedOn.compareTo(lInvoiceCutOffDate) >= 0);
-				if (lExpectedDeliveryDate != null && lOrderCreatedOn.compareTo(lSupplementaryInvoiceStart) >= 0) {
+				if(null != lOrderCreatedOn) {
+					lOrder.setDisplayGenerateInvoiceText(lOrderCreatedOn.compareTo(lInvoiceCutOffDate) >= 0);
+				}
+				if (lExpectedDeliveryDate != null && (null != lOrderCreatedOn && lOrderCreatedOn.compareTo(lSupplementaryInvoiceStart) >= 0)) {
 					lOrder.setDisplaySupplementaryInvoice(lCurrentDate.compareTo(lExpectedDeliveryDate) <= 0);
 				} else {
 					lOrder.setDisplaySupplementaryInvoice(true);
@@ -6009,7 +6015,7 @@ public class OrderServiceImpl implements IOrderService {
 		BigDecimal lAmount = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		BigDecimal lTdsTransactionAmount = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
-		LocalDate lOrderCreationDate = lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+		LocalDate lOrderCreationDate = null != lOrder.getCreateOn() ? lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
 		LocalDate lNewTransactionChargeRuleCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("NEW_TRANSACTION_CHARGE_CUTOFF"))
 				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 		if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
@@ -6163,7 +6169,7 @@ public class OrderServiceImpl implements IOrderService {
 				}
 				
 			} else {
-				if(lOrderCreationDate.isAfter(lNewTransactionChargeRuleCutOffDate) ||lOrderCreationDate.equals(lNewTransactionChargeRuleCutOffDate)) {
+				if(null != lOrderCreationDate && (lOrderCreationDate.isAfter(lNewTransactionChargeRuleCutOffDate) ||lOrderCreationDate.equals(lNewTransactionChargeRuleCutOffDate))) {
 					lRequestMap.put("financial_year", "2022-2023");
 				} else {
 					lRequestMap.put("financial_year", "2020-2021");
@@ -10478,5 +10484,4 @@ public class OrderServiceImpl implements IOrderService {
 		}
 		return response;
 	}
-	
 }
