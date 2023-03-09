@@ -5524,14 +5524,15 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lOrderUpdateDetails.put("comments", lOrderDetails.optString("comments"));
 				lQueryParams.add(lOrderUpdateDetails.toString());
 
-				if( lOrderDetails.has("reason") && StringUtils.isNotBlank(lOrderDetails.getString("reason")) 
+				/*if( lOrderDetails.has("reason") && StringUtils.isNotBlank(lOrderDetails.getString("reason")) 
 							&& lOrderDetails.getString("reason") != JSONObject.NULL) { // need to check if reason is mandatory or not?
 					lQueryParams.add(lOrderDetails.getString("reason"));
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "reason not found");
 					return lResponse;
-				}
+				}*/
+				lQueryParams.add(lOrderDetails.optString("reason"));
 				int lAddedRow = lMDataAccessObject.executeUpdate(lQuery, lQueryParams);
 				if (lAddedRow == 1) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
