@@ -5523,7 +5523,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lOrderUpdateDetails.put("balance_qty_status", lOrderDetails.optString("balance_qty_status"));
 				lOrderUpdateDetails.put("comments", lOrderDetails.optString("comments"));
 				lQueryParams.add(lOrderUpdateDetails.toString());
-				lQueryParams.add(lOrderDetails.getString("reason"));
+				lQueryParams.add(lOrderDetails.optString("reason"));
 				int lAddedRow = lMDataAccessObject.executeUpdate(lQuery, lQueryParams);
 				if (lAddedRow == 1) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
