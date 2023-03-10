@@ -5251,6 +5251,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 	public JSONObject getUninvoicedShipmentDetails(String pOrganizationId) throws JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getUninvoicedShipmentDetails : OrganizationId : %s", pOrganizationId);
 		JSONObject lResponse = new JSONObject();
+		Boolean lIncidentRaised = false;
 		try {
 			if(pOrganizationId != null && !pOrganizationId.isEmpty()) {
 				String lContractNumbersQuery = QueryHelper.getQueryByName("select_orders_by_organization_id");
@@ -5263,8 +5264,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 				JSONArray dataList = new JSONArray();
 				if (CollectionUtils.isNotEmpty(lDataList)) {
 					for (HashMap<String, Object> lData : lDataList) {
+						lIncidentRaised = this.isIncidentRaised(lData.get("contract_number").toString());
+						if(!lIncidentRaised) {
 						JSONObject data = new JSONObject(lData);
 						dataList.put(data);
+						}
 					}
 					JSONArray lResultData = this.getShipmentDetails(dataList);
 					lResponse.put(WorkflowConstants.DATA, lResultData);
@@ -5359,6 +5363,27 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lOderUpdated = true;
 		}
 		return lOderUpdated;
+	}
+	
+	private Boolean isIncidentRaised(String pContractNumber) throws JSONException, SystemException {
+		
+		final JSONObject lInputJson = new JSONObject();
+		lInputJson.put(LiteralConstants.ORDER_NO, pContractNumber);
+		Boolean lIncidentRaised = false;
+		
+		final ClientResponse response = WebServiceUtil.getClientResponse(
+				ConfigReader.getProperty("RAISED_INCIDENT_API"), lInputJson.toString(),
+				MediaType.APPLICATION_JSON);
+		
+		JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
+		if (response.getStatus() == Status.OK.getStatusCode()) {
+			if(lResponseJSON.has("INCIDENT_EXISTS") && lResponseJSON.get("INCIDENT_EXISTS") != null) {
+				lIncidentRaised = (Boolean) lResponseJSON.get("INCIDENT_EXISTS");
+			}
+		} else {
+			throw new SystemException(WorkflowConstants.FAILURE);
+		}
+		return lIncidentRaised;
 	}
 	
 	@Override
@@ -5565,13 +5590,14 @@ public class ShipmentServiceImpl implements IShipmentService {
 		JSONObject lRequestJson = null;
 		String lOrganisationId = null;
 		Boolean lIsDataUpdated = false;
+		Boolean lIncidentRaised = false;
 		String lFormattedOrderDate;
 		SimpleDateFormat lOrderDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 		try {
-			if(pRequest != null && !pRequest.isEmpty()) {
+			if (pRequest != null && !pRequest.isEmpty()) {
 				lRequestJson = new JSONObject(pRequest);
 			}
-			if(lRequestJson != null && lRequestJson.has("organization_id")){
+			if (lRequestJson != null && lRequestJson.has("organization_id")) {
 				lOrganisationId = lRequestJson.getString("organization_id");
 			}
 			String lQuery = QueryHelper.getQueryByName("get_pending_crac_orders");
@@ -5581,33 +5607,39 @@ public class ShipmentServiceImpl implements IShipmentService {
 			if (StringUtils.isNotEmpty(listResult)) {
 				for (HashMap<String, Object> lResultRow : listResult) {
 					JSONObject lResponse = new JSONObject();
-					
-					lFormattedOrderDate = new SimpleDateFormat("dd-MM-yyyy").format(lOrderDateFormat
-							.parse(lResultRow.get("createOn").toString().replace(".0", "")));
-					
-					lResponse.put("contractNumber", lResultRow.get("contract_number"));
-					lResponse.put("shipmentNumber", lResultRow.get("shipment_number"));
-					lResponse.put("consigneeArxId", lResultRow.get("consignee_arx_id"));
-					lResponse.put("consigneeName", lResultRow.get("consignee_name"));
-					lResponse.put("orderItemId", lResultRow.get("id"));
-					lResponse.put("orderItemTitle", lResultRow.get("title"));
-					lResponse.put("totalQuantity", lResultRow.get("quantity"));
-					lResponse.put("totalValue", lResultRow.get("totalValue"));
-					lResponse.put("createOn", lFormattedOrderDate);
-					lResponse.put("gemInvoiceNo", lResultRow.get("gemInvoiceNo"));
-					lResponse.put("cracDate", lResultRow.get("crac_date"));
-					lResponse.put("cracQty", lResultRow.get("crac_qty"));
-					if (lResultRow.containsKey("contract_number") && lResultRow.get("contract_number") != null
-							&& !lResultRow.get("contract_number").toString().isEmpty() && lResultRow.containsKey("consignee_arx_id") && lResultRow.get("consignee_arx_id") != null
-									&& !lResultRow.get("consignee_arx_id").toString().isEmpty() && lResultRow.containsKey("id") && lResultRow.get("id") != null
-											&& !lResultRow.get("id").toString().isEmpty()) {
-						lIsDataUpdated = this.isOrderUpdated(lResultRow.get("contract_number").toString(),
-								lResultRow.get("consignee_arx_id").toString(), lResultRow.get("id").toString());
+					lIncidentRaised = this.isIncidentRaised(lResultRow.get("contract_number").toString());
+					if (!lIncidentRaised) {
+
+						lFormattedOrderDate = new SimpleDateFormat("dd-MM-yyyy").format(
+								lOrderDateFormat.parse(lResultRow.get("createOn").toString().replace(".0", "")));
+
+						lResponse.put("contractNumber", lResultRow.get("contract_number"));
+						lResponse.put("shipmentNumber", lResultRow.get("shipment_number"));
+						lResponse.put("consigneeArxId", lResultRow.get("consignee_arx_id"));
+						lResponse.put("consigneeName", lResultRow.get("consignee_name"));
+						lResponse.put("orderItemId", lResultRow.get("id"));
+						lResponse.put("orderItemTitle", lResultRow.get("title"));
+						lResponse.put("totalQuantity", lResultRow.get("quantity"));
+						lResponse.put("totalValue", lResultRow.get("totalValue"));
+						lResponse.put("createOn", lFormattedOrderDate);
+						lResponse.put("gemInvoiceNo", lResultRow.get("gemInvoiceNo"));
+						lResponse.put("cracDate", lResultRow.get("crac_date"));
+						lResponse.put("cracQty", lResultRow.get("crac_qty"));
+						if (lResultRow.containsKey("contract_number") && lResultRow.get("contract_number") != null
+								&& !lResultRow.get("contract_number").toString().isEmpty()
+								&& lResultRow.containsKey("consignee_arx_id")
+								&& lResultRow.get("consignee_arx_id") != null
+								&& !lResultRow.get("consignee_arx_id").toString().isEmpty()
+								&& lResultRow.containsKey("id") && lResultRow.get("id") != null
+								&& !lResultRow.get("id").toString().isEmpty()) {
+							lIsDataUpdated = this.isOrderUpdated(lResultRow.get("contract_number").toString(),
+									lResultRow.get("consignee_arx_id").toString(), lResultRow.get("id").toString());
+						}
+						lResponse.put("isDataUpdated", lIsDataUpdated);
+						lResponseList.put(lResponse);
 					}
-					lResponse.put("isDataUpdated", lIsDataUpdated);
-					lResponseList.put(lResponse);
 				}
-			}		
+			}
 		} catch (SystemException | JSONException e) {
 			e.printStackTrace();
 		}

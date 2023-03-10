@@ -90,6 +90,8 @@ public class LiteralConstants {
 	public static final String STARTDATE = "startDate";
 	public static final String ENDDATE = "endDate";
 	public static final String PAYMENT_STATUS= "payment_status";
+	//GEMFMT-2432
+	public static final String ORDER_NO= "ORDER_NO";
 	
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
