@@ -1447,8 +1447,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				}
 				
 				if (CollectionUtils.isNotEmpty(lUniqueStates)) {
-					StringBuilder lQuery = new StringBuilder("SELECT state_code, state_name from invoice_details_state_list where is_active = 1 && (");
-					List<String> lQueryParams = lUniqueStates.stream().map(s -> "upper(state_name) LIKE ?").collect(Collectors.toList());
+					StringBuilder lQuery = new StringBuilder("SELECT state_code, registration_state_name from invoice_details_state_list where is_active = 1 && (");
+					List<String> lQueryParams = lUniqueStates.stream().map(s -> "upper(registration_state_name) LIKE ?").collect(Collectors.toList());
 					lQuery.append(org.apache.commons.lang.StringUtils.join(lQueryParams, " OR ")).append(")");
 
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
