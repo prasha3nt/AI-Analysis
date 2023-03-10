@@ -2071,3 +2071,8 @@ INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES (
 ALTER TABLE shipmentitem 
 ADD COLUMN uber TEXT NULL DEFAULT NULL;
 ----------------------------GEMFMT-1787----------------------------------
+
+----------------------------GEMOMSUP-6104----------------------------------
+ALTER TABLE `invoice_details_state_list` 
+ADD COLUMN `registration_state_name` VARCHAR(100) AFTER `state_name`;
+----------------------------GEMOMSUP-6104----------------------------------
