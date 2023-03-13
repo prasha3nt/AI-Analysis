@@ -5248,15 +5248,22 @@ public class ShipmentServiceImpl implements IShipmentService {
 	}
 	//GEMFMT-2432 starts
 	@Override
-	public JSONObject getUninvoicedShipmentDetails(String pOrganizationId) throws JSONException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getUninvoicedShipmentDetails : OrganizationId : %s", pOrganizationId);
+	public JSONObject getUninvoicedShipmentDetails(String pInputJson) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getUninvoicedShipmentDetails : %s", pInputJson);
 		JSONObject lResponse = new JSONObject();
 		Boolean lIncidentRaised = false;
 		try {
-			if(pOrganizationId != null && !pOrganizationId.isEmpty()) {
+			JSONObject lInputJson = new JSONObject(pInputJson);
+			String lOrganizationId = lInputJson.optString("organization_id");
+			int lStart = lInputJson.optInt("start");
+			int lPageSize = lInputJson.optInt("page_size");
+			if (lPageSize == 0 || lStart == 0) {
+				throw new SystemException("Invalid/Missing start and page size");
+			}
+			if(lOrganizationId != null && !lOrganizationId.isEmpty()) {
 				String lContractNumbersQuery = QueryHelper.getQueryByName("select_orders_by_organization_id");
 				List<String> lInputParamas = new ArrayList<>();
-				lInputParamas.add(pOrganizationId);
+				lInputParamas.add(lOrganizationId);
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lContractNumbersQuery,
 						lInputParamas);
@@ -5270,7 +5277,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 						dataList.put(data);
 						}
 					}
-					JSONArray lResultData = this.getShipmentDetails(dataList);
+					JSONArray lResultData = this.getShipmentDetails(dataList, lStart, lPageSize);
 					lResponse.put(WorkflowConstants.DATA, lResultData);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else {
@@ -5286,7 +5293,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 	
-	private JSONArray getShipmentDetails(JSONArray pDataList) throws JSONException, SystemException, ParseException {
+	private JSONArray getShipmentDetails(JSONArray pDataList, int pStart, int pPageSize) throws JSONException, SystemException, ParseException {
 		String lUninvoicedShipmentPartialQuery = QueryHelper
 				.getQueryByName("select_uninvoiced_shipment_by_organization_id");
 		final StringBuilder lUninvoicedShipmentQuery = new StringBuilder(50);
@@ -5317,8 +5324,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 		lFetchContractNumberQuery.append(") ");
 		lUninvoicedShipmentQuery.append(lFetchContractNumberQuery);
 		lUninvoicedShipmentQuery.append(
-				"AND s.parentShipmentNumber = ? and si.expected_delivery_date < ? and si.dispatchedQty < si.quantity group by s.contract_number, oi.id, oi.title, si.unitPriceValue, c.consignee_arx_id, s.shipment_number;");
-
+				"AND s.parentShipmentNumber = ? and si.expected_delivery_date < ? and si.dispatchedQty < si.quantity group by s.contract_number, oi.id, oi.title, si.unitPriceValue, c.consignee_arx_id, s.shipment_number");
+		lUninvoicedShipmentQuery.append(" limit ").append(pStart - 1).append(",").append(pPageSize);
 		List<String> lInputParamas = new ArrayList<>();
 		lInputParamas.add("-1");
 		lInputParamas.add(lCurrentDate.minusDays(Long.parseLong(ConfigReader.getProperty("BULK_UPLOAD_CUTOFF_DAYS"))).toString());
