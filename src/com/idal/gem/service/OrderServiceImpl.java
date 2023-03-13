@@ -3529,7 +3529,10 @@ public class OrderServiceImpl implements IOrderService {
 					String lColorName = StringUtils.getColorByNumber(lColorNumber);
 					if (StringUtils.isNotBlank(lColorNumber) && lColorNumber.equals("0"))
 						lBuyer.getBuyerRating().setIconRequired(true);
+					if(lColorName != null)
 					lBuyer.getBuyerRating().setCrac70Status(lColorName);
+					else
+						lBuyer.getBuyerRating().setCrac70Status(lColorNumber);
 					lBuyer.getBuyerRating().setCrac70Count(lResultSet.getString("crac_70_count"));
 					lBuyer.setBuyerDesignation(lResultSet.getString("buyer_designation"));
 					lOrder.setBuyer(lBuyer);
