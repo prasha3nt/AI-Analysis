@@ -1230,11 +1230,11 @@ public class ShipmentService {
 					lResponse = lShipmentService.isMaxInvoiceAmountReached(lOrderNumber, lMaxTotalBaseCost,
 							lTotalInvoiceAmount, lConsigneeArxId);
 				} else {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 				}
 			} else {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 			}
 		}catch(Exception ex) {
