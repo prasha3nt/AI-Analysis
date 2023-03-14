@@ -6982,7 +6982,7 @@ public class OrderServiceImpl implements IOrderService {
 			}
 		}
 		try {
-			String lTransactionCutChargeLimit = ConfigReader.getProperty("transactionCutChargeLimit");
+			String lTransactionCutChargeLimit = ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT");
 			if (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == -1) {
 				if (response.equals("Y")) {
 					lDbOrder.setRejectionReason(
@@ -7085,6 +7085,16 @@ public class OrderServiceImpl implements IOrderService {
 								return lResponse;
 							}
 						} else if (lDbOrder.getOffering_type()
+								.equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS) && 
+								lDbOrder.getSeller().getOrderTransactionEbgEnabled().equalsIgnoreCase("Yes")) {
+							lDbOrder.setRejectionReason("");
+							lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_REJECTED_BY_SELLER);
+							updateAndRoute(lDbOrder);
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+									"order cancellation request not accepted by seller");
+							return lResponse;
+						}else if (lDbOrder.getOffering_type()
 								.equalsIgnoreCase(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)) {
 							lDbOrder.setRejectionReason("");
 							lDbOrder.setWfAction("paymentNotInitiate");
