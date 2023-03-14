@@ -308,7 +308,7 @@
 												Uber Service Fee Taxable Amount<br />
 											</#if>
 											<#if item.itemTaxRate?? && item.itemTaxRate !="">
-												Uber Service Fee Tax Rate<br />
+												Uber Service Fee Tax Rate (%)<br />
 											</#if>
 											<#if invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Intra-State" && invoiceTemplate.isNormalTaxPayer>
 												Uber Service Fee CGST<br />
@@ -356,7 +356,7 @@
 												Driver Fee Taxable Amount<br />
 											</#if>
 											<#if item.driverFeeTaxRate?? && item.driverFeeTaxRate !="">
-												Driver Fee Tax Rate<br />
+												Driver Fee Tax Rate (%)<br />
 											</#if>
 											<#if item.driverFeeCGST?? && item.driverFeeCGST !="">
 												Driver Fee CGST<br />
