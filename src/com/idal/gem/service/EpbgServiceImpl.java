@@ -1138,7 +1138,7 @@ public class EpbgServiceImpl implements IEpbgService {
 							requestData.put("bid_number", bidNumber);
 
 							if (LOGGER.isDebugEnabled()) {
-								LOGGER.fatal("Request For Bid EPBG to bidplus syatem :: " + requestData.toString());
+								LOGGER.fatal("Request For Bid EPBG to bidplus system :: " + requestData.toString());
 							}
 
 							String response = WebServiceUtil.getResponse(url, requestData.toString(),
@@ -1146,6 +1146,9 @@ public class EpbgServiceImpl implements IEpbgService {
 									WorkflowConstants.REQUEST_TYPE_POST);
 
 							if (response != null) {
+								if (LOGGER.isDebugEnabled()) {
+									LOGGER.fatal("Request For Bid EPBG to bidplus response :: " + response);
+								}
 								JSONObject responseObject = new JSONObject(response);
 								if (responseObject != null) {
 									if (responseObject.has("response_status") && responseObject.get("response_status")
