@@ -657,7 +657,15 @@ public class ShipmentServiceImpl implements IShipmentService {
 		SystemException systemException = new SystemException("500", "");
 		TransactionManager lTransactionmanager = new TransactionManager();
 		String lInvoiceType = pShipment.getInvoice_type();
+		final File lFile = new File(pShipment.getSeller_invoice_document_path());
+		if(!lFile.exists()) {
+            LOGGER.fatal("ShipmentServiceImpl :: shipmentDispatch:: File not present at :: Order_number() :: " +
+                    pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
+            lResponse.put("is_file_present", false);
+            return lResponse;
+        }
 		try {
+			lResponse.put("is_file_present", true);
 			lTransactionmanager.begin();
 			lConnection = lServiceUtil.getConnection();
 			lmDataAccessObject.setConnection(lConnection);
@@ -2209,12 +2217,21 @@ public class ShipmentServiceImpl implements IShipmentService {
 	@SuppressWarnings({ "static-access", "rawtypes", "resource" })
 	@Override
 	public JSONObject generateShipmentPreview(Shipment pShipment) {
-		
 		LoggerUtility.printDebugLog(LOGGER, "Entering in class ShipmentServiceImpl method generateShipmentPreview pRequestData : %s", pShipment);
 		final JSONObject lResponse = new JSONObject();
 		FileReader reader = null;
 		BufferedReader br =null;
 		try {
+			if(!"NA".equalsIgnoreCase(pShipment.getSeller_invoice_document_path())) {
+				final File lFile = new File(pShipment.getSeller_invoice_document_path());
+				if(!lFile.exists()) {
+					LOGGER.fatal("ShipmentServiceImpl :: generateShipmentPreview:: File not present at :: Order_number() :: " +
+							pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
+					lResponse.put("is_file_present", false);
+					return lResponse;
+				}
+			}
+			lResponse.put("is_file_present", true);
 			final OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 			// Shipment lDbShipment = getShipmentByNumber(shipment_number);
 			final Order lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
@@ -2756,8 +2773,15 @@ public class ShipmentServiceImpl implements IShipmentService {
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		SystemException systemException = new SystemException("500", "");
 		TransactionManager lTransactionmanager = new TransactionManager();
-		// String invoiceType = pShipment.getInvoice_type();
+		final File lFile = new File(pShipment.getSeller_invoice_document_path());
+		if(!lFile.exists()) {
+            LOGGER.fatal("ShipmentServiceImpl :: serviceShipmentDispatch:: File not present at :: Order_number() :: " +
+                    pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
+            lResponse.put("is_file_present", false);
+            return lResponse;
+        }
 		try {
+			lResponse.put("is_file_present", true);
 			lTransactionmanager.begin();
 			lConnection = lServiceUtil.getConnection();
 			lmDataAccessObject.setConnection(lConnection);
@@ -3159,6 +3183,14 @@ public class ShipmentServiceImpl implements IShipmentService {
 		FileReader reader = null;
 		BufferedReader br = null;
 		try {
+			final File lFile = new File(pShipment.getSeller_invoice_document_path());
+			if(!lFile.exists()) {
+                LOGGER.fatal("ShipmentServiceImpl :: generateServiceShipmentPreview:: File not present at :: Order_number() :: " +
+                        pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
+                lResponse.put("is_file_present", false);
+                return lResponse;
+            }
+			lResponse.put("is_file_present", true);
 			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 			Order lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
 			String templatePath = ConfigReader.getProperty("SERVICE_INVOICE_TEMPLATE_PATH");

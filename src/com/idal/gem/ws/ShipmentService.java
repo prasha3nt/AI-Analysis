@@ -8,8 +8,6 @@
  */
 package com.idal.gem.ws;
 
-import java.math.BigDecimal;
-
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -24,7 +22,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ServiceBillingCycle;
 import com.idal.gem.entities.Shipment;
 import com.idal.gem.exception.SystemException;
@@ -32,7 +29,6 @@ import com.idal.gem.interfaces.IServicesService;
 import com.idal.gem.interfaces.IShipmentService;
 import com.idal.gem.service.ServicesServiceImpl;
 import com.idal.gem.service.ShipmentServiceImpl;
-import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
