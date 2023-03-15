@@ -43,6 +43,8 @@ public interface IShipmentService {
 	public JSONObject shipmentAccepted(Shipment pShipment) throws SystemException, JSONException;
 
 	public JSONObject shipmentPayment(String pOrderPaymentDetails) throws SystemException, JSONException;
+	
+	public Response generateInvoicePdf(String pShipmentNumber);
 
 	public JSONObject generateDuplicateInvoice(Shipment pShipment);
 
@@ -53,6 +55,8 @@ public interface IShipmentService {
 	public JSONObject checkPrcCracByShipment(String pShipmentDetails);
 
 	public Response getSellerTaxInvoice(String pShipmentNumber);
+	
+	public Response generateDispatchSlipPdf(String pShipmentNumber);
 
 	public Response getSellerDeliveryProof(String pShipmentNumber);
 
@@ -83,40 +87,30 @@ public interface IShipmentService {
 
 	public Response getPVCDocument(String pShipmentItemId);
 
-	public JSONObject generateRailwayShipmentPreview(Shipment pShipment);
-
-	public JSONObject shipmentDispatchForRailway(Shipment pShipment) throws SystemException, JSONException;
-
-	public JSONObject updateAndRouteForRailway(Shipment pShipment) throws SystemException, JSONException;
-
-	public JSONObject updateShipmentForRailway(Shipment pShipment) throws SystemException, JSONException;
-
-	public JSONObject shipmentEditForRailway(Shipment pShipment);
-
-	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws Exception;
+	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws JSONException;
 
 	public JSONObject invokeCabServiceInvoicing(JSONObject lInputJson) throws JSONException;
 	
 	//GEMFMT-2148
-	public JSONObject isMaxBaseTotalCostReached(String pOrderNumber,BigDecimal pMaxTotalBaseCost, BigDecimal pTotalBaseCost, String pConsigneeArxId, String pOrderItemId) throws JSONException, SystemException;
-	
-	//GEMFMT-1787
-	public JSONObject isMaxInvoiceAmountReached(String lOrderNumber, BigDecimal lMaxTotalBaseCost,
-			BigDecimal lTotalBaseCost, String lConsigneeArxId) throws JSONException, SystemException;
-	
+	public JSONObject isMaxBaseTotalCostReached(String pInputJson) throws JSONException, SystemException;
+
+	// GEMFMT-1787
+	public JSONObject isMaxInvoiceAmountReached(String pInputJson) throws JSONException, SystemException;
+
 	public Response getSVCDocument(String pShipmentItemId);
 
-	//GEMFMT-2432 starts
+	// GEMFMT-2432 starts
 	public JSONObject getUninvoicedShipmentDetails(String pOrganizationId) throws JSONException;
 
-	public JSONObject getViewShipmentDetails(String lContractNumber, String lOrderItemId, String lConsigneeArxId) throws JSONException;
+	public JSONObject getViewShipmentDetails(String lContractNumber, String lOrderItemId, String lConsigneeArxId)
+			throws JSONException;
 
 	public Response getPdfForbulkPayment(String bulkPaymentId);
 
 	public JSONObject updatePendingOrder(String pOrderDetails);
 
 	public JSONArray getPendingCracOrders(String pRequest) throws ParseException;
-	//GEMFMT-2432 ends
+	// GEMFMT-2432 ends
 
-	
+
 }
