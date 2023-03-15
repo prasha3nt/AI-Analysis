@@ -1077,21 +1077,27 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			JSONArray billingAddressStates = fetchBillingAddressStates(lRequest);
 			if (billingAddressStates.length() > 0) { 
 				int statesCount = billingAddressStates.length();
-				Set<String> lUniqueStates = new HashSet<String>();
+				Set<String> lUniqueStates = new HashSet<>();
 				for(int j = 0; j < statesCount; j++) {
 					String lState = billingAddressStates.getString(j);
 					if(StringUtils.isNotBlank(lState)) {
-						lUniqueStates.add("%" +lState.trim().toUpperCase()+ "%");
+						lUniqueStates.add(lState.trim().toUpperCase());
 					}
 				}
 				
+				
 				if (CollectionUtils.isNotEmpty(lUniqueStates)) {
-					StringBuilder lQuery = new StringBuilder("SELECT state_code, state_name from invoice_details_state_list where is_active = 1 && (");
-					List<String> lQueryParams = lUniqueStates.stream().map(s -> "upper(state_name) LIKE ?").collect(Collectors.toList());
+					List<String> lStates = new ArrayList<>();
+					for (String uniqueStates : lUniqueStates) {
+						lStates.add("%" +uniqueStates+ "%");
+						lStates.add("%" +uniqueStates+ "%");
+					}
+					StringBuilder lQuery = new StringBuilder("SELECT state_code, state_name, registration_state_name from invoice_details_state_list where is_active = 1 && (");
+					List<String> lQueryParams = lUniqueStates.stream().map(s -> "(upper(state_name) LIKE ? OR upper(registration_state_name) LIKE ?)").collect(Collectors.toList());
 					lQuery.append(org.apache.commons.lang.StringUtils.join(lQueryParams, " OR ")).append(")");
 
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-					List<HashMap<String, Object>> lStateList = lmDataAccessObject.fetchValues(lQuery.toString(), lUniqueStates.stream().collect(Collectors.toList()));
+					List<HashMap<String, Object>> lStateList = lmDataAccessObject.fetchValues(lQuery.toString(), lStates.stream().collect(Collectors.toList()));
 					if (CollectionUtils.isNotEmpty(lStateList)) {
 						status = WorkflowConstants.SUCCESS;
 						lResponse.put("stateList", new JSONArray(
