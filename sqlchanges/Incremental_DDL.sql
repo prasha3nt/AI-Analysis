@@ -2053,3 +2053,8 @@ CREATE TABLE IF NOT EXISTS `esign_pdf_validation_history` (
 ----------------------------GEMFMT-2204---------------------------------- 
 INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('DIGITAL_SIGN_REDIRECTION_URL', 'http://100.65.232.218:8280/GEMWS/rest/esignws/digitalSignRedirection/response/initiator=manual&transactionId=', 'Y', 'Y');
 -------------------------------------------------------------------------
+
+----------------------------GEMOMSUP-6104----------------------------------
+ALTER TABLE `invoice_details_state_list` 
+ADD COLUMN `registration_state_name` VARCHAR(100) AFTER `state_name`;
+----------------------------GEMOMSUP-6104----------------------------------
