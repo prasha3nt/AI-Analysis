@@ -851,13 +851,14 @@ public class EsignServiceImpl implements IEsignService {
 			final String lEsignRequestURL = ConfigReader.getProperty("ESIGN_PDF_VALIDATION_URL");
 	        final JSONObject lSellerTaxInvoiceObj = this.getSellerTaxInvoiceJSONObj(lFilepath,
 					lFileStoreBasePath, lNasStoreBasePath, lUnsignedPdfStorePath, lResponse);
+	        
 			String lFileName = lSellerTaxInvoiceObj.getString(LiteralConstants.FILE_NAME);
 			String lFilePath = lSellerTaxInvoiceObj.getString(LiteralConstants.RELATIVE_PATH);
 			String lExceptionMsg = null;
 
+			final JSONArray lJsonArray = new JSONArray();
+			lJsonArray.put(lSellerTaxInvoiceObj);
 	        final JSONObject lClientRequest = new JSONObject();
-	        final JSONArray lJsonArray = new JSONArray();
-	        lJsonArray.put(lSellerTaxInvoiceObj);
 	        lClientRequest.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
 	        lClientRequest.put("documentList", lJsonArray);
 	        
@@ -886,10 +887,14 @@ public class EsignServiceImpl implements IEsignService {
 				lResponse.put(LiteralConstants.STATUS, false);
 			}
 			this.insertPdfValidationRecord(lFileName, lFilePath, lIsValid, lIsDeleted, lExceptionMsg);
+			lResponse.put("isFileCopied", true);
 			
 		} catch(SystemException | SQLException | JSONException | FileNotFoundException e) {
 			LOGGER.fatal("Exception in validatePdf : ", e);
 			try {
+				if(lResponse.has("src") && lResponse.has("dest")) {
+					lResponse.put("isFileCopied", false);
+				}
 				lResponse.put(LiteralConstants.STATUS, false);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {

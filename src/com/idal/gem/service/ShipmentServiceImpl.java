@@ -642,7 +642,15 @@ public class ShipmentServiceImpl implements IShipmentService {
 		SystemException systemException = new SystemException("500", "");
 		TransactionManager lTransactionmanager = new TransactionManager();
 		String lInvoiceType = pShipment.getInvoice_type();
+		final File lFile = new File(pShipment.getSeller_invoice_document_path());
+		if(!lFile.exists()) {
+            logger.fatal("ShipmentServiceImpl :: shipmentDispatch:: File not present at :: Order_number() :: " +
+                    pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
+            lResponse.put("is_file_present", false);
+            return lResponse;
+        }
 		try {
+			lResponse.put("is_file_present", true);
 			lTransactionmanager.begin();
 			lConnection = lServiceUtil.getConnection();
 			lmDataAccessObject.setConnection(lConnection);
@@ -1141,13 +1149,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 			/* END Changes for Integration with India Post - GEMFMT-1804 */
 			
 			lResponse = updateAndRoute(pShipment);			
-			
-			File lFile = new File(pShipment.getSeller_invoice_document_path());
-			if(!lFile.exists()) {
-				logger.fatal("ShipmentServiceImpl :: shipmentDispatch:: File not present at :: Order_number() :: " +
-						pShipment.getOrder_number()+ " :: Shipment number :: " + shipmentNumber + " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
-			}
-			
 			lResponse.put("gemInvoiceNo", lGemInvoiceNumber);
 			/* START Changes for Integration with India Post - GEMFMT-1804 */
 			if(isIndiaPostBookingSuccess && CollectionUtils.isNotEmpty(trackingIds)) {
@@ -2088,6 +2089,16 @@ public class ShipmentServiceImpl implements IShipmentService {
 		FileReader reader = null;
 		BufferedReader br =null;
 		try {
+			if(!"NA".equalsIgnoreCase(pShipment.getSeller_invoice_document_path())) {
+				final File lFile = new File(pShipment.getSeller_invoice_document_path());
+				if(!lFile.exists()) {
+					logger.fatal("ShipmentServiceImpl :: generateShipmentPreview:: File not present at :: Order_number() :: " +
+							pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
+					lResponse.put("is_file_present", false);
+					return lResponse;
+				}
+			}
+			lResponse.put("is_file_present", true);
 			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 			// Shipment lDbShipment = getShipmentByNumber(shipment_number);
 			Order lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
@@ -2562,8 +2573,15 @@ public class ShipmentServiceImpl implements IShipmentService {
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		SystemException systemException = new SystemException("500", "");
 		TransactionManager lTransactionmanager = new TransactionManager();
-		// String invoiceType = pShipment.getInvoice_type();
+		final File lFile = new File(pShipment.getSeller_invoice_document_path());
+		if(!lFile.exists()) {
+            logger.fatal("ShipmentServiceImpl :: serviceShipmentDispatch:: File not present at :: Order_number() :: " +
+                    pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
+            lResponse.put("is_file_present", false);
+            return lResponse;
+        }
 		try {
+			lResponse.put("is_file_present", true);
 			lTransactionmanager.begin();
 			lConnection = lServiceUtil.getConnection();
 			lmDataAccessObject.setConnection(lConnection);
@@ -2963,6 +2981,14 @@ public class ShipmentServiceImpl implements IShipmentService {
 		FileReader reader = null;
 		BufferedReader br = null;
 		try {
+			final File lFile = new File(pShipment.getSeller_invoice_document_path());
+			if(!lFile.exists()) {
+                logger.fatal("ShipmentServiceImpl :: generateServiceShipmentPreview:: File not present at :: Order_number() :: " +
+                        pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
+                lResponse.put("is_file_present", false);
+                return lResponse;
+            }
+			lResponse.put("is_file_present", true);
 			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 			Order lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
 			String templatePath = ConfigReader.getProperty("SERVICE_INVOICE_TEMPLATE_PATH");

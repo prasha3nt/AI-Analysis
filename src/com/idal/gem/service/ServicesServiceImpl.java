@@ -511,6 +511,15 @@ public class ServicesServiceImpl implements IServicesService {
 		JSONObject lResponse = new JSONObject();
 		TransactionManager transactionManager = null;
 		try {
+			final File lFile = new File(pServiceBillingCycle.getSeller_invoice_document_path());
+			if(!lFile.exists()) {
+                logger.fatal("ServicesServiceImpl :: generateServiceInvoice:: File not present at :: Contract_number() :: " +
+                		pServiceBillingCycle.getContract_number()+ " :: Seller_invoice_document_path :: " + pServiceBillingCycle.getSeller_invoice_document_path());
+                lResponse.put("is_file_present", false);
+                return lResponse;
+            }
+			lResponse.put("is_file_present", true);
+			
 			String queryToUpdateBilling = QueryHelper.getQueryByName("update_service_billing_cycle_by_billing_cycle_id");
 			boolean validate = validateServiceInvoiceData(pServiceBillingCycle);			
 			if(validate) {
@@ -679,6 +688,15 @@ public class ServicesServiceImpl implements IServicesService {
 		FileReader reader = null;
 		BufferedReader br = null;
 		try {
+			final File lFile = new File(pServiceBillingCycle.getSeller_invoice_document_path());
+			if(!lFile.exists()) {
+                logger.fatal("ServicesServiceImpl :: serviceInvoicePreview:: File not present at :: Contract_number() :: " +
+                		pServiceBillingCycle.getContract_number()+ " :: Seller_invoice_document_path :: " + pServiceBillingCycle.getSeller_invoice_document_path());
+                lResponse.put("is_file_present", false);
+                return lResponse;
+            }
+			lResponse.put("is_file_present", true);
+			
 			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 			Order lOrder = orderServiceImpl.getOrder(pServiceBillingCycle.getContract_number());
 			GenerateServiceInvoice generateServiceInvoice = new GenerateServiceInvoice();
