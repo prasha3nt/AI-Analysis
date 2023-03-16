@@ -919,13 +919,11 @@ public class ShipmentService {
 	public String getPendingCracOrders(String pRequest) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getPendingCracOrders");
 		JSONObject lResponse = new JSONObject();
-		JSONArray lResponseArray = new JSONArray();
 			try {
-				IShipmentService lShipmentService = new ShipmentServiceImpl();
-				lResponseArray = lShipmentService.getPendingCracOrders(pRequest);
-				if (lResponseArray != null && lResponseArray.length() > 0) {
+				if (pRequest != null && !pRequest.isEmpty()) {
+					IShipmentService lShipmentService = new ShipmentServiceImpl();
+					lResponse = lShipmentService.getPendingCracOrders(pRequest);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("data", lResponseArray);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data not found");
