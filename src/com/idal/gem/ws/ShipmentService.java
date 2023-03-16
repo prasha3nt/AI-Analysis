@@ -8,14 +8,6 @@
  */
 package com.idal.gem.ws;
 
-import java.io.File;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.GregorianCalendar;
-
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -30,24 +22,14 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ServiceBillingCycle;
 import com.idal.gem.entities.Shipment;
 import com.idal.gem.exception.SystemException;
-import com.idal.gem.interfaces.IOemService;
-import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IServicesService;
 import com.idal.gem.interfaces.IShipmentService;
-import com.idal.gem.interfaces.IWorkflowEvent;
-import com.idal.gem.service.OemServiceImpl;
-import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.service.ServicesServiceImpl;
 import com.idal.gem.service.ShipmentServiceImpl;
-import com.idal.gem.tools.AESUtility;
-import com.idal.gem.tools.ConfigReader;
-import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.LoggerUtility;
-import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 
@@ -66,9 +48,7 @@ public class ShipmentService {
 	@POST
 	@Path("/getShipmentByNumber")
 	public String getShipmentByNumber(String pShipmentDetail) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getShipmentByNumber :: pShipmentDetail :: " + pShipmentDetail);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getShipmentByNumber :: pShipmentDetail :: %s", pShipmentDetail);
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentDetail != null) {
 			try {
@@ -89,19 +69,14 @@ public class ShipmentService {
 				LOGGER.fatal("Exception in getShipmentByNumber :: " + pShipmentDetail);
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving getShipmentByNumber :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving getShipmentByNumber :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 	
 	@POST
 	@Path("/shipmentDispatch")
 	public String shipmentDispatch(String pShipmentDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in shipmentDispatch :: pShipmentDetails :: " + pShipmentDetails);			
-		}
-
+		LoggerUtility.printDebugLog(LOGGER, "Entering in shipmentDispatch :: pShipmentDetails :: %s", pShipmentDetails);			
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentDetails != null) {
 			try {
@@ -127,18 +102,14 @@ public class ShipmentService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving shipmentDispatch :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving shipmentDispatch :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 	
 	@POST
 	@Path("/shipmentDelivered")
 	public String shipmentDelivered(String pShipmentDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in shipmentDelivered :: pShipmentDetails :: " + pShipmentDetails);			
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in shipmentDelivered :: pShipmentDetails ::%s ", pShipmentDetails);			
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentDetails != null) {
 			try {
@@ -163,18 +134,14 @@ public class ShipmentService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving shipmentDelivered :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving shipmentDelivered :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/shipmentReceived")
 	public String shipmentReceived(String pShipmentDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in shipmentReceived :: pShipmentDetails :: " + pShipmentDetails);			
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in shipmentReceived :: pShipmentDetails :: %s", pShipmentDetails);			
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentDetails != null) {
 			try {
@@ -199,18 +166,14 @@ public class ShipmentService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving shipmentReceived :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving shipmentReceived :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 	
 	@POST
 	@Path("/shipmentAccepted")
 	public String shipmentAccepted(String pShipmentDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in shipmentAccepted :: pShipmentDetails :: " + pShipmentDetails);			
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in shipmentAccepted :: pShipmentDetails :: %s", pShipmentDetails);			
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentDetails != null) {
 			try {
@@ -235,18 +198,14 @@ public class ShipmentService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving shipmentAccepted :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving shipmentAccepted :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 	
 	@POST
 	@Path("/updateAndRoute")
 	public String updateAndRoute(String pShipmentDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in updateAndRoute :: pShipmentDetails :: " + pShipmentDetails);			
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateAndRoute :: pShipmentDetails :: %s", pShipmentDetails);			
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentDetails != null) {
 			try {
@@ -259,18 +218,14 @@ public class ShipmentService {
 				LOGGER.fatal("Exception in updateAndRoute :: ", ex);
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving updateAndRoute :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving updateAndRoute :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 	
 	@POST
 	@Path("/InvoicePayment")
 	public String orderPayment(String pShipmentPaymentDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in Invoice Payment :: pOrderDetails :: " + pShipmentPaymentDetails);			
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in Invoice Payment :: pOrderDetails :: %s", pShipmentPaymentDetails);			
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentPaymentDetails != null) {
 			try {
@@ -294,112 +249,24 @@ public class ShipmentService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving Invoice Payment :: lResponse :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving Invoice Payment :: lResponse :: %s", lResponse);
 		return lResponse.toString();
 	}
 	
 	@GET
 	@Produces("application/pdf")
 	@Path("{shipmentnumber}")
-	public Response generateInvoicePDF(@PathParam("shipmentnumber") String shipmentNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getInvoice PDF for " + shipmentNumber);
-		}
-		ResponseBuilder lResponse;
-		if (shipmentNumber != null) {
-			try {
-				IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
-				Shipment lDBShipment = shipmentServiceImpl.getShipmentByNumber(shipmentNumber);
-				if (lDBShipment == null) {
-					shipmentNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(shipmentNumber),
-							ConfigReader.getProperty("FMT_SECRET_KEY"));
-					lDBShipment = shipmentServiceImpl.getShipmentByNumber(shipmentNumber);
-				} 
-				else {
-					LocalDate lInvoiceEncryptionCutOffDate = StringUtils
-							.getDateFromString(ConfigReader.getProperty("INVOICE_ENCRYPTION_CUTOFF")).toInstant()
-							.atZone(ZoneId.systemDefault()).toLocalDate();
-					if (lDBShipment.getInvoiceDate() != null
-							&& lDBShipment.getInvoiceDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
-									.compareTo(lInvoiceEncryptionCutOffDate) >= 0) {
-						if (LOGGER.isDebugEnabled())
-							LOGGER.debug("Not Authorized to access the file");
-						lResponse = Response.status(404);
-						return lResponse.build();
-					}
-				}
-				if(lDBShipment !=null) {
-				String lNasPdfStorePath = ConfigReader.getProperty("naspdfstorepath");
-				String lNasFileStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String lPdfStorePath = ConfigReader.getProperty("pdfstorepath");
-				Date lInvoiceDate = lDBShipment.getInvoiceDate();
-				Calendar calendar = new GregorianCalendar();
-				calendar.setTime(lInvoiceDate);
-				
-				String lYear = String.valueOf(calendar.get(Calendar.YEAR));
-				String lMonth = String.valueOf(calendar.get(Calendar.MONTH) + 1);
-				String lDay = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
-				
-				String lNasPdfFilePath = lNasFileStoreBasePath + lYear + lNasPdfStorePath + lYear + File.separator + lMonth + File.separator + lDay
-						+ File.separator + shipmentNumber + ".pdf";
-				
-				File lNasPdfFile = new File(lNasPdfFilePath);
-				if(lNasPdfFile.exists() && lNasPdfFile.length() != 0) {
-					lResponse = Response.ok((Object) lNasPdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + lNasPdfFile);
-					return lResponse.build();					
-				} else {
-					String lPdfFilePath = lPdfStorePath + lYear + File.separator + lMonth + File.separator + lDay + File.separator + shipmentNumber + ".pdf";
-					File lPdfFile = new File(lPdfFilePath);
-					if(lPdfFile.exists() && lPdfFile.length() != 0) {
-						lResponse = Response.ok((Object) lPdfFile);
-						lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-						return lResponse.build();						
-					} else {
-						IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
-								.getBean("GenerateInvoice");
-						lWorkflowEvent.execute(lDBShipment);
-						lPdfFile = new File(lNasPdfFilePath);
-						if(lPdfFile.exists()) {
-							lResponse = Response.ok((Object) lPdfFile);
-							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-							return lResponse.build();
-						} else {
-							return null;
-						}
-						
-					}
-				}
-			}
-				else {
-					lResponse = Response.status(404);
-					return lResponse.build();
-				}
-				
-			}
-				catch (SystemException syex) {
-				LOGGER.fatal("SystemException in createInvoicePDF :: ", syex);
-				lResponse = Response.serverError();
-				return lResponse.build();
-			} catch (Exception ex) {
-				LOGGER.fatal("Exception in createInvoicePDF :: ", ex);
-				lResponse = Response.serverError();
-				return lResponse.build();
-			}
-		}
-		lResponse = Response.status(404);
-		return lResponse.build();
+	public Response generateInvoicePDF(@PathParam("shipmentnumber") String pShipmentNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getInvoice PDF for %s", pShipmentNumber);
+		IShipmentService lIShipmentService = new ShipmentServiceImpl();
+		Response lResponse = lIShipmentService.generateInvoicePdf(pShipmentNumber); 
+		return lResponse;
 	}
 	
 	@POST
 	@Path("/generateDuplicateInvoice")
 	public String generateDuplicateInvoice(String pShipmentDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in Generate Duplicate Invoice :: pShipmentDetails :: " + pShipmentDetails);			
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in Generate Duplicate Invoice :: pShipmentDetails :: %s", pShipmentDetails);			
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentDetails != null) {
 			try {
@@ -424,16 +291,13 @@ public class ShipmentService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving Generate Duplicate Invoice :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving Generate Duplicate Invoice :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/generateInvoicePreview")
 	public String getnerateInvoicePreview(String pShipment) {
-		
 		LoggerUtility.printDebugLog(LOGGER, "Entering in class ShipmentServiceImpl method getnerateInvoicePreview pShipment : %s", pShipment);
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -449,9 +313,7 @@ public class ShipmentService {
 	@POST
 	@Path("/editShipment")
 	public String updateShipment(String pShipment) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Enter in updateShipment with values  ::  " + pShipment);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Enter in updateShipment with values  ::  %s", pShipment);
 		JSONObject lResponse = new JSONObject();
 		try {
 			IShipmentService iShipmentService = new ShipmentServiceImpl();
@@ -466,9 +328,7 @@ public class ShipmentService {
 	@POST
 	@Path("/generateServiceInvoice")
 	public String generateServiceInvoice(String pServiceBillingCycle) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in generateServiceInvoice "+ pServiceBillingCycle);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in generateServiceInvoice %s", pServiceBillingCycle);
 		JSONObject lResponse = new JSONObject();
 		try {
 			ServiceBillingCycle lServiceBillingCycle = (ServiceBillingCycle) StringUtils.convertJsonToEntity(pServiceBillingCycle, ServiceBillingCycle.class);
@@ -488,9 +348,7 @@ public class ShipmentService {
 	@POST
 	@Path("/generateServiceInvoicePreview")
 	public String generateServiceInvoicePreview(String pServiceBillingCycle) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in generateServiceInvoicePreview "+ pServiceBillingCycle);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in generateServiceInvoicePreview %s", pServiceBillingCycle);
 		JSONObject lResponse = new JSONObject();
 		try {
 			ServiceBillingCycle lServiceBillingCycle = (ServiceBillingCycle) StringUtils.convertJsonToEntity(pServiceBillingCycle, ServiceBillingCycle.class);
@@ -511,8 +369,7 @@ public class ShipmentService {
 	@Produces("application/pdf")
 	@Path("/serviceinvoice/{billingCycleId}")
 	public Response getServiceInvoicePdf(@PathParam("billingCycleId") String pBillingCycleId) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getServiceInvoicePdf : billingCycleId : " + pBillingCycleId);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getServiceInvoicePdf : billingCycleId : %s", pBillingCycleId);
 		try {
 			IServicesService iServicesService = new ServicesServiceImpl();
 			return iServicesService.getServiceInvoicePdf(pBillingCycleId);
@@ -526,9 +383,7 @@ public class ShipmentService {
 	@POST
 	@Path("/checkPrcCracByShipment")
 	public String checkPrcCracByShipment(String pShipmentDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in checkPrcCracByShipment : pShipmentDetails : " + pShipmentDetails);
-
+		LoggerUtility.printDebugLog(LOGGER, "Entering in checkPrcCracByShipment : pShipmentDetails : %s", pShipmentDetails);
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pShipmentDetails)) {
 			try {
@@ -544,10 +399,7 @@ public class ShipmentService {
 				}
 			}
 		}
-
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving checkPrcCracByShipment : response : " + lResponse);
-
+		LoggerUtility.printDebugLog(LOGGER, "Leaving checkPrcCracByShipment : response : %s", lResponse);
 		return lResponse.toString();
 	}
 
@@ -555,16 +407,13 @@ public class ShipmentService {
 	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
 	@Path("sellertaxinvoice/{shipmentnumber}")
 	public Response getSellerTaxInvoice(@PathParam("shipmentnumber") String shipmentNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getSellerTaxInvoice : " + shipmentNumber);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerTaxInvoice : %s", shipmentNumber);
 		try {
 			IShipmentService lShipmentService = new ShipmentServiceImpl();
 			return lShipmentService.getSellerTaxInvoice(shipmentNumber);
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getSellerTaxInvoice : ", e);
 			ResponseBuilder lResponse = Response.serverError();
-
 			return lResponse.build();
 		}
 	}
@@ -573,80 +422,17 @@ public class ShipmentService {
 	@Produces("application/pdf")
 	@Path("/dispatchslip/{shipmentnumber}")
 	public Response generateDispatchSlipPdf(@PathParam("shipmentnumber") String pShipmentNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in generateDispatchSlipPdf : " + pShipmentNumber);
-		}
-		ResponseBuilder lResponse;
-		if (StringUtils.isNotBlank(pShipmentNumber)) {
-			try {
-				IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
-				String lEncodedString = EncryptionUtility.doBase64Decode(pShipmentNumber);
-				String lShipmentNumber = AESUtility.doDecrypt(lEncodedString, ConfigReader.getProperty("FMT_SECRET_KEY"));
-				Shipment lDBShipment = shipmentServiceImpl.getShipmentByNumber(lShipmentNumber);
-				String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
-				String lPdfstorepath = ConfigReader.getProperty("NAS_DISPATCH_SLIP_FILE_PATH");
-				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			//	int lYearBase = Calendar.getInstance().get(Calendar.YEAR);				
-				Date lInvoiceDate = lDBShipment.getInvoiceDate();
-				Calendar lCalendar = new GregorianCalendar();
-				lCalendar.setTime(lInvoiceDate);
-				String lYear = String.valueOf(lCalendar.get(Calendar.YEAR));
-				String lNasDispatchSlipFilePath = basePath+lYear+lPdfstorepath;
-				String lMonth = String.valueOf(lCalendar.get(Calendar.MONTH) + 1);
-				String lDay = String.valueOf(lCalendar.get(Calendar.DAY_OF_MONTH));
-				String lPdfFilePath = lDispatchSlipFilePath + lYear + File.separator + lMonth + File.separator + lDay
-						+ File.separator + lShipmentNumber + ".pdf";
-				File lPdfFile = new File(lPdfFilePath);
-				boolean isFileExists = lPdfFile.exists();
-				String lNasPdfFilePath = lNasDispatchSlipFilePath + lYear + File.separator + lMonth + File.separator + lDay
-						+ File.separator + lShipmentNumber + ".pdf";
-				File lNasPdfFile = new File(lNasPdfFilePath);
-				boolean isNasFileExists = lNasPdfFile.exists();
-				if (isFileExists && lPdfFile.length() != 0) {
-					lResponse = Response.ok((Object) lPdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-					return lResponse.build();
-				} else if (isNasFileExists && lNasPdfFile.length() != 0) {
-					lResponse = Response.ok((Object) lNasPdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + lNasPdfFile);
-					return lResponse.build();
-				}
-				else {
-					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
-							.getBean("GenerateDispatchSlip");
-					lWorkflowEvent.execute(lDBShipment);
-					lPdfFile = new File(lNasPdfFilePath);
-					isFileExists = lPdfFile.exists();
-					if (isFileExists) {
-						lResponse = Response.ok((Object) lPdfFile);
-						lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-						return lResponse.build();
-					} else {
-						lResponse = Response.status(404);
-						return lResponse.build();
-					}
-				}
-			} catch (SystemException syex) {
-				LOGGER.fatal("SystemException in generateDispatchSlipPdf : ", syex);
-				lResponse = Response.serverError();
-				return lResponse.build();
-			} catch (Exception ex) {
-				LOGGER.fatal("Exception in generateDispatchSlipPdf : ", ex);
-				lResponse = Response.serverError();
-				return lResponse.build();
-			}
-		}
-		lResponse = Response.status(404);
-		return lResponse.build();
+		LoggerUtility.printDebugLog(LOGGER, "Entering in generateDispatchSlipPdf : %s", pShipmentNumber);
+		IShipmentService lIShipmentService = new ShipmentServiceImpl();
+		Response lResponse = lIShipmentService.generateDispatchSlipPdf(pShipmentNumber);
+		return lResponse;
 	}
 
 	@GET
 	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
 	@Path("sellerDeliveryProof/{shipmentnumber}")
 	public Response getSellerDeliveryProof(@PathParam("shipmentnumber") String shipmentNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getSellerDeliveryProof : " + shipmentNumber);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerDeliveryProof : %s", shipmentNumber);
 		try {
 			IShipmentService lShipmentService = new ShipmentServiceImpl();
 			return lShipmentService.getSellerDeliveryProof(shipmentNumber);
@@ -660,25 +446,18 @@ public class ShipmentService {
 	@POST
 	@Path("/updateSupplementaryInvoiceDetails")
 	public String updateSupplementaryInvoiceDetails(String pShipmentItemDetails) throws SystemException, JSONException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in updateSupplementaryInvoiceDetails :: pShipmentItemDetails :: " + pShipmentItemDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateSupplementaryInvoiceDetails :: pShipmentItemDetails :: %s", pShipmentItemDetails);
 		JSONObject inputJson = new JSONObject(pShipmentItemDetails);
 		IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
 		JSONObject lResponse = shipmentServiceImpl.updateSupplementaryInvoiceDetails(inputJson);
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving updateSupplementaryInvoiceDetails :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving updateSupplementaryInvoiceDetails :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/serviceShipmentDispatch")
 	public String serviceShipmentDispatch(String pShipmentDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in shipmentDispatch :: pShipmentDetails :: " + pShipmentDetails);
-		}
-
+		LoggerUtility.printDebugLog(LOGGER, "Entering in shipmentDispatch :: pShipmentDetails :: %s", pShipmentDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentDetails != null) {
 			try {
@@ -704,19 +483,14 @@ public class ShipmentService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving shipmentDispatch :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving shipmentDispatch :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/generateServiceShipmentPreview")
 	public String generateServiceShipmentPreview(String pShipment) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug(
-					"Entering in getnerateServiceInvoicePreview in service class with shipment number " + pShipment);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getnerateServiceInvoicePreview in service class with shipment number %s", pShipment);
 		JSONObject lResponse = new JSONObject();
 		try {
 			IShipmentService shipmentService = new ShipmentServiceImpl();
@@ -731,9 +505,7 @@ public class ShipmentService {
 	@POST
 	@Path("/getTotalForFulfilment")
 	public String getTotalForFulfilment(String pInput) throws SystemException, JSONException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getTotalForFulfilment : " + pInput);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getTotalForFulfilment : %s", pInput);
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject pInputJson = new JSONObject(pInput);
@@ -749,9 +521,7 @@ public class ShipmentService {
 	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
 	@Path("sellerSupportingDoc/{shipmentnumber}")
 	public Response getSellerSupportingDoc(@PathParam("shipmentnumber") String shipmentNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getSellerSupportingDoc : " + shipmentNumber);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getSellerSupportingDoc : %s", shipmentNumber);
 		try {
 			IShipmentService lShipmentService = new ShipmentServiceImpl();
 			return lShipmentService.getSellerSupportingDoc(shipmentNumber);
@@ -765,9 +535,7 @@ public class ShipmentService {
 	@POST
 	@Path("/serviceShipmentAccepted")
 	public String serviceShipmentAccepted(String pShipmentDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in serviceShipmentAccepted :: pShipmentDetails :: " + pShipmentDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER,"Entering in serviceShipmentAccepted :: pShipmentDetails :: %s", pShipmentDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentDetails != null) {
 			try {
@@ -792,18 +560,15 @@ public class ShipmentService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving serviceShipmentAccepted :: response :: " + lResponse);
-		}
+		
+		LoggerUtility.printDebugLog(LOGGER, "leaving serviceShipmentAccepted :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/serviceShipmentRejected")
 	public String serviceShipmentRejected(String pShipmentDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in serviceShipmentRejected :: pShipmentDetails :: " + pShipmentDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in serviceShipmentRejected :: pShipmentDetails :: %s", pShipmentDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentDetails != null) {
 			try {
@@ -828,9 +593,7 @@ public class ShipmentService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving serviceShipmentRejected :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving serviceShipmentRejected :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
@@ -838,9 +601,7 @@ public class ShipmentService {
 	@Produces({ "application/pdf" })
 	@Path("servicesellertaxinvoice/{billingcyclenumber}")
 	public Response getServiceSellerTaxInvoice(@PathParam("billingcyclenumber") String billingCycleNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getServiceSellerTaxInvoice : " + billingCycleNumber);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getServiceSellerTaxInvoice : %s", billingCycleNumber);
 		try {
 			IServicesService lServicesService = new ServicesServiceImpl();
 			return lServicesService.getServiceSellerTaxInvoice(billingCycleNumber);
@@ -854,9 +615,7 @@ public class ShipmentService {
 	@POST
 	@Path("/getInvoiceEntity")
 	public String getInvoiceEntity(String pEntityDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getInvoiceEntity :: " + pEntityDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getInvoiceEntity :: %s", pEntityDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pEntityDetails != null) {
 			try {
@@ -872,9 +631,7 @@ public class ShipmentService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving getInvoiceEntity :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving getInvoiceEntity :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
@@ -882,9 +639,7 @@ public class ShipmentService {
 	@Produces({ "application/pdf" })
 	@Path("sellerEwayBillDocument/{shipmentnumber}")
 	public Response getEwayBillDocument(@PathParam("shipmentnumber") String shipmentNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getEwayBillDocument : " + shipmentNumber);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEwayBillDocument : %s", shipmentNumber);
 		try {
 			IShipmentService lShipmentService = new ShipmentServiceImpl();
 			return lShipmentService.getEwayBillDocument(shipmentNumber);
@@ -898,9 +653,7 @@ public class ShipmentService {
 	@POST
 	@Path("/raisePaymentRequest")
 	public String raisePaymentRequest(String pShipmentNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in raisePaymentRequest :: " + pShipmentNumber);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in raisePaymentRequest :: %s", pShipmentNumber);
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentNumber != null) {
 			try {
@@ -918,18 +671,14 @@ public class ShipmentService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving raisePaymentRequest :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving raisePaymentRequest :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/paymentReleaseResponse")
 	public String paymentReleaseResponse(String pShipmentDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in paymentReleaseResponse :: pShipmentDetails :: " + pShipmentDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in paymentReleaseResponse :: pShipmentDetails :: %s", pShipmentDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentDetails != null) {
 			try {
@@ -945,27 +694,21 @@ public class ShipmentService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving paymentReleaseResponse :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving paymentReleaseResponse :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/generateDuplicateDispatchSlip")
 	public String generateDuplicateDispatchSlip(String pShipmentNumber) throws JSONException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in Generate Duplicate Dispatch Slip :: pShipmentNumber :: " + pShipmentNumber);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in Generate Duplicate Dispatch Slip :: pShipmentNumber :: %s", pShipmentNumber);
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentNumber != null) {
 			JSONObject lShipmentNumberJson = new JSONObject(pShipmentNumber);
 			IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
 			lResponse = shipmentServiceImpl.generateDuplicateDispatchSlip(lShipmentNumberJson.optString("number"));
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving Generate Duplicate Dispatch Slip :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving Generate Duplicate Dispatch Slip :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
@@ -973,9 +716,7 @@ public class ShipmentService {
 	@Produces({ "application/pdf" })
 	@Path("sellerPVCDocument/{shipmentitemnumber}")
 	public Response getPVCDocument(@PathParam("shipmentitemnumber") String shipmentItemNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getPVCDocument : " + shipmentItemNumber);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getPVCDocument : %s", shipmentItemNumber);
 		try {
 			IShipmentService lShipmentService = new ShipmentServiceImpl();
 			return lShipmentService.getPVCDocument(shipmentItemNumber);
@@ -987,172 +728,22 @@ public class ShipmentService {
 	}
 		
 	@POST
-	@Path("/generateRailwayInvoicePreview")
-	public String generateRailwayInvoicePreview(String pShipment) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getnerateRailwayInvoicePreview in service class with shipment number " + pShipment);
-		}
-		JSONObject lResponse = new JSONObject();
-		try {
-			IShipmentService shipmentService = new ShipmentServiceImpl();
-			Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipment, Shipment.class);
-			lResponse = shipmentService.generateRailwayShipmentPreview(lShipment);
-		} catch (Exception exc) {
-			LOGGER.fatal("Exception while getting data :: " + exc);
-		}
-		return lResponse.toString();
-	}
-	
-	@POST
-	@Path("/shipmentDispatchForRailway")
-	public String shipmentDispatchForRailway(String pShipmentDetails) { 
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in shipmentDispatchForRailway :: pShipmentDetails :: " + pShipmentDetails);			
-		}
-
-		JSONObject lResponse = new JSONObject();
-		if (pShipmentDetails != null) {
-			try {
-				IShipmentService lShipmentService = new ShipmentServiceImpl();
-				Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipmentDetails, Shipment.class); 
-				lResponse = lShipmentService.shipmentDispatchForRailway(lShipment);
-			} catch (SystemException syex) {
-				LOGGER.fatal("SystemException in shipmentDispatchForRailway :: ", syex);
-				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
-				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in ShipmentService shipmentDispatchForRailway ",e);
-				}
-
-			} catch (Exception ex) {
-				LOGGER.fatal("Exception in ShipmentDispatch :: ", ex);
-				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
-				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in ShipmentService shipmentDispatchForRailway ",e);
-				}
-			}
-		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving shipmentDispatch :: response :: " + lResponse);
-		}
-		return lResponse.toString();
-	}
-	
-	@POST
-	@Path("/editShipmentForRailway")
-	public String updateShipmentForRailway(String pShipment) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Enter in updateShipmentForRailway with values  ::  " + pShipment);
-		}
-		JSONObject lResponse = new JSONObject();
-		try {
-			IShipmentService iShipmentService = new ShipmentServiceImpl();
-			Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipment, Shipment.class);
-			lResponse = iShipmentService.shipmentEditForRailway(lShipment);
-		} catch (Exception exception) {
-			LOGGER.fatal("Exception in Service Class :: ", exception);
-		}
-		return lResponse.toString();
-	}
-
-
-	@POST
 	@Path("/checkShahayOrderInvoiceStatus")
-	public String checkShahayOrderInvoiceStatus(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in checkShahayOrderInvoiceStatus :: pOrderDetails :: " + pOrderDetails);			
-		}
-		JSONObject lResponse = new JSONObject();
-		if (pOrderDetails != null) {
-			try {
-				String contractNumber = null;
-				String pAuthToken = null;
-				JSONObject lJsonObject = new JSONObject(pOrderDetails);				
-				if(lJsonObject.has(LiteralConstants.AUTHTOKEN)){
-					pAuthToken = lJsonObject.getString(LiteralConstants.AUTHTOKEN);	
-					String lAuthToken = ConfigReader.getProperty("FMT_PAYMENT_AUTH_TOKEN");
-					if(lAuthToken.compareTo(pAuthToken) == 0) {
-						if(lJsonObject.has("payload")) {
-							JSONObject lContractJson = lJsonObject.getJSONObject("payload");
-					if(lContractJson.has("contract_number")) {
-						contractNumber = lContractJson.getString("contract_number");
-					IShipmentService iShipmentService = new ShipmentServiceImpl();
-					lResponse = iShipmentService.checkShahayOrderInvoiceStatus(contractNumber);
-					}				
-					else {
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
-						return lResponse.toString();
-					}
-				   }else {
-					   lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
-						return lResponse.toString();
-				   }
-				  }	
-					else {
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid auth token");
-						return lResponse.toString();
-					}
-				}
-				else {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "auth token is not present");
-					return lResponse.toString();
-				}
+	public String checkShahayOrderInvoiceStatus(String pOrderDetails) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in checkShahayOrderInvoiceStatus :: pOrderDetails :: %s", pOrderDetails);
+		IShipmentService iShipmentService = new ShipmentServiceImpl();
+		JSONObject lResponse = iShipmentService.checkShahayOrderInvoiceStatus(pOrderDetails);
+		LoggerUtility.printDebugLog(LOGGER, "leaving ShipmentService checkShahayOrderInvoiceStatus :: response :: %s",
+				lResponse);
+		return lResponse.toString();
 
-			} 
-			catch (JSONException e) {
-				LOGGER.fatal("JSONException in ShipmentService checkShahayOrderInvoiceStatus " + e.getMessage());
-				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
-				} catch (JSONException ex) {
-					LOGGER.fatal("JSONException in ShipmentService checkShahayOrderInvoiceStatus " + e.getMessage());
-				}
-			}
-			catch (Exception ex) {
-				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
-				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in ShipmentService checkShahayOrderInvoiceStatus " + e.getMessage());
-				}
-				LOGGER.fatal("Exception in ShipmentService checkShahayOrderInvoiceStatus:: ", ex);
-			}
-		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving ShipmentService checkShahayOrderInvoiceStatus :: response :: " ,lResponse);
-		}
-		return lResponse.toString();
-	
 	}
-	
-	@POST
-	@Path("/cabServiceInvoiceCreation")
-	public String cabServiceInvoiceCreation(String pInputJson) throws JSONException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in cabServiceInvoiceCreation :: pInputJson :: " + pInputJson);			
-		}
-		JSONObject lResponse = new JSONObject();
-		lResponse.put("status", WorkflowConstants.SUCCESS);
-		lResponse.put("errMsg","");
-		lResponse.put("response","Invoice created successfully");
-		return lResponse.toString();
-	}
-	
+		
 	@POST
 	@Path("/invokeCabServiceInvoicing")
 	public String invokeCabServiceInvoicing(String pInputJson) throws JSONException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in invokeCabServiceInvoicing :: pInputJson :: " + pInputJson);			
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in invokeCabServiceInvoicing :: pInputJson :: %s", pInputJson);			
 		JSONObject lResponse = new JSONObject();
-		
 		if(pInputJson != null && !pInputJson.isEmpty()) {
 			JSONObject lInputJson = new JSONObject(pInputJson);
 			IShipmentService iShipmentService = new ShipmentServiceImpl();
@@ -1161,7 +752,6 @@ public class ShipmentService {
 			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
 		}
-		
 		return lResponse.toString();
 	}
 	
@@ -1169,45 +759,27 @@ public class ShipmentService {
 	@POST
 	@Path("/isMaxBaseTotalCostReached")
 	public String isMaxBaseTotalCostReached(String pInputJson) throws JSONException, SystemException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in isMaxBaseTotalCostReached :: pInputJson :: " + pInputJson);			
-		}
-		String lStatus = WorkflowConstants.FAILURE;
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxBaseTotalCostReached :: pInputJson :: %s", pInputJson);
 		JSONObject lResponse = new JSONObject();
 		try {
-			if (pInputJson != null && !pInputJson.isEmpty()) {
-				JSONObject lInputJson = new JSONObject(pInputJson);
-				if (!lInputJson.isNull("Order_number") && !lInputJson.isNull("MaxTotalBaseCost")
-						&& !lInputJson.isNull("TotalBaseCost") && !lInputJson.isNull("Consignee_arx_id")
-						&& !lInputJson.isNull("Order_item_id")) {
-					String lOrderNumber = lInputJson.optString("Order_number");
-					BigDecimal lMaxTotalBaseCost = new BigDecimal(lInputJson.getString("MaxTotalBaseCost"));
-					BigDecimal lTotalBaseCost = new BigDecimal(lInputJson.getString("TotalBaseCost"));
-					String lConsigneeArxId = lInputJson.optString("Consignee_arx_id");
-					String lOrderItemId = lInputJson.optString("Order_item_id");
-					if (StringUtils.isNotBlank(lOrderNumber) && StringUtils.isNotBlank(lConsigneeArxId)
-							&& StringUtils.isNotBlank(lOrderItemId)) {
-						lStatus = WorkflowConstants.SUCCESS;
-						IShipmentService iShipmentService = new ShipmentServiceImpl();
-						lResponse = iShipmentService.isMaxBaseTotalCostReached(lOrderNumber, lMaxTotalBaseCost,
-								lTotalBaseCost, lConsigneeArxId, lOrderItemId);
-					}
-				}
-			}
-			if (lStatus.equals(WorkflowConstants.FAILURE)) {
+			if (StringUtils.isNotBlank(pInputJson)) {
+				IShipmentService iShipmentService = new ShipmentServiceImpl();
+				lResponse = iShipmentService.isMaxBaseTotalCostReached(pInputJson);
+			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 			}
-		}catch(Exception ex) {
+
+		} catch (Exception ex) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 			} catch (JSONException e) {
 				LOGGER.fatal("JSONException in ShipmentService isMaxBaseTotalCostReached " + e.getMessage());
 			}
 			LOGGER.fatal("Exception in ShipmentService isMaxBaseTotalCostReached:: ", ex);
 		}
-		
+
 		return lResponse.toString();
 	}
 	
@@ -1218,29 +790,17 @@ public class ShipmentService {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxInvoiceAmountReached : %s", pInputJson);
 		JSONObject lResponse = new JSONObject();
 		try {
-			if (pInputJson != null && !pInputJson.isEmpty()) {
-				JSONObject lInputJson = new JSONObject(pInputJson);
-				String lOrderNumber = lInputJson.optString("orderNumber");
-				String lConsigneeArxId = lInputJson.optString("consigneeArxId");
-				if (StringUtils.isNotBlank(lOrderNumber) && StringUtils.isNotBlank(lConsigneeArxId)
-						&& !lInputJson.isNull("maxTotalBaseCost") && !lInputJson.isNull("totalInvoiceAmount")) {
-					BigDecimal lMaxTotalBaseCost = new BigDecimal(lInputJson.getString("maxTotalBaseCost"));
-					BigDecimal lTotalInvoiceAmount = new BigDecimal(lInputJson.getString("totalInvoiceAmount"));
-					IShipmentService lShipmentService = new ShipmentServiceImpl();
-					lResponse = lShipmentService.isMaxInvoiceAmountReached(lOrderNumber, lMaxTotalBaseCost,
-							lTotalInvoiceAmount, lConsigneeArxId);
-				} else {
-					lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
-				}
+			if (StringUtils.isNotBlank(pInputJson)) {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				lResponse = lShipmentService.isMaxInvoiceAmountReached(pInputJson);
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 			}
-		}catch(Exception ex) {
+		} catch (Exception ex) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 			} catch (JSONException e) {
 				LOGGER.fatal("JSONException in ShipmentService isMaxInvoiceAmountReached :: ", e);
 			}
@@ -1256,9 +816,7 @@ public class ShipmentService {
 	@Produces({ "application/pdf" })
 	@Path("sellerSVCDocument/{shipmentitemnumber}")
 	public Response getSVCDocument(@PathParam("shipmentitemnumber") String shipmentItemNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getSVCDocument : " + shipmentItemNumber);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getSVCDocument : %s", shipmentItemNumber);
 		try {
 			IShipmentService lShipmentService = new ShipmentServiceImpl();
 			return lShipmentService.getSVCDocument(shipmentItemNumber);
@@ -1275,7 +833,6 @@ public class ShipmentService {
 	@Path("/getUninvoicedShipmentDetails")
 	public String getUninvoicedShipmentDetails(String pInputJson) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getUninvoicedShipmentDetails : %s", pInputJson);
-
 		JSONObject lResponse = new JSONObject();
 		try {
 			if (pInputJson != null && !pInputJson.isEmpty()) {
@@ -1295,7 +852,6 @@ public class ShipmentService {
 	@Path("/getViewShipmentDetails")
 	public String getViewShipmentDetails(String pInputJson) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getUninvoicedShipmentDetails : %s", pInputJson);
-
 		JSONObject lResponse = new JSONObject();
 		try {
 			if (pInputJson != null && !pInputJson.isEmpty()) {
@@ -1340,9 +896,7 @@ public class ShipmentService {
 	@POST
 	@Path("/updatePendingOrder")
 	public String updatePendingOrder(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in fetchStateCode with value " + pOrderDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in fetchStateCode with value %s", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
 		try {
 			IShipmentService lShipmentService = new ShipmentServiceImpl();
@@ -1356,9 +910,7 @@ public class ShipmentService {
 				LOGGER.fatal("JSONException in updatePendingOrder : ", e1);
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Leaving updatePendingOrder with response " + lResponse.toString());
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving updatePendingOrder with response %s", lResponse.toString());
 		return lResponse.toString();
 	}
 	

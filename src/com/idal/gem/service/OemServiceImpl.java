@@ -1363,9 +1363,7 @@ public class OemServiceImpl implements IOemService {
 		JSONArray lOemSubscriptionDetailsArray = null;
 		try {
 
-			String lOemSubscriptionDetailsQuery = "select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id "
-					+ "from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID"
-					+ " where TRANSACTION_STATUS=? and arx_seller_id=? ORDER BY `TRANSACTION_DATE` DESC limit 5;";
+			String lOemSubscriptionDetailsQuery = QueryHelper.getQueryByName("select_oem_subscription_details_by_arx_id");
 			List<String> lOemSubscriptionDetailsQueryParam = new ArrayList<>();
 			lOemSubscriptionDetailsQueryParam.add(LiteralConstants.SUCCESS);
 			lOemSubscriptionDetailsQueryParam.add(pSellerArxId);
