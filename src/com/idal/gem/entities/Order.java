@@ -118,7 +118,8 @@ public class Order extends WFEntity {
 	/*START changes for GEMFMT-1517*/
 	private List<Payments> payments = new ArrayList<Payments>();
 	private String payment_method;
-
+	/*GEMFMT-2547*/
+	private Date cancellationAcceptanceDate;
 	public List<Payments> getPayments() {
 		return payments;
 	}
@@ -822,7 +823,15 @@ public class Order extends WFEntity {
 		this.isUberInvoice = isUberInvoice;
 	}
 	// GEMFMT-1787 ends
+	
+	public Date getCancellationAcceptanceDate() {
+		return cancellationAcceptanceDate;
+	}
 
+	public void setCancellationAcceptanceDate(Date cancellationAcceptanceDate) {
+		this.cancellationAcceptanceDate = cancellationAcceptanceDate;
+	}
+	
 	@Override
 	public String toString() {
 		return "Order [number=" + number + ", confirmed_at=" + confirmed_at + ", status=" + status + ", email=" + email
@@ -859,6 +868,6 @@ public class Order extends WFEntity {
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", aud=" + aud + ", railwayExtraParams="
 				+ railwayExtraParams + ", isStatusUpdateTransaction=" + isStatusUpdateTransaction + ", buyerFlag="
 				+ buyerFlag + ", reason=" + reason + ", freightIntesive=" + freightIntesive + ", otherDetails="
-				+ otherDetails + ", isUberInvoice=" + isUberInvoice + ", payment_method=" + payment_method + "]";
+				+ otherDetails + ", isUberInvoice=" + isUberInvoice + ", payment_method=" + payment_method +", cancellationAcceptanceDate=" + cancellationAcceptanceDate+ "]";
 	}
 }

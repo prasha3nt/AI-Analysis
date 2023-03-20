@@ -101,7 +101,7 @@ public class AutoCancellationPostContractServiceOrder extends HttpServlet {
 			StringBuilder queryToGetOrders = new StringBuilder();
 			queryToGetOrders.append("SELECT contract_number FROM `order` WHERE wfStatus=? ");
 			queryToGetOrders.append("AND offering_type= ? ");
-			queryToGetOrders.append("AND lastUpdatedOn < DATE_SUB(NOW(), INTERVAL ");	
+			queryToGetOrders.append("AND cancellation_acceptance_date < DATE_SUB(NOW(), INTERVAL ");	
 			queryToGetOrders.append(pendingTimePeriod);
 			queryToGetOrders.append(" DAY)");
 			List<String> queryParams = new ArrayList<>();
