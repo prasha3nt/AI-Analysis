@@ -254,7 +254,7 @@ public class EsignService {
 	/**
 	 * To send upload PDF file path to Esign system to validate the PDF 
 	 * order acceptance (digitally signing a contract)
-	 * @param pContractNumber?(To find the corrent PDF)
+	 * @param pContractNumber?(To find the correct PDF)
 	 * @return 
 	 * @throws JSONException 
 	 */
