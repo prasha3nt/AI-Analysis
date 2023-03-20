@@ -4629,6 +4629,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 			lUberDetails.put("uber_adjustments", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getCracDeduction().getValue(), lTotalBaseCostCurrency));
 
+			lUberDetails.put("uber_service_amount", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getTotalBaseCost().getValue(), lTotalBaseCostCurrency));
+			
 			JSONObject lDriverDetails = new JSONObject();
 
 			lDriverDetails.put("total", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getDriverFeeTotal(), lTotalBaseCostCurrency));
