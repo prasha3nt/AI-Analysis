@@ -3481,7 +3481,7 @@ public class OrderServiceImpl implements IOrderService {
 						lOrder.setAud(lResultSet.getString("order_source"));
 					}
 					lOrder.setAdditionalDetails(lResultSet.getString("additional_details"));
-					lOrder.setBuyerCancellationrequestDate((lResultSet.getDate("cancellation_request_by_buyer_date")));
+					lOrder.setBuyerCancellationrequestDate((lResultSet.getTimestamp("cancellation_request_by_buyer_date")));
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
 					lSeller.setName(lResultSet.getString("seller_name"));
