@@ -657,13 +657,15 @@ public class ShipmentServiceImpl implements IShipmentService {
 		SystemException systemException = new SystemException("500", "");
 		TransactionManager lTransactionmanager = new TransactionManager();
 		String lInvoiceType = pShipment.getInvoice_type();
-		final File lFile = new File(pShipment.getSeller_invoice_document_path());
-		if(!lFile.exists()) {
-            LOGGER.fatal("ShipmentServiceImpl :: shipmentDispatch:: File not present at :: Order_number() :: " +
-                    pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
-            lResponse.put("is_file_present", false);
-            return lResponse;
-        }
+		if(!WorkflowConstants.RECTIFICATION.equalsIgnoreCase(lInvoiceType)) {
+			final File lFile = new File(pShipment.getSeller_invoice_document_path());
+			if(!lFile.exists()) {
+	            LOGGER.fatal("ShipmentServiceImpl :: shipmentDispatch:: File not present at :: Order_number() :: " +
+	                    pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
+	            lResponse.put("is_file_present", false);
+	            return lResponse;
+	        }
+		}
 		try {
 			lResponse.put("is_file_present", true);
 			lTransactionmanager.begin();
@@ -2177,9 +2179,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 	@Override
 	public JSONObject generateDuplicateInvoice(Shipment pShipment) {
 		JSONObject response = new JSONObject();
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in generateDuplicateInvoice :: WFEntity Details :: " + pShipment);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in ShipmentServiceImpl::generateDuplicateInvoice :: WFEntity Details :: %s", pShipment);
 		try {
 			String shipmentNumber = pShipment.getNumber();
 			IShipmentService lShipmentObj = new ShipmentServiceImpl();
@@ -2205,16 +2205,13 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 		} catch (Exception e) {
-			LOGGER.debug("Exception in GenereateInvoice Event" + e.getMessage());
 			LOGGER.fatal(e.getMessage(), e);
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Leaving generateDuplicateInvoice");
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving ShipmentServiceImpl::generateDuplicateInvoice");
 		return response;
 	}
 	
-	@SuppressWarnings({ "static-access", "rawtypes", "resource" })
+	@SuppressWarnings({ "static-access", "rawtypes"})
 	@Override
 	public JSONObject generateShipmentPreview(Shipment pShipment) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in class ShipmentServiceImpl method generateShipmentPreview pRequestData : %s", pShipment);
@@ -2222,11 +2219,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 		FileReader reader = null;
 		BufferedReader br =null;
 		try {
-			if(!"NA".equalsIgnoreCase(pShipment.getSeller_invoice_document_path())) {
+			if(!WorkflowConstants.RECTIFICATION.equalsIgnoreCase(pShipment.getInvoice_type())) {
 				final File lFile = new File(pShipment.getSeller_invoice_document_path());
 				if(!lFile.exists()) {
-					LOGGER.fatal("ShipmentServiceImpl :: generateShipmentPreview:: File not present at :: Order_number() :: " +
-							pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
+					LoggerUtility.printDebugLog(LOGGER, "ShipmentServiceImpl :: generateShipmentPreview :: "
+							+ "File not present at :: Order_number() :: %s  :: Seller_invoice_document_path :: ",
+							pShipment.getOrder_number(), pShipment.getSeller_invoice_document_path());
 					lResponse.put("is_file_present", false);
 					return lResponse;
 				}
