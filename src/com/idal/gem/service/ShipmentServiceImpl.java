@@ -657,13 +657,15 @@ public class ShipmentServiceImpl implements IShipmentService {
 		SystemException systemException = new SystemException("500", "");
 		TransactionManager lTransactionmanager = new TransactionManager();
 		String lInvoiceType = pShipment.getInvoice_type();
-		final File lFile = new File(pShipment.getSeller_invoice_document_path());
-		if(!lFile.exists()) {
-            LOGGER.fatal("ShipmentServiceImpl :: shipmentDispatch:: File not present at :: Order_number() :: " +
-                    pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
-            lResponse.put("is_file_present", false);
-            return lResponse;
-        }
+		if(!"NA".equalsIgnoreCase(pShipment.getSeller_invoice_document_path())) {
+			final File lFile = new File(pShipment.getSeller_invoice_document_path());
+			if(!lFile.exists()) {
+	            LOGGER.fatal("ShipmentServiceImpl :: shipmentDispatch:: File not present at :: Order_number() :: " +
+	                    pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
+	            lResponse.put("is_file_present", false);
+	            return lResponse;
+	        }
+		}
 		try {
 			lResponse.put("is_file_present", true);
 			lTransactionmanager.begin();
