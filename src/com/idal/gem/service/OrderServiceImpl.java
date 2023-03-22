@@ -1560,9 +1560,9 @@ public class OrderServiceImpl implements IOrderService {
 		        }
 		        orderQuery.append("contract_number IN ");
 		        orderQuery.append(recordString);
-		        orderQuery.append(" ORDER BY confirmed_at ");
-		        orderQuery.append(orderByDesc);
-		        lOrderList = fetchOrdersfromDB(start, noOfRec, orderQuery.toString());
+		        
+		        StringBuilder lSortQuery = new StringBuilder(" ORDER BY confirmed_at ").append(orderByDesc);
+		        lOrderList = fetchOrdersfromDB(start, noOfRec, orderQuery.toString(), lSortQuery);
 		        if (lOrderList != null) {
 		            Type listType = new TypeToken < List < Order >> () {}.getType();
 		            GsonBuilder gsonBuilder = new GsonBuilder();
@@ -3346,18 +3346,16 @@ public class OrderServiceImpl implements IOrderService {
 
 	
 	
-	private List<Order> fetchOrdersfromDB(String pStartNumber, String pNoOfRecords, String pOrderQuery)
+	private List<Order> fetchOrdersfromDB(String pStartNumber, String pNoOfRecords, String pOrderQuery, StringBuilder pSortQuery)
 			throws SystemException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in fetchOrdersfromDB :: startNumber :: " + pStartNumber + " :: noOfRecords ::"
-					+ pNoOfRecords);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in fetchOrdersfromDB :: startNumber : %s :: noOfRecords : %s", pStartNumber, pNoOfRecords);
+		
 		Connection lConnection = null;
 		PreparedStatement lPreparedStatement = null;
 		ResultSet lResultSet = null;
-		List<Order> lListOrders = new ArrayList<Order>();
-		LinkedHashMap<String, Order> lOrders = new LinkedHashMap<String, Order>();
-		HashMap<String, OrderItem> lOrderItems = new HashMap<String, OrderItem>();
+		List<Order> lListOrders = new ArrayList<>();
+		LinkedHashMap<String, Order> lOrders = new LinkedHashMap<>();
+		HashMap<String, OrderItem> lOrderItems = new HashMap<>();
 		StringBuilder lStrBuilderQuery = new StringBuilder();
 		try {
 			lStrBuilderQuery.append(
@@ -3368,14 +3366,12 @@ public class OrderServiceImpl implements IOrderService {
 			lStrBuilderQuery.append("INNER JOIN orderItem B ON A.contract_number = B.contract_number ");
 			lStrBuilderQuery.append("INNER JOIN buyer C ON A.contract_number = C.contract_number ");
 			lStrBuilderQuery.append("INNER JOIN seller D ON A.contract_number = D.contract_number ");
-//			lStrBuilderQuery.append("INNER JOIN (select contract_number ,count(*) as total_no_consignee from consignee group by contract_number) E ON E.contract_number = A.contract_number");
-//			lStrBuilderQuery.append(" ORDER BY A.confirmed_at DESC");
-			if (LOGGER.isDebugEnabled())
-				LOGGER.debug("GetOrders Final Query" + lStrBuilderQuery.toString());
+			lStrBuilderQuery.append(pSortQuery);
+			
+			LoggerUtility.printDebugLog(LOGGER, "Entering in fetchOrdersfromDB :: GetOrders Final Query : %s", lStrBuilderQuery.toString());
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lPreparedStatement = lConnection.prepareStatement(lStrBuilderQuery.toString());
 
-			// stmt.setInt(1, pOrderId);
 			lResultSet = lPreparedStatement.executeQuery();
 			while (lResultSet.next()) {
 				Order lOrder = new Order();
