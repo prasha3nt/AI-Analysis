@@ -1560,7 +1560,6 @@ public class OrderServiceImpl implements IOrderService {
 		        }
 		        orderQuery.append("contract_number IN ");
 		        orderQuery.append(recordString);
-		        orderQuery.append(" GROUP BY confirmed_at");
 		        orderQuery.append(" ORDER BY confirmed_at ");
 		        orderQuery.append(orderByDesc);
 		        lOrderList = fetchOrdersfromDB(start, noOfRec, orderQuery.toString());
@@ -7943,7 +7942,7 @@ public class OrderServiceImpl implements IOrderService {
 						} else {
 							lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
 						}
-					} else if((StringUtils.isNotBlank(lDbOrder.getOffering_type()) && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) && (StringUtils.isNotBlank(lDbOrder.getWfStatus())
+					}else if((StringUtils.isNotBlank(lDbOrder.getOffering_type()) && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) && (StringUtils.isNotBlank(lDbOrder.getWfStatus())
 							&& lDbOrder.getWfStatus().equals(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER))) {
 						if(lDbOrder.getBuyerCancellationrequestDate() != null
 								&& lDbOrder.getContract().getStart_date() != null
@@ -7960,7 +7959,7 @@ public class OrderServiceImpl implements IOrderService {
 						lDbOrder.setWfAction(
 								WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_PCM);
 						lDbOrder.getContract().setEnd_date(lDbOrder.getNewContractEndDate());
-					}else {
+					} else {
 						lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
 					}
 					updateAndRoute(lDbOrder);
