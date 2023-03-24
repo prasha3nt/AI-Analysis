@@ -60,9 +60,10 @@ public class NonResponsedCancellationRequestByBuyerForServiceOrderPCM extends Ht
 		queryToGetOrders.append("select contract_number from `order` where wfStage = ? ");
 		queryToGetOrders.append("and wfStatus = ? and `offering_type` = 'services' ");
 		queryToGetOrders.append(" and date(cancellation_request_by_buyer_date) >= date(`start_date`) ");
-		queryToGetOrders.append(" and date(cancellation_request_by_buyer_date) < now() - interval ");
+		queryToGetOrders.append(" AND ((cancellation_request_by_buyer_date) < DATE_SUB(NOW(), INTERVAL ");
 		queryToGetOrders.append(pendingTimePeriod);
-		queryToGetOrders.append(" Hour");
+		queryToGetOrders.append(" Hour)");
+		queryToGetOrders.append(" OR DATE(`end_date`)< Date(NOW()))");
 		List<String> queryParams = new ArrayList<>();
 		queryParams.add("CancellationRequestedByBuyer");
 		queryParams.add("CancellationRequestedByBuyer");

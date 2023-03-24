@@ -499,11 +499,11 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				}
 			}
 			lOrderService.updateOrderItems(lOrder);
-			if (lOrder.getWfAction() == null || !(lOrder.getWfAction().equals("fullfillmentInProgress") && !lOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.WFSTATUS_WATING_FOR_INVOCING_POST_CANCELLATION))) {
+			if (lOrder.getWfAction() == null || (!lOrder.getWfAction().equals("fullfillmentInProgress") && !lOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.WFSTATUS_WATING_FOR_INVOCING_POST_CANCELLATION))) {
 				lOrder.setWfAction("fullfillmentInProgress");
 				IOrderService lOrderServiceImpl = new OrderServiceImpl();
 				lOrderServiceImpl.updateAndRoute(lOrder);
-			} else if (!lOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.WFSTATUS_WATING_FOR_INVOCING_POST_CANCELLATION)){
+			} else {
 				IOrderService lOrderServiceImpl = new OrderServiceImpl();
 				lOrderServiceImpl.updateOrder(lOrder);
 			}
@@ -602,15 +602,18 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				}
 				//GEMFMT-1787 starts
 				BigDecimal lCracDeduction = lShipmentItem.getCracDeduction().getValue();
+				BigDecimal lTotalBaseCost = lShipmentItem.getTotalBaseCost().getValue();
 				String lTotalBaseCostCurrency = lShipmentItem.getTotalBaseCost().getCurrency();
 				String lCracDeductionCurrency = lShipmentItem.getCracDeduction().getCurrency();
 				if (lOrder.isUberInvoice() && lShipmentItem.getUber() != null) {
 					
 					lCracDeduction = new BigDecimal(WorkflowConstants.GEM_ZERO);
+					lTotalBaseCost = lShipment.getTotal().getValue();
 					JSONObject lUber = new JSONObject();
 					Uber lUberDetails = lShipmentItem.getUber();
 					if (lUberDetails != null) {
 						
+						lUber.put("uber_service_amount", JSONUtility.convertAmountAndCurrencyToJson(lShipmentItem.getTotalBaseCost().getValue(), lTotalBaseCostCurrency));
 						lUber.put("other_adjustments", JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getOtherAdjustments(), lTotalBaseCostCurrency));
 						lUber.put("uber_adjustments", JSONUtility.convertAmountAndCurrencyToJson(lShipmentItem.getCracDeduction().getValue(), lCracDeductionCurrency));
 						
@@ -633,7 +636,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				}
 				// GEMFMT-1787 ends
 				JSONObject lJsonTotalBaseCost = new JSONObject();
-				lJsonTotalBaseCost.put("value", lShipmentItem.getTotalBaseCost().getValue());
+				lJsonTotalBaseCost.put("value", lTotalBaseCost);
 				lJsonTotalBaseCost.put("currency", lShipmentItem.getTotalBaseCost().getCurrency());
 				lJsonItem.put("total_base_cost", lJsonTotalBaseCost);
 

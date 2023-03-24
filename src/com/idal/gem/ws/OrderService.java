@@ -73,11 +73,7 @@ public class OrderService {
 			try {
 				IOrderService orderSrv = new OrderServiceImpl();
 				Order lOrder = (Order) StringUtils.convertJsonToEntity(pOrderDetails, Order.class);
-				if (lOrder.getAud() == null) {
 					lResponse = orderSrv.createOrder(lOrder, pOrderDetails);
-				} else {
-					lResponse = orderSrv.createOrderForRailway(lOrder, pOrderDetails);
-				}
 			} catch (SystemException syex) {
 				LOGGER.fatal("SystemException in createOrder :: ", syex);
 				try {

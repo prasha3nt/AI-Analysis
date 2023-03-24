@@ -51,7 +51,7 @@ public class AutoCancellationReminderForServiceOrder extends HttpServlet {
 			throws ServletException, IOException {
 		LMDataAccessObject accessObject = new LMDataAccessObject();
 		String pendingTimePeriod = ConfigReader
-				.getProperty("BuyerCancelltionRequestAutoRejectionPeriodInHoursForServiceOrder");
+				.getProperty("BuyerCancelltionRequestAutoCancellationReminderForServiceOrder");
 		Integer pendingTime = (Integer.valueOf(pendingTimePeriod)) - 2;
 		StringBuilder queryToGetOrders = new StringBuilder();
 		queryToGetOrders.append("select contract_number from `order` where wfStage = ? ");
