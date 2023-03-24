@@ -1102,7 +1102,7 @@
 	</query>
 	<query name="select_orders_by_organization_id">
 	<![CDATA[
-			SELECT contract_number, createOn as order_date FROM `order` WHERE offering_type = 'goods' AND organization_id = ? AND wfStage not in ('OrderCompleted','OrderRejected','OrderCancelled');
+			SELECT contract_number, createOn as order_date FROM `order` WHERE organization_id = ? AND offering_type = 'goods' AND wfStage not in ('OrderCompleted','OrderRejected','OrderCancelled');
 	]]>
 	</query>
 	<query name="insert_bulk_order_update">

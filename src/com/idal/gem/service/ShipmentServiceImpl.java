@@ -4819,6 +4819,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			String lOrganizationId = lInputJson.optString("organization_id");
 			int lStart = lInputJson.optInt("start");
 			int lPageSize = lInputJson.optInt("page_size");
+			Boolean lDownloadCsv = lInputJson.optBoolean("download_csv");
 			if (lPageSize == 0 || lStart == 0) {
 				throw new SystemException("Invalid/Missing start and page size");
 			}
@@ -4839,7 +4840,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 						dataList.put(data);
 						}
 					}
-					JSONObject lResultData = this.getShipmentDetails(dataList, lStart, lPageSize);
+					JSONObject lResultData = this.getShipmentDetails(dataList, lStart, lPageSize, lDownloadCsv);
 					lResponse.put(WorkflowConstants.DATA, lResultData);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else {
@@ -4855,7 +4856,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 	
-	private JSONObject getShipmentDetails(JSONArray pDataList, int pStart, int pPageSize) throws JSONException, SystemException, ParseException {
+	private JSONObject getShipmentDetails(JSONArray pDataList, int pStart, int pPageSize, boolean pDownloadCsv) throws JSONException, SystemException, ParseException {
 		JSONObject lResponse = new JSONObject();
 		String lUninvoicedShipmentPartialQuery = QueryHelper
 				.getQueryByName("select_uninvoiced_shipment_by_organization_id");
@@ -4894,13 +4895,16 @@ public class ShipmentServiceImpl implements IShipmentService {
 		lUninvoicedShipmentQuery.append(lUninvoicedShipmentWhereQuery);
 		lCountUninvoicedShipmentQuery.append(lUninvoicedShipmentQuery);
 		lCountUninvoicedShipmentQuery.append(" ) a;");
-		lUninvoicedShipmentQuery.append(" limit ").append(pStart - 1).append(",").append(pPageSize);
 		List<String> lInputParamas = new ArrayList<>();
 		lInputParamas.add("-1");
 		lInputParamas.add(lCurrentDate.minusDays(Long.parseLong(ConfigReader.getProperty("BULK_UPLOAD_CUTOFF_DAYS"))).toString());
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		List<HashMap<String, Object>> lCount = lmDataAccessObject.fetchValues(lCountUninvoicedShipmentQuery.toString(),
 				lInputParamas);
+		if(pDownloadCsv)
+			pPageSize = Integer.parseInt(lCount.get(0).get("total_count").toString());
+		lUninvoicedShipmentQuery.append(" limit ").append(pStart - 1).append(",").append(pPageSize);
+		
 		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lUninvoicedShipmentQuery.toString(),
 				lInputParamas);
 		JSONArray dataList = new JSONArray();
