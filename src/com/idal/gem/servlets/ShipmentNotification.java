@@ -84,7 +84,7 @@ public class ShipmentNotification extends HttpServlet {
 					break;
 				case "2":
 					lQueryParams.add(WorkflowConstants.PAYMENT_STATUS_FAILURE);
-					lQuery.append(" AND `url` != ? AND try_count < 200 order by creation_time");
+					lQuery.append(" AND `url` != ? order by creation_time");
 					break;
 				case "3":
 					lQueryParams.add(WorkflowConstants.NEW);
@@ -137,7 +137,7 @@ public class ShipmentNotification extends HttpServlet {
 				case "13":
 					lQueryParams.add(LiteralConstants.INPROGRESS);
 					lQuery.append(
-							" AND `url` != ? AND modification_time <= now() - interval 30 minute AND try_count < 10 ORDER BY creation_time limit 500 ");
+							" AND `url` != ? AND modification_time <= now() - interval 30 minute ORDER BY creation_time limit 500 ");
 					break;
 				case "14":
 					lQueryParams.add(LiteralConstants.INPROGRESS);
