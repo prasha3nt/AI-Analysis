@@ -1969,6 +1969,7 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setIsSlabWiseTcApplicable(lResultSet.getString("is_slab_wise_tc_applicable"));
 					lOrder.setNewContractEndDate((lResultSet.getTimestamp("new_contract_end_date")));
 					lOrder.setAdditionalDetails(lResultSet.getString("order_additional_details"));
+					lOrder.setCancellationAcceptanceDate(lResultSet.getTimestamp("cancellation_acceptance_date"));
 					//spliting changes start
 					if (StringUtils.isNotBlank(lResultSet.getString("order_additional_details"))) {
 						JSONObject lOrderAdditionalDetails = new JSONObject(lResultSet.getString("order_additional_details"));
