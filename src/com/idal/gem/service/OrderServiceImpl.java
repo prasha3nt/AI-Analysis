@@ -6995,6 +6995,7 @@ public class OrderServiceImpl implements IOrderService {
 								lDbOrder.setRejectionReason(pRejectionReason);
 								lDbOrder.setBuyerCancellationrequestDate(new Date());
 								lDbOrder.setWfAction(WorkflowConstants.WFACTION_FORCE_CANCELLATION_REQUEST_BY_BUYER_FOR_SERVICE);
+								lDbOrder.setCancellationAcceptanceDate(new Date());
 								lResponse = updateAndRoute(lDbOrder);
 								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -7937,7 +7938,6 @@ public class OrderServiceImpl implements IOrderService {
 							"order cancel due to cancellation raise by buyer and accepted by seller");
 					lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
 					lDbOrder.setRejectionDate(new Date());
-					lDbOrder.setCancellationAcceptanceDate(new Date());
 					if (reason.equalsIgnoreCase("epbgAndTransactionChargesIsNotApplicable")) {
 						if((StringUtils.isNotBlank(lDbOrder.getOffering_type()) && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) && (StringUtils.isNotBlank(lDbOrder.getWfStatus())
 								&& lDbOrder.getWfStatus().equals(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER))) {
@@ -7972,6 +7972,7 @@ public class OrderServiceImpl implements IOrderService {
 					} else {
 						lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
 					}
+					lDbOrder.setCancellationAcceptanceDate(new Date());
 					updateAndRoute(lDbOrder);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "order cancellation request accepted by seller");
