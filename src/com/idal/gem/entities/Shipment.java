@@ -125,6 +125,7 @@ public class Shipment extends WFEntity {
 	/* START Addition of Claim reference number in CRAC API - GEMFMT-2505 */
 	private String claimRefNo;
 	/* END GEMFMT-2505 */
+	private String editInvoice;
 	
 	public Date getVerification_date() {
 		return verification_date;
@@ -806,6 +807,14 @@ public class Shipment extends WFEntity {
 	}
 	/* END GEMFMT-2505 */
 
+	public String getEditInvoice() {
+		return editInvoice;
+	}
+
+	public void setEditInvoice(String editInvoice) {
+		this.editInvoice = editInvoice;
+	}
+	
 	@Override
 	public String toString() {
 		return "Shipment [number=" + number + ", consignee_arx_id=" + consignee_arx_id + ", post_id=" + post_id
@@ -846,5 +855,7 @@ public class Shipment extends WFEntity {
 				+ eInvoiceData + ", railwayExtraParams=" + railwayExtraParams + ", rejectedReason=" + rejectedReason
 				+ ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" + indiaPostBookingDetails + ", claimRefNo=" + claimRefNo +"]";
 	}
+
+	
 
 }
