@@ -75,9 +75,10 @@ public class WaitingForInvoicingPostCancellation implements IWorkflowEvent {
 			if(pEntity.getWfAction()
 					.equalsIgnoreCase(WorkflowConstants.WFACTION_NON_RESPONSED_CANCELLATION_BY_SYSTEM_FOR_SERVICE)) {
 				payload.put("reason", "Non Responsed,Cancellation Request By System");
+				payload.put("is_autoRejected", "Y");
 			}else
 			payload.put("reason", reason);
-
+			payload.put("is_autoRejected", "N");
 			inputJSON.put("payload", payload);
 			inputJSON.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
 
