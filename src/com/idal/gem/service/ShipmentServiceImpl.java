@@ -4928,7 +4928,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				dataList.put(data);
 			}
 		}
-		lResponse.put("univoiced_data", dataList);
+		lResponse.put("list", dataList);
 		lResponse.put("total_count", lCount.get(0).get("total_count"));
 		return lResponse;
 	}
@@ -4950,23 +4950,23 @@ public class ShipmentServiceImpl implements IShipmentService {
 	}
 	
 	private Boolean isIncidentRaised(String pContractNumber) throws JSONException, SystemException {
-		
+
 		final JSONObject lInputJson = new JSONObject();
 		lInputJson.put(LiteralConstants.ORDER_NO, pContractNumber);
 		Boolean lIncidentRaised = false;
-		
+
 		final ClientResponse response = WebServiceUtil.getClientResponse(
-				ConfigReader.getProperty("RAISED_INCIDENT_API"), lInputJson.toString(),
-				MediaType.APPLICATION_JSON);
-		
+				ConfigReader.getProperty("RAISED_INCIDENT_API"), lInputJson.toString(), MediaType.APPLICATION_JSON);
+
 		JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
 		if (response.getStatus() == Status.OK.getStatusCode()) {
-			if(lResponseJSON.has("INCIDENT_EXISTS") && lResponseJSON.get("INCIDENT_EXISTS") != null) {
+			if (lResponseJSON.has("INCIDENT_EXISTS") && lResponseJSON.get("INCIDENT_EXISTS") != null) {
 				lIncidentRaised = (Boolean) lResponseJSON.get("INCIDENT_EXISTS");
 			}
 		} else {
 			throw new SystemException(WorkflowConstants.FAILURE);
 		}
+
 		return lIncidentRaised;
 	}
 	
@@ -5176,6 +5176,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		String lOrganisationId = null;
 		Boolean lIsDataUpdated = false;
 		Boolean lIncidentRaised = false;
+		Boolean lDownloadCsv = lResponse.optBoolean("download_csv");
 		String lFormattedOrderDate;
 		final StringBuilder lCountQuery = new StringBuilder(50);
 		final StringBuilder lSelectPendingCracOrders = new StringBuilder(50);
@@ -5188,7 +5189,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			if (pRequest != null && !pRequest.isEmpty()) {
 				lRequestJson = new JSONObject(pRequest);
 			}
-			if (lRequestJson != null && lRequestJson.has("organization_id") ) {
+			if (lRequestJson != null && lRequestJson.has("organization_id") && !lDownloadCsv) {
 				lOrganisationId = lRequestJson.getString("organization_id");
 				lStart = lRequestJson.optInt("start");
 				lPageSize = lRequestJson.optInt("page_size");
@@ -5200,10 +5201,15 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lSelectPendingCracOrders.append(lQuery);
 			lCountQuery.append(lQuery);
 			lCountQuery.append(" ) a;");
-			lSelectPendingCracOrders.append(" order BY s.contract_number DESC limit ").append(lStart-1).append(",").append(lPageSize);
+			
 			List<String> lParamList = new ArrayList<>();
 			lParamList.add(lOrganisationId);
 			List<HashMap<String, Object>> lCount = lmDataAccessObject.fetchValues(lCountQuery.toString(), lParamList);
+			if(lDownloadCsv)
+			{
+				lPageSize = Integer.parseInt(lCount.get(0).get("total_count").toString());
+			}
+			lSelectPendingCracOrders.append(" order BY s.contract_number DESC limit ").append(lStart-1).append(",").append(lPageSize);
 			List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lSelectPendingCracOrders.toString(), lParamList);
 			if (StringUtils.isNotEmpty(listResult)) {
 				for (HashMap<String, Object> lResultRow : listResult) {
@@ -5241,7 +5247,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					}
 				}
 			}
-			lResponse.put("pending_crc_list", lResponseList);
+			lResponse.put("list", lResponseList);
 			lResponse.put("total_count", lCount.get(0).get("total_count"));
 		} catch (SystemException | JSONException e) {
 			e.printStackTrace();

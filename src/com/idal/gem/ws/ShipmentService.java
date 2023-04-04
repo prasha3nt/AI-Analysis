@@ -922,7 +922,7 @@ public class ShipmentService {
 			try {
 				if (pRequest != null && !pRequest.isEmpty()) {
 					IShipmentService lShipmentService = new ShipmentServiceImpl();
-					lResponse = lShipmentService.getPendingCracOrders(pRequest);
+					lResponse.put("data", lShipmentService.getPendingCracOrders(pRequest));
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
