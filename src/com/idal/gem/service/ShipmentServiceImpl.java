@@ -2219,7 +2219,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		FileReader reader = null;
 		BufferedReader br =null;
 		try {
-			if(!WorkflowConstants.RECTIFICATION.equalsIgnoreCase(pShipment.getInvoice_type())) {
+			if(!WorkflowConstants.RECTIFICATION.equalsIgnoreCase(pShipment.getInvoice_type()) && !"Y".equalsIgnoreCase(pShipment.getEditInvoice())) {
 				final File lFile = new File(pShipment.getSeller_invoice_document_path());
 				if(!lFile.exists()) {
 					LoggerUtility.printDebugLog(LOGGER, "ShipmentServiceImpl :: generateShipmentPreview :: "
@@ -4810,15 +4810,23 @@ public class ShipmentServiceImpl implements IShipmentService {
 	}
 	//GEMFMT-2432 starts
 	@Override
-	public JSONObject getUninvoicedShipmentDetails(String pOrganizationId) throws JSONException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getUninvoicedShipmentDetails : OrganizationId : %s", pOrganizationId);
+	public JSONObject getUninvoicedShipmentDetails(String pInputJson) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getUninvoicedShipmentDetails : %s", pInputJson);
 		JSONObject lResponse = new JSONObject();
 		Boolean lIncidentRaised = false;
 		try {
-			if(pOrganizationId != null && !pOrganizationId.isEmpty()) {
+			JSONObject lInputJson = new JSONObject(pInputJson);
+			String lOrganizationId = lInputJson.optString("organization_id");
+			int lStart = lInputJson.optInt("start");
+			int lPageSize = lInputJson.optInt("page_size");
+			Boolean lDownloadCsv = lInputJson.optBoolean("download_csv");
+			if (lPageSize == 0 || lStart == 0) {
+				throw new SystemException("Invalid/Missing start and page size");
+			}
+			if(lOrganizationId != null && !lOrganizationId.isEmpty()) {
 				String lContractNumbersQuery = QueryHelper.getQueryByName("select_orders_by_organization_id");
 				List<String> lInputParamas = new ArrayList<>();
-				lInputParamas.add(pOrganizationId);
+				lInputParamas.add(lOrganizationId);
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lContractNumbersQuery,
 						lInputParamas);
@@ -4832,7 +4840,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 						dataList.put(data);
 						}
 					}
-					JSONArray lResultData = this.getShipmentDetails(dataList);
+					JSONObject lResultData = this.getShipmentDetails(dataList, lStart, lPageSize, lDownloadCsv);
 					lResponse.put(WorkflowConstants.DATA, lResultData);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else {
@@ -4848,11 +4856,15 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 	
-	private JSONArray getShipmentDetails(JSONArray pDataList) throws JSONException, SystemException, ParseException {
+	private JSONObject getShipmentDetails(JSONArray pDataList, int pStart, int pPageSize, boolean pDownloadCsv) throws JSONException, SystemException, ParseException {
+		JSONObject lResponse = new JSONObject();
 		String lUninvoicedShipmentPartialQuery = QueryHelper
 				.getQueryByName("select_uninvoiced_shipment_by_organization_id");
+		String lCountUninvoicedShipmentPartialQuery = "SELECT COUNT(1) as total_count FROM (";
 		final StringBuilder lUninvoicedShipmentQuery = new StringBuilder(50);
+		final StringBuilder lCountUninvoicedShipmentQuery = new StringBuilder(50);
 		lUninvoicedShipmentQuery.append(lUninvoicedShipmentPartialQuery);
+		lCountUninvoicedShipmentQuery.append(lCountUninvoicedShipmentPartialQuery);
 		LocalDate lCurrentDate = LocalDate.now();
 		String lFormattedOrderDate;
 		SimpleDateFormat lOrderDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -4860,7 +4872,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 		Boolean lIsDataUpdated = false;
 		String lOrderDate = "";
 		HashMap<String, String> lOrderDateMap = new HashMap<>();
-		final StringBuilder lFetchContractNumberQuery = new StringBuilder(50);
+		StringBuilder lFetchContractNumberQuery = new StringBuilder(50);
+		StringBuilder lUninvoicedShipmentWhereQuery = new StringBuilder(50);
+		lUninvoicedShipmentWhereQuery.append("AND s.parentShipmentNumber = ? and si.expected_delivery_date < ? and si.dispatchedQty < si.quantity group by s.contract_number, oi.id, oi.title, si.unitPriceValue, c.consignee_arx_id, s.shipment_number");
 		lFetchContractNumberQuery.append("(");
 		String lContractNumber = "";
 		for (int i = 0; i < pDataList.length(); i++) {
@@ -4878,13 +4892,19 @@ public class ShipmentServiceImpl implements IShipmentService {
 		}
 		lFetchContractNumberQuery.append(") ");
 		lUninvoicedShipmentQuery.append(lFetchContractNumberQuery);
-		lUninvoicedShipmentQuery.append(
-				"AND s.parentShipmentNumber = ? and si.expected_delivery_date < ? and si.dispatchedQty < si.quantity group by s.contract_number, oi.id, oi.title, si.unitPriceValue, c.consignee_arx_id, s.shipment_number;");
-
+		lUninvoicedShipmentQuery.append(lUninvoicedShipmentWhereQuery);
+		lCountUninvoicedShipmentQuery.append(lUninvoicedShipmentQuery);
+		lCountUninvoicedShipmentQuery.append(" ) a;");
 		List<String> lInputParamas = new ArrayList<>();
 		lInputParamas.add("-1");
 		lInputParamas.add(lCurrentDate.minusDays(Long.parseLong(ConfigReader.getProperty("BULK_UPLOAD_CUTOFF_DAYS"))).toString());
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<HashMap<String, Object>> lCount = lmDataAccessObject.fetchValues(lCountUninvoicedShipmentQuery.toString(),
+				lInputParamas);
+		if(pDownloadCsv)
+			pPageSize = Integer.parseInt(lCount.get(0).get("total_count").toString());
+		lUninvoicedShipmentQuery.append(" limit ").append(pStart - 1).append(",").append(pPageSize);
+		
 		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lUninvoicedShipmentQuery.toString(),
 				lInputParamas);
 		JSONArray dataList = new JSONArray();
@@ -4908,7 +4928,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 				dataList.put(data);
 			}
 		}
-		return dataList;
+		lResponse.put("list", dataList);
+		lResponse.put("total_count", lCount.get(0).get("total_count"));
+		return lResponse;
 	}
 	
 	private Boolean isOrderUpdated(String pContractNumber, String pConsigneeArxId, String pOrderitemId) throws SystemException {
@@ -4928,23 +4950,23 @@ public class ShipmentServiceImpl implements IShipmentService {
 	}
 	
 	private Boolean isIncidentRaised(String pContractNumber) throws JSONException, SystemException {
-		
+
 		final JSONObject lInputJson = new JSONObject();
 		lInputJson.put(LiteralConstants.ORDER_NO, pContractNumber);
 		Boolean lIncidentRaised = false;
-		
+
 		final ClientResponse response = WebServiceUtil.getClientResponse(
-				ConfigReader.getProperty("RAISED_INCIDENT_API"), lInputJson.toString(),
-				MediaType.APPLICATION_JSON);
-		
+				ConfigReader.getProperty("RAISED_INCIDENT_API"), lInputJson.toString(), MediaType.APPLICATION_JSON);
+
 		JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
 		if (response.getStatus() == Status.OK.getStatusCode()) {
-			if(lResponseJSON.has("INCIDENT_EXISTS") && lResponseJSON.get("INCIDENT_EXISTS") != null) {
+			if (lResponseJSON.has("INCIDENT_EXISTS") && lResponseJSON.get("INCIDENT_EXISTS") != null) {
 				lIncidentRaised = (Boolean) lResponseJSON.get("INCIDENT_EXISTS");
 			}
 		} else {
 			throw new SystemException(WorkflowConstants.FAILURE);
 		}
+
 		return lIncidentRaised;
 	}
 	
@@ -5143,50 +5165,73 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 	
-	public JSONArray getPendingCracOrders(String pRequest) throws ParseException {
+	public JSONObject getPendingCracOrders(String pRequest) throws ParseException {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Entering in getPendingCracOrders");
 		}
+		JSONObject lResponse = new JSONObject();
 		JSONArray lResponseList = new JSONArray();
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		JSONObject lRequestJson = null;
 		String lOrganisationId = null;
 		Boolean lIsDataUpdated = false;
 		Boolean lIncidentRaised = false;
+		Boolean lDownloadCsv = lResponse.optBoolean("download_csv");
 		String lFormattedOrderDate;
+		final StringBuilder lCountQuery = new StringBuilder(50);
+		final StringBuilder lSelectPendingCracOrders = new StringBuilder(50);
+		String lPartialCountQuery = "SELECT COUNT(1) as total_count FROM (";
+		lCountQuery.append(lPartialCountQuery);
+		int lStart = 0;
+		int lPageSize = 0;
 		SimpleDateFormat lOrderDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 		try {
 			if (pRequest != null && !pRequest.isEmpty()) {
 				lRequestJson = new JSONObject(pRequest);
 			}
-			if (lRequestJson != null && lRequestJson.has("organization_id")) {
+			if (lRequestJson != null && lRequestJson.has("organization_id") && !lDownloadCsv) {
 				lOrganisationId = lRequestJson.getString("organization_id");
+				lStart = lRequestJson.optInt("start");
+				lPageSize = lRequestJson.optInt("page_size");
+				if (lPageSize == 0 || lStart == 0) {
+					throw new SystemException("Invalid/Missing start and page size");
+				}
 			}
 			String lQuery = QueryHelper.getQueryByName("get_pending_crac_orders");
+			lSelectPendingCracOrders.append(lQuery);
+			lCountQuery.append(lQuery);
+			lCountQuery.append(" ) a;");
+			
 			List<String> lParamList = new ArrayList<>();
 			lParamList.add(lOrganisationId);
-			List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lQuery, lParamList);
+			List<HashMap<String, Object>> lCount = lmDataAccessObject.fetchValues(lCountQuery.toString(), lParamList);
+			if(lDownloadCsv)
+			{
+				lPageSize = Integer.parseInt(lCount.get(0).get("total_count").toString());
+			}
+			lSelectPendingCracOrders.append(" order BY s.contract_number DESC limit ").append(lStart-1).append(",").append(lPageSize);
+			List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lSelectPendingCracOrders.toString(), lParamList);
 			if (StringUtils.isNotEmpty(listResult)) {
 				for (HashMap<String, Object> lResultRow : listResult) {
-					JSONObject lResponse = new JSONObject();
+					JSONObject lData = new JSONObject();
 					lIncidentRaised = this.isIncidentRaised(lResultRow.get("contract_number").toString());
 					if (!lIncidentRaised) {
 
 						lFormattedOrderDate = new SimpleDateFormat("dd-MM-yyyy").format(
 								lOrderDateFormat.parse(lResultRow.get("createOn").toString().replace(".0", "")));
 
-						lResponse.put("contractNumber", lResultRow.get("contract_number"));
-						lResponse.put("shipmentNumber", lResultRow.get("shipment_number"));
-						lResponse.put("consigneeArxId", lResultRow.get("consignee_arx_id"));
-						lResponse.put("consigneeName", lResultRow.get("consignee_name"));
-						lResponse.put("orderItemId", lResultRow.get("id"));
-						lResponse.put("orderItemTitle", lResultRow.get("title"));
-						lResponse.put("totalQuantity", lResultRow.get("quantity"));
-						lResponse.put("totalValue", lResultRow.get("totalValue"));
-						lResponse.put("createOn", lFormattedOrderDate);
-						lResponse.put("gemInvoiceNo", lResultRow.get("gemInvoiceNo"));
-						lResponse.put("cracDate", lResultRow.get("crac_date"));
-						lResponse.put("cracQty", lResultRow.get("crac_qty"));
+						lData.put("contractNumber", lResultRow.get("contract_number"));
+						lData.put("shipmentNumber", lResultRow.get("shipment_number"));
+						lData.put("consigneeArxId", lResultRow.get("consignee_arx_id"));
+						lData.put("consigneeName", lResultRow.get("consignee_name"));
+						lData.put("orderItemId", lResultRow.get("id"));
+						lData.put("orderItemTitle", lResultRow.get("title"));
+						lData.put("totalQuantity", lResultRow.get("quantity"));
+						lData.put("totalValue", lResultRow.get("totalValue"));
+						lData.put("createOn", lFormattedOrderDate);
+						lData.put("gemInvoiceNo", lResultRow.get("gemInvoiceNo"));
+						lData.put("cracDate", lResultRow.get("crac_date"));
+						lData.put("cracQty", lResultRow.get("crac_qty"));
 						if (lResultRow.containsKey("contract_number") && lResultRow.get("contract_number") != null
 								&& !lResultRow.get("contract_number").toString().isEmpty()
 								&& lResultRow.containsKey("consignee_arx_id")
@@ -5197,17 +5242,19 @@ public class ShipmentServiceImpl implements IShipmentService {
 							lIsDataUpdated = this.isOrderUpdated(lResultRow.get("contract_number").toString(),
 									lResultRow.get("consignee_arx_id").toString(), lResultRow.get("id").toString());
 						}
-						lResponse.put("isDataUpdated", lIsDataUpdated);
-						lResponseList.put(lResponse);
+						lData.put("isDataUpdated", lIsDataUpdated);
+						lResponseList.put(lData);
 					}
 				}
 			}
+			lResponse.put("list", lResponseList);
+			lResponse.put("total_count", lCount.get(0).get("total_count"));
 		} catch (SystemException | JSONException e) {
 			e.printStackTrace();
 		}
 		
 		if (LOGGER.isDebugEnabled())
 			LOGGER.debug("leaving getPendingCracOrders :: lResponse :: " + lResponseList);
-		return lResponseList;
+		return lResponse;
 	}
 }

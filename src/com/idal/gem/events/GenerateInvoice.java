@@ -864,7 +864,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 							String.valueOf(lShipmentItem.getUber().getRoundingOff()));
 					itemJson.put("driverFeeSGST", lShipmentItem.getUber().getSgst().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("driverFeeTaxableAmount",
-							lShipmentItem.getUber().getTaxableAmount().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString());
+							lShipmentItem.getUber().getTaxableAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("driverFeeIGST", lShipmentItem.getUber().getIgst().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("driverFeeTotal", lShipmentItem.getUber().getDriverFeeTotal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 				} 

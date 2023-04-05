@@ -569,7 +569,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				JSONObject lJsonItem = new JSONObject();
 				lJsonItem.put("order_item_id", lShipmentItem.getOrder_item_id());
 
-				// GEMFMT-1787 starts
+				// GEMFMT-1787
 				JSONObject lInvoiceTypeJson = new JSONObject();
 				if (lShipmentItem.getInvoiceType() != null) {
 					lInvoiceTypeJson.put("display_name", lShipmentItem.getInvoiceType().getDisplayName());

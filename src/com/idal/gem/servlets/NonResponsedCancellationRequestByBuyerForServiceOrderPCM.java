@@ -17,6 +17,7 @@ import org.apache.logging.log4j.Logger;
 import com.idal.gem.entities.Order;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
@@ -75,7 +76,7 @@ public class NonResponsedCancellationRequestByBuyerForServiceOrderPCM extends Ht
 				Order lDbOrder = orderServiceImpl.getOrder(orderNumber);
 				orderServiceImpl.orderCancellationSellerResponse(lDbOrder.getContract().getNumber(), "Y",
 						"epbgAndTransactionChargesIsNotApplicable",WorkflowConstants.WFACTION_NON_RESPONSED_CANCELLATION_BY_SYSTEM_FOR_SERVICE);
-				// MailNotificationUtility.autoRejectionOfBuyerCancellationRequest(lDbOrder);
+				MailNotificationUtility.autoAcceptOfBuyerCancellationRequest(lDbOrder);
 			}
 		} catch (Exception exception) {
 			logger.fatal("Exception in scheduler NonResponsedCancellationRequestByBuyerForServiceOrder", exception);

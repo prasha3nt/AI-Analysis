@@ -1102,7 +1102,7 @@
 	</query>
 	<query name="select_orders_by_organization_id">
 	<![CDATA[
-			SELECT contract_number, createOn as order_date FROM `order` WHERE offering_type = 'goods' AND organization_id = ? AND wfStage not in ('OrderCompleted','OrderRejected','OrderCancelled');
+			SELECT contract_number, createOn as order_date FROM `order` WHERE organization_id = ? AND offering_type = 'goods' AND wfStage not in ('OrderCompleted','OrderRejected','OrderCancelled');
 	]]>
 	</query>
 	<query name="insert_bulk_order_update">
@@ -1123,7 +1123,7 @@
 			INNER JOIN consignee c ON c.contract_number = s.contract_number
 			INNER JOIN shipmentitem si ON si.shipment_number = s.shipment_number 
 			INNER JOIN orderitem oi on oi.id = si.order_item_id 
-			WHERE o.organization_id = ? AND o.offering_type = 'goods' AND s.parentShipmentNumber <> '-1' AND s.wfStage <> 'ShipmentPaid'; 
+			WHERE o.organization_id = ? AND o.offering_type = 'goods' AND s.parentShipmentNumber <> '-1' AND s.wfStage <> 'ShipmentPaid' 
 	]]>
 	</query>
 	<query name="select_bulk_payment_path_by_id">

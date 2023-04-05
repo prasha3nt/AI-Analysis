@@ -1812,4 +1812,26 @@ public class MailNotificationUtility {
 				LOGGER.debug("Leaving cancellationRequestAcceptedBySellerMailToBuyer");
 			}
 		}
+
+		public static void autoAcceptOfBuyerCancellationRequest(Order lDbOrder) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Entering in autoAcceptOfBuyerCancellationRequest");
+			}
+
+			try {
+				JSONObject payloadData = new JSONObject();
+				payloadData.put("contract_number", lDbOrder.getContract().getNumber());
+				sendMail(payloadData, getRecipientArray(lDbOrder, WorkflowConstants.SELLER),
+						WorkflowConstants.ORDER_CANCELLATION_REQUEST_AUTO_ACCEPTED_BY_SELLER_EMAIL_FOR_SERVICE_EVENT_ID,
+						WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER,
+						lDbOrder.getContract().getNumber());
+			} catch (Exception e) {
+				LOGGER.fatal("Exception in autoAcceptOfBuyerCancellationRequest : ", e);
+			}
+
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Leaving autoAcceptOfBuyerCancellationRequest");
+			}
+			
+		}
 }

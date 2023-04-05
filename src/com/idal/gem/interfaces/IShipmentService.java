@@ -109,7 +109,7 @@ public interface IShipmentService {
 
 	public JSONObject updatePendingOrder(String pOrderDetails);
 
-	public JSONArray getPendingCracOrders(String pRequest) throws ParseException;
+	public JSONObject getPendingCracOrders(String pRequest) throws ParseException;
 	// GEMFMT-2432 ends
 
 
