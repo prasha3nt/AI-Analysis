@@ -324,7 +324,7 @@ public class OrderServiceImpl implements IOrderService {
 			// Add version at order level
 			lOrderParamList.add(WorkflowConstants.VERSION_2_0);
 			
-			if (!pOrder.getTender_details().isJsonNull()) {
+			if (pOrder.getTender_details() != null && !pOrder.getTender_details().isJsonNull()) {
 				JSONObject lTenderDetails = new JSONObject(pOrder.getTender_details().toString());
 				if (!JSONUtility.isValueBlank(lTenderDetails, "is_cpse")) {
 					String lIsCpse = lTenderDetails.getString("is_cpse");
@@ -332,25 +332,33 @@ public class OrderServiceImpl implements IOrderService {
 						lBuyer.setIsCpse("1");
 						lSeller.setIsCpse("1");
 					}
+				} else {
+					lBuyer.setIsCpse("0");
+					lSeller.setIsCpse("0");
 				}
-				
+
 				String lBidEpbgFlag = ConfigReader.getProperty("bid_epbg_flag");
 				if (lBidEpbgFlag != null && lBidEpbgFlag.equalsIgnoreCase("True")) {
 					if (lTenderDetails != null && !JSONUtility.isValueBlank(lTenderDetails, "epbg_details")
 							&& !lTenderDetails.getString("epbg_details").equals("null")) {
 						JSONObject epbgDetails = lTenderDetails.getJSONObject("epbg_details");
-					if (epbgDetails != null && epbgDetails.has("epbg_required")) {
-						String isEpBgReqired = epbgDetails.getString("epbg_required");
-						if (isEpBgReqired.equals("1")) {
-							if (pOrder.getIsBidEpbgEnable() != null && ((pOrder.getIsBidEpbgEnable()
-									.equals(WorkflowConstants.BID_EPBG_PARTIAL_VERIFIED_STATUS))
-									|| pOrder.getIsBidEpbgEnable()
-											.equals(WorkflowConstants.BID_EPBG_VERIFIED_STATUS))) {
-								lOrderParamList.add(pOrder.getIsBidEpbgEnable());// is bid epbg required
-								lOrderParamList.add("Yes");
+						if (epbgDetails != null && epbgDetails.has("epbg_required")) {
+							String isEpBgReqired = epbgDetails.getString("epbg_required");
+							if (isEpBgReqired.equals("1")) {
+								if (pOrder.getIsBidEpbgEnable() != null && ((pOrder.getIsBidEpbgEnable()
+										.equals(WorkflowConstants.BID_EPBG_PARTIAL_VERIFIED_STATUS))
+										|| pOrder.getIsBidEpbgEnable()
+												.equals(WorkflowConstants.BID_EPBG_VERIFIED_STATUS))) {
+									lOrderParamList.add(pOrder.getIsBidEpbgEnable());// is bid epbg required
+									lOrderParamList.add("Yes");
+								} else {
+									pOrder.setIsBidEpbgEnable("Yes");
+									lOrderParamList.add("Yes");// is bid epbg required
+									lOrderParamList.add("No");
+								}
 							} else {
-								pOrder.setIsBidEpbgEnable("Yes");
-								lOrderParamList.add("Yes");// is bid epbg required
+								pOrder.setIsBidEpbgEnable("No");
+								lOrderParamList.add("No");
 								lOrderParamList.add("No");
 							}
 						} else {
@@ -372,11 +380,8 @@ public class OrderServiceImpl implements IOrderService {
 				pOrder.setIsBidEpbgEnable("No");
 				lOrderParamList.add("No");
 				lOrderParamList.add("No");
-			}
-			} else {
-				pOrder.setIsBidEpbgEnable("No");
-				lOrderParamList.add("No");
-				lOrderParamList.add("No");
+				lBuyer.setIsCpse("0");
+				lSeller.setIsCpse("0");
 			}
 			
 			lOrderParamList.add(pOrder.getAmendment().getAmended_purchase_number());
@@ -3940,13 +3945,6 @@ public class OrderServiceImpl implements IOrderService {
 				entities.put(entity.getString("entity"), entity);
 				if (entity.has("entityEnv")) {
 					JSONObject entityEnv = entity.getJSONObject("entityEnv");
-					if(buyer.getIsCpse() == null || buyer.getIsCpse().equalsIgnoreCase("0")) {
-						if(entityEnv.has("is_cpse")) {
-							buyer.setIsCpse(entityEnv.getString("is_cpse").equalsIgnoreCase("Y") ? "1" : "0");
-						} else {
-							buyer.setIsCpse("0");						
-						}	
-					}
 					if (entityEnv.has("ENTITY_TYPE")) {
 						if (entityEnv.getString("ENTITY_TYPE") != null
 								&& !entityEnv.getString("ENTITY_TYPE").equals("")) {
@@ -4049,11 +4047,6 @@ public class OrderServiceImpl implements IOrderService {
 						}
 						if (lJsonEntity.has("entityEnv")) {
 							JSONObject entityEnv = lJsonEntity.getJSONObject("entityEnv");
-							if(entityEnv.has("is_cpse")) {
-								seller.setIsCpse(entityEnv.getString("is_cpse").equalsIgnoreCase("Y") ? "1" : "0");
-							}else {
-								seller.setIsCpse("0");						
-							}
 							if (entityEnv.has("COMPANY_PAN_NO")) {
 								seller.setPanNumber(entityEnv.getString("COMPANY_PAN_NO"));
 							}
