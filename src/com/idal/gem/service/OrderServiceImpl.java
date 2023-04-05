@@ -5414,8 +5414,7 @@ public class OrderServiceImpl implements IOrderService {
 			BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			IRevenueService lIRevenueService = new RevenueServiceImpl();
 			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService
-					.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(), lFinancialYear))
-							.add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(), lFinancialYear)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && (lOrder.getAmendment()
 					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE) || lOrder.getAmendment()
 					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE) || lOrder.getAmendment()
@@ -5429,6 +5428,9 @@ public class OrderServiceImpl implements IOrderService {
 					}
 				}
 			}
+			
+			lTotalInCurrentFy = lTotalInCurrentFy.add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			
 			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(), lFinancialYear);
 			if (!isSellerPaidAmc) {
 				Map<String, Object> lResult = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);

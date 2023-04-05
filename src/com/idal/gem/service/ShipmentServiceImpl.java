@@ -2091,7 +2091,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		FileReader reader = null;
 		BufferedReader br =null;
 		try {
-			if(!WorkflowConstants.RECTIFICATION.equalsIgnoreCase(pShipment.getInvoice_type())) {
+			if(!WorkflowConstants.RECTIFICATION.equalsIgnoreCase(pShipment.getInvoice_type()) && !"Y".equalsIgnoreCase(pShipment.getEditInvoice())) {
 				final File lFile = new File(pShipment.getSeller_invoice_document_path());
 				if(!lFile.exists()) {
 					logger.fatal("ShipmentServiceImpl :: generateShipmentPreview:: File not present at :: Order_number() :: " +

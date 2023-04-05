@@ -120,6 +120,7 @@ public class Shipment extends WFEntity {
 	/* START Changes for Integration with India Post - GEMFMT-1804 */
 	private String indiaPostBookingDetails;
 	/* END Changes for Integration with India Post - GEMFMT-1804 */
+	private String editInvoice;
 	
 	public Date getVerification_date() {
 		return verification_date;
@@ -782,6 +783,14 @@ public class Shipment extends WFEntity {
 	}
 	/* END Changes for Integration with India Post - GEMFMT-1804 */
 	
+	public String getEditInvoice() {
+		return editInvoice;
+	}
+
+	public void setEditInvoice(String editInvoice) {
+		this.editInvoice = editInvoice;
+	}
+	
 	@Override
 	public String toString() {
 		return "Shipment [number=" + number + ", consignee_arx_id=" + consignee_arx_id + ", post_id=" + post_id
@@ -821,4 +830,5 @@ public class Shipment extends WFEntity {
 				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
 				+ eInvoiceData + ", rejectedReason=" + rejectedReason + ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" + indiaPostBookingDetails + "]";
 	}
+
 }
