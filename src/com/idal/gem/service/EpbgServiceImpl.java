@@ -444,8 +444,9 @@ public class EpbgServiceImpl implements IEpbgService {
 										String lCurrentChallanNumber = lRollupDataMap.get("current_challan_number")
 												.toString();
 										String lState = lOrder.getSeller().getState();
+										//TODO
 										JSONObject lTransactionChargeDetails = lIOrderService
-												.getTaxPercentage(pContractNumber, lState);
+												.getTaxPercentage(pContractNumber, lState,"");
 										BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
 												WorkflowConstants.GEM_ZERO);
 										if (!lTransactionChargeDetails.getBoolean("is_new_payment_structure")) {
@@ -743,7 +744,8 @@ public class EpbgServiceImpl implements IEpbgService {
 						+ " : lPanNumber : " + lPanNumber);
 				// TO-DO Need to change this state as per GSTIN address
 				String lState = lOrder.getSeller().getState();
-				JSONObject lTransactionChargeDetails = iOrderService.getTaxPercentage(pContractNumber, lState);
+				//TODO
+				JSONObject lTransactionChargeDetails = iOrderService.getTaxPercentage(pContractNumber, lState,"");
 				LedgerMaster lLedgerMaster = new LedgerMaster();
 				lLedgerMaster.setOrganizationId(lOrganizationId);
 				lLedgerMaster.setPanNumber(lPanNumber);

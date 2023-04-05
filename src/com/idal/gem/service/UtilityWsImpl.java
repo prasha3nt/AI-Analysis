@@ -444,7 +444,8 @@ public class UtilityWsImpl implements IUtlityWS {
 							String lBuyerId = lDbOrder.getBuyer().getArxUserId();
 							JSONObject lSellerAddressJson = lRequest.getJSONObject("seller_address");
 							String lState = lSellerAddressJson.optString("state", "");
-							JSONObject lTransactionChargeDetails = iOrderService.getTaxPercentage(lContractNumber, lState);
+							//TODO
+							JSONObject lTransactionChargeDetails = iOrderService.getTaxPercentage(lContractNumber, lState,"");
 							BigDecimal lBigDecimalTransactionCharge = new BigDecimal(lTransactionChargeDetails.get("TOTAL_TRANSACTION_CHARGE").toString());
 							int lReceiptNumber = iOrderService.getOrderPaymentReceiptNumber();
 							Calendar now = Calendar.getInstance();

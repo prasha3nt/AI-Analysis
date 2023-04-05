@@ -6018,10 +6018,8 @@ public class OrderServiceImpl implements IOrderService {
 		return lResponse;
 	}
 
-	public JSONObject getTaxPercentage(String pContractNumber, String pState) throws Exception {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getTaxPercentage for contract_number : " + pContractNumber);
-
+	public JSONObject getTaxPercentage(String pContractNumber, String pState, String pTanNumber) throws Exception {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getTaxPercentage for contract_number : %s :: tan_number %s", pContractNumber, pTanNumber);
 		Order lOrder = this.fetchOrderfromDB(pContractNumber);
 		JSONObject lPercentage = new JSONObject();
 		BigDecimal lOrderValue = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -6031,6 +6029,7 @@ public class OrderServiceImpl implements IOrderService {
 		LocalDate lOrderCreationDate = null != lOrder.getCreateOn() ? lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
 		LocalDate lNewTransactionChargeRuleCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("NEW_TRANSACTION_CHARGE_CUTOFF"))
 				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+		IRevenueService lIRevenueService = new RevenueServiceImpl();
 		if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 						|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
 				&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N")) {
@@ -6108,10 +6107,9 @@ public class OrderServiceImpl implements IOrderService {
 			BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			lAmount = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-			IRevenueService lIRevenueService = new RevenueServiceImpl();
 			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService
-					.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(), lFinancialYear))
-							.add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(), lFinancialYear));
+							
 			if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && (lOrder.getAmendment()
 					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE) || lOrder.getAmendment()
 					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE) || lOrder.getAmendment()
@@ -6125,6 +6123,7 @@ public class OrderServiceImpl implements IOrderService {
 					}
 				}
 			}
+			lTotalInCurrentFy = lTotalInCurrentFy.add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(),
 					lFinancialYear);
 			if (!isSellerPaidAmc) {
@@ -6158,12 +6157,11 @@ public class OrderServiceImpl implements IOrderService {
 				// AMENDMENT_TYPE_QUANTITY_INCREASE
 			}
 
-			/*
-			 * boolean isDuplicateTrsanction =
-			 * lIRevenueService.isTransactionInitiated(pContractNumber);
-			 * if(isDuplicateTrsanction) { throw new SystemException("258",
-			 * "Transaction already initiated for the current contract"); }
-			 */
+			
+			if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
+				throw new SystemException("Kindly retry after 15 mins");
+			}
+			
 
 			Map<String, Object> lRequestMap = new HashMap<>();
 			String lRuleType = "INTERSTATE";
@@ -6294,9 +6292,7 @@ public class OrderServiceImpl implements IOrderService {
 			lPercentage.put("BANK_TRANSACTION_ID", lBankTransactionId);
 		}
 
-		IRevenueService revenueServiceImpl = new RevenueServiceImpl();
-
-		if (lPercentage.length() != 0) {
+		if (lPercentage.length() != 0 && pTanNumber !=null && !pTanNumber.isEmpty()) {
 			if (lTdsTransactionAmount.compareTo(new BigDecimal(WorkflowConstants.GEM_ZERO)) == 0) {
 				if (lPercentage.has("net_transaction_details")) {
 					lTdsTransactionAmount = (BigDecimal) lPercentage.optJSONObject("net_transaction_details")
@@ -6306,7 +6302,7 @@ public class OrderServiceImpl implements IOrderService {
 				}
 			}
 			lTdsTransactionAmount = lTdsTransactionAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-			SellerTdsLedgerMaster lSellerTdsLedgerMaster = revenueServiceImpl.sellerTdsLedgerMaster(
+			SellerTdsLedgerMaster lSellerTdsLedgerMaster = lIRevenueService.sellerTdsLedgerMaster(
 					lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionAmount,
 					lOrder.getPanNumber(), false, null, lFinancialYear, false);
 			lPercentage.put("is_tds_applicable", lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1"));
@@ -6337,7 +6333,7 @@ public class OrderServiceImpl implements IOrderService {
 			}
 		}
 
-		Map<String, BigDecimal> lTdsAndTransactionChargeCumulation = revenueServiceImpl
+		Map<String, BigDecimal> lTdsAndTransactionChargeCumulation = lIRevenueService
 				.cumulativeTransactionAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYear);
 
 		lPercentage.put("cumulative_tds_amount",
@@ -6498,7 +6494,8 @@ public class OrderServiceImpl implements IOrderService {
 			if(lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
 				throw new SystemException("Kindly retry after 15 mins");
 			}
-			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState);
+			//TODO
+			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState,"");
 			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
 					lTransactionChargeDetails.get("net_payable_amount").toString());
 			Date dateRequest = new Date();
