@@ -331,6 +331,9 @@ public class OrderServiceImpl implements IOrderService {
 					if (LiteralConstants.STR_ONE.equalsIgnoreCase(lIsCpse)) {
 						lBuyer.setIsCpse("1");
 						lSeller.setIsCpse("1");
+					} else {
+						lBuyer.setIsCpse("0");
+						lSeller.setIsCpse("0");
 					}
 				} else {
 					lBuyer.setIsCpse("0");
