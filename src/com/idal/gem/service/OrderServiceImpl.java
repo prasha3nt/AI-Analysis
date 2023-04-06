@@ -206,8 +206,8 @@ public class OrderServiceImpl implements IOrderService {
 			Buyer lBuyer = pOrder.getBuyer();
 			this.getUserDetails(lBuyer.getArxUserId(), this.getUserTicket(), lBuyer);
 
-			Seller sellerDetail = pOrder.getSeller();
-			this.getUserDetails(sellerDetail.getArx_seller_id(), this.getUserTicket(), sellerDetail);
+			Seller lSeller = pOrder.getSeller();
+			this.getUserDetails(lSeller.getArx_seller_id(), this.getUserTicket(), lSeller);
 
 			IUtlityWS iUtlityWS = new UtilityWsImpl();
 			JSONObject lRequestJson = new JSONObject();
@@ -221,25 +221,25 @@ public class OrderServiceImpl implements IOrderService {
 			}
 			pOrder.getBuyer().setBuyerRating(lBuyerRating);
 
-			JsonObject jsonSellerContractAddress = sellerDetail.getBilling_address().getAsJsonObject();
+			JsonObject jsonSellerContractAddress = lSeller.getBilling_address().getAsJsonObject();
 			if (jsonSellerContractAddress.has("address") && !jsonSellerContractAddress.get("address").isJsonNull())
-				sellerDetail.setAddress(jsonSellerContractAddress.get("address").getAsString());
+				lSeller.setAddress(jsonSellerContractAddress.get("address").getAsString());
 			if (jsonSellerContractAddress.has("state") && !jsonSellerContractAddress.get("state").isJsonNull())
-				sellerDetail.setState(jsonSellerContractAddress.get("state").getAsString());
+				lSeller.setState(jsonSellerContractAddress.get("state").getAsString());
 			if (jsonSellerContractAddress.has("country") && !jsonSellerContractAddress.get("country").isJsonNull())
-				sellerDetail.setCountry(jsonSellerContractAddress.get("country").getAsString());
+				lSeller.setCountry(jsonSellerContractAddress.get("country").getAsString());
 			if (jsonSellerContractAddress.has("city") && !jsonSellerContractAddress.get("city").isJsonNull())
-				sellerDetail.setCity(jsonSellerContractAddress.get("city").getAsString());
+				lSeller.setCity(jsonSellerContractAddress.get("city").getAsString());
 			if (jsonSellerContractAddress.has("zip") && !jsonSellerContractAddress.get("zip").isJsonNull())
-				sellerDetail.setZip(jsonSellerContractAddress.get("zip").getAsString());
+				lSeller.setZip(jsonSellerContractAddress.get("zip").getAsString());
 			if (jsonSellerContractAddress.has("email") && !jsonSellerContractAddress.get("email").isJsonNull())
-				sellerDetail.setEmail(jsonSellerContractAddress.get("email").getAsString());
+				lSeller.setEmail(jsonSellerContractAddress.get("email").getAsString());
 			if (jsonSellerContractAddress.has("mobile") && !jsonSellerContractAddress.get("mobile").isJsonNull())
-				sellerDetail.setMobile(jsonSellerContractAddress.get("mobile").getAsString());
+				lSeller.setMobile(jsonSellerContractAddress.get("mobile").getAsString());
 			if (jsonSellerContractAddress.has("gstin") && !jsonSellerContractAddress.get("gstin").isJsonNull())
-				sellerDetail.setGSTIN(jsonSellerContractAddress.get("gstin").getAsString());
+				lSeller.setGSTIN(jsonSellerContractAddress.get("gstin").getAsString());
 			String lEncodedPanNumber = AESUtility.doEncrypt(
-					EncryptionUtility.doBase64Encode(sellerDetail.getPanNumber()),
+					EncryptionUtility.doBase64Encode(lSeller.getPanNumber()),
 					ConfigReader.getProperty("FMT_SECRET_KEY"));
 			if (lEncodedPanNumber == null) {
 				throw new SystemException("Error while encrypting pan number");
@@ -247,13 +247,13 @@ public class OrderServiceImpl implements IOrderService {
 			if (lEncodedPanNumber.length() > 50) {
 				throw new SystemException("Invalid Pan number");
 			}
-			sellerDetail.setPanNumber(lEncodedPanNumber);
+			lSeller.setPanNumber(lEncodedPanNumber);
 
 			List lOrderParamList = new ArrayList();
 			lOrderParamList.add(pOrder.getContract().getNumber());
-			lOrderParamList.add(sellerDetail.getOrganizationId());
+			lOrderParamList.add(lSeller.getOrganizationId());
 			lOrderParamList.add(lEncodedPanNumber);
-			lOrderParamList.add(sellerDetail.getArx_seller_id());
+			lOrderParamList.add(lSeller.getArx_seller_id());
 			lOrderParamList.add(StringUtils.getDateAsString(pOrder.getConfirmedAt()));
 			lOrderParamList.add(pOrder.getDemand().getNumber());
 			lOrderParamList.add(
@@ -320,26 +320,44 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderParamList.add(pOrder.getTender_details().toString());
 			// Add version at order level
 			lOrderParamList.add(WorkflowConstants.VERSION_2_0);
-			if (!pOrder.getTender_details().isJsonNull() && (ConfigReader.getProperty("bid_epbg_flag") != null
-					&& ConfigReader.getProperty("bid_epbg_flag").equalsIgnoreCase("True"))) {
-				JSONObject tenderDetails = new JSONObject(pOrder.getTender_details().toString());
-				if (tenderDetails != null && tenderDetails.has("epbg_details")
-						&& tenderDetails.getString("epbg_details") != null
-						&& !tenderDetails.getString("epbg_details").equals("")
-						&& !tenderDetails.getString("epbg_details").equals("null")) {
-					JSONObject epbgDetails = tenderDetails.getJSONObject("epbg_details");
-					if (epbgDetails != null && epbgDetails.has("epbg_required")) {
-						String isEpBgReqired = epbgDetails.getString("epbg_required");
-						if (isEpBgReqired.equals("1")) {
-							if (pOrder.getIsBidEpbgEnable() != null && ((pOrder.getIsBidEpbgEnable()
-									.equals(WorkflowConstants.BID_EPBG_PARTIAL_VERIFIED_STATUS))
-									|| pOrder.getIsBidEpbgEnable()
-											.equals(WorkflowConstants.BID_EPBG_VERIFIED_STATUS))) {
-								lOrderParamList.add(pOrder.getIsBidEpbgEnable());// is bid epbg required
-								lOrderParamList.add("Yes");
+
+			if (pOrder.getTender_details() != null && !pOrder.getTender_details().isJsonNull()) {
+				JSONObject lTenderDetails = new JSONObject(pOrder.getTender_details().toString());
+				if (!JSONUtility.isValueBlank(lTenderDetails, "is_cpse")) {
+					String lIsCpse = lTenderDetails.getString("is_cpse");
+					if (LiteralConstants.STR_ONE.equalsIgnoreCase(lIsCpse)) {
+						lBuyer.setIsCpse("1");
+						lSeller.setIsCpse("1");
+					} else {
+						lBuyer.setIsCpse("0");
+						lSeller.setIsCpse("0");
+					}
+				} else {
+					lBuyer.setIsCpse("0");
+					lSeller.setIsCpse("0");
+				}
+				String lBidEpbgFlag = ConfigReader.getProperty("bid_epbg_flag");
+				if (lBidEpbgFlag != null && lBidEpbgFlag.equalsIgnoreCase("True")) {
+					if (lTenderDetails != null && !JSONUtility.isValueBlank(lTenderDetails, "epbg_details")
+							&& !lTenderDetails.getString("epbg_details").equals("null")) {
+						JSONObject epbgDetails = lTenderDetails.getJSONObject("epbg_details");
+						if (epbgDetails != null && epbgDetails.has("epbg_required")) {
+							String isEpBgReqired = epbgDetails.getString("epbg_required");
+							if (isEpBgReqired.equals("1")) {
+								if (pOrder.getIsBidEpbgEnable() != null && ((pOrder.getIsBidEpbgEnable()
+										.equals(WorkflowConstants.BID_EPBG_PARTIAL_VERIFIED_STATUS))
+										|| pOrder.getIsBidEpbgEnable()
+												.equals(WorkflowConstants.BID_EPBG_VERIFIED_STATUS))) {
+									lOrderParamList.add(pOrder.getIsBidEpbgEnable());// is bid epbg required
+									lOrderParamList.add("Yes");
+								} else {
+									pOrder.setIsBidEpbgEnable("Yes");
+									lOrderParamList.add("Yes");// is bid epbg required
+									lOrderParamList.add("No");
+								}
 							} else {
-								pOrder.setIsBidEpbgEnable("Yes");
-								lOrderParamList.add("Yes");// is bid epbg required
+								pOrder.setIsBidEpbgEnable("No");
+								lOrderParamList.add("No");
 								lOrderParamList.add("No");
 							}
 						} else {
@@ -361,7 +379,10 @@ public class OrderServiceImpl implements IOrderService {
 				pOrder.setIsBidEpbgEnable("No");
 				lOrderParamList.add("No");
 				lOrderParamList.add("No");
+				lBuyer.setIsCpse("0");
+				lSeller.setIsCpse("0");
 			}
+
 			lOrderParamList.add(pOrder.getAmendment().getAmended_purchase_number());
 			lOrderParamList.add(pOrder.getAmendment().getOriginalContractUrl());
 			lOrderParamList.add(StringUtils.getDateAsString(pOrder.getContract().getStart_date()));
@@ -396,16 +417,16 @@ public class OrderServiceImpl implements IOrderService {
 			BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
 			String lFinancialYear = DateUtility.getFinancialYearWithoutDate();
 			IRevenueService lIRevenueService = new RevenueServiceImpl();
-			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(sellerDetail.getPanNumber(), lFinancialYear);
+			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lSeller.getPanNumber(), lFinancialYear);
 			Order lAmendedOrder = null;
 			if (pOrder.getAmendment() != null && pOrder.getAmendment().getAmended_purchase_number() != null
 					&& !pOrder.getAmendment().getAmended_purchase_number().equals("-1")) {
 				lAmendedOrder = this.getOrder(pOrder.getAmendment().getAmended_purchase_number());
 			}
-			if (lBuyer.getIsCpse().equalsIgnoreCase("1") && sellerDetail.getIsCpse().equalsIgnoreCase("1")) {
+			if (lBuyer.getIsCpse().equalsIgnoreCase("1") && lSeller.getIsCpse().equalsIgnoreCase("1")) {
 				pOrder.setIsSlabWiseTcApplicable("N");
 				pOrder.setIsTcOrAmcPaymentRequired("N");
-			} else if (sellerDetail.getIsExemptedFromTransactionCharges().equalsIgnoreCase("No")
+			} else if (lSeller.getIsExemptedFromTransactionCharges().equalsIgnoreCase("No")
 					&& !lIRevenueService.isExemptedFromTc(pOrder)
 					&& (lAmendedOrder == null
 							|| (lAmendedOrder != null && lAmendedOrder.getCreateOn().after(lAmcStartDate)))
@@ -413,7 +434,7 @@ public class OrderServiceImpl implements IOrderService {
 					&& pOrder.getIsEligibleForPayment().equalsIgnoreCase("N")) {
 				BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService
-						.getOrderTotalForCurrentFinancialYear(sellerDetail.getPanNumber(), lFinancialYear))
+						.getOrderTotalForCurrentFinancialYear(lSeller.getPanNumber(), lFinancialYear))
 						.add(pOrder.getTotal().getValue());
 				if (pOrder.getAmendment().getAmendment_type()
 						.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_DELIVERY_DATE_EXTENSION)) {
@@ -835,32 +856,32 @@ public class OrderServiceImpl implements IOrderService {
 			}
 
 			List sellerDataAsArgument = new ArrayList();
-			sellerDataAsArgument.add(sellerDetail.getArx_seller_id());
+			sellerDataAsArgument.add(lSeller.getArx_seller_id());
 			sellerDataAsArgument.add(pOrder.getContract().getNumber());
-			sellerDataAsArgument.add(sellerDetail.getName());
-			sellerDataAsArgument.add(sellerDetail.getNickName());
-			sellerDataAsArgument.add(sellerDetail.getMobile());
-			sellerDataAsArgument.add(sellerDetail.getZip());
-			sellerDataAsArgument.add(sellerDetail.getEmail());
-			sellerDataAsArgument.add(sellerDetail.getLandline());
-			sellerDataAsArgument.add(sellerDetail.getCountry());
-			sellerDataAsArgument.add(sellerDetail.getState());
-			sellerDataAsArgument.add(sellerDetail.getAddress());
-			sellerDataAsArgument.add(sellerDetail.getLandmark());
-			sellerDataAsArgument.add(sellerDetail.getCity());
-			sellerDataAsArgument.add(sellerDetail.getBankAccountNo());
-			sellerDataAsArgument.add(sellerDetail.getIFSCCode());
-			sellerDataAsArgument.add(sellerDetail.getGSTIN());
-			sellerDataAsArgument.add(sellerDetail.getOrganizationId());
-			sellerDataAsArgument.add(sellerDetail.getOrganizationName());
-			sellerDataAsArgument.add(sellerDetail.getOrderTransactionEbgEnabled());
-			sellerDataAsArgument.add(sellerDetail.getIsExemptedFromTransactionCharges());
-			sellerDataAsArgument.add(String.valueOf(sellerDetail.isIs_msme_verified()));
-			sellerDataAsArgument.add(String.valueOf(sellerDetail.isStartupVerified()));
-			sellerDataAsArgument.add(sellerDetail.getSecondarySellerDetails().toString());
-			sellerDataAsArgument.add(sellerDetail.getPanNumber());
-			sellerDataAsArgument.add(sellerDetail.getIsPanVerified());
-			sellerDataAsArgument.add(sellerDetail.getIsCpse());
+			sellerDataAsArgument.add(lSeller.getName());
+			sellerDataAsArgument.add(lSeller.getNickName());
+			sellerDataAsArgument.add(lSeller.getMobile());
+			sellerDataAsArgument.add(lSeller.getZip());
+			sellerDataAsArgument.add(lSeller.getEmail());
+			sellerDataAsArgument.add(lSeller.getLandline());
+			sellerDataAsArgument.add(lSeller.getCountry());
+			sellerDataAsArgument.add(lSeller.getState());
+			sellerDataAsArgument.add(lSeller.getAddress());
+			sellerDataAsArgument.add(lSeller.getLandmark());
+			sellerDataAsArgument.add(lSeller.getCity());
+			sellerDataAsArgument.add(lSeller.getBankAccountNo());
+			sellerDataAsArgument.add(lSeller.getIFSCCode());
+			sellerDataAsArgument.add(lSeller.getGSTIN());
+			sellerDataAsArgument.add(lSeller.getOrganizationId());
+			sellerDataAsArgument.add(lSeller.getOrganizationName());
+			sellerDataAsArgument.add(lSeller.getOrderTransactionEbgEnabled());
+			sellerDataAsArgument.add(lSeller.getIsExemptedFromTransactionCharges());
+			sellerDataAsArgument.add(String.valueOf(lSeller.isIs_msme_verified()));
+			sellerDataAsArgument.add(String.valueOf(lSeller.isStartupVerified()));
+			sellerDataAsArgument.add(lSeller.getSecondarySellerDetails().toString());
+			sellerDataAsArgument.add(lSeller.getPanNumber());
+			sellerDataAsArgument.add(lSeller.getIsPanVerified());
+			sellerDataAsArgument.add(lSeller.getIsCpse());
 
 			int numberOfSellerInsert = lMDataAccessObject.executeUpdate(lStrInsertSeller, sellerDataAsArgument);
 
@@ -3242,20 +3263,13 @@ public class OrderServiceImpl implements IOrderService {
 		if (details.has("country")) {
 			buyer.setCountry(details.getString("country"));
 		}
-		
+
 		for (int i = 0; i < entityDetails.length(); i++) {
 			JSONObject entity = entityDetails.getJSONObject(i);
 			if (entity != null && entity.has("entity")) {
 				entities.put(entity.getString("entity"), entity);
 				if (entity.has("entityEnv")) {
 					JSONObject entityEnv = entity.getJSONObject("entityEnv");
-					if(buyer.getIsCpse() == null || buyer.getIsCpse().equalsIgnoreCase("0")) {
-						if(entityEnv.has("is_cpse")) {
-							buyer.setIsCpse(entityEnv.getString("is_cpse").equalsIgnoreCase("Y") ? "1" : "0");
-						} else {
-							buyer.setIsCpse("0");						
-						}	
-					}
 					if (entityEnv.has("ENTITY_TYPE")) {
 						if (entityEnv.getString("ENTITY_TYPE") != null
 								&& !entityEnv.getString("ENTITY_TYPE").equals("")) {
@@ -3271,7 +3285,7 @@ public class OrderServiceImpl implements IOrderService {
 							if (entityEnv.getString("ENTITY_TYPE").equals("org")) {
 								buyer.setBuyerOfficeZone(entity.getString("entityDescr"));
 							}
-							if(entityEnv.getString("ENTITY_TYPE").equals("post")){
+							if (entityEnv.getString("ENTITY_TYPE").equals("post")) {
 								buyer.setBuyerDesignation(entity.getString("entityDescr"));
 							}
 						}
@@ -3342,248 +3356,213 @@ public class OrderServiceImpl implements IOrderService {
 	}
 
 	private void putSellerDetails(Object lEntity, JSONObject pEntityDetails) throws JSONException {
-			Seller seller = (Seller) lEntity;
-				if(pEntityDetails.has("entityList"))
-				{
-					JSONArray lListEntity = pEntityDetails.getJSONArray("entityList");
-					for(int i = 0; i < lListEntity.length(); i++)
-					{
-						JSONObject lJsonEntity = lListEntity.getJSONObject(i);
-						
-						if(lJsonEntity.has("parentId"))
-						{
-							if(lJsonEntity.getString("parentId").equals(WorkflowConstants.SELLER_PARENT_ID))
-							{
-								if(lJsonEntity.has("seqId")){
-									seller.setOrganizationId(lJsonEntity.getString("seqId"));
-								}
-								if(lJsonEntity.has("entityDescr")){
-									seller.setOrganizationName(lJsonEntity.getString("entityDescr"));
-								}
-								if(lJsonEntity.has("entityEnv"))
-								{
-									JSONObject entityEnv = lJsonEntity.getJSONObject("entityEnv");
-									if(entityEnv.has("is_cpse")) {
-										seller.setIsCpse(entityEnv.getString("is_cpse").equalsIgnoreCase("Y") ? "1" : "0");
-									}else {
-										seller.setIsCpse("0");						
-									}
-									if(entityEnv.has("COMPANY_PAN_NO")) {
-										seller.setPanNumber(entityEnv.getString("COMPANY_PAN_NO"));
-									}
-									if(entityEnv.has("is_pan_verified")) {
-										seller.setIsPanVerified(entityEnv.getString("is_pan_verified"));
-									}
-									if(entityEnv.has("is_msme_verified"))
-									{
-										if(entityEnv.get("is_msme_verified").equals("Yes"))
-											seller.setIs_msme_verified(true);
-									}
-									if(entityEnv.has("is_startup_verified"))
-									{
-										if(entityEnv.get("is_startup_verified").equals("Yes"))
-											seller.setStartupVerified(true);
-									}
-									if(entityEnv.has("GSTIN"))
-									{
-										seller.setGSTIN(entityEnv.getString("GSTIN"));
-									}
-									if(entityEnv.has("order_transaction_ebg_enabled"))
-									{
-										seller.setOrderTransactionEbgEnabled(entityEnv.getString("order_transaction_ebg_enabled"));
-									}
-									if(entityEnv.has("isExemptedFromTransacationCharges"))
-									{
-										seller.setIsExemptedFromTransactionCharges(entityEnv.getString("isExemptedFromTransacationCharges"));
-									}
-									if(entityEnv.has("COMPANY_DETAIL"))
-									{
-										JSONObject companyDetails = new JSONObject(entityEnv.getString("COMPANY_DETAIL"));
-										if(companyDetails.has("companyAddress"))
-										{
-											JSONArray lCompanyAddresses = companyDetails.getJSONArray("companyAddress");
-											JSONObject lFirstBillingAddress = null;
-											JSONObject lFirstRegisteredAddress = null;
-											JSONObject lFirstAddress = null;
-											for(int j = 0; j < lCompanyAddresses.length(); j++)
-											{
-												JSONObject lJsonCompanyAddress = lCompanyAddresses.getJSONObject(j);
-												
-												if(lJsonCompanyAddress.has("typeOfAddress"))
-												{
-													if(lFirstBillingAddress == null && lJsonCompanyAddress.getString("typeOfAddress") != null && lJsonCompanyAddress.getString("typeOfAddress").equalsIgnoreCase(WorkflowConstants.TYPE_OF_SELLER_ADDRESS_BILLING)){
-														lFirstBillingAddress = lJsonCompanyAddress;
-														break;
-													}
+		Seller seller = (Seller) lEntity;
+		if (pEntityDetails.has("entityList")) {
+			JSONArray lListEntity = pEntityDetails.getJSONArray("entityList");
+			for (int i = 0; i < lListEntity.length(); i++) {
+				JSONObject lJsonEntity = lListEntity.getJSONObject(i);
 
-													if(lFirstRegisteredAddress == null && lJsonCompanyAddress.getString("typeOfAddress") != null && lJsonCompanyAddress.getString("typeOfAddress").equalsIgnoreCase(WorkflowConstants.TYPE_OF_SELLER_ADDRESS_REGISTERED))
-														lFirstRegisteredAddress = lJsonCompanyAddress;
+				if (lJsonEntity.has("parentId")) {
+					if (lJsonEntity.getString("parentId").equals(WorkflowConstants.SELLER_PARENT_ID)) {
+						if (lJsonEntity.has("seqId")) {
+							seller.setOrganizationId(lJsonEntity.getString("seqId"));
+						}
+						if (lJsonEntity.has("entityDescr")) {
+							seller.setOrganizationName(lJsonEntity.getString("entityDescr"));
+						}
+						if (lJsonEntity.has("entityEnv")) {
+							JSONObject entityEnv = lJsonEntity.getJSONObject("entityEnv");
 
-													if(lFirstAddress == null && lJsonCompanyAddress.getString("typeOfAddress") != null && !lJsonCompanyAddress.getString("typeOfAddress").equalsIgnoreCase(WorkflowConstants.TYPE_OF_SELLER_ADDRESS_BILLING) && !lJsonCompanyAddress.getString("typeOfAddress").equalsIgnoreCase(WorkflowConstants.TYPE_OF_SELLER_ADDRESS_REGISTERED))
-														lFirstAddress = lJsonCompanyAddress;
-													
-												}			
+							if (entityEnv.has("COMPANY_PAN_NO")) {
+								seller.setPanNumber(entityEnv.getString("COMPANY_PAN_NO"));
+							}
+							if (entityEnv.has("is_pan_verified")) {
+								seller.setIsPanVerified(entityEnv.getString("is_pan_verified"));
+							}
+							if (entityEnv.has("is_msme_verified")) {
+								if (entityEnv.get("is_msme_verified").equals("Yes"))
+									seller.setIs_msme_verified(true);
+							}
+							if (entityEnv.has("is_startup_verified")) {
+								if (entityEnv.get("is_startup_verified").equals("Yes"))
+									seller.setStartupVerified(true);
+							}
+							if (entityEnv.has("GSTIN")) {
+								seller.setGSTIN(entityEnv.getString("GSTIN"));
+							}
+							if (entityEnv.has("order_transaction_ebg_enabled")) {
+								seller.setOrderTransactionEbgEnabled(
+										entityEnv.getString("order_transaction_ebg_enabled"));
+							}
+							if (entityEnv.has("isExemptedFromTransacationCharges")) {
+								seller.setIsExemptedFromTransactionCharges(
+										entityEnv.getString("isExemptedFromTransacationCharges"));
+							}
+							if (entityEnv.has("COMPANY_DETAIL")) {
+								JSONObject companyDetails = new JSONObject(entityEnv.getString("COMPANY_DETAIL"));
+								if (companyDetails.has("companyAddress")) {
+									JSONArray lCompanyAddresses = companyDetails.getJSONArray("companyAddress");
+									JSONObject lFirstBillingAddress = null;
+									JSONObject lFirstRegisteredAddress = null;
+									JSONObject lFirstAddress = null;
+									for (int j = 0; j < lCompanyAddresses.length(); j++) {
+										JSONObject lJsonCompanyAddress = lCompanyAddresses.getJSONObject(j);
+
+										if (lJsonCompanyAddress.has("typeOfAddress")) {
+											if (lFirstBillingAddress == null
+													&& lJsonCompanyAddress.getString("typeOfAddress") != null
+													&& lJsonCompanyAddress.getString("typeOfAddress").equalsIgnoreCase(
+															WorkflowConstants.TYPE_OF_SELLER_ADDRESS_BILLING)) {
+												lFirstBillingAddress = lJsonCompanyAddress;
+												break;
 											}
-											if(lFirstBillingAddress != null){
-												if(lFirstBillingAddress.has("mobileNo"))
-													seller.setMobile(lFirstBillingAddress.getString("mobileNo"));
-												if(lFirstBillingAddress.has("emailId"))
-													seller.setEmail(lFirstBillingAddress.getString("emailId"));
-												if(lFirstBillingAddress.has("state"))
-													seller.setState(lFirstBillingAddress.getString("state"));
-												if(lFirstBillingAddress.has("roadStreetPost"))
-													seller.setAddress(lFirstBillingAddress.getString("roadStreetPost"));
-												if(lFirstBillingAddress.has("pinCode"))
-													seller.setZip(lFirstBillingAddress.getString("pinCode"));
-												if(lFirstBillingAddress.has("townCityDistrict"))
-													seller.setCity(lFirstBillingAddress.getString("townCityDistrict"));
-												seller.setCountry(" ");
-												
-											}else if(lFirstRegisteredAddress != null){
-												if(lFirstRegisteredAddress.has("mobileNo"))
-													seller.setMobile(lFirstRegisteredAddress.getString("mobileNo"));
-												if(lFirstRegisteredAddress.has("emailId"))
-													seller.setEmail(lFirstRegisteredAddress.getString("emailId"));
-												if(lFirstRegisteredAddress.has("state"))
-													seller.setState(lFirstRegisteredAddress.getString("state"));
-												if(lFirstRegisteredAddress.has("roadStreetPost"))
-													seller.setAddress(lFirstRegisteredAddress.getString("roadStreetPost"));
-												if(lFirstRegisteredAddress.has("pinCode"))
-													seller.setZip(lFirstRegisteredAddress.getString("pinCode"));
-												if(lFirstRegisteredAddress.has("townCityDistrict"))
-													seller.setCity(lFirstRegisteredAddress.getString("townCityDistrict"));
-												seller.setCountry(" ");
-											}else if(lFirstAddress !=null){
-												if(lFirstAddress.has("mobileNo"))
-													seller.setMobile(lFirstAddress.getString("mobileNo"));
-												if(lFirstAddress.has("emailId"))
-													seller.setEmail(lFirstAddress.getString("emailId"));
-												if(lFirstAddress.has("state"))
-													seller.setState(lFirstAddress.getString("state"));
-												if(lFirstAddress.has("roadStreetPost"))
-													seller.setAddress(lFirstAddress.getString("roadStreetPost"));
-												if(lFirstAddress.has("pinCode"))
-													seller.setZip(lFirstAddress.getString("pinCode"));
-												if(lFirstAddress.has("townCityDistrict"))
-													seller.setCity(lFirstAddress.getString("townCityDistrict"));
-												seller.setCountry(" ");
-											}
+
+											if (lFirstRegisteredAddress == null
+													&& lJsonCompanyAddress.getString("typeOfAddress") != null
+													&& lJsonCompanyAddress.getString("typeOfAddress").equalsIgnoreCase(
+															WorkflowConstants.TYPE_OF_SELLER_ADDRESS_REGISTERED))
+												lFirstRegisteredAddress = lJsonCompanyAddress;
+
+											if (lFirstAddress == null
+													&& lJsonCompanyAddress.getString("typeOfAddress") != null
+													&& !lJsonCompanyAddress.getString("typeOfAddress").equalsIgnoreCase(
+															WorkflowConstants.TYPE_OF_SELLER_ADDRESS_BILLING)
+													&& !lJsonCompanyAddress.getString("typeOfAddress").equalsIgnoreCase(
+															WorkflowConstants.TYPE_OF_SELLER_ADDRESS_REGISTERED))
+												lFirstAddress = lJsonCompanyAddress;
+
 										}
-										if(companyDetails.has("companyBankDetails"))
-										{
-											JSONArray lBankDetails = companyDetails.getJSONArray("companyBankDetails");
-											
-											for(int m = 0; m < lBankDetails.length(); m++)
-											{
-												JSONObject lBankDetail = lBankDetails.getJSONObject(m);
-												
-												if(lBankDetail.has("primaryAccount"))
-												{
-													if(lBankDetail.getString("primaryAccount").equalsIgnoreCase("true"))
-													{
-														if(lBankDetail.has("accountNo") && lBankDetail.has("ifscCode"))
-														{
-															seller.setBankAccountNo(lBankDetail.getString("accountNo"));
-															seller.setIFSCCode(lBankDetail.getString("ifscCode"));
-														}
-														break;
-													}
-													else
-													{
-														if(lBankDetail.has("accountNo") && lBankDetail.has("ifscCode"))
-														{
-															seller.setBankAccountNo(lBankDetail.getString("accountNo"));
-															seller.setIFSCCode(lBankDetail.getString("ifscCode"));
-														}
-													}
+									}
+									if (lFirstBillingAddress != null) {
+										if (lFirstBillingAddress.has("mobileNo"))
+											seller.setMobile(lFirstBillingAddress.getString("mobileNo"));
+										if (lFirstBillingAddress.has("emailId"))
+											seller.setEmail(lFirstBillingAddress.getString("emailId"));
+										if (lFirstBillingAddress.has("state"))
+											seller.setState(lFirstBillingAddress.getString("state"));
+										if (lFirstBillingAddress.has("roadStreetPost"))
+											seller.setAddress(lFirstBillingAddress.getString("roadStreetPost"));
+										if (lFirstBillingAddress.has("pinCode"))
+											seller.setZip(lFirstBillingAddress.getString("pinCode"));
+										if (lFirstBillingAddress.has("townCityDistrict"))
+											seller.setCity(lFirstBillingAddress.getString("townCityDistrict"));
+										seller.setCountry(" ");
+
+									} else if (lFirstRegisteredAddress != null) {
+										if (lFirstRegisteredAddress.has("mobileNo"))
+											seller.setMobile(lFirstRegisteredAddress.getString("mobileNo"));
+										if (lFirstRegisteredAddress.has("emailId"))
+											seller.setEmail(lFirstRegisteredAddress.getString("emailId"));
+										if (lFirstRegisteredAddress.has("state"))
+											seller.setState(lFirstRegisteredAddress.getString("state"));
+										if (lFirstRegisteredAddress.has("roadStreetPost"))
+											seller.setAddress(lFirstRegisteredAddress.getString("roadStreetPost"));
+										if (lFirstRegisteredAddress.has("pinCode"))
+											seller.setZip(lFirstRegisteredAddress.getString("pinCode"));
+										if (lFirstRegisteredAddress.has("townCityDistrict"))
+											seller.setCity(lFirstRegisteredAddress.getString("townCityDistrict"));
+										seller.setCountry(" ");
+									} else if (lFirstAddress != null) {
+										if (lFirstAddress.has("mobileNo"))
+											seller.setMobile(lFirstAddress.getString("mobileNo"));
+										if (lFirstAddress.has("emailId"))
+											seller.setEmail(lFirstAddress.getString("emailId"));
+										if (lFirstAddress.has("state"))
+											seller.setState(lFirstAddress.getString("state"));
+										if (lFirstAddress.has("roadStreetPost"))
+											seller.setAddress(lFirstAddress.getString("roadStreetPost"));
+										if (lFirstAddress.has("pinCode"))
+											seller.setZip(lFirstAddress.getString("pinCode"));
+										if (lFirstAddress.has("townCityDistrict"))
+											seller.setCity(lFirstAddress.getString("townCityDistrict"));
+										seller.setCountry(" ");
+									}
+								}
+								if (companyDetails.has("companyBankDetails")) {
+									JSONArray lBankDetails = companyDetails.getJSONArray("companyBankDetails");
+
+									for (int m = 0; m < lBankDetails.length(); m++) {
+										JSONObject lBankDetail = lBankDetails.getJSONObject(m);
+
+										if (lBankDetail.has("primaryAccount")) {
+											if (lBankDetail.getString("primaryAccount").equalsIgnoreCase("true")) {
+												if (lBankDetail.has("accountNo") && lBankDetail.has("ifscCode")) {
+													seller.setBankAccountNo(lBankDetail.getString("accountNo"));
+													seller.setIFSCCode(lBankDetail.getString("ifscCode"));
+												}
+												break;
+											} else {
+												if (lBankDetail.has("accountNo") && lBankDetail.has("ifscCode")) {
+													seller.setBankAccountNo(lBankDetail.getString("accountNo"));
+													seller.setIFSCCode(lBankDetail.getString("ifscCode"));
 												}
 											}
 										}
-										else
-										{
-											LOGGER.debug("Company address not found in company details ::  ");
-										}
 									}
-									
-									
+								} else {
+									LOGGER.debug("Company address not found in company details ::  ");
 								}
-								if(lJsonEntity.has("userDetailList"))
-								{
-									for(int k = 0; k < lJsonEntity.getJSONArray("userDetailList").length(); k++)
-									{
-										JSONObject lUserDetails = lJsonEntity.getJSONArray("userDetailList").getJSONObject(k);
-										
-										if(lUserDetails.has("extraAttribute"))
-										{
-											JSONObject lExtraAttribute = lUserDetails.getJSONObject("extraAttribute");
-											if(lExtraAttribute.has("u_migrated"))
-											{
-												if(lExtraAttribute.getString("u_migrated").equalsIgnoreCase("Y"))
-												{
-													if(lUserDetails.has("mobileNumber"))
-													{
+							}
+
+						}
+						if (lJsonEntity.has("userDetailList")) {
+							for (int k = 0; k < lJsonEntity.getJSONArray("userDetailList").length(); k++) {
+								JSONObject lUserDetails = lJsonEntity.getJSONArray("userDetailList").getJSONObject(k);
+
+								if (lUserDetails.has("extraAttribute")) {
+									JSONObject lExtraAttribute = lUserDetails.getJSONObject("extraAttribute");
+									if (lExtraAttribute.has("u_migrated")) {
+										if (lExtraAttribute.getString("u_migrated").equalsIgnoreCase("Y")) {
+											if (lUserDetails.has("mobileNumber")) {
+												seller.setMobile(lUserDetails.getString("mobileNumber"));
+											}
+											if (lUserDetails.has("emailAddress")) {
+												seller.setEmail(lUserDetails.getString("emailAddress"));
+											}
+											break;
+										}
+
+										else {
+											if (lExtraAttribute.has("adminUser")) {
+												if (lExtraAttribute.getString("adminUser").equalsIgnoreCase("1")
+														|| lExtraAttribute.getString("adminUser")
+																.equalsIgnoreCase("Y")) {
+													if (lUserDetails.has("mobileNumber")) {
 														seller.setMobile(lUserDetails.getString("mobileNumber"));
 													}
-													if(lUserDetails.has("emailAddress"))
-													{
+													if (lUserDetails.has("emailAddress")) {
 														seller.setEmail(lUserDetails.getString("emailAddress"));
 													}
-													break;
 												}
-												
-												else
-												{
-													if(lExtraAttribute.has("adminUser"))
-													{
-														if(lExtraAttribute.getString("adminUser").equalsIgnoreCase("1") || lExtraAttribute.getString("adminUser").equalsIgnoreCase("Y"))
-														{
-															if(lUserDetails.has("mobileNumber"))
-															{
-																seller.setMobile(lUserDetails.getString("mobileNumber"));
-															}
-															if(lUserDetails.has("emailAddress"))
-															{
-																seller.setEmail(lUserDetails.getString("emailAddress"));
-															}
-														}
-														break;
-													}
-													else
-													{
-														if(lUserDetails.has("mobileNumber"))
-														{
-															seller.setMobile(lUserDetails.getString("mobileNumber"));
-														}
-														if(lUserDetails.has("emailAddress"))
-														{
-															seller.setEmail(lUserDetails.getString("emailAddress"));
-														}
-													}
+												break;
+											} else {
+												if (lUserDetails.has("mobileNumber")) {
+													seller.setMobile(lUserDetails.getString("mobileNumber"));
 												}
-												
+												if (lUserDetails.has("emailAddress")) {
+													seller.setEmail(lUserDetails.getString("emailAddress"));
+												}
 											}
 										}
+
 									}
 								}
 							}
-							
-							else
-							{
-								LOGGER.debug("entityEnv is not present in entityList json index object");
-							}
-						}
-						else
-						{
-							LOGGER.debug("Parent ID is not present in entityList json");
 						}
 					}
+
+					else {
+						LOGGER.debug("entityEnv is not present in entityList json index object");
+					}
+				} else {
+					LOGGER.debug("Parent ID is not present in entityList json");
 				}
-				else
-				{
-					LOGGER.debug("Entity List is not present in the output ::   ");
-				}
-			
 			}
+		} else {
+			LOGGER.debug("Entity List is not present in the output ::   ");
+		}
+
+	}
 	
 	public void getUserDetails(String pUserId, String pUserTicket, Object lEntity)
 			throws JSONException, SystemException {
