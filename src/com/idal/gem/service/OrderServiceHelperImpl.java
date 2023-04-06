@@ -218,8 +218,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 													throw new Exception("Exception while updating delivery slots");
 												}
 											}
-										} else {
-											throw new Exception("No record found to updating delivery slots");
 										}
 									}
 
@@ -232,14 +230,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 													if (lShipmentItem.getOrder_item_id()
 															.equalsIgnoreCase(lShipmentItemObject.getString("id"))) {
 														lShipmentItemUpdateParams = new ArrayList<>();
-														if (!allowSlotInvoicing && lShipmentItemObject.has("delivery_date")
+														if (lShipmentItemObject.has("delivery_date")
 																&& !lShipmentItemObject.isNull("delivery_date")
 																&& lShipmentItemObject.optString("delivery_date") != null) {
 															String lExpectedDeliveryDate = lShipmentItemObject
 																	.getString("delivery_date");
 															lShipmentItemUpdateParams.add(StringUtils
 																	.getDateFromString(lExpectedDeliveryDate));
-														} else if (allowSlotInvoicing) {
+														} else if (allowSlotInvoicing && lMaxDeliveryDate != null) {
 															if(lShipmentItem.getExpected_delivery_date() != null && 
 																	lShipmentItem.getExpected_delivery_date().compareTo(lMaxDeliveryDate) < 0) {
 																lShipmentItemUpdateParams.add(lMaxDeliveryDate);
