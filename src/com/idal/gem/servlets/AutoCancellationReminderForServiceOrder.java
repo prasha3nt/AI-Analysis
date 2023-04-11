@@ -11,11 +11,15 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.QueryHelper;
+import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -50,27 +54,22 @@ public class AutoCancellationReminderForServiceOrder extends HttpServlet {
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 		LMDataAccessObject accessObject = new LMDataAccessObject();
-		String pendingTimePeriod = ConfigReader
-				.getProperty("BuyerCancelltionRequestAutoCancellationReminderForServiceOrder");
-		Integer pendingTime = (Integer.valueOf(pendingTimePeriod)) - 2;
-		StringBuilder queryToGetOrders = new StringBuilder();
-		queryToGetOrders.append("select contract_number from `order` where wfStage = ? ");
-		queryToGetOrders.append("and wfStatus = ? and `offering_type` = 'services' ");
-		queryToGetOrders.append(" and date(cancellation_request_by_buyer_date) >= date(`start_date`) ");
-		queryToGetOrders.append(" and date(cancellation_request_by_buyer_date) < now() - interval ");
-		queryToGetOrders.append(pendingTime);
-		queryToGetOrders.append(" day");
-		List<String> queryParams = new ArrayList<>();
-		queryParams.add("CancellationRequestedByBuyer");
-		queryParams.add("CancellationRequestedByBuyer");
+			try {
+			String lCancellationRequestInitiatedQuery = QueryHelper
+					.getQueryByName("select_cancellation_request_initiated");
+			List<String> queryParams = new ArrayList<>();
+			queryParams.add(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER);
+			queryParams.add(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER);
+			queryParams.add(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES);
 
-		try {
-			final List<HashMap<String, Object>> orderList = accessObject.fetchValues(queryToGetOrders.toString(),
-					queryParams);
-			for (HashMap<String, Object> data : orderList) {
-				String orderNumber = data.get("contract_number").toString();
-				MailNotificationUtility
-						.reminderSellerForCancellationRequestedByBuyerForNotEpbgAndTransaction(orderNumber);
+			final List<HashMap<String, Object>> orderList = accessObject
+					.fetchValues(lCancellationRequestInitiatedQuery.toString(), queryParams);
+			if (CollectionUtils.isNotEmpty(orderList)) {
+				for (HashMap<String, Object> data : orderList) {
+					String orderNumber = data.get("contract_number").toString();
+					if (!StringUtils.isEmpty(orderNumber))
+						MailNotificationUtility.reminderEmailAfter24HrsFromCancellationRequestInitiated(orderNumber);
+				}
 			}
 		} catch (Exception exception) {
 			logger.fatal("Exception in scheduler NonResponsedCancellationRequestByBuyerForServiceOrder", exception);
