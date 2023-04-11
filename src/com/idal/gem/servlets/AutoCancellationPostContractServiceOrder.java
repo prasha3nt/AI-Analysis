@@ -65,7 +65,7 @@ public class AutoCancellationPostContractServiceOrder extends HttpServlet {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving in AutoCancellationPostContractServiceOrder Scheduler:");
 	}
 	
-	private void sendReminderMail() {
+	/*private void sendReminderMail() {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in sendReminderMail Scheduler Method:");
 		LMDataAccessObject accessObject = new LMDataAccessObject();
 		try {
@@ -90,7 +90,7 @@ public class AutoCancellationPostContractServiceOrder extends HttpServlet {
 
 		}
 		LoggerUtility.printDebugLog(LOGGER, "Leaving in sendReminderMail Scheduler Method:");
-	}
+	}*/
 	
 	private void autoCancellationAfterPostContract() {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in autoCancellationAfterPostContract Scheduler Method:");
