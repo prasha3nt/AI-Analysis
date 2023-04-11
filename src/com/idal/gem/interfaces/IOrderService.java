@@ -97,7 +97,7 @@ public interface IOrderService {
 
 	public JSONObject updateOrderPaymentStatus(Order pOrder) throws SystemException, JSONException;
 
-	public JSONObject initiateOrderPayment(String pContractNumber, JSONObject pAddress);
+	public JSONObject initiateOrderPayment(String pContractNumber, JSONObject pAddress, String pTanNumber);
 
 	public JSONObject updateOrderPaymentStatus(JSONObject pPaymentResponse);
 

@@ -8,13 +8,6 @@
  */
 package com.idal.gem.ws;
 
-import java.io.File;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.GregorianCalendar;
-import java.util.HashMap;
 import java.util.List;
 
 import javax.ws.rs.GET;
@@ -40,17 +33,13 @@ import com.idal.gem.interfaces.IEpbgService;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IServicesService;
-import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.service.EpbgServiceImpl;
 import com.idal.gem.service.OrderServiceHelperImpl;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.service.ServicesServiceImpl;
-import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.LoggerUtility;
-import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
-import com.polaris.tools.LMDataAccessObject;
 
 /**
  * 
@@ -1165,8 +1154,9 @@ public class OrderService {
 				String lContractNumber = lJsonObject.getString("contract_number");
 				String lStrAddress = lJsonObject.getString("address");
 				JSONObject lAddress = new JSONObject(lStrAddress);
+				String lTanNumber =lJsonObject.optString("tan_number", null);
 				IOrderService lOrderService = new OrderServiceImpl();
-				lResponse = lOrderService.initiateOrderPayment(lContractNumber, lAddress);
+				lResponse = lOrderService.initiateOrderPayment(lContractNumber, lAddress, lTanNumber);
 			} catch (Exception e1) {
 				LOGGER.fatal("Exception in initiateOrderPayment : ", e1);
 				try {
