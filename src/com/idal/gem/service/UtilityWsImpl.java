@@ -2360,7 +2360,7 @@ public class UtilityWsImpl implements IUtlityWS {
 		try {
 			String encryptionValue=EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(
 					inputString, ConfigReader.getProperty("FMT_SECRET_KEY")));
-			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.SUCCESS);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put("value", encryptionValue);
 		} catch (Exception e) {
 			try {
