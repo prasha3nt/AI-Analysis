@@ -1085,7 +1085,7 @@
 	<query name="select_cancellation_request_initiated">
 	<![CDATA[
 			SELECT contract_number FROM `order` WHERE wfStatus= ?  AND wfAction= ? AND offering_type= ?
-            AND lastUpdatedOn < DATE_SUB(NOW(), INTERVAL 24 HOUR);
+            AND cancellation_request_by_buyer_date < DATE_SUB(NOW(), INTERVAL 24 HOUR);
 	]]>
 	</query>
 	<!--GEMFMT-1787 -->
