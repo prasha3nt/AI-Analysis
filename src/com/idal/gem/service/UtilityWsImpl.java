@@ -2349,4 +2349,32 @@ public class UtilityWsImpl implements IUtlityWS {
 		}
 		return lResponse;
 	}
+
+	@Override
+	public JSONObject getEncryptedStringValue(String inputString) {
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getEncryptedStringValue : inputString : " + inputString);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			String encryptionValue=EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(
+					inputString, ConfigReader.getProperty("FMT_SECRET_KEY")));
+			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.SUCCESS);
+			lResponse.put("value", encryptionValue);
+		} catch (Exception e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				e1.printStackTrace();
+			}
+			
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Exiting in getEncryptedStringValue : lResponse: " + lResponse);
+		}
+		return lResponse;
+	
+	}
 }
