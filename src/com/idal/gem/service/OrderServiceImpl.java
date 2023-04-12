@@ -6346,9 +6346,9 @@ public class OrderServiceImpl implements IOrderService {
 		} else {
 			lPercentage.put("is_tds_applicable", false);
 		}
-
+		String lFinancialYearWithDate = DateUtility.getFinancialYearFromDateWithDate(lOrder.getCreateOn());
 		Map<String, BigDecimal> lTdsAndTransactionChargeCumulation = lIRevenueService
-				.cumulativeTransactionAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYear);
+				.cumulativeTransactionAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYearWithDate);
 
 		lPercentage.put("cumulative_tds_amount",
 				lTdsAndTransactionChargeCumulation.get("tds_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
