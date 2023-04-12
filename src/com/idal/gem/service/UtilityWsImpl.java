@@ -2364,7 +2364,7 @@ public class UtilityWsImpl implements IUtlityWS {
 			lResponse.put("value", encryptionValue);
 		} catch (Exception e) {
 			try {
-				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
 				e1.printStackTrace();
