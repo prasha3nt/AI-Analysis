@@ -465,4 +465,30 @@ public class UtilWS {
 		}
 		return lResponse.toString();
 	}
+	
+	@POST
+	@Path("/getEncryptedStringValue")
+	public String getEncryptedStringValue(String details) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in getEncryptedStringValue : " + details);
+		}
+		JSONObject lResponse = new JSONObject();
+		IUtlityWS iUtlityWS = new UtilityWsImpl();
+		try {
+			lResponse = iUtlityWS.getEncryptedStringValue(details);
+		} catch (Exception e) {
+			logger.fatal("Exception in getEncryptedStringValue : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Unable to get key");
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in getEncryptedStringValue : ", e1);
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Exiting in activeDashboardNotifications : " + lResponse);
+		}
+		return lResponse.toString();
+	}
+	
 }

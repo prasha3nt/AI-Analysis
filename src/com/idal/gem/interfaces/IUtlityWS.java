@@ -44,4 +44,5 @@ public interface IUtlityWS {
 	public Map<String, Object> retrieveClientResponse(JSONObject requestJson, String responseCode,
 			String responseMessage) throws JSONException;
 	public JSONObject activeDashboardNotifications(JSONObject inputJson) throws JSONException;
+	public JSONObject getEncryptedStringValue(String details) ;
 }
