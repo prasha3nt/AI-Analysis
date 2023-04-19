@@ -493,7 +493,7 @@
 	</query>
 	<query name="insert_order_payment_transaction">
 	<![CDATA[
-		insert into order_payment_transaction(payment_id,bill_number,contract_number,request_date,amount,buyer_id,cgst,sgst,igst,cess,amount_without_tax,percentage_charge,percentage_cgst,percentage_sgst,percentage_igst,percentage_cess,is_new_payment_structure,is_tc_applicable,is_amc_applicable,tc_details,TRANSACTION_STATUS,REQUEST_DATA,SELLER_ADDRESS,is_tds_applicable, tds_amount, check_status_time) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		insert into order_payment_transaction(payment_id,bill_number,contract_number,request_date,amount,buyer_id,cgst,sgst,igst,cess,amount_without_tax,percentage_charge,percentage_cgst,percentage_sgst,percentage_igst,percentage_cess,is_new_payment_structure,is_tc_applicable,is_amc_applicable,tc_details,TRANSACTION_STATUS,REQUEST_DATA,SELLER_ADDRESS,is_tds_applicable, tds_amount, check_status_time, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	<query name="select_order_payment_transaction">
@@ -1140,6 +1140,18 @@
 	<query name = "select_oem_subscription_details_by_arx_id">
 	<![CDATA[
 			select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID  where TRANSACTION_STATUS= ? and arx_seller_id= ? limit 5;
+	]]>
+	</query>
+	<query name="insert_ot_payment_transaction">
+	<![CDATA[
+		insert into ot_payment_transaction(payment_id, bill_number, challan_number, request_date, amount, buyer_id, cgst, sgst, igst, cess, amount_without_tax, percentage_charge, percentage_cgst, percentage_sgst, percentage_igst, percentage_cess, transaction_status, 
+		request_data, seller_address, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="insert_oem_payment_transaction">
+	<![CDATA[
+		insert into oem_payment_transaction(payment_id, bill_number, oem_subscription_details_id, request_date, amount, buyer_id, cgst, sgst, igst, cess, amount_without_tax, percentage_charge, percentage_cgst, percentage_sgst, percentage_igst, percentage_cess, transaction_status,  
+		request_data, seller_address, tds_amount, financial_year, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	</queries>

@@ -6016,8 +6016,8 @@ public class OrderServiceImpl implements IOrderService {
 		return lResponse;
 	}
 
-	public JSONObject getTaxPercentage(String pContractNumber, String pState, String pTanNumber) throws Exception {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getTaxPercentage for contract_number : %s :: tan_number %s", pContractNumber, pTanNumber);
+	public JSONObject getTaxPercentage(String pContractNumber, String pState, boolean isTdsApplicable) throws Exception {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getTaxPercentage for contract_number : %s :: isTdsApplicable %s", pContractNumber, isTdsApplicable);
 		Order lOrder = this.fetchOrderfromDB(pContractNumber);
 		JSONObject lPercentage = new JSONObject();
 		BigDecimal lOrderValue = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -6027,7 +6027,6 @@ public class OrderServiceImpl implements IOrderService {
 		LocalDate lOrderCreationDate = null != lOrder.getCreateOn() ? lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
 		LocalDate lNewTransactionChargeRuleCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("NEW_TRANSACTION_CHARGE_CUTOFF"))
 				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-		lPercentage.put("tan_number", pTanNumber);
 		IRevenueService lIRevenueService = new RevenueServiceImpl();
 		if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 						|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
@@ -6304,7 +6303,7 @@ public class OrderServiceImpl implements IOrderService {
 			lPercentage.put("BANK_TRANSACTION_ID", lBankTransactionId);
 		}
 
-		if (lPercentage.length() != 0 && pTanNumber !=null && !pTanNumber.isEmpty()) {
+		if (lPercentage.length() != 0 && isTdsApplicable) {
 			if (lTdsTransactionAmount.compareTo(new BigDecimal(WorkflowConstants.GEM_ZERO)) == 0) {
 				if (lPercentage.has("net_transaction_details")) {
 					lTdsTransactionAmount = (BigDecimal) lPercentage.optJSONObject("net_transaction_details")
@@ -6503,7 +6502,8 @@ public class OrderServiceImpl implements IOrderService {
 			JSONObject lRequestData = new JSONObject();
 			Order lOrder = this.getOrder(pContractNumber);
 			String lState = pAddress.optString("state", "");
-			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState, pTanNumber);
+			boolean isTdsApplicable = pTanNumber != null && !pTanNumber.isEmpty();
+			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState, isTdsApplicable);
 			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
 					lTransactionChargeDetails.get("net_payable_amount").toString());
 			Date dateRequest = new Date();
@@ -6585,7 +6585,7 @@ public class OrderServiceImpl implements IOrderService {
 
 			IRevenueService lIRevenueService = new RevenueServiceImpl();
 			SellerTdsLedgerMaster lSellerTdsLedgerMaster;
-			if(pTanNumber !=null && !pTanNumber.isEmpty()) {
+			if(isTdsApplicable) {
 				lSellerTdsLedgerMaster = lIRevenueService.sellerTdsLedgerMaster(
 						lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionCharge,
 						lOrder.getPanNumber(), true, lPaymentId, lFinancialYear, false);
@@ -6656,6 +6656,7 @@ public class OrderServiceImpl implements IOrderService {
 					.add(lTransactionChargeDetails.optBoolean("is_tds_applicable", false) ? 1 : 0);
 			lOrderPaymentTransactionParamList.add(lSellerTdsLedgerMaster.getTdsAmount());
 			lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(dateRequest));
+			lOrderPaymentTransactionParamList.add(pTanNumber);
 
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction,
 					lOrderPaymentTransactionParamList);

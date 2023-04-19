@@ -446,7 +446,7 @@ public class EpbgServiceImpl implements IEpbgService {
 										String lState = lOrder.getSeller().getState();
 										//TODO
 										JSONObject lTransactionChargeDetails = lIOrderService
-												.getTaxPercentage(pContractNumber, lState,"");
+												.getTaxPercentage(pContractNumber, lState, true);
 										BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
 												WorkflowConstants.GEM_ZERO);
 										if (!lTransactionChargeDetails.getBoolean("is_new_payment_structure")) {
@@ -744,8 +744,7 @@ public class EpbgServiceImpl implements IEpbgService {
 						+ " : lPanNumber : " + lPanNumber);
 				// TO-DO Need to change this state as per GSTIN address
 				String lState = lOrder.getSeller().getState();
-				//TODO
-				JSONObject lTransactionChargeDetails = iOrderService.getTaxPercentage(pContractNumber, lState,"");
+				JSONObject lTransactionChargeDetails = iOrderService.getTaxPercentage(pContractNumber, lState, true);
 				LedgerMaster lLedgerMaster = new LedgerMaster();
 				lLedgerMaster.setOrganizationId(lOrganizationId);
 				lLedgerMaster.setPanNumber(lPanNumber);
@@ -2168,6 +2167,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				JSONObject lRequestData = new JSONObject();
 				String lChallanNumber = lRequestedJson.getString("challan_number");
 				String lAddress = lRequestedJson.getString("address");
+				String lTanNumber = lRequestedJson.getString("tanNo");
 				JSONObject lAddressJson = new JSONObject(lAddress);
 				ChallanMaster lChallanMaster = this.fetchChallanFromDB(lChallanNumber);
 				String lState = lAddressJson.optString("state", "");
@@ -2245,14 +2245,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				lRequestData.put("payload", lPayload);
 				lTransactionManager.begin();
 				LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
-
-				StringBuilder lInsertPaymentTransactionQuery = new StringBuilder("insert into ot_payment_transaction(");
-				lInsertPaymentTransactionQuery.append(
-						"payment_id, bill_number, challan_number, request_date, amount, buyer_id, cgst, sgst, igst, cess, amount_without_tax, ");
-				lInsertPaymentTransactionQuery.append(
-						"percentage_charge, percentage_cgst, percentage_sgst, percentage_igst, percentage_cess, transaction_status, ");
-				lInsertPaymentTransactionQuery
-						.append("request_data, seller_address) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+				String lInsertPaymentTransactionQuery = QueryHelper.getQueryByName("insert_ot_payment_transaction");
 				List lPaymentTransactionParamList = new ArrayList();
 				lPaymentTransactionParamList.add(lPaymentId);
 				lPaymentTransactionParamList.add(lBillNumber);
@@ -2273,8 +2266,9 @@ public class EpbgServiceImpl implements IEpbgService {
 				lPaymentTransactionParamList.add("Pending");
 				lPaymentTransactionParamList.add(lRequestData.toString());
 				lPaymentTransactionParamList.add(lAddressJson.toString());
+				lPaymentTransactionParamList.add(lTanNumber);
 
-				int lQueryStatus = lMDataAccessObject.executeUpdate(lInsertPaymentTransactionQuery.toString(),
+				int lQueryStatus = lMDataAccessObject.executeUpdate(lInsertPaymentTransactionQuery,
 						lPaymentTransactionParamList);
 				if (lQueryStatus != 1)
 					throw new SystemException("1000", "Unable to intitiate challan payment transaction");

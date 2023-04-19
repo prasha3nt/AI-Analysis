@@ -275,10 +275,10 @@ public class OemServiceImpl implements IOemService {
 	public JSONObject getTaxPercentageBySubscription(String pInputDetails) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getTaxPercentageBySubscription : pInputDetails : %s",
 				pInputDetails);
-
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lValidatedJson = this.validateGetTaxPercentageBySubscriptionJson(pInputDetails);
+			BigDecimal lTdsPercentage = new BigDecimal(ConfigReader.getProperty("TDS_PERCENTAGE"));
 			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
 				JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
 				JSONObject lOemDetails = this.getOemSubscriptionDetails(pInputDetails);
@@ -289,13 +289,19 @@ public class OemServiceImpl implements IOemService {
 						String lRuleType = "INTERSTATE";
 						String lState = lRequestJson.getString("state");
 						String lSubscriptionType = lRequestJson.getString(LiteralConstants.SUBSCRIPTION_TYPE);
+						String lTanNumber = lRequestJson.optString("tanNo", null);
 						Subscriptions lSubscriptions = this.getSubscriptionFor(lSubscriptionType.toUpperCase());
 						String lSubscriptionValueStr = lSubscriptions.subscriptionValue;
 						String lSubscriptionsName = lSubscriptions.subscriptionName;
 						BigDecimal lAmount = new BigDecimal(lSubscriptionValueStr);
-						BigDecimal lTdsPercentage = new BigDecimal(ConfigReader.getProperty("TDS_PERCENTAGE"));
-						BigDecimal lTdsAmount = lAmount.multiply(lTdsPercentage).setScale(2,
-								BigDecimal.ROUND_HALF_EVEN);
+						BigDecimal lTdsAmount;
+						if(lTanNumber != null && !lTanNumber.isEmpty()) {
+							lTdsAmount = lAmount.multiply(lTdsPercentage).setScale(2,
+									BigDecimal.ROUND_HALF_EVEN);
+						} else {
+							lTdsAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+						}
+						
 						if (StringUtils.isNotBlank(lState)
 								&& (lState.equalsIgnoreCase("Delhi") || lState.equalsIgnoreCase("New Delhi"))) {
 							lRuleType = "INTRASTATE";
@@ -366,7 +372,6 @@ public class OemServiceImpl implements IOemService {
 						List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject
 								.fetchValues(lPercentageQuery.toString(), lQueryParam);
 
-						BigDecimal lTdsPercentage = new BigDecimal(ConfigReader.getProperty("TDS_PERCENTAGE"));
 						BigDecimal lPercentageCharge = new BigDecimal(
 								lPercentageQueryResult.get(0).get(LiteralConstants.PERCENTAGE_CHARGE).toString());
 						BigDecimal lPercentageCGST = new BigDecimal(
@@ -711,15 +716,7 @@ public class OemServiceImpl implements IOemService {
 					lPayload.put("seller_name", lAddressJson.optString("name", ""));
 					// lPayload.put("request_ip","-");
 					lRequestData.put("payload", lPayload);
-
-					StringBuilder lInsertPaymentTransactionQuery = new StringBuilder(
-							"insert into oem_payment_transaction(");
-					lInsertPaymentTransactionQuery.append(
-							"payment_id, bill_number, oem_subscription_details_id, request_date, amount, buyer_id, cgst, sgst, igst, cess, amount_without_tax, ");
-					lInsertPaymentTransactionQuery.append(
-							"percentage_charge, percentage_cgst, percentage_sgst, percentage_igst, percentage_cess, transaction_status, ");
-					lInsertPaymentTransactionQuery.append(
-							"request_data, seller_address, tds_amount, financial_year) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+					String lInsertPaymentTransactionQuery = QueryHelper.getQueryByName("insert_oem_payment_transaction");
 					List lPaymentTransactionParamList = new ArrayList();
 					lPaymentTransactionParamList.add(lPaymentId);
 					lPaymentTransactionParamList.add(lBillNumber);
@@ -753,6 +750,7 @@ public class OemServiceImpl implements IOemService {
 					lPaymentTransactionParamList
 							.add(lTransactionChargeDetails.get(LiteralConstants.TDS_AMOUNT).toString());
 					lPaymentTransactionParamList.add(DateUtility.getFinancialYearFromDateWithoutDate(lDateRequest));
+					//lPaymentTransactionParamList.add(pTanNumber);
 
 					int lQueryStatus = lMDataAccessObject.executeUpdate(lInsertPaymentTransactionQuery.toString(),
 							lPaymentTransactionParamList);

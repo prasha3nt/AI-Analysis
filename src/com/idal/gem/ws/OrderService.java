@@ -37,6 +37,7 @@ import com.idal.gem.service.EpbgServiceImpl;
 import com.idal.gem.service.OrderServiceHelperImpl;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.service.ServicesServiceImpl;
+import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
@@ -1122,9 +1123,9 @@ public class OrderService {
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
 				String lContractNumber = lJsonObject.getString("contract_number");
 				String lState = lJsonObject.getString("state");
-				String lTanNumber =lJsonObject.optString("tan_number", null);
+				boolean isTdsApplicable = !JSONUtility.isValueBlank(lResponse, "tanNo");
 				IOrderService lOrderService = new OrderServiceImpl();
-				lResponse = lOrderService.getTaxPercentage(lContractNumber, lState, lTanNumber);
+				lResponse = lOrderService.getTaxPercentage(lContractNumber, lState, isTdsApplicable);
 			} catch (Exception e1) {
 				LOGGER.fatal("Exception in getTaxPercentage : ", e1);
 				try {
@@ -1135,18 +1136,14 @@ public class OrderService {
 				}
 			}
 		}
-
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getTaxPercentage : lResponse : %s", lResponse);
-
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/initiateOrderPayment")
 	public String initiateOrderPayment(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in initiateOrderPayment : initiateOrderPayment : " + pOrderDetails);
-
+		LoggerUtility.printDebugLog(LOGGER, "Entering in initiateOrderPayment : initiateOrderPayment : %s", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pOrderDetails)) {
 			try {
@@ -1154,7 +1151,7 @@ public class OrderService {
 				String lContractNumber = lJsonObject.getString("contract_number");
 				String lStrAddress = lJsonObject.getString("address");
 				JSONObject lAddress = new JSONObject(lStrAddress);
-				String lTanNumber =lJsonObject.optString("tan_number", null);
+				String lTanNumber =lJsonObject.optString("tanNo", null);
 				IOrderService lOrderService = new OrderServiceImpl();
 				lResponse = lOrderService.initiateOrderPayment(lContractNumber, lAddress, lTanNumber);
 			} catch (Exception e1) {
@@ -1168,8 +1165,7 @@ public class OrderService {
 			}
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving initiateOrderPayment : lResponse : " + lResponse);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving initiateOrderPayment : lResponse : %s", lResponse);
 
 		return lResponse.toString();
 	}
