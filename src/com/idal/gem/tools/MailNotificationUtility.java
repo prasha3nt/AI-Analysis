@@ -1726,7 +1726,7 @@ public class MailNotificationUtility {
 				IOrderService iOrderService = new OrderServiceImpl();
 				Order lDbOrder = iOrderService.getOrder(pContractNumber);
 				JSONObject lPayload = new JSONObject();
-				Date newDate = new Date(lDbOrder.getBuyerCancellationrequestDate().getTime() + TimeUnit.HOURS.toMillis(72));
+				Date newDate = new Date(lDbOrder.getBuyerCancellationrequestDate().getTime() + TimeUnit.HOURS.toMillis(120));
 					SimpleDateFormat finalDate = new SimpleDateFormat("dd-MMM-yyyy");
 					lPayload.put("Date", finalDate.format(newDate.getTime()));
 				    lPayload.put("contract_number", StringUtils.getValueOrHyphen(pContractNumber));
