@@ -1002,7 +1002,9 @@ public class RevenueServiceImpl implements IRevenueService {
 			final String lQuery = QueryHelper.getQueryByName("select_tc_tds_cumulation");
 			final List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(pPanNumber);
-			lQueryParam.add(pFinancialYear);
+			String[] lFinancialYearDate = pFinancialYear.split("#");
+			lQueryParam.add(lFinancialYearDate[0] + " 00:00:00");
+			lQueryParam.add(lFinancialYearDate[1] + " 23:59:59");
 			lQueryParam.add(WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS);
 			final LMDataAccessObject lmDataObj = new LMDataAccessObject();
 			final List<HashMap<String, Object>> lDataList = lmDataObj.fetchValues(lQuery, lQueryParam);

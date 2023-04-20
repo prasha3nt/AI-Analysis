@@ -313,7 +313,9 @@ public class DateUtility {
 	public static String getFinancialYearFromDateWithDate(Date pDate) {
 		StringBuilder lFinancialYear = new StringBuilder();
 		Calendar lCal = Calendar.getInstance();
-		lCal.setTime(pDate);
+		if(null != pDate) {
+			lCal.setTime(pDate);
+		}
 		if (lCal.get(Calendar.MONTH) < Calendar.APRIL) {
 			lFinancialYear.append(lCal.get(Calendar.YEAR) - 1).append("-04-01").append("#").append(lCal.get(Calendar.YEAR)).append("-03-31");
 		} else {
