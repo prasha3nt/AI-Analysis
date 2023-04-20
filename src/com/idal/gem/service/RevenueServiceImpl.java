@@ -1077,4 +1077,26 @@ public class RevenueServiceImpl implements IRevenueService {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving isPendingTransactionPresent : lResult : %s", String.valueOf(lResult));
 		return lResult;
 	}
+	
+	@Override
+	public boolean isCabOrderAutoAcceptedTc(final Order pOrder) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isCabOrderAutoAcceptedTc : pOrder : %s", pOrder);
+		boolean cabOrderAutoAcceptedCategories = false;
+		final String[] lCabOrderAutoAcceptedCtg = ConfigReader.getProperty("cabOrderAutoAcceptedCategories")
+				.split(",");
+		if (lCabOrderAutoAcceptedCtg != null) {
+			for (final OrderItem lOrderItem : pOrder.getOrder_items()) {
+				for (final String lCabAutoAcceptCtg : lCabOrderAutoAcceptedCtg) {
+					if (lOrderItem.getProductCategoryId() != null
+							&& lOrderItem.getProductCategoryId().equalsIgnoreCase(lCabAutoAcceptCtg)) {
+						cabOrderAutoAcceptedCategories = true;
+						break;
+					}
+				}
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isCabOrderAutoAcceptedTc : %s", cabOrderAutoAcceptedCategories);
+		return cabOrderAutoAcceptedCategories;
+	}
+	
 }
