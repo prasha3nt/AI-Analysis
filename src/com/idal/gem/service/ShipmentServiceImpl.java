@@ -62,6 +62,7 @@ import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.JSONUtility;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.MessageConstants;
 import com.idal.gem.tools.QueryHelper;
@@ -84,8 +85,9 @@ import com.sun.jersey.api.client.ClientResponse.Status;
  */
 public class ShipmentServiceImpl implements IShipmentService {
 
+	private static final Logger LOGGER = LogManager.getLogger(ShipmentServiceImpl.class.getName());
 	private static final Logger logger = LogManager.getLogger(ShipmentServiceImpl.class.getName());
-
+	
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	public JSONObject updateShipment(Shipment pShipment,Connection pConnnection) throws SystemException, JSONException {
 		if (logger.isDebugEnabled()) {
@@ -150,7 +152,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lListParamShipment.add(pShipment.getNumber());
 		
 			List<ShipmentItem> lShipmentItems = pShipment.getShipment_items();
-			List<List> lListParamsShipmentItems = new ArrayList<List>();
+			List<List> lListParamsShipmentItems = new ArrayList<>();
+			//GEMFMT-1787 starts
+			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+			Order lOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+			//GEMFMT-1787 ends
 			for (int i = 0; i < lShipmentItems.size(); i++) {
 				ShipmentItem lShipmentItem = lShipmentItems.get(i);
 				List lListParamShipmentItem = new ArrayList();
@@ -191,6 +197,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lListParamShipmentItem.add(lShipmentItem.getFreight().getTotalValue());
 				lListParamShipmentItem.add(lShipmentItem.getServiceAcceptedData());
 				lListParamShipmentItem.add(lShipmentItem.getAdditionalDetails());
+				//GEMFMT-1787
+				lListParamShipmentItem.add(this.getUberDetails(lShipmentItem, lOrder.isUberInvoice()));
 
 				//Where clause params
 				lListParamShipmentItem.add(lShipmentItem.getOrder_item_id());
@@ -1008,7 +1016,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 					AESUtility.doEncrypt(String.valueOf(shipmentNumber), ConfigReader.getProperty("FMT_SECRET_KEY"))));
 			List<List> lShipmentItems = new ArrayList<List>();
 			List lShipmentItem = null;
-
+			
+			//GEMFMT-1787
+			String lEmptyJson = JSONUtility.getEmptyJSONObject().toString();
 			for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
 				lShipmentItem = new ArrayList();
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getOrder_item_id());
@@ -1092,6 +1102,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 							pShipment.getShipment_items().get(i).getPvcDocumentName());
 				pShipment.getShipment_items().get(i).setAdditionalDetails(lAdditionalDetails.toString());
 				lShipmentItem.add(lAdditionalDetails.toString());
+				//GEMFMT-1787
+				lShipmentItem.add(lEmptyJson);
 				lShipmentItems.add(lShipmentItem);
 			}
 
@@ -2789,9 +2801,13 @@ public class ShipmentServiceImpl implements IShipmentService {
 			pShipment.setEncryptedShipmentNumber(EncryptionUtility.doBase64Encode(
 					AESUtility.doEncrypt(String.valueOf(shipmentNumber), ConfigReader.getProperty("FMT_SECRET_KEY"))));
 
-			List<List> lShipmentItems = new ArrayList<List>();
+			List<List> lShipmentItems = new ArrayList<>();
 			List lShipmentItem = null;
-
+			//GEMFMT-1787 start
+			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+			Order lOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+			//GEMFMT-1787 ends
+			
 			for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
 				lShipmentItem = new ArrayList();
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getOrder_item_id());
@@ -2905,6 +2921,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lInvoiceTypeJson.put("val", pShipment.getShipment_items().get(i).getInvoiceType().getVariableName());
 				lJsonObject1.put("invoice_type", lInvoiceTypeJson);
 				lShipmentItem.add(lJsonObject1.toString());
+				//GEMFMT-1787
+				lShipmentItem.add(this.getUberDetails(pShipment.getShipment_items().get(i), lOrder.isUberInvoice()));
 				pShipment.getShipment_items().get(i).setAdditionalDetails(lJsonObject1.toString());
 				lShipmentItems.add(lShipmentItem);
 			}
@@ -4312,5 +4330,106 @@ public class ShipmentServiceImpl implements IShipmentService {
 		
 		return lResponse;
 	}
+	
+	//GEMFMT-1787
+		private String getUberDetails(ShipmentItem pShipmentItem, boolean isUberInvoice)
+				throws JSONException {
+			JSONObject lUber = new JSONObject();
+			if (isUberInvoice && pShipmentItem.getUber() != null) {
+				JSONObject lAdditionalDetails = new JSONObject(pShipmentItem.getAdditionalDetails());
+				JSONObject lUberDetails = new JSONObject();
+				
+				String lTotalBaseCostCurrency = pShipmentItem.getTotalBaseCost().getCurrency();
+				
+				lUberDetails.put("other_adjustments", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getOtherAdjustments(), lTotalBaseCostCurrency));
 
+				lUberDetails.put("uber_adjustments", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getCracDeduction().getValue(), lTotalBaseCostCurrency));
+
+				lUberDetails.put("uber_service_amount", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getTotalBaseCost().getValue(), lTotalBaseCostCurrency));
+				
+				JSONObject lDriverDetails = new JSONObject();
+
+				lDriverDetails.put("total", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getDriverFeeTotal(), lTotalBaseCostCurrency));
+				lDriverDetails.put("taxable_amount", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getTaxableAmount(), lTotalBaseCostCurrency));
+				lDriverDetails.put("cgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getCgst(), lTotalBaseCostCurrency));
+				lDriverDetails.put("sgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getSgst(), lTotalBaseCostCurrency));
+				lDriverDetails.put("igst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getIgst(), lTotalBaseCostCurrency));
+				lDriverDetails.put("gst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getGst(), lTotalBaseCostCurrency));
+				lDriverDetails.put("rounding_off", JSONUtility.convertAmountAndCurrencyToJson(BigDecimal.valueOf(pShipmentItem.getUber().getRoundingOff()), lTotalBaseCostCurrency));
+				lDriverDetails.put("tax_rate", pShipmentItem.getUber().getTaxRate());
+				lDriverDetails.put("sac_code", pShipmentItem.getUber().getSacCode());
+				lUberDetails.put("driver_details", lDriverDetails);
+
+				lUber.put("uber", lUberDetails);
+
+				lUber.put("tax_rate", lAdditionalDetails.optString("tax_rate"));
+				lUber.put("taxable_amount", lAdditionalDetails.optString("taxable_amount"));
+				lUber.put("cgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getCGST(), lTotalBaseCostCurrency));
+				lUber.put("sgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getB_sgst().add(pShipmentItem.getB_igst()).add(pShipmentItem.getB_utgst()), lTotalBaseCostCurrency));
+				lUber.put("igst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getB_igst(), lTotalBaseCostCurrency));
+				lUber.put("gst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getTotalGST(), lTotalBaseCostCurrency));
+				lUber.put("rounding_off", lAdditionalDetails.optString("rounding_off"));
+				lUber.put("sac_code", lAdditionalDetails.optString("sac_code"));
+
+			}
+			return lUber.toString();
+		}
+	
+	@Override
+	public JSONObject isMaxInvoiceAmountReached(String pInputJson) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxInvoiceAmountReached : pInputJson : %s", pInputJson);
+		JSONObject lResponse = new JSONObject();
+		try {
+			if (StringUtils.isNotBlank(pInputJson)) {
+				JSONObject lInputJson = new JSONObject(pInputJson);
+				if (!JSONUtility.isValueBlank(lInputJson, "orderNumber")
+						&& !JSONUtility.isValueBlank(lInputJson, "consigneeArxId")) {
+					String lOrderNumber = lInputJson.optString("orderNumber");
+					String lConsigneeArxId = lInputJson.optString("consigneeArxId");
+					BigDecimal lMaxTotalBaseCost = new BigDecimal(lInputJson.getString("maxTotalBaseCost"));
+					BigDecimal lTotalInvoiceAmount = new BigDecimal(lInputJson.getString("totalInvoiceAmount"));
+					boolean isMaxInvoiceAmountReached = false;
+					BigDecimal lTempInvoiceValue = new BigDecimal(WorkflowConstants.GEM_ZERO);
+					String lInvoiceAmountQuery = QueryHelper.getQueryByName("select_shipment_by_contract_number");
+					List<String> lInputParamas = new ArrayList<>();
+					lInputParamas.add(lOrderNumber);
+					lInputParamas.add(lConsigneeArxId);
+					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lInvoiceAmountQuery,
+							lInputParamas);
+					if (lDataList != null) {
+						BigDecimal lInvoiceAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+						String lTotalValue = null;
+						JSONObject lServiceAcceptedData = new JSONObject();
+						for(HashMap<String, Object> lData: lDataList) {
+							if(lData.get("totalvalue") != null) {
+								lTotalValue = lData.get("totalvalue").toString();
+								lInvoiceAmount = new BigDecimal(lTotalValue);
+								if(lData.get("service_accepted_data") != null) {
+									lServiceAcceptedData = new JSONObject(lData.get("service_accepted_data").toString());
+									if(JSONUtility.isValueBlank(lServiceAcceptedData, "is_rejected")) {
+										lTempInvoiceValue = lTempInvoiceValue.add(lInvoiceAmount);
+									}
+								} else {
+									lTempInvoiceValue = lTempInvoiceValue.add(lInvoiceAmount);
+								}
+							}
+						}
+					}
+					lResponse.put("remainingInvoiceAmount", lMaxTotalBaseCost.subtract(lTempInvoiceValue).toString());
+					lTempInvoiceValue = lTempInvoiceValue.add(lTotalInvoiceAmount);
+					isMaxInvoiceAmountReached = lTempInvoiceValue.compareTo(lMaxTotalBaseCost) > 0;
+					lResponse.put("isMaxInvoiceAmountReached", isMaxInvoiceAmountReached);
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+			}
+		} catch (Exception e) {
+			LOGGER.fatal("Excpetion in isMaxInvoiceAmountReached : ", e);
+			throw new SystemException("100", e);
+		}
+
+		return lResponse;
+	}
 }

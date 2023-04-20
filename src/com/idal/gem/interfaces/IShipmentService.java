@@ -84,4 +84,7 @@ public interface IShipmentService {
 	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws Exception; 
 	//GEMFMT-2148
 	public JSONObject isMaxBaseTotalCostReached(String pOrderNumber,BigDecimal pMaxTotalBaseCost, BigDecimal pTotalBaseCost, String pConsigneeArxId, String pOrderItemId) throws JSONException, SystemException;
+	
+	// GEMFMT-1787
+		public JSONObject isMaxInvoiceAmountReached(String pInputJson) throws JSONException, SystemException;
 }

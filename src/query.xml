@@ -77,9 +77,10 @@
 	]]>
 	</query>
 	
+	<!-- GEMFMT-1787 -->
 	<query name="insert_shipmentItem_for_shipmentDispatch">
 	<![CDATA[
-		INSERT INTO `shipmentitem`(`order_item_id`,`shipment_number`,`HSNCode`,`CGST`,`SGST`,`b_sgst`,`b_igst`,`b_utgst`,`totalGST`,`CESS`,`frieghtValue`,`frieghtCurrency`,`unitPriceValue`,`unitPriceCurrency`,`itemUnit`,`totalValue`,`totalCurrency`,`quantity`,`dispatchedQty`,`receivedQty`,`acceptedQty`,`rejectedQty`,`remarks`,`expected_delivery_date`, `offering_type`, freight_intensive,freight_CGST,freight_SGST_UGST_IGST,freight_sgst,freight_igst,freight_utgst,freight_CESS,freight_GST,total_freight_value,delivery_slot_id,additional_details) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		INSERT INTO `shipmentitem`(`order_item_id`,`shipment_number`,`HSNCode`,`CGST`,`SGST`,`b_sgst`,`b_igst`,`b_utgst`,`totalGST`,`CESS`,`frieghtValue`,`frieghtCurrency`,`unitPriceValue`,`unitPriceCurrency`,`itemUnit`,`totalValue`,`totalCurrency`,`quantity`,`dispatchedQty`,`receivedQty`,`acceptedQty`,`rejectedQty`,`remarks`,`expected_delivery_date`, `offering_type`, freight_intensive,freight_CGST,freight_SGST_UGST_IGST,freight_sgst,freight_igst,freight_utgst,freight_CESS,freight_GST,total_freight_value,delivery_slot_id,additional_details,uber) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	
@@ -183,10 +184,10 @@
 		UPDATE `order` set confirmed_at = ?,status = ?,email = ?,maxDeliveryDate = ?,purchaseMessages = ?,phoneNumber = ?,promotionAmountValue = ?,promotionAmountCurrency = ?,siteStatus = ?,isSubscriptionPaymentPurchase = ?,instructions = ?,totalValue = ?,totalCurrency = ?,minDeliveryDate = ?,deliveryDate = ?,paymentMethodsUsed = ?,shippingChargeValue = ?,shippingChargeCurrency = ?,totalQuantity = ?,buying_mode = ?,comments = ?,demandId = ?,demandNo = ?,demandCreatedAt=?,ddoId = ?,ddoCode = ?,purchaseId = ?,payAuthorityId = ?,paymentFlag = ?,extensionDate = ?,rejectedDate = ?,rejectedReason = ?,wfStage = ?,wfStatus = ?,wfAction = ?,stageCaption = ?,statusCaption = ?,project = ?,createOn = ?,lastUpdatedOn = ?,makerId = ?,checkerId = ?, acceptanceDate = ?, payment_id = ?, payment_transaction_charges = ?, cancellation_request_by_buyer_date = ?, is_bid_epbg_enable = ?, amended_purchase_number = ?, original_contract_url = ?,new_contract_end_date = ?,end_date = ?,additional_details=?,Reason=? WHERE contract_number = ?;
 	]]>
 	</query>
-	
+	<!-- GEMFMT-1787 -->
 	<query name="updateShipmentItems">
 	<![CDATA[
-		UPDATE `shipmentItem` SET `HSNCode` = ?,`CGST` = ?,`SGST` = ?,`totalGST` = ?,`CESS` = ?,`unitPriceValue` = ?,`unitPriceCurrency` = ?,`itemUnit` = ?,`totalValue` = ?,`totalCurrency` = ?,`quantity` = ?,`dispatchedQty` = ?,`receivedQty` = ?,`acceptedQty` = ?,`rejectedQty` = ?,`remarks` = ?,`reason` = ?,inspected_by=?,inspection_cert_no=?,date_of_inspection=?,agency_name=?,expected_delivery_date=?, freight_CGST=?,freight_SGST_UGST_IGST=?,freight_CESS=?,freight_GST=?,`frieghtValue` = ?,`frieghtCurrency` = ?,total_freight_value = ?, service_accepted_data = ?, additional_details = ? WHERE `order_item_id`  = ? AND `shipment_number` = ?;
+		UPDATE `shipmentItem` SET `HSNCode` = ?,`CGST` = ?,`SGST` = ?,`totalGST` = ?,`CESS` = ?,`unitPriceValue` = ?,`unitPriceCurrency` = ?,`itemUnit` = ?,`totalValue` = ?,`totalCurrency` = ?,`quantity` = ?,`dispatchedQty` = ?,`receivedQty` = ?,`acceptedQty` = ?,`rejectedQty` = ?,`remarks` = ?,`reason` = ?,inspected_by=?,inspection_cert_no=?,date_of_inspection=?,agency_name=?,expected_delivery_date=?, freight_CGST=?,freight_SGST_UGST_IGST=?,freight_CESS=?,freight_GST=?,`frieghtValue` = ?,`frieghtCurrency` = ?,total_freight_value = ?, service_accepted_data = ?, additional_details = ? , uber = ? WHERE `order_item_id`  = ? AND `shipment_number` = ?;
 	]]>
 	
 	</query>
@@ -994,6 +995,12 @@
 	<query name="select_pending_order_payment_transaction">
 	<![CDATA[
 		select payment_id from order_payment_transaction where (transaction_status = ? or transaction_status = ? or transaction_status = ?) and contract_number = ? 	
+	]]>
+	</query>
+	<!--GEMFMT-1787 -->
+	<query name="select_shipment_by_contract_number">
+	<![CDATA[
+			SELECT shipment_number, totalvalue, service_accepted_data FROM shipment WHERE contract_number = ? AND consignee_arx_id = ?;
 	]]>
 	</query>
 </queries>
