@@ -1998,7 +1998,12 @@ public class OrderServiceImpl implements IOrderService {
 						/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 						/*START changes for GEMFMT-1517 */
 						if(lOrderAdditionalDetails.has("payment_method")) {
-							lOrder.setPayment_method(lOrderAdditionalDetails.getString("payment_method"));
+//							lOrder.setPayment_method(lOrderAdditionalDetails.getString("payment_method"));
+							String lAllowedPaymentMethods = ConfigReader.getProperty("payment_method");
+							String lPaymentMethod = lOrderAdditionalDetails.getString("payment_method");
+							if(lAllowedPaymentMethods.contains(lPaymentMethod)) {
+								lOrder.setSvcEnabled(true);
+							}
 						}
 						/*END changes for GEMFMT-1517 */
 					}
