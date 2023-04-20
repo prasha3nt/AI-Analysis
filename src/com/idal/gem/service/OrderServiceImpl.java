@@ -5750,7 +5750,9 @@ public class OrderServiceImpl implements IOrderService {
 			}
 		}
 		
-		Map<String, BigDecimal> lTdsAndTransactionChargeCumulation = revenueServiceImpl.cumulativeTransactionAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYear);
+		String lFinancialYearWithDate = DateUtility.getFinancialYearFromDateWithDate(lOrder.getCreateOn());
+		Map<String, BigDecimal> lTdsAndTransactionChargeCumulation = revenueServiceImpl
+				.cumulativeTransactionAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYearWithDate);
 				
 		lPercentage.put("cumulative_tds_amount", lTdsAndTransactionChargeCumulation.get("tds_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
 		lPercentage.put("cumulative_tc_amount", lTdsAndTransactionChargeCumulation.get("tc_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
