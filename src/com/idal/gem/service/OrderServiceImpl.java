@@ -1767,7 +1767,7 @@ public class OrderServiceImpl implements IOrderService {
 			boolean isSellerRaiseCancellation = pOrder.isSellerRaiseCancellation();
 			lDbOrder = fetchOrderfromDB(lContractNumber);
 			if (lDbOrder != null) {
-				if (!lDbOrder.getAmendment().getAmended_purchase_number().equals("-1")) {
+				if (!lDbOrder.getAmendment().getAmended_purchase_number().equals("-1") && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS)) {
 					String amendedContractNumber = lDbOrder.getAmendment().getAmended_purchase_number();
 					Order amdendedOrder = getOrder(amendedContractNumber);
 					amdendedOrder.setWfAction("amendmentRejected");
