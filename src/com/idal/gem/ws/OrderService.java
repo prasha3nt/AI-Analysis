@@ -1562,31 +1562,73 @@ public class OrderService {
 	}
 	
 	/* START changes for E-Invoice functionality - GEMFMT-2301 */
-	/**
-	 * Method to retrieve state codes based on the parameters provided.
-	 * @param pOrderDetails
-	 * @return
-	 */
+    /**
+     * Method to retrieve state codes based on the parameters provided.
+     * @param pOrderDetails
+     * @return
+     */
+    @POST
+    @Path("/fetchStateCode")
+    public String fetchStateCode(String pOrderDetails) {
+        LoggerUtility.printDebugLog(LOGGER, "Entering in fetchStateCode with value : %s", pOrderDetails);
+        JSONObject lResponse = new JSONObject();
+        try {
+            IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+            lResponse = lOrderServiceHelper.fetchStateCode(pOrderDetails);
+        } catch (Exception e) {
+            LOGGER.fatal("Exception in OrderService:fetchStateCode : ", e);
+            try {
+                lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+                lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+            } catch (JSONException e1) {
+                LOGGER.fatal("JSONException in OrderService:fetchStateCode : ", e1);
+            }
+        }
+        LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService:fetchStateCode with response : %s", lResponse.toString());
+        return lResponse.toString();
+    }
+    /* END changes for E-Invoice functionality - GEMFMT-2301 */
+	
 	@POST
-	@Path("/fetchStateCode")
-	public String fetchStateCode(String pOrderDetails) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in fetchStateCode with value %s", pOrderDetails);
+	@Path("/getOrderJson")
+	public String getOrderJson(String pOrderDetails) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOrderJson with value: %s", pOrderDetails);
+		JSONObject lResponse = new JSONObject();
+        try {
+            IOrderService lOrderService = new OrderServiceImpl();
+            lResponse = lOrderService.getOrderJson(pOrderDetails);
+        } catch (Exception e) {
+            LOGGER.fatal("Exception in OrderService:fetchStateCode : ", e);
+            try {
+                lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+                lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+            } catch (JSONException e1) {
+                LOGGER.fatal("JSONException in OrderService:fetchStateCode : ", e1);
+            }
+        }
+        LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService:fetchStateCode with response : %s", lResponse.toString());
+        return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/updateOrderPaymentStatus")
+	public String updateOrderPaymentStatus(String pOrderPaymentDetails) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateOrderPaymentStatus with value: %s", pOrderPaymentDetails);
 		JSONObject lResponse = new JSONObject();
 		try {
-			IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
-			lResponse = lOrderServiceHelper.fetchStateCode(pOrderDetails);
+			IOrderService lOrderService = new OrderServiceImpl();
+			lResponse = lOrderService.updateOrderPaymentStatus(pOrderPaymentDetails);
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in fetchStateCode : ", e);
+			LOGGER.fatal("Exception in OrderService:fetchStateCode : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in fetchStateCode : ", e1);
+				LOGGER.fatal("JSONException in OrderService:fetchStateCode : ", e1);
 			}
 		}
-		LoggerUtility.printDebugLog(LOGGER, "Leaving fetchStateCode with response %s", lResponse.toString());
+		LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService:updateOrderPaymentStatus with response : %s",
+				lResponse.toString());
 		return lResponse.toString();
 	}
-	/* END changes for E-Invoice functionality - GEMFMT-2301 */
-	
 }

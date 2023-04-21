@@ -91,7 +91,6 @@ import com.idal.gem.entities.Shipment;
 import com.idal.gem.entities.ShipmentItem;
 import com.idal.gem.entities.Specification;
 import com.idal.gem.entities.TenderGstData;
-import com.idal.gem.entities.SellerTdsLedgerMaster.SellerTdsLedgerMasterBuilder;
 import com.idal.gem.events.GeneratePaymentReceipt;
 import com.idal.gem.events.OrderAccepted;
 import com.idal.gem.exception.SystemException;
@@ -1356,28 +1355,25 @@ public class OrderServiceImpl implements IOrderService {
 	}
 
 	public JSONObject getOrderJson(String pOrderDetails) throws SystemException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOrder :: pOrderDetails :: " + pOrderDetails);
-		}
-		JSONObject response = new JSONObject();
-		JSONObject inputObj = null;
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOrder :: pOrderDetails :: %s", pOrderDetails);
+		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
 			try {
-				inputObj = new JSONObject(pOrderDetails);
+				JSONObject inputObj = new JSONObject(pOrderDetails);
 				String orderNo = inputObj.getString("number");
 				if (!orderNo.equalsIgnoreCase("")) {
 					Order obj = fetchOrderfromDB(orderNo);
 					if (obj != null) {
 						String orderStr = StringUtils.convertEntityToJson(obj, Order.class);
-						response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-						response.put("data", orderStr);
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put("data", orderStr);
 					} else {
-						response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-						response.put(WorkflowConstants.RESPONSE_MESSAGE, "Order id not found");
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order id not found");
 					}
 				} else {
-					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					response.put(WorkflowConstants.RESPONSE_MESSAGE, "Please send order id");
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Please send order id");
 				}
 			} catch (JSONException jse) {
 				LOGGER.fatal("JSONException in getOrderJson ::", jse);
@@ -1385,10 +1381,8 @@ public class OrderServiceImpl implements IOrderService {
 			}
 
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving getOrder :: response :: ");
-		}
-		return response;
+		LoggerUtility.printDebugLog(LOGGER, "leaving getOrder :: response :: %s", lResponse);
+		return lResponse;
 	}
 
 	@Override
@@ -6706,7 +6700,7 @@ public class OrderServiceImpl implements IOrderService {
 		return lResponse;
 	}
 
-	public JSONObject updateOrderPaymentStatus(JSONObject lJsonResponseData) {
+	public JSONObject updateOrderPaymentStatus(String pOrderPaymentDetails) {
 		JSONObject lResponse = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
@@ -6714,8 +6708,8 @@ public class OrderServiceImpl implements IOrderService {
 		boolean isTransactionRolledBack = false;
 		try {
 			lTransactionManager.begin();
-			if (LOGGER.isDebugEnabled())
-				LOGGER.debug("OrderTransactionResponse-" + lJsonResponseData.toString());
+			JSONObject lJsonResponseData = new JSONObject(pOrderPaymentDetails);
+			LoggerUtility.printDebugLog(LOGGER, "OrderTransactionResponse- %s", lJsonResponseData.toString());
 			String lResponseCode = "";
 			String lResponseStatus = "";
 			String lResponseMessage = "";
