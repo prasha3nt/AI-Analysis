@@ -1768,7 +1768,7 @@ public class OrderServiceImpl implements IOrderService {
 			boolean isSellerRaiseCancellation = pOrder.isSellerRaiseCancellation();
 			lDbOrder = fetchOrderfromDB(lContractNumber);
 			if (lDbOrder != null) {
-				if (!lDbOrder.getAmendment().getAmended_purchase_number().equals("-1")) {
+				if (!lDbOrder.getAmendment().getAmended_purchase_number().equals("-1") && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS)) {
 					String amendedContractNumber = lDbOrder.getAmendment().getAmended_purchase_number();
 					Order amdendedOrder = getOrder(amendedContractNumber);
 					amdendedOrder.setWfAction("amendmentRejected");
@@ -1999,7 +1999,12 @@ public class OrderServiceImpl implements IOrderService {
 						/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 						/*START changes for GEMFMT-1517 */
 						if(lOrderAdditionalDetails.has("payment_method")) {
-							lOrder.setPayment_method(lOrderAdditionalDetails.getString("payment_method"));
+//							lOrder.setPayment_method(lOrderAdditionalDetails.getString("payment_method"));
+							String lAllowedPaymentMethods = ConfigReader.getProperty("payment_method");
+							String lPaymentMethod = lOrderAdditionalDetails.getString("payment_method");
+							if(lAllowedPaymentMethods.contains(lPaymentMethod)) {
+								lOrder.setSvcEnabled(true);
+							}
 						}
 						/*END changes for GEMFMT-1517 */
 					}
@@ -7964,16 +7969,12 @@ public class OrderServiceImpl implements IOrderService {
 						} else {
 							lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
 						}
-					}else if((StringUtils.isNotBlank(lDbOrder.getOffering_type()) && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) && (StringUtils.isNotBlank(lDbOrder.getWfStatus())
-							&& lDbOrder.getWfStatus().equals(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER))) {
-						if(lDbOrder.getBuyerCancellationrequestDate() != null
+					}else if(lDbOrder.getBuyerCancellationrequestDate() != null
 								&& lDbOrder.getContract().getStart_date() != null
 								&& lDbOrder.getBuyerCancellationrequestDate()
-										.compareTo(lDbOrder.getContract().getStart_date()) > 0) {
+										.compareTo(lDbOrder.getContract().getStart_date()) > 0 && lDbOrder.getNewContractEndDate() == null) {
 							lDbOrder.setWfAction(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE);
-						}else
-						lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
-					}else if (lDbOrder.getBuyerCancellationrequestDate() != null
+						}else if (lDbOrder.getBuyerCancellationrequestDate() != null
 							&& lDbOrder.getContract().getStart_date() != null
 							&& lDbOrder.getBuyerCancellationrequestDate()
 									.compareTo(lDbOrder.getContract().getStart_date()) > 0
@@ -8051,8 +8052,11 @@ public class OrderServiceImpl implements IOrderService {
 						lDbOrder.setWfAction(
 								WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_PCM);
 						lDbOrder.getContract().setEnd_date(lDbOrder.getNewContractEndDate());
-					} else if((StringUtils.isNotBlank(lDbOrder.getOffering_type()) && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) && (StringUtils.isNotBlank(lDbOrder.getWfStatus())
-							&& lDbOrder.getWfStatus().equals(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER))) {
+					} else if (lDbOrder.getBuyerCancellationrequestDate() != null
+							&& lDbOrder.getContract().getStart_date() != null
+							&& lDbOrder.getBuyerCancellationrequestDate()
+									.compareTo(lDbOrder.getContract().getStart_date()) > 0
+							&& lDbOrder.getNewContractEndDate() == null) {
 						lDbOrder.setWfAction(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE);
 					} else {
 						lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
