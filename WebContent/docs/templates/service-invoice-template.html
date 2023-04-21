@@ -324,21 +324,21 @@
 										</td>
 										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
 											<#if item.itemTaxableAmount?? && item.itemTaxableAmount !="">
-												&#8377; ${item.itemTaxableAmount}<br />
+												Rs. ${item.itemTaxableAmount}<br />
 											</#if>
 											<#if item.itemTaxRate?? && item.itemTaxRate !="">
 												${item.itemTaxRate}<br />
 											</#if>
 											<#if invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Intra-State" && invoiceTemplate.isNormalTaxPayer>
-												&#8377; ${item.itemCGST}<br />
+												Rs. ${item.itemCGST}<br />
 											<#if item.itemSGST?? && item.itemSGST !="0.00">
-												&#8377; ${item.itemSGST}<br />
+												Rs. ${item.itemSGST}<br />
 											</#if>
 											<#elseif invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Inter-State" && invoiceTemplate.isNormalTaxPayer>
-												&#8377; ${item.itemIGST}<br />
+												Rs. ${item.itemIGST}<br />
 											</#if>
 											<#if item.roundingOff?? && item.roundingOff !="" && item.roundingOff !="0">
-												&#8377; ${item.roundingOff}<br />
+												Rs. ${item.roundingOff}<br />
 											</#if>
 										</td>
 									</tr>
@@ -347,7 +347,7 @@
 												Uber Service Fee Total<br />
 										</td>
 										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
-												&#8377; ${item.totalBaseCost}<br />
+												Rs. ${item.totalBaseCost}<br />
 										</td>
 									</tr>
 									<tr style='border:1px solid black !important;'>
@@ -373,22 +373,22 @@
 										</td>
 										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
 											<#if item.driverFeeTaxableAmount?? && item.driverFeeTaxableAmount != "">
-												&#8377; ${item.driverFeeTaxableAmount}<br />
+												Rs. ${item.driverFeeTaxableAmount}<br />
 											</#if>
 											<#if item.driverFeeTaxRate?? && item.driverFeeTaxRate !="">
 												${item.driverFeeTaxRate}<br />
 											</#if>
 											<#if item.driverFeeCGST?? && item.driverFeeCGST !="">
-												&#8377; ${item.driverFeeCGST}<br />
+												Rs. ${item.driverFeeCGST}<br />
 											</#if>
 											<#if item.driverFeeSGST?? && item.driverFeeSGST !="">
-												&#8377; ${item.driverFeeSGST}<br />
+												Rs. ${item.driverFeeSGST}<br />
 											</#if>
 											<#if item.driverFeeIGST?? && item.driverFeeIGST !="">
-												&#8377; ${item.driverFeeIGST}<br />
+												Rs. ${item.driverFeeIGST}<br />
 											</#if>
 											<#if item.driverFeeRoundingOff?? && item.driverFeeRoundingOff !="">
-												&#8377; ${item.driverFeeRoundingOff}<br />
+												Rs. ${item.driverFeeRoundingOff}<br />
 											</#if>
 										</td>
 									</tr>
@@ -400,7 +400,7 @@
 										</td>
 										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
 											<#if item.driverFeeTotal?? && item.driverFeeTotal !="">
-												&#8377; ${item.driverFeeTotal}<br />
+												Rs. ${item.driverFeeTotal}<br />
 											</#if>
 										</td>
 									</tr>
@@ -411,9 +411,9 @@
 											Other Adjustments<br />
 										</td>
 										<td style='border:1px solid black !important;padding:5px !important;width:140px !important;'>
-											&#8377; ${item.cracDeduction}<br />
+											Rs. ${item.cracDeduction}<br />
 											
-											&#8377; ${item.uberOtherAdjustments}<br />
+											Rs. ${item.uberOtherAdjustments}<br />
 									</tr>
 								<#else>
 									<!--GEMFMT-1787 ends-->
@@ -566,6 +566,7 @@
 										Rs. ${item.totalPrice}<br />
 									</td>
 								</tr>
+								</#if>
 							</#list>
 							<tr>
 								<td colspan='4' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
