@@ -751,7 +751,8 @@
 	</query>
 	<query name="select_tc_tds_cumulation">
 	<![CDATA[
-		SELECT SUM(a.AMOUNT_WITHOUT_TAX) as tc_amount, SUM(a.tds_amount) as tds_amount FROM order_payment_transaction a inner join `order` b on b.contract_number = a.contract_number WHERE b.pan_number = ? AND (CASE WHEN MONTH(b.createOn) <= 3 THEN CONCAT(YEAR(b.createOn) - 1, '-', YEAR(b.createOn)) ELSE CONCAT(YEAR(b.createOn), '-', YEAR(b.createOn) + 1) END) = ? and a.TRANSACTION_STATUS = ?
+		SELECT SUM(a.AMOUNT_WITHOUT_TAX) as tc_amount, SUM(a.tds_amount) as tds_amount FROM order_payment_transaction a inner join `order` b on b.contract_number = a.contract_number 
+		WHERE b.pan_number = ? AND b.createOn >= ? and b.createOn <= ? and a.TRANSACTION_STATUS = ?
 	]]>
 	</query>
 	<query name="select_pending_transaction_count">
