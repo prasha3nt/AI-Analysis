@@ -1256,10 +1256,10 @@ INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabeti
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('06', 'Haryana', 'HR');
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('07', 'Delhi', 'DL');
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('08', 'Rajasthan', 'RJ');
-INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('09', 'Uttar Pradesh', 'UP');
+INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('09', 'Uttarï¿½Pradesh', 'UP');
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('10', 'Bihar', 'BH');
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('11', 'Sikkim', 'SK');
-INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('12', 'Arunachal Pradesh', 'AR');
+INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('12', 'Arunachalï¿½Pradesh', 'AR');
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('13', 'Nagaland', 'NL');
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('14', 'Manipur', 'MN');
 INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `alphabetical_code`) VALUES ('15', 'Mizoram', 'MI');
@@ -1994,3 +1994,7 @@ CREATE TABLE IF NOT EXISTS `esign_pdf_validation_history` (
   PRIMARY KEY (`id`)
 );
 ----------------------------GEMFMT-2084----------------------------------
+----------------------------GEMFMT-1787----------------------------------
+ALTER TABLE shipmentitem 
+ADD COLUMN uber TEXT NULL DEFAULT NULL;
+----------------------------GEMFMT-1787----------------------------------
