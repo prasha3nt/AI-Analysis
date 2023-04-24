@@ -629,15 +629,15 @@ public class ShipmentItem extends Entity {
 		this.title = title;
 	}
 	
-		//GEMFMT-1787 start
-		public Uber getUber() {
-			return uber;
-		}
+	// GEMFMT-1787 start
+	public Uber getUber() {
+		return uber;
+	}
 
-		public void setUber(Uber uber) {
-			this.uber = uber;
-		}
-		//GEMFMT-1787 ends
+	public void setUber(Uber uber) {
+		this.uber = uber;
+	}
+	// GEMFMT-1787 ends
 		
 	@Override
 	public String toString() {

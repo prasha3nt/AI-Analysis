@@ -17,6 +17,7 @@ public class Uber implements Serializable {
 	private BigDecimal gst;
 	private String sacCode;
 	private double roundingOff;
+	
 	public BigDecimal getOtherAdjustments() {
 		return otherAdjustments;
 	}
