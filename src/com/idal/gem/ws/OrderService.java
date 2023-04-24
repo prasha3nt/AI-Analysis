@@ -1123,7 +1123,7 @@ public class OrderService {
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
 				String lContractNumber = lJsonObject.getString("contract_number");
 				String lState = lJsonObject.getString("state");
-				boolean isTdsApplicable = !JSONUtility.isValueBlank(lResponse, "tanNo");
+				boolean isTdsApplicable = !JSONUtility.isValueBlank(lJsonObject, "tanNo");
 				IOrderService lOrderService = new OrderServiceImpl();
 				lResponse = lOrderService.getTaxPercentage(lContractNumber, lState, isTdsApplicable);
 			} catch (Exception e1) {
