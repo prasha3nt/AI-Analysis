@@ -1767,13 +1767,16 @@ public class OrderServiceImpl implements IOrderService {
 			boolean isSellerRaiseCancellation = pOrder.isSellerRaiseCancellation();
 			lDbOrder = fetchOrderfromDB(lContractNumber);
 			if (lDbOrder != null) {
-				if (!lDbOrder.getAmendment().getAmended_purchase_number().equals("-1") && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS)) {
-					String amendedContractNumber = lDbOrder.getAmendment().getAmended_purchase_number();
-					Order amdendedOrder = getOrder(amendedContractNumber);
-					amdendedOrder.setWfAction("amendmentRejected");
-					updateAndRoute(amdendedOrder);
-					pOrder.setRejectionReason("Amendment in contract rejected by seller ");
-				}
+				/*
+				 * if (!lDbOrder.getAmendment().getAmended_purchase_number().equals("-1") &&
+				 * lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.
+				 * ORDER_OFFERING_TYPE_GOODS)) { String amendedContractNumber =
+				 * lDbOrder.getAmendment().getAmended_purchase_number(); Order amdendedOrder =
+				 * getOrder(amendedContractNumber);
+				 * amdendedOrder.setWfAction("amendmentRejected");
+				 * updateAndRoute(amdendedOrder);
+				 * pOrder.setRejectionReason("Amendment in contract rejected by seller "); }
+				 */
 				lDbOrder.setRejectionReason(pOrder.getRejectionReason());
 				lDbOrder.setWfAction("cancelOrder");
 				lDbOrder.setRejectionDate(new Date());
