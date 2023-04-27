@@ -779,6 +779,8 @@ public class OrderServiceImpl implements IOrderService {
 					lAdditionalDetailsJson.put("addon_price", new JSONObject(item.getAddonPrice().toString()));
 				if (item.getPvcEnable() != null && !item.getPvcEnable().isJsonNull())
 					lAdditionalDetailsJson.put("pvc_enable", new JSONObject(item.getPvcEnable().toString()));
+				//uber changes
+				lAdditionalDetailsJson.put("is_spot_hiring_item", item.isSpotHiringItem());
 				itemRowDataAsArgument.add(lAdditionalDetailsJson.toString());
 				itemDataAsArgumentList.add(itemRowDataAsArgument);
 				lOrderItemWiseVersionLevelMap.put(pOrder.getOrderItems().get(i).getItemId(), lVersion);
@@ -2251,6 +2253,9 @@ public class OrderServiceImpl implements IOrderService {
 							lOrderItem.setPvcEnable(true);
 						else
 							lOrderItem.setPvcEnable(false);
+						//uber changes 
+						if(lAdditionalDetailsJson.has("is_spot_hiring_item"))
+							lOrderItem.setSpotHiringItem(lAdditionalDetailsJson.getBoolean("is_spot_hiring_item"));
 					} else {
 						lOrderItem.setSkuId("");
 						lOrderItem.setUom("");
