@@ -1080,4 +1080,17 @@ public class RevenueServiceImpl implements IRevenueService {
 		return lResult;
 	}
 	
+	@Override
+	public boolean isCabOrderAutoAcceptedTc(final Order pOrder) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isCabOrderAutoAcceptedTc : pOrder : %s", pOrder);
+		boolean cabOrderAutoAcceptedCategories = false;
+			for (final OrderItem lOrderItem : pOrder.getOrder_items()) {
+					if (lOrderItem.isSpotHiringItem()){
+						cabOrderAutoAcceptedCategories = true;
+						break;
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isCabOrderAutoAcceptedTc : %s", cabOrderAutoAcceptedCategories);
+		return cabOrderAutoAcceptedCategories;
+	}
 }

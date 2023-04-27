@@ -991,4 +991,31 @@ public class ShipmentService {
 		
 		return lResponse.toString();
 	}
+	//GEMFMT-1787 starts
+		@POST
+		@Path("/isMaxInvoiceAmountReached")
+		public String isMaxInvoiceAmountReached(String pInputJson) throws JSONException, SystemException {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxInvoiceAmountReached : %s", pInputJson);
+			JSONObject lResponse = new JSONObject();
+			try {
+				if (StringUtils.isNotBlank(pInputJson)) {
+					IShipmentService lShipmentService = new ShipmentServiceImpl();
+					lResponse = lShipmentService.isMaxInvoiceAmountReached(pInputJson);
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+				}
+			} catch (Exception ex) {
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+				} catch (JSONException e) {
+					LOGGER.fatal("JSONException in ShipmentService isMaxInvoiceAmountReached :: ", e);
+				}
+				LOGGER.fatal("Exception in ShipmentService isMaxInvoiceAmountReached:: ", ex);
+			}
+			LoggerUtility.printDebugLog(LOGGER, "Leaving isMaxInvoiceAmountReached lResponse : %s", lResponse);
+			return lResponse.toString();
+		}
+		//GEMFMT-1787 ends
 }

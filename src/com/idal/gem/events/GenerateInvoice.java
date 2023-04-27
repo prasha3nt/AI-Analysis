@@ -658,6 +658,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 					pShipment.getIsUnregisteredSeller() != null ? pShipment.getIsUnregisteredSeller() : false);
 			invoiceTemplateJson.put("isNormalTaxPayer",
 					pShipment.getIsNormalTaxPayer() != null ? pShipment.getIsNormalTaxPayer() : false);
+			//GEMFMT-1787
+			invoiceTemplateJson.put("isUberInvoice", pOrder.isUberInvoice());
 			if (StringUtils.isNotBlank(pShipment.geteInvoiceData())) {
 				JSONObject eInvoiceData = new JSONObject(pShipment.geteInvoiceData());
 				String lTurnOverAmount = eInvoiceData.optString("turnover", "0.0");
@@ -839,6 +841,21 @@ public class GenerateInvoice implements IWorkflowEvent {
 
 				itemJson.put("totalPrice",
 						(lShipmentItem.getTotalPrice().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()));
+				//GEMFMT-1787 starts
+				if (pOrder.isUberInvoice()) {
+					itemJson.put("uberOtherAdjustments", lShipmentItem.getUber().getOtherAdjustments().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+					itemJson.put("driverFeeSACCode", String.valueOf(lShipmentItem.getUber().getSacCode()));
+					itemJson.put("driverFeeTaxRate", String.valueOf(lShipmentItem.getUber().getTaxRate()));
+					itemJson.put("driverFeeCGST", lShipmentItem.getUber().getCgst().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+					itemJson.put("driverFeeRoundingOff",
+							String.valueOf(lShipmentItem.getUber().getRoundingOff()));
+					itemJson.put("driverFeeSGST", lShipmentItem.getUber().getSgst().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+					itemJson.put("driverFeeTaxableAmount",
+							lShipmentItem.getUber().getTaxableAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+					itemJson.put("driverFeeIGST", lShipmentItem.getUber().getIgst().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+					itemJson.put("driverFeeTotal", lShipmentItem.getUber().getDriverFeeTotal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+				} 
+				//GEMFMT-1787 ends
 				itemJson.put("totalBaseCost",
 						(lShipmentItem.getTotalBaseCost().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()));
 				itemJson.put("cracDeduction",

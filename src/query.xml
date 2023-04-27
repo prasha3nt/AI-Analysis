@@ -79,7 +79,7 @@
 	
 	<query name="insert_shipmentItem_for_shipmentDispatch">
 	<![CDATA[
-		INSERT INTO `shipmentitem`(`order_item_id`,`shipment_number`,`HSNCode`,`CGST`,`SGST`,`b_sgst`,`b_igst`,`b_utgst`,`totalGST`,`CESS`,`frieghtValue`,`frieghtCurrency`,`unitPriceValue`,`unitPriceCurrency`,`itemUnit`,`totalValue`,`totalCurrency`,`quantity`,`dispatchedQty`,`receivedQty`,`acceptedQty`,`rejectedQty`,`remarks`,`expected_delivery_date`, `offering_type`, freight_intensive,freight_CGST,freight_SGST_UGST_IGST,freight_sgst,freight_igst,freight_utgst,freight_CESS,freight_GST,total_freight_value,delivery_slot_id,additional_details) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		INSERT INTO `shipmentitem`(`order_item_id`,`shipment_number`,`HSNCode`,`CGST`,`SGST`,`b_sgst`,`b_igst`,`b_utgst`,`totalGST`,`CESS`,`frieghtValue`,`frieghtCurrency`,`unitPriceValue`,`unitPriceCurrency`,`itemUnit`,`totalValue`,`totalCurrency`,`quantity`,`dispatchedQty`,`receivedQty`,`acceptedQty`,`rejectedQty`,`remarks`,`expected_delivery_date`, `offering_type`, freight_intensive,freight_CGST,freight_SGST_UGST_IGST,freight_sgst,freight_igst,freight_utgst,freight_CESS,freight_GST,total_freight_value,delivery_slot_id,additional_details,uber) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	
@@ -186,7 +186,7 @@
 	
 	<query name="updateShipmentItems">
 	<![CDATA[
-		UPDATE `shipmentItem` SET `HSNCode` = ?,`CGST` = ?,`SGST` = ?,`totalGST` = ?,`CESS` = ?,`unitPriceValue` = ?,`unitPriceCurrency` = ?,`itemUnit` = ?,`totalValue` = ?,`totalCurrency` = ?,`quantity` = ?,`dispatchedQty` = ?,`receivedQty` = ?,`acceptedQty` = ?,`rejectedQty` = ?,`remarks` = ?,`reason` = ?,inspected_by=?,inspection_cert_no=?,date_of_inspection=?,agency_name=?,expected_delivery_date=?, freight_CGST=?,freight_SGST_UGST_IGST=?,freight_CESS=?,freight_GST=?,`frieghtValue` = ?,`frieghtCurrency` = ?,total_freight_value = ?, service_accepted_data = ?, additional_details = ? WHERE `order_item_id`  = ? AND `shipment_number` = ?;
+		UPDATE `shipmentItem` SET `HSNCode` = ?,`CGST` = ?,`SGST` = ?,`totalGST` = ?,`CESS` = ?,`unitPriceValue` = ?,`unitPriceCurrency` = ?,`itemUnit` = ?,`totalValue` = ?,`totalCurrency` = ?,`quantity` = ?,`dispatchedQty` = ?,`receivedQty` = ?,`acceptedQty` = ?,`rejectedQty` = ?,`remarks` = ?,`reason` = ?,inspected_by=?,inspection_cert_no=?,date_of_inspection=?,agency_name=?,expected_delivery_date=?, freight_CGST=?,freight_SGST_UGST_IGST=?,freight_CESS=?,freight_GST=?,`frieghtValue` = ?,`frieghtCurrency` = ?,total_freight_value = ?, service_accepted_data = ?, additional_details = ? , uber = ? WHERE `order_item_id`  = ? AND `shipment_number` = ?;
 	]]>
 	
 	</query>

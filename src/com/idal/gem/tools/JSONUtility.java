@@ -8,6 +8,7 @@
  */
 package com.idal.gem.tools;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.Iterator;
 
@@ -173,5 +174,12 @@ public class JSONUtility {
 	
 	public static boolean isValueBlank(JSONObject pInput, String pKey) {
 		return "".equalsIgnoreCase(pInput.optString(pKey, "")) || pInput.isNull(pKey);
+	}
+	public static JSONObject convertAmountAndCurrencyToJson(BigDecimal pValue, String pCurrency) throws JSONException {
+		JSONObject lJsonResult = new JSONObject();
+		lJsonResult.put("value", pValue);
+		lJsonResult.put("currency", pCurrency);
+		
+		return lJsonResult;
 	}
 }

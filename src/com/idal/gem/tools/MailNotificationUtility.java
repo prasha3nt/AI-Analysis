@@ -1407,4 +1407,63 @@ public class MailNotificationUtility {
 				LOGGER.fatal("Exception in notifySellerForInvoiceVerification: ", ex);
 			}
 		}
+		public static void sendCabOrderPlacedMail(Order pOrder) {
+			try {
+				LoggerUtility.printDebugLog(LOGGER, "Entering in module for sending notification to seller for sendCabOrderPlacedMail ");
+
+				JSONObject payLoadData = new JSONObject();
+				if(pOrder.getContract() != null) {
+				payLoadData.put("order_number", pOrder.getContract().getNumber());
+				payLoadData.put("contract_start_date", StringUtils.getDateAsString(pOrder.getContract().getStart_date(),"yyyy-MM-dd"));
+				payLoadData.put("contract_end_date", StringUtils.getDateAsString(pOrder.getContract().getEnd_date(),"yyyy-MM-dd"));
+				}
+				payLoadData.put("order_create_date", StringUtils.getDateAsString(pOrder.getCreateOn(),"yyyy-MM-dd"));
+				if(pOrder.getTotal() != null) {
+				payLoadData.put("total_price", pOrder.getTotal().getValue());
+				}
+				StringBuilder buyerLocation = new StringBuilder();
+				if (pOrder.getBuyer() != null) {
+					if (pOrder.getBuyer().getCity() != null) {
+						buyerLocation.append(pOrder.getBuyer().getCity());
+						buyerLocation.append(", ");
+					}
+					if (pOrder.getBuyer().getState() != null) {
+						buyerLocation.append(pOrder.getBuyer().getState());
+					}
+					payLoadData.put("buyer_org", pOrder.getBuyer().getOrganizationName());
+					payLoadData.put("buyer_phone_number", pOrder.getBuyer().getMobile());
+					payLoadData.put("buyer_email_id", pOrder.getBuyer().getEmail());
+					payLoadData.put("buyer_office", StringUtils.getValueOrHyphen(buyerLocation.toString()));
+					// GEMFMT-1708 start
+					payLoadData.put("buyer_gst_number",
+							pOrder.getBuyer().getGstin() != null ? pOrder.getBuyer().getGstin() : WorkflowConstants.EMPTY_STRING);
+					payLoadData.put("buyer_org_name",
+							pOrder.getBuyer().getOrganizationName() != null ? pOrder.getBuyer().getOrganizationName() : WorkflowConstants.EMPTY_STRING);
+					payLoadData.put("buyer_address",
+							pOrder.getBuyer().getAddress() != null ? pOrder.getBuyer().getAddress() : WorkflowConstants.EMPTY_STRING);
+				}
+				//GEMFMT-1708 end
+				sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), MailEventConstants.CAB_ORDER_PLACED_EMAIL_EVENT_ID, "caborderplacednotification", pOrder.getContract().getNumber());
+			} catch (Exception e) {
+				LOGGER.fatal("Exception in sendCabOrderPlacedMail: ", e);
+			}
+		}
+		
+		//GEMFMT-1708 start
+				public static void notifySellerForUberAMCLimit (Order lOrder) {
+					try {
+						LoggerUtility.printDebugLog(LOGGER, "Entering in module for sending notification to seller for notifySellerForUberAMCLimit %s" , lOrder.getContract().getNumber());
+						JSONObject payLoadData = new JSONObject();
+						String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
+						if(lFinancialYear != null) {
+						payLoadData.put("amcFY", lFinancialYear);
+						
+						sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER), MailEventConstants.UBER_AMC_LIMIT_REACHED_EVENT_ID, "UberAMCLimit", lOrder.getContract().getNumber());
+					}
+					}
+					catch (Exception e) {
+						LOGGER.fatal("Exception in notifySellerForUberAMCLimit: ", e);
+					}
+				}
+				// GEMFMT-1708 end
 }

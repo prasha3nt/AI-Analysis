@@ -110,7 +110,8 @@ public class Order extends WFEntity {
 	@SerializedName("other_details")
 	private OtherDetails otherDetails;
 	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
-	
+	//GEMFMT-1787
+	private boolean isUberInvoice = false;
 	public int getDdoId() {
 		return ddoId;
 	}
@@ -757,6 +758,15 @@ public class Order extends WFEntity {
 		this.otherDetails = otherDetails;
 	}
 	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+	// GEMFMT-1787 starts
+		public boolean isUberInvoice() {
+			return isUberInvoice;
+		}
+
+		public void setUberInvoice(boolean isUberInvoice) {
+			this.isUberInvoice = isUberInvoice;
+		}
+		// GEMFMT-1787 ends
 	
 	public static String getCommaSepString(List<String> list) {
 		StringBuffer str = new StringBuffer("");
@@ -807,7 +817,7 @@ public class Order extends WFEntity {
 				+ showFrieghtItensiveOption + ", isAmendment=" + isAmendment + ", panNumber=" + panNumber
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
 				+ isStatusUpdateTransaction + ", buyerFlag=" + buyerFlag + ", reason=" + reason + ", freightIntesive="
-				+ freightIntesive + ", otherDetails=" + otherDetails + "]";
+				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" + isUberInvoice + "]";
 	}
 
 }
