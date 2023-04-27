@@ -814,6 +814,9 @@ public class OrderServiceImpl implements IOrderService {
 				if (item.getInvoicingParam() != null && !item.getInvoicingParam().isJsonNull())
 					lAdditionalDetailsJson.put("invoicing_param", new JSONObject(item.getInvoicingParam().toString()));
 				
+				//uber changes
+				lAdditionalDetailsJson.put("is_spot_hiring_item", item.isSpotHiringItem());
+				
 				itemRowDataAsArgument.add(lAdditionalDetailsJson.toString());
 				itemRowDataAsArgument.add("{}");
 				itemDataAsArgumentList.add(itemRowDataAsArgument);
@@ -2362,6 +2365,9 @@ public class OrderServiceImpl implements IOrderService {
 							}
 						 } 
 						}
+						//uber changes 
+						if(lAdditionalDetailsJson.has("is_spot_hiring_item"))
+							lOrderItem.setSpotHiringItem(lAdditionalDetailsJson.getBoolean("is_spot_hiring_item"));
 						
 					} else {
 						lOrderItem.setSkuId("");
