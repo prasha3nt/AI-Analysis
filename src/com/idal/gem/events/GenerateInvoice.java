@@ -295,7 +295,18 @@ public class GenerateInvoice implements IWorkflowEvent {
 			String sellerTaxInvoiceUrl = ConfigReader.getProperty("FulfilmentBaseURL")
 					+ ConfigReader.getProperty("FMT_SELLER_TAX_INVOICE_URL") + pShipment.getEncryptedShipmentNumber();
 			invoiceTemplateJson.put("sellerTaxInvoiceUrl", sellerTaxInvoiceUrl);
-
+			//GEMFMT-2627 starts
+			if (StringUtils.isNotBlank(pOrder.getAdditionalDetails())) {
+				lAdditionalDetails = new JSONObject(pOrder.getAdditionalDetails());
+				if(lAdditionalDetails != null && lAdditionalDetails.has("delivery_instructions")
+						&& !StringUtils.isEmpty(lAdditionalDetails.optString("delivery_instructions"))) {
+					invoiceTemplateJson.put("deliveryInstructions", lAdditionalDetails.optString("delivery_instructions"));
+				} else {
+					invoiceTemplateJson.put("deliveryInstructions", "NA");
+				}
+				
+			}
+			//GEMFMT-2627 ends
 			List itemList = new ArrayList<>();
 			JSONObject itemJson = null;
 			BigDecimal totalPrice = new BigDecimal(WorkflowConstants.GEM_ZERO);

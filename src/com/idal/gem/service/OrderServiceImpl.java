@@ -526,6 +526,11 @@ public class OrderServiceImpl implements IOrderService {
 				lAdditionalDetails.put("payment_method", lPaymentMethod);
 			}
 			//END changes for GEMFMT-1517
+			//GEMFMT-2627 starts
+			if(!StringUtils.isEmpty(pOrder.getDelivery_instructions())) {
+				lAdditionalDetails.put("delivery_instructions", pOrder.getDelivery_instructions());
+			}
+			//GEMFMT-2627 ends
 			lOrderParamList.add(lAdditionalDetails.toString());
 			//aditional Details related to spliting		
 			lOrderParamList.add("{}");
