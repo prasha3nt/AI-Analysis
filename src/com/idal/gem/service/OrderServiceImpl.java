@@ -527,8 +527,8 @@ public class OrderServiceImpl implements IOrderService {
 			}
 			//END changes for GEMFMT-1517
 			//GEMFMT-2627 starts
-			if(!StringUtils.isEmpty(pOrder.getDelivery_instructions())) {
-				lAdditionalDetails.put("delivery_instructions", pOrder.getDelivery_instructions());
+			if(!StringUtils.isEmpty(pOrder.getDeliveryInstructions())) {
+				lAdditionalDetails.put("delivery_instructions", pOrder.getDeliveryInstructions());
 			}
 			//GEMFMT-2627 ends
 			lOrderParamList.add(lAdditionalDetails.toString());
