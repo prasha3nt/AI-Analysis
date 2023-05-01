@@ -123,7 +123,7 @@ public class Order extends WFEntity {
 	private boolean isSvcEnabled;
 	//GEMFMT-2627
 	@SerializedName("delivery_instructions")
-	private String DeliveryInstructions;
+	private String deliveryInstructions;
 
 	public boolean isSvcEnabled() {
 		return isSvcEnabled;
@@ -847,11 +847,11 @@ public class Order extends WFEntity {
 	
 	//GEMFMT-2627 starts
 	public String getDeliveryInstructions() {
-		return DeliveryInstructions;
+		return deliveryInstructions;
 	}
 
-	public void setDeliveryInstructions(String DeliveryInstructions) {
-		this.DeliveryInstructions = DeliveryInstructions;
+	public void setDeliveryInstructions(String deliveryInstructions) {
+		this.deliveryInstructions = deliveryInstructions;
 	}
 	//GEMFMT-2627 ends
 	
@@ -892,7 +892,7 @@ public class Order extends WFEntity {
 				+ railwayExtraParams + ", isStatusUpdateTransaction=" + isStatusUpdateTransaction + ", buyerFlag="
 				+ buyerFlag + ", reason=" + reason + ", freightIntesive=" + freightIntesive + ", otherDetails="
 				+ otherDetails + ", isUberInvoice=" + isUberInvoice + ", isSvcEnabled=" + isSvcEnabled
-				+ ", cancellationAcceptanceDate=" + cancellationAcceptanceDate + ", DeliveryInstructions="
-				+ DeliveryInstructions + "]";
+				+ ", cancellationAcceptanceDate=" + cancellationAcceptanceDate + ", deliveryInstructions="
+				+ deliveryInstructions + "]";
 	}
 }
