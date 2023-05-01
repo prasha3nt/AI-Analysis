@@ -93,7 +93,7 @@ public class LiteralConstants {
 	//GEMFMT-2432
 	public static final String ORDER_NO= "ORDER_NO";
 	//GEMFMT-2627
-	public static final String NA= "NA";
+	public static final String NA = "NA";
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
 	  }
