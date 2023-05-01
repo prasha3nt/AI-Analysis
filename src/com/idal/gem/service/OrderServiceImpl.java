@@ -527,9 +527,11 @@ public class OrderServiceImpl implements IOrderService {
 			}
 			//END changes for GEMFMT-1517
 			//GEMFMT-2627 starts
-			if(!StringUtils.isEmpty(pOrder.getDeliveryInstructions())) {
-				lAdditionalDetails.put("delivery_instructions", pOrder.getDeliveryInstructions());
+			String lDeliveryInstructions = LiteralConstants.NA;
+			if(StringUtils.isNotBlank(pOrder.getDeliveryInstructions())) {
+				lDeliveryInstructions = pOrder.getDeliveryInstructions();
 			}
+			lAdditionalDetails.put("delivery_instructions",lDeliveryInstructions);
 			//GEMFMT-2627 ends
 			lOrderParamList.add(lAdditionalDetails.toString());
 			//aditional Details related to spliting		

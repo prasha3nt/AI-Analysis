@@ -35,6 +35,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Buyer;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Order;
@@ -296,16 +297,15 @@ public class GenerateInvoice implements IWorkflowEvent {
 					+ ConfigReader.getProperty("FMT_SELLER_TAX_INVOICE_URL") + pShipment.getEncryptedShipmentNumber();
 			invoiceTemplateJson.put("sellerTaxInvoiceUrl", sellerTaxInvoiceUrl);
 			//GEMFMT-2627 starts
+			String lDeliveryInstructions = LiteralConstants.NA;
 			if (StringUtils.isNotBlank(pOrder.getAdditionalDetails())) {
 				lAdditionalDetails = new JSONObject(pOrder.getAdditionalDetails());
-				if(lAdditionalDetails != null && lAdditionalDetails.has("delivery_instructions")
-						&& !StringUtils.isEmpty(lAdditionalDetails.optString("delivery_instructions"))) {
-					invoiceTemplateJson.put("deliveryInstructions", lAdditionalDetails.optString("delivery_instructions"));
-				} else {
-					invoiceTemplateJson.put("deliveryInstructions", "NA");
+				if (lAdditionalDetails.has("delivery_instructions")
+						&& StringUtils.isNotBlank(lAdditionalDetails.optString("delivery_instructions"))) {
+					lDeliveryInstructions = lAdditionalDetails.optString("delivery_instructions");
 				}
-				
 			}
+			invoiceTemplateJson.put("deliveryInstructions", lDeliveryInstructions);
 			//GEMFMT-2627 ends
 			List itemList = new ArrayList<>();
 			JSONObject itemJson = null;
