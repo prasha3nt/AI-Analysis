@@ -68,14 +68,13 @@ public class RouteOrder extends HttpServlet {
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		RouteOrders(request, response);
+		routeOrders(request, response);
 	}
 
-	public void RouteOrders(HttpServletRequest request, HttpServletResponse response) {
+	public void routeOrders(HttpServletRequest request, HttpServletResponse response) {
 		LoggerUtility.printDebugLog(LOGGER, "Starting Route Order Servlet");
-		StringBuilder lStrQuery = new StringBuilder();
-		lStrQuery.append("SELECT contract_number,wfStage,wfStatus,project FROM `order`  WHERE wfStatus = ? and createOn <= now() - INTERVAL 5 MINUTE LIMIT 500");
-		List<String> lQueryParam = new ArrayList<String>();
+		String lStrQuery = "SELECT contract_number,wfStage,wfStatus,project FROM `order`  WHERE wfStatus = ? and createOn <= now() - INTERVAL 5 MINUTE order by createOn LIMIT 500";
+		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add("OrderPlaced");
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -83,10 +82,10 @@ public class RouteOrder extends HttpServlet {
 			lConnection = ServiceUtil.getInstance().getConnection();
 
 			lmDataAccessObject.setConnection(lConnection);
-			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery.toString(), lQueryParam);
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery, lQueryParam);
 			IOrderService orderServiceImpl = new OrderServiceImpl();
 			Order lOrder = null;			
-			if (lDataList != null && lDataList.size() > 0) {
+			if (lDataList != null && !lDataList.isEmpty()) {
 				String lContractNumber = null;
 				LoggerUtility.printDebugLog(LOGGER, "No of orders to be Routed : %d", lDataList.size());
 				for (int i = 0; i < lDataList.size(); i++) {
