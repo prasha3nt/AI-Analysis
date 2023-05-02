@@ -190,7 +190,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				BigDecimal lEpbgTcPercentage = new BigDecimal(ConfigReader.getProperty("EPBG_TC_PERCENTAGE"));
 				lTotalAmount = (lSumOfOrderValue.multiply(lEpbgTcPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN));
 			}
-			if (lTotalAmount.compareTo(lFiveLakh) == -1) {
+			if (lTotalAmount.compareTo(lFiveLakh) < 0) {
 				lTotalAmount = lFiveLakh;
 			}
 			JSONObject lRequest = new JSONObject();
@@ -465,27 +465,27 @@ public class EpbgServiceImpl implements IEpbgService {
 										BigDecimal lDefinedPercentage = new BigDecimal(
 												ConfigReader.getProperty("EPBG_PERCENTAGE"));
 
-										if (lCalculatedPercentage.compareTo(lEpbgMaxPercentage) == 1) {
+										if (lCalculatedPercentage.compareTo(lEpbgMaxPercentage) > 0) {
 											lResponse.put("epbg_status", "epbgExceeded");
 											lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 											lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg is exceeded");
-										} else if (lCalculatedPercentage.compareTo(lEpbgMaxPercentage) == -1
+										} else if (lCalculatedPercentage.compareTo(lEpbgMaxPercentage) < 0
 												|| lCalculatedPercentage.compareTo(lEpbgMaxPercentage) == 0) {
-											if (lEpbgExaustedPercentage.compareTo(lDefinedPercentage) == 1
+											if (lEpbgExaustedPercentage.compareTo(lDefinedPercentage) > 0
 													|| lEpbgExaustedPercentage.compareTo(lDefinedPercentage) == 0) {
 												lResponse.put("epbg_status", "epbgExausted");
 												lResponse.put(WorkflowConstants.RESPONSE_CODE,
 														WorkflowConstants.SUCCESS);
 												lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg is exausted");
 												// TODO need a different message from Sunny for UI
-											} else if (lCalculatedPercentage.compareTo(lDefinedPercentage) == 1
+											} else if (lCalculatedPercentage.compareTo(lDefinedPercentage) > 0
 													|| lCalculatedPercentage.compareTo(lDefinedPercentage) == 0) {
 												lResponse.put("epbg_status", "epbgExausting");
 												lResponse.put(WorkflowConstants.RESPONSE_CODE,
 														WorkflowConstants.SUCCESS);
 												lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg is exausting");
 												// generate challan for this case
-											} else if (lCalculatedPercentage.compareTo(lDefinedPercentage) == -1) {
+											} else if (lCalculatedPercentage.compareTo(lDefinedPercentage) < 0) {
 												lResponse.put("epbg_status", "acceptOrderWithInEpbg");
 												lResponse.put(WorkflowConstants.RESPONSE_CODE,
 														WorkflowConstants.SUCCESS);
@@ -1046,7 +1046,6 @@ public class EpbgServiceImpl implements IEpbgService {
 			try {
 				String pdfStorePath = ConfigReader.getProperty("NAS_EPBG_PDF_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				// int lYear = Calendar.getInstance().get(Calendar.YEAR);
 				String lEpbgQuery = "select DATE_FORMAT(epbg_initiated_date,'%d-%b-%Y') as epbg_initiated_date from ot_seller_epbg_master where organization_id = ? and epbg_status != ? and is_active = ?";
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<String>();
@@ -1075,20 +1074,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					}
 					if (LOGGER.isDebugEnabled())
 						LOGGER.debug("Leaving getEpbgPdf successfully");
-				}/* else {
-					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
-							.getBean("GeneratePaymentReceipt");
-					lWorkflowEvent.execute(lOrder);
-					pdfFile = new File(pdfFilePath);
-					fileExists = pdfFile.exists();
-					if (fileExists) {
-						input = new FileInputStream(pdfFile);
-						int c;
-						while ((c = input.read()) != -1) {
-							pFileOutputStream.write(c);
-						}
-					}
-				}*/
+				}
 			} catch (SystemException syex) {
 				LOGGER.fatal("SystemException in getEpbgPdf :: ", syex);
 				return null;
@@ -1210,10 +1196,7 @@ public class EpbgServiceImpl implements IEpbgService {
 												BASE64Decoder base64Decoder = new BASE64Decoder();
 												byte[] lBytes = base64Decoder.decodeBuffer(challan_pdf);
 												String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-												// int lYear = Calendar.getInstance().get(Calendar.YEAR);
 												String filePath = ConfigReader.getProperty("nasbidEpbgRequestDocPath");
-												// StringBuilder lFilePath = new
-												// StringBuilder(ConfigReader.getProperty("bidEpbgRequestDocPath"));
 												Calendar calendar = new GregorianCalendar();
 												calendar.setTime(lCurrentDate);
 												String year = String.valueOf(calendar.get(Calendar.YEAR));
@@ -1577,7 +1560,6 @@ public class EpbgServiceImpl implements IEpbgService {
 			try {
 				String lPdfStorePath = ConfigReader.getProperty("EPBG_PDF_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				// int lYear = Calendar.getInstance().get(Calendar.YEAR);
 				String lFilePath = ConfigReader.getProperty("NAS_EPBG_PDF_STORAGE_PATH");
 				String lEpbgQuery = "select DATE_FORMAT(epbg_initiated_date,'%d-%b-%Y') as epbg_initiated_date from ot_seller_epbg_master where organization_id = ? and epbg_status != ? and is_active = ?";
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
@@ -1715,10 +1697,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			Calendar calendar = new GregorianCalendar();
 			calendar.setTime(pDate);
 			String year = String.valueOf(calendar.get(Calendar.YEAR));
-			// int lYear = Calendar.getInstance().get(Calendar.YEAR);
 			String lEpbgChallanStoragePath = basePath + year + lPdfstorepath;
-			// String lEpbgChallanStoragePath =
-			// ConfigReader.getProperty("EPBG_CHALLAN_STORAGE_PATH");
 			lEpbgChallanStoragePath += StringUtils.getDirectoryStructureByDate(pDate);
 			Map<String, Object> rootMap = this.getDataForChallanTemplate(pChallanNumber, pGemChallanNumber, pDate,
 					isNextChallanNeedToCreate);
@@ -2204,8 +2183,6 @@ public class EpbgServiceImpl implements IEpbgService {
 							+ lTransactionCharge + ":" + lClientToken + ":" + lRedirectURL + ":" + lBankIfscCode + ":"
 							+ lBankAccountNumber + ":" + lBankAccountHolderName + ":" + lChallanNumber;
 				}
-				// paymentid:clientid:request_date:token_no:amount:client_token:redirect_url:bank_ifsc_code:sbank_acc_no:sbank_acc_name:orderid
-
 				String lAuthenticationToken = EncryptionUtility.generateMD5(lAuthenticationData);
 
 				lRequestData.put("client_id", lClientId);
@@ -2239,7 +2216,6 @@ public class EpbgServiceImpl implements IEpbgService {
 				lPayload.put("request_type","OF");
 				//TODO pass proper sellername
 				lPayload.put("seller_name",lAddressJson.optString("name", ""));
-				//lPayload.put("request_ip","-");
 				lRequestData.put("payload", lPayload);
 				lTransactionManager.begin();
 				LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
@@ -2398,16 +2374,14 @@ public class EpbgServiceImpl implements IEpbgService {
 			BigDecimal lPercentageIGST = new BigDecimal(lPercentageQueryResult.get(0).get("IGST").toString());
 			BigDecimal lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString());
 
-			BigDecimal lTransactionCharge = lAmount;// .multiply(lPercentageCharge).setScale(2,
-													// BigDecimal.ROUND_HALF_EVEN);
+			BigDecimal lTransactionCharge = lAmount;
 
 			BigDecimal lCGST = lTransactionCharge.multiply(lPercentageCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			BigDecimal lSGST = lTransactionCharge.multiply(lPercentageSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			BigDecimal lIGST = lTransactionCharge.multiply(lPercentageIGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			BigDecimal lCESS = lTransactionCharge.multiply(lPercentageCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 
-			BigDecimal lNetTransactionCharge = lChallanMaster.getChallanAmount();// lTransactionCharge.add(lCGST).add(lSGST).add(lIGST).add(lCESS).setScale(2,
-																					// BigDecimal.ROUND_HALF_EVEN);
+			BigDecimal lNetTransactionCharge = lChallanMaster.getChallanAmount();
 
 			lPercentage.put("PERCENTAGE_CHARGE", lPercentageCharge);
 			lPercentage.put("PERCENTAGE_CSGT", lPercentageCGST);
@@ -2623,13 +2597,6 @@ public class EpbgServiceImpl implements IEpbgService {
 					this.insertChallanEinvoiceData(lChallanMaster);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
-					/*
-					 * IOrderService lIOrderService = new OrderServiceImpl(); Order lOrder =
-					 * lIOrderService.getOrder(lOrderId); lOrder.setPaymentId(lBillNumber);
-					 * lOrder.setPaymentTransactionCharge(new BigDecimal(lAmountPaid));
-					 * lOrder.setWfAction("paymentPending");
-					 * lIOrderService.updateOrderPaymentStatus(lOrder);
-					 */
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "PENDING");
 				} else if (lPaymentStatus.equalsIgnoreCase("Failure") || lPaymentStatus.equalsIgnoreCase("Aborted")
 						|| lPaymentStatus.equalsIgnoreCase("Cancelled") || lPaymentStatus.equalsIgnoreCase("Invalid")
@@ -2692,7 +2659,6 @@ public class EpbgServiceImpl implements IEpbgService {
 
 			WorkflowService lWFservice = WorkflowService.getInstance();
 			lWFservice.route(pChallanMaster);
-			// updateChallanTableAudit(lDBChallanMaster);
 			response = updateChallan(pChallanMaster);
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			response.put(WorkflowConstants.RESPONSE_MESSAGE, "Challan modified successfully");
@@ -2807,7 +2773,6 @@ public class EpbgServiceImpl implements IEpbgService {
 				String lPdfStoragePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				// int lYear = Calendar.getInstance().get(Calendar.YEAR);
 				String lPaymentId = lDbChallanMaster.getPaymentId();
 
 				String lPercentageQuery = "select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM OT_PAYMENT_TRANSACTION where PAYMENT_ID = ?";

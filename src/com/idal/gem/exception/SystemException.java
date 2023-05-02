@@ -47,7 +47,6 @@ public class SystemException extends Exception {
 		super();
 		this.errorCode = erroCode;
 		this.message = rb.getString(erroCode);
-		// logErrorToDb(throwable);
 		logger.fatal(this.message, throwable);
 	}
 
@@ -63,7 +62,6 @@ public class SystemException extends Exception {
 				}
 			}
 		}
-		// logErrorToDb(throwable);
 		logger.fatal(this.message, throwable);
 	}
 
@@ -108,7 +106,6 @@ public class SystemException extends Exception {
 				responseObj.put("message", systemException.getListException().get(i).getMessage());
 				response.put(responseObj);
 			}
-			// jsonObj.put("", response);
 		} catch (JSONException e) {
 			logger.fatal("Error while getting list of exceptions from SystemException " + e.getMessage());
 		}

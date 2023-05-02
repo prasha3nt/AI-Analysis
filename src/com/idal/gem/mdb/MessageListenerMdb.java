@@ -72,7 +72,6 @@ public class MessageListenerMdb implements MessageDrivenBean, MessageListener {
 				message.acknowledge();
 			} catch (JMSException e) {
 				logger.fatal("JMS Exception in MessageListenerMDB ", e);
-				// messageDrivenContext.setRollbackOnly();
 				try {
 					message.acknowledge();
 				} catch (JMSException e1) {
@@ -80,7 +79,6 @@ public class MessageListenerMdb implements MessageDrivenBean, MessageListener {
 				}
 			} catch (Exception e) {
 				logger.fatal("Exception in MessageListenerMDB", e);
-				// messageDrivenContext.setRollbackOnly();
 				try {
 					message.acknowledge();
 				} catch (JMSException e1) {

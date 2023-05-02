@@ -94,12 +94,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						lQRCodeText.append(lQrCode);
 						String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
 						String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-					/*
-					 * Calendar calendar = new GregorianCalendar();
-					 * calendar.setTime(pShipment.getInvoiceDate());
-					 */
 						int lYear = Calendar.getInstance().get(Calendar.YEAR);
-						//String year = String.valueOf(calendar.get(Calendar.YEAR));
 						String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
 						String lQRCodeFileName = lPaymentId;
 						String lQRCodeFileType = "png";
@@ -135,7 +130,6 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lInvoiceTemplatePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_TEMPLATE_PATH");
 				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
 				String lInvoiceStoragePath = basePath+year+lPdfstorepath;				
 				lInvoiceStoragePath = lInvoiceStoragePath + year + File.separator + month + File.separator + day
 						+ File.separator;
@@ -182,7 +176,6 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						lCESS = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					//	lTotalTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);	
 						if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
 							lTotalTransactionCharge = new BigDecimal(
 									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);

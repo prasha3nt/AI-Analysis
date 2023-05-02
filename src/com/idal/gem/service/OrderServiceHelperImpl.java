@@ -302,7 +302,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	}
 	
 	public List<String> getNoOfContractRecord(String pQuery) throws SystemException {
-		//int totalNoOfRecords = -1;
 		List<String> noOfOrders = new ArrayList<String>();
 		StringBuilder lQueryCount = new StringBuilder();
 		lQueryCount.append("select contract_number  from (");
@@ -315,7 +314,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			PreparedStatement stmt = lConnection.prepareStatement(lQueryCount.toString());
 			lResultSet = stmt.executeQuery();
 			while (lResultSet.next()) {
-				//totalNoOfRecords = lResultSet.getInt("totalNoOfRecords");
 				noOfOrders.add("'"+lResultSet.getString("contract_number")+"'");
 			}
 		} catch (Exception e) {
