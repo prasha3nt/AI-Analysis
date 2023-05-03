@@ -68,8 +68,6 @@ public class RegenerateInvoice extends HttpServlet {
 	public void expireOrders(HttpServletRequest request, HttpServletResponse response) {
 		if (logger.isDebugEnabled())
 			logger.debug("Starting Expire Order Servlet");
-		// String lStrQuery = "select distinct organization_id as organization_id from
-		// sellernotificationtobesent";
 		String lStrQuery = "select shipment_number from regenrateinvoice where `status` = 'New'";
 		List<String> lQueryParam = new ArrayList<String>();
 		Connection lConnection = null;

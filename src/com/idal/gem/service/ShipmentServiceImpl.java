@@ -209,8 +209,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 				//Where clause params
 				lListParamShipmentItem.add(lShipmentItem.getOrder_item_id());
 				lListParamShipmentItem.add(pShipment.getNumber());
-//				lListParamShipmentItem.add(StringUtils.getDateAsString(lShipmentItem.getExpected_delivery_date()));
-
 				lListParamsShipmentItems.add(lListParamShipmentItem);
 			}
 			int lStatus = lMDataAccessObject.executeUpdate(lQueryUpdateShipment, lListParamShipment);
@@ -886,11 +884,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 					systemException.addException(systemExceptionStatus);
 				}
 				
-				/*if(pShipment.getShipment_items().get(i).getHSNCode() == null || pShipment.getShipment_items().get(i).getHSNCode().equalsIgnoreCase(""))
-				{
-					SystemException systemExceptionStatus = new SystemException("246","Invalid HSN Code in Shipment Dispatched");
-					systemException.addException(systemExceptionStatus);
-				}*/
 			}
 			
 			/* START Changes for Integration with India Post - GEMFMT-1804 */
@@ -943,13 +936,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				return lExceptionResponse;
 			}
 
-			/*Date lCurrentDate = new Date();
-			long lMilliSeconds = lCurrentDate.getTime();
-			String lGemInvoiceNumber = "GEM-" + Long.toString(lMilliSeconds);
-			pShipment.setGemInvoiceNo(lGemInvoiceNumber);*/
 
 			List lShipment = new ArrayList();
-			//lShipment.add(shipmentNumber);
 			lShipment.add(pShipment.getPost_id());
 			lShipment.add(lDbParentShipment.getConsignee_arx_id());
 			lShipment.add(pShipment.getOrder_number());
@@ -1049,7 +1037,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lShipmentItem.add("");
 				}
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getCGST());
-				//lShipmentItem.add(pShipment.getShipment_items().get(i).getSGST());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_sgst().add(pShipment.getShipment_items().get(i).getB_igst())
 						.add(pShipment.getShipment_items().get(i).getB_utgst()));
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_sgst());
@@ -1095,7 +1082,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 				BigDecimal itemFreightTotalValue = itemFreightTotalTax.add(pShipment.getShipment_items().get(i).getFreight().getValue());
 				
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getCGST());
-				//lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getSGST_UGST_IGST());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getSGST().add(pShipment.getShipment_items().get(i).getFreight().getIGST())
 						.add(pShipment.getShipment_items().get(i).getFreight().getUTGST()));
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getSGST());
@@ -1330,11 +1316,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 						"Invalid Shipment Number in Shipment Received");
 				systemExceptionObj.addException(systemExceptionStatus);
 			}
-			/*if (pShipment.getReceivedDateTime() == null && pShipment.getReceivedDateTime().equals("")) {
-
-				SystemException systemExceptionStatus = new SystemException("232", "Invalid Shipment Received Date");
-				systemExceptionObj.addException(systemExceptionStatus);
-			}*/
 			if (pShipment.getShipment_items() != null) {
 				for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
 					if (pShipment.getShipment_items().get(i).getOrder_item_id().equals("")) {
@@ -1385,8 +1366,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 						ShipmentItem lDBShipmentItem = lDBShipmentItems.get(j);
 						if (pShipmentItem != null
 								&& pShipmentItem.getOrder_item_id().equals(lDBShipmentItem.getOrder_item_id())) {
-//							if (pShipmentItem.getReceivedQty()
-//									.compareTo(new BigDecimal(WorkflowConstants.GEM_ZERO)) == 1) {
 								lDBShipmentItem.setReceivedQty(pShipmentItem.getReceivedQty());
 								break;
 //							}
@@ -1508,7 +1487,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lDBShipment.setVerification_date(pShipment.getVerification_date());
 				lDBShipment.setCrac_id(pShipment.getCrac_id());
 				lDBShipment.setCrac_doc_url(pShipment.getCrac_doc_url());
-//				lDBShipment.setPrc_id(pShipment.getPrc_id());
 				lDBShipment.setReceivedDateTime(pShipment.getReceivedDateTime());
 				if(pShipment.getMkp_shipment_id() != null) {
 					lDBShipment.setMkp_shipment_id(pShipment.getMkp_shipment_id());					
@@ -1604,7 +1582,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 				String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
 				String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);				
 				java.util.Date lInvoiceDate = lDBShipment.getInvoiceDate();
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lInvoiceDate);
@@ -1969,8 +1946,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 							&& lDBShipment.getInvoiceDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
 									.compareTo(lInvoiceEncryptionCutOffDate) >= 0) {
 						LoggerUtility.printDebugLog(LOGGER, "Not Authorized to access the file");
-						//lResponse = Response.status(404);
-						//return lResponse.build();
 						lDBShipment = null;
 					}
 				}
@@ -1978,7 +1953,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 				if (lDBShipment != null) {
 					String lNasPdfStorePath = ConfigReader.getProperty("naspdfstorepath");
 					String lNasFileStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-					// int lYear = Calendar.getInstance().get(Calendar.YEAR);
 					String lPdfStorePath = ConfigReader.getProperty("pdfstorepath");
 					Date lInvoiceDate = lDBShipment.getInvoiceDate();
 					Calendar calendar = new GregorianCalendar();
@@ -1995,7 +1969,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 					if (lNasPdfFile.exists() && lNasPdfFile.length() != 0) {
 						lResponse = Response.ok((Object) lNasPdfFile);
 						lResponse.header("Content-Disposition", "attachment; " + lNasPdfFile);
-						//return lResponse.build();
 					} else {
 						String lPdfFilePath = lPdfStorePath + lYear + File.separator + lMonth + File.separator + lDay
 								+ File.separator + lShipmentNumber + ".pdf";
@@ -2003,7 +1976,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 						if (lPdfFile.exists() && lPdfFile.length() != 0) {
 							lResponse = Response.ok((Object) lPdfFile);
 							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-							//return lResponse.build();
 						} else {
 							IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
 									.getBean("GenerateInvoice");
@@ -2012,9 +1984,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 							if (lPdfFile.exists()) {
 								lResponse = Response.ok((Object) lPdfFile);
 								lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-								///return lResponse.build();
 							} else {
-								//return null;
 								lResponse = Response.status(404);
 							}
 
@@ -2022,17 +1992,14 @@ public class ShipmentServiceImpl implements IShipmentService {
 					}
 				} else {
 					lResponse = Response.status(404);
-					//return lResponse.build();
 				}
 
 			} catch (SystemException syex) {
 				LOGGER.fatal("SystemException in createInvoicePDF :: ", syex);
 				lResponse = Response.serverError();
-				//return lResponse.build();
 			} catch (Exception ex) {
 				LOGGER.fatal("Exception in createInvoicePDF :: ", ex);
 				lResponse = Response.serverError();
-				//return lResponse.build();
 			}
 		} else {
 			lResponse = Response.status(404);
@@ -2190,14 +2157,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 			String invoiceTemplatePath = ConfigReader.getProperty("INVOICE_TEMPLATE_PATH");
 			String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
 			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-		//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
 			Calendar calendar = new GregorianCalendar();
 			calendar.setTime(pShipment.getInvoiceDate());
 			String year = String.valueOf(calendar.get(Calendar.YEAR));
-		//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
 			String lQRCodeFileStoragePath = basePath+year+lPdfstorepath;
 			String pdfstorepath = basePath+year+lPdfstorepath;
-		//	String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
 			String fileName = lShipment.getNumber() + ".pdf";
 
 			// call generateInvoice method to generate the invoice
@@ -2231,7 +2195,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 			}
 			lResponse.put("is_file_present", true);
 			final OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
-			// Shipment lDbShipment = getShipmentByNumber(shipment_number);
 			final Order lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
 			//GEMFMT-2180
 			final List<ShipmentItem> lShippedItemList = pShipment.getShipment_items();
@@ -2271,7 +2234,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 				final String parentshipmentNumber = pShipment.getParentShipmentNumber();
 				final Shipment lParentShipment = getShipmentByNumber(parentshipmentNumber);
 				final List<ShipmentItem> parentShipmentItems = lParentShipment.getShipment_items();
-				//List<ShipmentItem> shipedItemList = pShipment.getShipment_items();
 				for (final ShipmentItem shipedItem : lShippedItemList) {
 					for (final ShipmentItem parentshipmentItem : parentShipmentItems) {
 						if (shipedItem.getOrder_item_id().equals(parentshipmentItem.getOrder_item_id())) {
@@ -2632,7 +2594,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 				String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
 				String lPdfstorepath = ConfigReader.getProperty("NAS_DISPATCH_SLIP_FILE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				// int lYearBase = Calendar.getInstance().get(Calendar.YEAR);
 				Date lInvoiceDate = lDBShipment.getInvoiceDate();
 				Calendar lCalendar = new GregorianCalendar();
 				lCalendar.setTime(lInvoiceDate);
@@ -2651,11 +2612,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 				if (isFileExists && lPdfFile.length() != 0) {
 					lResponse = Response.ok((Object) lPdfFile);
 					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-					// return lResponse.build();
 				} else if (isNasFileExists && lNasPdfFile.length() != 0) {
 					lResponse = Response.ok((Object) lNasPdfFile);
 					lResponse.header("Content-Disposition", "attachment; " + lNasPdfFile);
-					// return lResponse.build();
 				} else {
 					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
 							.getBean("GenerateDispatchSlip");
@@ -2665,20 +2624,16 @@ public class ShipmentServiceImpl implements IShipmentService {
 					if (isFileExists) {
 						lResponse = Response.ok((Object) lPdfFile);
 						lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-						// return lResponse.build();
 					} else {
 						lResponse = Response.status(404);
-						// return lResponse.build();
 					}
 				}
 			} catch (SystemException syex) {
 				LOGGER.fatal("SystemException in generateDispatchSlipPdf : ", syex);
 				lResponse = Response.serverError();
-				// return lResponse.build();
 			} catch (Exception ex) {
 				LOGGER.fatal("Exception in generateDispatchSlipPdf : ", ex);
 				lResponse = Response.serverError();
-				// return lResponse.build();
 			}
 		} else {
 			lResponse = Response.status(404);
@@ -2920,7 +2875,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 			}
 
 			List lShipment = new ArrayList();
-			// lShipment.add(shipmentNumber);
 			lShipment.add(pShipment.getPost_id());
 			lShipment.add(lDbParentShipment.getConsignee_arx_id());
 			lShipment.add(pShipment.getOrder_number());
@@ -3017,7 +2971,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lShipmentItem.add(shipmentNumber);
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getHSNCode());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getCGST());
-				// lShipmentItem.add(pShipment.getShipment_items().get(i).getSGST());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_sgst()
 						.add(pShipment.getShipment_items().get(i).getB_igst())
 						.add(pShipment.getShipment_items().get(i).getB_utgst()));
@@ -3062,7 +3015,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 						.add(pShipment.getShipment_items().get(i).getFreight().getValue());
 
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getCGST());
-				// lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getSGST_UGST_IGST());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getSGST()
 						.add(pShipment.getShipment_items().get(i).getFreight().getIGST())
 						.add(pShipment.getShipment_items().get(i).getFreight().getUTGST()));
@@ -3430,7 +3382,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lDBShipment.setWfAction("ShipmentAccepted");
 				lResponse = updateAndRoute(lDBShipment);
 				lTransactionmanager.commit();
-				// MailNotificationUtility.generationOfCRACMail(lDBShipment);
 			}
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -4194,9 +4145,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			Shipment lDBShipment = this.getShipmentByNumber(pShipmentNumber);
 			String lPdfstorepath = ConfigReader.getProperty("NAS_DISPATCH_SLIP_FILE_PATH");
 			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-		//	int lYearNas = Calendar.getInstance().get(Calendar.YEAR);
 			
-		//	String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
 			Date lInvoiceDate = lDBShipment.getInvoiceDate();
 			Calendar lCalendar = new GregorianCalendar();
 			lCalendar.setTime(lInvoiceDate);
@@ -5047,7 +4996,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 					if(convertJsonObj.has("payment_proof_doc")){
 						bulkPaymentOrderPath=convertJsonObj.getString("payment_proof_doc");
 					}
-					//final String lTDSRequestDocPath = lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH).toString();
 					if (StringUtils.isNotBlank(bulkPaymentOrderPath)) {
 						final File lPdfFile = new File(bulkPaymentOrderPath);
 						final boolean isFileExists = lPdfFile.exists();

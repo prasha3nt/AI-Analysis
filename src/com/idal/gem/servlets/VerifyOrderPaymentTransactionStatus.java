@@ -86,12 +86,8 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		/*
-		 * int lCount = checkCronStatus(); if(lCount == 0)
-		 */
+
 		verifyPaymentStatus();
-		// else
-		// logger.fatal("VerifyOrderPaymentTransactionStatus cron is already running");
 	}
 
 	public void verifyPaymentStatus() {
@@ -106,7 +102,6 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
-			// this.insertCronStatusData();
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lmDataAccessObject.setConnection(lConnection);
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery, lQueryParam);
@@ -119,7 +114,6 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		} catch (Exception e) {
 			LOGGER.fatal("Error while executing verify order payment transaction status", e);
 		} finally {
-			// this.updateCronStatus();
 			if (lConnection != null) {
 				try {
 					lConnection.close();
@@ -142,7 +136,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		BigDecimal lTransactionCharge = null;
 		String lPaymentStatus = "";
 		String lOrderId = "";
-		SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-YYYY");
+		SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-yyyy");
 		String lRequestDate = "";
 		JSONObject lJsonData = null;
 		String lPaymentResponse = "";
@@ -250,8 +244,8 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		lOrderPaymentTransactionParamList.add(pBankReferenceId);
 		lOrderPaymentTransactionParamList.add(pReceiptNumber);
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
-		lOrderPaymentTransactionParamList.add(""); // pRequest.toString()
-		lOrderPaymentTransactionParamList.add(""); // pResponse.toString()
+		lOrderPaymentTransactionParamList.add(""); 
+		lOrderPaymentTransactionParamList.add(""); 
 		lOrderPaymentTransactionParamList.add(pOrderStatus);
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
 		lOrderPaymentTransactionParamList.add(pPaymentId);

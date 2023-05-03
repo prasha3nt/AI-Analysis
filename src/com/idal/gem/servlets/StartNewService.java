@@ -237,95 +237,6 @@ public class StartNewService extends HttpServlet {
 										throw new SystemException();
 									}
 
-									/*boolean isSuccess = true;
-									Date lLogCycleStartDate = lServiceStartDate;
-									Date lLogCycleEndDate = DateUtility.getEndDateByDuration(lServiceStartDate,
-											lOrderItem.getFrequency().getLogging(), false);
-									boolean isNextLogCreated = false;
-									if (lLogCycleEndDate != null && lLogCycleEndDate.after(lContractEndDate)) {
-										lLogCycleEndDate = lContractEndDate;
-										isNextLogCreated = true;
-									}
-									if (StringUtils.isNotBlank(lOrderItem.getLog_level()) && lOrderItem.getLog_level()
-											.equalsIgnoreCase(WorkflowConstants.CONSUMABLE_UNIT)) {
-										String lConsumableUnitQuery = "select consumable_unit_data_id, slot from consumable_unit_data where contract_number = ? and "
-												+ "order_item_id = ? and consignee_arx_id = ? and is_active = ?";
-										List<String> lConsumableUnitQueryParams = new ArrayList<>();
-										lConsumableUnitQueryParams.add(lOrder.getContract().getNumber());
-										lConsumableUnitQueryParams.add(lOrderItem.getItemId());
-										lConsumableUnitQueryParams.add(consigneeRow.getArx_user_id());
-										lConsumableUnitQueryParams.add("true");
-
-										LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
-										List<HashMap<String, Object>> lConsumableUnitDataList = lDataAccessObject
-												.fetchValues(lConsumableUnitQuery, lConsumableUnitQueryParams);
-										if (StringUtils.isNotEmpty(lConsumableUnitDataList)) {
-											for (HashMap<String, Object> lConsumableUnitDataMap : lConsumableUnitDataList) {
-												ServiceLog serviceLog = new ServiceLog();
-												serviceLog.setContract_number(lOrder.getContract().getNumber());
-												serviceLog.setOrder_item_id(shipmentItemRow.getOrder_item_id());
-												serviceLog.setConsignee_arx_id(consigneeRow.getArx_user_id());
-												serviceLog.setStart_date(lLogCycleStartDate);
-												serviceLog.setEnd_date(lLogCycleEndDate);
-												JsonElement lSellerEnteredData = new JsonParser()
-														.parse(JSONUtility
-																.getSellerEnteredDataFromLogParams(
-																		lOrderItem.getLog_params().toString(),
-																		lOrderItem.getLog_level(),
-																		lOrderItem.getQuantity(), lLogCycleStartDate)
-																.toString());
-												serviceLog.setSeller_entered_data(lSellerEnteredData);
-												serviceLog.setConsignee_approved_data(lSellerEnteredData);
-												serviceLog.setWfStage("New");
-												serviceLog.setWfStatus("New");
-												serviceLog.setLogging_frequency_value(
-														lOrderItem.getFrequency().getLogging().getValue());
-												serviceLog.setLogging_frequency_unit(
-														lOrderItem.getFrequency().getLogging().getUnit());
-												serviceLog.setAggregate_cycle_id(aggregareCycleId);
-												serviceLog.setConsumable_unit_id(lConsumableUnitDataMap
-														.get("consumable_unit_data_id").toString());
-												serviceLog.setSlot_id(lConsumableUnitDataMap.get("slot").toString());
-												serviceLog.setNextCreated(isNextLogCreated);
-
-												JSONObject lResponseServiceLogCycle = lOrderService
-														.createServiceLog(serviceLog);
-												isSuccess = JSONUtility.isSuccessResponse(lResponseServiceLogCycle);
-											}
-										} else {
-											lTransactionManager.rollback();
-										}
-									} else {
-										ServiceLog serviceLog = new ServiceLog();
-										serviceLog.setContract_number(lOrder.getContract().getNumber());
-										serviceLog.setOrder_item_id(shipmentItemRow.getOrder_item_id());
-										serviceLog.setConsignee_arx_id(consigneeRow.getArx_user_id());
-										serviceLog.setStart_date(lLogCycleStartDate);
-										serviceLog.setEnd_date(lLogCycleEndDate);
-										serviceLog.setLogging_frequency_value(
-												lOrderItem.getFrequency().getLogging().getValue());
-										serviceLog.setLogging_frequency_unit(
-												lOrderItem.getFrequency().getLogging().getUnit());
-										serviceLog.setAggregate_cycle_id(aggregareCycleId);
-										serviceLog.setWfStage("New");
-										serviceLog.setWfStatus("New");
-										JSONObject lSellerData = JSONUtility.getSellerEnteredDataFromLogParams(
-												lOrderItem.getLog_params().toString(), lOrderItem.getLog_level(),
-												lOrderItem.getQuantity(), lLogCycleStartDate);
-										if (lSellerData != null) {
-											JsonElement lSellerEnteredData = new JsonParser()
-													.parse(lSellerData.toString());
-											serviceLog.setSeller_entered_data(lSellerEnteredData);
-											serviceLog.setConsignee_approved_data(lSellerEnteredData);
-										}
-										serviceLog.setNextCreated(isNextLogCreated);
-
-										JSONObject lResponseServiceLogCycle = lOrderService
-												.createServiceLog(serviceLog);
-										isSuccess = JSONUtility.isSuccessResponse(lResponseServiceLogCycle);
-									}*/
-
-//									if (isSuccess) {
 										// update order item
 										lOrderItem.setServiceStarted(true);
 										lOrderItem.setContractNumber(lOrder.getContract().getNumber());
@@ -333,7 +244,6 @@ public class StartNewService extends HttpServlet {
 										//commit transaction
 										lTransactionManager.commit();
 										lConnection.close();
-//									}
 								}
 							}
 						}

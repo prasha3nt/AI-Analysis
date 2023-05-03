@@ -37,14 +37,11 @@ public class DBResourceUtil {
 			if (pObj instanceof java.sql.Connection) {
 				if (!((java.sql.Connection) pObj).isClosed())
 					((java.sql.Connection) pObj).close();
-				// if(mLog.isDebugEnabled()) mLog.debug("Connection Closed " + pObj);
 			} else if (pObj instanceof java.sql.Statement) {
 				/* PrepareStatement is subtype of statement */
 				((java.sql.Statement) pObj).close();
-				// if(mLog.isDebugEnabled()) mLog.debug("Statement Closed " + pObj);
 			} else if (pObj instanceof java.sql.ResultSet) {
 				((java.sql.ResultSet) pObj).close();
-				// if(mLog.isDebugEnabled()) mLog.debug("ResultSet Closed " + pObj);
 			}
 		} catch (Exception e) {
 			logger.fatal("Exception while closing resource in DBResourceUtil", e);
@@ -89,27 +86,6 @@ public class DBResourceUtil {
 		lLogStmt.append(lTempStr);
 		return lLogStmt.toString();
 	}
-	// 1.1 Begin
-	/*
-	 * public static final void closeResource(Object pObj, boolean pStatus) {
-	 * if(pObj == null){ return; } try{
-	 * 
-	 * if(PropertiesReader.getProperty(OWConstants.EJB_ENABLE).equalsIgnoreCase("N")
-	 * ) { if( pStatus == true ) ((Connection)pObj).commit(); else
-	 * ((Connection)pObj).rollback(); }
-	 * 
-	 * ((Connection)pObj).close(); } catch(Exception e){
-	 * mLog.fatal("Exception while closing resource in DBResourceUtil",e); } }
-	 */
-	/*
-	 * public static final void closeResource(Object pObj, boolean pError, boolean
-	 * pEjb) { mLog.debug("Inside closeResource pError = "+ pError + " pEjb = "+
-	 * pEjb); if(pObj == null){ return; } try{ if(!pEjb ) { if(pError)
-	 * ((Connection)pObj).rollback(); else ((Connection)pObj).commit();
-	 * 
-	 * } ((Connection)pObj).close(); } catch(Exception e){
-	 * mLog.fatal("Exception while closing resource in DBResourceUtil",e); } }
-	 */
 
 	public static final void setTransactionStatus(Connection pCon, EJBContext pSessionContext, boolean isError) {
 		logger.debug("pSessionContext = " + pSessionContext + "  isError = " + isError + " pCon =" + pCon);
@@ -146,7 +122,7 @@ public class DBResourceUtil {
 	}
 
 	public static BigDecimal getNextSequenceId(Connection connection, String sequenceName)
-			throws SQLException, Exception {
+			throws Exception {
 		StringBuffer lReqIdBuff;
 		ResultSet lRst = null;
 		Statement stmt = null;
@@ -165,22 +141,17 @@ public class DBResourceUtil {
 				lSeqId = lRst.getBigDecimal(1);
 			}
 			logger.debug("lSeqId: " + lSeqId);
-		} catch (SQLException e) {
-			throw e;
 		} catch (Exception e) {
 			throw e;
 		} finally {
-			try {
-				closeResource(lRst);
-				closeResource(stmt);
-			} catch (Exception e) {
-			}
+			closeResource(lRst);
+			closeResource(stmt);
 		}
 		return lSeqId;
 	}
 
 	public static BigDecimal getRefNoAsJulianDate(Connection connection, String sequenceName)
-			throws SQLException, Exception {
+			throws Exception {
 		StringBuffer lReqIdBuff;
 		ResultSet lRst = null;
 		Statement stmt = null;
@@ -201,16 +172,11 @@ public class DBResourceUtil {
 				lSeqId = lRst.getBigDecimal(1);
 			}
 			logger.debug("getRefNoAsJulianDate ref id: " + lSeqId);
-		} catch (SQLException e) {
-			throw e;
 		} catch (Exception e) {
 			throw e;
 		} finally {
-			try {
-				DBResourceUtil.closeResource(lRst);
-				DBResourceUtil.closeResource(stmt);
-			} catch (Exception e) {
-			}
+			DBResourceUtil.closeResource(lRst);
+			DBResourceUtil.closeResource(stmt);
 		}
 		return lSeqId;
 	}

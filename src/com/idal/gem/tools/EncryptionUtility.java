@@ -11,6 +11,7 @@ package com.idal.gem.tools;
 import java.io.UnsupportedEncodingException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Random;
 
@@ -141,7 +142,6 @@ public class EncryptionUtility {
 
 	public static String removeSpecialChar(String message) {
 		if (message != null) {
-			// $contName = html_entity_decode(message);
 			message = message.replace("-", " ");
 			message = message.replace("&#x29;", " ");
 			message = message.replace("&#x28;", " ");
@@ -169,10 +169,10 @@ public class EncryptionUtility {
 		return message;
 	}
 
-	public static String randomStr(String startStr) {
+	public static String randomStr(String startStr) throws NoSuchAlgorithmException {
 		char[] characters = "abcdefghijklmnopqrstuvwxyz0123456789".toCharArray();
 		final int lenth = characters.length - 1;
-		Random r = new Random();
+		Random r = SecureRandom.getInstanceStrong();
 		String str = startStr;
 		for (int i = 0; i < 50; i++) {
 			int nextInt = r.nextInt(lenth);

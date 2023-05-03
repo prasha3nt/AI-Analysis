@@ -80,7 +80,7 @@ public final class PNREncoder
 		for (int i = 0; i < numChars; i++)
 		{
 			currVal = ENCODE_CHARS.indexOf(encodedValue.charAt(i));
-			retVal += currVal * (long) Math.pow(ENCODE_LENGTH, numChars - 1 - i);
+			retVal += currVal * (long) Math.pow(ENCODE_LENGTH, (double)numChars - 1 - i);
 		}
 		return retVal;
 	}

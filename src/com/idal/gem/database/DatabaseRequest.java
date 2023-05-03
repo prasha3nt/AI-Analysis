@@ -298,16 +298,16 @@ public class DatabaseRequest {
 					int val = ((Integer) o).intValue();
 					pStatement.setInt(i + 1, val);
 				} else if (o instanceof Long) {
-					Long l = ((Long) o).longValue();
+					Long l = ((Long) o);
 					pStatement.setLong(i + 1, l);
 				} else if (o instanceof Double) {
-					Double d = ((Double) o).doubleValue();
+					Double d = ((Double) o);
 					pStatement.setDouble(i + 1, d);
 				} else if (o instanceof Float) {
-					Float f = ((Float) o).floatValue();
+					Float f = ((Float) o);
 					pStatement.setFloat(i + 1, f);
 				} else if (o instanceof Character) {
-					Character c = ((Character) o).charValue();
+					Character c = ((Character) o);
 					pStatement.setString(i + 1, c.toString());
 				} else if (o instanceof java.sql.Date) {
 					pStatement.setDate(i + 1, (java.sql.Date) o);
