@@ -6981,7 +6981,7 @@ public class OrderServiceImpl implements IOrderService {
 			}
 		}
 		try {
-			String lTransactionCutChargeLimit = ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT");
+			String lTransactionCutChargeLimit = ConfigReader.getProperty("transactionCutChargeLimit");
 			if (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == -1) {
 				if (response.equals("Y")) {
 					lDbOrder.setRejectionReason(
