@@ -21,6 +21,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -85,7 +86,7 @@ public class RouteOrder extends HttpServlet {
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery, lQueryParam);
 			IOrderService orderServiceImpl = new OrderServiceImpl();
 			Order lOrder = null;			
-			if (lDataList != null && !lDataList.isEmpty()) {
+			if (CollectionUtils.isNotEmpty(lDataList)) {
 				String lContractNumber = null;
 				LoggerUtility.printDebugLog(LOGGER, "No of orders to be Routed : %d", lDataList.size());
 				for (int i = 0; i < lDataList.size(); i++) {

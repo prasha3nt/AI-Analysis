@@ -1596,9 +1596,8 @@ public class OrderService {
 
 		LoggerUtility.printDebugLog(LOGGER, "Entering in updateTdsCertificatePath with value : %s", pRequestData);
 
-		JSONObject lResponse = new JSONObject();
 		IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
-		lResponse = lOIOrderServiceHelper.updateTdsCertificatePath(pRequestData);
+		JSONObject lResponse = lOIOrderServiceHelper.updateTdsCertificatePath(pRequestData);
 
 		LoggerUtility.printDebugLog(LOGGER, "leaving updateTdsCertificatePath with response: %s", lResponse);
 
