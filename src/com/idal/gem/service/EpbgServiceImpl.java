@@ -1815,9 +1815,17 @@ public class EpbgServiceImpl implements IEpbgService {
 											.add(new BigDecimal(lOrderTcDetails.get("TRANSACTION_SGST").toString()))
 											.add(new BigDecimal(lOrderTcDetails.get("TRANSACTION_IGST").toString()))
 											.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
-							lLedgerDetailJson.put("transaction_charge",
-									new BigDecimal(lOrderTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString())
-											.toString());
+							if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
+								lLedgerDetailJson.put("transaction_charge",
+										new BigDecimal(lOrderTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString())
+												.subtract(lTdsAmount).toString());
+								lTotalAmount = lTotalAmount.subtract(lTdsAmount).setScale(2,
+										BigDecimal.ROUND_HALF_EVEN);
+							} else {
+								lLedgerDetailJson.put("transaction_charge",
+										new BigDecimal(lOrderTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString())
+												.toString());
+							}
 							lLedgerDetailJson.put("tdsAmount", lTdsAmount);
 							lLedgerDetailList.add(lLedgerDetailJson);
 							lCount++;
@@ -1849,7 +1857,7 @@ public class EpbgServiceImpl implements IEpbgService {
 							lLedgerDetailJson.put("transaction_charge",
 									new BigDecimal(lSellerAmcDetails.get("TOTAL_TRANSACTION_CHARGE").toString())
 											.toString());
-							lLedgerDetailJson.put("tdsAmount", lTdsAmount);
+							lLedgerDetailJson.put("tdsAmount", "0.00");
 							lLedgerDetailList.add(lLedgerDetailJson);
 							lCount++;
 							lTotalAmount = lTotalAmount
