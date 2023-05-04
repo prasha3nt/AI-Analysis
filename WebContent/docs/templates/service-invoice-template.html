@@ -286,8 +286,8 @@
 				<!-- GEMFMT-2627 starts -->
 				<table class='table-with-border'  cellpadding='2' style='margin-bottom: 20px !important;border:1px solid black !important;width:100% !important;'>
 						<tr style="border:1px solid black !important;">
-							<th style="width:20% !important; border:1px solid black !important;padding:5px !important;">Delivery Instruction</th>
-							<td style="border:1px solid black !important;padding:5px !important;">
+							<th style="width:15%; border:1px solid black;padding:5px;">Delivery Instruction</th>
+							<td style="width:85%; border:1px solid black;padding:5px;">
 							${invoiceTemplate.deliveryInstructions}</td>
 						</tr>
 				</table>
@@ -297,7 +297,7 @@
 				</tr>
 				<tr>
 					<td>
-						<table class='table-with-border' cellpadding='4' style="border:1px solid black !important;width:100% !important;">
+						<table class='table-with-border' cellpadding='4' style="border:1px solid black !important;width:100% !important;table-layout: fixed;word-wrap: break-word;">
 							<#list itemList as item>
 							<!--GEMFMT-1787 starts-->
 								<#if invoiceTemplate.isUberInvoice>
