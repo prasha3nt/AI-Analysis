@@ -139,5 +139,5 @@ public interface IOrderService {
 			throws SystemException;
 
 	public JSONObject getContractPreview(String pOrderNumber);
-	public JSONObject UpdateAndRouteOrder(Order pOrder) throws SystemException, JSONException;
+	public JSONObject updateAndRouteOrder(Order pOrder) throws SystemException, JSONException;
 }
