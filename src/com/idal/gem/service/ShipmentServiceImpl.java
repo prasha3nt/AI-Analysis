@@ -811,9 +811,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 						}
 
 						if (pShipment.getShipment_items().get(i).getFreight() != null
-								&& pShipment.getShipment_items().get(i).getFreight().getValue() != null
+								&& (pShipment.getShipment_items().get(i).getFreight().getValue() != null
 								|| pShipment.getShipment_items().get(i).getFreight().getValue()
-										.compareTo(new BigDecimal(0)) == 1) {
+										.compareTo(new BigDecimal(0)) == 1)) {
 							shipmentItemTotalValue = shipmentItemTotalValue
 									.add(pShipment.getShipment_items().get(i).getFreight().getTotalValue());
 						}
