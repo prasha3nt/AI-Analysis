@@ -1140,7 +1140,7 @@
 	<query name="select_additional_details_by_contract_number_by_order_item_id">
 	<![CDATA[
 		select s.additional_details, s.shipment_number from shipment s inner join shipmentitem si on si.shipment_number = s.shipment_number where s.contract_number = ?
-		 and s.consignee_arx_id = ? and s.parentShipmentNumber != '-1' and si.orderitem_id in (
+		 and s.consignee_arx_id = ? and s.parentShipmentNumber != '-1' and si.order_item_id in (
 	]]>
 	</query>
 	</queries>
