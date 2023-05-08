@@ -112,6 +112,9 @@ public class Order extends WFEntity {
 	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 	//GEMFMT-1787
 	private boolean isUberInvoice = false;
+	@SerializedName("delivery_instructions")
+	private String deliveryInstructions;
+	
 	public int getDdoId() {
 		return ddoId;
 	}
@@ -780,6 +783,14 @@ public class Order extends WFEntity {
 			}
 		}
 		return str.toString();
+	}
+
+	public String getDeliveryInstructions() {
+		return deliveryInstructions;
+	}
+
+	public void setDeliveryInstructions(String deliveryInstructions) {
+		this.deliveryInstructions = deliveryInstructions;
 	}
 
 	@Override

@@ -436,6 +436,15 @@ public class OrderServiceImpl implements IOrderService {
 			 * END changes for GEMFMT-2259 - buyer/ consignee details under bill to section
 			 * of the invoice
 			 */
+			
+			// GEMFMT-2627 starts
+			String lDeliveryInstructions = LiteralConstants.NA;
+			if (StringUtils.isNotBlank(pOrder.getDeliveryInstructions())) {
+				lDeliveryInstructions = pOrder.getDeliveryInstructions();
+			}
+			lAdditionalDetails.put("delivery_instructions", lDeliveryInstructions);
+			// GEMFMT-2627 ends
+			
 			lOrderParamList.add(lAdditionalDetails.toString());
 			// aditional Details related to spliting
 

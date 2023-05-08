@@ -83,6 +83,7 @@ public class LiteralConstants {
 	public static final String FOUR = "4";
 	public static final String  ERRORMESSAGE= "errorMessage";
 	public static final String PAYMENT_STATUS= "payment_status";
+	public static final String NA= "NA";
 	
 	private LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
