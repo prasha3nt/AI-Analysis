@@ -650,8 +650,6 @@ public class GenerateInvoice implements IWorkflowEvent {
 		String pattern = WorkflowConstants.DATE_PATTERN;
 		JSONObject lBillingAddress = null;
 		JSONObject lAccountDetails = null;
-		//GEMFMT-2627
-		JSONObject lOrderAdditionalDetails = null;
 		try {
 			lBillingAddress = new JSONObject(pShipment.getBillingAddress());
 			lAccountDetails = new JSONObject(pShipment.getAccountDetails());
@@ -770,16 +768,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 			invoiceTemplateJson.put("place_of_supply_state", pShipment.getPlaceOfSupplyState());
 			invoiceTemplateJson.put("pos_gstin", pShipment.getPos_Gstin());
 			invoiceTemplateJson.put("supply_type", pShipment.getSupplyType());
-			//GEMFMT-2627 starts
-			String lDeliveryInstructions = LiteralConstants.NA;
-			if (StringUtils.isNotBlank(pOrder.getAdditionalDetails())) {
-				lOrderAdditionalDetails = new JSONObject(pOrder.getAdditionalDetails());
-				if (StringUtils.isNotBlank(lOrderAdditionalDetails.optString("delivery_instructions"))) {
-					lDeliveryInstructions = lOrderAdditionalDetails.optString("delivery_instructions");
-				}
-			}
-			invoiceTemplateJson.put("deliveryInstructions", lDeliveryInstructions);
-			//GEMFMT-2627 ends
+			
 			List lAddOnsList = new ArrayList<>();
 			List itemList = new ArrayList<>();
 			JSONObject itemJson = null;
