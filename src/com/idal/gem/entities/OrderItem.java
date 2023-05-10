@@ -130,6 +130,10 @@ public class OrderItem extends Entity {
 	//GEMFMT-2279 STARTS
 	private JSONArray bidAddonDisplay;
 	//GEMFMT-2279 END
+	//uber
+	@SerializedName("is_spot_hiring_item")
+	private boolean isSpotHiringItem = false;
+	//uber
 	
 	
 	public TenderGstData getTenderGstData() {
@@ -792,7 +796,13 @@ public class OrderItem extends Entity {
 		this.bidAddonDisplay = bidAddonDisplay;
 	}
 	//GEMFMT-2279 changes END
+	public boolean isSpotHiringItem() {
+		return isSpotHiringItem;
+	}
 
+	public void setSpotHiringItem(boolean isSpotHiringItem) {
+		this.isSpotHiringItem = isSpotHiringItem;
+	}
 
 	@Override
 	public String toString() {

@@ -171,9 +171,7 @@ public class OrderAccepted implements IWorkflowEvent {
 						int[] numberOfitems = lmDataAccessObject.batchExecution(lUpdateOrderQuery, itemDataAsArgumentList);
 						if (logger.isDebugEnabled())
 							logger.debug("Rollback the orders from WFSC to WFSP : noOfRowUpdated : " + numberOfitems);
-					}
-					//int noOfRowUpdated = lmDataAccessObject.executeUpdate(lUpdateOrderQuery, lUpdateQueryParam);
-					
+					}					
 				} catch (Exception ex) {
 					throw new SystemException("1222", ex);
 				}

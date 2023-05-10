@@ -30,6 +30,7 @@ import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.FileUtility;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.QRCodeUtility;
 import com.idal.gem.tools.StringUtils;
 import com.polaris.tools.LMDataAccessObject;
@@ -42,13 +43,11 @@ import com.polaris.tools.LMDataAccessObject;
  *
  */
 public class GeneratePaymentReceipt implements IWorkflowEvent {
-	private static final Logger logger = LogManager.getLogger(GeneratePaymentReceipt.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(GeneratePaymentReceipt.class.getName());
 
 	@Override
 	public void execute(WFEntity pEntity) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in GeneratePaymentReceipt execute :: WFEntity Details :: " + pEntity.getWfAction());
-		}
+		LoggerUtility.printDebugLog(LOGGER,"Entering in GeneratePaymentReceipt execute :: WFEntity Details :: %s", pEntity.getWfAction());
 		try {
 			Order lOrder = (Order) pEntity;
 			String wfAction = lOrder.getWfAction();
@@ -94,12 +93,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						lQRCodeText.append(lQrCode);
 						String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
 						String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-					/*
-					 * Calendar calendar = new GregorianCalendar();
-					 * calendar.setTime(pShipment.getInvoiceDate());
-					 */
 						int lYear = Calendar.getInstance().get(Calendar.YEAR);
-						//String year = String.valueOf(calendar.get(Calendar.YEAR));
 						String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
 						String lQRCodeFileName = lPaymentId;
 						String lQRCodeFileType = "png";
@@ -135,7 +129,6 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lInvoiceTemplatePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_TEMPLATE_PATH");
 				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
 				String lInvoiceStoragePath = basePath+year+lPdfstorepath;				
 				lInvoiceStoragePath = lInvoiceStoragePath + year + File.separator + month + File.separator + day
 						+ File.separator;
@@ -182,7 +175,6 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						lCESS = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					//	lTotalTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);	
 						if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
 							lTotalTransactionCharge = new BigDecimal(
 									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
@@ -277,9 +269,9 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("ackNo", lAckNumber);
 				invoiceTemplateJson.put("irnNo", lIrnNumber);
 				invoiceTemplateJson.put("ackDate", lAckDate);
-				invoiceTemplateJson.put("grandTotal", lGrandTotal);				
-				if (logger.isDebugEnabled())
-					logger.debug("invoiceTemplateJson : " + invoiceTemplateJson.toString());
+				invoiceTemplateJson.put("grandTotal", lGrandTotal);
+				invoiceTemplateJson.put("is_oem_invoice", false);
+				LoggerUtility.printDebugLog(LOGGER, "invoiceTemplateJson : %s", invoiceTemplateJson);
 				Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
 

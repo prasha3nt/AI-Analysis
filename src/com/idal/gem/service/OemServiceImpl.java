@@ -699,7 +699,7 @@ public class OemServiceImpl implements IOemService {
 					lPayload.put("order_id", lOemSubscriptionDetailsId);
 					lPayload.put("buyer_id", lArxId);
 					// CCAvenue
-					lPayload.put("billing_name", "");// lOrder.getSeller().getOrganizationName());//need to discuss
+					lPayload.put("billing_name", "");
 														// //TODO
 					lPayload.put("billing_address",
 							lAddressJson.optString("flatDoorBlock", "") + lAddressJson.optString("building", "")
@@ -714,7 +714,6 @@ public class OemServiceImpl implements IOemService {
 					// CCAvenue
 					lPayload.put("request_type", "OF");
 					lPayload.put("seller_name", lAddressJson.optString("name", ""));
-					// lPayload.put("request_ip","-");
 					lRequestData.put("payload", lPayload);
 					String lInsertPaymentTransactionQuery = QueryHelper.getQueryByName("insert_oem_payment_transaction");
 					List lPaymentTransactionParamList = new ArrayList();
@@ -948,7 +947,6 @@ public class OemServiceImpl implements IOemService {
 
 			WorkflowService lWFservice = WorkflowService.getInstance();
 			lWFservice.route(pOemSubscriptionDetails);
-			// updateOemSubscriptionDetailsTableAudit(lDBOemSubscriptionDetails);
 			response = updateOemSubscriptionDetails(pOemSubscriptionDetails);
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			response.put(WorkflowConstants.RESPONSE_MESSAGE, "OemSubscriptionDetails modified successfully");
@@ -1223,7 +1221,6 @@ public class OemServiceImpl implements IOemService {
 				String lPdfStorePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				// int lYear = Calendar.getInstance().get(Calendar.YEAR);
 				String lPaymentId = lOemSubscriptionDetails.getPaymentId();
 
 				String lQuery = "select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM OEM_PAYMENT_TRANSACTION where PAYMENT_ID = ?";

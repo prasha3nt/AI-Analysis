@@ -8,12 +8,10 @@
  */
 package com.idal.gem.interfaces;
 
-import java.math.BigDecimal;
 import java.text.ParseException;
 
 import javax.ws.rs.core.Response;
 
-import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 

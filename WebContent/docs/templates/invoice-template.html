@@ -339,9 +339,19 @@
 					</td>
 				</tr>
 			</#if>
+			<!-- GEMFMT-2627 starts -->
 			<tr>
-				<td colspan='2'></td>
+				<td colspan='2'>
+					<table class='table-with-border'  cellpadding='2' style='margin-bottom: 20px !important;border:1px solid black !important;width:100% !important;'>
+						<tr style="border:1px solid black !important;">
+							<td style="width:20%; border:1px solid black;padding:5px;"><strong>Delivery Instruction</strong></td>
+							<td style="width:80%; border:1px solid black;padding:5px;">
+							${invoiceTemplate.deliveryInstructions}</td>
+						</tr>
+					</table>
+				</td>
 			</tr>
+			<!-- GEMFMT-2627 ends -->
 			<tr>
 				<td>
 					<table class='table-with-border' cellpadding='4' style="border:1px solid black !important;width:100% !important;table-layout: fixed;word-wrap: break-word;">

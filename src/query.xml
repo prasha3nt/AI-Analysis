@@ -96,7 +96,7 @@
 		G.dispatchedQty as shipmentItemDispatchedQty,G.acceptedQty as shipmentItemAcceptedQty,G.rejectedQty as shipmentItemRejectedQty,G.receivedQty as shipmentReceivedQty,
 		F.additional_details as shipment_additional_details,G.additional_details as shipmentitem_additional_details,
 		F.service_accepted_data as shipment_service_accepted_data,G.service_accepted_data as shipment_item_service_accepted_data,
-		A.additional_details as order_additional_details, B.additional_details AS orderitem_additional_details,A.order_source as order_source,B.railway_extra_params as orderitem_railway_extra_params  
+		A.additional_details as order_additional_details, B.additional_details AS orderitem_additional_details,A.order_source as order_source,B.railway_extra_params as orderitem_railway_extra_params, D.is_cpse as seller_cpse, C.is_cpse as buyer_cpse  
 		from `order` A 
 		INNER JOIN orderItem B ON A.contract_number = B.contract_number 
 		INNER JOIN buyer C ON A.contract_number = C.contract_number 
@@ -555,11 +555,6 @@
 	<query name="select_aggregate_cycle_count_by_billing_cycle">
 	<![CDATA[
 		SELECT COUNT(1) AS totalNoOfRecords FROM `service_aggregate_cycle` WHERE billing_cycle_id = ? AND wfStatus in (?,?) and is_active = 'Y'
-	]]>
-	</query>
-	<query name="select_additional_details_by_contract_number">
-	<![CDATA[
-		select additional_details, shipment_number FROM shipment where contract_number = ? and consignee_arx_id = ? and parentShipmentNumber != '-1'
 	]]>
 	</query>
 	<query name="select_service_accepted_data_by_shipment_number">
@@ -1140,6 +1135,12 @@
 	<query name = "select_oem_subscription_details_by_arx_id">
 	<![CDATA[
 			select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID  where TRANSACTION_STATUS= ? and arx_seller_id= ? limit 5;
+	]]>
+	</query>
+	<query name="select_additional_details_by_contract_number_by_order_item_id">
+	<![CDATA[
+		select s.additional_details, s.shipment_number from shipment s inner join shipmentitem si on si.shipment_number = s.shipment_number where s.contract_number = ?
+		 and s.consignee_arx_id = ? and s.parentShipmentNumber != '-1' and si.order_item_id in (
 	]]>
 	</query>
 	<query name="insert_ot_payment_transaction">

@@ -381,7 +381,9 @@ public class OrderService {
 		} catch (Exception exception) {
 			LOGGER.fatal("exception in Create Service Log Service Class :: " + exception);
 			try {
+				if(lServiceLog != null) {
 				lResponse.put("Service Log id", lServiceLog.getService_log_id());
+				}
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Failure in sercice log creation");
 			} catch (JSONException e) {
@@ -1109,8 +1111,7 @@ public class OrderService {
 	public Response generatePaymentReciptPDF(@PathParam("contractNumber") String contractNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in generatePaymentReciptPDF for %s", contractNumber);
 		IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
-		Response lResponse = lOrderServiceHelper.generatePaymentReciptPDF(contractNumber);
-		return lResponse;
+		return lOrderServiceHelper.generatePaymentReciptPDF(contractNumber);
 	}
 
 	@POST
@@ -1173,8 +1174,7 @@ public class OrderService {
 	@POST
 	@Path("/cancelOrderPayment")
 	public String cancelOrderPayment(String pOrderDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in cancelOrderPayment : cancelOrderPayment : " + pOrderDetails);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in cancelOrderPayment : cancelOrderPayment : %s", pOrderDetails);
 
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pOrderDetails)) {
@@ -1194,9 +1194,7 @@ public class OrderService {
 			}
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving cancelOrderPayment : lResponse : " + lResponse);
-
+		LoggerUtility.printDebugLog(LOGGER, "Leaving cancelOrderPayment : lResponse : %s", lResponse);
 		return lResponse.toString();
 	}
 
@@ -1204,9 +1202,7 @@ public class OrderService {
 	@Produces("application/pdf")
 	@Path("/bidepbgpdf/{contractNumber}")
 	public Response getBidEpbgPdf(@PathParam("contractNumber") String pContractNumber) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getBidEpbgPdf : contractNumber : " + pContractNumber);
-
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getBidEpbgPdf : contractNumber : %s", pContractNumber);
 		try {
 			IEpbgService iEpbgService = new EpbgServiceImpl();
 			return iEpbgService.getBidEpbgPdf(pContractNumber);
@@ -1220,9 +1216,7 @@ public class OrderService {
 	@POST
 	@Path("/getOrderMeta")
 	public String getOrderMeta(String pInputPayload) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOrderMeta in service class with input ::" + pInputPayload);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOrderMeta in service class with input :: %s", pInputPayload);
 		JSONObject lResponse = new JSONObject();
 		try {
 			if (pInputPayload != null) {
@@ -1234,7 +1228,7 @@ public class OrderService {
 				LOGGER.fatal("Invalid input for getOrderMeta for contract number :: ", pInputPayload);
 			}
 		} catch (JSONException jsonException) {
-			LOGGER.fatal("JOSNO Exception in getOrderMeta for contract number::", pInputPayload, jsonException);
+			LOGGER.fatal("JSON Exception in getOrderMeta for contract number::", pInputPayload, jsonException);
 		}
 		return lResponse.toString();
 	}
@@ -1242,9 +1236,7 @@ public class OrderService {
 	@POST
 	@Path("/getContractPreview")
 	public String getContractPreview(String pOrderNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getContractPreview : pOrderNumber : " + pOrderNumber);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getContractPreview : pOrderNumber : %s", pOrderNumber);
 		JSONObject lResponse = new JSONObject();
 		try {
 			IOrderService lIOrderService = new OrderServiceImpl();
@@ -1258,10 +1250,8 @@ public class OrderService {
 	@POST
 	@Path("/uploadLogSheet")
 	public String uploadLogSheetData(String pServiceAggregateCycle) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in uploadLogSheetData with input :: %s", pServiceAggregateCycle);
 		JSONObject lResponse = new JSONObject();
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in uploadLogSheetData with input :: " + pServiceAggregateCycle);
-		}
 		try {
 			IServicesService lServicesService = new ServicesServiceImpl();
 			ServiceAggregateCycle lServiceAggregateCycle = (ServiceAggregateCycle) StringUtils
@@ -1277,9 +1267,7 @@ public class OrderService {
 	@Produces({ "application/pdf" })
 	@Path("serviceLogSheet/{aggregatecyclenumber}")
 	public Response getServiceLogSheet(@PathParam("aggregatecyclenumber") String pAggregateCycleNumber) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getServiceLogSheet : " + pAggregateCycleNumber);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getServiceLogSheet : %s", pAggregateCycleNumber);
 		try {
 			IServicesService lServicesService = new ServicesServiceImpl();
 			return lServicesService.getServiceLogSheet(pAggregateCycleNumber);
@@ -1293,9 +1281,8 @@ public class OrderService {
 	@POST
 	@Path("/raiseAmendmentRequest")
 	public String raiseAmendmentRequest(String pAmendmentDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in raiseAmendmentRequest :: pAmendmentDetails :: " + pAmendmentDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in raiseAmendmentRequest :: pAmendmentDetails :: %s", pAmendmentDetails);
+		
 		JSONObject lResponse = new JSONObject();
 		if (pAmendmentDetails != null) {
 			try {
@@ -1311,27 +1298,23 @@ public class OrderService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving raiseAmendmentRequest :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving raiseAmendmentRequest :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/orderAmendmentSellerResponse")
 	public String orderAmendmentSellerResponse(String pOrderNuber) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Enter in orderAmendmentSellerResponse with inpur" + pOrderNuber);
+		LoggerUtility.printDebugLog(LOGGER, "Enter in orderAmendmentSellerResponse with input %s", pOrderNuber);
 		JSONObject lResponse = new JSONObject();
 		try {
-			JSONObject inputJSON = null;
 			if (pOrderNuber != null) {
-				inputJSON = new JSONObject(pOrderNuber);
+				JSONObject inputJSON = new JSONObject(pOrderNuber);
 				if (inputJSON.has("order_id") && inputJSON.has("response")) {
-					String contract_number = inputJSON.getString("order_id");
+					String contractNumber = inputJSON.getString("order_id");
 					String response = inputJSON.getString("response");
 					IOrderServiceHelper orderService = new OrderServiceHelperImpl();
-					lResponse = orderService.orderAmendmentSellerResponse(contract_number, response);
+					lResponse = orderService.orderAmendmentSellerResponse(contractNumber, response);
 				}
 			}
 		} catch (Exception exception) {
@@ -1348,9 +1331,7 @@ public class OrderService {
 	@POST
 	@Path("/raiseAmendmentRequestBySeller")
 	public String raiseAmendmentRequestBySeller(String pAmendmentDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in raiseAmendmentRequestBySeller :: pAmendmentDetails :: " + pAmendmentDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in raiseAmendmentRequestBySeller :: pAmendmentDetails :: %s", pAmendmentDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pAmendmentDetails != null) {
 			try {
@@ -1366,9 +1347,7 @@ public class OrderService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving raiseAmendmentRequestBySeller :: response :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving raiseAmendmentRequestBySeller :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
@@ -1442,9 +1421,8 @@ public class OrderService {
 	@Path("/getQuaterlyTdsDetails")
 	public String getQuaterlyTdsDetails(String pRequestData) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getQuaterlyTdsDetails with value %s", pRequestData);
-		JSONObject lResponse = new JSONObject();
 		IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
-		lResponse = lOIOrderServiceHelper.getQuaterlyTdsDetails(pRequestData);
+		JSONObject lResponse = lOIOrderServiceHelper.getQuaterlyTdsDetails(pRequestData);
 		LoggerUtility.printDebugLog(LOGGER, "leaving getQuaterlyTdsDetails with resposen: %s", lResponse);
 		return lResponse.toString();
 	}
@@ -1453,9 +1431,8 @@ public class OrderService {
 	@Path("/updateTdsCertificatePath")
 	public String updateTdsCertificatePath(String pRequestData) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in updateTdsCertificatePath with value : %s", pRequestData);
-		JSONObject lResponse = new JSONObject();
 		IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
-		lResponse = lOIOrderServiceHelper.updateTdsCertificatePath(pRequestData);
+		JSONObject lResponse = lOIOrderServiceHelper.updateTdsCertificatePath(pRequestData);
 		LoggerUtility.printDebugLog(LOGGER, "leaving updateTdsCertificatePath with response: %s", lResponse);
 		return lResponse.toString();
 	}
@@ -1479,11 +1456,8 @@ public class OrderService {
 	@Path("/getFyTdsDetails")
 	public String getFyTdsDetails(String pRequestData) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getFyTdsDetails with value %s", pRequestData);
-
-		JSONObject lResponse = new JSONObject();
 		IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
-		lResponse = lOIOrderServiceHelper.getFyTdsDetails(pRequestData);
-
+		JSONObject lResponse = lOIOrderServiceHelper.getFyTdsDetails(pRequestData);
 		LoggerUtility.printDebugLog(LOGGER, "leaving getFyTdsDetails with resposen: %s", lResponse);
 		return lResponse.toString();
 	}
@@ -1613,7 +1587,8 @@ public class OrderService {
 	@POST
 	@Path("/updateOrderPaymentStatus")
 	public String updateOrderPaymentStatus(String pOrderPaymentDetails) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in updateOrderPaymentStatus with value: %s", pOrderPaymentDetails);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateOrderPaymentStatus with value: %s",
+				pOrderPaymentDetails);
 		JSONObject lResponse = new JSONObject();
 		try {
 			IOrderService lOrderService = new OrderServiceImpl();
@@ -1628,7 +1603,8 @@ public class OrderService {
 			}
 		}
 		LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService:updateOrderPaymentStatus with response : %s",
-				lResponse.toString());
+				lResponse);
 		return lResponse.toString();
 	}
+	
 }

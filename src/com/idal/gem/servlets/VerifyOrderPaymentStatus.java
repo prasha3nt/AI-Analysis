@@ -126,7 +126,7 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 		String lBillNumber = "";
 		String lStrTransactionDate = "";
 		BigDecimal lTransactionCharge = null;
-		SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-YYYY");
+		SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-yyyy");
 		String lOrderId = "";
 		String lRequestDate = "";
 		JSONObject lJsonData = null;
@@ -246,8 +246,8 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 		String lStrQueryUpdateSuccessTransaction = "update order_payment_transaction set  STATUS_REQUEST_DATE = ? , STATUS_REQUEST_DATA = ? , STATUS_RESPONSE_DATA = ? , PAYMENT_STATUS = ?  where PAYMENT_ID = ?";
 		final List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
-		lOrderPaymentTransactionParamList.add(""); // pRequest.toString()
-		lOrderPaymentTransactionParamList.add(""); // pResponse.toString()
+		lOrderPaymentTransactionParamList.add(""); 
+		lOrderPaymentTransactionParamList.add(""); 
 		lOrderPaymentTransactionParamList.add(pOrderStatus);
 		lOrderPaymentTransactionParamList.add(pPaymentId);
 		return pLmDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction, lOrderPaymentTransactionParamList);

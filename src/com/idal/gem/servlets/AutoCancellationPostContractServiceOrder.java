@@ -60,37 +60,11 @@ public class AutoCancellationPostContractServiceOrder extends HttpServlet {
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in AutoCancellationPostContractServiceOrder Scheduler:");
-		//sendReminderMail();
 		autoCancellationAfterPostContract();
 		LoggerUtility.printDebugLog(LOGGER, "Leaving in AutoCancellationPostContractServiceOrder Scheduler:");
 	}
 	
-	/*private void sendReminderMail() {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in sendReminderMail Scheduler Method:");
-		LMDataAccessObject accessObject = new LMDataAccessObject();
-		try {
-			String lCancellationRequestInitiatedQuery = QueryHelper
-					.getQueryByName("select_cancellation_request_initiated");
-			List<String> queryParams = new ArrayList<>();
-			queryParams.add(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER);
-			queryParams.add(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER);
-			queryParams.add(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES);
-
-			final List<HashMap<String, Object>> orderList = accessObject
-					.fetchValues(lCancellationRequestInitiatedQuery.toString(), queryParams);
-			if (CollectionUtils.isNotEmpty(orderList)) {
-				for (HashMap<String, Object> data : orderList) {
-					String orderNumber = data.get("contract_number").toString();
-					if (!StringUtils.isEmpty(orderNumber))
-						MailNotificationUtility.reminderEmailAfter24HrsFromCancellationRequestInitiated(orderNumber);
-				}
-			}
-		} catch (Exception exception) {
-			LOGGER.fatal("Exception in scheduler AutoCancellationPostContractServiceOrder", exception);
-
-		}
-		LoggerUtility.printDebugLog(LOGGER, "Leaving in sendReminderMail Scheduler Method:");
-	}*/
+	
 	
 	private void autoCancellationAfterPostContract() {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in autoCancellationAfterPostContract Scheduler Method:");
