@@ -169,7 +169,7 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("isNewPaymentStructure", "N");
 				invoiceTemplateJson.put("isTcApplicable", "Y");
 				invoiceTemplateJson.put("isAmcApplicable", "N");
-				invoiceTemplateJson.put("isTdsApplicable", "N");
+				invoiceTemplateJson.put("isTdsApplicable", lTdsAmount.compareTo(BigDecimal.ZERO) == 0 ? "N" : "Y");
 				invoiceTemplateJson.put("tdsAmount", lTdsAmount);
 				invoiceTemplateJson.put("totalTc", lNetTransactionCharge);
 				invoiceTemplateJson.put("amc_fy", DateUtility.getFinancialYearWithoutDate());
@@ -178,7 +178,8 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("irnNo", lIrnNumber);
 				invoiceTemplateJson.put("ackDate", lAckDate);
 				invoiceTemplateJson.put("grandTotal", lGrandTotal);
-				invoiceTemplateJson.put("is_oem_invoice", true);
+				invoiceTemplateJson.put("is_oem_invoice", "true");
+				
 				final Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
 
