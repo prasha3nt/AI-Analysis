@@ -557,11 +557,6 @@
 		SELECT COUNT(1) AS totalNoOfRecords FROM `service_aggregate_cycle` WHERE billing_cycle_id = ? AND wfStatus in (?,?) and is_active = 'Y'
 	]]>
 	</query>
-	<query name="select_additional_details_by_contract_number">
-	<![CDATA[
-		select additional_details, shipment_number FROM shipment where contract_number = ? and consignee_arx_id = ? and parentShipmentNumber != '-1'
-	]]>
-	</query>
 	<query name="select_service_accepted_data_by_shipment_number">
 	<![CDATA[
 		SELECT service_accepted_data FROM shipment WHERE shipment_number = ?
@@ -995,6 +990,12 @@
 	<query name="select_pending_order_payment_transaction">
 	<![CDATA[
 		select payment_id from order_payment_transaction where (transaction_status = ? or transaction_status = ? or transaction_status = ?) and contract_number = ? 	
+	]]>
+	</query>
+	<query name="select_additional_details_by_contract_number_by_order_item_id">
+	<![CDATA[
+		select s.additional_details, s.shipment_number from shipment s inner join shipmentitem si on si.shipment_number = s.shipment_number where s.contract_number = ?
+		 and s.consignee_arx_id = ? and s.parentShipmentNumber != '-1' and si.order_item_id in (
 	]]>
 	</query>
 </queries>
