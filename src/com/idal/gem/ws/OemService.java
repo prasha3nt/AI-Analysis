@@ -46,24 +46,17 @@ public class OemService {
 	@POST
 	@Path("/getOemSubscriptionDetails")
 	public String getOemSubscriptionDetails(String pInputDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getOemSubscriptionDetails : pInputDetails : " + pInputDetails);
-
-		JSONObject lResponse = new JSONObject();
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemSubscriptionDetails : pInputDetails : %s", pInputDetails);
 		IOemService lIOemService = new OemServiceImpl();
-		lResponse = lIOemService.getOemSubscriptionDetails(pInputDetails);
-
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving getOemSubscriptionDetails : lResponse : " + lResponse);
-
+		JSONObject lResponse = lIOemService.getOemSubscriptionDetails(pInputDetails);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getOemSubscriptionDetails : lResponse : %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/getTaxPercentageBySubscription")
 	public String getTaxPercentageBySubscription(String pInputDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getTaxPercentageBySubscription : pInputDetails : " + pInputDetails);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getTaxPercentageBySubscription : pInputDetails : %s", pInputDetails);
 
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pInputDetails)) {
@@ -81,18 +74,14 @@ public class OemService {
 			}
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving getTaxPercentageBySubscription : lResponse : " + lResponse);
-
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getTaxPercentageBySubscription : lResponse : %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/initiateSubscriptionPayment")
 	public String initiateSubscriptionPayment(String pInputDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in initiateSubscriptionPayment : pInputDetails : " + pInputDetails);
-
+		LoggerUtility.printDebugLog(LOGGER, "Entering in initiateSubscriptionPayment : pInputDetails : %s", pInputDetails);
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pInputDetails)) {
 			try {
@@ -109,19 +98,14 @@ public class OemService {
 			}
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving initiateSubscriptionPayment : lResponse : " + lResponse);
-
+		LoggerUtility.printDebugLog(LOGGER, "Leaving initiateSubscriptionPayment : lResponse : %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/updateSubscriptionPaymentStatusByJsonResponse")
 	public String updateSubscriptionPaymentStatusByJsonResponse(String pInputDetails) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug(
-					"Entering in updateSubscriptionPaymentStatusByJsonResponse : pInputDetails : " + pInputDetails);
-
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateSubscriptionPaymentStatusByJsonResponse : pInputDetails : %s", pInputDetails);
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pInputDetails)) {
 			try {
@@ -137,20 +121,14 @@ public class OemService {
 				}
 			}
 		}
-
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving updateSubscriptionPaymentStatusByJsonResponse : lResponse : " + lResponse);
-
+		LoggerUtility.printDebugLog(LOGGER, "Leaving updateSubscriptionPaymentStatusByJsonResponse : lResponse : %s", lResponse);
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/getOemSubscriptionDetailsById")
 	public String getOemSubscriptionDetailsById(String pOemSubscriptionDetails) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOemSubscriptionDetailsById :: pOemSubscriptionDetails :: "
-					+ pOemSubscriptionDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemSubscriptionDetailsById :: pOemSubscriptionDetails :: %s", pOemSubscriptionDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pOemSubscriptionDetails != null) {
 			try {
@@ -188,9 +166,7 @@ public class OemService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Leaving getOemSubscriptionDetailsById : response : " + lResponse.toString());
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getOemSubscriptionDetailsById : response : %s", lResponse.toString());
 		return lResponse.toString();
 	}
 
@@ -198,8 +174,7 @@ public class OemService {
 	@Produces("application/pdf")
 	@Path("/oemsubscriptionpaymentreceipt/{id}")
 	public Response getOemSubscriptionPaymentReceipt(@PathParam("id") String pOemSubscriptionDetailsId) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getOemSubscriptionPaymentReceipt : id : " + pOemSubscriptionDetailsId);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemSubscriptionPaymentReceipt : id : %s", pOemSubscriptionDetailsId);
 
 		try {
 			IOemService lIOemService = new OemServiceImpl();
@@ -214,10 +189,7 @@ public class OemService {
 	@POST
 	@Path("/getOemSubscriptionDetailsByArxId")
 	public String getOemSubscriptionDetailsByArxId(String pOemSubscriptionDetails) throws JSONException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOemSubscriptionDetailsByArxId :: pOemSubscriptionDetails :: "
-					+ pOemSubscriptionDetails);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemSubscriptionDetailsByArxId :: pOemSubscriptionDetails :: %s", pOemSubscriptionDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pOemSubscriptionDetails != null) {
 			IOemService lIOemService = new OemServiceImpl();
@@ -231,22 +203,16 @@ public class OemService {
 			}
 		}
 
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Leaving getOemSubscriptionDetailsByArxId : response : " + lResponse.toString());
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getOemSubscriptionDetailsByArxId : response : %s", lResponse.toString());
 		return lResponse.toString();
 	}
 
 	@POST
 	@Path("/getOemTdsFy")
 	public String getOemTdsFy(String pRequestData) {
-
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemTdsFy with value %s", pRequestData);
-
-		JSONObject lResponse = new JSONObject();
 		IOemService lIOemService = new OemServiceImpl();
-		lResponse = lIOemService.getOemTdsFy(pRequestData);
-
+		JSONObject lResponse = lIOemService.getOemTdsFy(pRequestData);
 		LoggerUtility.printDebugLog(LOGGER, "leaving getOemTdsFy with response: %s", lResponse);
 		return lResponse.toString();
 	}
@@ -254,13 +220,9 @@ public class OemService {
 	@POST
 	@Path("/getOemFyTdsdetails")
 	public String getOemFyTdsdetails(String pRequestData) {
-
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemFyTdsdetails with value %s", pRequestData);
-
-		JSONObject lResponse = new JSONObject();
 		IOemService lIOemService = new OemServiceImpl();
-		lResponse = lIOemService.getOemFyTdsDetails(pRequestData);
-
+		JSONObject lResponse = lIOemService.getOemFyTdsDetails(pRequestData);
 		LoggerUtility.printDebugLog(LOGGER, "leaving getOemUploadTdsdetails with resposen: %s", lResponse);
 		return lResponse.toString();
 	}
@@ -285,12 +247,9 @@ public class OemService {
 	@POST
 	@Path("/getOemSubscriptionDetailsForAdmin")
 	public String getOemSubscriptionDetailsForAdmin(String pRequestData) throws SystemException, JSONException {
-
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemSubscriptionPaymentDetails %s", pRequestData);
-
 		IOemService lIOemService = new OemServiceImpl();
 		JSONObject lResponse = lIOemService.getOemSubscriptionPaymentDetails(pRequestData);
-
 		LoggerUtility.printDebugLog(LOGGER, "leaving getOemSubscriptionPaymentDetails with response: %s", lResponse);
 		return lResponse.toString();
 	}
