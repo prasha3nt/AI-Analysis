@@ -112,6 +112,7 @@ public class Order extends WFEntity {
 	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 	//GEMFMT-1787
 	private boolean isUberInvoice = false;
+	private Date cancellationAcceptanceDate;
 	public int getDdoId() {
 		return ddoId;
 	}
@@ -782,6 +783,13 @@ public class Order extends WFEntity {
 		return str.toString();
 	}
 
+	public Date getCancellationAcceptanceDate() {
+		return cancellationAcceptanceDate;
+	}
+
+	public void setCancellationAcceptanceDate(Date cancellationAcceptanceDate) {
+		this.cancellationAcceptanceDate = cancellationAcceptanceDate;
+	}
 	@Override
 	public String toString() {
 		return "Order [number=" + number + ", confirmed_at=" + confirmed_at + ", status=" + status + ", email=" + email
@@ -817,7 +825,8 @@ public class Order extends WFEntity {
 				+ showFrieghtItensiveOption + ", isAmendment=" + isAmendment + ", panNumber=" + panNumber
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
 				+ isStatusUpdateTransaction + ", buyerFlag=" + buyerFlag + ", reason=" + reason + ", freightIntesive="
-				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" + isUberInvoice + "]";
+				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" 
+				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate + "]";
 	}
 
 }

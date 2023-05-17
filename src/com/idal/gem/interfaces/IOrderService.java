@@ -110,7 +110,7 @@ public interface IOrderService {
 	public JSONObject orderCancellationBuyerRequest(String pOrderNumber, String pRejectionReason,
 			String pNewContractEndDate, String pInputDetails);
 
-	public JSONObject orderCancellationSellerResponse(String orderNumber, String response, String reason);
+	public JSONObject orderCancellationSellerResponse(String orderNumber, String response, String reason, String sellerRemark);
 
 	public JSONObject approveOrRejectConsumableDataByConsignee(String pContractNumber, String pOrderItemId,
 			String pConsigneeArxId, JSONArray pConsumableData);

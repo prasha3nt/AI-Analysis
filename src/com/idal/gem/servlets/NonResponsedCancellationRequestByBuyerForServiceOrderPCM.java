@@ -17,6 +17,8 @@ import org.apache.logging.log4j.Logger;
 import com.idal.gem.entities.Order;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -59,9 +61,10 @@ public class NonResponsedCancellationRequestByBuyerForServiceOrderPCM extends Ht
 		queryToGetOrders.append("select contract_number from `order` where wfStage = ? ");
 		queryToGetOrders.append("and wfStatus = ? and `offering_type` = 'services' ");
 		queryToGetOrders.append(" and date(cancellation_request_by_buyer_date) >= date(`start_date`) ");
-		queryToGetOrders.append(" and date(cancellation_request_by_buyer_date) < now() - interval ");
+		queryToGetOrders.append(" AND ((cancellation_request_by_buyer_date) < DATE_SUB(NOW(), INTERVAL ");
 		queryToGetOrders.append(pendingTimePeriod);
-		queryToGetOrders.append(" day");
+		queryToGetOrders.append(" Hour)");
+		queryToGetOrders.append(" OR DATE(`end_date`)< Date(NOW()))");
 		List<String> queryParams = new ArrayList<>();
 		queryParams.add("CancellationRequestedByBuyer");
 		queryParams.add("CancellationRequestedByBuyer");
@@ -72,8 +75,8 @@ public class NonResponsedCancellationRequestByBuyerForServiceOrderPCM extends Ht
 				String orderNumber = data.get("contract_number").toString();
 				Order lDbOrder = orderServiceImpl.getOrder(orderNumber);
 				orderServiceImpl.orderCancellationSellerResponse(lDbOrder.getContract().getNumber(), "Y",
-						"epbgAndTransactionChargesIsNotApplicable");
-				// MailNotificationUtility.autoRejectionOfBuyerCancellationRequest(lDbOrder);
+						"epbgAndTransactionChargesIsNotApplicable",WorkflowConstants.WFACTION_NON_RESPONSED_CANCELLATION_BY_SYSTEM_FOR_SERVICE);
+				MailNotificationUtility.autoAcceptOfBuyerCancellationRequest(lDbOrder);
 			}
 		} catch (Exception exception) {
 			logger.fatal("Exception in scheduler NonResponsedCancellationRequestByBuyerForServiceOrder", exception);
