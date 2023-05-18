@@ -3260,6 +3260,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lInputParamas);
 			if (StringUtils.isNotEmpty(lDataList)) {
 				String lServiceExtraParam = null;
+				String lShipmentAcceptedDataQuery = QueryHelper
+						.getQueryByName("select_service_accepted_data_by_shipment_number");
 				for (int i = 0; i < lDataList.size(); i++) {
 					lServiceExtraParam = lDataList.get(i).get("additional_details") == null ? ""
 							: lDataList.get(i).get("additional_details").toString();
@@ -3268,8 +3270,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 								Shipment.class);
 						if (pBillingStartDate.compareTo(lShipment.getBillingStartDate()) == 0
 								&& pBillingEndDate.compareTo(lShipment.getBillingEndDate()) == 0) {
-							String lShipmentAcceptedDataQuery = QueryHelper
-									.getQueryByName("select_service_accepted_data_by_shipment_number");
 							String lShipmentNumber = lDataList.get(i).get("shipment_number").toString();
 							List<String> lshipmentAccptedInputParam = new ArrayList<>();
 							lshipmentAccptedInputParam.add(lShipmentNumber);

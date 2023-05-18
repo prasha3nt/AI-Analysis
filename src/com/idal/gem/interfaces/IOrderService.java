@@ -99,7 +99,7 @@ public interface IOrderService {
 
 	public JSONObject initiateOrderPayment(String pContractNumber, JSONObject pAddress);
 
-	public JSONObject updateOrderPaymentStatus(JSONObject pPaymentResponse);
+	public JSONObject updateOrderPaymentStatus(String pPaymentResponse);
 
 	public void updateOrderItem(OrderItem pOrderItem) throws Exception;
 
