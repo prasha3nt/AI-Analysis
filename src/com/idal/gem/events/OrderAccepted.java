@@ -69,7 +69,8 @@ public class OrderAccepted implements IWorkflowEvent {
 		} else if (pEntity.getWfAction() != null && (pEntity.getWfAction()
 				.equalsIgnoreCase(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_PCM))) {
 			this.cancellationRequestedAcceptedBySeller(pEntity);
-		} else {
+		}
+		else {
 			this.orderAccepted(pEntity);
 		}
 	}
@@ -272,13 +273,26 @@ public class OrderAccepted implements IWorkflowEvent {
 		Order orderFormEntity = (Order) pEntity;
 		String contractNumber = orderFormEntity.getContract().getNumber();
 		String reason = orderFormEntity.getSellerResponseOnCancellationRequest();
+		JSONObject lAdditionalDetails = null;
+		String sellerRemark="";
+		if (!StringUtils.isEmpty(orderFormEntity.getAdditionalDetails())) {
+			try {
+				lAdditionalDetails = new JSONObject(orderFormEntity.getAdditionalDetails());
+				sellerRemark=lAdditionalDetails.optString("seller_remark");
+			} catch (JSONException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
 		JSONObject inputJSON = new JSONObject();
 		try {
 			JSONObject payload = new JSONObject();
 			payload.put("contract_number", contractNumber);
 			payload.put("cancellation_response", "rejected");
 			payload.put("reason", reason);
-
+			if(!StringUtils.isEmpty(sellerRemark)) {
+				payload.put("rejection_remarks", sellerRemark);
+			}
 			inputJSON.put("payload", payload);
 			inputJSON.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
 
