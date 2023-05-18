@@ -179,13 +179,11 @@ public class MailNotificationUtility {
 		}
 		JSONObject payloadData = new JSONObject();
 		try {
-			payloadData.put("buyer_office", pOrder.getBuyer().getOrganizationName());
-			payloadData.put("order_number", pOrder.getContract().getNumber());
-			payloadData.put("order_create_date", pOrder.getCreateOn());
-			payloadData.put("cancellation_date", StringUtils.getDateAsString(new Date()));
-
+			payloadData.put(WorkflowConstants.DB_CONTRACT_NUMBER, pOrder.getContract().getNumber());
+			payloadData.put(WorkflowConstants.REASON, pOrder.getRejectionReason());
+			
 			sendMail(payloadData, getRecipientArray(pOrder, WorkflowConstants.SELLER),
-					WorkflowConstants.ORDER_CANCELLATION_BY_BUYER_WITHOUT_SELLER_CONFIRMATION_EMAIL_EVENT_ID,
+					WorkflowConstants.ORDER_FORCE_CANCELLATION_BY_BUYER_WITHOUT_SELLER_CONFIRMATION_EMAIL_EVENT_ID,
 					WorkflowConstants.ORDER_CANCELLATION_BY_BUYER, pOrder.getContract().getNumber());
 		} catch (JSONException jsonException) {
 
