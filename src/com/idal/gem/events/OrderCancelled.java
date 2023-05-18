@@ -110,6 +110,42 @@ public class OrderCancelled implements IWorkflowEvent {
 		}
 		try {
 			Order lOrder = (Order) pEntity;
+			if(lOrder.getOffering_type().equalsIgnoreCase("services")) {
+				String contractNumber = lOrder.getContract().getNumber();
+				String reason = lOrder.getSellerResponseOnCancellationRequest();
+				JSONObject inputJSON = new JSONObject();
+				try {
+					JSONObject payload = new JSONObject();
+					payload.put("contract_number", contractNumber);
+					payload.put("reason", reason);
+					payload.put("order_status", "rejected");
+					inputJSON.put("payload", payload);
+					inputJSON.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
+
+					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					String url = ConfigReader.getProperty("infi_url_seller_response_on_order_partial_compelte");
+
+					String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+					List<String> queryParams = new ArrayList<String>();
+					queryParams.add(inputJSON.getJSONObject("payload").getString("contract_number"));
+					queryParams.add(url);
+					queryParams.add(inputJSON.toString());
+					queryParams.add("");
+					queryParams.add("NEW");
+					queryParams.add("orderCancel");
+
+					int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams);
+					if (rowInsert < 0) {
+						logger.fatal("No row is inserted for this notification ", queryInsertOrderNotification, queryParams);
+					}
+				} catch (JSONException jsonException) {
+					logger.fatal("Exception while preparejson to send in notification", jsonException);
+				} catch (SystemException systemException) {
+					logger.fatal("Exception while getting property from data base :: ", systemException);
+				} catch (Exception exception) {
+					logger.fatal("Exception while putting data in to ordernotification table : ", exception);
+				}
+			}else {
 			JSONObject lJsonInfiRequest = new JSONObject();
 			lJsonInfiRequest.put("contract_number", lOrder.getContract().getNumber());
 			lJsonInfiRequest.put("reason", lOrder.getRejectionReason());
@@ -146,6 +182,7 @@ public class OrderCancelled implements IWorkflowEvent {
 			if (rowInsert != 1) {
 				throw new SystemException("302", new Throwable());
 			}
+		}
 			Buyer lBuyer = null;
 			IUtlityWS iUtlityWS = new UtilityWsImpl();
 			JSONObject lRequestJson = new JSONObject();

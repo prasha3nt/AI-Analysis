@@ -839,9 +839,9 @@ public class OrderService {
 					String contract_number = inputJSON.getString("contract_number");
 					String response = inputJSON.getString("response");
 					String reason = "";
+					String sellerRemark=inputJSON.optString("sellerRemark", "");
 					IOrderService orderService = new OrderServiceImpl();
-					
-					lResponse = orderService.orderCancellationSellerResponse(contract_number, response, reason);
+					lResponse = orderService.orderCancellationSellerResponse(contract_number, response, reason,sellerRemark);
 				}
 			}
 		}

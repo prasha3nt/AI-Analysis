@@ -114,7 +114,7 @@ public class Order extends WFEntity {
 	private boolean isUberInvoice = false;
 	@SerializedName("delivery_instructions")
 	private String deliveryInstructions;
-	
+	private Date cancellationAcceptanceDate;
 	public int getDdoId() {
 		return ddoId;
 	}
@@ -792,7 +792,13 @@ public class Order extends WFEntity {
 	public void setDeliveryInstructions(String deliveryInstructions) {
 		this.deliveryInstructions = deliveryInstructions;
 	}
+	public Date getCancellationAcceptanceDate() {
+		return cancellationAcceptanceDate;
+	}
 
+	public void setCancellationAcceptanceDate(Date cancellationAcceptanceDate) {
+		this.cancellationAcceptanceDate = cancellationAcceptanceDate;
+	}
 	@Override
 	public String toString() {
 		return "Order [number=" + number + ", confirmed_at=" + confirmed_at + ", status=" + status + ", email=" + email
@@ -828,7 +834,8 @@ public class Order extends WFEntity {
 				+ showFrieghtItensiveOption + ", isAmendment=" + isAmendment + ", panNumber=" + panNumber
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
 				+ isStatusUpdateTransaction + ", buyerFlag=" + buyerFlag + ", reason=" + reason + ", freightIntesive="
-				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" + isUberInvoice + "]";
+				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" 
+				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate + "]";
 	}
 
 }
