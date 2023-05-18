@@ -91,6 +91,7 @@ import com.idal.gem.entities.ShipmentItem;
 import com.idal.gem.entities.Specification;
 import com.idal.gem.entities.TenderGstData;
 import com.idal.gem.events.GeneratePaymentReceipt;
+import com.idal.gem.events.OrderAccepted;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IEpbgService;
 import com.idal.gem.interfaces.IOrderService;
@@ -7244,7 +7245,7 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					updateAndRoute(lDbOrder);
 					if(lDbOrder.getWfAction().equalsIgnoreCase("fullfillmentInProgress")) {
-						OrderAccepted orderAccepted=new OrderAccepted();
+						OrderAccepted orderAccepted= new OrderAccepted();
 						orderAccepted.orderCancellationRejectBySeller(lDbOrder);
 					}
 					if((StringUtils.isNotBlank(lDbOrder.getOffering_type()) && lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES))) {
