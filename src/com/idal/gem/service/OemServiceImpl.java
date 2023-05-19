@@ -15,7 +15,10 @@ import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.Month;
 import java.time.ZoneId;
+import java.time.temporal.IsoFields;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -105,6 +108,9 @@ public class OemServiceImpl implements IOemService {
 
 			final JSONObject lValidatedJson = this.validateGetOemSubscriptionDetailsJson(pInputDetails);
 			boolean lIsTdsCertificateUploaded = true;
+			boolean lUploadTdsAlert = false;
+			boolean lOemSuspensionAlert = false;
+			LocalDate lOemSuspensionStartDate = null;
 			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
 				// GEMFMT-1943
 				JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
@@ -115,14 +121,33 @@ public class OemServiceImpl implements IOemService {
 					final List<String> lInputParam = new ArrayList<>();
 					lInputParam.add(lArxSellerId);
 					lInputParam.add(LiteralConstants.SUCCESS);
-					lInputParam.add(OEM_TDS_CUTOFF);
 					lInputParam.add("Y");
 					final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 					final List<HashMap<String, Object>> lResultList = lmDataAccessObject.fetchValues(lSelectInvoiceNum,
 							lInputParam);
 					lIsTdsCertificateUploaded = !(StringUtils.isNotEmpty(lResultList) && lResultList.get(0) != null);
-
 					lResponse = this.fetchOemDetailsByArxSellerId(lArxSellerId, lmDataAccessObject);
+					//START Changes for GEMFMT-2118
+					if(true)
+					{
+						final LocalDate currentDate = LocalDate.now();
+						final String lSubsciptionStartDateStr = lResponse.getJSONObject(LiteralConstants.DATA).getString(LiteralConstants.SUBSCRIPTION_START_DATE);
+						final int indexOfT = lSubsciptionStartDateStr.indexOf("T");
+						final LocalDate lSubsciptionStartDate = LocalDate.parse(lSubsciptionStartDateStr.substring(0, indexOfT));
+						final int lQuarter = lSubsciptionStartDate.get(IsoFields.QUARTER_OF_YEAR);
+						final Month lMonth = Month.of((lQuarter+1)*3);
+						final Month lFirstMonthOfQtr = lMonth.firstMonthOfQuarter();
+						final LocalDate lTdsAlertStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(44);
+						lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(59);
+						
+						if(currentDate.isAfter(lTdsAlertStartDate)) {
+							lUploadTdsAlert = true;
+						}
+						if(currentDate.isAfter(lOemSuspensionStartDate)) {
+							lOemSuspensionAlert = true;
+						}
+					}
+					//END Changes for GEMFMT-2118 
 					lResponse.put("meta", lValidatedJson.getJSONObject("meta"));
 
 				}
@@ -130,6 +155,10 @@ public class OemServiceImpl implements IOemService {
 				lResponse = lValidatedJson;
 			}
 			lResponse.put("prevoius_tds_certificate_uploaded", lIsTdsCertificateUploaded);
+			lResponse.getJSONObject(LiteralConstants.DATA).put("upload_tds_alert", lUploadTdsAlert);
+			lResponse.getJSONObject(LiteralConstants.DATA).put("oem_suspension_alert", lOemSuspensionAlert);
+			if(lOemSuspensionStartDate != null)
+				lResponse.getJSONObject(LiteralConstants.DATA).put("oem_suspension_date", lOemSuspensionStartDate.toString());
 		} catch (JSONException | SystemException e) {
 			LOGGER.fatal("Exception in getOemSubscriptionDetails : ", e);
 			try {
@@ -196,6 +225,7 @@ public class OemServiceImpl implements IOemService {
 						&& (lDataMap.get(LiteralConstants.TDS_CERTIFICATE_PATH)) == null);
 				lDataJson.put("upload_tds_popup", lUploadTdsCertificatePopup);
 			}
+			
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 		} else {
 			lDataJson.put(IS_DATA_ALREADY_EXIST, isDataAlreadyExist);
@@ -1059,6 +1089,9 @@ public class OemServiceImpl implements IOemService {
 		try {
 			lTransactionManager.begin();
 			JSONObject lJsonResponseData = new JSONObject(pInputDetails);
+			//START changes for GEMFMT-2118
+			boolean lIsTdsApplicableOnInvoice = false;
+			//END changes for GEMFMT-2118
 			String lResponseCode = "";
 			String lResponseStatus = "";
 			String lResponseMessage = "";
@@ -1154,7 +1187,17 @@ public class OemServiceImpl implements IOemService {
 					lOemSubscriptionDetails.setPaymentId(lBillNumber);
 					lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmountPaid));
 					this.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
+					//Changes for GEMFMT-2118 START
 					this.insertOemEinvoiceData(lOemSubscriptionDetails);
+					final String lSelectInvoiceNum = QueryHelper.getQueryByName("tds_applicable_on_invoice_check");
+					final List<String> lInputParam = new ArrayList<>();
+					lInputParam.add(lOrderId);
+					lInputParam.add(LiteralConstants.SUCCESS);
+					final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					final List<HashMap<String, Object>> lResultList = lmDataAccessObject.fetchValues(lSelectInvoiceNum,
+							lInputParam);
+					lIsTdsApplicableOnInvoice = (StringUtils.isNotEmpty(lResultList) && lResultList.get(0) != null);
+					//Changes for GEMFMT-2118 end.
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
 
@@ -1180,8 +1223,10 @@ public class OemServiceImpl implements IOemService {
 				lMailDetailJson.put("gem_reference_number", lBillNumber);
 				lMailDetailJson.put("payment_date", lStrTransactionDate);
 				lMailDetailJson.put("amount_in_inr", lAmountPaid);
+				lMailDetailJson.put("is_tds_applicable_on_invoice", lIsTdsApplicableOnInvoice);
 				MailNotificationUtility.oemSubscriptionPaymentStatusNotification(lMailDetailJson, lPaymentStatus,
 						"OEM-Subscription-Payment");
+				
 			}
 		} catch (SystemException e) {
 			LOGGER.fatal("SystemException in updateSubscriptionPaymentStatusByJsonResponse : ", e);

@@ -807,8 +807,15 @@ public class MailNotificationUtility {
 
 			JSONArray lRecipientArray = getRecipientArray(lOrder, WorkflowConstants.SELLER);
 			String lEventId = "";
-			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_SUCCESS))
-				lEventId = WorkflowConstants.OEM_PAYMENT_SUCCESS_EMAIL_EVENT_ID;
+			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_SUCCESS)) {
+				//START Changes for GEMFMT-2118
+				if(pInputParams.getBoolean("is_tds_applicable_on_invoice")) {
+					lEventId = WorkflowConstants.TDS_APPLICABLE_OEM_PAYMENT_SUCCESS_EMAIL_EVENT_ID;
+				} else {
+					lEventId = WorkflowConstants.OEM_PAYMENT_SUCCESS_EMAIL_EVENT_ID;
+				}
+				//END Changes for GEMFMT-2118
+			}
 			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_PENDING))
 				lEventId = WorkflowConstants.OEM_PAYMENT_PENDING_EMAIL_EVENT_ID;
 			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_FAILURE))

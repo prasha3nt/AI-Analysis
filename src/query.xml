@@ -961,7 +961,7 @@
 	</query>
 	<query name="tds_document_upload_check_for_oem">
 	<![CDATA[
-		SELECT a.invoice_number FROM oem_payment_transaction a JOIN oem_subscription_details b WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND DATE(a.REQUEST_DATE) < DATE_SUB(DATE_ADD(MAKEDATE (YEAR(CURDATE() - INTERVAL 1 QUARTER), 1), INTERVAL QUARTER(CURDATE() - INTERVAL 1 QUARTER) QUARTER), INTERVAL 1 QUARTER) AND a.tds_certificate_document_path IS NULL AND a.BUYER_ID = ? AND a.TRANSACTION_STATUS = ? AND a.REQUEST_DATE>= ? AND b.isActive=? LIMIT 1;
+		SELECT a.invoice_number FROM oem_payment_transaction a JOIN oem_subscription_details b WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND a.tds_certificate_document_path IS NULL AND a.BUYER_ID = ? AND a.TRANSACTION_STATUS = ? AND a.tds_amount <> 0 AND b.isActive=? LIMIT 1;
 	]]>
 	</query>
 	<query name="insert_oem_einvoice">
@@ -1153,6 +1153,11 @@
 	<![CDATA[
 		insert into oem_payment_transaction(payment_id, bill_number, oem_subscription_details_id, request_date, amount, buyer_id, cgst, sgst, igst, cess, amount_without_tax, percentage_charge, percentage_cgst, percentage_sgst, percentage_igst, percentage_cess, transaction_status,  
 		request_data, seller_address, tds_amount, financial_year, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="tds_applicable_on_invoice_check">
+	<![CDATA[
+		SELECT invoice_number FROM oem_payment_transaction WHERE oem_subscription_details_id = ? AND TRANSACTION_STATUS = ? AND a.tds_amount <> 0 LIMIT 1; 
 	]]>
 	</query>
 	</queries>
