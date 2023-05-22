@@ -718,9 +718,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 				Order lDbOrder = null;
 				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 				lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+				//GEMPST-445
 				int lInvoiceNoCount = this.getSellerInvoiceCountForCurrentFinancialYear(
 						lDbOrder.getSeller().getOrganizationId(), pShipment.getInvoiceDate(),
-						pShipment.getSellerInvoiceNo());
+						pShipment.getSellerInvoiceNo(), lDbOrder.getOffering_type());
 				final List<ShipmentItem> lShippedItemList = pShipment.getShipment_items();
 				final List<OrderItem> lOrderItemsList = lDbOrder.getOrder_items();
 				for (final ShipmentItem lShippedItem : lShippedItemList) {
@@ -2301,9 +2302,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 				Order lDbOrder = null;
 				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 				lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+				//GEMPST-2445
 				int lInvoiceNoCount = getSellerInvoiceCountForCurrentFinancialYear(
 						lDbOrder.getSeller().getArx_seller_id(), lDbShipment.getInvoiceDate(),
-						pShipment.getSellerInvoiceNo());
+						pShipment.getSellerInvoiceNo(), lDbOrder.getOffering_type());
 				if (lInvoiceNoCount > 0) {
 					SystemException lSystemException = new SystemException("1217", new Throwable());
 					systemException.addException(lSystemException);
@@ -2500,7 +2502,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 
-	private int getSellerInvoiceCountForCurrentFinancialYear(String pOrganizationId, Date pInvoiceDate, String pInvoiceNumber)
+	private int getSellerInvoiceCountForCurrentFinancialYear(String pOrganizationId, Date pInvoiceDate, String pInvoiceNumber, String pOfferingType)
 			throws SystemException {
 		int totalNoOfRecords = -1;
 		try {
@@ -2509,6 +2511,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 			int lInoviceYear = lCalendar.get(Calendar.YEAR);
 			String lInvoceDate = null;
 			String lStartDate = null;
+			//GEMPST-445
+			String lCountQuery = null;
 			if (lCalendar.get(Calendar.MONTH) <= 3) {
 				lInvoceDate = lInoviceYear + "-03-31";
 				lInvoceDate = lInvoceDate + " 23:59:59";
@@ -2522,7 +2526,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lInvoceDate = lInoviceYear + "-03-31";
 				lInvoceDate = lInvoceDate + " 23:59:59";
 			}
-			String lCountQuery = QueryHelper.getQueryByName("select_sellerinvoicecount_by_unique_for_finencial_year");
+			//GEMFMT-445
+			if(pOfferingType.equals("services")) {
+				lCountQuery = QueryHelper.getQueryByName("select_sellerinvoicecount_by_unique_for_finencial_year_service");
+			} else if (pOfferingType.equals("goods")) {
+				lCountQuery = QueryHelper.getQueryByName("select_sellerinvoicecount_by_unique_for_finencial_year_goods");
+			}
 			List<String> lInputParamas = new ArrayList<>();
 			lInputParamas.add(pOrganizationId);
 			lInputParamas.add(pInvoiceNumber);
@@ -2785,9 +2794,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 				Order lDbOrder = null;
 				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 				lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+				//GEMPST-445
 				int lInvoiceNoCount = this.getSellerInvoiceCountForCurrentFinancialYear(
 						lDbOrder.getSeller().getOrganizationId(), pShipment.getInvoiceDate(),
-						pShipment.getSellerInvoiceNo());
+						pShipment.getSellerInvoiceNo(), lDbOrder.getOffering_type());
 				if (lInvoiceNoCount > 0) {
 					SystemException lSystemException = new SystemException("1217", new Throwable());
 					systemException.addException(lSystemException);

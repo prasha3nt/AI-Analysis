@@ -454,7 +454,8 @@
 		update shipmentnotification set `url` = ?, `input` = ?, output = ?, `status` = ? where shipment_number = ? and `action` = ?
 	]]>
 	</query>
-	<query name="select_sellerinvoicecount_by_unique_for_finencial_year">
+	<!-- GEMPST-445 -->
+	<query name="select_sellerinvoicecount_by_unique_for_finencial_year_service">
 	<![CDATA[
 		SELECT shipment_number FROM seller s JOIN shipment sh ON s.contract_number = sh.contract_number WHERE s.organization_id = ? AND sh.sellerInvoiceNo = ? AND sh.invoiceDate BETWEEN ? AND ? AND sh.parentShipmentNumber <> - 1 AND CASE
         WHEN sh.service_accepted_data IS NULL THEN TRUE
@@ -1144,4 +1145,11 @@
 		 and s.consignee_arx_id = ? and s.parentShipmentNumber != '-1' and si.order_item_id in (
 	]]>
 	</query>
+	<!--GEMPST-445 starts -->
+	<query name="select_sellerinvoicecount_by_unique_for_finencial_year_goods">
+	<![CDATA[
+		SELECT shipment_number FROM seller s JOIN shipment sh ON s.contract_number = sh.contract_number WHERE s.organization_id = ? AND sh.sellerInvoiceNo = ? AND sh.invoiceDate BETWEEN ? AND ? AND sh.parentShipmentNumber <> - 1 LIMIT 1;
+	]]>
+	</query>
+	<!--GEMPST-445 ends -->
 	</queries>
