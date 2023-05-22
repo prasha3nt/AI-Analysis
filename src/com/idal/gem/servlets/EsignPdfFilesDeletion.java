@@ -53,7 +53,7 @@ public class EsignPdfFilesDeletion extends HttpServlet {
 	
     private void esignPdfFilesDeletion() {
     	LoggerUtility.printDebugLog(LOGGER, "Starting Esign pdf files deletion");
-		String lStrQuery = "select id, file_name, file_path, is_valid, is_deleted, error_msg, try_count FROM esign_pdf_validation_history WHERE `is_valid` = 0 AND is_deleted = 0 order by id desc";
+		String lStrQuery = "select id, filename, filepath, is_valid, is_deleted, error_msg, try_count FROM esign_pdf_validation_history WHERE `is_valid` = 0 AND is_deleted = 0 order by id desc";
 		final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
 		final String lNasStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
 		final String lUnsignedPdfStoreBasePath = ConfigReader.getProperty("UNSIGNED_PDF_STORE_PATH");

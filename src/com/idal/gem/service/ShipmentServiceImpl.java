@@ -3407,22 +3407,25 @@ public class ShipmentServiceImpl implements IShipmentService {
 	}
 
 	private boolean isDuplicateBillingCycle(String pContractNumber, Date pBillingStartDate, Date pBillingEndDate,
-			String pConsigneeArxId , List<String> pServiceItemIds, LMDataAccessObject lmDataAccessObject) throws SystemException {
+			String pConsigneeArxId, List<String> pServiceItemIds, LMDataAccessObject lmDataAccessObject)
+			throws SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in isDuplicateBillingCycle : pContractNumber : %s",
 				pContractNumber);
 		boolean isDuplicateBillingCycle = false;
 		try {
 			StringBuilder lDuplicateBilling = new StringBuilder();
-			lDuplicateBilling.append(QueryHelper.getQueryByName("select_additional_details_by_contract_number_by_order_item_id"));
+			lDuplicateBilling.append(
+					QueryHelper.getQueryByName("select_additional_details_by_contract_number_by_order_item_id"));
 			lDuplicateBilling.append(LMDataAccessObject.getQueryPlaceHolder(pServiceItemIds.size())).append(")");
 			List<String> lInputParamas = new ArrayList<>();
 			lInputParamas.add(pContractNumber);
 			lInputParamas.add(pConsigneeArxId);
 			lInputParamas.addAll(pServiceItemIds);
-
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lDuplicateBilling.toString(),
 					lInputParamas);
 			if (StringUtils.isNotEmpty(lDataList)) {
+				String lShipmentAcceptedDataQuery = QueryHelper
+						.getQueryByName("select_service_accepted_data_by_shipment_number");
 				String lServiceExtraParam = null;
 				for (int i = 0; i < lDataList.size(); i++) {
 					lServiceExtraParam = lDataList.get(i).get("additional_details") == null ? ""
@@ -3432,8 +3435,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 								Shipment.class);
 						if (pBillingStartDate.compareTo(lShipment.getBillingStartDate()) == 0
 								&& pBillingEndDate.compareTo(lShipment.getBillingEndDate()) == 0) {
-							String lShipmentAcceptedDataQuery = QueryHelper
-									.getQueryByName("select_service_accepted_data_by_shipment_number");
+
 							String lShipmentNumber = lDataList.get(i).get("shipment_number").toString();
 							List<String> lshipmentAccptedInputParam = new ArrayList<>();
 							lshipmentAccptedInputParam.add(lShipmentNumber);
