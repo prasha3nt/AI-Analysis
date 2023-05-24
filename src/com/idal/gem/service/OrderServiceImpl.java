@@ -2500,6 +2500,10 @@ public class OrderServiceImpl implements IOrderService {
 					} else {
 						lShipment.setIsIctVariant(Boolean.toString(false));
 					}
+					Specification lSpecification = lItem.getInvoiceType();
+					if(lSpecification == null) {
+						
+					}
 					lShipmentItem.setShipmentNumber(lResultSet.getString("shipment_number"));
 					lShipmentItem.setHSNCode(lResultSet.getString("HSNCode"));
 					lShipmentItem.setCGST(lResultSet.getBigDecimal("CGST"));
