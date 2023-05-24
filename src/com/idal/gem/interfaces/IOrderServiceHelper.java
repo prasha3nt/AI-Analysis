@@ -68,5 +68,5 @@ public interface IOrderServiceHelper {
 	public JSONObject fetchStateCode(String pOrderDetails);
 	/* END changes for E-Invoice functionality - GEMFMT-2301 */
 
-	public Response generatePaymentReciptPDF(String contractNumber);
+	public Response generatePaymentReceiptPDF(String contractNumber);
 }

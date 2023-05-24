@@ -204,7 +204,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("irnNo", lIrnNumber);
 				invoiceTemplateJson.put("ackDate", lAckDate);
 				invoiceTemplateJson.put("grandTotal", lGrandTotal);	
-				invoiceTemplateJson.put("is_oem_invoice", "false");
+				invoiceTemplateJson.put("is_oem_invoice", Boolean.FALSE.toString());
 				Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
 

@@ -1111,7 +1111,7 @@ public class OrderService {
 	public Response generatePaymentReciptPDF(@PathParam("contractNumber") String contractNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in generatePaymentReciptPDF for %s", contractNumber);
 		IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
-		return lOrderServiceHelper.generatePaymentReciptPDF(contractNumber);
+		return lOrderServiceHelper.generatePaymentReceiptPDF(contractNumber);
 	}
 
 	@POST

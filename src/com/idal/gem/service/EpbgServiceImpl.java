@@ -444,7 +444,6 @@ public class EpbgServiceImpl implements IEpbgService {
 										String lCurrentChallanNumber = lRollupDataMap.get("current_challan_number")
 												.toString();
 										String lState = lOrder.getSeller().getState();
-										//TODO
 										JSONObject lTransactionChargeDetails = lIOrderService
 												.getTaxPercentage(pContractNumber, lState, true);
 										BigDecimal lBigDecimalTransactionCharge = new BigDecimal(

@@ -1499,7 +1499,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	/* END changes for E-Invoice functionality - GEMFMT-2301 */
 
 	@Override
-	public Response generatePaymentReciptPDF(String contractNumber) {
+	public Response generatePaymentReceiptPDF(String contractNumber) {
 		ResponseBuilder lResponse;
 		if (contractNumber != null) {
 			try {
@@ -1550,7 +1550,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								lResponse = Response.ok((Object) pdfFile);
 								lResponse.header("Content-Disposition", "attachment; " + pdfFile);
 							} else {
-								lResponse = Response.status(404);
+								lResponse = Response.serverError();
 							}
 							return lResponse.build();
 						}
@@ -1566,7 +1566,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				return lResponse.build();
 			}
 		}
-		lResponse = Response.status(404);
+		lResponse = Response.serverError();
 		return lResponse.build();
 	}
 }

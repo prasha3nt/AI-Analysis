@@ -178,7 +178,7 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("irnNo", lIrnNumber);
 				invoiceTemplateJson.put("ackDate", lAckDate);
 				invoiceTemplateJson.put("grandTotal", lGrandTotal);
-				invoiceTemplateJson.put("is_oem_invoice", "true");
+				invoiceTemplateJson.put("is_oem_invoice", Boolean.TRUE.toString());
 				
 				final Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);

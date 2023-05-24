@@ -6525,7 +6525,7 @@ public class OrderServiceImpl implements IOrderService {
 			JSONObject lRequestData = new JSONObject();
 			Order lOrder = this.getOrder(pContractNumber);
 			String lState = pAddress.optString("state", "");
-			boolean isTdsApplicable = pTanNumber != null && !pTanNumber.isEmpty();
+			boolean isTdsApplicable = StringUtils.isNotBlank(pTanNumber);
 			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState, isTdsApplicable);
 			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
 					lTransactionChargeDetails.get("net_payable_amount").toString());
