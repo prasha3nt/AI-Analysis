@@ -6246,7 +6246,26 @@ public class OrderServiceImpl implements IOrderService {
 					return lResponse;
 				}
 				if (lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) {
-					if (pAmendmentDetailsJSON.has("is_buyer_rejected")
+					if(lDbOrder.isUberInvoice()){
+						try {
+							lDbOrder.setRejectionReason(pRejectionReason);
+							lDbOrder.setBuyerCancellationrequestDate(new Date());
+							lResponse = cancelOrder(lDbOrder);
+							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
+							return lResponse;
+						} catch (Exception exception) {
+							LOGGER.fatal("Exception while cancel order :: ", exception);
+							try {
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Failure while cancel order");
+								return lResponse;
+							} catch (JSONException jsonException) {
+								LOGGER.fatal("Exception While parsing to failure response into jsonObject :: ",
+										jsonException);
+							}
+						}
+					}
+					else if (pAmendmentDetailsJSON.has("is_buyer_rejected")
 							&& !pAmendmentDetailsJSON.isNull("is_buyer_rejected")) {
 						boolean lIsBuyerRejected = pAmendmentDetailsJSON.getBoolean("is_buyer_rejected");
 						if (lIsBuyerRejected) {
