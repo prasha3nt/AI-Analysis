@@ -314,6 +314,7 @@ public class OemServiceImpl implements IOemService {
 			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
 				JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
 				JSONObject lOemDetails = this.getOemSubscriptionDetails(pInputDetails);
+				String lTanNumber = lRequestJson.optString("tanNo", null);
 				if (JSONUtility.isSuccessResponse(lOemDetails)) {
 					if (!lOemDetails.getJSONObject("data").getBoolean(IS_DATA_ALREADY_EXIST)
 							|| lOemDetails.getJSONObject("data").optBoolean("renew")) {
@@ -321,13 +322,12 @@ public class OemServiceImpl implements IOemService {
 						String lRuleType = "INTERSTATE";
 						String lState = lRequestJson.getString("state");
 						String lSubscriptionType = lRequestJson.getString(LiteralConstants.SUBSCRIPTION_TYPE);
-						String lTanNumber = lRequestJson.optString("tanNo", null);
 						Subscriptions lSubscriptions = this.getSubscriptionFor(lSubscriptionType.toUpperCase());
 						String lSubscriptionValueStr = lSubscriptions.subscriptionValue;
 						String lSubscriptionsName = lSubscriptions.subscriptionName;
 						BigDecimal lAmount = new BigDecimal(lSubscriptionValueStr);
 						BigDecimal lTdsAmount;
-						if(lTanNumber != null && !lTanNumber.isEmpty()) {
+						if(StringUtils.isNotBlank(lTanNumber)) {
 							lTdsAmount = lAmount.multiply(lTdsPercentage).setScale(2,
 									BigDecimal.ROUND_HALF_EVEN);
 						} else {
@@ -449,6 +449,7 @@ public class OemServiceImpl implements IOemService {
 						lResponse.put(LiteralConstants.TRANSACTION_CESS, lCESS);
 						lResponse.put(LiteralConstants.TDS_AMOUNT, lTdsAmount);
 						lResponse.put("PERCENTAGE_TDS", lTdsPercentage);
+						lResponse.put("tanNo", lTanNumber);
 					}
 				} else {
 					lResponse = lOemDetails;
@@ -642,7 +643,7 @@ public class OemServiceImpl implements IOemService {
 				JSONObject lRequestData = new JSONObject();
 				JSONObject lAddressJson = lRequestedJson.getJSONObject("address");
 				JSONObject lTransactionChargeDetails = this.getTaxPercentageBySubscription(pInputDetails);
-
+				String lTanNumber = lTransactionChargeDetails.optString("tanNo", null);
 				String lClientId = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_ID");
 				String lClientToken = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_TOKEN");
 				String lBankIfscCode = ConfigReader.getProperty("GEM_BANK_ACCOUNT_IFSC");
@@ -781,10 +782,9 @@ public class OemServiceImpl implements IOemService {
 					lPaymentTransactionParamList
 							.add(lTransactionChargeDetails.get(LiteralConstants.TDS_AMOUNT).toString());
 					lPaymentTransactionParamList.add(DateUtility.getFinancialYearFromDateWithoutDate(lDateRequest));
-					//lPaymentTransactionParamList.add(pTanNumber);
+					lPaymentTransactionParamList.add(lTanNumber);
 
-					int lQueryStatus = lMDataAccessObject.executeUpdate(lInsertPaymentTransactionQuery.toString(),
-							lPaymentTransactionParamList);
+					int lQueryStatus = lMDataAccessObject.executeUpdate(lInsertPaymentTransactionQuery, lPaymentTransactionParamList);
 					if (lQueryStatus != 1)
 						throw new SystemException("1000", "Unable to intitiate oem payment transaction");
 					else if (lQueryStatus == 1) {
