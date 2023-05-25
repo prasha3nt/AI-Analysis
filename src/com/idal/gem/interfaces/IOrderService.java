@@ -142,4 +142,7 @@ public interface IOrderService {
 	
 	public JSONObject updateAndRouteOrder(Order pOrder) throws SystemException, JSONException;
 	
+	//update start date
+	public JSONObject updateServiceDate(String pContractNumber) throws SystemException;
+	
 }

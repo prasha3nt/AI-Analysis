@@ -1776,4 +1776,29 @@ public class OrderService {
 		return lResponse.toString();
 	}
 	
+	//update delivery start date
+	@POST
+	@Path("/updateDeliveryDate")
+	public String updateDeliveryDate(String contractdetails) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateDeliveryDate : pContractNumber : %s", contractdetails);
+		JSONObject lResponse = new JSONObject();
+			try {
+				if (contractdetails != null && !contractdetails.isEmpty()) {
+				JSONObject contractdetailsJson=	new JSONObject(contractdetails);
+				String contractNumber= contractdetailsJson.get("CONTRACT_NUMBER").toString();
+				IOrderService updateDeliveryDate = new OrderServiceImpl();
+				lResponse = updateDeliveryDate.updateServiceDate(contractNumber);
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data not found");
+				}
+			} catch (Exception e1) {
+				LOGGER.fatal("Exception in updateDeliveryDate : ", e1);
+			}
+
+		LoggerUtility.printDebugLog(LOGGER,	"Leaving updateDeliveryDate : lResponse : %s", lResponse);
+
+		return lResponse.toString();
+	}
+	
 }

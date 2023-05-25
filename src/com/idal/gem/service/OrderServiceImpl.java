@@ -9496,4 +9496,62 @@ public class OrderServiceImpl implements IOrderService {
 		}
 		return response;
 	}
+	
+	// update service date
+	@Override
+	public JSONObject updateServiceDate(String contractNumber) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateDeliveryDate : contractNumber : %s", contractNumber);
+		JSONObject lResponse = new JSONObject();
+		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+		if (contractNumber != null) {
+			try {
+				String lSelectOrderQuery1 = QueryHelper.getQueryByName("select_order_by_contract_number");
+				List<String> IQueryParam1 = new ArrayList<String>();
+				IQueryParam1.add(contractNumber);
+				List<HashMap<String, Object>> lResultSet1 = lMDataAccessObject.fetchValues(lSelectOrderQuery1,
+						IQueryParam1);
+				String stage1 = lResultSet1.get(0).get("wfStage").toString();
+				String status1 = lResultSet1.get(0).get("wfStatus").toString();
+				String isFulfilment1 = lResultSet1.get(0).get("is_fulfilment_required").toString();
+
+				if (stage1.equals("OrderAccepted") && status1.equals("OrderAccepted")) {
+						final String updateServiceDate = QueryHelper.getQueryByName("update_into_order_service_date");
+						LocalDate lCurrentDate = LocalDate.now();
+						String todayDate = lResultSet1.get(0).get("service_start_date").toString();
+						String ld = todayDate.substring(0, 10);
+						LocalDate ld1 = LocalDate.parse(ld);
+						LocalDate previousDate = ld1.minusDays(5);
+
+						List<Object> IQueryParam = new ArrayList<>();
+						if (isFulfilment1.equals("true")) {
+//			if is_fulfilment_required = true set start date as today’s date
+							IQueryParam.add(lCurrentDate);
+							IQueryParam.add(lCurrentDate);
+						} else {
+//		    if is_fulfilment_required = false set start date as any back date
+							IQueryParam.add(previousDate);
+							IQueryParam.add(previousDate);
+						}
+						IQueryParam.add(lResultSet1.get(0).get("contract_number").toString());
+						int Iresult = lMDataAccessObject.executeUpdate(updateServiceDate, IQueryParam);
+						if (Iresult == 0) {
+							throw new SystemException("101", "Error while updating start date");
+						}
+						String lErrMsg = "The Start date has been updated successfully.";
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lErrMsg);
+				} else {
+					    String lErrMsg = "The Start date has been not updated because order is in "+stage1+" State ";
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lErrMsg);				
+				}
+				LoggerUtility.printDebugLog(LOGGER, "Leaving updateServiceDate : lResponse : %s", lResponse);
+			} catch (SQLException | JSONException e) {
+				e.printStackTrace();
+			} 
+		}
+		return lResponse;
+
+	}
+
 }
