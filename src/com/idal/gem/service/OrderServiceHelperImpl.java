@@ -880,11 +880,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Entering in validateOrderNumber pOrderNumber : " + pOrderNumber + " pEncodedOrderNumber : " + pEncodedOrderNumber);
 		}
-		
 		JSONObject lResponse = new JSONObject();
-		String lDecryptedOrderNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pEncodedOrderNumber),
-				ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
 		try {
+			String lDecryptedOrderNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pEncodedOrderNumber),
+					ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
 			if (lDecryptedOrderNumber != null && pOrderNumber.equals(lDecryptedOrderNumber)) {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			} else {

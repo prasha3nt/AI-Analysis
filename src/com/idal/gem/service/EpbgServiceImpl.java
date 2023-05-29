@@ -1099,8 +1099,6 @@ public class EpbgServiceImpl implements IEpbgService {
 	public JSONObject bidEpbgIntimitation(String lContractNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in bidEpbgIntimitation with contract_number  :: %s",
 				lContractNumber);
-		String contractNumber=AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lContractNumber), 
-				ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
 		TransactionManager transactionManager = new TransactionManager();
 
 		OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
@@ -1111,6 +1109,8 @@ public class EpbgServiceImpl implements IEpbgService {
 		Date lCurrentDate = new Date();
 		FileOutputStream lFileOutputStream = null;
 		try {
+			String contractNumber=AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lContractNumber), 
+					ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
 			Order lOrder = orderServiceImpl.getOrder(contractNumber);
 			if (lOrder != null
 					&& (lOrder.getIsBidEpbgEnable().equalsIgnoreCase(WorkflowConstants.BID_EPBG_VERIFIED_STATUS)
@@ -3040,6 +3040,10 @@ public class EpbgServiceImpl implements IEpbgService {
 			LOGGER.fatal("Exception in getEpbgTdsCertificate :: ", e);
 			lResponse = Response.serverError();
 			return lResponse.build();
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in getEpbgTdsCertificate :: ", e);
+			lResponse = Response.serverError();
+			return lResponse.build();
 		}
 		lResponse = Response.status(404);
 		return lResponse.build();
@@ -3107,7 +3111,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
 			}
-		}catch(SystemException | JSONException e) {
+		}catch(Exception e) {
 			LOGGER.fatal("Exception in epbgDetailsForAdmin : error: " , e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -3121,7 +3125,7 @@ public class EpbgServiceImpl implements IEpbgService {
 		return lResponse;
 	}
    
-	private JSONArray constructEpbgResponse(final List<HashMap<String, Object>> lDataList) throws JSONException {
+	private JSONArray constructEpbgResponse(final List<HashMap<String, Object>> lDataList) throws Exception {
 		final JSONArray lJsonArray = new JSONArray();
 		JSONObject lResponseJson;
 

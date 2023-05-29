@@ -1671,7 +1671,7 @@ public class OemServiceImpl implements IOemService {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
 				lResponse.put(LiteralConstants.NO_OF_RECORD, lDataList.size());
 			}
-		} catch (SystemException | JSONException e) {
+		} catch (Exception e) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error while fetching the details");
@@ -1684,7 +1684,7 @@ public class OemServiceImpl implements IOemService {
 	}
 
 	@SuppressWarnings("unused")
-	private JSONArray constructOemSubscriptionResponse(final List<HashMap<String, Object>> lDataList) throws JSONException {
+	private JSONArray constructOemSubscriptionResponse(final List<HashMap<String, Object>> lDataList) throws Exception {
 		final JSONArray lJsonArray = new JSONArray();
 		JSONObject lResponseJson;
 

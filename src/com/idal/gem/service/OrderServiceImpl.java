@@ -8753,7 +8753,7 @@ public class OrderServiceImpl implements IOrderService {
 												+ EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(lContractNumber,
 														ConfigReader.getProperty("FMT_SECRET_KEY"))));
 							lOrderData.put(lData);
-						} catch (JSONException e) {
+						} catch (Exception e) {
 							LOGGER.fatal("Error while adding data to jsonarray", e);
 						}
 					});
