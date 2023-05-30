@@ -275,7 +275,7 @@
 								</#if>
 								<#if invoiceTemplate.shipment.supplyType??>
 									<!-- GGEMFMT-2631 starts -->
-									<#if invoiceTemplate.isUberInvoice && invoiceTemplate.shipment.supplyType == "-1">
+									<#if invoiceTemplate.isUberInvoice?? && invoiceTemplate.isUberInvoice && invoiceTemplate.shipment.supplyType == "-1">
 									<td style="border:1px solid black !important;padding:5px !important;"></td>
 									<#else>
 									<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.shipment.supplyType}</td>
@@ -294,7 +294,7 @@
 						<table class='table-with-border' cellpadding='4' style="border:1px solid black !important;width:100% !important;">
 							<#list itemList as item>
 							<!--GEMFMT-1787 starts-->
-								<#if invoiceTemplate.isUberInvoice>
+								<#if invoiceTemplate.isUberInvoice?? && invoiceTemplate.isUberInvoice>
 									<tr style='border:1px solid black !important;'>
 										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;'><strong>Service Name</strong></td>
 										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'><strong>Uber Service Fee SAC Code</strong></td>
