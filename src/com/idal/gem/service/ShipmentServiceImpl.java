@@ -802,7 +802,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 							.equals(pShipment.getShipment_items().get(i).getOrder_item_id())
 							&& lDbListParentShipmentItem.get(j).getExpected_delivery_date().getTime() == pShipment
 									.getShipment_items().get(i).getExpected_delivery_date().getTime()) {
-						if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath())) {
+						/* START changes for GEMFMT-1517 */
+						if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath()) || pShipment.getShipment_items().get(i).getAdditionalDetails().contains(WorkflowConstants.SVC_DETAILS)) {
+						/* END changes for GEMFMT-1517 */
 							shipmentItemTotalValue = pShipment.getShipment_items().get(i).getUnitPrice().getValue()
 									.multiply(pShipment.getShipment_items().get(i).getQuantity());
 						} else {
@@ -821,7 +823,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 						shipmentTotalPrice = shipmentTotalPrice.add(shipmentItemTotalValue);
 						isValidOrderItem = true;
-						if (!StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath())) {
+						/* START changes for GEMFMT-1517 */
+						if (!StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath()) && !pShipment.getShipment_items().get(i).getAdditionalDetails().contains(WorkflowConstants.SVC_DETAILS)) {
+						/* END changes for GEMFMT-1517 */
 							pShipment.getShipment_items().get(i).setUnitPrice(new Amount());
 							pShipment.getShipment_items().get(i).getUnitPrice()
 									.setValue(lDbListParentShipmentItem.get(j).getUnitPrice().getValue());
