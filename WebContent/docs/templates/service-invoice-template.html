@@ -274,7 +274,13 @@
 									<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.shipment.placeOfSupplyState}</td>
 								</#if>
 								<#if invoiceTemplate.shipment.supplyType??>
+									<!-- GGEMFMT-2631 starts -->
+									<#if invoiceTemplate.isUberInvoice?? && invoiceTemplate.isUberInvoice && invoiceTemplate.shipment.supplyType == "-1">
+									<td style="border:1px solid black !important;padding:5px !important;"></td>
+									<#else>
 									<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.shipment.supplyType}</td>
+									</#if>
+									<!-- GGEMFMT-2631 ends -->
 								</#if>
 								<#if invoiceTemplate.shipment.pos_Gstin??  >
 									<td style="border:1px solid black !important;padding:5px !important;" >${invoiceTemplate.shipment.pos_Gstin}</td>
@@ -288,7 +294,7 @@
 						<table class='table-with-border' cellpadding='4' style="border:1px solid black !important;width:100% !important;">
 							<#list itemList as item>
 							<!--GEMFMT-1787 starts-->
-								<#if invoiceTemplate.isUberInvoice>
+								<#if invoiceTemplate.isUberInvoice?? && invoiceTemplate.isUberInvoice>
 									<tr style='border:1px solid black !important;'>
 										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;'><strong>Service Name</strong></td>
 										<td colspan='2' style='text-align: left;border:1px solid black !important;padding:5px !important;width:140px !important;'><strong>Uber Service Fee SAC Code</strong></td>
@@ -307,9 +313,11 @@
 											<#if item.itemTaxRate?? && item.itemTaxRate !="">
 												Uber Service Fee Tax Rate (%)<br />
 											</#if>
+												<!-- GGEMFMT-2631 starts -->
 												Uber Service Fee CGST<br />
 												Uber Service Fee SGST/UTGST<br />
 												Uber Service Fee IGST<br />
+												<!-- GGEMFMT-2631 ends -->
 											<#if item.roundingOff?? && item.roundingOff !="" && item.roundingOff !="0">
 												Uber Service Fee Rounding off<br />
 											</#if>
@@ -321,9 +329,11 @@
 											<#if item.itemTaxRate?? && item.itemTaxRate !="">
 												${item.itemTaxRate}<br />
 											</#if>
+												<!-- GGEMFMT-2631 starts -->
 												&#8377; ${item.itemCGST}<br />
 												&#8377; ${item.itemSGST}<br />
 												&#8377; ${item.itemIGST}<br />
+												<!-- GGEMFMT-2631 ends -->
 											<#if item.roundingOff?? && item.roundingOff !="" && item.roundingOff !="0">
 												&#8377; ${item.roundingOff}<br />
 											</#if>
