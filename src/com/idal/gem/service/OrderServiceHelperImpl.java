@@ -1551,8 +1551,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							} else {
 								lResponse = Response.serverError();
 							}
-							return lResponse.build();
 						}
+						return lResponse.build();
 					}
 				}
 			} catch (SystemException syex) {
