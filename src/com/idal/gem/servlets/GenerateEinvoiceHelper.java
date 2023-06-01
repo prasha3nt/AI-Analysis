@@ -61,6 +61,10 @@ public class GenerateEinvoiceHelper {
 		} else {
 			lAddressBui1der1 = lAddressBui1der1.append(lAddressBui1der2);
 		}
+		
+		if(StringUtils.isEmpty(lAddressBui1der2.toString().trim())) {
+			lAddressBui1der2 = lAddressBui1der1;
+		}
 
 		pBuyerDetails.put("Addr1", StringUtils.subString(lAddressBui1der1.toString(), WorkflowConstants.INTEGER_ZERO,
 				WorkflowConstants.INTEGER_ONE_HUNDRED));
