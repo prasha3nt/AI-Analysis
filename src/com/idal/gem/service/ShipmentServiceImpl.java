@@ -5213,4 +5213,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 			LOGGER.debug("leaving getPendingCracOrders :: lResponse :: " + lResponseList);
 		return lResponse;
 	}
+	
+	/* START changes for GEMFMT-2234 */
+	public JSONObject bulkUploadByBuyer(String pRequest) {
+		
+		return null;
+	}
+	/* END changes for GEMFMT-2234 */
 }

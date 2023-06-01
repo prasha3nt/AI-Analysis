@@ -9,6 +9,7 @@
 package com.idal.gem.interfaces;
 
 import java.text.ParseException;
+import java.util.Collection;
 
 import javax.ws.rs.core.Response;
 
@@ -110,5 +111,7 @@ public interface IShipmentService {
 	public JSONObject getPendingCracOrders(String pRequest) throws ParseException;
 	// GEMFMT-2432 ends
 
+	// GEMFMT-2234 
+	public JSONObject bulkUploadByBuyer(String pRequest);
 
 }

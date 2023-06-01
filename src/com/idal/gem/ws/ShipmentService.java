@@ -940,4 +940,33 @@ public class ShipmentService {
 		return lResponse.toString();
 	}
 	//GEMFMT-2432 ends
+	
+	/* START changes for GEMFMT-2234 */
+	@POST
+	@Path("/bulkUploadByBuyer")
+	public String bulkUploadByBuyer(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in bulkUploadByBuyer");
+		JSONObject lResponse = new JSONObject();
+			try {
+				if (pRequest != null && !pRequest.isEmpty()) {
+					IShipmentService lShipmentService = new ShipmentServiceImpl();
+					lResponse.put("data", lShipmentService.bulkUploadByBuyer(pRequest));
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data not found");
+				}
+			} catch (Exception ex) {
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					LOGGER.fatal("JSONException in ShipmentService bulkUploadByBuyer " + e.getMessage());
+				}
+				LOGGER.fatal("Exception in bulkUploadByBuyer :: ", ex);
+			}
+		LoggerUtility.printDebugLog(LOGGER, "leaving bulkUploadByBuyer");
+		return lResponse.toString();
+	}
+	/* END changes for GEMFMT-2234 */
 }
