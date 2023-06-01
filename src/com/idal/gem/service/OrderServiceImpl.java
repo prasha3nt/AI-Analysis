@@ -2406,6 +2406,11 @@ public class OrderServiceImpl implements IOrderService {
 					} else {
 						lShipment.setIsIctVariant(Boolean.toString(false));
 					}
+					//GEMFMT-2582
+					Specification lSpecification = lItem.getInvoiceType();
+					if(lShipment.getParentShipmentNumber().equals("-1") && (lSpecification == null || StringUtils.isEmpty(lSpecification.getVariableName()))) {
+						lShipmentItem.setOfflineItem(true);
+					}
 					lShipmentItem.setShipmentNumber(lResultSet.getString("shipment_number"));
 					lShipmentItem.setHSNCode(lResultSet.getString("HSNCode"));
 					lShipmentItem.setCGST(lResultSet.getBigDecimal("CGST"));
