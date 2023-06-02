@@ -5270,7 +5270,27 @@ public class ShipmentServiceImpl implements IShipmentService {
 	/* END changes for GEMFMT-2234 */
 	
 	private JSONObject bulkUploadPRC(JSONObject pRequest, String pPostId, String pArxId) {
-		//TODO
+		//TODO		
+		try {
+			JSONObject lPrcJson = new JSONObject();
+			JSONObject lRequest = pRequest;
+//			Get the value from shipment_items array
+			JSONArray lShipmetI = lRequest.getJSONArray("shipment_items");
+			for(int i=0; i < lShipmetI.length(); i++) {
+				JSONObject lShipment = lShipmetI.getJSONObject(i);
+				lShipment.getString("order_item_id");
+				lShipment.getString("receivedQty");				
+			}
+			lPrcJson.put("post_id",lRequest.getString("pPostId"));	
+			lPrcJson.put("number", lRequest.getString("shipment_number"));
+			lPrcJson.put("receivedDateTime", lRequest.getString("received_date"));
+			lRequest.put("prc_id", lRequest.getString("prc_id"));	
+			lRequest.put("mkp_shipment_id", lRequest.getString("mkp_shipment_id"));
+			lRequest.put("shipment_items", "lShipment");
+		} catch (JSONException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 		return pRequest;
 	}
 	
