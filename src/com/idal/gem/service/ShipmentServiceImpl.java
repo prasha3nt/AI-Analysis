@@ -5216,8 +5216,35 @@ public class ShipmentServiceImpl implements IShipmentService {
 	
 	/* START changes for GEMFMT-2234 */
 	public JSONObject bulkUploadByBuyer(String pRequest) {
-		
+		try {
+			JSONObject lRequest = new JSONObject(pRequest);
+			if(lRequest.has("shipment_number") && !lRequest.isNull("shipment_number") && !lRequest.getString("shipment_number").isEmpty()) {
+				// Invoice is raised, PRC or CRAC is to be done.
+				if(lRequest.has("prc_id") && !lRequest.isNull("prc_id") && !lRequest.getString("prc_id").isEmpty()) {
+					// Method for performing PRC.
+					this.bulkUploadPRC(lRequest);
+				}
+				else if(lRequest.has("crac_id") && !lRequest.isNull("crac_id") && !lRequest.getString("crac_id").isEmpty()) {
+					this.bulkUploadCRAC(lRequest);
+				}
+			} else {
+				// Dummy invoice is to be created.
+			}
+		} catch (JSONException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 		return null;
 	}
 	/* END changes for GEMFMT-2234 */
+	
+	private JSONObject bulkUploadPRC(JSONObject pRequest) {
+		//TODO
+		return pRequest;
+	}
+	
+	private JSONObject bulkUploadCRAC(JSONObject pRequest) {
+		//TODO
+		return pRequest;
+	}
 }
