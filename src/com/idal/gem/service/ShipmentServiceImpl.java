@@ -5216,34 +5216,65 @@ public class ShipmentServiceImpl implements IShipmentService {
 	
 	/* START changes for GEMFMT-2234 */
 	public JSONObject bulkUploadByBuyer(String pRequest) {
+		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lRequest = new JSONObject(pRequest);
-			if(lRequest.has("shipment_number") && !lRequest.isNull("shipment_number") && !lRequest.getString("shipment_number").isEmpty()) {
-				// Invoice is raised, PRC or CRAC is to be done.
-				if(lRequest.has("prc_id") && !lRequest.isNull("prc_id") && !lRequest.getString("prc_id").isEmpty()) {
-					// Method for performing PRC.
-					this.bulkUploadPRC(lRequest);
-				}
-				else if(lRequest.has("crac_id") && !lRequest.isNull("crac_id") && !lRequest.getString("crac_id").isEmpty()) {
-					this.bulkUploadCRAC(lRequest);
+			if(lRequest.has("contract_number") && !lRequest.isNull("contract_number") && !lRequest.getString("contract_number").isEmpty()) {
+				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+				Order lOrder = orderServiceImpl.getOrder(lRequest.getString("contract_number"));
+				if(lOrder != null) {
+					JSONArray lConsignees = lRequest.getJSONArray("consignees");
+					for(int i=0; i < lConsignees.length(); i++) {
+						JSONObject lConsignee = lConsignees.getJSONObject(i);
+						if(lConsignee.has("shipments") && !lConsignee.isNull("shipments") && !lConsignee.getString("shipments").isEmpty() && lConsignee.has("post_id") && lConsignee.has("arx_id")) {
+							JSONArray lShipments = lRequest.getJSONArray("shipments");
+							for(int j=0; j < lShipments.length(); j++) {
+								JSONObject lShipment = lShipments.getJSONObject(j);
+								if(lShipment.has("shipment_number") && !lShipment.isNull("shipment_number") && !lShipment.getString("shipment_number").isEmpty()) {
+									// Invoice is raised, PRC or CRAC is to be done.
+									if(lShipment.has("prc_id") && !lShipment.isNull("prc_id") && !lShipment.getString("prc_id").isEmpty()) {
+										// Method for performing PRC.
+										this.bulkUploadPRC(lShipment, lConsignee.getString("post_id"), lConsignee.getString("arx_id"));
+									}
+									if(lShipment.has("crac_id") && !lShipment.isNull("crac_id") && !lShipment.getString("crac_id").isEmpty()) {
+										this.bulkUploadCRAC(lShipment, lConsignee.getString("post_id"), lConsignee.getString("arx_id"));
+									}
+								} else {
+									// Dummy invoice is to be created.
+								}
+							}
+						}
+					}
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order id not found");
 				}
 			} else {
-				// Dummy invoice is to be created.
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid request : Contract number not found");
 			}
 		} catch (JSONException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			LOGGER.fatal("JSONException ShipmentServiceImpl bulkUploadByBuyer ", e);
+		} catch (SystemException sysEx) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, sysEx.getMessage());
+			} catch (JSONException e) {
+				LOGGER.fatal("JSONException in ShipmentServiceImpl bulkUploadByBuyer ", e);
+			}
+			LOGGER.fatal("SystemException in ShipmentServiceImpl bulkUploadByBuyer :: ", sysEx);
+			sysEx.printStackTrace();
 		}
-		return null;
+		return lResponse;
 	}
 	/* END changes for GEMFMT-2234 */
 	
-	private JSONObject bulkUploadPRC(JSONObject pRequest) {
+	private JSONObject bulkUploadPRC(JSONObject pRequest, String pPostId, String pArxId) {
 		//TODO
 		return pRequest;
 	}
 	
-	private JSONObject bulkUploadCRAC(JSONObject pRequest) {
+	private JSONObject bulkUploadCRAC(JSONObject pRequest, String pPostId, String pArxId) {
 		//TODO
 		return pRequest;
 	}
