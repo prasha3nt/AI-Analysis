@@ -5284,9 +5284,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lPrcJson.put("post_id",lRequest.getString("pPostId"));	
 			lPrcJson.put("number", lRequest.getString("shipment_number"));
 			lPrcJson.put("receivedDateTime", lRequest.getString("received_date"));
-			lRequest.put("prc_id", lRequest.getString("prc_id"));	
-			lRequest.put("mkp_shipment_id", lRequest.getString("mkp_shipment_id"));
-			lRequest.put("shipment_items", "lShipment");
+			lPrcJson.put("prc_id", lRequest.getString("prc_id"));	
+			lPrcJson.put("mkp_shipment_id", lRequest.getString("mkp_shipment_id"));
+			lPrcJson.put("shipment_items", "lShipment");
 		} catch (JSONException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
