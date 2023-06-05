@@ -32,6 +32,7 @@ import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.FileUtility;
 import com.idal.gem.tools.QRCodeUtility;
 import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -233,10 +234,23 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 					billingAddress.put("name", lOrder.getSeller().getOrganizationName());
 				} else {
 					JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
-					String address = lJsonSellerAddress.optString("flatDoorBlock", " ")
-							+ lJsonSellerAddress.optString("building", " ")
-							+ lJsonSellerAddress.optString("roadStreetPost", " ")
-							+ lJsonSellerAddress.optString("areaLocality", " ");
+					StringBuilder address = new StringBuilder();
+					String flatDoorBlock = lJsonSellerAddress.optString("flatDoorBlock", WorkflowConstants.EMPTY_STRING);
+					if(org.apache.commons.lang.StringUtils.isNotBlank(flatDoorBlock)) {
+						address.append(flatDoorBlock).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+					}
+					String building = lJsonSellerAddress.optString("building", WorkflowConstants.EMPTY_STRING);
+					if(org.apache.commons.lang.StringUtils.isNotBlank(building)) {
+						address.append(building).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+					}
+					String roadStreetPost = lJsonSellerAddress.optString("roadStreetPost", WorkflowConstants.EMPTY_STRING);
+					if(org.apache.commons.lang.StringUtils.isNotBlank(roadStreetPost)) {
+						address.append(roadStreetPost).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+					}
+					String areaLocality = lJsonSellerAddress.optString("areaLocality", WorkflowConstants.EMPTY_STRING);
+					if(org.apache.commons.lang.StringUtils.isNotBlank(areaLocality)) {
+						address.append(areaLocality).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+					}
 					billingAddress.put("address", address);
 					billingAddress.put("city", lJsonSellerAddress.optString("townCityDistrict", " "));
 					billingAddress.put("zip", lJsonSellerAddress.optString("pinCode", " "));

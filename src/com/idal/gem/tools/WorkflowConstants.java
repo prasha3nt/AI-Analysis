@@ -324,6 +324,10 @@ public class WorkflowConstants {
 	public static final String DASH = "-";
 	public static final String FORWARD_SLASH = "/";
 	
+	/* START changes for E-Invoice functionality - addition of "District name" to address field 2 - GEMFMT-2653 */
+	public static final String COMMA = ",";
+	/* END changes for E-Invoice functionality - addition of "District name" to address field 2 - GEMFMT-2653 */
+	
 	public static final String SP = "SP";
 	public static final String GEM = "GEM";
 	public static final String BOOKING_TYPE = "bookingType";

@@ -100,13 +100,13 @@
 							<#if addr.address?? && addr.address!="">
 								${invoiceTemplate.billingAddress.address}
 							</#if>
-							<br />
+								<br />
 							<#if addr.city?? && addr.city!="">
-								${invoiceTemplate.billingAddress.city}
-							</#if> ,
+								${invoiceTemplate.billingAddress.city},
+							</#if>
 							<#if addr.state?? && addr.state!="">
-								${invoiceTemplate.billingAddress.state}
-							</#if>, 
+								${invoiceTemplate.billingAddress.state},
+							</#if>
 							<#if addr.country?? && addr.country!="">
 								${invoiceTemplate.billingAddress.country}
 							</#if>

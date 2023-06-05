@@ -116,13 +116,9 @@ public class GenerateEinvoice extends HttpServlet {
 						lBuyerDetails.put("Pos", buyetGstin);
 					}
 					
-					/* START changes for E-Invoice functionality - GEMFMT-2301 */
-					String address1 = lJsonSellerAddress.optString("flatDoorBlock", " ");
-					String address2 = lJsonSellerAddress.optString("areaLocality", " ");
-
-					lBuyerDetails.put("Addr1", StringUtils.subString(address1, WorkflowConstants.INTEGER_ZERO, WorkflowConstants.INTEGER_ONE_HUNDRED));
-					lBuyerDetails.put("Addr2", StringUtils.subString(address2, WorkflowConstants.INTEGER_ZERO, WorkflowConstants.INTEGER_ONE_HUNDRED));
-					/* END changes for E-Invoice functionality - GEMFMT-2301 */
+					/* START changes for E-Invoice functionality - addition of "District name" to address field 2 - GEMFMT-2653 */
+					GenerateEinvoiceHelper.buyerAddressMapper(lJsonSellerAddress, lBuyerDetails);
+					/* END changes for E-Invoice functionality - addition of "District name" to address field 2 - GEMFMT-2653 */
 					
 					lBuyerDetails.put("Pin", Integer.valueOf(lJsonSellerAddress.optString("pinCode", " ")));
 					lBuyerDetails.put("Loc", lJsonSellerAddress.optString("townCityDistrict", " "));
