@@ -3785,6 +3785,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 			LOGGER.debug("Entering in getEInvoiceData : " + pInput);
 		}
 		String lSellerEinvoiceDeclaration = ConfigReader.getProperty("sellerEInvoiceDeclaration") + pInput + "&auth_token=" + ConfigReader.getProperty("INFI_AUTH_TOKEN");
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Inside getEInvoiceData : lSellerEinvoiceDeclaration : " + lSellerEinvoiceDeclaration);
+		}
 		String lUrlResponse = WebServiceUtil.getResponse(lSellerEinvoiceDeclaration, "", "",WorkflowConstants.REQUEST_TYPE_GET);
 		if (!StringUtils.isEmpty(lUrlResponse)) {
 			JSONObject lResponseJSON = new JSONObject(lUrlResponse);
