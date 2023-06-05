@@ -37,6 +37,7 @@ import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.QRCodeUtility;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -196,10 +197,24 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 	private JSONObject generateBillingAddressJSON(final String pStrSellerAddress) throws JSONException {
 		final JSONObject lSellerAddress = new JSONObject(pStrSellerAddress);
 		final StringBuilder lAddress = new StringBuilder(100);
-		lAddress.append(lSellerAddress.optString("flatDoorBlock", " "))
-				.append(lSellerAddress.optString("building", " "))
-				.append(lSellerAddress.optString("roadStreetPost", " "))
-				.append(lSellerAddress.optString("areaLocality", " "));
+		
+		String flatDoorBlock = lSellerAddress.optString("flatDoorBlock", WorkflowConstants.EMPTY_STRING);
+		if(org.apache.commons.lang.StringUtils.isNotBlank(flatDoorBlock)) {
+			lAddress.append(flatDoorBlock).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+		}
+		String building = lSellerAddress.optString("building", WorkflowConstants.EMPTY_STRING);
+		if(org.apache.commons.lang.StringUtils.isNotBlank(building)) {
+			lAddress.append(building).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+		}
+		String roadStreetPost = lSellerAddress.optString("roadStreetPost", WorkflowConstants.EMPTY_STRING);
+		if(org.apache.commons.lang.StringUtils.isNotBlank(roadStreetPost)) {
+			lAddress.append(roadStreetPost).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+		}
+		String areaLocality = lSellerAddress.optString("areaLocality", WorkflowConstants.EMPTY_STRING);
+		if(org.apache.commons.lang.StringUtils.isNotBlank(areaLocality)) {
+			lAddress.append(areaLocality).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+		}
+		
 		final JSONObject billingAddress = new JSONObject();
 		billingAddress.put("address", lAddress.toString());
 		billingAddress.put("city", lSellerAddress.optString("townCityDistrict", " "));
