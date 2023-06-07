@@ -5269,24 +5269,35 @@ public class ShipmentServiceImpl implements IShipmentService {
 	}
 	/* END changes for GEMFMT-2234 */
 	
-	private JSONObject bulkUploadPRC(JSONObject pRequest, String pPostId, String pArxId) {
+	private JSONObject bulkUploadPRC(JSONObject pRequest, String pPostId, String pArxId) throws SystemException {
 		//TODO		
 		try {
-			JSONObject lPrcJson = new JSONObject();
-			JSONObject lRequest = pRequest;
-//			Get the value from shipment_items array
-			JSONArray lShipmetI = lRequest.getJSONArray("shipment_items");
-			for(int i=0; i < lShipmetI.length(); i++) {
-				JSONObject lShipment = lShipmetI.getJSONObject(i);
-				lShipment.getString("order_item_id");
-				lShipment.getString("receivedQty");				
+			JSONObject lPrcJson = new JSONObject(); //Obj for store PRC req
+			JSONArray lShipmetItemMkp = pRequest.getJSONArray("shipment_items"); //Get value from MKP json
+			JSONArray lShipmetItemPrc = new JSONArray(); // Store data for PRC req
+			
+			for(int i=0; i < lShipmetItemMkp.length(); i++) {
+				JSONObject lShipmentPrcMkp = new JSONObject(); //Get data from MKP json ShipmentItem array.
+				JSONObject lShipment = lShipmetItemMkp.getJSONObject(i);
+				lShipmentPrcMkp.put("order_item_id", lShipment.getString("order_item_id"));				 
+				lShipmentPrcMkp.put("receivedQty",lShipment.getString("receivedQty"));	
+				lShipmetItemPrc.put(lShipmentPrcMkp);
 			}
-			lPrcJson.put("post_id",lRequest.getString("pPostId"));	
-			lPrcJson.put("number", lRequest.getString("shipment_number"));
-			lPrcJson.put("receivedDateTime", lRequest.getString("received_date"));
-			lPrcJson.put("prc_id", lRequest.getString("prc_id"));	
-			lPrcJson.put("mkp_shipment_id", lRequest.getString("mkp_shipment_id"));
-			lPrcJson.put("shipment_items", "lShipment");
+			
+			lPrcJson.put("post_id",pRequest.getString("pPostId"));	
+			lPrcJson.put("number", pRequest.getString("shipment_number"));
+			lPrcJson.put("receivedDateTime", pRequest.getString("received_date"));
+			lPrcJson.put("prc_id", pRequest.getString("prc_id"));	
+			lPrcJson.put("mkp_shipment_id", pRequest.getString("mkp_shipment_id"));
+			lPrcJson.put("shipment_items", lShipmetItemPrc);
+			
+//			Calling existing PRC API.
+			Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(lPrcJson.toString(), Shipment.class);
+			this.shipmentReceived(lShipment);
+			
+			
+			
+			
 		} catch (JSONException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
