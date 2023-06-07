@@ -88,8 +88,6 @@ public class OrderNotification extends HttpServlet {
 					lAction = lQueryResult.get(i).get("action").toString();
 				int lTryCount = 0;
 				lTryCount = Integer.parseInt(lQueryResult.get(i).get("try_count").toString());
-				// if(lTryCount < 10)
-				// {
 				ClientResponse lResponse = WebServiceUtil.getClientResponse(lUrl, lInput, MediaType.APPLICATION_JSON);
 				String lStrResponse = "";
 				try {
@@ -140,9 +138,7 @@ public class OrderNotification extends HttpServlet {
 				} catch (Exception e) {
 					this.updateOrderNotification(lTryCount, lStrResponse, lContractNumber, lAction, lmDataAccessObject);
 					logger.fatal("Exception in OrderNotification : ", e);
-					logger.fatal("Exception in OrderNotification JSON : "+lContractNumber +",   Response ::"+lStrResponse );
 				}
-				// }
 			}
 		} catch (Exception exception) {
 			logger.fatal("Exception in OrderNotification :: ", exception);

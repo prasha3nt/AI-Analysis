@@ -30,6 +30,7 @@ import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.FileUtility;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.QRCodeUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
@@ -43,13 +44,11 @@ import com.polaris.tools.LMDataAccessObject;
  *
  */
 public class GeneratePaymentReceipt implements IWorkflowEvent {
-	private static final Logger logger = LogManager.getLogger(GeneratePaymentReceipt.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(GeneratePaymentReceipt.class.getName());
 
 	@Override
 	public void execute(WFEntity pEntity) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in GeneratePaymentReceipt execute :: WFEntity Details :: " + pEntity.getWfAction());
-		}
+		LoggerUtility.printDebugLog(LOGGER,"Entering in GeneratePaymentReceipt execute :: WFEntity Details :: %s", pEntity.getWfAction());
 		try {
 			Order lOrder = (Order) pEntity;
 			String wfAction = lOrder.getWfAction();
@@ -189,15 +188,13 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
 							}
 						else {
-							if(lOrderTcDetailsJson.has("TDS_AMOUNT")) {
+							if(lOrderTcDetailsJson.has("TDS_AMOUNT"))
 								lTotalTransactionCharge = new BigDecimal(
 										lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2,
 												BigDecimal.ROUND_HALF_EVEN);
-							}
-							else {
+							else
 								lTotalTransactionCharge = new BigDecimal(
 										lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
-							}
 						}
 						lGrandTotal = lTotalTransactionCharge;
 					}
@@ -294,8 +291,8 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("irnNo", lIrnNumber);
 				invoiceTemplateJson.put("ackDate", lAckDate);
 				invoiceTemplateJson.put("grandTotal", lGrandTotal);				
-				if (logger.isDebugEnabled())
-					logger.debug("invoiceTemplateJson : " + invoiceTemplateJson.toString());
+				invoiceTemplateJson.put("is_oem_invoice", Boolean.FALSE.toString());
+				LoggerUtility.printDebugLog(LOGGER, "invoiceTemplateJson : %s", invoiceTemplateJson);
 				Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
 

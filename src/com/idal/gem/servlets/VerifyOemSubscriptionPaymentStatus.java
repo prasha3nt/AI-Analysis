@@ -145,6 +145,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 						LocalDate lTransactionRequestDate = StringUtils
 								.getDateFromString(lDataList.get(i).get("REQUEST_DATE").toString(), "yyyy-MM-dd HH:mm:ss").toInstant()
 								.atZone(ZoneId.systemDefault()).toLocalDate();
+
 						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
 							lBankTransactionId = "";
 						} else {
@@ -153,7 +154,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 								continue;
 							}
 						}
-
+						
 						String lRequestDate = String.valueOf(new Date().getTime());
 						StringBuilder lAuthenticationData = new StringBuilder();
 						lAuthenticationData.append(lPaymentId);
@@ -326,8 +327,8 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 		lOrderPaymentTransactionParamList.add(pBankReferenceId);
 		lOrderPaymentTransactionParamList.add(pReceiptNumber);
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
-		lOrderPaymentTransactionParamList.add(""); // pRequest.toString()
-		lOrderPaymentTransactionParamList.add(""); // pResponse.toString()
+		lOrderPaymentTransactionParamList.add(""); 
+		lOrderPaymentTransactionParamList.add(""); 
 		lOrderPaymentTransactionParamList.add(pOrderStatus);
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
 		lOrderPaymentTransactionParamList.add(pPaymentId);
@@ -396,8 +397,8 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 		String lStrQueryUpdateSuccessTransaction = "update oem_payment_transaction set STATUS_REQUEST_DATE = ?, STATUS_REQUEST_DATA = ?, STATUS_RESPONSE_DATA = ?, PAYMENT_STATUS = ? where PAYMENT_ID = ?";
 		List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
-		lOrderPaymentTransactionParamList.add(""); // pRequest.toString()
-		lOrderPaymentTransactionParamList.add(""); // pResponse.toString()
+		lOrderPaymentTransactionParamList.add(""); 
+		lOrderPaymentTransactionParamList.add(""); 
 		lOrderPaymentTransactionParamList.add(pOrderStatus);
 		lOrderPaymentTransactionParamList.add(pPaymentId);
 		return lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction, lOrderPaymentTransactionParamList);

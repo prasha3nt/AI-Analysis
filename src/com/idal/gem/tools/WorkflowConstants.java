@@ -103,6 +103,9 @@ public class WorkflowConstants {
 
 	public static final String SELLER = "Seller";
 	public static final String BUYER = "Buyer";
+	public static final String BUYER_OFFICE = "buyer_office";
+	public static final String BUYER_ORG = "buyer_org";
+	public static final String BUYER_LOWERCASE = "buyer";
 	public static final String REQUEST_TYPE_POST = "POST";
 	public static final String REQUEST_TYPE_GET = "GET";
 	public static final String CONTENT_TYPE_TEXT_FOR_REQUEST = "application/text";
@@ -190,6 +193,10 @@ public class WorkflowConstants {
 	public static final String GEMC_ORDER_ACTION_ACCEPT_ORDER_WITH_EPBG = "acceptOrderWithEpbg";
 	public static final String GEM_ORDER_STAGE_WAITING_FOR_EPBG_CONFIRMATION = "WaitingForEpbgConfirmation";
 
+	public static final String PRE_DISPATCH = "Pre Dispatch";
+	public static final String POST_DISPATCH = "Post dispatch";
+	public static final String STAGE_WISE = "Stage-wise Inspection";
+	
 	public static final String GEM_SELLER_INVOICE_REGEX = "^[a-zA-Z0-9/-]+$";
 
 	public static final String REPLACEMENT = "REPLACEMENT";
@@ -203,7 +210,6 @@ public class WorkflowConstants {
 	public static final String CONNECTION_TIME_OUT_FROM_BANK = "Connection timeout received from Bank. Please try again after sometime";
 	public static final String THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL = "The transaction has not been successful. Please try again";
 	public static final String THE_TRANSACTION_HAS_BEEN_SUCCESSFUL = "The transaction has been successfully executed";
-
 	// Email Templates event id
 	public static final String SERVICE_START_DATE_REMINDER_EVENT_ID = "1168";
 	public static final String SERVICE_START_DATE_REACHED_RESOURCE_NOT_ASSIGNED_EVENT_ID = "1169";

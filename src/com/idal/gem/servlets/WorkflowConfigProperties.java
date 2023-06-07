@@ -164,7 +164,7 @@ public class WorkflowConfigProperties extends HttpServlet {
 		TransactionManager lTransactionManager = new TransactionManager();
 		lTransactionManager.begin();
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
-		SystemException systemException = null;
+		SystemException systemException = new SystemException("500","");
 		try {
 			String[] keyHidden = request.getParameter("keyHidden").split("##");
 			String deleteQuery = QueryHelper.getQueryByName("delete_workflow_rule");
@@ -200,7 +200,7 @@ public class WorkflowConfigProperties extends HttpServlet {
 		TransactionManager lTransactionManager = new TransactionManager();
 		lTransactionManager.begin();
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
-		SystemException systemException = null;
+		SystemException systemException = new SystemException("500","");
 		boolean isAlreadyExist = false;
 		try {
 			JSONObject jsonObject = new JSONObject(request.getParameter("dataToSend"));
