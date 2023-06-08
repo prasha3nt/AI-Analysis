@@ -290,7 +290,7 @@ public class EsignServiceImpl implements IEsignService {
 	}
 
 	private String generateResponseUrl(final String pRequestId, final String pTransactionId, final String pCount,
-			final String pIsOldService, final String pSignatureMethod, final boolean pIsSystemTriggered) {
+			final String pIsOldService, final String pSignatureMethod, final boolean pIsSystemTriggered) throws Exception {
 		final StringBuilder lResponseURL = new StringBuilder(100);
 		/* START changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 		if(!pIsSystemTriggered) {
@@ -390,7 +390,7 @@ public class EsignServiceImpl implements IEsignService {
 					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), lSignStatus, Integer.toString(lTryCount));
 					/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.ESIGN_TRANSACTION_PENDING);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponse.optString(LiteralConstants.ERRORMESSAGE));
 				} else if(LiteralConstants.THREE.equalsIgnoreCase(lStatus)){
 					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), LiteralConstants.CANCELLED, Integer.toString(lTryCount));
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -662,7 +662,7 @@ public class EsignServiceImpl implements IEsignService {
 		}
 	}
 
-	private String generateResponseUrlOrderAcceptance(final String pTransactionId, final String pRequestId, final String pSignatureMethod) {
+	private String generateResponseUrlOrderAcceptance(final String pTransactionId, final String pRequestId, final String pSignatureMethod) throws Exception {
 		final StringBuilder lResponseURL = new StringBuilder(100);
 		lResponseURL.append(ConfigReader.getProperty("ESIGN_RESPONSE_ORDER_ACCEPTANCE_BASE_URL"))
 				.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pTransactionId, FMT_SECRET_KEY)))
@@ -774,7 +774,7 @@ public class EsignServiceImpl implements IEsignService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
 			}
-		} catch (SystemException | JSONException e) {
+		} catch (Exception e) {
 			LOGGER.fatal("Exception in getEsignedResponseOrderAcceptance : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);

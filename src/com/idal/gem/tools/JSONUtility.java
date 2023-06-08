@@ -175,6 +175,7 @@ public class JSONUtility {
 	public static boolean isValueBlank(JSONObject pInput, String pKey) {
 		return "".equalsIgnoreCase(pInput.optString(pKey, "")) || pInput.isNull(pKey);
 	}
+	
 	public static JSONObject convertAmountAndCurrencyToJson(BigDecimal pValue, String pCurrency) throws JSONException {
 		JSONObject lJsonResult = new JSONObject();
 		lJsonResult.put("value", pValue);
@@ -182,4 +183,5 @@ public class JSONUtility {
 		
 		return lJsonResult;
 	}
+	
 }

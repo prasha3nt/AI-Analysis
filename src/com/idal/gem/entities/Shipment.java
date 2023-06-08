@@ -830,5 +830,4 @@ public class Shipment extends WFEntity {
 				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
 				+ eInvoiceData + ", rejectedReason=" + rejectedReason + ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" + indiaPostBookingDetails + "]";
 	}
-
 }

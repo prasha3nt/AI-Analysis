@@ -41,6 +41,7 @@ import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.LoggerUtility;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
@@ -87,7 +88,6 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			throws ServletException, IOException {
 
 		verifyPaymentStatus();
-
 	}
 
 	public void verifyPaymentStatus() {
@@ -102,7 +102,6 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
-
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lmDataAccessObject.setConnection(lConnection);
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery, lQueryParam);
@@ -115,7 +114,6 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		} catch (Exception e) {
 			LOGGER.fatal("Error while executing verify order payment transaction status", e);
 		} finally {
-			// this.updateCronStatus();
 			if (lConnection != null) {
 				try {
 					lConnection.close();
@@ -246,8 +244,8 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		lOrderPaymentTransactionParamList.add(pBankReferenceId);
 		lOrderPaymentTransactionParamList.add(pReceiptNumber);
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
-		lOrderPaymentTransactionParamList.add(""); // pRequest.toString()
-		lOrderPaymentTransactionParamList.add(""); // pResponse.toString()
+		lOrderPaymentTransactionParamList.add(""); 
+		lOrderPaymentTransactionParamList.add(""); 
 		lOrderPaymentTransactionParamList.add(pOrderStatus);
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
 		lOrderPaymentTransactionParamList.add(pPaymentId);

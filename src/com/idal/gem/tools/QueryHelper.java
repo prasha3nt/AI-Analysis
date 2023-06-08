@@ -63,7 +63,6 @@ public class QueryHelper {
 	 * @throws LMBusinessException
 	 */
 	public static void parseQueryXml() throws SystemException {
-		//File file = null;
 		DocumentBuilder builder = null;
 		Document doc = null;
 		Document doc1 = null;
@@ -73,9 +72,7 @@ public class QueryHelper {
 			if(queryMap == null){
 				queryMap = new HashMap<String, String>();
 			}
-			//file = new File( "query.xml");
 			builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
-			//doc = builder.parse(file);
 			logger.debug("Parsing queries file: " + DEFAULT_QUERY_XML_FILE);
 			doc = builder.parse(QueryHelper.class.getClassLoader().getResourceAsStream(DEFAULT_QUERY_XML_FILE));
 			parseQueries(doc);
@@ -168,72 +165,6 @@ public class QueryHelper {
 		return strQuery;
 	}
 	
-	/**
-	 * 
-	 * @return
-	 * @throws LMBusinessException
-	 */
-	/*public static Document parseQueryXml() throws FrameWorkBusinessException {
-		//File 			file 		= null;
-		DocumentBuilder builder 	= null;
-		try{
-			if(doc == null){
-				//file 		= new File( "query.xml");
-				builder 	= DocumentBuilderFactory.newInstance().newDocumentBuilder();
-				//doc 		= builder.parse(file);
-				doc 		= builder.parse(QueryHelper.class.getClassLoader().getResourceAsStream("query.xml"));
-			}
-		}catch(Exception e){
-			Object[] objects = new Object[1];
-			objects[0] = e.getMessage();
-			throw new FrameWorkBusinessException(QueryHelper.class, "HUBS_FWK_BSN_H_116", objects, e);
-		}
-		return doc;
-	}*/
-	
-	/**
-	 * 
-	 * @param strQueryName
-	 * @return
-	 * @throws LMBusinessException
-	 */
-	/*public static String getQueryByName(String strQueryName) throws FrameWorkBusinessException {
-
-		if(logger.isDebugEnabled())logger.debug("Entering getQueryByName : "+strQueryName);
-
-		String 			strQuery 		= null;
-		String 			strName 		= null;
-		Element 		queryElement 	= null;
-		//Element			line			= null;
-		
-		try {
-
-			Document 	doc 				= parseQueryXml();
-			NodeList 	nodes 				= doc.getElementsByTagName("queries");
-			//NodeList 	nodesQueriesList 	= doc.getElementsByTagName("query");
-			Element 	element 			= (Element) nodes.item(0);
-			NodeList 	queryItems 				= element.getElementsByTagName("query");
-			
-			for (int j = 0; j < queryItems.getLength(); j++) {
-				queryElement = (Element)queryItems.item(j);
-				strName = queryElement.getAttribute("name");
-				
-				if(strQueryName.equalsIgnoreCase(strName)){
-					//line = (Element) queryItems.item(j);
-					strQuery = getCharacterDataFromElement(queryElement);
-					if(logger.isDebugEnabled())logger.debug(" strQuery : "+strQuery);
-					return strQuery;
-				}
-				
-			}
-		}catch(Exception e){
-			Object[] objects = new Object[1];
-			objects[0] = e.getMessage();
-			throw new FrameWorkBusinessException(QueryHelper.class, "HUBS_FWK_BSN_H_117", objects, e);
-		}
-		if(logger.isDebugEnabled())logger.debug(" strQuery : "+strQuery);
-		return strQuery;
-	}*/
 	
 	/**
 	 * 

@@ -281,8 +281,6 @@ public class OemServiceImpl implements IOemService {
 						BigDecimal lPercentageIGST = new BigDecimal(lPercentageQueryResult.get(0).get("IGST").toString());
 						BigDecimal lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString());
 
-//						BigDecimal lTransactionCharge = lAmount.multiply(lPercentageCharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-
 						BigDecimal lCGST = lAmount.multiply(lPercentageCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						BigDecimal lSGST = lAmount.multiply(lPercentageSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						BigDecimal lIGST = lAmount.multiply(lPercentageIGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -848,7 +846,6 @@ public class OemServiceImpl implements IOemService {
 
 			WorkflowService lWFservice = WorkflowService.getInstance();
 			lWFservice.route(pOemSubscriptionDetails);
-			// updateOemSubscriptionDetailsTableAudit(lDBOemSubscriptionDetails);
 			response = updateOemSubscriptionDetails(pOemSubscriptionDetails);
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			response.put(WorkflowConstants.RESPONSE_MESSAGE, "OemSubscriptionDetails modified successfully");
@@ -1060,13 +1057,7 @@ public class OemServiceImpl implements IOemService {
 					this.insertOemEinvoiceData(lOemSubscriptionDetails);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
-					/*
-					 * IOrderService lIOrderService = new OrderServiceImpl(); Order lOrder =
-					 * lIOrderService.getOrder(lOrderId); lOrder.setPaymentId(lBillNumber);
-					 * lOrder.setPaymentTransactionCharge(new BigDecimal(lAmountPaid));
-					 * lOrder.setWfAction("paymentPending");
-					 * lIOrderService.updateOrderPaymentStatus(lOrder);
-					 */
+
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "PENDING");
 				} else if (lPaymentStatus.equalsIgnoreCase("Failure") || lPaymentStatus.equalsIgnoreCase("Aborted")
 						|| lPaymentStatus.equalsIgnoreCase("Cancelled") || lPaymentStatus.equalsIgnoreCase("Invalid")

@@ -764,6 +764,7 @@ public class OrderItem extends Entity {
 	public boolean isSpotHiringItem() {
 		return isSpotHiringItem;
 	}
+
 	public void setSpotHiringItem(boolean isSpotHiringItem) {
 		this.isSpotHiringItem = isSpotHiringItem;
 	}

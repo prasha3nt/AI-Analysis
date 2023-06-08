@@ -826,7 +826,7 @@ public class OrderServiceImpl implements IOrderService {
 			List<Consignee> consignees = pOrder.getConsignees();
 
 			List<List> lstParamsConsignees = new ArrayList<List>();
-			List<List> lstParamsShipment = new ArrayList<List>();
+			List<Object> lListParamShipment = new ArrayList<>();
 			List<List> lstParamsShipmentItem = new ArrayList<List>();
 //			int n = 0;// using for setting the slot in consumable unit data while shipment item iteration 
 			for (int i = 0; i < consignees.size(); i++) {
@@ -1353,28 +1353,25 @@ public class OrderServiceImpl implements IOrderService {
 	}
 
 	public JSONObject getOrderJson(String pOrderDetails) throws SystemException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOrder :: pOrderDetails :: " + pOrderDetails);
-		}
-		JSONObject response = new JSONObject();
-		JSONObject inputObj = null;
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOrder :: pOrderDetails :: %s", pOrderDetails);
+		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
 			try {
-				inputObj = new JSONObject(pOrderDetails);
+				JSONObject inputObj = new JSONObject(pOrderDetails);
 				String orderNo = inputObj.getString("number");
 				if (!orderNo.equalsIgnoreCase("")) {
 					Order obj = fetchOrderfromDB(orderNo);
 					if (obj != null) {
 						String orderStr = StringUtils.convertEntityToJson(obj, Order.class);
-						response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-						response.put("data", orderStr);
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put("data", orderStr);
 					} else {
-						response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-						response.put(WorkflowConstants.RESPONSE_MESSAGE, "Order id not found");
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order id not found");
 					}
 				} else {
-					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					response.put(WorkflowConstants.RESPONSE_MESSAGE, "Please send order id");
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Please send order id");
 				}
 			} catch (JSONException jse) {
 				LOGGER.fatal("JSONException in getOrderJson ::", jse);
@@ -1382,16 +1379,14 @@ public class OrderServiceImpl implements IOrderService {
 			}
 
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving getOrder :: response :: ");
-		}
-		return response;
+		LoggerUtility.printDebugLog(LOGGER, "leaving getOrder :: response :: %s", lResponse);
+		return lResponse;
 	}
 
 	@Override
 	public JSONObject getOrders(String pOrderDetails) throws SystemException {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getOrders :: pOrderDetails :: " + pOrderDetails);
+		    LOGGER.debug("Entering in getOrders :: pOrderDetails :: " + pOrderDetails);
 		}
 		JSONObject response = new JSONObject();
 		JSONObject inputObj = null;
@@ -2866,7 +2861,9 @@ public class OrderServiceImpl implements IOrderService {
 					if (lOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1) {
 						lOrder.setRemainingExpireDuration("-1");
 					} else {
-						lOrder.setRemainingExpireDuration(this.getRemainingHoursByDate(lOrder.getCreateOn()));
+						if(null != lOrder.getCreateOn()) {
+							lOrder.setRemainingExpireDuration(this.getRemainingHoursByDate(lOrder.getCreateOn()));
+						}
 					}
 					lOrder.setIsSlabWiseTcApplicable(lResultSet.getString("is_slab_wise_tc_applicable"));
 					lOrder.setNewContractEndDate((lResultSet.getTimestamp("new_contract_end_date")));
@@ -5427,7 +5424,8 @@ public class OrderServiceImpl implements IOrderService {
 			BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			IRevenueService lIRevenueService = new RevenueServiceImpl();
 			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService
-					.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(), lFinancialYear)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(), lFinancialYear))
+							.add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && (lOrder.getAmendment()
 					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE) || lOrder.getAmendment()
 					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE) || lOrder.getAmendment()

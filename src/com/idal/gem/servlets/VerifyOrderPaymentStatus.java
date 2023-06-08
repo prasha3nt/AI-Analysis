@@ -48,7 +48,7 @@ import com.polaris.tools.WebServiceUtil;
 public class VerifyOrderPaymentStatus extends HttpServlet {
 
 	private static final long serialVersionUID = -1221595090357075691L;
-	private static final Logger logger = LogManager.getLogger(VerifyOrderPaymentStatus.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(VerifyOrderPaymentStatus.class.getName());
 
 	/**
 	 * @see HttpServlet#HttpServlet()
@@ -78,8 +78,8 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 	}
 
 	public void verifyPaymentStatus(HttpServletRequest request, HttpServletResponse response) {
-		if (logger.isDebugEnabled())
-			logger.debug("Starting verify order payment status");
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Starting verify order payment status");
 		String lStrQuery = "select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ? ) AND (PAYMENT_STATUS <> ? OR PAYMENT_STATUS IS NULL) AND REQUEST_DATE <= now() - INTERVAL 10 MINUTE";
 		List<String> lQueryParam = new ArrayList<String>();
 		lQueryParam.add("Success");
@@ -160,36 +160,36 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 						lJsonData.put("authentication", lAuthenticationToken);
 						lJsonData.put("transaction_type", "status");
 
-						if (logger.isDebugEnabled())
-							logger.debug("Payment Status request" + lJsonData.toString());
+						if (LOGGER.isDebugEnabled())
+							LOGGER.debug("Payment Status request" + lJsonData.toString());
 
 						String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lJsonData.toString(),
 								WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
-						if (logger.isDebugEnabled())
-							logger.debug("Payment Status response2" + lPaymentResponse);
+						if (LOGGER.isDebugEnabled())
+							LOGGER.debug("Payment Status response2" + lPaymentResponse);
 						
 							this.processPaymentStatus(lPaymentResponse, lPaymentId, lOrderId, lJsonData);
 
 					} catch (Exception e) {
-						logger.fatal("Error while verifying status for paymentId", e);
+						LOGGER.fatal("Error while verifying status for paymentId", e);
 					}
 				}
 			}
 		} catch (Exception e) {
-			logger.fatal("Error while executing verify order payment status", e);
+			LOGGER.fatal("Error while executing verify order payment status", e);
 		} finally {
 			if (lConnection != null) {
 				try {
 					lConnection.close();
 				} catch (SQLException e) {
-					logger.fatal("Unable to close connection in verify order payment status servlet", e);
+					LOGGER.fatal("Unable to close connection in verify order payment status servlet", e);
 				}
 				lConnection = null;
 				lmDataAccessObject.setConnection(null);
 			}
 		}
-		if (logger.isDebugEnabled())
-			logger.debug("Finished Verify order payment status");
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Finished Verify order payment status");
 
 	}
 
@@ -215,12 +215,12 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 					this.updatePaymentPaymentStatus(pRequest, lJsonResponse, "CreditFailed", lBillNumber);
 				}
 			} else {
-				logger.fatal("Error while verifying checksum - " + pRequest.toString() + " ----- " + pResponse);
+				LOGGER.fatal("Error while verifying checksum - " + pRequest.toString() + " ----- " + pResponse);
 			}
 
 		} catch (JSONException e) {
-			logger.fatal("Error while processing checking payment status", e);
-			logger.fatal("Order Id and Response for payment Status ::"+pOrderid +" ------ "+pResponse);
+			LOGGER.fatal("Error while processing checking payment status", e);
+			LOGGER.fatal("Order Id and Response for payment Status ::"+pOrderid +" ------ "+pResponse);
 		} catch (Exception e) {
 
 		}
@@ -255,7 +255,7 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 			String lAuthenticationToken = EncryptionUtility.generateMD5(lAuthenticationData.toString());
 			return lResponseAuthenticationToken.equals(lAuthenticationToken);
 		} catch (Exception e) {
-			logger.fatal("Error while authenting data for payload" + paymentData.toString(), e);
+			LOGGER.fatal("Error while authenting data for payload" + paymentData.toString(), e);
 		}
 		return lIsDataAuthenticated;
 	}

@@ -351,8 +351,8 @@ public class ServicesServiceImpl implements IServicesService {
 	public BigDecimal getProRataAmount(BigDecimal lTotalAmount, long lContractPeriod, long lBillingPeriod) {
 		BigDecimal lProRataAmount = null;
 		if (lTotalAmount != null && lContractPeriod != 0 && lBillingPeriod != 0) {
-			lProRataAmount = lTotalAmount.divide(new BigDecimal(lContractPeriod), MathContext.DECIMAL128);//(new BigDecimal(lContractPeriod)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-			lProRataAmount = lProRataAmount.multiply(new BigDecimal(lBillingPeriod)).setScale(2, BigDecimal.ROUND_HALF_EVEN);//new BigDecimal(lBillingPeriod)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			lProRataAmount = lTotalAmount.divide(new BigDecimal(lContractPeriod), MathContext.DECIMAL128);
+			lProRataAmount = lProRataAmount.multiply(new BigDecimal(lBillingPeriod)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		}
 		return lProRataAmount;
 	}
@@ -674,7 +674,9 @@ public class ServicesServiceImpl implements IServicesService {
 			}
 		}
 		finally {
-			transactionManager.rollback();
+			if(transactionManager != null) {
+				transactionManager.rollback();
+			}
 		}
 		return lResponse;
 	}
@@ -688,6 +690,7 @@ public class ServicesServiceImpl implements IServicesService {
 		FileReader reader = null;
 		BufferedReader br = null;
 		try {
+			
 			final File lFile = new File(pServiceBillingCycle.getSeller_invoice_document_path());
 			if(!lFile.exists()) {
                 logger.fatal("ServicesServiceImpl :: serviceInvoicePreview:: File not present at :: Contract_number() :: " +
@@ -696,7 +699,6 @@ public class ServicesServiceImpl implements IServicesService {
                 return lResponse;
             }
 			lResponse.put("is_file_present", true);
-			
 			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 			Order lOrder = orderServiceImpl.getOrder(pServiceBillingCycle.getContract_number());
 			GenerateServiceInvoice generateServiceInvoice = new GenerateServiceInvoice();
@@ -777,7 +779,7 @@ public class ServicesServiceImpl implements IServicesService {
 		PreparedStatement lPreparedStatement = null;
 		ResultSet lResultSet = null;
 		try {
-			String billingCycleQuery = "select * from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y' ";// QueryHelper.getQueryByName("get_billingcycle");
+			String billingCycleQuery = "select * from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y' ";
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lPreparedStatement = lConnection.prepareStatement(billingCycleQuery);
 			lPreparedStatement.setString(1, pBillingCycleId);
@@ -994,7 +996,6 @@ public class ServicesServiceImpl implements IServicesService {
 		HashMap<String, Object> lDataMap = pServiceInvoiceQueryResult.get(0);
 		Date lInvoiceDate = (Date) lDataMap.get("invoice_date");
 		String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-		//int lYear = Calendar.getInstance().get(Calendar.YEAR);
 		Calendar calendar = new GregorianCalendar();
 		calendar.setTime(lInvoiceDate);
 		String year = String.valueOf(calendar.get(Calendar.YEAR));

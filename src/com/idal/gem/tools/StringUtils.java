@@ -84,8 +84,9 @@ public class StringUtils {
 						jsonAmount.addProperty("value", pAmount.getValue().toString());
 					else
 						jsonAmount.addProperty("value", "0.0");
-					jsonAmount.addProperty("currency", pAmount.getCurrency());
-
+					if (pAmount != null) {
+						jsonAmount.addProperty("currency", pAmount.getCurrency());
+					}
 					return jsonAmount;
 				}
 			};
@@ -110,8 +111,6 @@ public class StringUtils {
 			ServiceLog[] mcArray = lgson.fromJson(pEntityJson, ServiceLog[].class);
 			lEntity = Arrays.asList(mcArray);
 
-			// Type pType = new TypeToken<List<ServiceLog>>(){}.getType();
-			// lEntity = lgson.fromJson(pEntityJson, pType);
 
 		} catch (Exception exception) {
 			logger.fatal("Exception while converting json to entity " + exception);
@@ -130,8 +129,6 @@ public class StringUtils {
 			ConsumableUnitData[] mcArray = lgson.fromJson(pEntityJson, ConsumableUnitData[].class);
 			lEntity = Arrays.asList(mcArray);
 
-			// Type pType = new TypeToken<List<ServiceLog>>(){}.getType();
-			// lEntity = lgson.fromJson(pEntityJson, pType);
 
 		} catch (Exception exception) {
 			logger.fatal("Exception while converting json to entity " + exception);
@@ -158,7 +155,6 @@ public class StringUtils {
 		if (value != null && !value.equals("")) {
 			try {
 				strEscapeHTML = StringEscapeUtils.escapeHtml(value);
-				// System.out.println("strEscapeHTML: "+strEscapeHTML);
 			} catch (Exception e) {
 			}
 		}
@@ -171,7 +167,6 @@ public class StringUtils {
 		if (value != null && !value.equals("")) {
 			try {
 				strUnEscapeHTML = StringEscapeUtils.unescapeHtml(value);
-				// System.out.println("strEscapeHTML: "+strEscapeHTML);
 			} catch (Exception e) {
 			}
 		}
@@ -397,7 +392,7 @@ public class StringUtils {
 	public static String getMaskedvalue(String pInput) {
 		return org.apache.commons.lang.StringUtils.repeat("X", pInput.length());
 	}
-	
+
 	/**
 	 * Method to return equivalent operator for a filter operator
 	 * @param pFilterOperator

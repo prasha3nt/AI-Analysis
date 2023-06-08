@@ -434,7 +434,9 @@ public class OrderService {
 		{
 			LOGGER.fatal("exception in Create Service Log Service Class :: " + exception);
 			try {
+				if(lServiceLog != null) {
 				lResponse.put("Service Log id",lServiceLog.getService_log_id());
+				}
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Failure in sercice log creation");
 			} catch (JSONException e) {
@@ -1304,7 +1306,6 @@ public class OrderService {
 				String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
 				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
 				String lInvoiceStoragePath = basePath+year+lPdfstorepath;	
 				String pdfFilePath = pdfstorepath + File.separator + year + File.separator + month + File.separator + day +File.separator + lPaymentId + ".pdf";
 				String nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month + File.separator + day +File.separator + lPaymentId + ".pdf";
@@ -1744,30 +1745,31 @@ public class OrderService {
 	}
 	
 	/* START changes for E-Invoice functionality - GEMFMT-2301 */
-	/**
-	 * Method to retrieve state codes based on the parameters provided.
-	 * @param pOrderDetails
-	 * @return
-	 */
-	@POST
-	@Path("/fetchStateCode")
-	public String fetchStateCode(String pOrderDetails) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in fetchStateCode with value : %s", pOrderDetails);
-		JSONObject lResponse = new JSONObject();
-		try {
-			IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
-			lResponse = lOrderServiceHelper.fetchStateCode(pOrderDetails);
-		} catch (Exception e) {
-			LOGGER.fatal("Exception in OrderService:fetchStateCode : ", e);
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in OrderService:fetchStateCode : ", e1);
-			}
-		}
-		LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService:fetchStateCode with response : %s", lResponse.toString());
-		return lResponse.toString();
-	}
-	/* END changes for E-Invoice functionality - GEMFMT-2301 */
+    /**
+     * Method to retrieve state codes based on the parameters provided.
+     * @param pOrderDetails
+     * @return
+     */
+    @POST
+    @Path("/fetchStateCode")
+    public String fetchStateCode(String pOrderDetails) {
+        LoggerUtility.printDebugLog(LOGGER, "Entering in fetchStateCode with value : %s", pOrderDetails);
+        JSONObject lResponse = new JSONObject();
+        try {
+            IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+            lResponse = lOrderServiceHelper.fetchStateCode(pOrderDetails);
+        } catch (Exception e) {
+            LOGGER.fatal("Exception in OrderService:fetchStateCode : ", e);
+            try {
+                lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+                lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+            } catch (JSONException e1) {
+                LOGGER.fatal("JSONException in OrderService:fetchStateCode : ", e1);
+            }
+        }
+        LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService:fetchStateCode with response : %s", lResponse.toString());
+        return lResponse.toString();
+    }
+    /* END changes for E-Invoice functionality - GEMFMT-2301 */
+	
 }

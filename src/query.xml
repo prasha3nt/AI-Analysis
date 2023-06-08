@@ -776,7 +776,8 @@
 	</query>
 	<query name = "select_oem_subscription_details_by_arx_id">
 	<![CDATA[
-		select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID  where TRANSACTION_STATUS= ? and arx_seller_id= ? limit 5;
+		select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID
+		  where TRANSACTION_STATUS= ? and arx_seller_id= ? order by a.createOn desc limit 5;
 	]]>
 	</query>
 	<!-- START Changes for Integration with India Post - GEMFMT-1804 -->
@@ -996,6 +997,12 @@
 	<![CDATA[
 			SELECT contract_number FROM `order` WHERE wfStatus= ?  AND wfAction= ? AND offering_type= ?
             AND cancellation_request_by_buyer_date < DATE_SUB(NOW(), INTERVAL 24 HOUR);
+	]]>
+	</query>
+	<!--GEMFMT-1787 -->
+	<query name="select_shipment_by_contract_number">
+	<![CDATA[
+	  SELECT shipment_number, totalvalue, service_accepted_data FROM shipment WHERE contract_number = ? AND consignee_arx_id = ?;
 	]]>
 	</query>
 	<query name="select_additional_details_by_contract_number_by_order_item_id">

@@ -1093,4 +1093,5 @@ public class RevenueServiceImpl implements IRevenueService {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving isCabOrderAutoAcceptedTc : %s", cabOrderAutoAcceptedCategories);
 		return cabOrderAutoAcceptedCategories;
 	}
+	
 }

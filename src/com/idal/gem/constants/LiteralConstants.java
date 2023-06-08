@@ -57,7 +57,10 @@ public class LiteralConstants {
 	public static final String TDS_FY = "tds_fy";
 	public static final int TWO = 2;
 	public static final String CONSIGNEE_ARX_ID = "consignee_arx_id";
-	public static final String DATA = "data";
+	public static final String DATA = "data";	
+	public static final String REQUEST_DATE = "REQUEST_DATE";
+	public static final String ARX_SELLER_ID = "arx_seller_id";
+	public static final String IS_DATA_ALREADY_EXIST = "isDataAlreadyExist";
 	public static final String SUCCESS = "Success";
 	public static final String RESULT = "result";
 	public static final String RECORD_COUNT = "record_count";
@@ -82,10 +85,15 @@ public class LiteralConstants {
 	public static final String THREE = "3";
 	public static final String FOUR = "4";
 	public static final String  ERRORMESSAGE= "errorMessage";
+	//esign end
+	public static final String STARTDATE = "startDate";
+	public static final String ENDDATE = "endDate";
 	public static final String PAYMENT_STATUS= "payment_status";
-	public static final String NA= "NA";
-	
-	private LiteralConstants() {
+	//GEMFMT-2432
+	public static final String ORDER_NO= "ORDER_NO";
+	//GEMFMT-2627
+	public static final String NA = "NA";
+	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
 	  }
 

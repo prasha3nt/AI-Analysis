@@ -64,5 +64,6 @@ public interface IRevenueService {
 			throws JSONException, SystemException;
 	
 	public boolean isPendingTransactionPresent(String pContractNumber) throws SystemException;
+	
 	public boolean isCabOrderAutoAcceptedTc(Order pOrder);
 }
