@@ -102,6 +102,8 @@ public class ShipmentItem extends Entity {
 	private String svcDocumentName;
 	//GEMFMT-1787 starts
 	private Uber uber;
+	//GEMFMT-2582
+	private boolean isOfflineItem = false;
 	
 	public String getTitle() {
 		return title;
@@ -668,6 +670,15 @@ public class ShipmentItem extends Entity {
 		this.uber = uber;
 	}
 	//GEMFMT-1787 ends
+	//GEMFMT-2582 starts
+	public boolean isOfflineItem() {
+		return isOfflineItem;
+	}
+
+	public void setOfflineItem(boolean isOfflineItem) {
+		this.isOfflineItem = isOfflineItem;
+	}
+		//GEMFMT-2582 ends
 	@Override
 	public String toString() {
 		return "ShipmentItem [number=" + number + ", id=" + id + ", order_item_id=" + order_item_id + ", title=" + title
@@ -697,6 +708,6 @@ public class ShipmentItem extends Entity {
 				+ directFreightIntensive + ", pvcDocumentPath=" + pvcDocumentPath + ", pvcDocumentName="
 				+ pvcDocumentName + ", encryptedShipmentItemId=" + encryptedShipmentItemId + ", railwayExtraParams="
 				+ railwayExtraParams + ", svcDocumentPath=" + svcDocumentPath + ", svcDocumentName=" + svcDocumentName
-				+ ", uber=" + uber + "]";
+				+ ", uber=" + uber + ", isOfflineItem=" + isOfflineItem + "]";
 	}
 }

@@ -2635,6 +2635,11 @@ public class OrderServiceImpl implements IOrderService {
 					} else {
 						lShipment.setIsIctVariant(Boolean.toString(false));
 					}
+					//GEMFMT-2582
+					Specification lSpecification = lItem.getInvoiceType();
+					if(lShipment.getParentShipmentNumber().equals("-1") && (lSpecification == null || StringUtils.isEmpty(lSpecification.getVariableName()))) {
+						lShipmentItem.setOfflineItem(true);
+					}
 					lShipmentItem.setShipmentNumber(lResultSet.getString("shipment_number"));
 					lShipmentItem.setHSNCode(lResultSet.getString("HSNCode"));
 					lShipmentItem.setCGST(lResultSet.getBigDecimal("CGST"));
@@ -6383,9 +6388,7 @@ public class OrderServiceImpl implements IOrderService {
 	}
 
 	public JSONObject updateOrderPaymentStatus(Order pOrder) throws SystemException, JSONException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in Update Order Payment Status ::pOrder :: " + pOrder);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in Update Order Payment Status ::pOrder :: %s", pOrder);
 		JSONObject lResponse = new JSONObject();
 		try {
 			pOrder.setContract(new Contract());
@@ -6403,6 +6406,7 @@ public class OrderServiceImpl implements IOrderService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.STATUS_SUCCESS);
 
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lDBOrder.getCreateOn());
+			
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")
 					|| pOrder.getWfAction().equals("paymentFailed"))) {
@@ -6473,27 +6477,36 @@ public class OrderServiceImpl implements IOrderService {
 						}
 					}
 				}
-				String lQuery = "select REQUEST_DATE from order_payment_transaction where payment_id = ?";
+				String lQuery = "select REQUEST_DATE, is_tds_applicable, tan_number from order_payment_transaction where payment_id = ?";
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(pOrder.getPaymentId());
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
 				if (StringUtils.isNotEmpty(lDataList)) {
+					String lIsTdsApplicable = lDataList.get(0).get("is_tds_applicable").toString();
+					String lTanNumber = lDataList.get(0).get("tan_number") == null ? "": lDataList.get(0).get("tan_number").toString();
 					LocalDate lRequestDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
 							.parse(lDataList.get(0).get("REQUEST_DATE").toString()).toInstant()
 							.atZone(ZoneId.systemDefault()).toLocalDate();
 					LocalDate lTdsCutOffData = StringUtils
 							.getDateFromString(ConfigReader.getProperty("TDS_CUT_OFF_DATE")).toInstant()
 							.atZone(ZoneId.systemDefault()).toLocalDate();
+					LocalDate lTanCutOffDate = StringUtils
+							.getDateFromString(ConfigReader.getProperty("TAN_CUTOFF_DATE")).toInstant()
+							.atZone(ZoneId.systemDefault()).toLocalDate();
 					if (lRequestDate.isEqual(lTdsCutOffData) || lRequestDate.isAfter(lTdsCutOffData)) {
-						if (pOrder.getWfAction().equals("paymentSuccessful")) {
-							lIRevenueService.sellerTdsTransactionStatusHandler(lDBOrder.getSeller().getOrganizationId(),
-									pOrder.getNumber(), "Success", pOrder.getPaymentId(), lDBOrder.getPanNumber(),
-									lFinancialYear);
-						} else if (pOrder.getWfAction().equals("paymentFailed")) {
-							lIRevenueService.sellerTdsTransactionStatusHandler(lDBOrder.getSeller().getOrganizationId(),
-									pOrder.getNumber(), "Failure", pOrder.getPaymentId(), lDBOrder.getPanNumber(),
-									lFinancialYear);
+						if (!((lRequestDate.isEqual(lTanCutOffDate) || lRequestDate.isAfter(lTanCutOffDate))
+								&& lIsTdsApplicable.equalsIgnoreCase("0") && lTanNumber.isEmpty())) {
+							if (pOrder.getWfAction().equals("paymentSuccessful")) {
+								lIRevenueService.sellerTdsTransactionStatusHandler(
+										lDBOrder.getSeller().getOrganizationId(), pOrder.getNumber(), "Success",
+										pOrder.getPaymentId(), lDBOrder.getPanNumber(), lFinancialYear);
+							} else if (pOrder.getWfAction().equals("paymentFailed")) {
+								lIRevenueService.sellerTdsTransactionStatusHandler(
+										lDBOrder.getSeller().getOrganizationId(), pOrder.getNumber(), "Failure",
+										pOrder.getPaymentId(), lDBOrder.getPanNumber(), lFinancialYear);
+							}
 						}
+
 					}
 
 				} else {
@@ -6832,12 +6845,11 @@ public class OrderServiceImpl implements IOrderService {
 					throw new SystemException("1000", "Unable to update payment transaction");
 				IRevenueService lIRevenueService = new RevenueServiceImpl();
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-					IOrderService lIOrderService = new OrderServiceImpl();
-					Order lOrder = lIOrderService.getOrder(lOrderId);
+					Order lOrder = this.getOrder(lOrderId);
 					lOrder.setWfAction("paymentSuccessful");
 					lOrder.setPaymentId(lBillNumber);
 					lOrder.setPaymentTransactionCharge(new BigDecimal(lAmountPaid));
-					JSONObject lOrderPaymentResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
+					JSONObject lOrderPaymentResponse = this.updateOrderPaymentStatus(lOrder);
 
 					lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 
@@ -6862,11 +6874,10 @@ public class OrderServiceImpl implements IOrderService {
 						|| lPaymentStatus.equalsIgnoreCase("Cancelled") || lPaymentStatus.equalsIgnoreCase("Invalid")
 						|| lPaymentStatus.equalsIgnoreCase("Unsuccessful")
 						|| lPaymentStatus.equalsIgnoreCase("Fraud")) {
-					IOrderService lIOrderService = new OrderServiceImpl();
-					Order lOrder = lIOrderService.getOrder(lOrderId);
+					Order lOrder = this.getOrder(lOrderId);
 					lOrder.setWfAction("paymentFailed");
 					lOrder.setPaymentId(lBillNumber);
-					JSONObject lOrderPaymentResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
+					JSONObject lOrderPaymentResponse = this.updateOrderPaymentStatus(lOrder);
 					if (lPayloadData.has("payment_remarks"))
 						lResponseMessage = lPayloadData.getString("payment_remarks");
 
@@ -8753,7 +8764,7 @@ public class OrderServiceImpl implements IOrderService {
 												+ EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(lContractNumber,
 														ConfigReader.getProperty("FMT_SECRET_KEY"))));
 							lOrderData.put(lData);
-						} catch (JSONException e) {
+						} catch (Exception e) {
 							LOGGER.fatal("Error while adding data to jsonarray", e);
 						}
 					});

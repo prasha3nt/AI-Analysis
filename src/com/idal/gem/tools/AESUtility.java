@@ -42,19 +42,25 @@ public class AESUtility {
 	private static SecretKey secretKey;
 	private static byte[] key;
 
-	public static String doEncrypt(String pStringToEncrypt, String pSecret) {
+	public static String doEncrypt(String pStringToEncrypt, String pSecret) throws Exception {
 		try {
 			setKey(pSecret);
 			Cipher lCipher = Cipher.getInstance(WorkflowConstants.AES_CIPHER);
 			lCipher.init(Cipher.ENCRYPT_MODE, secretKey);
-			return Base64.getEncoder().encodeToString(lCipher.doFinal(pStringToEncrypt.getBytes(WorkflowConstants.UTF8_ENCODING)));
+			String lEncryptedString = Base64.getEncoder().encodeToString(lCipher.doFinal(pStringToEncrypt.getBytes("UTF-8")));
+			String lDecryptedString = doDecrypt(lEncryptedString, pSecret);
+			if(lDecryptedString.equalsIgnoreCase(pStringToEncrypt)) {
+				return lEncryptedString;
+			} else {
+				throw new Exception("Error while encryption");
+			}
 		} catch (Exception e) {
 			logger.fatal("Exception in doEncrypt : ", e);
+			throw new Exception("Error while encryption");
 		}
-		return null;
 	}
 
-	public static String doDecrypt(String pStringToDecrypt, String pSecret) {
+	public static String doDecrypt(String pStringToDecrypt, String pSecret) throws Exception {
 		try {
 			setKey(pSecret);
 			Cipher lCipher = Cipher.getInstance(WorkflowConstants.AES_CIPHER);
@@ -62,8 +68,9 @@ public class AESUtility {
 			return new String(lCipher.doFinal(Base64.getDecoder().decode(pStringToDecrypt)));
 		} catch (Exception e) {
 			logger.fatal("Exception in doDecrypt : ", e);
+			throw new Exception("Error while decrypting");
 		}
-		return null;
+		
 	}
 
 	public static void setKey(String pKey) {

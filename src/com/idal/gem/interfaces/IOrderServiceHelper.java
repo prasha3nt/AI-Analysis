@@ -69,4 +69,6 @@ public interface IOrderServiceHelper {
 	/* END changes for E-Invoice functionality - GEMFMT-2301 */
 
 	public Response generatePaymentReceiptPDF(String contractNumber);
+	
+	public JSONObject servicePaymentStatus(String pOrderPaymentDetails) throws SystemException, JSONException;
 }

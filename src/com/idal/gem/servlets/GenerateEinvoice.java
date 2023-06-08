@@ -120,7 +120,13 @@ public class GenerateEinvoice extends HttpServlet {
 					GenerateEinvoiceHelper.buyerAddressMapper(lJsonSellerAddress, lBuyerDetails);
 					/* END changes for E-Invoice functionality - addition of "District name" to address field 2 - GEMFMT-2653 */
 					
-					lBuyerDetails.put("Pin", Integer.valueOf(lJsonSellerAddress.optString("pinCode", " ")));
+					String pinCode = lJsonSellerAddress.optString("pinCode", " ");
+					if(StringUtils.isNotBlank(pinCode)) {
+						lBuyerDetails.put("Pin", Integer.valueOf(pinCode));
+					}else {
+						lBuyerDetails.put("Pin", pinCode);
+					}
+					
 					lBuyerDetails.put("Loc", lJsonSellerAddress.optString("townCityDistrict", " "));
 					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin))
 						lBuyerDetails.put("Stcd", buyetGstin.substring(0, 2));
