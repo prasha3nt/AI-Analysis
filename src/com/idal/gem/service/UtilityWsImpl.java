@@ -134,7 +134,6 @@ public class UtilityWsImpl implements IUtlityWS {
 				response.put(WorkflowConstants.RESPONSE_MESSAGE, exceptionList.getListException());
 			}
 			
-			//String queryUpdateOrderitemHSN = QueryHelper.getQueryByName("update_orderitem");
 			StringBuilder queryBuilder = new StringBuilder();
 			queryBuilder.append("update orderitem as OI1 set OI1.HSNCode = ? where OI1.");
 			queryBuilder.append(columnName);
@@ -514,7 +513,7 @@ public class UtilityWsImpl implements IUtlityWS {
 									if (lNumberOfRowUpdated == 1) {
 										GenerateEpbgPaymentReceipt lGenerateEpbgPaymentReceipt = new GenerateEpbgPaymentReceipt();
 										lDbChallanMaster.setWfAction("paymentSuccessful");
-										boolean isPdfGenerated = lGenerateEpbgPaymentReceipt.generateEpbgPaymentReceipt(lDbChallanMaster);//execute(lDbOrder);
+										boolean isPdfGenerated = lGenerateEpbgPaymentReceipt.generateEpbgPaymentReceipt(lDbChallanMaster);
 										if (isPdfGenerated) {
 											logger.debug("Payment receipt generated for challan number " + lChallanNumber + " successfully");
 											lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -2008,10 +2007,6 @@ public class UtilityWsImpl implements IUtlityWS {
 								lLogEndDate = lAggregateEndDate;
 								lServiceLog.setAggregate_cycle_id(Integer.parseInt(lCurrentAggregateCycleId));
 							}
-							/*if (lAggregateEndDate.after(lLogStartDate) && (lAggregateEndDate.after(lLogEndDate))
-									|| lAggregateEndDate.equals(lLogEndDate)) {
-								lServiceLog.setAggregate_cycle_id(Integer.parseInt(lCurrentAggregateCycleId));
-							} else {*/
 								StringBuilder lDateWiseAggregateQuery = new StringBuilder();
 								lDateWiseAggregateQuery.append("select aggregate_cycle_id, aggregate_cycle_end_date ");
 								lDateWiseAggregateQuery.append("from service_aggregate_cycle ");
@@ -2038,14 +2033,8 @@ public class UtilityWsImpl implements IUtlityWS {
 									if (lLogEndDate.after(lAggregateCycleEndDate)) {
 										lServiceLog.setEnd_date(lAggregateCycleEndDate);
 									}
-								}/* else if (lContractAndOrderItemWiseAggregateCycleIdMap
-										.get(String.valueOf(lLoggingMap.get("contract_number")) + "##"
-												+ String.valueOf(lLoggingMap.get("order_item_id"))) != null) {
-									lServiceLog.setAggregate_cycle_id(lContractAndOrderItemWiseAggregateCycleIdMap
-											.get(String.valueOf(lLoggingMap.get("contract_number")) + "##"
-													+ String.valueOf(lLoggingMap.get("order_item_id"))));// get from parent
-								} */else {
-									//lServiceLog.setAggregate_cycle_id(Integer.parseInt(lCurrentAggregateCycleId));
+								}
+								else {
 									continue;
 								}
 //							}

@@ -71,7 +71,6 @@ public class GenerateEpbgChallan extends HttpServlet {
 				IEpbgService lEpbgService = new EpbgServiceImpl();
 				for (HashMap<String, Object> lDataMap : lChallanDataList) {
 					String lChallanNumber = lDataMap.get("challan_number").toString();
-					// lEpbgService.generateEpbgChallanPdf(lChallanNumber, new Date(), true);
 					// TODO
 				}
 			}

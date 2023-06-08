@@ -132,7 +132,6 @@ public class ExcelServiceImpl implements IExcelService {
 					if (StringUtils.isNotBlank(lFileName)) {
 						// write & upload file to UPLOAD_FILE_SERVER
 						lInputStream = inputPart.getBody(InputStream.class, null);
-//						uploadFilePath = writeToFileServer(lInputStream, lFileName);
 						XSSFWorkbook lWorkbook = new XSSFWorkbook(lInputStream);
 						if (lWorkbook != null) {
 							XSSFSheet lFirstSheet = lWorkbook.getSheetAt(0);
@@ -312,10 +311,6 @@ public class ExcelServiceImpl implements IExcelService {
 			lJsonObject.put("column_value", pConsumableDetailJson.getString("contract_number"));
 			lFilters.put(lJsonObject);
 			lDataJson.put("filters", lFilters);
-	//		lDataJson.put("order_by_column", "consumable_unit_data_id");
-	//		lDataJson.put("order_by", "desc");
-	//		lDataJson.put("start", "0");
-	//		lDataJson.put("no_of_records", "1");
 		} catch (JSONException e) {
 			logger.fatal("Exception in getJsonForSelectScript : ", e);
 			throw new SystemException();
@@ -371,7 +366,6 @@ public class ExcelServiceImpl implements IExcelService {
 		lSheet.lockInsertRows(true);
 		lSheet.lockSelectLockedCells(true);
 		XSSFFont lBoldFont = WriteExcel.addFontInWorkbook(lWorkbook, true);
-//		XSSFFont lNormalFont = WriteExcel.addFontInWorkbook(lWorkbook, false);
 		XSSFColor lColorYellow = new XSSFColor(java.awt.Color.yellow);
 		XSSFCellStyle lHeaderCellStyle = WriteExcel.addCellStyleInWorkbook(lWorkbook, lColorYellow, lBoldFont, true);
 		XSSFCellStyle lLockedCellStyle = WriteExcel.addCellStyleInWorkbook(lWorkbook, null, null, true);
@@ -484,10 +478,8 @@ public class ExcelServiceImpl implements IExcelService {
 					Row dataRows = sheet.getRow(rowID);
 					Iterator<Cell> dataCell = dataRows.cellIterator();
 					while (dataCell.hasNext()) {
-						// XSSFRow xssfRow = sheet.getRow(rowID);
 						Cell headerCellTemp = jsonKeyRow.getCell(counter);
 						Cell cell = dataCell.next();
-						// XSSFCell cell2 = xssfRow.getCell(4);
 
 						try {
 							switch (StringUtils.getKeyFromDecoratedString(headerCellTemp.getStringCellValue())) {

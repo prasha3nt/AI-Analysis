@@ -136,7 +136,7 @@ public class ShipmentCompleted implements IWorkflowEvent {
 				}
 				// TODO - need to modify as per new supplementary flow
 				for (ShipmentItem lShipmentItem : lShipmentItems) {
-					if (lShipmentItem.getDispatchedQty().compareTo(lZeroBigDecimal) == 1) {
+					if (lShipmentItem.getDispatchedQty().compareTo(lZeroBigDecimal) > 0) {
 						for (OrderItem lOrderItem : lOrder.getOrderItems()) {
 							if (lShipmentItem.getOrder_item_id().equalsIgnoreCase(lOrderItem.getItemId())) {
 								BigDecimal lAcceptedQuanity = lOrderItem.getAcceptedQuantity();

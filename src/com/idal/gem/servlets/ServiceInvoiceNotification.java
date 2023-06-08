@@ -60,11 +60,6 @@ public class ServiceInvoiceNotification extends HttpServlet {
 					String apiResult = null;
 					try {
 						String lStrStatus = null;
-						/*
-						 * apiResult = WebServiceUtil.getResponse(url, input,
-						 * WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON,
-						 * WorkflowConstants.REQUEST_TYPE_POST);
-						 */
 						ClientResponse lResponse = WebServiceUtil.getClientResponse(url, input,
 								MediaType.APPLICATION_JSON);
 						apiResult = lResponse.getEntity(String.class);
@@ -77,7 +72,6 @@ public class ServiceInvoiceNotification extends HttpServlet {
 								lStrStatus = lJsonObject.getString("responseStatus");
 								if (logger.isDebugEnabled())
 									logger.debug("Service : Payments responseCode : " + responseCode);
-//								if (responseCode.equalsIgnoreCase("408") || responseCode.equalsIgnoreCase("906")) {
 								if (responseCode.equalsIgnoreCase("906")) {
 									updateServiceInvoice(apiResult, "FAILURE", billingCycleId, action, url,
 											dataAccessObject);

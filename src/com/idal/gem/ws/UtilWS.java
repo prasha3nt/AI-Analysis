@@ -242,7 +242,6 @@ public class UtilWS {
 			IUtlityWS iUtlityWS = new UtilityWsImpl();
 			lResponse = iUtlityWS.updateGemInvoiceNumber(inputJson);
 		} catch (Exception exception) {
-			// logger.fatal("Exception in input in ");
 			try {
 				lResponse.put("Exception in Service class", exception);
 			} catch (JSONException jsonException2) {

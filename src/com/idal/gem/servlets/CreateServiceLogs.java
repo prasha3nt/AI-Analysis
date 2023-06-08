@@ -112,7 +112,6 @@ public class CreateServiceLogs extends HttpServlet {
 			lLoggingQuery.append("from service_log sl ");
 			lLoggingQuery.append("inner join `order` o on sl.contract_number = o.contract_number ");
 			lLoggingQuery.append("inner join orderitem oi on sl.order_item_id = oi.id and sl.contract_number = oi.contract_number ");
-			// lLoggingQuery.append("where date(o.end_date) > date(now()) ");// need to re check
 			lLoggingQuery.append("where date(sl.end_date) <= curdate() and sl.isNextCreated = 'N' ");
 			lLoggingQuery.append("and o.wfStage != 'OrderCancelled' limit 5000");
 			LMDataAccessObject lmDataAccessObjectForLogging = new LMDataAccessObject();
@@ -200,10 +199,6 @@ public class CreateServiceLogs extends HttpServlet {
 							lLogEndDate = lAggregateEndDate;
 							lServiceLog.setAggregate_cycle_id(Integer.parseInt(lCurrentAggregateCycleId));
 						}
-						/*if (lAggregateEndDate.after(lLogStartDate) && (lAggregateEndDate.after(lLogEndDate))
-								|| lAggregateEndDate.equals(lLogEndDate)) {
-							lServiceLog.setAggregate_cycle_id(Integer.parseInt(lCurrentAggregateCycleId));
-						} else {*/
 							StringBuilder lDateWiseAggregateQuery = new StringBuilder();
 							lDateWiseAggregateQuery.append("select aggregate_cycle_id, aggregate_cycle_end_date ");
 							lDateWiseAggregateQuery.append("from service_aggregate_cycle ");
@@ -230,14 +225,7 @@ public class CreateServiceLogs extends HttpServlet {
 								if (lLogEndDate.after(lAggregateCycleEndDate)) {
 									lServiceLog.setEnd_date(lAggregateCycleEndDate);
 								}
-							}/* else if (lContractAndOrderItemWiseAggregateCycleIdMap
-									.get(String.valueOf(lLoggingMap.get("contract_number")) + "##"
-											+ String.valueOf(lLoggingMap.get("order_item_id"))) != null) {
-								lServiceLog.setAggregate_cycle_id(lContractAndOrderItemWiseAggregateCycleIdMap
-										.get(String.valueOf(lLoggingMap.get("contract_number")) + "##"
-												+ String.valueOf(lLoggingMap.get("order_item_id"))));// get from parent
-							} */else {
-								//lServiceLog.setAggregate_cycle_id(Integer.parseInt(lCurrentAggregateCycleId));
+							}else {
 								continue;
 							}
 //						}
