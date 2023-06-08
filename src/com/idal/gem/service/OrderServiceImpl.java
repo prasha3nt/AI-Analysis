@@ -826,7 +826,6 @@ public class OrderServiceImpl implements IOrderService {
 			List<Consignee> consignees = pOrder.getConsignees();
 
 			List<List> lstParamsConsignees = new ArrayList<List>();
-			List<Object> lListParamShipment = new ArrayList<>();
 			List<List> lstParamsShipmentItem = new ArrayList<List>();
 //			int n = 0;// using for setting the slot in consumable unit data while shipment item iteration 
 			for (int i = 0; i < consignees.size(); i++) {
@@ -850,7 +849,7 @@ public class OrderServiceImpl implements IOrderService {
 				lListParamConsignee.add(consignees.get(i).getGstin());
 				lstParamsConsignees.add(lListParamConsignee);
 
-				List lListParamShipment = new ArrayList();
+				List<Object> lListParamShipment = new ArrayList();
 				lListParamShipment.add(consignees.get(i).getPost_id());
 				lListParamShipment.add(consignees.get(i).getArx_user_id());
 				lListParamShipment.add(pOrder.getContract().getNumber());
@@ -7944,7 +7943,7 @@ public class OrderServiceImpl implements IOrderService {
 										+ "fds?TDSCertificate=" + EncryptionUtility.doBase64Encode(AESUtility
 												.doEncrypt(lContractNumber, ConfigReader.getProperty("FMT_SECRET_KEY"))));
 							lOrderData.put(lData);
-						} catch (JSONException e) {
+						} catch (Exception e) {
 							LOGGER.fatal("Error while adding data to jsonarray", e);
 						}
 					});
