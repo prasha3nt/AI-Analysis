@@ -274,7 +274,13 @@
 									<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.shipment.placeOfSupplyState}</td>
 								</#if>
 								<#if invoiceTemplate.shipment.supplyType??>
+									<!-- GEMFMT-2631 starts -->
+									<#if invoiceTemplate.isUberInvoice?? && invoiceTemplate.isUberInvoice && invoiceTemplate.shipment.supplyType == "-1">
+									<td style="border:1px solid black !important;padding:5px !important;"></td>
+									<#else>
 									<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.shipment.supplyType}</td>
+									</#if>
+									<!-- GEMFMT-2631 ends -->
 								</#if>
 								<#if invoiceTemplate.shipment.pos_Gstin??  >
 									<td style="border:1px solid black !important;padding:5px !important;" >${invoiceTemplate.shipment.pos_Gstin}</td>
@@ -310,14 +316,11 @@
 											<#if item.itemTaxRate?? && item.itemTaxRate !="">
 												Uber Service Fee Tax Rate (%)<br />
 											</#if>
-											<#if invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Intra-State" && invoiceTemplate.isNormalTaxPayer>
+											<!-- GEMFMT-2631 starts -->
 												Uber Service Fee CGST<br />
-											<#if item.itemSGST?? && item.itemSGST !="0.00">
 												Uber Service Fee SGST/UTGST<br />
-											</#if>
-											<#elseif invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Inter-State" && invoiceTemplate.isNormalTaxPayer>
 												Uber Service Fee IGST<br />
-											</#if>
+											<!-- GEMFMT-2631 ends -->
 											<#if item.roundingOff?? && item.roundingOff !="" && item.roundingOff !="0">
 												Uber Service Fee Rounding off<br />
 											</#if>
@@ -329,14 +332,11 @@
 											<#if item.itemTaxRate?? && item.itemTaxRate !="">
 												${item.itemTaxRate}<br />
 											</#if>
-											<#if invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Intra-State" && invoiceTemplate.isNormalTaxPayer>
-												Rs. ${item.itemCGST}<br />
-											<#if item.itemSGST?? && item.itemSGST !="0.00">
-												Rs. ${item.itemSGST}<br />
-											</#if>
-											<#elseif invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Inter-State" && invoiceTemplate.isNormalTaxPayer>
-												Rs. ${item.itemIGST}<br />
-											</#if>
+											<!-- GEMFMT-2631 starts -->
+												&#8377; ${item.itemCGST}<br />
+												&#8377; ${item.itemSGST}<br />
+												&#8377; ${item.itemIGST}<br />
+											<!-- GEMFMT-2631 ends -->
 											<#if item.roundingOff?? && item.roundingOff !="" && item.roundingOff !="0">
 												Rs. ${item.roundingOff}<br />
 											</#if>
