@@ -5229,8 +5229,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 					JSONArray lConsignees = lRequest.getJSONArray("consignees");
 					for(int i=0; i < lConsignees.length(); i++) {
 						JSONObject lConsignee = lConsignees.getJSONObject(i);
-						if(lConsignee.has("shipments") && !lConsignee.isNull("shipments") && !lConsignee.getString("shipments").isEmpty() && lConsignee.has("post_id") && lConsignee.has("arx_id")) {
-							JSONArray lShipments = lRequest.getJSONArray("shipments");
+						if(lConsignee.has("shipments") && !lConsignee.isNull("shipments") && lConsignee.has("post_id") && lConsignee.has("arx_id")) {
+							JSONArray lShipments = lConsignee.getJSONArray("shipments");
 							for(int j=0; j < lShipments.length(); j++) {
 								JSONObject lShipment = lShipments.getJSONObject(j);
 								if(lShipment.has("shipment_number") && !lShipment.isNull("shipment_number") && !lShipment.getString("shipment_number").isEmpty()) {
@@ -5309,7 +5309,51 @@ public class ShipmentServiceImpl implements IShipmentService {
 	}
 	
 	private JSONObject bulkUploadCRAC(JSONObject pRequest, String pPostId, String pArxId) {
-		//TODO
-		return pRequest;
+		JSONObject lCracRequest = new JSONObject();
+		JSONObject lResponse = new JSONObject();
+		try {
+			lCracRequest.put("number", pRequest.getString("shipment_number"));
+			lCracRequest.put("post_id", pPostId);
+			lCracRequest.put("crac_id", pRequest.getString("crac_id"));
+			lCracRequest.put("crac_doc_url", pRequest.has("crac_doc_url") ? pRequest.getString("crac_doc_url") : "");
+			lCracRequest.put("verification_date", pRequest.has("acceptance_date") ? pRequest.getString("acceptance_date") : "");
+			lCracRequest.put("receivedDateTime", pRequest.has("received_date") ? pRequest.getString("received_date") : "");
+			lCracRequest.put("mkp_shipment_id", pRequest.has("mkp_shipment_id") ? pRequest.getString("mkp_shipment_id") : "");
+			
+			JSONArray lCracShipmentItems = new JSONArray();
+			JSONArray lShipmentItems = pRequest.getJSONArray("shipment_items");
+			for(int i = 0; i < lShipmentItems.length(); i++) {
+				JSONObject lShipmentItem = lShipmentItems.getJSONObject(i);
+				JSONObject lCracShipmentItem = new JSONObject();
+				lCracShipmentItem.put("order_item_id", lShipmentItem.getString("order_item_id"));
+				lCracShipmentItem.put("acceptedQty", Integer.parseInt(lShipmentItem.getString("accepted_qty")));
+				lCracShipmentItem.put("rejectedQty", Integer.parseInt(lShipmentItem.getString("rejected_qty")));
+				lCracShipmentItem.put("receivedQty", Integer.parseInt(lShipmentItem.getString("received_qty")));
+				lCracShipmentItem.put("reason", lShipmentItem.has("reason") ? lShipmentItem.getString("reason") : "bulk upload crac");
+				lCracShipmentItem.put("inspected_by", lShipmentItem.has("inspected_by") ? lShipmentItem.getString("inspected_by") : "");
+				lCracShipmentItem.put("agency_name", lShipmentItem.has("agency_name") ? lShipmentItem.getString("agency_name") : "");
+				lCracShipmentItem.put("inspection_cert_no", lShipmentItem.has("inspection_cert_no") ? lShipmentItem.getString("inspection_cert_no") : "");
+				lCracShipmentItem.put("date_of_inspection", lShipmentItem.has("date_of_inspection") ? lShipmentItem.getString("date_of_inspection") : "");
+				lCracShipmentItems.put(lCracShipmentItem);
+			}
+			lCracRequest.put("shipment_items", lCracShipmentItems);
+			
+			Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(lCracRequest.toString(), Shipment.class);
+			lResponse = this.shipmentAccepted(lShipment);
+			
+		} catch (JSONException e) {
+			LOGGER.fatal("JSONException ShipmentServiceImpl bulkUploadCRAC ", e);
+		} catch (SystemException sysEx) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, sysEx.getMessage());
+			} catch (JSONException e) {
+				LOGGER.fatal("JSONException in ShipmentServiceImpl bulkUploadByBuyer ", e);
+			}
+			LOGGER.fatal("SystemException in ShipmentServiceImpl bulkUploadByBuyer :: ", sysEx);
+			sysEx.printStackTrace();
+		}
+		
+		return lResponse;
 	}
 }
