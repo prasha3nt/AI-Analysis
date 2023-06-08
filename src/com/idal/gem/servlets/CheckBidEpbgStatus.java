@@ -83,7 +83,7 @@ public class CheckBidEpbgStatus extends HttpServlet {
 					JSONObject responseObject = new JSONObject(responseString);
 					if (responseObject != null && responseObject.has("response_status")) {
 						String responseStatus = responseObject.getString("response_status");
-						if (responseStatus.equalsIgnoreCase(WorkflowConstants.BID_PLUS_RESPONSE_SUCCESS)) {
+						if (responseStatus.equalsIgnoreCase(WorkflowConstants.SUCCESS_1)) {
 							if (responseObject.has("response_body")) {
 								JSONObject responseBody = responseObject.getJSONObject("response_body");
 								if (responseBody != null && responseBody.has("epbg_request_status")

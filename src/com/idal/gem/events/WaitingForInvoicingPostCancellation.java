@@ -70,17 +70,17 @@ public class WaitingForInvoicingPostCancellation implements IWorkflowEvent {
 		JSONObject inputJSON = new JSONObject();
 		try {
 			JSONObject payload = new JSONObject();
-			payload.put("contract_number", contractNumber);
+			payload.put(WorkflowConstants.DB_CONTRACT_NUMBER, contractNumber);
 			payload.put("cancellation_response", "accepted");
 			if(pEntity.getWfAction()
 					.equalsIgnoreCase(WorkflowConstants.WFACTION_NON_RESPONSED_CANCELLATION_BY_SYSTEM_FOR_SERVICE)) {
-				payload.put("reason", "Non Responsed,Cancellation Request By System");
+				payload.put(WorkflowConstants.REASON, "Non Responsed,Cancellation Request By System");
 				payload.put("is_autoRejected", "Y");
 			}else {
-			payload.put("reason", reason);
+			payload.put(WorkflowConstants.REASON, reason);
 			payload.put("is_autoRejected", "N");
 			}
-			inputJSON.put("payload", payload);
+			inputJSON.put(WorkflowConstants.PAYLOAD, payload);
 			inputJSON.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
 
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -88,7 +88,7 @@ public class WaitingForInvoicingPostCancellation implements IWorkflowEvent {
 
 			String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
 			List<String> queryParams = new ArrayList<String>();
-			queryParams.add(inputJSON.getJSONObject("payload").getString("contract_number"));
+			queryParams.add(inputJSON.getJSONObject(WorkflowConstants.PAYLOAD).getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 			queryParams.add(url);
 			queryParams.add(inputJSON.toString());
 			queryParams.add("");
@@ -116,8 +116,8 @@ public class WaitingForInvoicingPostCancellation implements IWorkflowEvent {
 		try {
 			Order lOrder = (Order) pEntity;
 			JSONObject lJsonInfiRequest = new JSONObject();
-			lJsonInfiRequest.put("contract_number", lOrder.getContract().getNumber());
-			lJsonInfiRequest.put("reason", lOrder.getRejectionReason());
+			lJsonInfiRequest.put(WorkflowConstants.DB_CONTRACT_NUMBER, lOrder.getContract().getNumber());
+			lJsonInfiRequest.put(WorkflowConstants.REASON, lOrder.getRejectionReason());
 			if (Stream.of(ConfigReader.getProperty("FREIGHT_CHARGES_REASONS").split("###"))
 					.anyMatch(str -> str.equalsIgnoreCase(lOrder.getRejectionReason())))
 				lJsonInfiRequest.put("avoid_penalty_for_rejection", true);
@@ -129,7 +129,7 @@ public class WaitingForInvoicingPostCancellation implements IWorkflowEvent {
 			JSONObject lJsonOrderRejected = new JSONObject();
 			String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
 			lJsonOrderRejected.put("auth_token", infiAuthToken);
-			lJsonOrderRejected.put("payload", lJsonInfiRequest);
+			lJsonOrderRejected.put(WorkflowConstants.PAYLOAD, lJsonInfiRequest);
 
 			if (logger.isDebugEnabled())
 				logger.debug("Infibeam JSON for order rejection" + lJsonInfiRequest);

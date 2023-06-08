@@ -17,4 +17,8 @@ package com.idal.gem.constants;
  */
 public class DatePatternConstants {
 	public static final String yyyyMMdd = "yyyy-MM-dd";
+
+	private DatePatternConstants() {
+
+	}
 }

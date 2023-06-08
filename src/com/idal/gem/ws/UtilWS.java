@@ -258,9 +258,9 @@ public class UtilWS {
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject inputJson = new JSONObject(pInputDetails);
-			if (inputJson != null && inputJson.has("auth_token")
-					&& StringUtils.isNotBlank(inputJson.getString("auth_token"))
-					&& inputJson.getString("auth_token").equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
+			if (inputJson != null && inputJson.has(WorkflowConstants.AUTH_TOKEN)
+					&& StringUtils.isNotBlank(inputJson.getString(WorkflowConstants.AUTH_TOKEN))
+					&& inputJson.getString(WorkflowConstants.AUTH_TOKEN).equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
 				IUtlityWS iUtlityWS = new UtilityWsImpl();
 				lResponse = iUtlityWS.updateApprovedFlagByStartup(inputJson);
 			} else {

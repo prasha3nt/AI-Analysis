@@ -45,9 +45,9 @@ public class AESUtility {
 	public static String doEncrypt(String pStringToEncrypt, String pSecret) {
 		try {
 			setKey(pSecret);
-			Cipher lCipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
+			Cipher lCipher = Cipher.getInstance(WorkflowConstants.AES_CIPHER);
 			lCipher.init(Cipher.ENCRYPT_MODE, secretKey);
-			return Base64.getEncoder().encodeToString(lCipher.doFinal(pStringToEncrypt.getBytes("UTF-8")));
+			return Base64.getEncoder().encodeToString(lCipher.doFinal(pStringToEncrypt.getBytes(WorkflowConstants.UTF8_ENCODING)));
 		} catch (Exception e) {
 			logger.fatal("Exception in doEncrypt : ", e);
 		}
@@ -57,7 +57,7 @@ public class AESUtility {
 	public static String doDecrypt(String pStringToDecrypt, String pSecret) {
 		try {
 			setKey(pSecret);
-			Cipher lCipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
+			Cipher lCipher = Cipher.getInstance(WorkflowConstants.AES_CIPHER);
 			lCipher.init(Cipher.DECRYPT_MODE, secretKey);
 			return new String(lCipher.doFinal(Base64.getDecoder().decode(pStringToDecrypt)));
 		} catch (Exception e) {
@@ -69,7 +69,7 @@ public class AESUtility {
 	public static void setKey(String pKey) {
 		MessageDigest messageDigest = null;
 		try {
-			key = pKey.getBytes("UTF-8");
+			key = pKey.getBytes(WorkflowConstants.UTF8_ENCODING);
 			messageDigest = MessageDigest.getInstance("SHA-1");
 			key = messageDigest.digest(key);
 			key = Arrays.copyOf(key, 16);
@@ -82,10 +82,10 @@ public class AESUtility {
 	public static String eSignDecryption(String encryptedText, String key)
 			throws UnsupportedEncodingException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException,
 			IllegalBlockSizeException, BadPaddingException {
-		SecretKey aeskey = new SecretKeySpec(key.getBytes("UTF-8"), "AES");
-		Cipher cipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
+		SecretKey aeskey = new SecretKeySpec(key.getBytes(WorkflowConstants.UTF8_ENCODING), "AES");
+		Cipher cipher = Cipher.getInstance(WorkflowConstants.AES_CIPHER);
 		cipher.init(Cipher.DECRYPT_MODE, aeskey);
 		final byte[] DECODES = Base64.getDecoder().decode(encryptedText);
-		return new String(cipher.doFinal(DECODES), "UTF-8");
+		return new String(cipher.doFinal(DECODES), WorkflowConstants.UTF8_ENCODING);
 	}
 }

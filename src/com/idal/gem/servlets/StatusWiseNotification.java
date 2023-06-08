@@ -28,6 +28,7 @@ import com.idal.gem.exception.SystemException;
 import com.idal.gem.tools.MessageConstants;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.TransactionManager;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -48,11 +49,11 @@ public class StatusWiseNotification extends HttpServlet {
 			LOGGER.debug("Entering in StatusWiseNotification: doGet(): ");
 		response.setContentType("text/html");
 		String fetch = "getAll";
-		if (request.getParameter("fetch") != null &&  !request.getParameter("fetch").equals(""))
-			fetch = request.getParameter("fetch");
+		if (request.getParameter(WorkflowConstants.FETCH) != null &&  !request.getParameter(WorkflowConstants.FETCH).equals(""))
+			fetch = request.getParameter(WorkflowConstants.FETCH);
 		String status = "NEW";
-		if (request.getParameter("status") != null &&  !request.getParameter("status").equals(""))
-			status = request.getParameter("status");
+		if (request.getParameter(WorkflowConstants.STATUS) != null &&  !request.getParameter(WorkflowConstants.STATUS).equals(""))
+			status = request.getParameter(WorkflowConstants.STATUS);
 		PrintWriter out = response.getWriter();
 		try {
 			if (fetch.equals("getAll")) {
@@ -91,14 +92,14 @@ public class StatusWiseNotification extends HttpServlet {
 			if (CollectionUtils.isNotEmpty(queryResult)) {
 				for (HashMap<String, Object> notificationMap : queryResult) {
 					sb.append("<tr>");
-					sb.append("<td class='max-width-shipmentNumber'>" + notificationMap.get("shipment_number") + "</td>");
+					sb.append("<td class='max-width-shipmentNumber'>" + notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER) + "</td>");
 					sb.append("<td class='max-width-url'>" + notificationMap.get("url") + "</td>");
-					sb.append("<td class='max-width-input'>" + notificationMap.get("input") + "</td>");
-					sb.append("<td class='max-width-input'>" + notificationMap.get("output") + "</td>");
-					sb.append("<td>" + notificationMap.get("status") + "</td>");
-					sb.append("<td><a href='#' title='Edit' onclick=\"return editNotification('"+notificationMap.get("shipment_number")+"','"+notificationMap.get("action")+"')\"><i class='fa fa-edit'></i></a>"
+					sb.append("<td class='max-width-input'>" + notificationMap.get(WorkflowConstants.INPUT) + "</td>");
+					sb.append("<td class='max-width-input'>" + notificationMap.get(WorkflowConstants.OUTPUT) + "</td>");
+					sb.append("<td>" + notificationMap.get(WorkflowConstants.STATUS) + "</td>");
+					sb.append("<td><a href='#' title='Edit' onclick=\"return editNotification('"+notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER)+"','"+notificationMap.get(WorkflowConstants.ACTION)+"')\"><i class='fa fa-edit'></i></a>"
 							+ " | "
-							+ "<a href='#' title='Delete' onclick=\"return showDeleteModal('"+notificationMap.get("shipment_number")+"##"+notificationMap.get("action")+"')\"><i class='fa fa-trash'></i></a>"
+							+ "<a href='#' title='Delete' onclick=\"return showDeleteModal('"+notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER)+"##"+notificationMap.get(WorkflowConstants.ACTION)+"')\"><i class='fa fa-trash'></i></a>"
 							+ "</td>");
 					sb.append("</tr>");
 				}
@@ -120,8 +121,8 @@ public class StatusWiseNotification extends HttpServlet {
 		}
 		JSONObject jsonObject = new JSONObject();
 		try {
-			String shipmentNumber = request.getParameter("shipmentNumber");
-			String action = request.getParameter("action");
+			String shipmentNumber = request.getParameter(WorkflowConstants.SHIPMENT_NUMBER_1);
+			String action = request.getParameter(WorkflowConstants.ACTION);
 			LMDataAccessObject accessObject = new LMDataAccessObject();
 			String queryForNotificationForKey = QueryHelper.getQueryByName("select_shipmentnotification_by_shipment_number_and_action");
 			List<String> lQueryParam = new ArrayList<>();
@@ -130,12 +131,12 @@ public class StatusWiseNotification extends HttpServlet {
 			List<HashMap<String, Object>> queryResult = accessObject.fetchValues(queryForNotificationForKey, lQueryParam);
 			if (CollectionUtils.isNotEmpty(queryResult)) {
 				for (HashMap<String, Object> notificationMap : queryResult) {
-					jsonObject.put("shipmentNumber", notificationMap.get("shipment_number"));
+					jsonObject.put(WorkflowConstants.SHIPMENT_NUMBER_1, notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER));
 					jsonObject.put("url", notificationMap.get("url"));
-					jsonObject.put("input", notificationMap.get("input"));
-					jsonObject.put("output", notificationMap.get("output"));
-					jsonObject.put("status", notificationMap.get("status"));
-					jsonObject.put("action", notificationMap.get("action"));
+					jsonObject.put(WorkflowConstants.INPUT, notificationMap.get(WorkflowConstants.INPUT));
+					jsonObject.put(WorkflowConstants.OUTPUT, notificationMap.get(WorkflowConstants.OUTPUT));
+					jsonObject.put(WorkflowConstants.STATUS, notificationMap.get(WorkflowConstants.STATUS));
+					jsonObject.put(WorkflowConstants.ACTION, notificationMap.get(WorkflowConstants.ACTION));
 				}
 			}
 		} catch (Exception e) {
@@ -193,12 +194,12 @@ public class StatusWiseNotification extends HttpServlet {
 		boolean isAlreadyExist = false;
 		try {
 			JSONObject jsonObject = new JSONObject(request.getParameter("dataToSend"));
-			String shipmentNumber = jsonObject.getString("shipmentNumber");
+			String shipmentNumber = jsonObject.getString(WorkflowConstants.SHIPMENT_NUMBER_1);
 			String url = jsonObject.getString("url");
-			String input = jsonObject.getString("input");
-			String output = jsonObject.getString("output");
-			String status = jsonObject.getString("status");
-			String action = jsonObject.getString("action");
+			String input = jsonObject.getString(WorkflowConstants.INPUT);
+			String output = jsonObject.getString(WorkflowConstants.OUTPUT);
+			String status = jsonObject.getString(WorkflowConstants.STATUS);
+			String action = jsonObject.getString(WorkflowConstants.ACTION);
 			String queryForNotificationForKey = QueryHelper.getQueryByName("select_shipmentnotification_by_shipment_number_and_action");
 			List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(shipmentNumber);
@@ -206,7 +207,7 @@ public class StatusWiseNotification extends HttpServlet {
 			List<HashMap<String, Object>> queryResult = lMDataAccessObject.fetchValues(queryForNotificationForKey, lQueryParam);
 			if (CollectionUtils.isNotEmpty(queryResult)) {
 				for (HashMap<String, Object> notificationMap : queryResult) {
-					if (notificationMap.get("shipment_number") != null && !notificationMap.get("shipment_number").equals(""))
+					if (notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER) != null && !notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER).equals(""))
 						isAlreadyExist = true;
 				}
 			}

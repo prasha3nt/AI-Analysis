@@ -31,6 +31,7 @@ import com.idal.gem.tools.MessageConstants;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -108,9 +109,9 @@ public class ConfigProperties extends HttpServlet {
 				for (HashMap<String, Object> configPropertiesMap : queryResult) {
 					sb.append("<tr>");
 					sb.append("<td>" + configPropertiesMap.get("key") + "</td>");
-					sb.append("<td>" + configPropertiesMap.get("value") + "</td>");
-					sb.append("<td>" + configPropertiesMap.get("isCached") + "</td>");
-					sb.append("<td>" + configPropertiesMap.get("isActive") + "</td>");
+					sb.append("<td>" + configPropertiesMap.get(WorkflowConstants.VALUE) + "</td>");
+					sb.append("<td>" + configPropertiesMap.get(WorkflowConstants.IS_CACHED) + "</td>");
+					sb.append("<td>" + configPropertiesMap.get(WorkflowConstants.IS_ACTIVE) + "</td>");
 					sb.append("<td><a href='#' title='Edit' onclick=\"return editConfig('"+configPropertiesMap.get("key")+"')\"><i class='fa fa-edit'></i></a>"
 							+ " | "
 							+ "<a href='#' title='Delete' onclick=\"return showDeleteModal('"+configPropertiesMap.get("key")+"')\"><i class='fa fa-trash'></i></a>"
@@ -140,9 +141,9 @@ public class ConfigProperties extends HttpServlet {
 			if (CollectionUtils.isNotEmpty(queryResult)) {
 				for (HashMap<String, Object> configPropertiesMap : queryResult) {
 					jsonObject.put("key", configPropertiesMap.get("key"));
-					jsonObject.put("value", configPropertiesMap.get("value"));
-					jsonObject.put("isCached", configPropertiesMap.get("isCached"));
-					jsonObject.put("isActive", configPropertiesMap.get("isActive"));
+					jsonObject.put(WorkflowConstants.VALUE, configPropertiesMap.get(WorkflowConstants.VALUE));
+					jsonObject.put(WorkflowConstants.IS_CACHED, configPropertiesMap.get(WorkflowConstants.IS_CACHED));
+					jsonObject.put(WorkflowConstants.IS_ACTIVE, configPropertiesMap.get(WorkflowConstants.IS_ACTIVE));
 				}
 			}
 		} catch (Exception e) {
@@ -200,9 +201,9 @@ public class ConfigProperties extends HttpServlet {
 		try {
 			JSONObject jsonObject = new JSONObject(request.getParameter("dataToSend"));
 			String key = jsonObject.getString("key");
-			String value = jsonObject.getString("value");
-			String isCached = jsonObject.getString("isCached");
-			String isActive = jsonObject.getString("isActive");
+			String value = jsonObject.getString(WorkflowConstants.VALUE);
+			String isCached = jsonObject.getString(WorkflowConstants.IS_CACHED);
+			String isActive = jsonObject.getString(WorkflowConstants.IS_ACTIVE);
 			String queryForConfigPropertiesForKey = QueryHelper.getQueryByName("get_config_properties_for_key");
 			
 			List<String> lQueryParam = new ArrayList<>();

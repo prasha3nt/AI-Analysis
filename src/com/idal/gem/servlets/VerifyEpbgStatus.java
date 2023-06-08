@@ -88,12 +88,12 @@ public class VerifyEpbgStatus extends HttpServlet {
 					JSONObject lResponseJSON = new JSONObject(lResponseString);
 					if (lResponseJSON.has("response_body")) {
 						JSONObject lResponseBody = lResponseJSON.getJSONObject("response_body");
-						if (lResponseBody.has("epbg_transaction_status") && lResponseBody.has("epbg_transaction_id")
+						if (lResponseBody.has(WorkflowConstants.EPBG_TRANSACTION_STATUS) && lResponseBody.has("epbg_transaction_id")
 								&& lResponseBody.has("epbg_transaction_message")) {
-							if (lResponseBody.getString("epbg_transaction_status")
+							if (lResponseBody.getString(WorkflowConstants.EPBG_TRANSACTION_STATUS)
 									.equalsIgnoreCase(WorkflowConstants.EPBG_SUCCESS)) {
 								this.onSuccessResponse(resultRow);
-							} else if (lResponseBody.getString("epbg_transaction_status")
+							} else if (lResponseBody.getString(WorkflowConstants.EPBG_TRANSACTION_STATUS)
 									.equalsIgnoreCase(WorkflowConstants.EPBG_FAIL)) {
 								this.onFailResponse();
 							}
@@ -103,11 +103,11 @@ public class VerifyEpbgStatus extends HttpServlet {
 									"verification_request_data = ?, verification_response_data = ?, verification_request_date = ?");
 							lEpbgSellerquery.append("where pan_number = ? and epbg_reference_number = ?");
 							List<String> lEpbgSellerQueryParams = new ArrayList<>();
-							lEpbgSellerQueryParams.add(lResponseBody.getString("epbg_transaction_status"));
+							lEpbgSellerQueryParams.add(lResponseBody.getString(WorkflowConstants.EPBG_TRANSACTION_STATUS));
 							lEpbgSellerQueryParams.add(lRequest.toString());
 							lEpbgSellerQueryParams.add(lResponseString);
 							lEpbgSellerQueryParams.add(StringUtils.getDateAsString(new Date()));
-							lEpbgSellerQueryParams.add(resultRow.get("pan_number").toString());
+							lEpbgSellerQueryParams.add(resultRow.get(WorkflowConstants.PAN_NUMBER).toString());
 							lEpbgSellerQueryParams.add(resultRow.get("epbg_reference_number").toString());
 							int numberOfRowUpdated = lmDataAccessObject.executeUpdate(lEpbgSellerquery.toString(),
 									lEpbgSellerQueryParams);
@@ -136,16 +136,16 @@ public class VerifyEpbgStatus extends HttpServlet {
 			IEpbgService lIEpbgService = new EpbgServiceImpl();
 			ChallanMaster lChallanMaster = new ChallanMaster();
 			lChallanMaster.setOrganizationId(epbgSellerMasterRow.get("organization_id").toString());
-			lChallanMaster.setPanNumber(epbgSellerMasterRow.get("pan_number").toString());
+			lChallanMaster.setPanNumber(epbgSellerMasterRow.get(WorkflowConstants.PAN_NUMBER).toString());
 			JSONObject lChallanCreateJsonResponse = lIEpbgService.createChallan(lChallanMaster);
 			int lChallanNumber = 0;
-			if (lChallanCreateJsonResponse != null && lChallanCreateJsonResponse.has("challan_number")
-					&& lChallanCreateJsonResponse.getInt("challan_number") > 0) {
-				lChallanNumber = lChallanCreateJsonResponse.getInt("challan_number");
+			if (lChallanCreateJsonResponse != null && lChallanCreateJsonResponse.has(WorkflowConstants.CHALLAN_NUMBER)
+					&& lChallanCreateJsonResponse.getInt(WorkflowConstants.CHALLAN_NUMBER) > 0) {
+				lChallanNumber = lChallanCreateJsonResponse.getInt(WorkflowConstants.CHALLAN_NUMBER);
 
 				LedgerRollup ledgerRollup = new LedgerRollup();
 				ledgerRollup.setOrganizationId(epbgSellerMasterRow.get("organization_id").toString());
-				ledgerRollup.setPanNumber(epbgSellerMasterRow.get("pan_number").toString());
+				ledgerRollup.setPanNumber(epbgSellerMasterRow.get(WorkflowConstants.PAN_NUMBER).toString());
 				ledgerRollup.setEpbgTotalLimit(new BigDecimal(epbgSellerMasterRow.get("epbg_total_limit").toString()));
 				ledgerRollup.setNetDebitAmt(new BigDecimal(WorkflowConstants.GEM_ZERO));
 				ledgerRollup.setEpbgExaustedLimit(new BigDecimal(WorkflowConstants.GEM_ZERO));

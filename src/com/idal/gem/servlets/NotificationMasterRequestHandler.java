@@ -35,6 +35,7 @@ import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 import com.polaris.tools.WebServiceUtil;
 import com.sun.jersey.api.client.ClientResponse;
@@ -59,11 +60,11 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 			throws ServletException, IOException {
 		response.setContentType("text/html");
 		PrintWriter out = response.getWriter();
-		BufferedReader br = new BufferedReader(new InputStreamReader(request.getInputStream()));
-		try {
+
+		try (BufferedReader br = new BufferedReader(new InputStreamReader(request.getInputStream()))) {
 			JSONObject jo = new JSONObject(br.readLine());
-			if (jo.has("operation")) {
-				if (jo.get("operation").equals("get_records")) {
+			if (jo.has(WorkflowConstants.OPERATION)) {
+				if (jo.get(WorkflowConstants.OPERATION).equals("get_records")) {
 					if (jo.has("authKey")) {
 						String userPassword = jo.getString("authKey");
 						if (StringUtils.checkPasswordForConfigJsps(userPassword)) {
@@ -78,26 +79,18 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 						out.print("Error code NM-1000, Please contact to Order fulfilment team ");
 					}
 				}
-				if (jo.get("operation").equals("edit")) {
+				if (jo.get(WorkflowConstants.OPERATION).equals("edit")) {
 					out.print(editRecord(jo));
 				}
-				if (jo.get("operation").equals("move_to_history")) {
+				if (jo.get(WorkflowConstants.OPERATION).equals("move_to_history")) {
 					out.print(moveNotificationToHistory(jo));
 				}
-				if (jo.get("operation").equals("send_notification")) {
+				if (jo.get(WorkflowConstants.OPERATION).equals("send_notification")) {
 					out.print(sendShipmentNotification(jo));
 				}
 			}
 		} catch (JSONException exception) {
 
-		}finally {
-			try {
-				if (br != null) {
-					br.close();
-				}
-			} catch (Exception e) {
-				logger.fatal("Exception in NotificationMasterRequestHandler :: ", e);
-			}
 		}
 	}
 
@@ -106,14 +99,14 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 			logger.debug("Entering in sendShipmentNotification ::  ");
 		String lStrStatus = "";
 		try {
-			if (pInputJSON.has("actionHistory") && pInputJSON.has("numberHistory") && pInputJSON.has("urlHistory")
-					&& pInputJSON.has("inputHistory") && pInputJSON.has("notificationStatus")
-					&& pInputJSON.has("notificationType") && pInputJSON.has("tryCountHistory")
-					&& pInputJSON.getString("notificationType").equalsIgnoreCase("shipment")) {
-				String number = pInputJSON.optString("numberHistory");
-				String action = pInputJSON.optString("actionHistory");
-				String url = pInputJSON.optString("urlHistory");
-				String input = pInputJSON.optString("inputHistory");
+			if (pInputJSON.has(WorkflowConstants.ACTION_HISTORY) && pInputJSON.has(WorkflowConstants.NUMBER_HISTORY) && pInputJSON.has(WorkflowConstants.URL_HISTORY)
+					&& pInputJSON.has(WorkflowConstants.INPUT_HISTORY) && pInputJSON.has(WorkflowConstants.NOTIFICATION_STATUS)
+					&& pInputJSON.has(WorkflowConstants.NOTIFICATION_TYPE) && pInputJSON.has("tryCountHistory")
+					&& pInputJSON.getString(WorkflowConstants.NOTIFICATION_TYPE).equalsIgnoreCase(WorkflowConstants.SHIPMENT)) {
+				String number = pInputJSON.optString(WorkflowConstants.NUMBER_HISTORY);
+				String action = pInputJSON.optString(WorkflowConstants.ACTION_HISTORY);
+				String url = pInputJSON.optString(WorkflowConstants.URL_HISTORY);
+				String input = pInputJSON.optString(WorkflowConstants.INPUT_HISTORY);
 				Integer tryCount = Integer.parseInt(pInputJSON.optString("tryCountHistory", "0"));
 
 				ShipmentNotification shipmentNotification = new ShipmentNotification();
@@ -126,9 +119,9 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 						logger.debug("lStrResponse : " + lStrResponse);
 					JSONObject lJsonObject = new JSONObject(lStrResponse);
 					if (url.contains(ConfigReader.getProperty("paymentSystemInvoicePushURL"))) {
-						if (lJsonObject.has("responseCode")
-								&& StringUtils.isNotBlank(lJsonObject.getString("responseCode"))) {
-							String lResponseCode = lJsonObject.getString("responseCode");
+						if (lJsonObject.has(WorkflowConstants.RESPONSE_CODE)
+								&& StringUtils.isNotBlank(lJsonObject.getString(WorkflowConstants.RESPONSE_CODE))) {
+							String lResponseCode = lJsonObject.getString(WorkflowConstants.RESPONSE_CODE);
 							lStrStatus = lJsonObject.getString("responseStatus");
 							if (logger.isDebugEnabled())
 								logger.debug("Payments responseCode : " + lResponseCode + " : responseStatus : "
@@ -152,11 +145,11 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 							if (lJsonMeta.has("result")) {
 								logger.debug("infi response result : " + number);
 								lStrStatus = lJsonMeta.getString("result");
-								if (lStrStatus.equalsIgnoreCase("success") || (lJsonMeta.has("message") && (lJsonMeta
-										.getString("message").equalsIgnoreCase("Shipment is already created")
-										|| lJsonMeta.getString("message")
+								if (lStrStatus.equalsIgnoreCase(WorkflowConstants.EPBG_SUCCESS) || (lJsonMeta.has(WorkflowConstants.RESPONSE_MESSAGE) && (lJsonMeta
+										.getString(WorkflowConstants.RESPONSE_MESSAGE).equalsIgnoreCase("Shipment is already created")
+										|| lJsonMeta.getString(WorkflowConstants.RESPONSE_MESSAGE)
 												.equalsIgnoreCase("Shipment is already invoiced")
-										|| lJsonMeta.getString("message")
+										|| lJsonMeta.getString(WorkflowConstants.RESPONSE_MESSAGE)
 												.equalsIgnoreCase("Invoice number already found")))) {
 									logger.debug("infi response success : " + number);
 									shipmentNotification.moveInvoiceToHistory(lDataAccessObject, number, url, input,
@@ -196,26 +189,26 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 		System.out.println("sdf");
 		TransactionManager transactionManager = new TransactionManager();
 		try {
-			if (pInputJSON.has("actionHistory") && pInputJSON.has("numberHistory") && pInputJSON.has("urlHistory")
-					&& pInputJSON.has("inputHistory") && pInputJSON.has("notificationType")
-					&& pInputJSON.has("notificationStatus")) {
-				String number = pInputJSON.getString("numberHistory");
-				String action = pInputJSON.getString("actionHistory");
-				String url = pInputJSON.getString("urlHistory");
-				String input = pInputJSON.getString("inputHistory");
+			if (pInputJSON.has(WorkflowConstants.ACTION_HISTORY) && pInputJSON.has(WorkflowConstants.NUMBER_HISTORY) && pInputJSON.has(WorkflowConstants.URL_HISTORY)
+					&& pInputJSON.has(WorkflowConstants.INPUT_HISTORY) && pInputJSON.has(WorkflowConstants.NOTIFICATION_TYPE)
+					&& pInputJSON.has(WorkflowConstants.NOTIFICATION_STATUS)) {
+				String number = pInputJSON.getString(WorkflowConstants.NUMBER_HISTORY);
+				String action = pInputJSON.getString(WorkflowConstants.ACTION_HISTORY);
+				String url = pInputJSON.getString(WorkflowConstants.URL_HISTORY);
+				String input = pInputJSON.getString(WorkflowConstants.INPUT_HISTORY);
 				String status = pInputJSON.getString("statusHistory");
 				String output = pInputJSON.getString("outputHistory");
-				String notificationType = pInputJSON.getString("notificationType");
-				String notificationStatus = pInputJSON.getString("notificationStatus");
+				String notificationType = pInputJSON.getString(WorkflowConstants.NOTIFICATION_TYPE);
+				String notificationStatus = pInputJSON.getString(WorkflowConstants.NOTIFICATION_STATUS);
 
-				if (notificationType.equalsIgnoreCase("shipment") && notificationStatus.equalsIgnoreCase("fail")) {
-					historyTableName = "invoiceHistory";
-					columnName = "shipment_number";
-					tableName = "shipmentNotification";
-				} else if (notificationType.equalsIgnoreCase("order") && notificationStatus.equalsIgnoreCase("fail")) {
-					historyTableName = "orderNotificationHistory";
-					columnName = "contract_number";
-					tableName = "orderNotification";
+				if (notificationType.equalsIgnoreCase(WorkflowConstants.SHIPMENT) && notificationStatus.equalsIgnoreCase("fail")) {
+					historyTableName = WorkflowConstants.INVOICE_HISTORY;
+					columnName = WorkflowConstants.SHIPMENT_NUMBER;
+					tableName = WorkflowConstants.SHIPMENT_NOTIFICATION;
+				} else if (notificationType.equalsIgnoreCase(WorkflowConstants.ORDER) && notificationStatus.equalsIgnoreCase("fail")) {
+					historyTableName = WorkflowConstants.ORDER_NOTIFICATION_HISTORY;
+					columnName = WorkflowConstants.DB_CONTRACT_NUMBER;
+					tableName = WorkflowConstants.ORDER_NOTIFICATION;
 				}
 
 				StringBuffer lInsertQuery = new StringBuffer();
@@ -277,29 +270,29 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 		String tableName = "";
 		String columnName = "";
 		try {
-			if (pInputJSON.has("action") && pInputJSON.has("number") && pInputJSON.has("url") && pInputJSON.has("input")
-					&& pInputJSON.has("notificationType") && pInputJSON.has("notificationStatus")) {
+			if (pInputJSON.has(WorkflowConstants.ACTION) && pInputJSON.has("number") && pInputJSON.has("url") && pInputJSON.has(WorkflowConstants.INPUT)
+					&& pInputJSON.has(WorkflowConstants.NOTIFICATION_TYPE) && pInputJSON.has(WorkflowConstants.NOTIFICATION_STATUS)) {
 				String number = pInputJSON.getString("number");
-				String action = pInputJSON.getString("action");
+				String action = pInputJSON.getString(WorkflowConstants.ACTION);
 				String url = pInputJSON.getString("url");
-				String input = pInputJSON.getString("input");
-				String notificationType = pInputJSON.getString("notificationType");
-				String notificationStatus = pInputJSON.getString("notificationStatus");
+				String input = pInputJSON.getString(WorkflowConstants.INPUT);
+				String notificationType = pInputJSON.getString(WorkflowConstants.NOTIFICATION_TYPE);
+				String notificationStatus = pInputJSON.getString(WorkflowConstants.NOTIFICATION_STATUS);
 
-				if (notificationType.equalsIgnoreCase("shipment") && notificationStatus.equalsIgnoreCase("success")) {
-					tableName = "invoiceHistory";
-					columnName = "shipment_number";
-				} else if (notificationType.equalsIgnoreCase("shipment")
+				if (notificationType.equalsIgnoreCase(WorkflowConstants.SHIPMENT) && notificationStatus.equalsIgnoreCase(WorkflowConstants.EPBG_SUCCESS)) {
+					tableName = WorkflowConstants.INVOICE_HISTORY;
+					columnName = WorkflowConstants.SHIPMENT_NUMBER;
+				} else if (notificationType.equalsIgnoreCase(WorkflowConstants.SHIPMENT)
 						&& notificationStatus.equalsIgnoreCase("fail")) {
-					tableName = "shipmentNotification";
-					columnName = "shipment_number";
-				} else if (notificationType.equalsIgnoreCase("order")
-						&& notificationStatus.equalsIgnoreCase("success")) {
-					tableName = "orderNotificationHistory";
-					columnName = "contract_number";
-				} else if (notificationType.equalsIgnoreCase("order") && notificationStatus.equalsIgnoreCase("fail")) {
-					tableName = "orderNotification";
-					columnName = "contract_number";
+					tableName = WorkflowConstants.SHIPMENT_NOTIFICATION;
+					columnName = WorkflowConstants.SHIPMENT_NUMBER;
+				} else if (notificationType.equalsIgnoreCase(WorkflowConstants.ORDER)
+						&& notificationStatus.equalsIgnoreCase(WorkflowConstants.EPBG_SUCCESS)) {
+					tableName = WorkflowConstants.ORDER_NOTIFICATION_HISTORY;
+					columnName = WorkflowConstants.DB_CONTRACT_NUMBER;
+				} else if (notificationType.equalsIgnoreCase(WorkflowConstants.ORDER) && notificationStatus.equalsIgnoreCase("fail")) {
+					tableName = WorkflowConstants.ORDER_NOTIFICATION;
+					columnName = WorkflowConstants.DB_CONTRACT_NUMBER;
 				}
 
 				StringBuffer lUpdateQuery = new StringBuffer();
@@ -344,25 +337,25 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 		List countQueryParams = new ArrayList<>();
 		try {
 			if (pInputFilterParams.has("filter") && pInputFilterParams.has("table_name")
-					&& pInputFilterParams.has("pagination") && pInputFilterParams.has("notificationStatus")) {
+					&& pInputFilterParams.has("pagination") && pInputFilterParams.has(WorkflowConstants.NOTIFICATION_STATUS)) {
 				JSONObject pagination = pInputFilterParams.getJSONObject("pagination");
 				JSONArray filterArray = pInputFilterParams.getJSONArray("filter");
 				tableName = pInputFilterParams.getString("table_name");
-				String notificationStatus = pInputFilterParams.getString("notificationStatus");
-				if (tableName.equalsIgnoreCase("shipment") && notificationStatus.equalsIgnoreCase("success"))
-					tableName = "invoiceHistory";
-				else if (tableName.equalsIgnoreCase("shipment") && notificationStatus.equalsIgnoreCase("fail"))
-					tableName = "shipmentNotification";
-				else if (tableName.equalsIgnoreCase("order") && notificationStatus.equalsIgnoreCase("success"))
-					tableName = "orderNotificationHistory";
-				else if (tableName.equalsIgnoreCase("order") && notificationStatus.equalsIgnoreCase("fail"))
-					tableName = "orderNotification";
+				String notificationStatus = pInputFilterParams.getString(WorkflowConstants.NOTIFICATION_STATUS);
+				if (tableName.equalsIgnoreCase(WorkflowConstants.SHIPMENT) && notificationStatus.equalsIgnoreCase(WorkflowConstants.EPBG_SUCCESS))
+					tableName = WorkflowConstants.INVOICE_HISTORY;
+				else if (tableName.equalsIgnoreCase(WorkflowConstants.SHIPMENT) && notificationStatus.equalsIgnoreCase("fail"))
+					tableName = WorkflowConstants.SHIPMENT_NOTIFICATION;
+				else if (tableName.equalsIgnoreCase(WorkflowConstants.ORDER) && notificationStatus.equalsIgnoreCase(WorkflowConstants.EPBG_SUCCESS))
+					tableName = WorkflowConstants.ORDER_NOTIFICATION_HISTORY;
+				else if (tableName.equalsIgnoreCase(WorkflowConstants.ORDER) && notificationStatus.equalsIgnoreCase("fail"))
+					tableName = WorkflowConstants.ORDER_NOTIFICATION;
 				lQuery.append("select * from ");
 				lQuery.append(tableName + " ");
 				countQuery.append("select count(*) from ");
 				countQuery.append(tableName);
 				countQuery.append(" as recordCount ");
-				if (!filterArray.getJSONObject(0).getString("column_value").equals("")) {
+				if (!filterArray.getJSONObject(0).getString(WorkflowConstants.COLUMN_VALUE).equals("")) {
 					lQuery.append("where ");
 					countQuery.append("where ");
 					if (filterArray != null) {
@@ -370,25 +363,25 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 							JSONObject filterObject = filterArray.getJSONObject(i);
 							if (filterObject != null) {
 								if (i == filterArray.length() - 1) {
-									lQuery.append(filterObject.getString("column_name"));
+									lQuery.append(filterObject.getString(WorkflowConstants.COLUMN_NAME));
 									lQuery.append(" ");
-									lQuery.append(filterObject.getString("operator"));
+									lQuery.append(filterObject.getString(WorkflowConstants.OPERATOR));
 									lQuery.append(" ");
 									lQuery.append("?");
-									selectQueryParams.add(filterObject.getString("column_value"));
+									selectQueryParams.add(filterObject.getString(WorkflowConstants.COLUMN_VALUE));
 									lQuery.append(" ");
-									countQuery.append(filterObject.getString("column_name"));
+									countQuery.append(filterObject.getString(WorkflowConstants.COLUMN_NAME));
 									countQuery.append(" ");
-									countQuery.append(filterObject.getString("operator"));
+									countQuery.append(filterObject.getString(WorkflowConstants.OPERATOR));
 									countQuery.append(" ");
 									countQuery.append("?");
-									countQueryParams.add(filterObject.getString("column_value"));
+									countQueryParams.add(filterObject.getString(WorkflowConstants.COLUMN_VALUE));
 								} else {
-									lQuery.append(filterObject.getString("column_name"));
+									lQuery.append(filterObject.getString(WorkflowConstants.COLUMN_NAME));
 									lQuery.append(" ");
-									lQuery.append(filterObject.getString("operator"));
+									lQuery.append(filterObject.getString(WorkflowConstants.OPERATOR));
 									lQuery.append(" ");
-									lQuery.append(filterObject.getString("column_value"));
+									lQuery.append(filterObject.getString(WorkflowConstants.COLUMN_VALUE));
 									lQuery.append(" ");
 									lQuery.append(filterObject.getString("connector"));
 									lQuery.append(" ");
@@ -435,10 +428,10 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 
 				}
 				sb.append("<tr>");
-				if (tableName.equalsIgnoreCase("shipmentNotification") || tableName.equalsIgnoreCase("invoiceHistory"))
+				if (tableName.equalsIgnoreCase(WorkflowConstants.SHIPMENT_NOTIFICATION) || tableName.equalsIgnoreCase(WorkflowConstants.INVOICE_HISTORY))
 					sb.append("<th class='max-width-shipmentNumber'>Shipment Number</th>");
-				if (tableName.equalsIgnoreCase("orderNotification")
-						|| tableName.equalsIgnoreCase("orderNotificationHistory"))
+				if (tableName.equalsIgnoreCase(WorkflowConstants.ORDER_NOTIFICATION)
+						|| tableName.equalsIgnoreCase(WorkflowConstants.ORDER_NOTIFICATION_HISTORY))
 					sb.append("<th class='max-width-shipmentNumber'>Order Number</th>");
 				sb.append("<th class='max-width-url'>URL</th>");
 				sb.append("<th class='max-width-input'>Input</th>");
@@ -455,14 +448,14 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 					if (CollectionUtils.isNotEmpty(lResult)) {
 						for (HashMap<String, Object> notificationMap : lResult) {
 							sb.append("<tr>");
-							if (tableName.equalsIgnoreCase("shipmentNotification")
-									|| tableName.equalsIgnoreCase("invoiceHistory"))
+							if (tableName.equalsIgnoreCase(WorkflowConstants.SHIPMENT_NOTIFICATION)
+									|| tableName.equalsIgnoreCase(WorkflowConstants.INVOICE_HISTORY))
 								sb.append("<td class='max-width-shipmentNumber'>"
-										+ notificationMap.get("shipment_number") + "</td>");
-							if (tableName.equalsIgnoreCase("orderNotification")
-									|| tableName.equalsIgnoreCase("orderNotificationHistory"))
+										+ notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER) + "</td>");
+							if (tableName.equalsIgnoreCase(WorkflowConstants.ORDER_NOTIFICATION)
+									|| tableName.equalsIgnoreCase(WorkflowConstants.ORDER_NOTIFICATION_HISTORY))
 								sb.append("<td class='max-width-shipmentNumber'>"
-										+ notificationMap.get("contract_number") + "</td>");
+										+ notificationMap.get(WorkflowConstants.DB_CONTRACT_NUMBER) + "</td>");
 							sb.append(
 									"<td class='max-width-url' data-toggle=\"modal\" data-target=\"#myModal\" onclick = \"document.getElementById('"
 											+ "modelBodyContent" + "').innerHTML ='" + notificationMap.get("url")
@@ -470,11 +463,11 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 							sb.append(
 									"<td class='max-width-input' data-toggle=\"modal\" data-target=\"#myModal\" onclick = \"document.getElementById('"
 											+ "modelBodyContent" + "').innerHTML ='"
-											+ notificationMap.get("input").toString() + "'\">"
-											+ notificationMap.get("input") + "</td>");
+											+ notificationMap.get(WorkflowConstants.INPUT).toString() + "'\">"
+											+ notificationMap.get(WorkflowConstants.INPUT) + "</td>");
 							sb.append("<td class='max-width-input'>" + notificationMap.get("output") + "</td>");
 							sb.append("<td>" + notificationMap.get("status") + "</td>");
-							sb.append("<td>" + notificationMap.get("action") + "</td>");
+							sb.append("<td>" + notificationMap.get(WorkflowConstants.ACTION) + "</td>");
 							sb.append("<td>" + notificationMap.get("try_count") + "</td>");
 							sb.append(
 									"<td><a href='#' title='Edit' data-toggle=\"modal\" data-target=\"#editModel\" onclick=\"editNotification()\"><i class='fa fa-edit'></i></a>");

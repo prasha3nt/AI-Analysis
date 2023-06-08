@@ -73,7 +73,7 @@ public class ServiceLogVerificationStatus extends HttpServlet {
 			List<HashMap<String, Object>> lWaitingForConsigneeReviewData = lmDataAccessObject.fetchValues(lWaitingForConsigneeReviewQuery, lWaitingForConsigneeReviewInputParam);
 			if (StringUtils.isNotEmpty(lWaitingForConsigneeReviewData)) {
 				for(HashMap<String, Object> lDataRow : lWaitingForConsigneeReviewData) {
-					String lAggregateCycleId = lDataRow.get("aggregate_cycle_id").toString();
+					String lAggregateCycleId = lDataRow.get(WorkflowConstants.AGGREGATE_CYCLE_ID).toString();
 					String lUpdateAggregateQuery = "update service_aggregate_cycle set wfStatus = ? where aggregate_cycle_id = ? and is_active = 'Y'";
 					List<String> lUpdateAggregateInputParam = new ArrayList<>();
 					lUpdateAggregateInputParam.add(WorkflowConstants.AGGRIGATE_CYCLE_STATUS_CONSIGNEE_REVIEWED);
@@ -90,7 +90,7 @@ public class ServiceLogVerificationStatus extends HttpServlet {
 			List<HashMap<String, Object>> lConsigneeReviewedData = lmDataAccessObject.fetchValues(lConsigneeReviewedQuery, lConsigneeReviewedInputParam);
 			if (StringUtils.isNotEmpty(lConsigneeReviewedData)) {
 				for (HashMap<String, Object> lDataRow : lConsigneeReviewedData) {
-					String lAggregateCycleId = lDataRow.get("aggregate_cycle_id").toString();
+					String lAggregateCycleId = lDataRow.get(WorkflowConstants.AGGREGATE_CYCLE_ID).toString();
 					String lUpdateAggregateQuery = "update service_aggregate_cycle set wfStatus = ? where aggregate_cycle_id = ?";
 					List<String> lUpdateAggregateInputParam = new ArrayList<>();
 					lUpdateAggregateInputParam.add(WorkflowConstants.AGGRIGATE_CYCLE_STATUS_SELLER_REVIEWED);
@@ -107,7 +107,7 @@ public class ServiceLogVerificationStatus extends HttpServlet {
 			List<HashMap<String, Object>> lSellerReviewedData = lmDataAccessObject.fetchValues(lSellerReviewedQuery, lSellerReviewedInputParam);
 			if (StringUtils.isNotEmpty(lSellerReviewedData)) {
 				for (HashMap<String, Object> lDataRow : lSellerReviewedData) {
-					String lAggregateCycleId = lDataRow.get("aggregate_cycle_id").toString();
+					String lAggregateCycleId = lDataRow.get(WorkflowConstants.AGGREGATE_CYCLE_ID).toString();
 					String lUpdateAggregateQuery = "update service_aggregate_cycle set wfStatus = ? where aggregate_cycle_id = ? and is_active = 'Y' ";
 					List<String> lUpdateAggregateInputParam = new ArrayList<>();
 					lUpdateAggregateInputParam.add(WorkflowConstants.AGGRIGATE_CYCLE_STATUS_CONSIGNEE_APPROVED);

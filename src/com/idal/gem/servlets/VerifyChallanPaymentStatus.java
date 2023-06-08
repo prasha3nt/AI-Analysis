@@ -97,7 +97,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 		lSelectQuery.append("WHERE (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ? ) ");
 		lSelectQuery.append("AND (PAYMENT_STATUS <> ? OR PAYMENT_STATUS IS NULL) AND REQUEST_DATE <= now() - INTERVAL 10 MINUTE");
 		List<String> lQueryParam = new ArrayList<String>();
-		lQueryParam.add("Pending");
+		lQueryParam.add(WorkflowConstants.PENDING_1);
 		lQueryParam.add("Success");
 		lQueryParam.add("New");
 		lQueryParam.add("Paid");
@@ -148,7 +148,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 								.getDateFromString(lDataList.get(i).get("REQUEST_DATE").toString(), "yyyy-MM-dd HH:mm:ss").toInstant()
 								.atZone(ZoneId.systemDefault()).toLocalDate();
 
-						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
+						if (lPaymentStatus.equalsIgnoreCase(WorkflowConstants.PENDING_1) || lPaymentStatus.equalsIgnoreCase("New")) {
 							lBankTransactionId = "";
 						} else {
 							lChallanNumber = "";
@@ -192,7 +192,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 						lJsonData.put("amount", lTransactionCharge.toPlainString());
 						lJsonData.put("authentication", lAuthenticationToken);
 
-						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
+						if (lPaymentStatus.equalsIgnoreCase(WorkflowConstants.PENDING_1) || lPaymentStatus.equalsIgnoreCase("New")) {
 							lJsonData.put("transaction_type", "double_verification");
 						} else {
 							lJsonData.put("transaction_type", "status");
@@ -207,7 +207,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 						if (logger.isDebugEnabled())
 							logger.debug("Payment Status response2" + lPaymentResponse);
 
-						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
+						if (lPaymentStatus.equalsIgnoreCase(WorkflowConstants.PENDING_1) || lPaymentStatus.equalsIgnoreCase("New")) {
 							this.processPaymentDVerification(lPaymentResponse, lPaymentId, lChallanNumber, lJsonData,
 									lPaymentStatus);
 						} else {
@@ -257,7 +257,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 				String lOrderId = lJsonResponse.getString("order_no");
 				String lAmount = lJsonResponse.getString("order_amt");
 				String lOrderStatus = lJsonResponse.getString("order_status");
-				String lBillNumber = lJsonResponse.getString("order_bill_number");
+				String lBillNumber = lJsonResponse.getString(WorkflowConstants.ORDER_BILL_NUMBER);
 
 				JSONObject lMailDetailJson = new JSONObject();
 				lMailDetailJson.put("challan_number", lOrderId);
@@ -288,7 +288,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 						
 
 						MailNotificationUtility.epbgChallanPaymentStatusNotification(lMailDetailJson, lOrderStatus,
-								"EPBG-Challan-Payment");
+								WorkflowConstants.EPBG_CHALLAN_PAYMENT);
 					} else if (lOrderStatus.equalsIgnoreCase("Failure")) {
 						this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
 								lOrderStatus, pPaymentId, lGemReceiptNumber);
@@ -297,8 +297,8 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 						lIEpbgService.updateChallanPaymentStatusByChallan(lChallanMaster);
 
 						MailNotificationUtility.epbgChallanPaymentStatusNotification(lMailDetailJson, lOrderStatus,
-								"EPBG-Challan-Payment");
-					} else if (lOrderStatus.equalsIgnoreCase("Pending")) {
+								WorkflowConstants.EPBG_CHALLAN_PAYMENT);
+					} else if (lOrderStatus.equalsIgnoreCase(WorkflowConstants.PENDING_1)) {
 						if (oldStatus.equalsIgnoreCase("New")) {
 							lChallanMaster.setPaymentId(pPaymentId);
 							lChallanMaster.setTransactionCharge(new BigDecimal(lAmount));
@@ -306,19 +306,19 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 							lIEpbgService.updateChallanPaymentStatusByChallan(lChallanMaster);
 
 							MailNotificationUtility.epbgChallanPaymentStatusNotification(lMailDetailJson, lOrderStatus,
-									"EPBG-Challan-Payment");
+									WorkflowConstants.EPBG_CHALLAN_PAYMENT);
 						}
 						this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
 								lOrderStatus, pPaymentId, lGemReceiptNumber);
 					}
 				} else {
-					logger.fatal("Error while verifying checksum - " + pRequest.toString() + " ----- " + pResponse);
+					logger.fatal("Error while verifying checksum - " + pRequest.toString() + " ------ " + pResponse);
 				}
 			}
 			lTransactionManager.commit();
 		} catch (JSONException e) {
 			logger.fatal(
-					"Error while processing verifying payment status " + pRequest.toString() + " ----- " + pResponse,
+					"Error while processing verifying payment status " + pRequest.toString() + " ------ " + pResponse,
 					e);
 		} catch (Exception e) {
 			logger.fatal(
@@ -348,7 +348,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 		try {
 			JSONObject lJsonResponse = new JSONObject(pResponse);
 			String lSellerCreditStatus = lJsonResponse.getString("seller_credit_status");
-			String lBillNumber = lJsonResponse.getString("order_bill_number");
+			String lBillNumber = lJsonResponse.getString(WorkflowConstants.ORDER_BILL_NUMBER);
 
 			if (this.checkAuthenticationToken(lJsonResponse)) {
 				if (lSellerCreditStatus.equalsIgnoreCase("S")) {
@@ -377,7 +377,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 			String lAmount = paymentData.getString("order_amt");
 			String lResponseAuthenticationToken = paymentData.getString("authentication");
 			String seller_p_trans_id = paymentData.getString("seller_p_trans_id");
-			String lBillNumber = paymentData.getString("order_bill_number");
+			String lBillNumber = paymentData.getString(WorkflowConstants.ORDER_BILL_NUMBER);
 
 			StringBuilder lAuthenticationData = new StringBuilder();
 			lAuthenticationData.append(lBillNumber);

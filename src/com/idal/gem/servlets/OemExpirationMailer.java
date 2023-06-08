@@ -85,8 +85,8 @@ public class OemExpirationMailer extends HttpServlet {
 		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add("Y");
 		lQueryParam.add("SubscriptionCreated");
-		lQueryParam.add("SubscriptionPaid");
-		lQueryParam.add("SubscriptionPaid");
+		lQueryParam.add(WorkflowConstants.SUBSCRIPTION_PAID);
+		lQueryParam.add(WorkflowConstants.SUBSCRIPTION_PAID);
 		List<HashMap<String, Object>> lOemData = pLmDataAccessObject.fetchValues(lOemAlreadyRenewQuery.toString(),
 				lQueryParam);
 		lQueryParam.clear();
@@ -131,7 +131,7 @@ public class OemExpirationMailer extends HttpServlet {
 		lOemNotificationQuery.append("and wfStage= ?");
 		lQueryParam.add("N");
 		lQueryParam.add(lPostOrderExpirationInterval);
-		lQueryParam.add("SubscriptionPaid");
+		lQueryParam.add(WorkflowConstants.SUBSCRIPTION_PAID);
 		if (StringUtils.isNotEmpty(lOemData)) {
 			lOemNotificationQuery.append("and arx_seller_id not in (");
 			for (int index = 0; index < lOemData.size(); index++) {

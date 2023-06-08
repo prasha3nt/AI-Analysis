@@ -33,6 +33,7 @@ import com.idal.gem.tools.FileUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.QRCodeUtility;
 import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -151,11 +152,11 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				BigDecimal lGrandTotal = new BigDecimal("0.00");
 				BigDecimal lNetTransactionCharge = new BigDecimal(lPercentageQueryResult.get(0).get("AMOUNT").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				if (lIsNewPaymentStructure.equalsIgnoreCase("N")) {
-					lPercentageCharge = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
+					lPercentageCharge = new BigDecimal(lPercentageQueryResult.get(0).get(WorkflowConstants.PERCENTAGE_CHARGE).toString()).multiply(lHundread).setScale(2);
 					lPercentageCGST = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_CGST").toString()).multiply(lHundread).setScale(2);
-					lPercentageSGST= new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2);
-					lPercentageIGST = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_IGST").toString()).multiply(lHundread).setScale(2);
-					lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get("PERCENTAGE_CESS").toString()).multiply(lHundread).setScale(2);
+					lPercentageSGST= new BigDecimal(lPercentageQueryResult.get(0).get(WorkflowConstants.PERCENTAGE_SGST).toString()).multiply(lHundread).setScale(2);
+					lPercentageIGST = new BigDecimal(lPercentageQueryResult.get(0).get(WorkflowConstants.PERCENTAGE_IGST).toString()).multiply(lHundread).setScale(2);
+					lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get(WorkflowConstants.PERCENTAGE_CESS).toString()).multiply(lHundread).setScale(2);
 					lTransactionCharge = new BigDecimal(lPercentageQueryResult.get(0).get("AMOUNT_WITHOUT_TAX").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lCGST = new BigDecimal(lPercentageQueryResult.get(0).get("CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lSGST = new BigDecimal(lPercentageQueryResult.get(0).get("SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -165,11 +166,11 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				} else if (lIsNewPaymentStructure.equalsIgnoreCase("Y")) {
 					if (lIsTcApplicable.equalsIgnoreCase("Y")) {
 						JSONObject lOrderTcDetailsJson = lTcDetailsJson.getJSONObject("order_transaction_details");
-						lPercentageCharge = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
+						lPercentageCharge = new BigDecimal(lOrderTcDetailsJson.get(WorkflowConstants.PERCENTAGE_CHARGE).toString()).multiply(lHundread).setScale(2);
 						lPercentageCGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CSGT").toString()).multiply(lHundread).setScale(2);
-						lPercentageSGST= new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2);
-						lPercentageIGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_IGST").toString()).multiply(lHundread).setScale(2);
-						lPercentageCESS = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CESS").toString()).multiply(lHundread).setScale(2);
+						lPercentageSGST= new BigDecimal(lOrderTcDetailsJson.get(WorkflowConstants.PERCENTAGE_SGST).toString()).multiply(lHundread).setScale(2);
+						lPercentageIGST = new BigDecimal(lOrderTcDetailsJson.get(WorkflowConstants.PERCENTAGE_IGST).toString()).multiply(lHundread).setScale(2);
+						lPercentageCESS = new BigDecimal(lOrderTcDetailsJson.get(WorkflowConstants.PERCENTAGE_CESS).toString()).multiply(lHundread).setScale(2);
 						lTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						lCGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -177,16 +178,16 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						lCESS = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
 							lTotalTransactionCharge = new BigDecimal(
-									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+									lOrderTcDetailsJson.get(WorkflowConstants.TOTAL_TRANSACTION_CHARGE).toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
 							}
 						else {
 							if(lOrderTcDetailsJson.has("TDS_AMOUNT"))
-							lTotalTransactionCharge = new BigDecimal(
-									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2,
+								lTotalTransactionCharge = new BigDecimal(
+									lOrderTcDetailsJson.get(WorkflowConstants.TOTAL_TRANSACTION_CHARGE).toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2,
 											BigDecimal.ROUND_HALF_EVEN);
 							else
 								lTotalTransactionCharge = new BigDecimal(
-										lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+										lOrderTcDetailsJson.get(WorkflowConstants.TOTAL_TRANSACTION_CHARGE).toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
 						}
 						lGrandTotal = lTotalTransactionCharge;
 					}
@@ -195,18 +196,18 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						JSONObject lSellerAmcDetailsJson = lTcDetailsJson.getJSONObject("seller_amc_transaction_details");
 						JSONObject lSellerAmcTc = new JSONObject();
 						lSellerAmcTc.put("percentageCGST", new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CSGT").toString()).multiply(lHundread).setScale(2));
-						lSellerAmcTc.put("percentageSGST", new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2));
-						lSellerAmcTc.put("percentageIGST", new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_IGST").toString()).multiply(lHundread).setScale(2));
-						lSellerAmcTc.put("percentageCESS", new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CESS").toString()).multiply(lHundread).setScale(2));
+						lSellerAmcTc.put("percentageSGST", new BigDecimal(lSellerAmcDetailsJson.get(WorkflowConstants.PERCENTAGE_SGST).toString()).multiply(lHundread).setScale(2));
+						lSellerAmcTc.put("percentageIGST", new BigDecimal(lSellerAmcDetailsJson.get(WorkflowConstants.PERCENTAGE_IGST).toString()).multiply(lHundread).setScale(2));
+						lSellerAmcTc.put("percentageCESS", new BigDecimal(lSellerAmcDetailsJson.get(WorkflowConstants.PERCENTAGE_CESS).toString()).multiply(lHundread).setScale(2));
 						lSellerAmcTc.put("CGST", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
 						lSellerAmcTc.put("SGST", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
 						lSellerAmcTc.put("IGST", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
 						lSellerAmcTc.put("CESS", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
-						lSellerAmcTc.put("percentageCharge", new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2));
+						lSellerAmcTc.put("percentageCharge", new BigDecimal(lSellerAmcDetailsJson.get(WorkflowConstants.PERCENTAGE_CHARGE).toString()).multiply(lHundread).setScale(2));
 						lSellerAmcTc.put("amountWithoutTax", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2));
-						lSellerAmcTc.put("totalTc", new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
+						lSellerAmcTc.put("totalTc", new BigDecimal(lSellerAmcDetailsJson.get(WorkflowConstants.TOTAL_TRANSACTION_CHARGE).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
 						invoiceTemplateJson.put("sellerAmcTc", lSellerAmcTc);
-						lGrandTotal = lGrandTotal.add(new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
+						lGrandTotal = lGrandTotal.add(new BigDecimal(lSellerAmcDetailsJson.get(WorkflowConstants.TOTAL_TRANSACTION_CHARGE).toString())
 								.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					}
 				}
@@ -215,11 +216,11 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 					billingAddress.put("address", lOrder.getSeller().getAddress());
 					billingAddress.put("city", lOrder.getSeller().getCity());
 					billingAddress.put("zip", lOrder.getSeller().getZip());
-					billingAddress.put("state", lOrder.getSeller().getState());
-					billingAddress.put("country", lOrder.getSeller().getCountry());
+					billingAddress.put(WorkflowConstants.STATE, lOrder.getSeller().getState());
+					billingAddress.put(WorkflowConstants.COUNTRY, lOrder.getSeller().getCountry());
 					billingAddress.put("mobile", lOrder.getSeller().getMobile());
 					billingAddress.put("email", lOrder.getSeller().getEmail());
-					billingAddress.put("gstin", lOrder.getSeller().getGSTIN());
+					billingAddress.put(WorkflowConstants.GSTIN_LOWERCASE, lOrder.getSeller().getGSTIN());
 					billingAddress.put("name", lOrder.getSeller().getOrganizationName());
 				} else {
 					JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
@@ -230,11 +231,11 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 					billingAddress.put("address", address);
 					billingAddress.put("city", lJsonSellerAddress.optString("townCityDistrict", " "));
 					billingAddress.put("zip", lJsonSellerAddress.optString("pinCode", " "));
-					billingAddress.put("state", lJsonSellerAddress.optString("state", " "));
-					billingAddress.put("country", lJsonSellerAddress.optString("country", " "));
+					billingAddress.put(WorkflowConstants.STATE, lJsonSellerAddress.optString(WorkflowConstants.STATE, " "));
+					billingAddress.put(WorkflowConstants.COUNTRY, lJsonSellerAddress.optString(WorkflowConstants.COUNTRY, " "));
 					billingAddress.put("mobile", lJsonSellerAddress.optString("mobileNo", " "));
 					billingAddress.put("email", lJsonSellerAddress.optString("emailId", " "));
-					billingAddress.put("gstin", lJsonSellerAddress.optString("gstin", "-"));
+					billingAddress.put(WorkflowConstants.GSTIN_LOWERCASE, lJsonSellerAddress.optString(WorkflowConstants.GSTIN_LOWERCASE, "-"));
 					billingAddress.put("name", lOrder.getSeller().getOrganizationName());
 				}
 

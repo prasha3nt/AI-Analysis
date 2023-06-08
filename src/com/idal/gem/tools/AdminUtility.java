@@ -63,17 +63,17 @@ public class AdminUtility {
 						MediaType.APPLICATION_JSON);
 				if (response.getStatus() == Status.OK.getStatusCode()) {
 					JSONObject lResponseJson = new JSONObject(response.getEntity(String.class));
-					if (lResponseJson.has("status") && StringUtils.isNotBlank(lResponseJson.getString("status"))
-							&& lResponseJson.getString("status").equalsIgnoreCase(WorkflowConstants.SUCCESS)) {
+					if (lResponseJson.has(WorkflowConstants.STATUS) && StringUtils.isNotBlank(lResponseJson.getString(WorkflowConstants.STATUS))
+							&& lResponseJson.getString(WorkflowConstants.STATUS).equalsIgnoreCase(WorkflowConstants.SUCCESS)) {
 						JSONArray lResponseJsonArray = lResponseJson.getJSONArray("data");
 						if (lResponseJsonArray != null && lResponseJsonArray.length() > 0) {
 							lResponse.put("data", lResponseJsonArray);
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponseJson.getString("status"));
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponseJson.getString(WorkflowConstants.STATUS));
 						} else {
 							lResponse.put("data", lDataJsonArray);
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponseJson.getString("status"));
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponseJson.getString(WorkflowConstants.STATUS));
 						}
 					} else {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);

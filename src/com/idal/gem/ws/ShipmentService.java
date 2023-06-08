@@ -749,7 +749,7 @@ public class ShipmentService {
 			lResponse = iShipmentService.invokeCabServiceInvoicing(lInputJson);			
 		} else {
 			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,WorkflowConstants.INVALID_INPUT_PARAMETER);
 		}
 		return lResponse.toString();
 	}
@@ -766,13 +766,13 @@ public class ShipmentService {
 				lResponse = iShipmentService.isMaxBaseTotalCostReached(pInputJson);
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT_PARAMETER);
 			}
 
 		} catch (Exception ex) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT_PARAMETER);
 			} catch (JSONException e) {
 				LOGGER.fatal("JSONException in ShipmentService isMaxBaseTotalCostReached " + e.getMessage());
 			}
@@ -794,12 +794,12 @@ public class ShipmentService {
 				lResponse = lShipmentService.isMaxInvoiceAmountReached(pInputJson);
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT_PARAMETER);
 			}
 		} catch (Exception ex) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT_PARAMETER);
 			} catch (JSONException e) {
 				LOGGER.fatal("JSONException in ShipmentService isMaxInvoiceAmountReached :: ", e);
 			}
@@ -839,7 +839,7 @@ public class ShipmentService {
 				lResponse = lShipmentService.getUninvoicedShipmentDetails(pInputJson);
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT_PARAMETER);
 			}
 		} catch (JSONException e) {
 			LOGGER.fatal("JSONException in ShipmentService getUninvoicedShipmentDetails :: ", e);
@@ -865,11 +865,11 @@ public class ShipmentService {
 					lResponse = lShipmentService.getViewShipmentDetails(lContractNumber, lOrderItemId, lConsigneeArxId);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT_PARAMETER);
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT_PARAMETER);
 			}
 		} catch (JSONException e) {
 			LOGGER.fatal("JSONException in ShipmentService getViewShipmentDetails :: ", e);

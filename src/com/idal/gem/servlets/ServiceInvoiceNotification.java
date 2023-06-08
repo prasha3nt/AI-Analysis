@@ -24,6 +24,7 @@ import org.json.JSONObject;
 
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 import com.polaris.tools.WebServiceUtil;
 import com.sun.jersey.api.client.ClientResponse;
@@ -66,9 +67,9 @@ public class ServiceInvoiceNotification extends HttpServlet {
 						logger.debug("apiResult : " + apiResult);
 						JSONObject lJsonObject = new JSONObject(apiResult);
 						if (url.contains(ConfigReader.getProperty("paymentSystemInvoicePushURL"))) {
-							if (lJsonObject.has("responseCode")
-									&& StringUtils.isNotBlank(lJsonObject.getString("responseCode"))) {
-								String responseCode = lJsonObject.getString("responseCode");
+							if (lJsonObject.has(WorkflowConstants.RESPONSE_CODE)
+									&& StringUtils.isNotBlank(lJsonObject.getString(WorkflowConstants.RESPONSE_CODE))) {
+								String responseCode = lJsonObject.getString(WorkflowConstants.RESPONSE_CODE);
 								lStrStatus = lJsonObject.getString("responseStatus");
 								if (logger.isDebugEnabled())
 									logger.debug("Service : Payments responseCode : " + responseCode);
@@ -76,7 +77,7 @@ public class ServiceInvoiceNotification extends HttpServlet {
 									updateServiceInvoice(apiResult, "FAILURE", billingCycleId, action, url,
 											dataAccessObject);
 								} else {
-									moveInvoiceToHistory(billingCycleId, url, input, apiResult, "Success", action,
+									moveInvoiceToHistory(billingCycleId, url, input, apiResult, WorkflowConstants.SUCCESS_1, action,
 											dataAccessObject);
 								}
 							} else {
@@ -91,7 +92,7 @@ public class ServiceInvoiceNotification extends HttpServlet {
 							if (lJsonMeta != null) {
 								lStrStatus = lJsonMeta.getString("result");
 								if (lStrStatus.equalsIgnoreCase("success")) {
-									moveInvoiceToHistory(billingCycleId, url, input, apiResult, "Success", action,
+									moveInvoiceToHistory(billingCycleId, url, input, apiResult, WorkflowConstants.SUCCESS_1, action,
 											dataAccessObject);
 								}
 								if (lStrStatus.equalsIgnoreCase("invalid_input")) {
@@ -135,7 +136,7 @@ public class ServiceInvoiceNotification extends HttpServlet {
 		historyTableParams.add(url);
 		historyTableParams.add(input);
 		historyTableParams.add(apiResult);
-		historyTableParams.add("Success");
+		historyTableParams.add(WorkflowConstants.SUCCESS_1);
 		historyTableParams.add(action);
 
 		int insertedRow = dataAccessObject.executeUpdate(queryUpdateHistoryTable, historyTableParams);

@@ -94,7 +94,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		LoggerUtility.printDebugLog(LOGGER, "Starting verify order  transaction status");
 		String lStrQuery = "select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ?) AND REQUEST_DATE <= now() - INTERVAL 10 MINUTE";
 		List<String> lQueryParam = new ArrayList<>();
-		lQueryParam.add("Pending");
+		lQueryParam.add(WorkflowConstants.PENDING_1);
 		lQueryParam.add("New");
 		String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
 		String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
@@ -145,8 +145,8 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			if (pRow.get("BANK_TRANSACTION_ID") != null) {
 				lBankTransactionId = pRow.get("BANK_TRANSACTION_ID").toString();
 			}
-			if (pRow.get("PAYMENT_ID") != null) {
-				lPaymentId = pRow.get("PAYMENT_ID").toString();
+			if (pRow.get(WorkflowConstants.PAYMNET_ID) != null) {
+				lPaymentId = pRow.get(WorkflowConstants.PAYMNET_ID).toString();
 			}
 			if (pRow.get("BILL_NUMBER") != null) {
 				lBillNumber = pRow.get("BILL_NUMBER").toString();
@@ -159,7 +159,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			}
 			lOrderId = pRow.get("CONTRACT_NUMBER").toString();
 			lPaymentStatus = pRow.get("TRANSACTION_STATUS").toString();
-			if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
+			if (lPaymentStatus.equalsIgnoreCase(WorkflowConstants.PENDING_1) || lPaymentStatus.equalsIgnoreCase("New")) {
 				lBankTransactionId = "";
 			}
 			lRequestDate = String.valueOf(new Date().getTime());
@@ -264,7 +264,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			if (lJsonResponse.has("response_code") && lJsonResponse.has("response_status")) {
 				if (lJsonResponse.getString("response_code").equalsIgnoreCase("401")
 						&& lJsonResponse.getString("response_status").equalsIgnoreCase("Error")) {
-					int result = this.updatePaymentDoubleVerificationStatus("", pRequest, lJsonResponse, "Failure",
+					int result = this.updatePaymentDoubleVerificationStatus("", pRequest, lJsonResponse, WorkflowConstants.FAILURE_2,
 							pPaymentId, lGemReceiptNumber);
 					if (result == 0) {
 						throw new SystemException("Exception while updating order payment transaction status");
@@ -274,7 +274,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 					lOrder.setWfAction("paymentFailed");
 					lOrder.setPaymentId(pPaymentId);
 					lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
-					lResponse.put(LiteralConstants.PAYMENT_STATUS, "Failure");
+					lResponse.put(LiteralConstants.PAYMENT_STATUS, WorkflowConstants.FAILURE_2);
 					if (!JSONUtility.isSuccessResponse(lResponse)) {
 						throw new SystemException("Exception while updating order payment transaction status");
 					}
@@ -320,7 +320,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 						}
 						// send AMC/TC notification to seller
 						lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
-					} else if (lOrderStatus.equalsIgnoreCase("Failure")) {
+					} else if (lOrderStatus.equalsIgnoreCase(WorkflowConstants.FAILURE_2)) {
 						int result = this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest,
 								lJsonResponse, lOrderStatus, pPaymentId, lGemReceiptNumber);
 						if (result == 0) {
@@ -329,14 +329,14 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 						lOrder.setWfAction("paymentFailed");
 						lOrder.setPaymentId(pPaymentId);
 						lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
-						lResponse.put(LiteralConstants.PAYMENT_STATUS, "Failure");
+						lResponse.put(LiteralConstants.PAYMENT_STATUS, WorkflowConstants.FAILURE_2);
 						if (!JSONUtility.isSuccessResponse(lResponse)) {
 							throw new SystemException("Exception while updating order payment transaction status");
 						}
 						// send AMC/TC notification to seller
 						lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
-					} else if (lOrderStatus.equalsIgnoreCase("Pending")) {
-						lResponse.put(LiteralConstants.PAYMENT_STATUS, "Pending");
+					} else if (lOrderStatus.equalsIgnoreCase(WorkflowConstants.PENDING_1)) {
+						lResponse.put(LiteralConstants.PAYMENT_STATUS, WorkflowConstants.PENDING_1);
 						if (oldStatus.equalsIgnoreCase("New")) {
 							lOrder.setPaymentId(pPaymentId);
 							lOrder.setPaymentTransactionCharge(new BigDecimal(lAmount));
@@ -426,7 +426,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		final List<String> lPaymendIds = new ArrayList<>();
 		Object lPaymentId;
 		for (final HashMap<String, Object> lResultRow : pQueryResult) {
-			lPaymentId = lResultRow.get("PAYMENT_ID");
+			lPaymentId = lResultRow.get(WorkflowConstants.PAYMNET_ID);
 			if (lPaymentId != null) {
 				lPaymendIds.add(lPaymentId.toString());
 			}

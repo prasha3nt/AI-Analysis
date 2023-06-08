@@ -123,7 +123,7 @@ public class GenerateEinvoice extends HttpServlet {
 					lBuyerDetails.put("Pin", Integer.valueOf(lJsonSellerAddress.optString("pinCode", " ")));
 					lBuyerDetails.put("Loc", lJsonSellerAddress.optString("townCityDistrict", " "));
 					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin))
-					lBuyerDetails.put("Stcd", buyetGstin.substring(0, 2));
+						lBuyerDetails.put("Stcd", buyetGstin.substring(0, 2));
 					else
 						lBuyerDetails.put("Stcd", buyetGstin);
 					lBuyerDetails.put("Ph", lJsonSellerAddress.optString("mobileNo", " "));
@@ -167,26 +167,26 @@ public class GenerateEinvoice extends HttpServlet {
 						if (lIsTcApplicable.equalsIgnoreCase("Y")) {
 							JSONObject lOrderTcDetailsJson = lTcDetailsJson.getJSONObject("order_transaction_details");
 							lTransactionCharge = new BigDecimal(
-									lOrderTcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2,
+									lOrderTcDetailsJson.get(WorkflowConstants.TRANSACTION_CHARGE).toString()).setScale(2,
 											BigDecimal.ROUND_HALF_EVEN);
-							lCGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2,
+							lCGST = new BigDecimal(lOrderTcDetailsJson.get(WorkflowConstants.TRANSACTION_CGST).toString()).setScale(2,
 									BigDecimal.ROUND_HALF_EVEN);
-							lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,
+							lSGST = new BigDecimal(lOrderTcDetailsJson.get(WorkflowConstants.TRANSACTION_SGST).toString()).setScale(2,
 									BigDecimal.ROUND_HALF_EVEN);
-							lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2,
+							lIGST = new BigDecimal(lOrderTcDetailsJson.get(WorkflowConstants.TRANSACTION_IGST).toString()).setScale(2,
 									BigDecimal.ROUND_HALF_EVEN);
 							if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
 							lTotalTransactionCharge = new BigDecimal(
-									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+									lOrderTcDetailsJson.get(WorkflowConstants.TOTAL_TRANSACTION_CHARGE).toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
 							}
 							else {
 								if(lOrderTcDetailsJson.has("TDS_AMOUNT"))
-								lTotalTransactionCharge = new BigDecimal(
-										lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2,
+									lTotalTransactionCharge = new BigDecimal(
+										lOrderTcDetailsJson.get(WorkflowConstants.TOTAL_TRANSACTION_CHARGE).toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2,
 												BigDecimal.ROUND_HALF_EVEN);
 								else
 									lTotalTransactionCharge = new BigDecimal(
-											lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+											lOrderTcDetailsJson.get(WorkflowConstants.TOTAL_TRANSACTION_CHARGE).toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
 							}
 							lEinvoiceTotalTransactionCharge = lTotalTransactionCharge;
 							JSONObject eInvoiceItemJson = new JSONObject();
@@ -218,38 +218,38 @@ public class GenerateEinvoice extends HttpServlet {
 							eInvoiceItemJson.put("IsServc", "Y");
 							eInvoiceItemJson.put("HsnCd", "998599");
 							eInvoiceItemJson.put("UnitPrice",
-									new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString())
+									new BigDecimal(lSellerAmcDetailsJson.get(WorkflowConstants.TRANSACTION_CHARGE).toString())
 											.setScale(2));
 							eInvoiceItemJson.put("TotAmt",
-									new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString())
+									new BigDecimal(lSellerAmcDetailsJson.get(WorkflowConstants.TRANSACTION_CHARGE).toString())
 											.setScale(2));
 							eInvoiceItemJson.put("AssAmt",
-									new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString())
+									new BigDecimal(lSellerAmcDetailsJson.get(WorkflowConstants.TRANSACTION_CHARGE).toString())
 											.setScale(2));
 							eInvoiceItemJson.put("GstRt",18);
 							eInvoiceItemJson.put("IgstAmt",
-									new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2,
+									new BigDecimal(lSellerAmcDetailsJson.get(WorkflowConstants.TRANSACTION_IGST).toString()).setScale(2,
 											BigDecimal.ROUND_HALF_EVEN));
 							eInvoiceItemJson.put("CgstAmt",
-									new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2,
+									new BigDecimal(lSellerAmcDetailsJson.get(WorkflowConstants.TRANSACTION_CGST).toString()).setScale(2,
 											BigDecimal.ROUND_HALF_EVEN));
 							eInvoiceItemJson.put("SgstAmt",
-									new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,
+									new BigDecimal(lSellerAmcDetailsJson.get(WorkflowConstants.TRANSACTION_SGST).toString()).setScale(2,
 											BigDecimal.ROUND_HALF_EVEN));
 							eInvoiceItemJson.put("TotItemVal",
-									new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
+									new BigDecimal(lSellerAmcDetailsJson.get(WorkflowConstants.TOTAL_TRANSACTION_CHARGE).toString())
 											.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-							lEinvoiceTotalTransactionCharge = lEinvoiceTotalTransactionCharge.add(new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
+							lEinvoiceTotalTransactionCharge = lEinvoiceTotalTransactionCharge.add(new BigDecimal(lSellerAmcDetailsJson.get(WorkflowConstants.TOTAL_TRANSACTION_CHARGE).toString())
 											.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 							eInvoiceItemArray.add(eInvoiceItemJson);
 						}
 						JSONObject lValueDetails = new JSONObject();
 						lValueDetails.put("AssVal", new BigDecimal(lDataList.get(i).get("AMOUNT_WITHOUT_TAX").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
-						lValueDetails.put("CgstVal",  new BigDecimal(lNetTransactionDetails.get("TRANSACTION_CGST").toString())
+						lValueDetails.put("CgstVal",  new BigDecimal(lNetTransactionDetails.get(WorkflowConstants.TRANSACTION_CGST).toString())
 								.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-						lValueDetails.put("SgstVal",  new BigDecimal(lNetTransactionDetails.get("TRANSACTION_SGST").toString())
+						lValueDetails.put("SgstVal",  new BigDecimal(lNetTransactionDetails.get(WorkflowConstants.TRANSACTION_SGST).toString())
 								.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-						lValueDetails.put("IgstVal",  new BigDecimal(lNetTransactionDetails.get("TRANSACTION_IGST").toString())
+						lValueDetails.put("IgstVal",  new BigDecimal(lNetTransactionDetails.get(WorkflowConstants.TRANSACTION_IGST).toString())
 								.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 						lValueDetails.put("TotInvVal", lEinvoiceTotalTransactionCharge);
 

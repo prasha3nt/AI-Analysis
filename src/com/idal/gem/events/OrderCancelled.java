@@ -71,19 +71,19 @@ public class OrderCancelled implements IWorkflowEvent {
 		JSONObject inputJSON = new JSONObject();
 		try {
 			JSONObject payload = new JSONObject();
-			payload.put("contract_number", contractNumber);
+			payload.put(WorkflowConstants.DB_CONTRACT_NUMBER, contractNumber);
 			payload.put("cancellation_response", "accepted");
-			payload.put("reason", reason);
+			payload.put(WorkflowConstants.REASON, reason);
 
-			inputJSON.put("payload", payload);
-			inputJSON.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
+			inputJSON.put(WorkflowConstants.PAYLOAD, payload);
+			inputJSON.put(WorkflowConstants.AUTH_TOKEN, ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN));
 
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			String url = ConfigReader.getProperty("infi_url_seller_response_on_order_cancellation");
 
-			String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+			String queryInsertOrderNotification = QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION);
 			List<String> queryParams = new ArrayList<String>();
-			queryParams.add(inputJSON.getJSONObject("payload").getString("contract_number"));
+			queryParams.add(inputJSON.getJSONObject(WorkflowConstants.PAYLOAD).getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 			queryParams.add(url);
 			queryParams.add(inputJSON.toString());
 			queryParams.add("");
@@ -116,18 +116,18 @@ public class OrderCancelled implements IWorkflowEvent {
 				JSONObject inputJSON = new JSONObject();
 				try {
 					JSONObject payload = new JSONObject();
-					payload.put("contract_number", contractNumber);
-					payload.put("reason", reason);
+					payload.put(WorkflowConstants.DB_CONTRACT_NUMBER, contractNumber);
+					payload.put(WorkflowConstants.REASON , reason);
 					payload.put("order_status", "rejected");
-					inputJSON.put("payload", payload);
-					inputJSON.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
+					inputJSON.put(WorkflowConstants.PAYLOAD, payload);
+					inputJSON.put(WorkflowConstants.AUTH_TOKEN, ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN));
 
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 					String url = ConfigReader.getProperty("infi_url_seller_response_on_order_partial_compelte");
 
-					String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+					String queryInsertOrderNotification = QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION);
 					List<String> queryParams = new ArrayList<String>();
-					queryParams.add(inputJSON.getJSONObject("payload").getString("contract_number"));
+					queryParams.add(inputJSON.getJSONObject(WorkflowConstants.PAYLOAD).getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 					queryParams.add(url);
 					queryParams.add(inputJSON.toString());
 					queryParams.add("");
@@ -147,8 +147,8 @@ public class OrderCancelled implements IWorkflowEvent {
 				}
 			}else {
 			JSONObject lJsonInfiRequest = new JSONObject();
-			lJsonInfiRequest.put("contract_number", lOrder.getContract().getNumber());
-			lJsonInfiRequest.put("reason", lOrder.getRejectionReason());
+			lJsonInfiRequest.put(WorkflowConstants.DB_CONTRACT_NUMBER, lOrder.getContract().getNumber());
+			lJsonInfiRequest.put(WorkflowConstants.REASON, lOrder.getRejectionReason());
 			if (Stream.of(ConfigReader.getProperty("FREIGHT_CHARGES_REASONS").split("###"))
 					.anyMatch(str -> str.equalsIgnoreCase(lOrder.getRejectionReason())))
 				lJsonInfiRequest.put("avoid_penalty_for_rejection", true);
@@ -158,9 +158,9 @@ public class OrderCancelled implements IWorkflowEvent {
 			lJsonInfiRequest.put("buyer_parent_id", lOrder.getBuyer().getBuyerParentId());
 			lJsonInfiRequest.put("offering_type", lOrder.getOffering_type());
 			JSONObject lJsonOrderRejected = new JSONObject();
-			String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
-			lJsonOrderRejected.put("auth_token", infiAuthToken);
-			lJsonOrderRejected.put("payload", lJsonInfiRequest);
+			String infiAuthToken = ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN);
+			lJsonOrderRejected.put(WorkflowConstants.AUTH_TOKEN, infiAuthToken);
+			lJsonOrderRejected.put(WorkflowConstants.PAYLOAD, lJsonInfiRequest);
 
 			if (logger.isDebugEnabled())
 				logger.debug("Infibeam JSON for order rejection" + lJsonInfiRequest);
@@ -169,7 +169,7 @@ public class OrderCancelled implements IWorkflowEvent {
 
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 
-			String lInsetrOrderNotificationQuery = QueryHelper.getQueryByName("insert_ordernotification");
+			String lInsetrOrderNotificationQuery = QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION);
 			List<String> lQueryParams = new ArrayList<>();
 			lQueryParams.add(lOrder.getNumber());
 			lQueryParams.add(infiOrderRejectedURL);

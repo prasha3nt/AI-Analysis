@@ -1180,7 +1180,7 @@ public class EpbgServiceImpl implements IEpbgService {
 								JSONObject responseObject = new JSONObject(response);
 								if (responseObject != null) {
 									if (responseObject.has("response_status") && responseObject.get("response_status")
-											.equals(WorkflowConstants.BID_PLUS_RESPONSE_SUCCESS)) {
+											.equals(WorkflowConstants.SUCCESS_1)) {
 										if (responseObject.has("response_body")
 												&& responseObject.getJSONObject("response_body") != null) {
 											JSONObject responseBody = responseObject.getJSONObject("response_body");
@@ -1374,7 +1374,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					JSONObject responseStringObject = new JSONObject(responseString);
 					if (responseStringObject != null) {
 						if (responseStringObject.has("response_status") && responseStringObject.get("response_status")
-								.equals(WorkflowConstants.BID_PLUS_RESPONSE_SUCCESS)) {
+								.equals(WorkflowConstants.SUCCESS_1)) {
 							if (responseStringObject.has("response_body")) {
 								JSONObject responseBody = responseStringObject.getJSONObject("response_body");
 								{
@@ -2869,7 +2869,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					JSONObject lResponseObject = new JSONObject(lResponseString);
 					if (lResponseObject != null && lResponseObject.has("response_status")) {
 						String responseStatus = lResponseObject.getString("response_status");
-						if (responseStatus.equalsIgnoreCase(WorkflowConstants.BID_PLUS_RESPONSE_SUCCESS)) {
+						if (responseStatus.equalsIgnoreCase(WorkflowConstants.SUCCESS_1)) {
 							if (lResponseObject.has("response_body")) {
 								JSONObject responseBody = lResponseObject.getJSONObject("response_body");
 								if (responseBody != null && responseBody.has("epbg_request_status")

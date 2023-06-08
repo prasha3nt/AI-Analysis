@@ -117,15 +117,15 @@ public class GenerateServiceLogs extends HttpServlet {
 			SimpleDateFormat lDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
 			if (CollectionUtils.isNotEmpty(lBillingQueryResult)) {
 				for (HashMap<String, Object> lBillingMap : lBillingQueryResult) {
-					int lLastBillingCycleId = Integer.parseInt(lBillingMap.get("billing_cycle_id").toString());
-					String lLastBillingCycleEndDateAsString = lBillingMap.get("billing_cycle_end_date").toString();
+					int lLastBillingCycleId = Integer.parseInt(lBillingMap.get(WorkflowConstants.BILLING_CYCLE_ID).toString());
+					String lLastBillingCycleEndDateAsString = lBillingMap.get(WorkflowConstants.BILLING_CYCLE_END_DATE).toString();
 					Date lLastBillingCycleEndDate = lDateFormat.parse(lLastBillingCycleEndDateAsString);
 					ServiceBillingCycle lServiceBillingCycle = new ServiceBillingCycle();
 					Date lContractEndDate = StringUtils
-							.getDateFromString(lBillingMap.get("contract_end_date").toString(), "yyyy-MM-dd");
-					lServiceBillingCycle.setContract_number(String.valueOf(lBillingMap.get("contract_number")));
-					lServiceBillingCycle.setOrder_item_id(String.valueOf(lBillingMap.get("order_item_id")));
-					lServiceBillingCycle.setConsignee_arx_id(String.valueOf(lBillingMap.get("consignee_arx_id")));
+							.getDateFromString(lBillingMap.get("contract_end_date").toString(), WorkflowConstants.DATE_FORMAT_1);
+					lServiceBillingCycle.setContract_number(String.valueOf(lBillingMap.get(WorkflowConstants.DB_CONTRACT_NUMBER)));
+					lServiceBillingCycle.setOrder_item_id(String.valueOf(lBillingMap.get(WorkflowConstants.ORDER_ITEM_ID)));
+					lServiceBillingCycle.setConsignee_arx_id(String.valueOf(lBillingMap.get(WorkflowConstants.CONSIGNEE_ARX_ID)));
 					lServiceBillingCycle.setConsignee_post_id(String.valueOf(lBillingMap.get("consignee_post_id")));
 					lServiceBillingCycle.setBilling_cycle_number(
 							Integer.parseInt(lBillingMap.get("billing_cycle_number").toString()) + 1);
@@ -138,9 +138,9 @@ public class GenerateServiceLogs extends HttpServlet {
 					boolean isNextCreated = false;
 					boolean isNextNeedToCreate = true;
 					Date lComparableBillingStartDate = StringUtils
-							.getDateFromString(StringUtils.getDateAsString(lBillingCycleStartDate), "yyyy-MM-dd");
+							.getDateFromString(StringUtils.getDateAsString(lBillingCycleStartDate), WorkflowConstants.DATE_FORMAT_1);
 					Date lComparableBillingEndDate = StringUtils
-							.getDateFromString(StringUtils.getDateAsString(lBillingCycleEndDate), "yyyy-MM-dd");
+							.getDateFromString(StringUtils.getDateAsString(lBillingCycleEndDate), WorkflowConstants.DATE_FORMAT_1);
 					if (lComparableBillingEndDate != null && lContractEndDate != null
 							&& lComparableBillingEndDate.after(lContractEndDate)) {
 						lBillingCycleEndDate = lContractEndDate;
@@ -163,9 +163,9 @@ public class GenerateServiceLogs extends HttpServlet {
 					if (isNextCreated) {
 						lServiceBillingCycle.setWfStage(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_WAITING_TO_GENERATE_INVOICE);
 						lServiceBillingCycle.setWfStatus(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_WAITING_TO_GENERATE_INVOICE);
-						lServiceBillingCycle.setWfAction("waitingToGenerateInvoice");
-						lServiceBillingCycle.setStageCaption("Waiting To Generate Invoice");
-						lServiceBillingCycle.setStatusCaption("Waiting To Generate Invoice");						
+						lServiceBillingCycle.setWfAction(WorkflowConstants.WFACTION_WAITING);
+						lServiceBillingCycle.setStageCaption(WorkflowConstants.WFACTION_WAITING_1);
+						lServiceBillingCycle.setStatusCaption(WorkflowConstants.WFACTION_WAITING_1);
 					} else {
 						lServiceBillingCycle.setWfStage(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_CURRENT);
 						lServiceBillingCycle.setWfStatus(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_CURRENT);
@@ -179,12 +179,12 @@ public class GenerateServiceLogs extends HttpServlet {
 						JSONObject lCreateBillingResponse = lOrderService.createServiceBillingCycle(lServiceBillingCycle);
 						if (lCreateBillingResponse.has(WorkflowConstants.RESPONSE_CODE) && lCreateBillingResponse
 								.getString(WorkflowConstants.RESPONSE_CODE).equalsIgnoreCase(WorkflowConstants.SUCCESS)
-								&& lCreateBillingResponse.has("billing_cycle_id")) {
+								&& lCreateBillingResponse.has(WorkflowConstants.BILLING_CYCLE_ID)) {
 							lContractAndOrderItemWiseBillingCycleIdMap.put(
-									String.valueOf(lBillingMap.get("contract_number")) + "##"
-											+ String.valueOf(lBillingMap.get("order_item_id")) + "##"
-											+ String.valueOf(lBillingMap.get("consignee_arx_id")),
-									lCreateBillingResponse.getInt("billing_cycle_id"));
+									String.valueOf(lBillingMap.get(WorkflowConstants.DB_CONTRACT_NUMBER)) + "##"
+											+ String.valueOf(lBillingMap.get(WorkflowConstants.ORDER_ITEM_ID)) + "##"
+											+ String.valueOf(lBillingMap.get(WorkflowConstants.CONSIGNEE_ARX_ID)),
+									lCreateBillingResponse.getInt(WorkflowConstants.BILLING_CYCLE_ID));
 
 							// update last billing cycle status
 							StringBuilder lUpdateLastBillingCycleQuery = new StringBuilder();
@@ -198,9 +198,9 @@ public class GenerateServiceLogs extends HttpServlet {
 									.add(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_WAITING_TO_GENERATE_INVOICE);
 							lUpdateQueryParams
 									.add(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_WAITING_TO_GENERATE_INVOICE);
-							lUpdateQueryParams.add("waitingToGenerateInvoice");
-							lUpdateQueryParams.add("Waiting To Generate Invoice");
-							lUpdateQueryParams.add("Waiting To Generate Invoice");
+							lUpdateQueryParams.add(WorkflowConstants.WFACTION_WAITING);
+							lUpdateQueryParams.add(WorkflowConstants.WFACTION_WAITING_1);
+							lUpdateQueryParams.add(WorkflowConstants.WFACTION_WAITING_1);
 							lUpdateQueryParams.add(true);
 							lUpdateQueryParams.add(lLastBillingCycleId);
 							int numberOfRowUpdated = lmDataAccessObject
@@ -227,9 +227,9 @@ public class GenerateServiceLogs extends HttpServlet {
 								.add(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_WAITING_TO_GENERATE_INVOICE);
 						lUpdateQueryParams
 								.add(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_WAITING_TO_GENERATE_INVOICE);
-						lUpdateQueryParams.add("waitingToGenerateInvoice");
-						lUpdateQueryParams.add("Waiting To Generate Invoice");
-						lUpdateQueryParams.add("Waiting To Generate Invoice");
+						lUpdateQueryParams.add(WorkflowConstants.WFACTION_WAITING);
+						lUpdateQueryParams.add(WorkflowConstants.WFACTION_WAITING_1);
+						lUpdateQueryParams.add(WorkflowConstants.WFACTION_WAITING_1);
 						lUpdateQueryParams.add(true);
 						lUpdateQueryParams.add(lLastBillingCycleId);
 						int numberOfRowUpdated = lmDataAccessObject
@@ -256,18 +256,18 @@ public class GenerateServiceLogs extends HttpServlet {
 			HashMap<String, Integer> lContractAndOrderItemWiseAggregateCycleIdMap = new HashMap<>();
 			if (CollectionUtils.isNotEmpty(lAggregateQueryResult)) {
 				for (HashMap<String, Object> lAggregateMap : lAggregateQueryResult) {
-					int lLastAggregateCycleId = Integer.parseInt(lAggregateMap.get("aggregate_cycle_id").toString());
-					String lCurrentBillingCycleId = lAggregateMap.get("billing_cycle_id").toString();
+					int lLastAggregateCycleId = Integer.parseInt(lAggregateMap.get(WorkflowConstants.AGGREGATE_CYCLE_ID).toString());
+					String lCurrentBillingCycleId = lAggregateMap.get(WorkflowConstants.BILLING_CYCLE_ID).toString();
 					String lLastAggregateCycleEndDateAsString = lAggregateMap.get("aggregate_cycle_end_date")
 							.toString();
 					Date lLastAggregateCycleEndDate = lDateFormat.parse(lLastAggregateCycleEndDateAsString);
 					Date lContractEndDate = StringUtils
-							.getDateFromString(lAggregateMap.get("contract_end_date").toString(), "yyyy-MM-dd");
+							.getDateFromString(lAggregateMap.get("contract_end_date").toString(), WorkflowConstants.DATE_FORMAT_1);
 					ServiceAggregateCycle lServiceAggregateCycle = new ServiceAggregateCycle();
-					String lContractNumber = String.valueOf(lAggregateMap.get("contract_number"));
+					String lContractNumber = String.valueOf(lAggregateMap.get(WorkflowConstants.DB_CONTRACT_NUMBER));
 					lServiceAggregateCycle.setContract_number(lContractNumber);
-					lServiceAggregateCycle.setOrder_item_id(String.valueOf(lAggregateMap.get("order_item_id")));
-					lServiceAggregateCycle.setConsignee_arx_id(String.valueOf(lAggregateMap.get("consignee_arx_id")));
+					lServiceAggregateCycle.setOrder_item_id(String.valueOf(lAggregateMap.get(WorkflowConstants.ORDER_ITEM_ID)));
+					lServiceAggregateCycle.setConsignee_arx_id(String.valueOf(lAggregateMap.get(WorkflowConstants.CONSIGNEE_ARX_ID)));
 					lServiceAggregateCycle.setConsignee_post_id(String.valueOf(lAggregateMap.get("consignee_post_id")));
 					lServiceAggregateCycle.setAggregate_cycle_number(
 							Integer.parseInt(lAggregateMap.get("aggregate_cycle_number").toString()) + 1);
@@ -283,9 +283,9 @@ public class GenerateServiceLogs extends HttpServlet {
 					boolean isNextCreated = false;
 					boolean isNextNeedToCreate = true;
 					Date lComparableAggregateSatrtDate = StringUtils
-							.getDateFromString(StringUtils.getDateAsString(lAggregateCycleStartDate), "yyyy-MM-dd");
+							.getDateFromString(StringUtils.getDateAsString(lAggregateCycleStartDate), WorkflowConstants.DATE_FORMAT_1);
 					Date lComparableAggregateEndDate = StringUtils
-							.getDateFromString(StringUtils.getDateAsString(lAggregateCycleEndDate), "yyyy-MM-dd");
+							.getDateFromString(StringUtils.getDateAsString(lAggregateCycleEndDate), WorkflowConstants.DATE_FORMAT_1);
 					if (lComparableAggregateEndDate != null && lContractEndDate != null
 							&& lComparableAggregateEndDate.after(lContractEndDate)) {
 						lAggregateCycleEndDate = lContractEndDate;
@@ -319,11 +319,11 @@ public class GenerateServiceLogs extends HttpServlet {
 					if (StringUtils.isNotEmpty(lBillingResult)) {
 						HashMap<String, Object> lDataMap = lBillingResult.get(0);
 						Date lBillingEndDate = StringUtils
-								.getDateFromString(lDataMap.get("billing_cycle_end_date").toString(), "yyyy-MM-dd");
+								.getDateFromString(lDataMap.get(WorkflowConstants.BILLING_CYCLE_END_DATE).toString(), WorkflowConstants.DATE_FORMAT_1);
 						Date lAggregateStartDate = StringUtils
-								.getDateFromString(StringUtils.getDateAsString(lAggregateCycleStartDate), "yyyy-MM-dd");
+								.getDateFromString(StringUtils.getDateAsString(lAggregateCycleStartDate), WorkflowConstants.DATE_FORMAT_1);
 						Date lAggregateEndDate = StringUtils
-								.getDateFromString(StringUtils.getDateAsString(lAggregateCycleEndDate), "yyyy-MM-dd");
+								.getDateFromString(StringUtils.getDateAsString(lAggregateCycleEndDate), WorkflowConstants.DATE_FORMAT_1);
 						if (lAggregateEndDate.after(lBillingEndDate) && (lBillingEndDate.after(lAggregateStartDate)
 								|| lBillingEndDate.equals(lAggregateStartDate))) {
 							lServiceAggregateCycle.setAggregate_cycle_end_date(lBillingEndDate);
@@ -344,29 +344,29 @@ public class GenerateServiceLogs extends HttpServlet {
 							lDateWiseBillingQuery.append("and date(?) <= date(billing_cycle_end_date) and is_active = 'Y' ");
 							List<String> lDateWiseBillingQueryParams = new ArrayList<>();
 							lDateWiseBillingQueryParams.add(lContractNumber);
-							lDateWiseBillingQueryParams.add(String.valueOf(lAggregateMap.get("order_item_id")));
-							lDateWiseBillingQueryParams.add(String.valueOf(lAggregateMap.get("consignee_arx_id")));
+							lDateWiseBillingQueryParams.add(String.valueOf(lAggregateMap.get(WorkflowConstants.ORDER_ITEM_ID)));
+							lDateWiseBillingQueryParams.add(String.valueOf(lAggregateMap.get(WorkflowConstants.CONSIGNEE_ARX_ID)));
 							lDateWiseBillingQueryParams.add(StringUtils.getDateAsString(lAggregateCycleStartDate));
 							lDateWiseBillingQueryParams.add(StringUtils.getDateAsString(lAggregateEndDate));
 							List<HashMap<String, Object>> lDateWiseResult = lmDataAccessObjectForBillingEnd
 									.fetchValues(lDateWiseBillingQuery.toString(), lDateWiseBillingQueryParams);
 							if (StringUtils.isNotEmpty(lDateWiseResult)) {
 								HashMap<String, Object> lDateWiseMap = lDateWiseResult.get(0);
-								String lDateWiseBillingCycleId = lDateWiseMap.get("billing_cycle_id").toString();
+								String lDateWiseBillingCycleId = lDateWiseMap.get(WorkflowConstants.BILLING_CYCLE_ID).toString();
 								Date lBillingCycleEndDate = StringUtils.getDateFromString(
-										lDateWiseMap.get("billing_cycle_end_date").toString(), "yyyy-MM-dd");
+										lDateWiseMap.get(WorkflowConstants.BILLING_CYCLE_END_DATE).toString(), WorkflowConstants.DATE_FORMAT_1);
 								lServiceAggregateCycle.setBilling_cycle_id(Integer.parseInt(lDateWiseBillingCycleId));
 								if (lAggregateEndDate.after(lBillingCycleEndDate)) {
 									lServiceAggregateCycle.setAggregate_cycle_end_date(lBillingCycleEndDate);
 								}
 							} else if (lContractAndOrderItemWiseBillingCycleIdMap
-									.get(String.valueOf(lAggregateMap.get("contract_number")) + "##"
-											+ String.valueOf(lAggregateMap.get("order_item_id"))+ "##"
-													+ String.valueOf(lAggregateMap.get("consignee_arx_id"))) != null) {
+									.get(String.valueOf(lAggregateMap.get(WorkflowConstants.DB_CONTRACT_NUMBER)) + "##"
+											+ String.valueOf(lAggregateMap.get(WorkflowConstants.ORDER_ITEM_ID))+ "##"
+													+ String.valueOf(lAggregateMap.get(WorkflowConstants.CONSIGNEE_ARX_ID))) != null) {
 								lServiceAggregateCycle.setBilling_cycle_id(lContractAndOrderItemWiseBillingCycleIdMap
-										.get(String.valueOf(lAggregateMap.get("contract_number")) + "##"
-												+ String.valueOf(lAggregateMap.get("order_item_id")) + "##"
-												+ String.valueOf(lAggregateMap.get("consignee_arx_id"))));
+										.get(String.valueOf(lAggregateMap.get(WorkflowConstants.DB_CONTRACT_NUMBER)) + "##"
+												+ String.valueOf(lAggregateMap.get(WorkflowConstants.ORDER_ITEM_ID)) + "##"
+												+ String.valueOf(lAggregateMap.get(WorkflowConstants.CONSIGNEE_ARX_ID))));
 							} else {
 								lServiceAggregateCycle.setBilling_cycle_id(Integer.parseInt(lCurrentBillingCycleId));
 							}
@@ -378,12 +378,12 @@ public class GenerateServiceLogs extends HttpServlet {
 						if (lCreateAggregateResponse.has(WorkflowConstants.RESPONSE_CODE)
 								&& lCreateAggregateResponse.getString(WorkflowConstants.RESPONSE_CODE)
 										.equalsIgnoreCase(WorkflowConstants.SUCCESS)
-								&& lCreateAggregateResponse.has("aggregate_cycle_id")) {
+								&& lCreateAggregateResponse.has(WorkflowConstants.AGGREGATE_CYCLE_ID)) {
 							lContractAndOrderItemWiseAggregateCycleIdMap.put(
-									String.valueOf(lAggregateMap.get("contract_number")) + "##"
-											+ String.valueOf(lAggregateMap.get("order_item_id")) + "##"
-											+ String.valueOf(lAggregateMap.get("consignee_arx_id")),
-									lCreateAggregateResponse.getInt("aggregate_cycle_id"));
+									String.valueOf(lAggregateMap.get(WorkflowConstants.DB_CONTRACT_NUMBER)) + "##"
+											+ String.valueOf(lAggregateMap.get(WorkflowConstants.ORDER_ITEM_ID)) + "##"
+											+ String.valueOf(lAggregateMap.get(WorkflowConstants.CONSIGNEE_ARX_ID)),
+									lCreateAggregateResponse.getInt(WorkflowConstants.AGGREGATE_CYCLE_ID));
 
 							// update last aggregate cycle status
 							StringBuilder lUpdateAggregateCycleQuery = new StringBuilder();

@@ -406,8 +406,8 @@ public class OrderService {
 		if (pOrderDetails != null) {
 			try {
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
-				String pOrderItemId = lJsonObject.getString("order_item_id");
-				String pConsigneeArxId = lJsonObject.getString("consignee_arx_id");
+				String pOrderItemId = lJsonObject.getString(WorkflowConstants.ORDER_ITEM_ID);
+				String pConsigneeArxId = lJsonObject.getString(WorkflowConstants.CONSIGNEE_ARX_ID);
 				IOrderService lOrderService = new OrderServiceImpl();
 				JSONArray jsonArray = null;
 				if (pOrderItemId != null && pConsigneeArxId != null)
@@ -518,7 +518,7 @@ public class OrderService {
 		try {
 			IOrderService iOrderService = new OrderServiceImpl();
 			JSONObject input = new JSONObject(orderItemJSON);
-			String order_item_id = input.getString("order_item_id");
+			String order_item_id = input.getString(WorkflowConstants.ORDER_ITEM_ID);
 			lResponse = iOrderService.getTpParams(order_item_id);
 		} catch (Exception exception) {
 			LOGGER.fatal("Exception while service call : getTpParams :", exception);
@@ -585,7 +585,7 @@ public class OrderService {
 					.convertJsonToEntity(pServiceAggregateCycle, ServiceAggregateCycle.class);
 			lResponse = iOrderService.updateAggregateCycleConsigneeData(lServiceAggregateCycle);
 		} catch (Exception exception) {
-			LOGGER.fatal("Exception while service	 call : updateServiceAggregateCycleConsigneeData :", exception);
+			LOGGER.fatal("Exception while service    call : updateServiceAggregateCycleConsigneeData :", exception);
 		}
 		return lResponse.toString();
 	}
@@ -685,11 +685,11 @@ public class OrderService {
 		JSONObject lReponse = new JSONObject();
 		try {
 			JSONObject inputJOSN = new JSONObject(pInputData);
-			if (inputJOSN.has("data") && inputJOSN.has("order_item_id") && inputJOSN.has("consignee_arx_id")
-					&& inputJOSN.has("contract_number")) {
-				String contract_number = inputJOSN.getString("contract_number");
-				String order_item_id = inputJOSN.getString("order_item_id");
-				String consignee_arx_id = inputJOSN.getString("consignee_arx_id");
+			if (inputJOSN.has("data") && inputJOSN.has(WorkflowConstants.ORDER_ITEM_ID) && inputJOSN.has(WorkflowConstants.CONSIGNEE_ARX_ID)
+					&& inputJOSN.has(WorkflowConstants.DB_CONTRACT_NUMBER)) {
+				String contract_number = inputJOSN.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
+				String order_item_id = inputJOSN.getString(WorkflowConstants.ORDER_ITEM_ID);
+				String consignee_arx_id = inputJOSN.getString(WorkflowConstants.CONSIGNEE_ARX_ID);
 				IOrderService orderService = new OrderServiceImpl();
 				List<ConsumableUnitData> consumableList = StringUtils.convertJsonToConsumableUnitDataList(
 						inputJOSN.getJSONArray("data").toString(), ConsumableUnitData.class);
@@ -718,12 +718,12 @@ public class OrderService {
 			JSONObject inputJSON = null;
 			if (pOrderNuber != null) {
 				inputJSON = new JSONObject(pOrderNuber);
-				if (inputJSON.has("contract_number") && inputJSON.has("rejection_reason")) {
+				if (inputJSON.has(WorkflowConstants.DB_CONTRACT_NUMBER) && inputJSON.has("rejection_reason")) {
 					String lnewContractEndDate = "";
-					String contractNumber = inputJSON.getString("contract_number");
+					String contractNumber = inputJSON.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 					String rejectionReason = inputJSON.getString("rejection_reason");
-					if (inputJSON.has("new_contract_end_date") && inputJSON.get("new_contract_end_date") != null)
-						lnewContractEndDate = inputJSON.getString("new_contract_end_date");
+					if (inputJSON.has(WorkflowConstants.NEW_CONTRACT_END_DATE) && inputJSON.get(WorkflowConstants.NEW_CONTRACT_END_DATE) != null)
+						lnewContractEndDate = inputJSON.getString(WorkflowConstants.NEW_CONTRACT_END_DATE);
 					IOrderService orderService = new OrderServiceImpl();
 					lResponse = orderService.orderCancellationBuyerRequest(contractNumber, rejectionReason,
 							lnewContractEndDate, pOrderNuber);
@@ -751,9 +751,9 @@ public class OrderService {
 			JSONObject inputJSON = null;
 			if (pOrderNuber != null) {
 				inputJSON = new JSONObject(pOrderNuber);
-				if (inputJSON.has("contract_number") && inputJSON.has("response")) {
-					String contract_number = inputJSON.getString("contract_number");
-					String response = inputJSON.getString("response");
+				if (inputJSON.has(WorkflowConstants.DB_CONTRACT_NUMBER) && inputJSON.has(WorkflowConstants.RESPONSE)) {
+					String contract_number = inputJSON.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
+					String response = inputJSON.getString(WorkflowConstants.RESPONSE);
 					String reason = "";
 					String sellerRemark=inputJSON.optString("sellerRemark", "");
 					IOrderService orderService = new OrderServiceImpl();
@@ -780,18 +780,18 @@ public class OrderService {
 		JSONObject lReponse = new JSONObject();
 		try {
 			JSONObject lInputJSON = new JSONObject(pInputData);
-			if (lInputJSON.has("order_item_id") && lInputJSON.has("consignee_arx_id")
-					&& lInputJSON.has("contract_number") && lInputJSON.has("consumable_data")) {
-				String lContractNumber = lInputJSON.getString("contract_number");
-				String lOrderItemId = lInputJSON.getString("order_item_id");
-				String lConsigneeArxId = lInputJSON.getString("consignee_arx_id");
+			if (lInputJSON.has(WorkflowConstants.ORDER_ITEM_ID) && lInputJSON.has(WorkflowConstants.CONSIGNEE_ARX_ID)
+					&& lInputJSON.has(WorkflowConstants.DB_CONTRACT_NUMBER) && lInputJSON.has("consumable_data")) {
+				String lContractNumber = lInputJSON.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
+				String lOrderItemId = lInputJSON.getString(WorkflowConstants.ORDER_ITEM_ID);
+				String lConsigneeArxId = lInputJSON.getString(WorkflowConstants.CONSIGNEE_ARX_ID);
 				JSONArray lConsumableData = lInputJSON.getJSONArray("consumable_data");
 				IOrderService orderService = new OrderServiceImpl();
 				lReponse = orderService.approveOrRejectConsumableDataByConsignee(lContractNumber, lOrderItemId,
 						lConsigneeArxId, lConsumableData);
 			} else {
 				lReponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lReponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
+				lReponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 			}
 		} catch (Exception exception) {
 			LOGGER.fatal("Exception in approveOrRejectConsumableDataByConsignee : ", exception);
@@ -816,16 +816,16 @@ public class OrderService {
 			IOrderService orderService = new OrderServiceImpl();
 			JSONObject inputDataJson = new JSONObject(pInputData);
 
-			if (inputDataJson.has("aggregate_cycle_id") || !inputDataJson.getString("aggregate_cycle_id").equals("0")) {
-				lResponse = orderService.submitSellerAggregateCycle(inputDataJson.getString("aggregate_cycle_id"));
+			if (inputDataJson.has(WorkflowConstants.AGGREGATE_CYCLE_ID) || !inputDataJson.getString(WorkflowConstants.AGGREGATE_CYCLE_ID).equals("0")) {
+				lResponse = orderService.submitSellerAggregateCycle(inputDataJson.getString(WorkflowConstants.AGGREGATE_CYCLE_ID));
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 			}
 		} catch (JSONException jsonException) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 			} catch (JSONException jsonException2) {
 				LOGGER.fatal("Exception while parsing the failure response ::", jsonException2);
 			}
@@ -843,16 +843,16 @@ public class OrderService {
 		try {
 			IOrderService orderService = new OrderServiceImpl();
 			JSONObject inputDataJson = new JSONObject(pInputData);
-			if (inputDataJson.has("aggregate_cycle_id") || !inputDataJson.getString("aggregate_cycle_id").equals("0")) {
-				lResponse = orderService.submitConsigneeAggregateCycle(inputDataJson.getString("aggregate_cycle_id"));
+			if (inputDataJson.has(WorkflowConstants.AGGREGATE_CYCLE_ID) || !inputDataJson.getString(WorkflowConstants.AGGREGATE_CYCLE_ID).equals("0")) {
+				lResponse = orderService.submitConsigneeAggregateCycle(inputDataJson.getString(WorkflowConstants.AGGREGATE_CYCLE_ID));
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 			}
 		} catch (JSONException jsonException) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 			} catch (JSONException jsonException2) {
 				LOGGER.fatal("Exception while parsing the failure response ::", jsonException2);
 			}
@@ -871,14 +871,14 @@ public class OrderService {
 		try {
 			IOrderService orderService = new OrderServiceImpl();
 			JSONObject inputDataJson = new JSONObject(pInputData);
-			if (inputDataJson.has("service_start_date") || !inputDataJson.getString("service_start_date").equals("0")
-					|| inputDataJson.has("contract_number")
-					|| !inputDataJson.getString("contract_number").equals("0")) {
-				lResponse = orderService.updateServiceStartDate(inputDataJson.getString("service_start_date"),
-						inputDataJson.getString("contract_number"));
+			if (inputDataJson.has(WorkflowConstants.SERVICE_START_DATE) || !inputDataJson.getString(WorkflowConstants.SERVICE_START_DATE).equals("0")
+					|| inputDataJson.has(WorkflowConstants.DB_CONTRACT_NUMBER)
+					|| !inputDataJson.getString(WorkflowConstants.DB_CONTRACT_NUMBER).equals("0")) {
+				lResponse = orderService.updateServiceStartDate(inputDataJson.getString(WorkflowConstants.SERVICE_START_DATE),
+						inputDataJson.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 			}
 		} catch (JSONException jsonException) {
 			LOGGER.fatal("Exception in updateServiceStartDate : ", jsonException);
@@ -922,7 +922,7 @@ public class OrderService {
 			JSONObject contractNumberObject = new JSONObject(pInput);
 			if (contractNumberObject != null) {
 				EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
-				String contractNumber = contractNumberObject.getString("contract_number");
+				String contractNumber = contractNumberObject.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 				lRepsonse = epbgServiceImpl.bidEpbgIntimitation(contractNumber);
 			}
 		} catch (JSONException jsonException) {
@@ -957,7 +957,7 @@ public class OrderService {
 		JSONObject lRsponse = new JSONObject();
 		try {
 			JSONObject inputObject = new JSONObject(input);
-			String contractNumber = inputObject.getString("contract_number");
+			String contractNumber = inputObject.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 			EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
 			lRsponse = epbgServiceImpl.getIssuerBankdetails(contractNumber);
 		} catch (JSONException jsonException) {
@@ -1122,7 +1122,7 @@ public class OrderService {
 		if (StringUtils.isNotBlank(pOrderDetails)) {
 			try {
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
-				String lContractNumber = lJsonObject.getString("contract_number");
+				String lContractNumber = lJsonObject.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 				String lState = lJsonObject.getString("state");
 				boolean isTdsApplicable = !JSONUtility.isValueBlank(lJsonObject, "tanNo");
 				IOrderService lOrderService = new OrderServiceImpl();
@@ -1149,7 +1149,7 @@ public class OrderService {
 		if (StringUtils.isNotBlank(pOrderDetails)) {
 			try {
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
-				String lContractNumber = lJsonObject.getString("contract_number");
+				String lContractNumber = lJsonObject.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 				String lStrAddress = lJsonObject.getString("address");
 				JSONObject lAddress = new JSONObject(lStrAddress);
 				String lTanNumber =lJsonObject.optString("tanNo", null);
@@ -1180,7 +1180,7 @@ public class OrderService {
 		if (StringUtils.isNotBlank(pOrderDetails)) {
 			try {
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
-				String lContractNumber = lJsonObject.getString("contract_number");
+				String lContractNumber = lJsonObject.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 				IOrderService lOrderService = new OrderServiceImpl();
 				lResponse = lOrderService.cancelOrderPayment(lContractNumber);
 			} catch (Exception e1) {
@@ -1221,7 +1221,7 @@ public class OrderService {
 		try {
 			if (pInputPayload != null) {
 				JSONObject pContractNumber = new JSONObject(pInputPayload);
-				String contractNumber = pContractNumber.getString("contract_number");
+				String contractNumber = pContractNumber.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 				IOrderService iOrderService = new OrderServiceImpl();
 				lResponse = iOrderService.getOrderMeta(contractNumber);
 			} else {
@@ -1310,9 +1310,9 @@ public class OrderService {
 		try {
 			if (pOrderNuber != null) {
 				JSONObject inputJSON = new JSONObject(pOrderNuber);
-				if (inputJSON.has("order_id") && inputJSON.has("response")) {
+				if (inputJSON.has("order_id") && inputJSON.has(WorkflowConstants.RESPONSE)) {
 					String contractNumber = inputJSON.getString("order_id");
-					String response = inputJSON.getString("response");
+					String response = inputJSON.getString(WorkflowConstants.RESPONSE);
 					IOrderServiceHelper orderService = new OrderServiceHelperImpl();
 					lResponse = orderService.orderAmendmentSellerResponse(contractNumber, response);
 				}

@@ -22,4 +22,8 @@ public class DSConstants {
 	public static final String BI_DASHBOARD_DS = "java:/BI_DASHBOARD_DS";
 	public static final String DASHBOARD_DWH_DS = "java:/DASHBOARD_DWH_DS";
 	public static final String HOSPITALITY_MANAGEMENT_DS = "java:/HOSPITALITY_MANAGEMENT_DS";
+
+	private DSConstants() {
+
+	}
 }

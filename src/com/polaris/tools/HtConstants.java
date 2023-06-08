@@ -27,4 +27,8 @@ public class HtConstants {
 	public static final String MODULE_WORKFLOW = "Workflow";
 	public static final String SECURITYLAYER = "SecurityLayer";
 	public static final String MODULE_IMAGING = "Imaging";
+
+	private HtConstants() {
+
+	}
 }

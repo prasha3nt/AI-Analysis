@@ -23,6 +23,7 @@ import com.idal.gem.entities.ServiceBillingCycle;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -69,8 +70,8 @@ public class ServiceInvoiceCreation {
 				lNetPayableValue = pBillingCycle.getPro_rata().getValue()
 						.subtract(pBillingCycle.getCrac_deduction_amount().getValue());
 			}
-			amount.put("value", lNetPayableValue);
-			amount.put("currency", pBillingCycle.getPro_rata().getCurrency());
+			amount.put(WorkflowConstants.VALUE, lNetPayableValue);
+			amount.put(WorkflowConstants.CURRENCY, pBillingCycle.getPro_rata().getCurrency());
 			invoice.put("billing_start_date", StringUtils.getDateAsString(pBillingCycle.getBilling_cycle_start_date()));
 			invoice.put("billing_end_date", StringUtils.getDateAsString(pBillingCycle.getBilling_cycle_end_date()));
 			invoice.put("amount", amount);
@@ -100,40 +101,40 @@ public class ServiceInvoiceCreation {
 			item.put("order_item_id", pBillingCycle.getOrder_item_id());
 
 			JSONObject cgst = new JSONObject();
-			cgst.put("value", pBillingCycle.getPro_rata().getCGST());
-			cgst.put("currency", pBillingCycle.getPro_rata().getCurrency());
+			cgst.put(WorkflowConstants.VALUE, pBillingCycle.getPro_rata().getCGST());
+			cgst.put(WorkflowConstants.CURRENCY, pBillingCycle.getPro_rata().getCurrency());
 
 			JSONObject sgst = new JSONObject();
-			sgst.put("value", pBillingCycle.getPro_rata().getSGST());
-			sgst.put("currency", pBillingCycle.getPro_rata().getCurrency());
+			sgst.put(WorkflowConstants.VALUE, pBillingCycle.getPro_rata().getSGST());
+			sgst.put(WorkflowConstants.CURRENCY, pBillingCycle.getPro_rata().getCurrency());
 
 			JSONObject utgst = new JSONObject();
-			utgst.put("value", pBillingCycle.getPro_rata().getUTGST());
-			utgst.put("currency", pBillingCycle.getPro_rata().getCurrency());
+			utgst.put(WorkflowConstants.VALUE, pBillingCycle.getPro_rata().getUTGST());
+			utgst.put(WorkflowConstants.CURRENCY, pBillingCycle.getPro_rata().getCurrency());
 
 			JSONObject igst = new JSONObject();
-			igst.put("value", pBillingCycle.getPro_rata().getIGST());
-			igst.put("currency", pBillingCycle.getPro_rata().getCurrency());
+			igst.put(WorkflowConstants.VALUE, pBillingCycle.getPro_rata().getIGST());
+			igst.put(WorkflowConstants.CURRENCY, pBillingCycle.getPro_rata().getCurrency());
 
 			JSONObject cess = new JSONObject();
-			cess.put("value", pBillingCycle.getPro_rata().getCESS());
-			cess.put("currency", pBillingCycle.getPro_rata().getCurrency());
+			cess.put(WorkflowConstants.VALUE, pBillingCycle.getPro_rata().getCESS());
+			cess.put(WorkflowConstants.CURRENCY, pBillingCycle.getPro_rata().getCurrency());
 
 			JSONObject freight = new JSONObject();
-			freight.put("value", pBillingCycle.getFreight().getTotalValue());
-			freight.put("currency", pBillingCycle.getFreight().getCurrency());
+			freight.put(WorkflowConstants.VALUE, pBillingCycle.getFreight().getTotalValue());
+			freight.put(WorkflowConstants.CURRENCY, pBillingCycle.getFreight().getCurrency());
 
 			JSONObject freight_cgst = new JSONObject();
-			freight_cgst.put("value", pBillingCycle.getFreight().getCGST());
-			freight_cgst.put("currency", pBillingCycle.getFreight().getCurrency());
+			freight_cgst.put(WorkflowConstants.VALUE, pBillingCycle.getFreight().getCGST());
+			freight_cgst.put(WorkflowConstants.CURRENCY, pBillingCycle.getFreight().getCurrency());
 
 			JSONObject freight_sgst = new JSONObject();
-			freight_sgst.put("value", pBillingCycle.getFreight().getSGST_UGST_IGST());
-			freight_sgst.put("currency", pBillingCycle.getFreight().getCurrency());
+			freight_sgst.put(WorkflowConstants.VALUE, pBillingCycle.getFreight().getSGST_UGST_IGST());
+			freight_sgst.put(WorkflowConstants.CURRENCY, pBillingCycle.getFreight().getCurrency());
 
 			JSONObject freight_cess = new JSONObject();
-			freight_cess.put("value", pBillingCycle.getFreight().getCESS());
-			freight_cess.put("currency", pBillingCycle.getFreight().getCurrency());
+			freight_cess.put(WorkflowConstants.VALUE, pBillingCycle.getFreight().getCESS());
+			freight_cess.put(WorkflowConstants.CURRENCY, pBillingCycle.getFreight().getCurrency());
 
 			item.put("cgst", cgst);
 			item.put("sgst", sgst);

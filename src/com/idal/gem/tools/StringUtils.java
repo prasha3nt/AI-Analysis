@@ -88,7 +88,7 @@ public class StringUtils {
 					else
 						jsonAmount.addProperty("value", "0.0");
 					if (pAmount != null)
-					jsonAmount.addProperty("currency", pAmount.getCurrency());
+						jsonAmount.addProperty("currency", pAmount.getCurrency());
 
 					return jsonAmount;
 				}
@@ -489,4 +489,8 @@ public class StringUtils {
 		return input;
 	}
 	/* END changes for E-Invoice functionality - GEMFMT-2301 */
+
+	private StringUtils() {
+
+	}
 }

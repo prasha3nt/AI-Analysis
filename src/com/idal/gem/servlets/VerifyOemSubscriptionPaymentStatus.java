@@ -94,7 +94,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 		lOemSubscriptionQuery.append("WHERE (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ?) ");
 		lOemSubscriptionQuery.append("AND (PAYMENT_STATUS <> ? OR PAYMENT_STATUS IS NULL) AND REQUEST_DATE <= now() - INTERVAL 10 MINUTE");
 		List<String> lOemSubscriptionQueryParam = new ArrayList<String>();
-		lOemSubscriptionQueryParam.add("Pending");
+		lOemSubscriptionQueryParam.add(WorkflowConstants.PENDING_1);
 		lOemSubscriptionQueryParam.add("Success");
 		lOemSubscriptionQueryParam.add("New");
 		lOemSubscriptionQueryParam.add("Paid");
@@ -146,7 +146,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 								.getDateFromString(lDataList.get(i).get("REQUEST_DATE").toString(), "yyyy-MM-dd HH:mm:ss").toInstant()
 								.atZone(ZoneId.systemDefault()).toLocalDate();
 
-						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
+						if (lPaymentStatus.equalsIgnoreCase(WorkflowConstants.PENDING_1) || lPaymentStatus.equalsIgnoreCase("New")) {
 							lBankTransactionId = "";
 						} else {
 							lOrderId = "";
@@ -189,7 +189,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 						lJsonData.put("bill_number", lBillNumber);
 						lJsonData.put("amount", lTransactionCharge.toPlainString());
 						lJsonData.put("authentication", lAuthenticationToken);
-						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
+						if (lPaymentStatus.equalsIgnoreCase(WorkflowConstants.PENDING_1) || lPaymentStatus.equalsIgnoreCase("New")) {
 							lJsonData.put("transaction_type", "double_verification");
 						} else {
 							lJsonData.put("transaction_type", "status");
@@ -203,7 +203,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 						if (logger.isDebugEnabled())
 							logger.debug("Payment Status response2" + lPaymentResponse);
 
-						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
+						if (lPaymentStatus.equalsIgnoreCase(WorkflowConstants.PENDING_1) || lPaymentStatus.equalsIgnoreCase("New")) {
 							this.processPaymentDVerification(lPaymentResponse, lPaymentId, lOrderId, lJsonData,
 									lPaymentStatus);
 						} else {
@@ -253,7 +253,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 				String lOrderId = lJsonResponse.getString("order_no");
 				String lAmount = lJsonResponse.getString("order_amt");
 				String lOrderStatus = lJsonResponse.getString("order_status");
-				String lBillNumber = lJsonResponse.getString("order_bill_number");
+				String lBillNumber = lJsonResponse.getString(WorkflowConstants.ORDER_BILL_NUMBER);
 
 				JSONObject lMailDetailJson = new JSONObject();
 				lMailDetailJson.put("oem_subscription_details_id", lOrderId);
@@ -290,7 +290,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 						lIOemService.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
 						MailNotificationUtility.oemSubscriptionPaymentStatusNotification(lMailDetailJson, lOrderStatus,
 								"OEM-Subscription-Payment");
-					} else if (lOrderStatus.equalsIgnoreCase("Pending")) {
+					} else if (lOrderStatus.equalsIgnoreCase(WorkflowConstants.PENDING_1)) {
 						if (oldStatus.equalsIgnoreCase("New")) {
 							lOemSubscriptionDetails.setPaymentId(pPaymentId);
 							lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmount));
@@ -303,13 +303,13 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 								lOrderStatus, pPaymentId, lGemReceiptNumber);
 					}
 				} else {
-					logger.fatal("Error while verifying checksum - " + pRequest.toString() + " ----- " + pResponse);
+					logger.fatal("Error while verifying checksum - " + pRequest.toString() + " ------ " + pResponse);
 				}
 			}
 			lTransactionManager.commit();
 		} catch (JSONException e) {
 			logger.fatal(
-					"Error while processing verifying payment status " + pRequest.toString() + " ----- " + pResponse,
+					"Error while processing verifying payment status " + pRequest.toString() + " ------ " + pResponse,
 					e);
 		} catch (Exception e) {
 			logger.fatal(
@@ -339,7 +339,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 		try {
 			JSONObject lJsonResponse = new JSONObject(pResponse);
 			String lSellerCreditStatus = lJsonResponse.getString("seller_credit_status");
-			String lBillNumber = lJsonResponse.getString("order_bill_number");
+			String lBillNumber = lJsonResponse.getString(WorkflowConstants.ORDER_BILL_NUMBER);
 
 			if (this.checkAuthenticationToken(lJsonResponse)) {
 				if (lSellerCreditStatus.equalsIgnoreCase("S")) {
@@ -368,7 +368,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 			String lAmount = paymentData.getString("order_amt");
 			String lResponseAuthenticationToken = paymentData.getString("authentication");
 			String seller_p_trans_id = paymentData.getString("seller_p_trans_id");
-			String lBillNumber = paymentData.getString("order_bill_number");
+			String lBillNumber = paymentData.getString(WorkflowConstants.ORDER_BILL_NUMBER);
 
 			StringBuilder lAuthenticationData = new StringBuilder();
 			lAuthenticationData.append(lBillNumber);

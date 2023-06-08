@@ -30,6 +30,7 @@ import com.idal.gem.tools.MessageConstants;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -106,13 +107,13 @@ public class WorkflowConfigProperties extends HttpServlet {
 			if (CollectionUtils.isNotEmpty(queryResult)) {
 				for (HashMap<String, Object> workflowConfigMap : queryResult) {
 					sb.append("<tr>");
-					sb.append("<td>" + workflowConfigMap.get("WFStage") + "</td>");
-					sb.append("<td>" + workflowConfigMap.get("WFStatus") + "</td>");
-					sb.append("<td>" + workflowConfigMap.get("Project") + "</td>");
+					sb.append("<td>" + workflowConfigMap.get(WorkflowConstants.WF_STAGE) + "</td>");
+					sb.append("<td>" + workflowConfigMap.get(WorkflowConstants.WF_STATUS) + "</td>");
+					sb.append("<td>" + workflowConfigMap.get(WorkflowConstants.WF_PROJECT) + "</td>");
 					sb.append("<td>" + workflowConfigMap.get("Rule") + "</td>");
-					sb.append("<td><a href='#' title='Edit' onclick=\"return editConfig('"+workflowConfigMap.get("WFStage")+"','"+workflowConfigMap.get("WFStatus")+"','"+workflowConfigMap.get("Project")+"')\"><i class='fa fa-edit'></i></a>"
+					sb.append("<td><a href='#' title='Edit' onclick=\"return editConfig('"+workflowConfigMap.get(WorkflowConstants.WF_STAGE)+"','"+workflowConfigMap.get(WorkflowConstants.WF_STATUS)+"','"+workflowConfigMap.get(WorkflowConstants.WF_PROJECT)+"')\"><i class='fa fa-edit'></i></a>"
 							+ " | "
-							+ "<a href='#' title='Delete' onclick=\"return showDeleteModal('"+workflowConfigMap.get("WFStage")+"##"+workflowConfigMap.get("WFStatus")+"##"+workflowConfigMap.get("Project")+"')\"><i class='fa fa-trash'></i></a>"
+							+ "<a href='#' title='Delete' onclick=\"return showDeleteModal('"+workflowConfigMap.get(WorkflowConstants.WF_STAGE)+"##"+workflowConfigMap.get(WorkflowConstants.WF_STATUS)+"##"+workflowConfigMap.get(WorkflowConstants.WF_PROJECT)+"')\"><i class='fa fa-trash'></i></a>"
 							+ "</td>");
 					sb.append("</tr>");
 				}
@@ -130,9 +131,9 @@ public class WorkflowConfigProperties extends HttpServlet {
 		}
 		JSONObject jsonObject = new JSONObject();
 		try {
-			String wfStage = request.getParameter("wfStage");
-			String wfStatus = request.getParameter("wfStatus");
-			String project = request.getParameter("project");
+			String wfStage = request.getParameter(WorkflowConstants.WF_STAGE_1);
+			String wfStatus = request.getParameter(WorkflowConstants.WF_STATUS_1);
+			String project = request.getParameter(WorkflowConstants.WF_PROJECT_1);
 			LMDataAccessObject accessObject = new LMDataAccessObject();
 			String queryForworkflowConfigForKey = QueryHelper.getQueryByName("get_workflow_rule_for_key");
 			List<String> lQueryParam = new ArrayList<>();
@@ -142,9 +143,9 @@ public class WorkflowConfigProperties extends HttpServlet {
 			List<HashMap<String, Object>> queryResult = accessObject.fetchValues(queryForworkflowConfigForKey, lQueryParam);
 			if (CollectionUtils.isNotEmpty(queryResult)) {
 				for (HashMap<String, Object> workflowConfigMap : queryResult) {
-					jsonObject.put("wfStage", workflowConfigMap.get("WFStage"));
-					jsonObject.put("wfStatus", workflowConfigMap.get("WFStatus"));
-					jsonObject.put("project", workflowConfigMap.get("Project"));
+					jsonObject.put(WorkflowConstants.WF_STAGE_1, workflowConfigMap.get(WorkflowConstants.WF_STAGE));
+					jsonObject.put(WorkflowConstants.WF_STATUS_1, workflowConfigMap.get(WorkflowConstants.WF_STATUS));
+					jsonObject.put(WorkflowConstants.WF_PROJECT_1, workflowConfigMap.get(WorkflowConstants.WF_PROJECT));
 					jsonObject.put("rule", workflowConfigMap.get("Rule"));
 				}
 			}
@@ -204,9 +205,9 @@ public class WorkflowConfigProperties extends HttpServlet {
 		boolean isAlreadyExist = false;
 		try {
 			JSONObject jsonObject = new JSONObject(request.getParameter("dataToSend"));
-			String wfStage = jsonObject.getString("wfStage");
-			String wfStatus = jsonObject.getString("wfStatus");
-			String project = jsonObject.getString("project");
+			String wfStage = jsonObject.getString(WorkflowConstants.WF_STAGE_1);
+			String wfStatus = jsonObject.getString(WorkflowConstants.WF_STATUS_1);
+			String project = jsonObject.getString(WorkflowConstants.WF_PROJECT_1);
 			String rule = jsonObject.getString("rule");
 			String queryForworkflowConfigForKey = QueryHelper.getQueryByName("get_workflow_rule_for_key");
 			

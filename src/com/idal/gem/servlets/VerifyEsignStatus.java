@@ -67,7 +67,7 @@ public class VerifyEsignStatus extends HttpServlet{
 		final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
 		try {
 			final List<String> lQueryParam = new ArrayList<>();
-			lQueryParam.add(WorkflowConstants.TDS_PAYMENT_STATUS_PENDING);
+			lQueryParam.add(WorkflowConstants.PENDING_1);
 			lQueryParam.add("esign");
 			final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lStrQuery, lQueryParam);
 			JSONObject lRequest = new JSONObject();
@@ -114,13 +114,13 @@ public class VerifyEsignStatus extends HttpServlet{
 						lDataParams.add(lRequestId);
 						final List<HashMap<String, Object>> lResultList = lDataAccessObj.fetchValues(lShipmentQuery,
 								lDataParams);
-						if (!lResultList.isEmpty() && lResultList.get(0).get("contract_number") != null
-								&& lResultList.get(0).get("contract_number") != ""
-								&& lResultList.get(0).get("gemInvoiceNo") != null
-								&& lResultList.get(0).get("gemInvoiceNo") != "") {
+						if (!lResultList.isEmpty() && lResultList.get(0).get(WorkflowConstants.DB_CONTRACT_NUMBER) != null
+								&& lResultList.get(0).get(WorkflowConstants.DB_CONTRACT_NUMBER) != ""
+								&& lResultList.get(0).get(WorkflowConstants.DB_GEM_INVOICE_NO) != null
+								&& lResultList.get(0).get(WorkflowConstants.DB_GEM_INVOICE_NO) != "") {
 							MailNotificationUtility.notifySellerForInvoiceVerification(
-									(String) lResultList.get(0).get("contract_number"),
-									(String) lResultList.get(0).get("gemInvoiceNo"), lResponseCode);
+									(String) lResultList.get(0).get(WorkflowConstants.DB_CONTRACT_NUMBER),
+									(String) lResultList.get(0).get(WorkflowConstants.DB_GEM_INVOICE_NO), lResponseCode);
 						}
 						// GEMFMT-1985 ends
 					}

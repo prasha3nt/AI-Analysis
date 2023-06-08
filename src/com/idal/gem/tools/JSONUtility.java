@@ -42,12 +42,12 @@ public class JSONUtility {
 		if (StringUtils.isNotBlank(pLogParams) && StringUtils.isNotBlank(pLogLevel)) {
 			JSONObject lLogParamsJsonObject = new JSONObject(pLogParams);
 			lResponseJsonObject = new JSONObject();
-			if (lLogParamsJsonObject.has("log_sheet_params") && lLogParamsJsonObject.get("log_sheet_params") != null) {
-				JSONObject lLogSheetParamsJsonObject = (JSONObject) lLogParamsJsonObject.get("log_sheet_params");
+			if (lLogParamsJsonObject.has(WorkflowConstants.LOG_SHEET_PARAMS) && lLogParamsJsonObject.get(WorkflowConstants.LOG_SHEET_PARAMS) != null) {
+				JSONObject lLogSheetParamsJsonObject = (JSONObject) lLogParamsJsonObject.get(WorkflowConstants.LOG_SHEET_PARAMS);
 				getKeyAndDataTypeWiseJson(lLogSheetParamsJsonObject, lResponseJsonObject, pLogLevel, pQuantity, pDate);
 			}
-			if (lLogParamsJsonObject.has("quantity_params") && lLogParamsJsonObject.get("quantity_params") != null) {
-				JSONObject lQuantityParamsJsonObject = (JSONObject) lLogParamsJsonObject.get("quantity_params");
+			if (lLogParamsJsonObject.has(WorkflowConstants.QUANTITY_PARAMS) && lLogParamsJsonObject.get(WorkflowConstants.QUANTITY_PARAMS) != null) {
+				JSONObject lQuantityParamsJsonObject = (JSONObject) lLogParamsJsonObject.get(WorkflowConstants.QUANTITY_PARAMS);
 				getKeyAndDataTypeWiseJson(lQuantityParamsJsonObject, lResponseJsonObject, pLogLevel, pQuantity, pDate);
 			}
 		}
@@ -75,16 +75,16 @@ public class JSONUtility {
 							lResponseJsonObject.put(lKey, pQuantity);
 						else if (pLogLevel.equalsIgnoreCase(WorkflowConstants.CONSUMABLE_UNIT))
 							lResponseJsonObject.put(lKey, 1);
-					} else if (lChildJsonObject.has("data_type") && lChildJsonObject.get("data_type") != null) {
-						if (lChildJsonObject.getString("data_type").equalsIgnoreCase(WorkflowConstants.DATE_RANGE)
-								|| lChildJsonObject.getString("data_type").equalsIgnoreCase(WorkflowConstants.TIME_RANGE)
-								|| lChildJsonObject.getString("data_type").equalsIgnoreCase(WorkflowConstants.INT_RANGE)) {
+					} else if (lChildJsonObject.has(WorkflowConstants.DATA_TYPE) && lChildJsonObject.get(WorkflowConstants.DATA_TYPE) != null) {
+						if (lChildJsonObject.getString(WorkflowConstants.DATA_TYPE).equalsIgnoreCase(WorkflowConstants.DATE_RANGE)
+								|| lChildJsonObject.getString(WorkflowConstants.DATA_TYPE).equalsIgnoreCase(WorkflowConstants.TIME_RANGE)
+								|| lChildJsonObject.getString(WorkflowConstants.DATA_TYPE).equalsIgnoreCase(WorkflowConstants.INT_RANGE)) {
 							lResponseJsonObject.put(StringUtils.replaceCharacterFromString(lChildJsonObject.getString(WorkflowConstants.START_VARIABLE_NAME), "$", ""),
 									lChildJsonObject.getString(WorkflowConstants.START_VARIABLE_NAME));
 							lResponseJsonObject.put(StringUtils.replaceCharacterFromString(lChildJsonObject.getString(WorkflowConstants.END_VARIABLE_NAME), "$", ""),
 									lChildJsonObject.getString(WorkflowConstants.END_VARIABLE_NAME));
 						} else {
-							lResponseJsonObject.put(lKey, getValueByDataType(lChildJsonObject.get("data_type"), pDate));
+							lResponseJsonObject.put(lKey, getValueByDataType(lChildJsonObject.get(WorkflowConstants.DATA_TYPE), pDate));
 						}
 					}
 				}

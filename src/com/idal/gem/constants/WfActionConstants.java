@@ -26,4 +26,8 @@ public class WfActionConstants {
 	public static final String orderPaid = "orderPaid";
 	public static final String buyerCancelRequest = "buyerCancelRequest";
 	public static final String contractChangeRequested = "contractChangeRequested";
+
+	private WfActionConstants() {
+
+	}
 }

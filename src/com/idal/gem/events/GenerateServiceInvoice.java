@@ -192,14 +192,14 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 				lBillingAddress.put("emailId", "");
 			if (!lBillingAddress.has("mobileNo"))
 				lBillingAddress.put("mobileNo", "");
-			if (lBillingAddress.has("Gstin"))
-				lBillingAddress.put("Gstin", lBillingAddress.get("Gstin"));
-			else if (lBillingAddress.has("gstin"))
-				lBillingAddress.put("Gstin", lBillingAddress.get("gstin"));
-			else if (lBillingAddress.has("GSTIN"))
-				lBillingAddress.put("Gstin", lBillingAddress.get("GSTIN"));
+			if (lBillingAddress.has(WorkflowConstants.GSTIN_1))
+				lBillingAddress.put(WorkflowConstants.GSTIN_1, lBillingAddress.get(WorkflowConstants.GSTIN_1));
+			else if (lBillingAddress.has(WorkflowConstants.GSTIN_LOWERCASE))
+				lBillingAddress.put(WorkflowConstants.GSTIN_1, lBillingAddress.get(WorkflowConstants.GSTIN_LOWERCASE));
+			else if (lBillingAddress.has(WorkflowConstants.GSTIN))
+				lBillingAddress.put(WorkflowConstants.GSTIN_1, lBillingAddress.get(WorkflowConstants.GSTIN));
 			else
-				lBillingAddress.put("Gstin", "");
+				lBillingAddress.put(WorkflowConstants.GSTIN_1, "");
 
 			templateData.put("billingAddress", lBillingAddress);
 			templateData.put("gemInvoiceNumber", pServiceBillingCycle.getGemInvoiceNumber());

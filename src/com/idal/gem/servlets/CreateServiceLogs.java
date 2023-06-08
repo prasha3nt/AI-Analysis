@@ -124,25 +124,25 @@ public class CreateServiceLogs extends HttpServlet {
 					String lCurrentAggregateCycleId = lLoggingMap.get("aggregate_cycle_id").toString();
 					String lContractNumber = String.valueOf(lLoggingMap.get("contract_number"));
 					Date lContractEndDate = StringUtils
-							.getDateFromString(lLoggingMap.get("contract_end_date").toString(), "yyyy-MM-dd");
+							.getDateFromString(lLoggingMap.get("contract_end_date").toString(), WorkflowConstants.DATE_FORMAT_1);
 					ServiceLog lServiceLog = new ServiceLog();
 					String lLastLogCycleEndDateAsString = lLoggingMap.get("end_date").toString();
 					Date lLastLogCycleEndDate = lDateFormat.parse(lLastLogCycleEndDateAsString);
-					if (StringUtils.isNotBlank(lLoggingMap.get("oi_log_level").toString()) && lLoggingMap
-							.get("oi_log_level").toString().equalsIgnoreCase(WorkflowConstants.CONSUMABLE_UNIT)) {
+					if (StringUtils.isNotBlank(lLoggingMap.get(WorkflowConstants.OI_LOG_LEVEL).toString()) && lLoggingMap
+							.get(WorkflowConstants.OI_LOG_LEVEL).toString().equalsIgnoreCase(WorkflowConstants.CONSUMABLE_UNIT)) {
 						Map<String, String> lConsumableDataMap = this.getConsumableUnitData(lContractNumber,
-								lLoggingMap.get("order_item_id").toString(),
-								lLoggingMap.get("consignee_arx_id").toString(), lLoggingMap.get("slot_id").toString());
+								lLoggingMap.get(WorkflowConstants.ORDER_ITEM_ID).toString(),
+								lLoggingMap.get(WorkflowConstants.CONSIGNEE_ARX_ID).toString(), lLoggingMap.get(WorkflowConstants.SLOT_ID_1).toString());
 						if (lConsumableDataMap != null && lConsumableDataMap.size() > 0) {
 							lServiceLog.setConsumable_unit_id(
-									lConsumableDataMap.get(lLoggingMap.get("consignee_arx_id").toString() + "##"
-											+ lLoggingMap.get("slot_id").toString()));
-							lServiceLog.setSlot_id(lLoggingMap.get("slot_id").toString());
+									lConsumableDataMap.get(lLoggingMap.get(WorkflowConstants.CONSIGNEE_ARX_ID).toString() + "##"
+											+ lLoggingMap.get(WorkflowConstants.SLOT_ID_1).toString()));
+							lServiceLog.setSlot_id(lLoggingMap.get(WorkflowConstants.SLOT_ID_1).toString());
 						}
 					}
 					lServiceLog.setContract_number(lContractNumber);
-					lServiceLog.setOrder_item_id(String.valueOf(lLoggingMap.get("order_item_id")));
-					lServiceLog.setConsignee_arx_id(lLoggingMap.get("consignee_arx_id").toString());
+					lServiceLog.setOrder_item_id(String.valueOf(lLoggingMap.get(WorkflowConstants.ORDER_ITEM_ID)));
+					lServiceLog.setConsignee_arx_id(lLoggingMap.get(WorkflowConstants.CONSIGNEE_ARX_ID).toString());
 					Date lLogCycleStartDate = DateUtility.addOrSubtractDays(lLastLogCycleEndDate, 2);
 					Date lLogCycleEndDate = DateUtility
 							.getEndDateByDuration(lLastLogCycleEndDate,
@@ -151,7 +151,7 @@ public class CreateServiceLogs extends HttpServlet {
 									true);
 					boolean isNextCreated = false;
 					Date lComparableLogEndDate = StringUtils
-							.getDateFromString(StringUtils.getDateAsString(lLogCycleEndDate), "yyyy-MM-dd");
+							.getDateFromString(StringUtils.getDateAsString(lLogCycleEndDate), WorkflowConstants.DATE_FORMAT_1);
 					if (lComparableLogEndDate != null && lContractEndDate != null
 							&& lComparableLogEndDate.after(lContractEndDate)) {
 						lLogCycleEndDate = lContractEndDate;
@@ -162,7 +162,7 @@ public class CreateServiceLogs extends HttpServlet {
 					lServiceLog.setEnd_date(lLogCycleEndDate);
 					JsonElement lSellerEnteredData = new JsonParser().parse(JSONUtility
 							.getSellerEnteredDataFromLogParams(String.valueOf(lLoggingMap.get("oi_log_params")),
-									String.valueOf(lLoggingMap.get("oi_log_level")),
+									String.valueOf(lLoggingMap.get(WorkflowConstants.OI_LOG_LEVEL)),
 									Integer.parseInt(lLoggingMap.get("oi_quantity").toString()), lLogCycleStartDate)
 							.toString());
 					lServiceLog.setSeller_entered_data(lSellerEnteredData);
@@ -188,11 +188,11 @@ public class CreateServiceLogs extends HttpServlet {
 						logger.debug("lAggregateResult.size() : " + lAggregateResult.size());
 						HashMap<String, Object> lDataMap = lAggregateResult.get(0);
 						Date lAggregateEndDate = StringUtils
-								.getDateFromString(lDataMap.get("aggregate_cycle_end_date").toString(), "yyyy-MM-dd");
+								.getDateFromString(lDataMap.get("aggregate_cycle_end_date").toString(), WorkflowConstants.DATE_FORMAT_1);
 						Date lLogStartDate = StringUtils
-								.getDateFromString(StringUtils.getDateAsString(lLogCycleStartDate), "yyyy-MM-dd");
+								.getDateFromString(StringUtils.getDateAsString(lLogCycleStartDate), WorkflowConstants.DATE_FORMAT_1);
 						Date lLogEndDate = StringUtils.getDateFromString(StringUtils.getDateAsString(lLogCycleEndDate),
-								"yyyy-MM-dd");
+								WorkflowConstants.DATE_FORMAT_1);
 						if (lLogEndDate.after(lAggregateEndDate) && (lAggregateEndDate.after(lLogStartDate))
 								|| lAggregateEndDate.equals(lLogStartDate)) {
 							lServiceLog.setEnd_date(lAggregateEndDate);
@@ -209,8 +209,8 @@ public class CreateServiceLogs extends HttpServlet {
 							lDateWiseAggregateQuery.append("and date(?) <= date(aggregate_cycle_end_date) and is_active ='Y' ");
 							List<String> lDateWiseAggregateQueryParams = new ArrayList<>();
 							lDateWiseAggregateQueryParams.add(lContractNumber);
-							lDateWiseAggregateQueryParams.add(String.valueOf(lLoggingMap.get("order_item_id")));
-							lDateWiseAggregateQueryParams.add(lLoggingMap.get("consignee_arx_id").toString());
+							lDateWiseAggregateQueryParams.add(String.valueOf(lLoggingMap.get(WorkflowConstants.ORDER_ITEM_ID)));
+							lDateWiseAggregateQueryParams.add(lLoggingMap.get(WorkflowConstants.CONSIGNEE_ARX_ID).toString());
 							lDateWiseAggregateQueryParams.add(StringUtils.getDateAsString(lLogCycleStartDate));
 							lDateWiseAggregateQueryParams.add(StringUtils.getDateAsString(lLogEndDate));
 							List<HashMap<String, Object>> lDateWiseResult = lmDataAccessObjectForAggregateEnd
@@ -220,7 +220,7 @@ public class CreateServiceLogs extends HttpServlet {
 								HashMap<String, Object> lDateWiseMap = lDateWiseResult.get(0);
 								String lDateWiseAggregateCycleId = lDateWiseMap.get("aggregate_cycle_id").toString();
 								Date lAggregateCycleEndDate = StringUtils
-										.getDateFromString(lDateWiseMap.get("aggregate_cycle_end_date").toString(), "yyyy-MM-dd");
+										.getDateFromString(lDateWiseMap.get("aggregate_cycle_end_date").toString(), WorkflowConstants.DATE_FORMAT_1);
 								lServiceLog.setAggregate_cycle_id(Integer.parseInt(lDateWiseAggregateCycleId));
 								if (lLogEndDate.after(lAggregateCycleEndDate)) {
 									lServiceLog.setEnd_date(lAggregateCycleEndDate);
@@ -233,11 +233,11 @@ public class CreateServiceLogs extends HttpServlet {
 
 					boolean isNextLogNeedToCreate = true;
 					Date lLastLogEndDate = StringUtils.getDateFromString(lLoggingMap.get("end_date").toString(),
-							"yyyy-MM-dd");
+							WorkflowConstants.DATE_FORMAT_1);
 					Date lLogStartDate = StringUtils.getDateFromString(StringUtils.getDateAsString(lLogCycleStartDate),
-							"yyyy-MM-dd");
+							WorkflowConstants.DATE_FORMAT_1);
 					Date lLogEndDate = StringUtils.getDateFromString(StringUtils.getDateAsString(lLogCycleEndDate),
-							"yyyy-MM-dd");
+							WorkflowConstants.DATE_FORMAT_1);
 					if (lLastLogEndDate.equals(lLogStartDate) || lLastLogEndDate.equals(lLogEndDate)) {
 						isNextLogNeedToCreate = false;
 					}
@@ -350,7 +350,7 @@ public class CreateServiceLogs extends HttpServlet {
 				logger.debug("lConsumableUnitDataList.size() = " + lConsumableUnitDataList.size());
 				for (HashMap<String, Object> lConsumableUnitDataMap : lConsumableUnitDataList) {
 					lReturnMap.put(
-							lConsumableUnitDataMap.get("consignee_arx_id").toString() + "##"
+							lConsumableUnitDataMap.get(WorkflowConstants.CONSIGNEE_ARX_ID).toString() + "##"
 									+ lConsumableUnitDataMap.get("slot").toString(),
 							lConsumableUnitDataMap.get("consumable_unit_data_id").toString());
 				}

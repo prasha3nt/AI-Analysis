@@ -27,6 +27,7 @@ import com.idal.gem.entities.WFEntity;
 import javax.ejb.MessageDrivenBean;
 import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.tools.ServiceUtil;
+import com.idal.gem.tools.WorkflowConstants;
 
 /**
  * 
@@ -71,18 +72,18 @@ public class MessageListenerMdb implements MessageDrivenBean, MessageListener {
 				}
 				message.acknowledge();
 			} catch (JMSException e) {
-				logger.fatal("JMS Exception in MessageListenerMDB ", e);
+				logger.fatal(WorkflowConstants.JMS_EXCEPTION, e);
 				try {
 					message.acknowledge();
 				} catch (JMSException e1) {
-					logger.fatal("JMS Exception in MessageListenerMDB ", e1);
+					logger.fatal(WorkflowConstants.JMS_EXCEPTION, e1);
 				}
 			} catch (Exception e) {
 				logger.fatal("Exception in MessageListenerMDB", e);
 				try {
 					message.acknowledge();
 				} catch (JMSException e1) {
-					logger.fatal("JMS Exception in MessageListenerMDB ", e1);
+					logger.fatal(WorkflowConstants.JMS_EXCEPTION, e1);
 				}
 			}
 		}

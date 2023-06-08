@@ -566,7 +566,7 @@ public class RevenueServiceImpl implements IRevenueService {
 
 		final SellerTdsLedgerMasterBuilder lSellerTdsLedgerMasterBuilder = SellerTdsLedgerMaster.builder().orgId(pOrgId)
 				.panNumber(pPanNumber).referenceNumber(pReferenceNumber).baseTransactionAmount(pBaseAmount)
-				.tdsFinancialYear(pFinancialYear).transactionStatus(WorkflowConstants.TDS_PAYMENT_STATUS_PENDING)
+				.tdsFinancialYear(pFinancialYear).transactionStatus(WorkflowConstants.PENDING_1)
 				.isActive("1");
 
 		try {
@@ -575,8 +575,8 @@ public class RevenueServiceImpl implements IRevenueService {
 			SellerTdsDetails lTdsDetails = null;
 			if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached()) {
 				BigDecimal lAccumulatedAmount = this.getAccumulatedAmount(lmDataAccessObject, pPanNumber,
-						pFinancialYear, WorkflowConstants.TDS_PAYMENT_STATUS_PENDING,
-						WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS, "1");
+						pFinancialYear, WorkflowConstants.PENDING_1,
+						WorkflowConstants.SUCCESS_1, "1");
 				lAccumulatedAmount = lAccumulatedAmount.add(pBaseAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				if (lSellerTdsDetails.getId() == null) {
 					lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lAccumulatedAmount)
@@ -636,7 +636,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			if (pPerformInsertion) {
 				lSellerTdsLedgerMasterBuilder.paymentId(pPaymentId);
 				if(pIsEpbgTransaction) {
-					lSellerTdsLedgerMasterBuilder.transactionStatus(WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS);
+					lSellerTdsLedgerMasterBuilder.transactionStatus(WorkflowConstants.SUCCESS_1);
 				}
 				this.createSellerTdsLedgerMaster(lSellerTdsLedgerMasterBuilder.build(), lmDataAccessObject);
 				if (lTdsDetails != null) {
@@ -877,7 +877,7 @@ public class RevenueServiceImpl implements IRevenueService {
 					final SellerTdsLedgerMasterBuilder lSellerTdsLedgerMasterBuilder = getSellerTdsLedger(lResultRow);
 					lSellerTdsLedgerMasterBuilder.transactionStatus(pStatus);
 					final SellerTdsLedgerMaster lSellerTdsLedgerMaster = lSellerTdsLedgerMasterBuilder.build();
-					if (pStatus.equalsIgnoreCase(WorkflowConstants.TDS_PAYMENT_STATUS_FAILURE)
+					if (pStatus.equalsIgnoreCase(WorkflowConstants.FAILURE_2)
 							&& lSellerTdsLedgerMaster.getIsThresholdTransaction().equalsIgnoreCase("1")) {
 						lQueryParams.clear();
 						final String lSelectTdsDetailsForUpdate = QueryHelper
@@ -908,7 +908,7 @@ public class RevenueServiceImpl implements IRevenueService {
 						}
 					}
 					
-					if(pStatus.equalsIgnoreCase(WorkflowConstants.TDS_PAYMENT_STATUS_FAILURE)) {
+					if(pStatus.equalsIgnoreCase(WorkflowConstants.FAILURE_2)) {
 						lSellerTdsLedgerMaster.setIsActive("0");						
 					}
 
@@ -1007,7 +1007,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			String[] lFinancialYearDate = pFinancialYear.split("#");
 			lQueryParam.add(lFinancialYearDate[0] + " 00:00:00");
 			lQueryParam.add(lFinancialYearDate[1] + " 23:59:59");
-			lQueryParam.add(WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS);
+			lQueryParam.add(WorkflowConstants.SUCCESS_1);
 			final LMDataAccessObject lmDataObj = new LMDataAccessObject();
 			final List<HashMap<String, Object>> lDataList = lmDataObj.fetchValues(lQuery, lQueryParam);
 			final BigDecimal lZeroDecimal = new BigDecimal(WorkflowConstants.GEM_ZERO);

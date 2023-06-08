@@ -156,71 +156,71 @@ public class GetSellerData extends HttpServlet {
 									JSONObject lFirstAddress = null;
 									for (int j = 0; j < lCompanyAddresses.length(); j++) {
 										JSONObject lJsonCompanyAddress = lCompanyAddresses.getJSONObject(j);
-										if (lJsonCompanyAddress.has("typeOfAddress")) {
+										if (lJsonCompanyAddress.has(WorkflowConstants.TYPE_OF_ADDRESS)) {
 											if (lFirstBillingAddress == null
-													&& lJsonCompanyAddress.getString("typeOfAddress") != null
-													&& lJsonCompanyAddress.getString("typeOfAddress").equalsIgnoreCase(
+													&& lJsonCompanyAddress.getString(WorkflowConstants.TYPE_OF_ADDRESS) != null
+													&& lJsonCompanyAddress.getString(WorkflowConstants.TYPE_OF_ADDRESS).equalsIgnoreCase(
 															WorkflowConstants.TYPE_OF_SELLER_ADDRESS_BILLING)) {
 												lFirstBillingAddress = lJsonCompanyAddress;
 												break;
 											}
 											if (lFirstRegisteredAddress == null
-													&& lJsonCompanyAddress.getString("typeOfAddress") != null
-													&& lJsonCompanyAddress.getString("typeOfAddress").equalsIgnoreCase(
+													&& lJsonCompanyAddress.getString(WorkflowConstants.TYPE_OF_ADDRESS) != null
+													&& lJsonCompanyAddress.getString(WorkflowConstants.TYPE_OF_ADDRESS).equalsIgnoreCase(
 															WorkflowConstants.TYPE_OF_SELLER_ADDRESS_REGISTERED))
 												lFirstRegisteredAddress = lJsonCompanyAddress;
 
 											if (lFirstAddress == null
-													&& lJsonCompanyAddress.getString("typeOfAddress") != null
-													&& !lJsonCompanyAddress.getString("typeOfAddress").equalsIgnoreCase(
+													&& lJsonCompanyAddress.getString(WorkflowConstants.TYPE_OF_ADDRESS) != null
+													&& !lJsonCompanyAddress.getString(WorkflowConstants.TYPE_OF_ADDRESS).equalsIgnoreCase(
 															WorkflowConstants.TYPE_OF_SELLER_ADDRESS_BILLING)
-													&& !lJsonCompanyAddress.getString("typeOfAddress").equalsIgnoreCase(
+													&& !lJsonCompanyAddress.getString(WorkflowConstants.TYPE_OF_ADDRESS).equalsIgnoreCase(
 															WorkflowConstants.TYPE_OF_SELLER_ADDRESS_REGISTERED))
 												lFirstAddress = lJsonCompanyAddress;
 										}
 									}
 									if (lFirstBillingAddress != null) {
-										if (lFirstBillingAddress.has("mobileNo"))
-											seller.setMobile(lFirstBillingAddress.getString("mobileNo"));
-										if (lFirstBillingAddress.has("emailId"))
-											seller.setEmail(lFirstBillingAddress.getString("emailId"));
-										if (lFirstBillingAddress.has("state"))
-											seller.setState(lFirstBillingAddress.getString("state"));
-										if (lFirstBillingAddress.has("roadStreetPost"))
-											seller.setAddress(lFirstBillingAddress.getString("roadStreetPost"));
-										if (lFirstBillingAddress.has("pinCode"))
-											seller.setZip(lFirstBillingAddress.getString("pinCode"));
-										if (lFirstBillingAddress.has("townCityDistrict"))
-											seller.setCity(lFirstBillingAddress.getString("townCityDistrict"));
+										if (lFirstBillingAddress.has(WorkflowConstants.MOBILE_NO))
+											seller.setMobile(lFirstBillingAddress.getString(WorkflowConstants.MOBILE_NO));
+										if (lFirstBillingAddress.has(WorkflowConstants.EMAILID))
+											seller.setEmail(lFirstBillingAddress.getString(WorkflowConstants.EMAILID));
+										if (lFirstBillingAddress.has(WorkflowConstants.STATE))
+											seller.setState(lFirstBillingAddress.getString(WorkflowConstants.STATE));
+										if (lFirstBillingAddress.has(WorkflowConstants.ROAD_STREET_POST))
+											seller.setAddress(lFirstBillingAddress.getString(WorkflowConstants.ROAD_STREET_POST));
+										if (lFirstBillingAddress.has(WorkflowConstants.PINCODE_1))
+											seller.setZip(lFirstBillingAddress.getString(WorkflowConstants.PINCODE_1));
+										if (lFirstBillingAddress.has(WorkflowConstants.TOWN_CITY_DISTRICT))
+											seller.setCity(lFirstBillingAddress.getString(WorkflowConstants.TOWN_CITY_DISTRICT));
 										seller.setCountry(" ");
 
 									} else if (lFirstRegisteredAddress != null) {
-										if (lFirstRegisteredAddress.has("mobileNo"))
-											seller.setMobile(lFirstRegisteredAddress.getString("mobileNo"));
-										if (lFirstRegisteredAddress.has("emailId"))
-											seller.setEmail(lFirstRegisteredAddress.getString("emailId"));
-										if (lFirstRegisteredAddress.has("state"))
-											seller.setState(lFirstRegisteredAddress.getString("state"));
-										if (lFirstRegisteredAddress.has("roadStreetPost"))
-											seller.setAddress(lFirstRegisteredAddress.getString("roadStreetPost"));
-										if (lFirstRegisteredAddress.has("pinCode"))
-											seller.setZip(lFirstRegisteredAddress.getString("pinCode"));
-										if (lFirstRegisteredAddress.has("townCityDistrict"))
-											seller.setCity(lFirstRegisteredAddress.getString("townCityDistrict"));
+										if (lFirstRegisteredAddress.has(WorkflowConstants.MOBILE_NO))
+											seller.setMobile(lFirstRegisteredAddress.getString(WorkflowConstants.MOBILE_NO));
+										if (lFirstRegisteredAddress.has(WorkflowConstants.EMAILID))
+											seller.setEmail(lFirstRegisteredAddress.getString(WorkflowConstants.EMAILID));
+										if (lFirstRegisteredAddress.has(WorkflowConstants.STATE))
+											seller.setState(lFirstRegisteredAddress.getString(WorkflowConstants.STATE));
+										if (lFirstRegisteredAddress.has(WorkflowConstants.ROAD_STREET_POST))
+											seller.setAddress(lFirstRegisteredAddress.getString(WorkflowConstants.ROAD_STREET_POST));
+										if (lFirstRegisteredAddress.has(WorkflowConstants.PINCODE_1))
+											seller.setZip(lFirstRegisteredAddress.getString(WorkflowConstants.PINCODE_1));
+										if (lFirstRegisteredAddress.has(WorkflowConstants.TOWN_CITY_DISTRICT))
+											seller.setCity(lFirstRegisteredAddress.getString(WorkflowConstants.TOWN_CITY_DISTRICT));
 										seller.setCountry(" ");
 									} else if (lFirstAddress != null) {
-										if (lFirstAddress.has("mobileNo"))
-											seller.setMobile(lFirstAddress.getString("mobileNo"));
-										if (lFirstAddress.has("emailId"))
-											seller.setEmail(lFirstAddress.getString("emailId"));
-										if (lFirstAddress.has("state"))
-											seller.setState(lFirstAddress.getString("state"));
-										if (lFirstAddress.has("roadStreetPost"))
-											seller.setAddress(lFirstAddress.getString("roadStreetPost"));
-										if (lFirstAddress.has("pinCode"))
-											seller.setZip(lFirstAddress.getString("pinCode"));
-										if (lFirstAddress.has("townCityDistrict"))
-											seller.setCity(lFirstAddress.getString("townCityDistrict"));
+										if (lFirstAddress.has(WorkflowConstants.MOBILE_NO))
+											seller.setMobile(lFirstAddress.getString(WorkflowConstants.MOBILE_NO));
+										if (lFirstAddress.has(WorkflowConstants.EMAILID))
+											seller.setEmail(lFirstAddress.getString(WorkflowConstants.EMAILID));
+										if (lFirstAddress.has(WorkflowConstants.STATE))
+											seller.setState(lFirstAddress.getString(WorkflowConstants.STATE));
+										if (lFirstAddress.has(WorkflowConstants.ROAD_STREET_POST))
+											seller.setAddress(lFirstAddress.getString(WorkflowConstants.ROAD_STREET_POST));
+										if (lFirstAddress.has(WorkflowConstants.PINCODE_1))
+											seller.setZip(lFirstAddress.getString(WorkflowConstants.PINCODE_1));
+										if (lFirstAddress.has(WorkflowConstants.TOWN_CITY_DISTRICT))
+											seller.setCity(lFirstAddress.getString(WorkflowConstants.TOWN_CITY_DISTRICT));
 										seller.setCountry(" ");
 									}
 								}
@@ -232,15 +232,15 @@ public class GetSellerData extends HttpServlet {
 
 										if (lBankDetail.has("primaryAccount")) {
 											if (lBankDetail.getString("primaryAccount").equalsIgnoreCase("true")) {
-												if (lBankDetail.has("accountNo") && lBankDetail.has("ifscCode")) {
-													seller.setBankAccountNo(lBankDetail.getString("accountNo"));
-													seller.setIFSCCode(lBankDetail.getString("ifscCode"));
+												if (lBankDetail.has(WorkflowConstants.ACCOUNT_NO) && lBankDetail.has(WorkflowConstants.IFSC_CODE)) {
+													seller.setBankAccountNo(lBankDetail.getString(WorkflowConstants.ACCOUNT_NO));
+													seller.setIFSCCode(lBankDetail.getString(WorkflowConstants.IFSC_CODE));
 												}
 												break;
 											} else {
-												if (lBankDetail.has("accountNo") && lBankDetail.has("ifscCode")) {
-													seller.setBankAccountNo(lBankDetail.getString("accountNo"));
-													seller.setIFSCCode(lBankDetail.getString("ifscCode"));
+												if (lBankDetail.has(WorkflowConstants.ACCOUNT_NO) && lBankDetail.has(WorkflowConstants.IFSC_CODE)) {
+													seller.setBankAccountNo(lBankDetail.getString(WorkflowConstants.ACCOUNT_NO));
+													seller.setIFSCCode(lBankDetail.getString(WorkflowConstants.IFSC_CODE));
 												}
 											}
 										}
@@ -250,41 +250,41 @@ public class GetSellerData extends HttpServlet {
 								}
 							}
 						}
-						if (lJsonEntity.has("userDetailList")) {
-							for (int k = 0; k < lJsonEntity.getJSONArray("userDetailList").length(); k++) {
-								JSONObject lUserDetails = lJsonEntity.getJSONArray("userDetailList").getJSONObject(k);
+						if (lJsonEntity.has(WorkflowConstants.USER_DETAIL_LIST)) {
+							for (int k = 0; k < lJsonEntity.getJSONArray(WorkflowConstants.USER_DETAIL_LIST).length(); k++) {
+								JSONObject lUserDetails = lJsonEntity.getJSONArray(WorkflowConstants.USER_DETAIL_LIST).getJSONObject(k);
 
 								if (lUserDetails.has("extraAttribute")) {
 									JSONObject lExtraAttribute = lUserDetails.getJSONObject("extraAttribute");
 									if (lExtraAttribute.has("u_migrated")) {
 										if (lExtraAttribute.getString("u_migrated").equalsIgnoreCase("Y")) {
-											if (lUserDetails.has("mobileNumber")) {
-												seller.setMobile(lUserDetails.getString("mobileNumber"));
+											if (lUserDetails.has(WorkflowConstants.MOBILE_NUMBER)) {
+												seller.setMobile(lUserDetails.getString(WorkflowConstants.MOBILE_NUMBER));
 											}
-											if (lUserDetails.has("emailAddress")) {
-												seller.setEmail(lUserDetails.getString("emailAddress"));
+											if (lUserDetails.has(WorkflowConstants.EMAIL_ADDRESS)) {
+												seller.setEmail(lUserDetails.getString(WorkflowConstants.EMAIL_ADDRESS));
 											}
 											break;
 										}
 										else {
-											if (lExtraAttribute.has("adminUser")) {
-												if (lExtraAttribute.getString("adminUser").equalsIgnoreCase("1")
-														|| lExtraAttribute.getString("adminUser")
+											if (lExtraAttribute.has(WorkflowConstants.ADMIN_USER)) {
+												if (lExtraAttribute.getString(WorkflowConstants.ADMIN_USER).equalsIgnoreCase("1")
+														|| lExtraAttribute.getString(WorkflowConstants.ADMIN_USER)
 																.equalsIgnoreCase("Y")) {
-													if (lUserDetails.has("mobileNumber")) {
-														seller.setMobile(lUserDetails.getString("mobileNumber"));
+													if (lUserDetails.has(WorkflowConstants.MOBILE_NUMBER)) {
+														seller.setMobile(lUserDetails.getString(WorkflowConstants.MOBILE_NUMBER));
 													}
-													if (lUserDetails.has("emailAddress")) {
-														seller.setEmail(lUserDetails.getString("emailAddress"));
+													if (lUserDetails.has(WorkflowConstants.EMAIL_ADDRESS)) {
+														seller.setEmail(lUserDetails.getString(WorkflowConstants.EMAIL_ADDRESS));
 													}
 												}
 												break;
 											} else {
-												if (lUserDetails.has("mobileNumber")) {
-													seller.setMobile(lUserDetails.getString("mobileNumber"));
+												if (lUserDetails.has(WorkflowConstants.MOBILE_NUMBER)) {
+													seller.setMobile(lUserDetails.getString(WorkflowConstants.MOBILE_NUMBER));
 												}
-												if (lUserDetails.has("emailAddress")) {
-													seller.setEmail(lUserDetails.getString("emailAddress"));
+												if (lUserDetails.has(WorkflowConstants.EMAIL_ADDRESS)) {
+													seller.setEmail(lUserDetails.getString(WorkflowConstants.EMAIL_ADDRESS));
 												}
 											}
 										}

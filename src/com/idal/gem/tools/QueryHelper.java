@@ -246,8 +246,8 @@ public class QueryHelper {
 		if (isDataValidForScript(pDataJSON)) {
 			String lTableName = pDataJSON.getString("table_name");
 			String lColumnString = " * ";
-			if (pDataJSON.has("column_list") && pDataJSON.get("column_list") != null) {
-				JSONArray lColumnJsonArray = pDataJSON.getJSONArray("column_list");
+			if (pDataJSON.has(WorkflowConstants.COLUMN_LIST) && pDataJSON.get(WorkflowConstants.COLUMN_LIST) != null) {
+				JSONArray lColumnJsonArray = pDataJSON.getJSONArray(WorkflowConstants.COLUMN_LIST);
 				List<String> lColumnList = new ArrayList<>();
 				if (lColumnJsonArray != null && lColumnJsonArray.length() > 0)
 					for (int i = 0; i < lColumnJsonArray.length(); i++) {
@@ -260,14 +260,14 @@ public class QueryHelper {
 			String lOrderBy = "";
 			String lStart = "";
 			String lNoOfRecords = "";
-			if (pDataJSON.has("order_by_column") && StringUtils.isNotBlank(pDataJSON.getString("order_by_column")))
-				lOrderByColumn = pDataJSON.getString("order_by_column");
-			if (pDataJSON.has("order_by") && StringUtils.isNotBlank(pDataJSON.getString("order_by")))
-				lOrderBy = pDataJSON.getString("order_by");
-			if (pDataJSON.has("start") && StringUtils.isNotBlank(pDataJSON.getString("start")))
-				lStart = pDataJSON.getString("start");
-			if (pDataJSON.has("no_of_records") && StringUtils.isNotBlank(pDataJSON.getString("no_of_records")))
-				lNoOfRecords = pDataJSON.getString("no_of_records");
+			if (pDataJSON.has(WorkflowConstants.ORDER_BY_COLUMN) && StringUtils.isNotBlank(pDataJSON.getString(WorkflowConstants.ORDER_BY_COLUMN)))
+				lOrderByColumn = pDataJSON.getString(WorkflowConstants.ORDER_BY_COLUMN);
+			if (pDataJSON.has(WorkflowConstants.ORDER_BY) && StringUtils.isNotBlank(pDataJSON.getString(WorkflowConstants.ORDER_BY)))
+				lOrderBy = pDataJSON.getString(WorkflowConstants.ORDER_BY);
+			if (pDataJSON.has(WorkflowConstants.START) && StringUtils.isNotBlank(pDataJSON.getString(WorkflowConstants.START)))
+				lStart = pDataJSON.getString(WorkflowConstants.START);
+			if (pDataJSON.has(WorkflowConstants.NO_OF_RECORDS) && StringUtils.isNotBlank(pDataJSON.getString(WorkflowConstants.NO_OF_RECORDS)))
+				lNoOfRecords = pDataJSON.getString(WorkflowConstants.NO_OF_RECORDS);
 			boolean isDesc = false;
 			if (StringUtils.isNotBlank(lOrderBy) && lOrderBy.equalsIgnoreCase("desc"))
 				isDesc = true;
@@ -285,8 +285,8 @@ public class QueryHelper {
 				String lOperator = lJsonObject.getString("operator");
 				String lColumnValue = lJsonObject.getString("column_value");
 				String lConnector = "";
-				if (lJsonObject.has("connector") && lJsonObject.getString("connector") != null)
-					lConnector = lJsonObject.getString("connector");
+				if (lJsonObject.has(WorkflowConstants.CONNECTOR) && lJsonObject.getString(WorkflowConstants.CONNECTOR) != null)
+					lConnector = lJsonObject.getString(WorkflowConstants.CONNECTOR);
 				
 				lScript.append(lColumnName);
 				lScript.append(lOperator);

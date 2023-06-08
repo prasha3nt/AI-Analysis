@@ -21,6 +21,7 @@ import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.TransactionManager;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 @WebServlet("/VerifyTdsPaymentStatus")
@@ -78,12 +79,12 @@ public class VerifyTdsPaymentStatus extends HttpServlet{
 				for (HashMap<String, Object> lRow : lDataList) {
 					if (isRecordValid(lRow)) {
 						Order lOrder = new Order();
-						lOrder.setNumber(lRow.get("CONTRACT_NUMBER").toString());
-						lOrder.setPaymentId(lRow.get("PAYMENT_ID").toString());
-						lOrder.setPanNumber(lRow.get("pan_number").toString());
+						lOrder.setNumber(lRow.get(WorkflowConstants.DB_CONTACT_NUMBER_1).toString());
+						lOrder.setPaymentId(lRow.get(WorkflowConstants.PAYMNET_ID).toString());
+						lOrder.setPanNumber(lRow.get(WorkflowConstants.PAN_NUMBER).toString());
 						lOrder.setStatusUpdateTransaction(true);
 						try {
-						lStatus = lRow.get("TRANSACTION_STATUS").toString();
+						lStatus = lRow.get(WorkflowConstants.TRANSACTION_STATUS).toString();
 						if (lStatus.equalsIgnoreCase("Success")) {
 							lOrder.setWfAction("paymentSuccessful");
 							this.processTdsPaymentStatus(lOrder);
@@ -111,19 +112,19 @@ public class VerifyTdsPaymentStatus extends HttpServlet{
 		if(pRow.get("organization_id") == null || pRow.get("organization_id").toString().isEmpty()) {
 			return false;
 		}
-		if(pRow.get("CONTRACT_NUMBER") == null || pRow.get("CONTRACT_NUMBER").toString().isEmpty()) {
+		if(pRow.get(WorkflowConstants.DB_CONTACT_NUMBER_1) == null || pRow.get(WorkflowConstants.DB_CONTACT_NUMBER_1).toString().isEmpty()) {
 			return false;
 		}
-		if(pRow.get("TRANSACTION_STATUS") == null || pRow.get("TRANSACTION_STATUS").toString().isEmpty()) {
+		if(pRow.get(WorkflowConstants.TRANSACTION_STATUS) == null || pRow.get(WorkflowConstants.TRANSACTION_STATUS).toString().isEmpty()) {
 			return false;
 		}
 		if(pRow.get("tds_status") == null || pRow.get("tds_status").toString().isEmpty()) {
 			return false;
 		}
-		if(pRow.get("pan_number") == null || pRow.get("pan_number").toString().isEmpty()) {
+		if(pRow.get(WorkflowConstants.PAN_NUMBER) == null || pRow.get(WorkflowConstants.PAN_NUMBER).toString().isEmpty()) {
 			return false;
 		}
-		if(pRow.get("PAYMENT_ID") == null || pRow.get("PAYMENT_ID").toString().isEmpty()) {
+		if(pRow.get(WorkflowConstants.PAYMNET_ID) == null || pRow.get(WorkflowConstants.PAYMNET_ID).toString().isEmpty()) {
 			return false;
 		}
 		if(pRow.get("tds_fy") == null || pRow.get("tds_fy").toString().isEmpty()) {

@@ -52,17 +52,17 @@ public class ArxUtility {
 				OrderServiceImpl lOrderServiceImpl = new OrderServiceImpl();
 				JSONObject lRequestJSON = new JSONObject();
 				lRequestJSON.put("ticket", lOrderServiceImpl.getUserTicket());
-				lRequestJSON.put("userId", pArxUserId);
+				lRequestJSON.put(WorkflowConstants.USER_ID, pArxUserId);
 				ClientResponse response = WebServiceUtil.getClientResponse(
 						ConfigReader.getProperty("ArxLoggedInUserInfo"), lRequestJSON.toString(),
 						MediaType.APPLICATION_JSON);
 				if (response.getStatus() == Status.OK.getStatusCode()) {
 					JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
 					JSONObject lServiceStatusResponseJSON = (JSONObject) lResponseJSON.get("serviceStatusResponse");
-					int lResponseCode = (Integer) lServiceStatusResponseJSON.get("responseCode");
+					int lResponseCode = (Integer) lServiceStatusResponseJSON.get(WorkflowConstants.RESPONSE_CODE);
 					String lResponseMsg = (String) lServiceStatusResponseJSON.get("responseMsg");
 					if (lResponseCode == 0) {
-						lResponse.put("userId", lResponseJSON.optString("userId", "-"));
+						lResponse.put(WorkflowConstants.USER_ID, lResponseJSON.optString(WorkflowConstants.USER_ID, "-"));
 						lResponse.put("firstName", lResponseJSON.optString("firstName", "-"));
 						lResponse.put("lastName", lResponseJSON.optString("lastName", "-"));
 						lResponse.put("mobileNumber", lResponseJSON.optString("mobileNumber", "-"));
@@ -120,8 +120,8 @@ public class ArxUtility {
 					MediaType.APPLICATION_JSON);
 			if (response.getStatus() == Status.OK.getStatusCode()) {
 				JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
-				if (lResponseJSON.optString("responseCode") != null
-						&& lResponseJSON.optString("responseCode").equalsIgnoreCase("0")) {
+				if (lResponseJSON.optString(WorkflowConstants.RESPONSE_CODE) != null
+						&& lResponseJSON.optString(WorkflowConstants.RESPONSE_CODE).equalsIgnoreCase("0")) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Seller Consent Updated Successfully");
 				} else {

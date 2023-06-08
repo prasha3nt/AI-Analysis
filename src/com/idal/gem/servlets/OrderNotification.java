@@ -96,9 +96,9 @@ public class OrderNotification extends HttpServlet {
 						logger.debug("lStrResponse : " + lStrResponse);
 					JSONObject lJsonObject = new JSONObject(lStrResponse);
 					if (lUrl.contains(ConfigReader.getProperty("IM_ORDER_CANCELLATION_PUSH_URL"))) {
-						if (lJsonObject.has("responseCode")
-								&& StringUtils.isNotBlank(lJsonObject.getString("responseCode"))) {
-							String lResponseCode = lJsonObject.getString("responseCode");
+						if (lJsonObject.has(WorkflowConstants.RESPONSE_CODE)
+								&& StringUtils.isNotBlank(lJsonObject.getString(WorkflowConstants.RESPONSE_CODE))) {
+							String lResponseCode = lJsonObject.getString(WorkflowConstants.RESPONSE_CODE);
 							if (logger.isDebugEnabled())
 								logger.debug("IM responseCode : " + lResponseCode);
 							if (lResponseCode.equalsIgnoreCase("0") || lResponseCode.equalsIgnoreCase("2")) {
