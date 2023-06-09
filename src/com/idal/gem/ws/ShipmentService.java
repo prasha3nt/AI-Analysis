@@ -21,6 +21,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ServiceBillingCycle;
 import com.idal.gem.entities.Shipment;
 import com.idal.gem.exception.SystemException;
@@ -88,7 +89,7 @@ public class ShipmentService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
 				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in ShipmentService shipmentDispatch ",e);
+					LOGGER.fatal(LiteralConstants.JSON_EXCEPTION_IN_SHIPMENT_DISPATCH,e);
 				}
 
 			} catch (Exception ex) {
@@ -97,7 +98,7 @@ public class ShipmentService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in ShipmentService shipmentDispatch ",e);
+					LOGGER.fatal(LiteralConstants.JSON_EXCEPTION_IN_SHIPMENT_DISPATCH,e);
 				}
 			}
 		}
@@ -469,7 +470,7 @@ public class ShipmentService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
 				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in ShipmentService shipmentDispatch ", e);
+					LOGGER.fatal(LiteralConstants.JSON_EXCEPTION_IN_SHIPMENT_DISPATCH, e);
 				}
 
 			} catch (Exception ex) {
@@ -478,7 +479,7 @@ public class ShipmentService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in ShipmentService shipmentDispatch ", e);
+					LOGGER.fatal(LiteralConstants.JSON_EXCEPTION_IN_SHIPMENT_DISPATCH, e);
 				}
 			}
 		}

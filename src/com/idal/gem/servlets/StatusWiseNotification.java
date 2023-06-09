@@ -24,6 +24,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.tools.MessageConstants;
 import com.idal.gem.tools.QueryHelper;
@@ -83,7 +84,7 @@ public class StatusWiseNotification extends HttpServlet {
 			sb.append("<th class='max-width-input'>Output</th>");
 			sb.append("<th>Status</th>");
 			sb.append("<th>Action</th>");
-			sb.append("</tr>");
+			sb.append(LiteralConstants.TR_CLOSING_TAG);
 			LMDataAccessObject accessObject = new LMDataAccessObject();
 			String queryForNotification = QueryHelper.getQueryByName("select_shipmentnotification_by_status");
 			List<String> lQueryParam = new ArrayList<>();
@@ -92,21 +93,21 @@ public class StatusWiseNotification extends HttpServlet {
 			if (CollectionUtils.isNotEmpty(queryResult)) {
 				for (HashMap<String, Object> notificationMap : queryResult) {
 					sb.append("<tr>");
-					sb.append("<td class='max-width-shipmentNumber'>" + notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER) + "</td>");
-					sb.append("<td class='max-width-url'>" + notificationMap.get("url") + "</td>");
-					sb.append("<td class='max-width-input'>" + notificationMap.get(WorkflowConstants.INPUT) + "</td>");
-					sb.append("<td class='max-width-input'>" + notificationMap.get(WorkflowConstants.OUTPUT) + "</td>");
-					sb.append("<td>" + notificationMap.get(WorkflowConstants.STATUS) + "</td>");
+					sb.append("<td class='max-width-shipmentNumber'>" + notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER) + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td class='max-width-url'>" + notificationMap.get("url") + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td class='max-width-input'>" + notificationMap.get(WorkflowConstants.INPUT) + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td class='max-width-input'>" + notificationMap.get(WorkflowConstants.OUTPUT) + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td>" + notificationMap.get(WorkflowConstants.STATUS) + LiteralConstants.TD_CLOSING_TAG);
 					sb.append("<td><a href='#' title='Edit' onclick=\"return editNotification('"+notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER)+"','"+notificationMap.get(WorkflowConstants.ACTION)+"')\"><i class='fa fa-edit'></i></a>"
 							+ " | "
 							+ "<a href='#' title='Delete' onclick=\"return showDeleteModal('"+notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER)+"##"+notificationMap.get(WorkflowConstants.ACTION)+"')\"><i class='fa fa-trash'></i></a>"
-							+ "</td>");
-					sb.append("</tr>");
+							+ LiteralConstants.TD_CLOSING_TAG);
+					sb.append(LiteralConstants.TR_CLOSING_TAG);
 				}
 			} else {
 				sb.append("<tr>");
 				sb.append("<td colspan='6'>No record found</td>");
-				sb.append("</tr>");
+				sb.append(LiteralConstants.TR_CLOSING_TAG);
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getNotifications: ", e);

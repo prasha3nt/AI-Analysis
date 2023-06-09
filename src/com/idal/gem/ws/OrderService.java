@@ -24,6 +24,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ConsumableUnitData;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.ServiceAggregateCycle;
@@ -829,7 +830,7 @@ public class OrderService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 			} catch (JSONException jsonException2) {
-				LOGGER.fatal("Exception while parsing the failure response ::", jsonException2);
+				LOGGER.fatal(LiteralConstants.FAILURE_RESPONSE_PARSE_EXCEPTION, jsonException2);
 			}
 		} catch (Exception exception) {
 			LOGGER.fatal("Exception in submitSellerAggregateCycle method in service class :: ", exception);
@@ -856,7 +857,7 @@ public class OrderService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 			} catch (JSONException jsonException2) {
-				LOGGER.fatal("Exception while parsing the failure response ::", jsonException2);
+				LOGGER.fatal(LiteralConstants.FAILURE_RESPONSE_PARSE_EXCEPTION, jsonException2);
 			}
 		} catch (Exception exception) {
 			LOGGER.fatal("Exception in submitSellerAggregateCycle method in service class :: ", exception);
@@ -888,7 +889,7 @@ public class OrderService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, jsonException.getMessage());
 			} catch (JSONException jsonException2) {
-				LOGGER.fatal("Exception while parsing the failure response ::", jsonException2);
+				LOGGER.fatal(LiteralConstants.FAILURE_RESPONSE_PARSE_EXCEPTION, jsonException2);
 			}
 		} catch (Exception exception) {
 			LOGGER.fatal("Exception in updateServiceStartDate :: ", exception);
@@ -1552,12 +1553,12 @@ public class OrderService {
             IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
             lResponse = lOrderServiceHelper.fetchStateCode(pOrderDetails);
         } catch (Exception e) {
-            LOGGER.fatal("Exception in OrderService:fetchStateCode : ", e);
+            LOGGER.fatal(LiteralConstants.GENERIC_EXCEPTION_IN_ORDER_SERVICE, e);
             try {
                 lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
                 lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
             } catch (JSONException e1) {
-                LOGGER.fatal("JSONException in OrderService:fetchStateCode : ", e1);
+                LOGGER.fatal(LiteralConstants.JSON_EXCEPTION_IN_ORDER_SERVICE, e1);
             }
         }
         LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService:fetchStateCode with response : %s", lResponse.toString());
@@ -1574,12 +1575,12 @@ public class OrderService {
             IOrderService lOrderService = new OrderServiceImpl();
             lResponse = lOrderService.getOrderJson(pOrderDetails);
         } catch (Exception e) {
-            LOGGER.fatal("Exception in OrderService:fetchStateCode : ", e);
+            LOGGER.fatal(LiteralConstants.GENERIC_EXCEPTION_IN_ORDER_SERVICE, e);
             try {
                 lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
                 lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
             } catch (JSONException e1) {
-                LOGGER.fatal("JSONException in OrderService:fetchStateCode : ", e1);
+                LOGGER.fatal(LiteralConstants.JSON_EXCEPTION_IN_ORDER_SERVICE, e1);
             }
         }
         LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService:fetchStateCode with response : %s", lResponse.toString());
@@ -1596,12 +1597,12 @@ public class OrderService {
 			IOrderService lOrderService = new OrderServiceImpl();
 			lResponse = lOrderService.updateOrderPaymentStatus(pOrderPaymentDetails);
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in OrderService:fetchStateCode : ", e);
+			LOGGER.fatal(LiteralConstants.GENERIC_EXCEPTION_IN_ORDER_SERVICE, e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in OrderService:fetchStateCode : ", e1);
+				LOGGER.fatal(LiteralConstants.JSON_EXCEPTION_IN_ORDER_SERVICE, e1);
 			}
 		}
 		LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService:updateOrderPaymentStatus with response : %s",

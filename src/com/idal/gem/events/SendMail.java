@@ -23,7 +23,7 @@ public class SendMail implements IWorkflowEvent{
 
 	@Override
 	public void execute(WFEntity pEntity) throws SystemException {
-		
+		// Do Nothing
 	}
 
 }

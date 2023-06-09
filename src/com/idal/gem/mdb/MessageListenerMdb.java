@@ -91,7 +91,7 @@ public class MessageListenerMdb implements MessageDrivenBean, MessageListener {
 
 	@Override
 	public void ejbRemove() throws EJBException {
-
+		// Do Nothing
 	}
 
 	@Override

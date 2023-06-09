@@ -64,7 +64,7 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 	private static final Logger logger = LogManager.getLogger(GenerateServiceInvoice.class);
 
 	public void execute(WFEntity entity) {
-
+        // Do Nothing
 	}
 
 	public void startGeneratePDF(Order pOrder, ServiceBillingCycle pServiceBillingcycle) {

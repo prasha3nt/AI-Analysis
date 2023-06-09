@@ -25,6 +25,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.tools.MessageConstants;
 import com.idal.gem.tools.QueryHelper;
@@ -107,14 +108,14 @@ public class WorkflowConfigProperties extends HttpServlet {
 			if (CollectionUtils.isNotEmpty(queryResult)) {
 				for (HashMap<String, Object> workflowConfigMap : queryResult) {
 					sb.append("<tr>");
-					sb.append("<td>" + workflowConfigMap.get(WorkflowConstants.WF_STAGE) + "</td>");
-					sb.append("<td>" + workflowConfigMap.get(WorkflowConstants.WF_STATUS) + "</td>");
-					sb.append("<td>" + workflowConfigMap.get(WorkflowConstants.WF_PROJECT) + "</td>");
-					sb.append("<td>" + workflowConfigMap.get("Rule") + "</td>");
+					sb.append("<td>" + workflowConfigMap.get(WorkflowConstants.WF_STAGE) + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td>" + workflowConfigMap.get(WorkflowConstants.WF_STATUS) + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td>" + workflowConfigMap.get(WorkflowConstants.WF_PROJECT) + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td>" + workflowConfigMap.get("Rule") + LiteralConstants.TD_CLOSING_TAG);
 					sb.append("<td><a href='#' title='Edit' onclick=\"return editConfig('"+workflowConfigMap.get(WorkflowConstants.WF_STAGE)+"','"+workflowConfigMap.get(WorkflowConstants.WF_STATUS)+"','"+workflowConfigMap.get(WorkflowConstants.WF_PROJECT)+"')\"><i class='fa fa-edit'></i></a>"
 							+ " | "
 							+ "<a href='#' title='Delete' onclick=\"return showDeleteModal('"+workflowConfigMap.get(WorkflowConstants.WF_STAGE)+"##"+workflowConfigMap.get(WorkflowConstants.WF_STATUS)+"##"+workflowConfigMap.get(WorkflowConstants.WF_PROJECT)+"')\"><i class='fa fa-trash'></i></a>"
-							+ "</td>");
+							+ LiteralConstants.TD_CLOSING_TAG);
 					sb.append("</tr>");
 				}
 			}

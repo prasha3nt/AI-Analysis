@@ -267,7 +267,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 					int result = this.updatePaymentDoubleVerificationStatus("", pRequest, lJsonResponse, WorkflowConstants.FAILURE_2,
 							pPaymentId, lGemReceiptNumber);
 					if (result == 0) {
-						throw new SystemException("Exception while updating order payment transaction status");
+						throw new SystemException(LiteralConstants.UPDATE_ORDER_PAYMENT_STATUS_EXCEPTION);
 					}
 					IOrderService lIOrderService = new OrderServiceImpl();
 					Order lOrder = lIOrderService.getOrder(pOrderid);
@@ -276,7 +276,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 					lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
 					lResponse.put(LiteralConstants.PAYMENT_STATUS, WorkflowConstants.FAILURE_2);
 					if (!JSONUtility.isSuccessResponse(lResponse)) {
-						throw new SystemException("Exception while updating order payment transaction status");
+						throw new SystemException(LiteralConstants.UPDATE_ORDER_PAYMENT_STATUS_EXCEPTION);
 					}
 				}
 			} else {
@@ -308,7 +308,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 						int result = this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest,
 								lJsonResponse, lOrderStatus, pPaymentId, lGemReceiptNumber);
 						if (result == 0) {
-							throw new SystemException("Exception while updating order payment transaction status");
+							throw new SystemException(LiteralConstants.UPDATE_ORDER_PAYMENT_STATUS_EXCEPTION);
 						}
 						lOrder.setPaymentId(pPaymentId);
 						lOrder.setPaymentTransactionCharge(new BigDecimal(lAmount));
@@ -316,7 +316,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 						lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
 						lResponse.put(LiteralConstants.PAYMENT_STATUS, "Success");
 						if (!JSONUtility.isSuccessResponse(lResponse)) {
-							throw new SystemException("Exception while updating order payment transaction status");
+							throw new SystemException(LiteralConstants.UPDATE_ORDER_PAYMENT_STATUS_EXCEPTION);
 						}
 						// send AMC/TC notification to seller
 						lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
@@ -324,14 +324,14 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 						int result = this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest,
 								lJsonResponse, lOrderStatus, pPaymentId, lGemReceiptNumber);
 						if (result == 0) {
-							throw new SystemException("Exception while updating order payment transaction status");
+							throw new SystemException(LiteralConstants.UPDATE_ORDER_PAYMENT_STATUS_EXCEPTION);
 						}
 						lOrder.setWfAction("paymentFailed");
 						lOrder.setPaymentId(pPaymentId);
 						lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
 						lResponse.put(LiteralConstants.PAYMENT_STATUS, WorkflowConstants.FAILURE_2);
 						if (!JSONUtility.isSuccessResponse(lResponse)) {
-							throw new SystemException("Exception while updating order payment transaction status");
+							throw new SystemException(LiteralConstants.UPDATE_ORDER_PAYMENT_STATUS_EXCEPTION);
 						}
 						// send AMC/TC notification to seller
 						lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
@@ -343,7 +343,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 							lOrder.setWfAction("paymentPending");
 							lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
 							if (!JSONUtility.isSuccessResponse(lResponse)) {
-								throw new SystemException("Exception while updating order payment transaction status");
+								throw new SystemException(LiteralConstants.UPDATE_ORDER_PAYMENT_STATUS_EXCEPTION);
 							}
 							// send AMC/TC notification to seller
 							lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus,

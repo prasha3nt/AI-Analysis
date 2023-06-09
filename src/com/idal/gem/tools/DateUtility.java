@@ -21,6 +21,7 @@ import java.util.concurrent.TimeUnit;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Duration;
 
 /**
@@ -270,9 +271,9 @@ public class DateUtility {
 		int lYear = Calendar.getInstance().get(Calendar.YEAR);
 		int lMonth = Calendar.getInstance().get(Calendar.MONTH) + 1;
 		if (lMonth < 4) {
-			lFinancialYear.append((lYear - 1)).append("-04-01").append("#").append(lYear).append("03-31");
+			lFinancialYear.append((lYear - 1)).append(LiteralConstants.APRIL_1ST).append("#").append(lYear).append("03-31");
 		} else {
-			lFinancialYear.append(lYear).append("-04-01").append("#").append((lYear + 1)).append("03-31");
+			lFinancialYear.append(lYear).append(LiteralConstants.APRIL_1ST).append("#").append((lYear + 1)).append("03-31");
 		}
 
 		if (LOGGER.isDebugEnabled())
@@ -319,9 +320,9 @@ public class DateUtility {
 			lCal.setTime(pDate);
 		}
 		if (lCal.get(Calendar.MONTH) < Calendar.APRIL) {
-			lFinancialYear.append(lCal.get(Calendar.YEAR) - 1).append("-04-01").append("#").append(lCal.get(Calendar.YEAR)).append("-03-31");
+			lFinancialYear.append(lCal.get(Calendar.YEAR) - 1).append(LiteralConstants.APRIL_1ST).append("#").append(lCal.get(Calendar.YEAR)).append("-03-31");
 		} else {
-			lFinancialYear.append(lCal.get(Calendar.YEAR)).append("-04-01").append("#").append(lCal.get(Calendar.YEAR) + 1).append("-03-31");
+			lFinancialYear.append(lCal.get(Calendar.YEAR)).append(LiteralConstants.APRIL_1ST).append("#").append(lCal.get(Calendar.YEAR) + 1).append("-03-31");
 		}
 		return lFinancialYear.toString();
 	}
@@ -344,6 +345,8 @@ public class DateUtility {
 			return new String[] { "7", "9" };
 		case 4:
 			return new String[] { "10", "12" };
+		default:
+			//Do Nothing
 		}
 		return new String[] {};
 	}

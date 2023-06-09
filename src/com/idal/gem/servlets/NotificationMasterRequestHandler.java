@@ -31,6 +31,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
@@ -250,15 +251,15 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 						lResponse = "Data Move To History Table ";
 					} else {
 						transactionManager.rollback();
-						lResponse = "Fail To move Data To History Table ";
+						lResponse = LiteralConstants.DATA_MOVEMENT_FAILED;
 					}
 				} else {
 					transactionManager.rollback();
-					lResponse = "Fail To move Data To History Table ";
+					lResponse = LiteralConstants.DATA_MOVEMENT_FAILED;
 				}
 			}
 		} catch (Exception exception) {
-			lResponse = "Fail To move Data To History Table ";
+			lResponse = LiteralConstants.DATA_MOVEMENT_FAILED;
 		} finally {
 			transactionManager.rollback();
 		}
@@ -440,7 +441,7 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 				sb.append("<th>Action</th>");
 				sb.append("<th>Try Count</th>");
 				sb.append("<th>Modify</th>");
-				sb.append("</tr>");
+				sb.append(LiteralConstants.TR_CLOSING_TAG);
 
 				try {
 					List<HashMap<String, Object>> lResult = accessObject.fetchValues(lQuery.toString(),
@@ -451,37 +452,37 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 							if (tableName.equalsIgnoreCase(WorkflowConstants.SHIPMENT_NOTIFICATION)
 									|| tableName.equalsIgnoreCase(WorkflowConstants.INVOICE_HISTORY))
 								sb.append("<td class='max-width-shipmentNumber'>"
-										+ notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER) + "</td>");
+										+ notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER) + LiteralConstants.TD_CLOSING_TAG);
 							if (tableName.equalsIgnoreCase(WorkflowConstants.ORDER_NOTIFICATION)
 									|| tableName.equalsIgnoreCase(WorkflowConstants.ORDER_NOTIFICATION_HISTORY))
 								sb.append("<td class='max-width-shipmentNumber'>"
-										+ notificationMap.get(WorkflowConstants.DB_CONTRACT_NUMBER) + "</td>");
+										+ notificationMap.get(WorkflowConstants.DB_CONTRACT_NUMBER) + LiteralConstants.TD_CLOSING_TAG);
 							sb.append(
 									"<td class='max-width-url' data-toggle=\"modal\" data-target=\"#myModal\" onclick = \"document.getElementById('"
 											+ "modelBodyContent" + "').innerHTML ='" + notificationMap.get("url")
-											+ "'\">" + notificationMap.get("url") + "</td>");
+											+ "'\">" + notificationMap.get("url") + LiteralConstants.TD_CLOSING_TAG);
 							sb.append(
 									"<td class='max-width-input' data-toggle=\"modal\" data-target=\"#myModal\" onclick = \"document.getElementById('"
 											+ "modelBodyContent" + "').innerHTML ='"
 											+ notificationMap.get(WorkflowConstants.INPUT).toString() + "'\">"
-											+ notificationMap.get(WorkflowConstants.INPUT) + "</td>");
-							sb.append("<td class='max-width-input'>" + notificationMap.get("output") + "</td>");
-							sb.append("<td>" + notificationMap.get("status") + "</td>");
-							sb.append("<td>" + notificationMap.get(WorkflowConstants.ACTION) + "</td>");
-							sb.append("<td>" + notificationMap.get("try_count") + "</td>");
+											+ notificationMap.get(WorkflowConstants.INPUT) + LiteralConstants.TD_CLOSING_TAG);
+							sb.append("<td class='max-width-input'>" + notificationMap.get("output") + LiteralConstants.TD_CLOSING_TAG);
+							sb.append("<td>" + notificationMap.get("status") + LiteralConstants.TD_CLOSING_TAG);
+							sb.append("<td>" + notificationMap.get(WorkflowConstants.ACTION) + LiteralConstants.TD_CLOSING_TAG);
+							sb.append("<td>" + notificationMap.get("try_count") + LiteralConstants.TD_CLOSING_TAG);
 							sb.append(
 									"<td><a href='#' title='Edit' data-toggle=\"modal\" data-target=\"#editModel\" onclick=\"editNotification()\"><i class='fa fa-edit'></i></a>");
 							if (notificationStatus.equalsIgnoreCase("fail")) {
 								sb.append(" | "
 										+ "<a href='#' title='Delete' data-toggle=\"modal\" data-target=\"#moveToHistoryModel\" onclick=\"showSelectedDataInModel()\"><i class='fa fa-trash'></i></a>"
-										+ "</td>");
-								sb.append("</tr>");
+										+ LiteralConstants.TD_CLOSING_TAG);
+								sb.append(LiteralConstants.TR_CLOSING_TAG);
 							}
 						}
 					} else {
 						sb.append("<tr>");
 						sb.append("<td colspan='6'>No record found</td>");
-						sb.append("</tr>");
+						sb.append(LiteralConstants.TR_CLOSING_TAG);
 					}
 
 				} catch (Exception e) {

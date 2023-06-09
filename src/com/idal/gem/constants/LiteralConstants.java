@@ -94,6 +94,18 @@ public class LiteralConstants {
 	public static final String ORDER_NO= "ORDER_NO";
 	//GEMFMT-2627
 	public static final String NA = "NA";
+	public static final String TD_CLOSING_TAG = "</td>";
+	public static final String BILLING_QUERY_PARAM = "where billing_cycle_id = ? and is_active = 'Y' ";
+	public static final String DATA_MOVEMENT_FAILED = "Fail To move Data To History Table ";
+	public static final String TR_CLOSING_TAG = "</tr>";
+	public static final String UPDATE_ORDER_PAYMENT_STATUS_EXCEPTION = "Exception while updating order payment transaction status";
+	public static final String APRIL_1ST = "-04-01";
+	public static final String FAILURE_RESPONSE_PARSE_EXCEPTION = "Exception while parsing the failure response ::";
+	public static final String GENERIC_EXCEPTION_IN_ORDER_SERVICE = "Exception in OrderService:fetchStateCode : ";
+	public static final String JSON_EXCEPTION_IN_ORDER_SERVICE = "JSONException in OrderService:fetchStateCode : ";
+	public static final String JSON_EXCEPTION_IN_SHIPMENT_DISPATCH = "JSONException in ShipmentService shipmentDispatch ";
+	public static final String JSON_EXCEPTION = "JSONException : ";
+	public static final String ERROR_IN_ROUTING = "Error in rounting ";
 
 	private LiteralConstants() {
 

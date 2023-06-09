@@ -20,6 +20,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.google.gson.Gson;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.entities.WorkflowConfig;
 import com.idal.gem.entities.WorkflowEvent;
@@ -277,13 +278,13 @@ public class WorkflowService {
 				}
 			}
 		} catch (ClassCastException cce) {
-			logger.fatal("Error in rounting " + cce.getMessage());
+			logger.fatal(LiteralConstants.ERROR_IN_ROUTING + cce.getMessage());
 			throw new SystemException("104", cce);
 		} catch (SystemException se) {
-			logger.fatal("Error in rounting " + se.getMessage());
+			logger.fatal(LiteralConstants.ERROR_IN_ROUTING + se.getMessage());
 			throw se;
 		} catch (Exception ex) {
-			logger.fatal("Error in rounting " + ex.getMessage());
+			logger.fatal(LiteralConstants.ERROR_IN_ROUTING + ex.getMessage());
 			throw new SystemException("100", ex);
 		}
 		if (logger.isDebugEnabled()) {

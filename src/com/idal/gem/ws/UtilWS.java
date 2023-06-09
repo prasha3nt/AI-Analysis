@@ -23,6 +23,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.service.UtilityWsImpl;
@@ -82,7 +83,7 @@ public class UtilWS {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				logger.fatal("JSONException : ", e1);
+				logger.fatal(LiteralConstants.JSON_EXCEPTION, e1);
 			}
 		} catch (SystemException e) {
 			logger.fatal("SystemException : ", e);
@@ -90,7 +91,7 @@ public class UtilWS {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				logger.fatal("JSONException : ", e1);
+				logger.fatal(LiteralConstants.JSON_EXCEPTION, e1);
 			}
 		}
 
@@ -116,7 +117,7 @@ public class UtilWS {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				logger.fatal("JSONException : ", e1);
+				logger.fatal(LiteralConstants.JSON_EXCEPTION, e1);
 			}
 		} catch (SystemException e) {
 			logger.fatal("SystemException : ", e);
@@ -124,7 +125,7 @@ public class UtilWS {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				logger.fatal("JSONException : ", e1);
+				logger.fatal(LiteralConstants.JSON_EXCEPTION, e1);
 			}
 		}
 
@@ -182,7 +183,7 @@ public class UtilWS {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Unable to get the data");
 			} catch (JSONException j) {
-				logger.fatal("JSONException : ", j);
+				logger.fatal(LiteralConstants.JSON_EXCEPTION, j);
 			}
 		}
 

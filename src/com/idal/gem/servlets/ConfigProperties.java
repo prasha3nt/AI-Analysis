@@ -25,6 +25,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.MessageConstants;
@@ -108,14 +109,14 @@ public class ConfigProperties extends HttpServlet {
 			if (CollectionUtils.isNotEmpty(queryResult)) {
 				for (HashMap<String, Object> configPropertiesMap : queryResult) {
 					sb.append("<tr>");
-					sb.append("<td>" + configPropertiesMap.get("key") + "</td>");
-					sb.append("<td>" + configPropertiesMap.get(WorkflowConstants.VALUE) + "</td>");
-					sb.append("<td>" + configPropertiesMap.get(WorkflowConstants.IS_CACHED) + "</td>");
-					sb.append("<td>" + configPropertiesMap.get(WorkflowConstants.IS_ACTIVE) + "</td>");
+					sb.append("<td>" + configPropertiesMap.get("key") + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td>" + configPropertiesMap.get(WorkflowConstants.VALUE) + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td>" + configPropertiesMap.get(WorkflowConstants.IS_CACHED) + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td>" + configPropertiesMap.get(WorkflowConstants.IS_ACTIVE) + LiteralConstants.TD_CLOSING_TAG);
 					sb.append("<td><a href='#' title='Edit' onclick=\"return editConfig('"+configPropertiesMap.get("key")+"')\"><i class='fa fa-edit'></i></a>"
 							+ " | "
 							+ "<a href='#' title='Delete' onclick=\"return showDeleteModal('"+configPropertiesMap.get("key")+"')\"><i class='fa fa-trash'></i></a>"
-							+ "</td>");
+							+ LiteralConstants.TD_CLOSING_TAG);
 					sb.append("</tr>");
 				}
 			}

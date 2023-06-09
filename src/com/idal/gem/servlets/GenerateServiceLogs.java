@@ -28,6 +28,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Duration;
 import com.idal.gem.entities.ServiceAggregateCycle;
 import com.idal.gem.entities.ServiceBillingCycle;
@@ -192,7 +193,7 @@ public class GenerateServiceLogs extends HttpServlet {
 							lUpdateLastBillingCycleQuery.append("wf_stage = ?, wf_status = ?, wf_action = ?, ");
 							lUpdateLastBillingCycleQuery.append("stage_caption = ?, status_caption = ?, ");
 							lUpdateLastBillingCycleQuery.append("isNextCreated = ?");
-							lUpdateLastBillingCycleQuery.append("where billing_cycle_id = ? and is_active = 'Y' ");
+							lUpdateLastBillingCycleQuery.append(LiteralConstants.BILLING_QUERY_PARAM);
 							List lUpdateQueryParams = new ArrayList<>();
 							lUpdateQueryParams
 									.add(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_WAITING_TO_GENERATE_INVOICE);
@@ -221,7 +222,7 @@ public class GenerateServiceLogs extends HttpServlet {
 						lUpdateLastBillingCycleQuery.append("wf_stage = ?, wf_status = ?, wf_action = ?, ");
 						lUpdateLastBillingCycleQuery.append("stage_caption = ?, status_caption = ?, ");
 						lUpdateLastBillingCycleQuery.append("isNextCreated = ?");
-						lUpdateLastBillingCycleQuery.append("where billing_cycle_id = ? and is_active = 'Y' ");
+						lUpdateLastBillingCycleQuery.append(LiteralConstants.BILLING_QUERY_PARAM);
 						List lUpdateQueryParams = new ArrayList<>();
 						lUpdateQueryParams
 								.add(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_WAITING_TO_GENERATE_INVOICE);
@@ -310,7 +311,7 @@ public class GenerateServiceLogs extends HttpServlet {
 					lBillingSelectQuery.append("select ");
 					lBillingSelectQuery.append("billing_cycle_end_date, isNextCreated ");
 					lBillingSelectQuery.append("from service_billing_cycle ");
-					lBillingSelectQuery.append("where billing_cycle_id = ? and is_active = 'Y' ");
+					lBillingSelectQuery.append(LiteralConstants.BILLING_QUERY_PARAM);
 					List<String> lBillingSelectQueryParams = new ArrayList<>();
 					lBillingSelectQueryParams.add(lCurrentBillingCycleId);
 					LMDataAccessObject lmDataAccessObjectForBillingEnd = new LMDataAccessObject();

@@ -55,11 +55,11 @@ public class WaitingForSellerPayment implements IWorkflowEvent {
 		JSONObject inputJSON = new JSONObject();
 		try {
 			JSONObject payload = new JSONObject();
-			payload.put("contract_number", contractNumber);
+			payload.put(WorkflowConstants.DB_CONTRACT_NUMBER, contractNumber);
 			payload.put("cancellation_response", "rejected");
 			payload.put("reason", reason);
 
-			inputJSON.put("payload", payload);
+			inputJSON.put(WorkflowConstants.PAYLOAD, payload);
 			inputJSON.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
 
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -67,7 +67,7 @@ public class WaitingForSellerPayment implements IWorkflowEvent {
 
 			String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
 			List<String> queryParams = new ArrayList<String>();
-			queryParams.add(inputJSON.getJSONObject("payload").getString("contract_number"));
+			queryParams.add(inputJSON.getJSONObject(WorkflowConstants.PAYLOAD).getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 			queryParams.add(url);
 			queryParams.add(inputJSON.toString());
 			queryParams.add("");
@@ -93,12 +93,12 @@ public class WaitingForSellerPayment implements IWorkflowEvent {
 		Order lOrder = (Order) pEntity;
 		try {
 			JSONObject lJsonInfiRequest = new JSONObject();
-			lJsonInfiRequest.put("contract_number", lOrder.getContract().getNumber());
+			lJsonInfiRequest.put(WorkflowConstants.DB_CONTRACT_NUMBER, lOrder.getContract().getNumber());
 			lJsonInfiRequest.put("acceptance_date", StringUtils.getDateAsString(new Date()));
 			JSONObject lJsonOrderAcceptance = new JSONObject();
 			String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
 			lJsonOrderAcceptance.put("auth_token", infiAuthToken);
-			lJsonOrderAcceptance.put("payload", lJsonInfiRequest);
+			lJsonOrderAcceptance.put(WorkflowConstants.PAYLOAD, lJsonInfiRequest);
 			String infiOrderAcceptedURL = ConfigReader.getProperty("infiOrderAcceptedURL");
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			
