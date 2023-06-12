@@ -5424,7 +5424,7 @@ public class OrderServiceImpl implements IOrderService {
 			IRevenueService lIRevenueService = new RevenueServiceImpl();
 			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService
 					.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(), lFinancialYear))
-							.add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && (lOrder.getAmendment()
 					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE) || lOrder.getAmendment()
 					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE) || lOrder.getAmendment()
