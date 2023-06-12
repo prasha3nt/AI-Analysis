@@ -1675,7 +1675,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				}
 				
 				lResponse = lOrderService.updateAndRoute(lDbOrder);
-			}else {
+			}else if(lPaymentData.getBoolean("is_order_level_settlement") == true && lPaymentData.getBoolean("is_fulfilment_required")== true) {
+				JSONObject lAdditionalDetails = null;
+				if(lDbOrder.getAdditionalDetails() !=null) {
+				 lAdditionalDetails = new JSONObject(lDbOrder.getAdditionalDetails());
+				}else {
+					lAdditionalDetails = new JSONObject();
+				}
+				lAdditionalDetails.put("payment_data", lPaymentData);
+				lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
+				lDbOrder.setWfAction("orderPaid");		
+				lResponse = lOrderService.updateAndRoute(lDbOrder);
+			}else if(lPaymentData.getBoolean("is_order_level_settlement") == false && lPaymentData.getBoolean("is_fulfilment_required")== false){
 				Shipment lDbShipment = shipmentService.getShipmentByNumber(lShipmentNumber);
 				JSONObject lShipmentAdditionalDetails = null;
 				if(lDbShipment.getAdditionalDetails() !=null) {
