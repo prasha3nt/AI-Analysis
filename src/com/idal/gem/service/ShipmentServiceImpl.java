@@ -5232,18 +5232,20 @@ public class ShipmentServiceImpl implements IShipmentService {
 						if(lConsignee.has("shipments") && !lConsignee.isNull("shipments") && lConsignee.has("post_id") && lConsignee.has("arx_id")) {
 							JSONArray lShipments = lConsignee.getJSONArray("shipments");
 							for(int j=0; j < lShipments.length(); j++) {
-								JSONObject lShipment = lShipments.getJSONObject(j);
-								if(lShipment.has("shipment_number") && !lShipment.isNull("shipment_number") && !lShipment.getString("shipment_number").isEmpty()) {
+								JSONObject lShipmentJson = lShipments.getJSONObject(j);
+								if(lShipmentJson.has("shipment_number") && !lShipmentJson.isNull("shipment_number") && !lShipmentJson.getString("shipment_number").isEmpty()) {
 									// Invoice is raised, PRC or CRAC is to be done.
-									if(lShipment.has("prc_id") && !lShipment.isNull("prc_id") && !lShipment.getString("prc_id").isEmpty()) {
+									if(lShipmentJson.has("prc_id") && !lShipmentJson.isNull("prc_id") && !lShipmentJson.getString("prc_id").isEmpty()) {
 										// Method for performing PRC.
-										this.bulkUploadPRC(lShipment, lConsignee.getString("post_id"), lConsignee.getString("arx_id"));
+										this.bulkUploadPRC(lShipmentJson, lConsignee.getString("post_id"), lConsignee.getString("arx_id"));
 									}
-									if(lShipment.has("crac_id") && !lShipment.isNull("crac_id") && !lShipment.getString("crac_id").isEmpty()) {
-										this.bulkUploadCRAC(lShipment, lConsignee.getString("post_id"), lConsignee.getString("arx_id"));
+									if(lShipmentJson.has("crac_id") && !lShipmentJson.isNull("crac_id") && !lShipmentJson.getString("crac_id").isEmpty()) {
+										this.bulkUploadCRAC(lShipmentJson, lConsignee.getString("post_id"), lConsignee.getString("arx_id"));
 									}
 								} else {
 									// Dummy invoice is to be created.
+									Shipment lShipment = this.createDummyInvoiceParams(lShipmentJson, lConsignee.getString("post_id"), lConsignee.getString("arx_id"));
+									lResponse = this.createDummyInvoice(lShipment);
 								}
 							}
 						}
@@ -5356,4 +5358,464 @@ public class ShipmentServiceImpl implements IShipmentService {
 		
 		return lResponse;
 	}
+	
+	private Shipment createDummyInvoiceParams( JSONObject pShipment, String pPostId, String pArxId ) {
+		
+		Shipment lShipment = new Shipment();
+		return lShipment;
+	}
+	
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private JSONObject createDummyInvoice( Shipment pShipment) {
+		JSONObject lResponse = new JSONObject();
+		LoggerUtility.printDebugLog(LOGGER, "Entering in shipmentDispatch :: pShipment :: %s", pShipment);
+		IShipmentService shipmentService = new ShipmentServiceImpl();
+		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
+		Connection lConnection = null;
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		SystemException systemException = new SystemException("500", "");
+		TransactionManager lTransactionmanager = new TransactionManager();
+		String lInvoiceType = pShipment.getInvoice_type();
+		try {
+			if(!WorkflowConstants.RECTIFICATION.equalsIgnoreCase(lInvoiceType)) {
+				final File lFile = new File(pShipment.getSeller_invoice_document_path());
+				if(!lFile.exists()) {
+		            LOGGER.fatal("ShipmentServiceImpl :: shipmentDispatch:: File not present at :: Order_number() :: " +
+		                    pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
+		            lResponse.put("is_file_present", false);
+		            return lResponse;
+		        }
+			}
+			lResponse.put("is_file_present", true);
+			lTransactionmanager.begin();
+			lConnection = lServiceUtil.getConnection();
+			lmDataAccessObject.setConnection(lConnection);
+			
+			String lStrInsertShipment = QueryHelper.getQueryByName("insert_shipment_for_shipmentDispatch");
+			String lStrInsertShipmentItem = QueryHelper.getQueryByName("insert_shipmentItem_for_shipmentDispatch");
+
+			String selectParentShipmentForUpdate = QueryHelper.getQueryByName("select_shipment_forupdate");
+			List<String> listParentShipmentForUpdate = new ArrayList<>();
+			listParentShipmentForUpdate.add(pShipment.getParentShipmentNumber());
+			lmDataAccessObject.fetchValues(selectParentShipmentForUpdate, listParentShipmentForUpdate);			
+
+			String selectOrderItemForUpdate = QueryHelper.getQueryByName("select_orderitem_forupdate");
+			List<String> listOrderItemForUpdate = new ArrayList<>();
+			listOrderItemForUpdate.add(pShipment.getOrder_number());
+			lmDataAccessObject.fetchValues(selectOrderItemForUpdate, listOrderItemForUpdate);
+
+			String selectShipmentItemForUpdate = QueryHelper.getQueryByName("select_shipmentitem_forupdate");
+			List<String> listShipmentItemForUpdate = new ArrayList<>();
+			listShipmentItemForUpdate.add(pShipment.getParentShipmentNumber());
+			lmDataAccessObject.fetchValues(selectShipmentItemForUpdate, listShipmentItemForUpdate);		
+
+			String parentShipmentNumber = pShipment.getParentShipmentNumber(); 
+			Shipment lDbParentShipment = shipmentService.getShipmentByNumber(parentShipmentNumber);
+			List<ShipmentItem> lDbListParentShipmentItem = lDbParentShipment.getShipment_items();
+			
+			if (pShipment.getPost_id() == null || pShipment.getPost_id().equalsIgnoreCase("")) {
+				SystemException lSystemException = new SystemException("236", new Throwable());
+				systemException.addException(lSystemException);
+			}
+
+			if (pShipment.getParentShipmentNumber() == null
+					|| pShipment.getParentShipmentNumber().equalsIgnoreCase("")) {
+				SystemException lSystemException = new SystemException("237", new Throwable());
+				systemException.addException(lSystemException);
+			}
+
+			if (pShipment.getOrder_number() == null || pShipment.getOrder_number().equalsIgnoreCase("")) {
+				SystemException lSystemException = new SystemException("238", new Throwable());
+				systemException.addException(lSystemException);
+			}
+			
+			if (pShipment.getSellerInvoiceNo() == null || pShipment.getSellerInvoiceNo().equalsIgnoreCase("")) {
+				SystemException lSystemException = new SystemException("239", new Throwable());
+				systemException.addException(lSystemException);
+			} else if (pShipment.getSellerInvoiceNo().length() > 16) {
+				SystemException lSystemException = new SystemException("1217", new Throwable());
+				systemException.addException(lSystemException);
+			} else if (!StringUtils.doValidateByRegex(pShipment.getSellerInvoiceNo(),
+					WorkflowConstants.GEM_SELLER_INVOICE_REGEX)) {
+				SystemException lSystemException = new SystemException("1217", new Throwable());
+				systemException.addException(lSystemException);
+			} else {
+				Order lDbOrder = null;
+				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+				lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
+				int lInvoiceNoCount = this.getSellerInvoiceCountForCurrentFinancialYear(
+						lDbOrder.getSeller().getOrganizationId(), pShipment.getInvoiceDate(),
+						pShipment.getSellerInvoiceNo());
+				final List<ShipmentItem> lShippedItemList = pShipment.getShipment_items();
+				final List<OrderItem> lOrderItemsList = lDbOrder.getOrder_items();
+				for (final ShipmentItem lShippedItem : lShippedItemList) {
+					for (final OrderItem lOrderitem : lOrderItemsList) {
+						if (lShippedItem.getOrder_item_id().equalsIgnoreCase(lOrderitem.getItemId())
+								&& !lOrderitem.isPvcEnable()
+								&& (lShippedItem.getUnitPrice().getValue()
+										.compareTo(lOrderitem.getUnitPrice().getValue()) != 0)
+								&& !lShippedItem.getAdditionalDetails().contains("svc_details")) {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "You can't change value of unit price");
+							return lResponse;
+						}
+					
+				  }
+				}	
+				if (!lInvoiceType.equalsIgnoreCase("RECTIFICATION") && lInvoiceNoCount > 0) {
+					SystemException lSystemException = new SystemException("1217", new Throwable());
+					systemException.addException(lSystemException);
+				}
+				if (lInvoiceType.equalsIgnoreCase("RECTIFICATION")) {
+					pShipment.setSeller_invoice_document_path(lDbParentShipment.getSeller_invoice_document_path());
+					pShipment.setSeller_shipment_invoice_doc_name(
+							lDbParentShipment.getSeller_shipment_invoice_doc_name());
+					pShipment.setParentGemInvoiceNo(lDbParentShipment.getGemInvoiceNo());
+				}
+			}
+
+			if (pShipment.getInvoiceDate() == null) {
+				SystemException systemExceptionStatus = new SystemException("240", new Throwable());
+				systemException.addException(systemExceptionStatus);
+			}
+
+			if (pShipment.getShipped_at() == null) {
+				SystemException systemExceptionStatus = new SystemException("241",
+						"Invalid ShipedAt in Shipment Dispatched");
+				systemException.addException(systemExceptionStatus);
+			}
+
+			if (pShipment.getDispatchMode() == null || pShipment.getDispatchMode().equalsIgnoreCase("")) {
+				SystemException systemExceptionStatus = new SystemException("243",
+						"Invalid / Missing dispatch mode field");
+				systemException.addException(systemExceptionStatus);
+			}
+
+			if (pShipment.getAccountDetails() == null || pShipment.getAccountDetails().equalsIgnoreCase("")) {
+				SystemException systemExceptionStatus = new SystemException("253",
+						"Invalid / Missing bank account field");
+				systemException.addException(systemExceptionStatus);
+			}
+
+			if (pShipment.getSeller_invoice_document_path() == null
+					|| pShipment.getSeller_invoice_document_path().equalsIgnoreCase("")) {
+				SystemException systemExceptionStatus = new SystemException("254",
+						"Invalid / Missing Seller invoice document path");
+				systemException.addException(systemExceptionStatus);
+			}
+
+			if (pShipment.getSeller_shipment_invoice_doc_name() == null
+					|| pShipment.getSeller_shipment_invoice_doc_name().equalsIgnoreCase("")) {
+				SystemException systemExceptionStatus = new SystemException("255",
+						"Invalid / Missing Seller invoice document name");
+				systemException.addException(systemExceptionStatus);
+			}
+
+			BigDecimal shipmentTotalPrice = new BigDecimal(0);
+			for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
+				// dispatched Quantity Validation
+				if (pShipment.getShipment_items().get(i).getQuantity() != null && pShipment.getShipment_items().get(i)
+						.getQuantity().compareTo(new BigDecimal(WorkflowConstants.GEM_ZERO)) == -1) {
+					SystemException systemExceptionStatus = new SystemException("245",
+							"Invalid Order Item Quantity in Shipment Dispatched");
+					systemException.addException(systemExceptionStatus);
+				}
+				boolean isValidOrderItem = false;
+				for (int j = 0; j < lDbListParentShipmentItem.size(); j++) {
+					BigDecimal shipmentItemTotalValue = new BigDecimal(0);
+					if (lDbListParentShipmentItem.get(j).getOrder_item_id()
+							.equals(pShipment.getShipment_items().get(i).getOrder_item_id())
+							&& lDbListParentShipmentItem.get(j).getExpected_delivery_date().getTime() == pShipment
+									.getShipment_items().get(i).getExpected_delivery_date().getTime()) {
+						/* START changes for GEMFMT-1517 */
+						if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath()) || pShipment.getShipment_items().get(i).getAdditionalDetails().contains(WorkflowConstants.SVC_DETAILS)) {
+						/* END changes for GEMFMT-1517 */
+							shipmentItemTotalValue = pShipment.getShipment_items().get(i).getUnitPrice().getValue()
+									.multiply(pShipment.getShipment_items().get(i).getQuantity());
+						} else {
+							shipmentItemTotalValue = lDbListParentShipmentItem.get(j).getUnitPrice().getValue()
+									.multiply(pShipment.getShipment_items().get(i).getQuantity());
+						}
+
+						if (pShipment.getShipment_items().get(i).getFreight() != null
+								&& (pShipment.getShipment_items().get(i).getFreight().getValue() != null
+								|| pShipment.getShipment_items().get(i).getFreight().getValue()
+										.compareTo(new BigDecimal(0)) == 1)) {
+							shipmentItemTotalValue = shipmentItemTotalValue
+									.add(pShipment.getShipment_items().get(i).getFreight().getTotalValue());
+						}
+						
+
+						shipmentTotalPrice = shipmentTotalPrice.add(shipmentItemTotalValue);
+						isValidOrderItem = true;
+						/* START changes for GEMFMT-1517 */
+						if (!StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath()) && !pShipment.getShipment_items().get(i).getAdditionalDetails().contains(WorkflowConstants.SVC_DETAILS)) {
+						/* END changes for GEMFMT-1517 */
+							pShipment.getShipment_items().get(i).setUnitPrice(new Amount());
+							pShipment.getShipment_items().get(i).getUnitPrice()
+									.setValue(lDbListParentShipmentItem.get(j).getUnitPrice().getValue());
+							pShipment.getShipment_items().get(i).getUnitPrice()
+									.setCurrency(lDbListParentShipmentItem.get(j).getUnitPrice().getCurrency());
+						}
+						pShipment.getShipment_items().get(i).setTotalPrice(new Amount());
+						pShipment.getShipment_items().get(i).getTotalPrice().setValue(shipmentItemTotalValue);
+						pShipment.getShipment_items().get(i).getTotalPrice()
+								.setCurrency(lDbListParentShipmentItem.get(j).getTotalPrice().getCurrency());
+
+						pShipment.getShipment_items().get(i).setExpected_delivery_date(
+								lDbListParentShipmentItem.get(j).getExpected_delivery_date());
+						pShipment.getShipment_items().get(i)
+								.setOffering_type(lDbListParentShipmentItem.get(j).getOffering_type());
+
+						pShipment.getShipment_items().get(i)
+								.setFrieght_intensive(lDbListParentShipmentItem.get(j).isFrieght_intensive());
+
+						BigDecimal parentShipmentItemQty = lDbListParentShipmentItem.get(j).getPendingItemToShip();
+						if (pShipment.getInvoice_type().equalsIgnoreCase("NEW") && pShipment.getShipment_items().get(i)
+								.getDispatchedQty().compareTo(parentShipmentItemQty) == 1) {
+							SystemException systemExceptionStatus = new SystemException("251",
+									"Dispatched quantity can not be more than ordered quantity");
+							systemException.addException(systemExceptionStatus);
+						}
+						if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath())) {
+							BigDecimal lMinUnitPrice = new BigDecimal(WorkflowConstants.GEM_ZERO);
+							lMinUnitPrice = lDbListParentShipmentItem.get(j).getUnitPrice().getValue()
+									.divide(new BigDecimal(2));
+							BigDecimal lMaxUnitPrice = new BigDecimal(WorkflowConstants.GEM_ZERO);
+							lMaxUnitPrice = lDbListParentShipmentItem.get(j).getUnitPrice().getValue()
+									.multiply(new BigDecimal(2));
+							BigDecimal lUnitPrice = pShipment.getShipment_items().get(i).getUnitPrice().getValue();
+							if (lUnitPrice.compareTo(lMinUnitPrice) < 0 || lUnitPrice.compareTo(lMaxUnitPrice) > 0) {
+								SystemException systemExceptionStatus = new SystemException("1241",
+										"Please enter unit price between " + lMinUnitPrice + " and " + lMaxUnitPrice);
+								systemException.addException(systemExceptionStatus);
+								break;
+							}
+						}
+					}
+				}
+				
+				pShipment.setTotal(new Amount());
+				pShipment.getTotal().setValue(shipmentTotalPrice);
+				pShipment.getTotal().setCurrency(lDbParentShipment.getTotal().getCurrency());
+				//correct item shipped Validation
+				if(!isValidOrderItem)
+				{
+					SystemException systemExceptionStatus = new SystemException("252","Dispatched Invalid Order Item");
+					systemException.addException(systemExceptionStatus);
+				}
+				if(pShipment.getShipment_items().get(i).getOrder_item_id().equals(""))
+				{
+					SystemException systemExceptionStatus = new SystemException("244","Invalid Order Item Id in Shipment Dispatched");
+					systemException.addException(systemExceptionStatus);
+				}
+				
+			}
+			
+			if(systemException.getListException() != null) {
+				JSONObject lExceptionResponse = new JSONObject();
+				lExceptionResponse.put(WorkflowConstants.RESPONSE_CODE,WorkflowConstants.FAILURE);
+				lExceptionResponse.put("errorCodes", SystemException.getListException(systemException));
+				lExceptionResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Incorrect / incomplete input provided");
+				return lExceptionResponse;
+			}
+
+
+			List lShipment = new ArrayList();
+			lShipment.add(pShipment.getPost_id());
+			lShipment.add(lDbParentShipment.getConsignee_arx_id());
+			lShipment.add(pShipment.getOrder_number());
+			lShipment.add(pShipment.getParentShipmentNumber());
+			lShipment.add(pShipment.getGemInvoiceNo());
+			lShipment.add(pShipment.getSellerInvoiceNo());
+			lShipment.add(pShipment.getInvoiceDate());
+			lShipment.add(pShipment.getDispatchMode());
+			lShipment.add(pShipment.getTracking_code());
+			lShipment.add(pShipment.getReceivedDateTime());
+			lShipment.add(pShipment.getTotal().getValue());//
+			lShipment.add(pShipment.getTotal().getCurrency());//
+			lShipment.add(pShipment.getInvoiceFileName());
+			lShipment.add(pShipment.getShipped_at());
+			lShipment.add("");
+			lShipment.add("");
+			lShipment.add(pShipment.getWfAction());
+			lShipment.add("GEMShipment");
+			lShipment.add(pShipment.getStageCaption());
+			lShipment.add(pShipment.getStatusCaption());
+			lShipment.add(pShipment.getTracking_url());
+			lShipment.add(pShipment.getShipping_agent_code());
+			lShipment.add(pShipment.getBillingAddress());
+			lShipment.add(pShipment.getAccountDetails());		
+
+			pShipment.setCreateOn(new Date());
+			pShipment.setLastUpdatedOn(new Date());
+
+			lShipment.add(pShipment.getCreateOn());// createdOn 
+			lShipment.add(pShipment.getLastUpdatedOn()); // LastUpdated On
+			lShipment.add(pShipment.getSeller_invoice_document_path());
+			lShipment.add(pShipment.getSeller_shipment_invoice_doc_name());
+			lShipment.add(pShipment.getVendorGstinStatus());
+			lShipment.add(pShipment.getTredsSellerEligible());
+			lShipment.add(pShipment.getTypeOfTransport());
+			lShipment.add(pShipment.getTypeOfPackages());
+			lShipment.add(pShipment.getNumberOfPackages());
+			lShipment.add(pShipment.getOnlineMediumName());
+			lShipment.add(pShipment.getInvoice_type());
+			JSONObject lAddtionalDetailsJson = new JSONObject();
+			lAddtionalDetailsJson.put("is_esign_done", "N");
+			if (StringUtils.isNotBlank(pShipment.getPlaceOfSupplyState())) {
+				String[] placeOfSupply = pShipment.getPlaceOfSupplyState().split(" / ");
+				lAddtionalDetailsJson.put("place_of_supply_state", placeOfSupply[0]);
+				lAddtionalDetailsJson.put("place_of_supply_state_code", placeOfSupply[1]);
+			}
+			if (StringUtils.isNotBlank(pShipment.getPlaceOfSupply()))
+				lAddtionalDetailsJson.put("place_of_supply", pShipment.getPlaceOfSupply());
+			if (StringUtils.isNotBlank(pShipment.getSupplyType()))
+				lAddtionalDetailsJson.put("supply_type", pShipment.getSupplyType());
+			if (StringUtils.isNotBlank(pShipment.getPos_Gstin()))
+				lAddtionalDetailsJson.put("pos_gstin", pShipment.getPos_Gstin());
+			if (StringUtils.isNotBlank(pShipment.geteWayBillDocumentPath()))
+				lAddtionalDetailsJson.put("e_way_bill_document_path", pShipment.geteWayBillDocumentPath());
+			if (StringUtils.isNotBlank(pShipment.geteWayBillDocumentName()))
+				lAddtionalDetailsJson.put("e_way_bill_document_name", pShipment.geteWayBillDocumentName());
+			if (StringUtils.isNotBlank(pShipment.getDeclarationType()))
+				lAddtionalDetailsJson.put("declaration_type", pShipment.getDeclarationType());
+			if (StringUtils.isNotBlank(pShipment.geteInvoiceData())) {
+				JSONObject eInvoiceData = new JSONObject(pShipment.geteInvoiceData());
+				lAddtionalDetailsJson.put("einvoice_data", eInvoiceData);
+			}
+			if (StringUtils.isNotBlank(lAddtionalDetailsJson.toString()))
+				lShipment.add(lAddtionalDetailsJson.toString());
+			else
+				lShipment.add("");
+			pShipment.setAdditionalDetails(lAddtionalDetailsJson.toString());
+			int shipmentNumber = lmDataAccessObject.executeUpdateWithAutoGeneratedKeys(lStrInsertShipment, lShipment);
+			if(shipmentNumber == 0)
+			{
+				throw new SystemException("911","");
+			}
+
+			pShipment.setNumber(String.valueOf(shipmentNumber));
+			// add GemInvoiceNo start
+			String lGemInvoiceNumber = "GEM-" + String.valueOf(shipmentNumber);
+			pShipment.setGemInvoiceNo(lGemInvoiceNumber);
+			// add GemInvoiceNo end
+			pShipment.setEncryptedShipmentNumber(EncryptionUtility.doBase64Encode(
+					AESUtility.doEncrypt(String.valueOf(shipmentNumber), ConfigReader.getProperty("FMT_SECRET_KEY"))));
+			List<List> lShipmentItems = new ArrayList<List>();
+			List lShipmentItem = null;
+			
+			//GEMFMT-1787
+			String lEmptyJson = JSONUtility.getEmptyJSONObject().toString();
+			for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
+				lShipmentItem = new ArrayList();
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getOrder_item_id());
+				lShipmentItem.add(shipmentNumber);
+				if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getHSNCode())) {
+					lShipmentItem.add(pShipment.getShipment_items().get(i).getHSNCode());
+				} else if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getAdditionalDetails())) {
+					String lHsnCode = (new JSONObject(pShipment.getShipment_items().get(i).getAdditionalDetails())).optString("product_hsn_code");
+					pShipment.getShipment_items().get(i).setHSNCode(lHsnCode);
+					lShipmentItem.add(lHsnCode);
+				} else {
+					lShipmentItem.add("");
+				}
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getCGST());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_sgst().add(pShipment.getShipment_items().get(i).getB_igst())
+						.add(pShipment.getShipment_items().get(i).getB_utgst()));
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_sgst());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_igst());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_utgst());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getTotalGST());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getCESS());
+				if(pShipment.getShipment_items().get(i).getFreight() == null)
+				{
+					lShipmentItem.add(0.0);
+					lShipmentItem.add("INR");
+				}
+				else
+				{
+					lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getValue());
+					lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getCurrency()); 
+				}
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getUnitPrice().getValue());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getUnitPrice().getCurrency());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getUnit());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getTotalPrice().getValue());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getTotalPrice().getCurrency());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getQuantity());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getDispatchedQty());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getReceivedQty());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getAcceptedQty());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getRejectedQty());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getRemarks());
+				lShipmentItem.add(StringUtils.getDateAsString(pShipment.getShipment_items().get(i).getExpected_delivery_date()));
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getOffering_type());
+				
+				if(pShipment.getShipment_items().get(i).isFrieght_intensive())
+				{
+					lShipmentItem.add("Y");
+				}
+				else
+				{
+					lShipmentItem.add("N");
+				}
+				
+				BigDecimal itemfreightGST = pShipment.getShipment_items().get(i).getFreight().getCGST().add(pShipment.getShipment_items().get(i).getFreight().getSGST_UGST_IGST());
+				BigDecimal itemFreightTotalTax = itemfreightGST.add(pShipment.getShipment_items().get(i).getFreight().getCESS());
+				BigDecimal itemFreightTotalValue = itemFreightTotalTax.add(pShipment.getShipment_items().get(i).getFreight().getValue());
+				
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getCGST());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getSGST().add(pShipment.getShipment_items().get(i).getFreight().getIGST())
+						.add(pShipment.getShipment_items().get(i).getFreight().getUTGST()));
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getSGST());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getIGST());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getUTGST());
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getCESS());
+				lShipmentItem.add(itemfreightGST);
+				
+				lShipmentItem.add(itemFreightTotalValue);
+				lShipmentItem.add(StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getDeliverySlotId())
+						? pShipment.getShipment_items().get(i).getDeliverySlotId()
+						: null);
+				JSONObject lAdditionalDetails = new JSONObject(
+						pShipment.getShipment_items().get(i).getAdditionalDetails());
+				if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath()))
+					lAdditionalDetails.put("pvc_document_path",
+							pShipment.getShipment_items().get(i).getPvcDocumentPath());
+				if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentName()))
+					lAdditionalDetails.put("pvc_document_name",
+							pShipment.getShipment_items().get(i).getPvcDocumentName());
+				if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getSvcDocumentPath()))
+					lAdditionalDetails.put("svc_document_path",
+							pShipment.getShipment_items().get(i).getSvcDocumentPath());
+				if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getSvcDocumentName()))
+					lAdditionalDetails.put("svc_document_name",
+							pShipment.getShipment_items().get(i).getSvcDocumentName());
+				pShipment.getShipment_items().get(i).setAdditionalDetails(lAdditionalDetails.toString());
+				lShipmentItem.add(lAdditionalDetails.toString());
+				//GEMFMT-1787
+				lShipmentItem.add(lEmptyJson);
+				lShipmentItems.add(lShipmentItem);
+			}
+
+			int[] updateShipmentItem = lmDataAccessObject.batchExecution(lStrInsertShipmentItem, lShipmentItems);
+			for(int k : updateShipmentItem)
+			{
+				if(k == 0)
+				{
+					throw new SystemException("912","");
+				}
+			}
+		} catch( JSONException e) {
+			
+		} catch (SystemException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		return lResponse;
+	}	
 }
