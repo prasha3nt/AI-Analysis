@@ -5233,19 +5233,15 @@ public class ShipmentServiceImpl implements IShipmentService {
 							JSONArray lShipments = lConsignee.getJSONArray("shipments");
 							for(int j=0; j < lShipments.length(); j++) {
 								JSONObject lShipmentJson = lShipments.getJSONObject(j);
-								if(lShipmentJson.has("shipment_number") && !lShipmentJson.isNull("shipment_number") && !lShipmentJson.getString("shipment_number").isEmpty()) {
-									// Invoice is raised, PRC or CRAC is to be done.
-									if(lShipmentJson.has("prc_id") && !lShipmentJson.isNull("prc_id") && !lShipmentJson.getString("prc_id").isEmpty()) {
-										// Method for performing PRC.
-										this.bulkUploadPRC(lShipmentJson, lConsignee.getString("post_id"), lConsignee.getString("arx_id"));
-									}
-									if(lShipmentJson.has("crac_id") && !lShipmentJson.isNull("crac_id") && !lShipmentJson.getString("crac_id").isEmpty()) {
-										this.bulkUploadCRAC(lShipmentJson, lConsignee.getString("post_id"), lConsignee.getString("arx_id"));
-									}
-								} else {
-									// Dummy invoice is to be created.
-									Shipment lShipment = this.createDummyInvoiceParams(lShipmentJson, lConsignee.getString("post_id"), lConsignee.getString("arx_id"));
-									lResponse = this.createDummyInvoice(lShipment);
+								if(!lShipmentJson.has("shipment_number") && lShipmentJson.isNull("shipment_number") && !lShipmentJson.getString("shipment_number").isEmpty()) {
+									lResponse = this.createDummyInvoice( this.getShipmentObject(lRequest, lRequest.getString("contract_number"), lConsignee.getString("post_id")) );
+								}
+								if(lShipmentJson.has("prc_id") && !lShipmentJson.isNull("prc_id") && !lShipmentJson.getString("prc_id").isEmpty()) {
+									// Method for performing PRC.
+									this.shipmentReceived( this.getShipmentObject(lRequest, lRequest.getString("contract_number"), lConsignee.getString("post_id")) );
+								}
+								if(lShipmentJson.has("crac_id") && !lShipmentJson.isNull("crac_id") && !lShipmentJson.getString("crac_id").isEmpty()) {
+									this.shipmentAccepted( this.getShipmentObject(lRequest, lRequest.getString("contract_number"), lConsignee.getString("post_id")) );
 								}
 							}
 						}
@@ -5274,94 +5270,81 @@ public class ShipmentServiceImpl implements IShipmentService {
 	}
 	/* END changes for GEMFMT-2234 */
 	
-	private JSONObject bulkUploadPRC(JSONObject pRequest, String pPostId, String pArxId) throws SystemException {
-		//TODO		
+	private Shipment getShipmentObject( JSONObject pRequest, String pContractNumber, String pPostId) {
+		Shipment lShipment = null;
+		JSONObject lShipmentJson = new JSONObject();
 		try {
-			JSONObject lPrcJson = new JSONObject(); //Obj for store PRC req
-			JSONArray lShipmetItemMkp = pRequest.getJSONArray("shipment_items"); //Get value from MKP json
-			JSONArray lShipmetItemPrc = new JSONArray(); // Store data for PRC req
-			
-			for(int i=0; i < lShipmetItemMkp.length(); i++) {
-				JSONObject lShipmentPrcMkp = new JSONObject(); //Get data from MKP json ShipmentItem array.
-				JSONObject lShipment = lShipmetItemMkp.getJSONObject(i);
-				lShipmentPrcMkp.put("order_item_id", lShipment.getString("order_item_id"));				 
-				lShipmentPrcMkp.put("receivedQty",lShipment.getString("receivedQty"));	
-				lShipmetItemPrc.put(lShipmentPrcMkp);
+			lShipmentJson.put("order_number", pContractNumber);
+			lShipmentJson.put("post_id", pPostId);
+			if(pRequest.has("shipment_number")) {
+				lShipmentJson.put("number", pRequest.getString("shipment_number"));
+				if(pRequest.has("prc_id")) {
+					lShipmentJson.put("prc_id", pRequest.getString("prc_id"));
+				}
+				if(pRequest.has("crac_id")) {
+					lShipmentJson.put("crac_id", pRequest.getString("crac_id"));
+					lShipmentJson.put("crac_doc_url", pRequest.has("crac_doc_url") ? pRequest.getString("crac_doc_url") : "");
+					lShipmentJson.put("verification_date", pRequest.has("acceptance_date") ? pRequest.getString("acceptance_date") : "");
+				}
+				lShipmentJson.put("receivedDateTime", pRequest.has("received_date") ? pRequest.getString("received_date") : "");
+				lShipmentJson.put("mkp_shipment_id", pRequest.has("mkp_shipment_id") ? pRequest.getString("mkp_shipment_id") : "");
+			}else {
+				lShipmentJson.put("sellerInvoiceNo", pRequest.getString("seller_invoice_number"));
+				lShipmentJson.put("invoiceDate", pRequest.has("invoice_date") ? pRequest.getString("invoice_date") : "");
+				JSONObject lTotal = new JSONObject();
+				lTotal.put("value", pRequest.getString("total_value"));
+				lTotal.put("currency", "INR");
+				lShipmentJson.put("total", lTotal);
+				lShipmentJson.put("paymentType", pRequest.has("payment_type") ? pRequest.getString("payment_type") : "");
+				lShipmentJson.put("supplyType", pRequest.has("supply_type") ? pRequest.getString("supply_type") : "");
 			}
-			
-			lPrcJson.put("post_id",pRequest.getString("pPostId"));	
-			lPrcJson.put("number", pRequest.getString("shipment_number"));
-			lPrcJson.put("receivedDateTime", pRequest.getString("received_date"));
-			lPrcJson.put("prc_id", pRequest.getString("prc_id"));	
-			lPrcJson.put("mkp_shipment_id", pRequest.getString("mkp_shipment_id"));
-			lPrcJson.put("shipment_items", lShipmetItemPrc);
-			
-//			Calling existing PRC API.
-			Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(lPrcJson.toString(), Shipment.class);
-			this.shipmentReceived(lShipment);
-			
-			
-			
-			
-		} catch (JSONException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		return pRequest;
-	}
-	
-	private JSONObject bulkUploadCRAC(JSONObject pRequest, String pPostId, String pArxId) {
-		JSONObject lCracRequest = new JSONObject();
-		JSONObject lResponse = new JSONObject();
-		try {
-			lCracRequest.put("number", pRequest.getString("shipment_number"));
-			lCracRequest.put("post_id", pPostId);
-			lCracRequest.put("crac_id", pRequest.getString("crac_id"));
-			lCracRequest.put("crac_doc_url", pRequest.has("crac_doc_url") ? pRequest.getString("crac_doc_url") : "");
-			lCracRequest.put("verification_date", pRequest.has("acceptance_date") ? pRequest.getString("acceptance_date") : "");
-			lCracRequest.put("receivedDateTime", pRequest.has("received_date") ? pRequest.getString("received_date") : "");
-			lCracRequest.put("mkp_shipment_id", pRequest.has("mkp_shipment_id") ? pRequest.getString("mkp_shipment_id") : "");
-			
-			JSONArray lCracShipmentItems = new JSONArray();
+			JSONArray lShipmentItemsJson = new JSONArray();
 			JSONArray lShipmentItems = pRequest.getJSONArray("shipment_items");
 			for(int i = 0; i < lShipmentItems.length(); i++) {
 				JSONObject lShipmentItem = lShipmentItems.getJSONObject(i);
-				JSONObject lCracShipmentItem = new JSONObject();
-				lCracShipmentItem.put("order_item_id", lShipmentItem.getString("order_item_id"));
-				lCracShipmentItem.put("acceptedQty", Integer.parseInt(lShipmentItem.getString("accepted_qty")));
-				lCracShipmentItem.put("rejectedQty", Integer.parseInt(lShipmentItem.getString("rejected_qty")));
-				lCracShipmentItem.put("receivedQty", Integer.parseInt(lShipmentItem.getString("received_qty")));
-				lCracShipmentItem.put("reason", lShipmentItem.has("reason") ? lShipmentItem.getString("reason") : "bulk upload crac");
-				lCracShipmentItem.put("inspected_by", lShipmentItem.has("inspected_by") ? lShipmentItem.getString("inspected_by") : "");
-				lCracShipmentItem.put("agency_name", lShipmentItem.has("agency_name") ? lShipmentItem.getString("agency_name") : "");
-				lCracShipmentItem.put("inspection_cert_no", lShipmentItem.has("inspection_cert_no") ? lShipmentItem.getString("inspection_cert_no") : "");
-				lCracShipmentItem.put("date_of_inspection", lShipmentItem.has("date_of_inspection") ? lShipmentItem.getString("date_of_inspection") : "");
-				lCracShipmentItems.put(lCracShipmentItem);
+				JSONObject lShipmentItemJson = new JSONObject();
+				lShipmentItemJson.put("order_item_id", lShipmentItem.getString("order_item_id"));
+				if(pRequest.has("shipment_number")) {
+					if(pRequest.has("crac_id")) {
+						if(lShipmentItem.has("received_qty") && !lShipmentItem.has("prc_id")) {
+							lShipmentItemJson.put("receivedQty", Integer.parseInt(lShipmentItem.getString("received_qty")));
+						}
+						lShipmentItemJson.put("acceptedQty", Integer.parseInt(lShipmentItem.getString("accepted_qty")));
+						lShipmentItemJson.put("rejectedQty", Integer.parseInt(lShipmentItem.getString("rejected_qty")));
+						lShipmentItemJson.put("reason", lShipmentItem.has("reason") ? lShipmentItem.getString("reason") : "bulk upload crac");
+						lShipmentItemJson.put("inspected_by", lShipmentItem.has("inspected_by") ? lShipmentItem.getString("inspected_by") : "");
+						lShipmentItemJson.put("agency_name", lShipmentItem.has("agency_name") ? lShipmentItem.getString("agency_name") : "");
+						lShipmentItemJson.put("inspection_cert_no", lShipmentItem.has("inspection_cert_no") ? lShipmentItem.getString("inspection_cert_no") : "");
+						lShipmentItemJson.put("date_of_inspection", lShipmentItem.has("date_of_inspection") ? lShipmentItem.getString("date_of_inspection") : "");
+					}
+					if(pRequest.has("prc_id")) {
+						lShipmentItemJson.put("receivedQty", Integer.parseInt(lShipmentItem.getString("received_qty")));
+					}
+				} else {
+					lShipmentItemJson.put("deliverySlotId", lShipmentItem.has("slot_id") ? lShipmentItem.getString("slot_id") : "");
+					lShipmentItemJson.put("receivedQty", Integer.parseInt(lShipmentItem.getString("received_qty")));
+					JSONObject lAdditionalDetails = new JSONObject();
+					lAdditionalDetails.put("taxable_amount", Float.parseFloat(lShipmentItem.getString("taxable_amount")));
+					lAdditionalDetails.put("tax_rate", Integer.parseInt(lShipmentItem.getString("tax_rate")));
+					lAdditionalDetails.put("cess_amount", Float.parseFloat(lShipmentItem.getString("cess_amount")));
+					lShipmentItemJson.put("additionalDetails", lAdditionalDetails);
+					JSONObject lUnitPrice = new JSONObject();
+					lUnitPrice.put("value", lShipmentItem.getString("unit_price"));
+					lUnitPrice.put("currency", lShipmentItem.getString("INR"));
+					lShipmentItemJson.put("unitPrice", lUnitPrice);
+					lShipmentItemJson.put("freight", lShipmentItem.getJSONObject("freight"));
+				}
+				lShipmentItemsJson.put(lShipmentItemJson);
 			}
-			lCracRequest.put("shipment_items", lCracShipmentItems);
-			
-			Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(lCracRequest.toString(), Shipment.class);
-			lResponse = this.shipmentAccepted(lShipment);
-			
+			lShipmentJson.put("shipment_items", lShipmentItemsJson);
+			lShipment = (Shipment) StringUtils.convertJsonToEntity(lShipmentJson.toString(), Shipment.class);
 		} catch (JSONException e) {
-			LOGGER.fatal("JSONException ShipmentServiceImpl bulkUploadCRAC ", e);
-		} catch (SystemException sysEx) {
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, sysEx.getMessage());
-			} catch (JSONException e) {
-				LOGGER.fatal("JSONException in ShipmentServiceImpl bulkUploadByBuyer ", e);
-			}
-			LOGGER.fatal("SystemException in ShipmentServiceImpl bulkUploadByBuyer :: ", sysEx);
-			sysEx.printStackTrace();
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (SystemException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
 		}
-		
-		return lResponse;
-	}
-	
-	private Shipment createDummyInvoiceParams( JSONObject pShipment, String pPostId, String pArxId ) {
-		
-		Shipment lShipment = new Shipment();
 		return lShipment;
 	}
 	
