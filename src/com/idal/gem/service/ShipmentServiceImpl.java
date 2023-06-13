@@ -5233,16 +5233,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 							JSONArray lShipments = lConsignee.getJSONArray("shipments");
 							for(int j=0; j < lShipments.length(); j++) {
 								JSONObject lShipmentJson = lShipments.getJSONObject(j);
-								if(!lShipmentJson.has("shipment_number") && lShipmentJson.isNull("shipment_number") && !lShipmentJson.getString("shipment_number").isEmpty()) {
-									lResponse = this.createDummyInvoice( this.getShipmentObject(lRequest, lRequest.getString("contract_number"), lConsignee.getString("post_id")) );
-								}
-								if(lShipmentJson.has("prc_id") && !lShipmentJson.isNull("prc_id") && !lShipmentJson.getString("prc_id").isEmpty()) {
-									// Method for performing PRC.
-									this.shipmentReceived( this.getShipmentObject(lRequest, lRequest.getString("contract_number"), lConsignee.getString("post_id")) );
-								}
-								if(lShipmentJson.has("crac_id") && !lShipmentJson.isNull("crac_id") && !lShipmentJson.getString("crac_id").isEmpty()) {
-									this.shipmentAccepted( this.getShipmentObject(lRequest, lRequest.getString("contract_number"), lConsignee.getString("post_id")) );
-								}
+								if(!lShipmentJson.has("shipment_number") && lShipmentJson.isNull("shipment_number") && !lShipmentJson.getString("shipment_number").isEmpty())
+									lResponse = this.createDummyInvoice( this.getShipmentObject(lShipmentJson, lRequest.getString("contract_number"), lConsignee.getString("post_id")) );
+								if(lShipmentJson.has("prc_id") && !lShipmentJson.isNull("prc_id") && !lShipmentJson.getString("prc_id").isEmpty()) 
+									this.shipmentReceived( this.getShipmentObject(lShipmentJson, lRequest.getString("contract_number"), lConsignee.getString("post_id")) );
+								if(lShipmentJson.has("crac_id") && !lShipmentJson.isNull("crac_id") && !lShipmentJson.getString("crac_id").isEmpty())
+									this.shipmentAccepted( this.getShipmentObject(lShipmentJson, lRequest.getString("contract_number"), lConsignee.getString("post_id")) );
 							}
 						}
 					}
