@@ -71,4 +71,8 @@ public interface IOrderServiceHelper {
 	public Response generatePaymentReceiptPDF(String contractNumber);
 	
 	public JSONObject servicePaymentStatus(String pOrderPaymentDetails) throws SystemException, JSONException;
+	
+	public JSONObject orderTransactionStatus(String pContractNumber) throws JSONException;
+	
+	public JSONObject transactionChargesPendingOrders(String pRequest) throws JSONException;
 }
