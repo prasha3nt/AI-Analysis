@@ -5233,7 +5233,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 							JSONArray lShipments = lConsignee.getJSONArray("shipments");
 							for(int j=0; j < lShipments.length(); j++) {
 								JSONObject lShipmentJson = lShipments.getJSONObject(j);
-								if(!lShipmentJson.has("shipment_number") && lShipmentJson.isNull("shipment_number") && !lShipmentJson.getString("shipment_number").isEmpty())
+								if(!lShipmentJson.has("shipment_number")  || lShipmentJson.isNull("shipment_number") || lShipmentJson.getString("shipment_number").isEmpty())
 									lResponse = this.createDummyInvoice( this.getShipmentObject(lShipmentJson, lRequest.getString("contract_number"), lConsignee.getString("post_id")) );
 								if(lShipmentJson.has("prc_id") && !lShipmentJson.isNull("prc_id") && !lShipmentJson.getString("prc_id").isEmpty()) 
 									this.shipmentReceived( this.getShipmentObject(lShipmentJson, lRequest.getString("contract_number"), lConsignee.getString("post_id")) );
