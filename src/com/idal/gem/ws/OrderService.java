@@ -41,10 +41,12 @@ import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IServicesService;
 import com.idal.gem.interfaces.IWorkflowEvent;
+import com.idal.gem.interfaces.IShipmentService;
 import com.idal.gem.service.EpbgServiceImpl;
 import com.idal.gem.service.OrderServiceHelperImpl;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.service.ServicesServiceImpl;
+import com.idal.gem.service.ShipmentServiceImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.ServiceUtil;
@@ -1812,6 +1814,37 @@ public class OrderService {
 		}
 		LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService:updateOrderPaymentStatus with response : %s",
 				lResponse.toString());
+		return lResponse.toString();
+	}
+	
+	@POST
+	@Path("/servicePaymentStatus")
+	public String servicePaymentStatus(String pServicePaymentDetails) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in servicePaymentStatus :: pServicePaymenttDetails :: %s", pServicePaymentDetails);			
+		JSONObject lResponse = new JSONObject();
+		if (pServicePaymentDetails != null) {
+			try {
+				IOrderServiceHelper lOrderServiceHelper =  new OrderServiceHelperImpl();
+				lResponse = lOrderServiceHelper.servicePaymentStatus(pServicePaymentDetails);
+			} catch (SystemException syex) {
+				LOGGER.fatal("SystemException in servicePaymentStatus :: ", syex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+				} catch (JSONException e) {
+					LOGGER.fatal("JSONException in servicePaymentStatus ",e);
+				}
+			} catch (Exception ex) {
+				LOGGER.fatal("Exception in Invoice Payment :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					LOGGER.fatal("JSONException in servicePaymentStatus ",e);
+				}
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving servicePaymentStatus :: lResponse :: %s", lResponse);
 		return lResponse.toString();
 	}
 }
