@@ -59,9 +59,9 @@ public class AutoCancelOrderPaymentTransaction extends HttpServlet{
 	public void autoCancelPaymentStatus() {
 		LoggerUtility.printDebugLog(LOGGER, "Starting Auto Cancellation for payment transactions older than 7 days");
 		StringBuilder lQuery = new StringBuilder();
-		String timeFrameParam = ConfigReader.getProperty("payment_transaction_time_cut_off");
-		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ?) and REQUEST_DATE >= date(NOW() - INTERVAL ");
-		lQuery.append(timeFrameParam);
+		String lTimeFrame = ConfigReader.getProperty("PAYMENT_AUTO_CANCEL_TIME_FRAME");
+		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ?) and REQUEST_DATE > date(NOW() - INTERVAL ");
+		lQuery.append(lTimeFrame);
 	    lQuery.append(")");
 	    List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add("Pending");
@@ -72,12 +72,14 @@ public class AutoCancelOrderPaymentTransaction extends HttpServlet{
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lmDataAccessObject.setConnection(lConnection);
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery.toString(), lQueryParam);
-			Object contractNumber;
+			String lContractNumber = null;
 			IOrderService lOrderService = new OrderServiceImpl();
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for(final HashMap<String, Object> lResultRow : lDataList) {
-					contractNumber = lResultRow.get("CONTRACT_NUMBER");	
-					lOrderService.cancelOrderPayment(contractNumber.toString());
+					if(lResultRow.containsKey("contract_number") && lResultRow.get("contract_number") != null) {
+						lContractNumber = lResultRow.get("CONTRACT_NUMBER").toString();
+						lOrderService.cancelOrderPayment(lContractNumber);
+					}
 				}
 			}
 			
