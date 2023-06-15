@@ -1694,6 +1694,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					}else {
 						lShipmentAdditionalDetails = new JSONObject();
 					}
+				lShipmentAdditionalDetails.put("payment_data", lPaymentData);
 				lDbShipment.setAdditionalDetails(lShipmentAdditionalDetails.toString());
 				lDbShipment.setWfAction("ShipmentPaid");
 				lResponse = shipmentService.updateAndRoute(lDbShipment);
@@ -1791,9 +1792,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				if (StringUtils.isNotEmpty(lSelectQueryResult) && lSelectQueryResult.get(0) != null) {
 					lResponse.put(LiteralConstants.IS_TRANSACTION_STATUS, true);
 					lResponse.put(LiteralConstants.CONTRACT_NUMBER, lContractNumber);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				}else {
 					lResponse.put(LiteralConstants.IS_TRANSACTION_STATUS, false);
 					lResponse.put(LiteralConstants.CONTRACT_NUMBER, lContractNumber);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
