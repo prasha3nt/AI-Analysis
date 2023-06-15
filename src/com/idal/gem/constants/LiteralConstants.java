@@ -94,6 +94,9 @@ public class LiteralConstants {
 	public static final String ORDER_NO= "ORDER_NO";
 	//GEMFMT-2627
 	public static final String NA = "NA";
+	public static final String IS_TRANSACTION_STATUS = "is_transaction_status";
+	public static final String ORDER_CREATION_DATE= "order_creation_date";
+	public static final String MISSING_OR_INVALID_DATE= "Missing/Invalid date";
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
 	  }
