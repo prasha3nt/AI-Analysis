@@ -377,6 +377,15 @@ public class DateUtility {
 		return lYear.length() == 4;
 	}
 
+	public static boolean isValidDate(String pInput, String pFormat) {
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern(pFormat);
+        try {
+            LocalDate.parse(pInput, dateFormatter);
+        } catch(DateTimeParseException e) {
+            return false;
+        }
+        return true;
+    }
 	public static void main(String... strings) {
 		Date pDate = new Date();
 		System.out.println(getWeekStartDate(pDate));
@@ -388,4 +397,5 @@ public class DateUtility {
 		System.out.println(getEndDateByUnit(pDate, "Month"));
 		System.out.println(getEndDateByDuration(pDate, new Duration("month", 2), true));
 	}
+	
 }

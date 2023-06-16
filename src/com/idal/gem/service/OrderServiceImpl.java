@@ -1865,6 +1865,7 @@ public class OrderServiceImpl implements IOrderService {
 		HashMap<String, Shipment> lShipments = new HashMap<>();
 		HashMap<String, ShipmentItem> lShipmentItems = new HashMap<>();
 		HashMap<String, OrderAmendmentDetails> lOrderAmendmentDetailsMap = this.getOrderAmendmentDetails(pOrderId);
+		String lFmtSecretKey = ConfigReader.getProperty("FMT_SECRET_KEY");
 		LocalDate lCurrentDate = LocalDate.now();
 		LinkedHashMap<String, OrderDeliverySlotDetails> lDeliverySlotDetails = this.getOrderDeliverySlots(pOrderId,
 				lCurrentDate);
@@ -2062,11 +2063,17 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setSeller(lSeller);
 
 					Buyer lBuyer = new Buyer();
-					lBuyer.setArxUserId(lResultSet.getString("buyer_arx_user_id"));
+					if (!StringUtils.isEmpty(lResultSet.getString("buyer_arx_user_id"))) {
+						lBuyer.setArxUserId(EncryptionUtility.doBase64Encode(
+								AESUtility.doEncrypt((lResultSet.getString("buyer_arx_user_id")), lFmtSecretKey)));
+					}
 					lBuyer.setPostId(lResultSet.getString("buyer_post_id"));
 					lBuyer.setName(lResultSet.getString("buyer_name"));
 					lBuyer.setNickName(lResultSet.getString("buyer_nickName"));
-					lBuyer.setMobile(lResultSet.getString("buyer_phone_number"));
+					if (!StringUtils.isEmpty(lResultSet.getString("buyer_phone_number"))) {
+						lBuyer.setMobile(EncryptionUtility.doBase64Encode(
+								AESUtility.doEncrypt((lResultSet.getString("buyer_phone_number")), lFmtSecretKey)));
+					}
 					lBuyer.setZip(lResultSet.getString("buyer_zip"));
 					lBuyer.setEmail(lResultSet.getString("buyer_email"));
 					lBuyer.setLandline(lResultSet.getString("buyer_landline"));
@@ -3408,6 +3415,7 @@ public class OrderServiceImpl implements IOrderService {
 		List<Order> lListOrders = new ArrayList<>();
 		LinkedHashMap<String, Order> lOrders = new LinkedHashMap<>();
 		HashMap<String, OrderItem> lOrderItems = new HashMap<>();
+		String lFmtSecretKey = ConfigReader.getProperty("FMT_SECRET_KEY");
 		StringBuilder lStrBuilderQuery = new StringBuilder();
 		try {
 			lStrBuilderQuery.append(
@@ -3550,11 +3558,17 @@ public class OrderServiceImpl implements IOrderService {
 
 					Buyer lBuyer = new Buyer();
 					lBuyer.setBuyerParentId(lResultSet.getString("buyer_parent_id"));
-					lBuyer.setArxUserId(lResultSet.getString("buyer_arx_user_id"));
+					if (!StringUtils.isEmpty(lResultSet.getString("buyer_arx_user_id"))) {
+						lBuyer.setArxUserId(EncryptionUtility.doBase64Encode(
+								AESUtility.doEncrypt((lResultSet.getString("buyer_arx_user_id")), lFmtSecretKey)));
+					}
 					lBuyer.setPostId(lResultSet.getString("buyer_post_id"));
 					lBuyer.setName(lResultSet.getString("buyer_name"));
 					lBuyer.setNickName(lResultSet.getString("buyer_nickName"));
-					lBuyer.setMobile(lResultSet.getString("buyer_phone_number"));
+					if (!StringUtils.isEmpty(lResultSet.getString("buyer_phone_number"))) {
+						lBuyer.setMobile(EncryptionUtility.doBase64Encode(
+								AESUtility.doEncrypt((lResultSet.getString("buyer_phone_number")), lFmtSecretKey)));
+					}
 					lBuyer.setZip(lResultSet.getString("buyer_zip"));
 					lBuyer.setEmail(lResultSet.getString("buyer_email"));
 					lBuyer.setLandline(lResultSet.getString("buyer_landline"));
@@ -8829,14 +8843,11 @@ public class OrderServiceImpl implements IOrderService {
 				String lPaymentId = lOrder.getPaymentId();
 				JSONObject lPayloadData = getPaymentTransaction(lPaymentId);
 				String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
-				;
-				if (LOGGER.isDebugEnabled())
-					LOGGER.debug("Payment Status request" + lPayloadData.toString());
+				LoggerUtility.printDebugLog(LOGGER, "Payment Status request %s", lPayloadData);
 
 				String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lPayloadData.toString(),
 						WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
-				if (LOGGER.isDebugEnabled())
-					LOGGER.debug("Payment Status response2" + lPaymentResponse);
+				LoggerUtility.printDebugLog(LOGGER, "Payment Status response2 %s", lPaymentResponse);
 
 				JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
 				String lStrOrderCancelStatus = lJsonPaymentResponse.getString("order_cancel_status");

@@ -106,7 +106,13 @@ public class LiteralConstants {
 	public static final String JSON_EXCEPTION_IN_SHIPMENT_DISPATCH = "JSONException in ShipmentService shipmentDispatch ";
 	public static final String JSON_EXCEPTION = "JSONException : ";
 	public static final String ERROR_IN_ROUTING = "Error in rounting ";
-
+	public static final String IS_TRANSACTION_STATUS = "is_transaction_status";
+	public static final String ORDER_CREATION_DATE= "order_creation_date";
+	public static final String MISSING_OR_INVALID_DATE= "Missing/Invalid date";
+	public static final String PAYMENT_DATE= "payment_date";
+	public static final String ORDER_PAID_AMOUNT= "order_paid_amount";
+	public static final String INVOICE_PAID_AMOUNT= "invoice_paid_amount";
+	
 	private LiteralConstants() {
 
 	}

@@ -1096,9 +1096,9 @@ public class EpbgServiceImpl implements IEpbgService {
 
 	// ------------------------------------- Bid EPBG Transaction
 	// ----------------------------------------------
-	public JSONObject bidEpbgIntimitation(String lContractNumber) {
+	public JSONObject bidEpbgIntimitation(String pContractNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in bidEpbgIntimitation with contract_number  :: %s",
-				lContractNumber);
+				pContractNumber);
 		TransactionManager transactionManager = new TransactionManager();
 
 		OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
@@ -1109,9 +1109,9 @@ public class EpbgServiceImpl implements IEpbgService {
 		Date lCurrentDate = new Date();
 		FileOutputStream lFileOutputStream = null;
 		try {
-			String contractNumber=AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lContractNumber), 
+			String lContractNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pContractNumber), 
 					ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
-			Order lOrder = orderServiceImpl.getOrder(contractNumber);
+			Order lOrder = orderServiceImpl.getOrder(lContractNumber);
 			if (lOrder != null
 					&& (lOrder.getIsBidEpbgEnable().equalsIgnoreCase(WorkflowConstants.BID_EPBG_VERIFIED_STATUS)
 							|| lOrder.getIsBidEpbgEnable()
@@ -1123,8 +1123,8 @@ public class EpbgServiceImpl implements IEpbgService {
 			// Validation for existing order.
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			String validateQuery = "select contract_number from `bid_epbg_transaction` where contract_number = ?";
-			List<Object> validateQueryParams = new ArrayList<Object>();
-			validateQueryParams.add(contractNumber);
+			List<Object> validateQueryParams = new ArrayList<>();
+			validateQueryParams.add(lContractNumber);
 			List<HashMap<String, Object>> totalOrderNumber = lmDataAccessObject.fetchValues(validateQuery,
 					validateQueryParams);
 			if (totalOrderNumber != null) {
@@ -1161,22 +1161,20 @@ public class EpbgServiceImpl implements IEpbgService {
 
 							requestData.put("client_authtoken", clintAuthToken);
 							requestData.put("client_passkey", clintPassKey);
-							requestData.put("contract_number", contractNumber);
+							requestData.put("contract_number", lContractNumber);
 							requestData.put("contract_amount", orderTotalAmount);
 							requestData.put("contract_statdate", contractStartDate);
 							requestData.put("seller_info", sellerInfo.toString());
 							requestData.put("buyer_info", buyerInfo.toString());
 							requestData.put("bid_number", bidNumber);
 
-							if (LOGGER.isDebugEnabled()) {
-								LOGGER.fatal("Request For Bid EPBG to bidplus syatem :: " + requestData.toString());
-							}
-
+							LoggerUtility.printDebugLog(LOGGER, "Request For Bid EPBG to bidplus system :: %s", requestData);
 							String response = WebServiceUtil.getResponse(url, requestData.toString(),
 									WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON,
 									WorkflowConstants.REQUEST_TYPE_POST);
 
 							if (response != null) {
+								LoggerUtility.printDebugLog(LOGGER, "Request For Bid EPBG to bidplus response :: %s", response);
 								JSONObject responseObject = new JSONObject(response);
 								if (responseObject != null) {
 									if (responseObject.has("response_status") && responseObject.get("response_status")
@@ -1228,7 +1226,7 @@ public class EpbgServiceImpl implements IEpbgService {
 
 												List queryParams = new ArrayList<>();
 												queryParams.add(transactionNumber);
-												queryParams.add(contractNumber);
+												queryParams.add(lContractNumber);
 												queryParams.add(bidNumber);
 												queryParams.add(orderTotalAmount);
 												queryParams.add(epbgPercentage);

@@ -92,7 +92,11 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 
 	public void verifyPaymentStatus() {
 		LoggerUtility.printDebugLog(LOGGER, "Starting verify order  transaction status");
-		String lStrQuery = "select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ?) AND REQUEST_DATE <= now() - INTERVAL 10 MINUTE";
+		StringBuilder lQuery = new StringBuilder();
+		String ltimeFrame = ConfigReader.getProperty("PAYMENT_AUTO_CANCEL_TIME_FRAME");
+		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ?) AND REQUEST_DATE <= now() - INTERVAL 10 MINUTE and REQUEST_DATE >= date(NOW() - INTERVAL ");
+		lQuery.append(ltimeFrame);
+		lQuery.append(")");
 		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add(WorkflowConstants.PENDING_1);
 		lQueryParam.add("New");
@@ -104,7 +108,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		try {
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lmDataAccessObject.setConnection(lConnection);
-			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery, lQueryParam);
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery.toString(), lQueryParam);
 			if (StringUtils.isNotEmpty(lDataList)) {
 				this.updateOrderPaymentTransactionStatus(lDataList, lmDataAccessObject);
 				for (HashMap<String, Object> lRow : lDataList) {
