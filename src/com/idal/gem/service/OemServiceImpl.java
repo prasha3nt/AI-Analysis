@@ -15,7 +15,10 @@ import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.Month;
 import java.time.ZoneId;
+import java.time.temporal.IsoFields;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -105,6 +108,9 @@ public class OemServiceImpl implements IOemService {
 
 			final JSONObject lValidatedJson = this.validateGetOemSubscriptionDetailsJson(pInputDetails);
 			boolean lIsTdsCertificateUploaded = true;
+			boolean lUploadTdsAlert = false;
+			boolean lOemSuspensionAlert = false;
+			LocalDate lOemSuspensionStartDate = null;
 			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
 				// GEMFMT-1943
 				JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
@@ -115,14 +121,35 @@ public class OemServiceImpl implements IOemService {
 					final List<String> lInputParam = new ArrayList<>();
 					lInputParam.add(lArxSellerId);
 					lInputParam.add(LiteralConstants.SUCCESS);
-					lInputParam.add(OEM_TDS_CUTOFF);
 					lInputParam.add("Y");
 					final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 					final List<HashMap<String, Object>> lResultList = lmDataAccessObject.fetchValues(lSelectInvoiceNum,
 							lInputParam);
 					lIsTdsCertificateUploaded = !(StringUtils.isNotEmpty(lResultList) && lResultList.get(0) != null);
-
 					lResponse = this.fetchOemDetailsByArxSellerId(lArxSellerId, lmDataAccessObject);
+					//START Changes for GEMFMT-2118
+					if(!lIsTdsCertificateUploaded)
+					{
+						final LocalDate currentDate = LocalDate.now();
+						final String lSubsciptionStartDateStr = lResponse.getJSONObject(LiteralConstants.DATA).optString(LiteralConstants.SUBSCRIPTION_START_DATE);
+						if(lSubsciptionStartDateStr != null && !lSubsciptionStartDateStr.isEmpty()) {
+							final int indexOfT = lSubsciptionStartDateStr.indexOf("T");
+							final LocalDate lSubsciptionStartDate = LocalDate.parse(lSubsciptionStartDateStr.substring(0, indexOfT));
+							final int lQuarter = lSubsciptionStartDate.get(IsoFields.QUARTER_OF_YEAR);
+							final Month lMonth = Month.of((lQuarter+1)*3);
+							final Month lFirstMonthOfQtr = lMonth.firstMonthOfQuarter();
+							final LocalDate lTdsAlertStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(44);
+							lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(59);
+							
+							if(currentDate.isAfter(lTdsAlertStartDate)) {
+								lUploadTdsAlert = true;
+							}
+							if(currentDate.isAfter(lOemSuspensionStartDate)) {
+								lOemSuspensionAlert = true;
+							}
+						}
+					}
+					//END Changes for GEMFMT-2118 
 					lResponse.put("meta", lValidatedJson.getJSONObject("meta"));
 
 				}
@@ -130,6 +157,10 @@ public class OemServiceImpl implements IOemService {
 				lResponse = lValidatedJson;
 			}
 			lResponse.put("prevoius_tds_certificate_uploaded", lIsTdsCertificateUploaded);
+			lResponse.getJSONObject(LiteralConstants.DATA).put("upload_tds_alert", lUploadTdsAlert);
+			lResponse.getJSONObject(LiteralConstants.DATA).put("oem_suspension_alert", lOemSuspensionAlert);
+			if(lOemSuspensionStartDate != null)
+				lResponse.getJSONObject(LiteralConstants.DATA).put("oem_suspension_date", lOemSuspensionStartDate.toString());
 		} catch (JSONException | SystemException e) {
 			LOGGER.fatal("Exception in getOemSubscriptionDetails : ", e);
 			try {
@@ -196,6 +227,7 @@ public class OemServiceImpl implements IOemService {
 						&& (lDataMap.get(LiteralConstants.TDS_CERTIFICATE_PATH)) == null);
 				lDataJson.put("upload_tds_popup", lUploadTdsCertificatePopup);
 			}
+			
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 		} else {
 			lDataJson.put(IS_DATA_ALREADY_EXIST, isDataAlreadyExist);
@@ -275,13 +307,14 @@ public class OemServiceImpl implements IOemService {
 	public JSONObject getTaxPercentageBySubscription(String pInputDetails) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getTaxPercentageBySubscription : pInputDetails : %s",
 				pInputDetails);
-
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lValidatedJson = this.validateGetTaxPercentageBySubscriptionJson(pInputDetails);
+			BigDecimal lTdsPercentage = new BigDecimal(ConfigReader.getProperty("TDS_PERCENTAGE"));
 			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
 				JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
 				JSONObject lOemDetails = this.getOemSubscriptionDetails(pInputDetails);
+				String lTanNumber = lRequestJson.optString("tanNo", null);
 				if (JSONUtility.isSuccessResponse(lOemDetails)) {
 					if (!lOemDetails.getJSONObject("data").getBoolean(IS_DATA_ALREADY_EXIST)
 							|| lOemDetails.getJSONObject("data").optBoolean("renew")) {
@@ -293,9 +326,14 @@ public class OemServiceImpl implements IOemService {
 						String lSubscriptionValueStr = lSubscriptions.subscriptionValue;
 						String lSubscriptionsName = lSubscriptions.subscriptionName;
 						BigDecimal lAmount = new BigDecimal(lSubscriptionValueStr);
-						BigDecimal lTdsPercentage = new BigDecimal(ConfigReader.getProperty("TDS_PERCENTAGE"));
-						BigDecimal lTdsAmount = lAmount.multiply(lTdsPercentage).setScale(2,
-								BigDecimal.ROUND_HALF_EVEN);
+						BigDecimal lTdsAmount;
+						if(StringUtils.isNotBlank(lTanNumber)) {
+							lTdsAmount = lAmount.multiply(lTdsPercentage).setScale(2,
+									BigDecimal.ROUND_HALF_EVEN);
+						} else {
+							lTdsAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+						}
+						
 						if (StringUtils.isNotBlank(lState)
 								&& (lState.equalsIgnoreCase("Delhi") || lState.equalsIgnoreCase("New Delhi"))) {
 							lRuleType = "INTRASTATE";
@@ -366,7 +404,6 @@ public class OemServiceImpl implements IOemService {
 						List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject
 								.fetchValues(lPercentageQuery.toString(), lQueryParam);
 
-						BigDecimal lTdsPercentage = new BigDecimal(ConfigReader.getProperty("TDS_PERCENTAGE"));
 						BigDecimal lPercentageCharge = new BigDecimal(
 								lPercentageQueryResult.get(0).get(LiteralConstants.PERCENTAGE_CHARGE).toString());
 						BigDecimal lPercentageCGST = new BigDecimal(
@@ -412,6 +449,7 @@ public class OemServiceImpl implements IOemService {
 						lResponse.put(LiteralConstants.TRANSACTION_CESS, lCESS);
 						lResponse.put(LiteralConstants.TDS_AMOUNT, lTdsAmount);
 						lResponse.put("PERCENTAGE_TDS", lTdsPercentage);
+						lResponse.put("tanNo", lTanNumber);
 					}
 				} else {
 					lResponse = lOemDetails;
@@ -605,7 +643,7 @@ public class OemServiceImpl implements IOemService {
 				JSONObject lRequestData = new JSONObject();
 				JSONObject lAddressJson = lRequestedJson.getJSONObject("address");
 				JSONObject lTransactionChargeDetails = this.getTaxPercentageBySubscription(pInputDetails);
-
+				String lTanNumber = lTransactionChargeDetails.optString("tanNo", null);
 				String lClientId = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_ID");
 				String lClientToken = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_TOKEN");
 				String lBankIfscCode = ConfigReader.getProperty("GEM_BANK_ACCOUNT_IFSC");
@@ -710,15 +748,7 @@ public class OemServiceImpl implements IOemService {
 					lPayload.put("request_type", "OF");
 					lPayload.put("seller_name", lAddressJson.optString("name", ""));
 					lRequestData.put("payload", lPayload);
-
-					StringBuilder lInsertPaymentTransactionQuery = new StringBuilder(
-							"insert into oem_payment_transaction(");
-					lInsertPaymentTransactionQuery.append(
-							"payment_id, bill_number, oem_subscription_details_id, request_date, amount, buyer_id, cgst, sgst, igst, cess, amount_without_tax, ");
-					lInsertPaymentTransactionQuery.append(
-							"percentage_charge, percentage_cgst, percentage_sgst, percentage_igst, percentage_cess, transaction_status, ");
-					lInsertPaymentTransactionQuery.append(
-							"request_data, seller_address, tds_amount, financial_year) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+					String lInsertPaymentTransactionQuery = QueryHelper.getQueryByName("insert_oem_payment_transaction");
 					List lPaymentTransactionParamList = new ArrayList();
 					lPaymentTransactionParamList.add(lPaymentId);
 					lPaymentTransactionParamList.add(lBillNumber);
@@ -752,9 +782,9 @@ public class OemServiceImpl implements IOemService {
 					lPaymentTransactionParamList
 							.add(lTransactionChargeDetails.get(LiteralConstants.TDS_AMOUNT).toString());
 					lPaymentTransactionParamList.add(DateUtility.getFinancialYearFromDateWithoutDate(lDateRequest));
+					lPaymentTransactionParamList.add(lTanNumber);
 
-					int lQueryStatus = lMDataAccessObject.executeUpdate(lInsertPaymentTransactionQuery.toString(),
-							lPaymentTransactionParamList);
+					int lQueryStatus = lMDataAccessObject.executeUpdate(lInsertPaymentTransactionQuery, lPaymentTransactionParamList);
 					if (lQueryStatus != 1)
 						throw new SystemException("1000", "Unable to intitiate oem payment transaction");
 					else if (lQueryStatus == 1) {
@@ -1061,6 +1091,9 @@ public class OemServiceImpl implements IOemService {
 		try {
 			lTransactionManager.begin();
 			JSONObject lJsonResponseData = new JSONObject(pInputDetails);
+			//START changes for GEMFMT-2118
+			boolean lIsTdsApplicableOnInvoice = false;
+			//END changes for GEMFMT-2118
 			String lResponseCode = "";
 			String lResponseStatus = "";
 			String lResponseMessage = "";
@@ -1156,7 +1189,17 @@ public class OemServiceImpl implements IOemService {
 					lOemSubscriptionDetails.setPaymentId(lBillNumber);
 					lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmountPaid));
 					this.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
+					//Changes for GEMFMT-2118 START
 					this.insertOemEinvoiceData(lOemSubscriptionDetails);
+					final String lSelectInvoiceNum = QueryHelper.getQueryByName("tds_applicable_on_invoice_check");
+					final List<String> lInputParam = new ArrayList<>();
+					lInputParam.add(lOrderId);
+					lInputParam.add(LiteralConstants.SUCCESS);
+					final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					final List<HashMap<String, Object>> lResultList = lmDataAccessObject.fetchValues(lSelectInvoiceNum,
+							lInputParam);
+					lIsTdsApplicableOnInvoice = (StringUtils.isNotEmpty(lResultList) && lResultList.get(0) != null);
+					//Changes for GEMFMT-2118 end.
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
 
@@ -1182,8 +1225,10 @@ public class OemServiceImpl implements IOemService {
 				lMailDetailJson.put("gem_reference_number", lBillNumber);
 				lMailDetailJson.put("payment_date", lStrTransactionDate);
 				lMailDetailJson.put("amount_in_inr", lAmountPaid);
+				lMailDetailJson.put("is_tds_applicable_on_invoice", lIsTdsApplicableOnInvoice);
 				MailNotificationUtility.oemSubscriptionPaymentStatusNotification(lMailDetailJson, lPaymentStatus,
 						"OEM-Subscription-Payment");
+				
 			}
 		} catch (SystemException e) {
 			LOGGER.fatal("SystemException in updateSubscriptionPaymentStatusByJsonResponse : ", e);
@@ -1626,7 +1671,7 @@ public class OemServiceImpl implements IOemService {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
 				lResponse.put(LiteralConstants.NO_OF_RECORD, lDataList.size());
 			}
-		} catch (SystemException | JSONException e) {
+		} catch (Exception e) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error while fetching the details");
@@ -1639,7 +1684,7 @@ public class OemServiceImpl implements IOemService {
 	}
 
 	@SuppressWarnings("unused")
-	private JSONArray constructOemSubscriptionResponse(final List<HashMap<String, Object>> lDataList) throws JSONException {
+	private JSONArray constructOemSubscriptionResponse(final List<HashMap<String, Object>> lDataList) throws Exception {
 		final JSONArray lJsonArray = new JSONArray();
 		JSONObject lResponseJson;
 

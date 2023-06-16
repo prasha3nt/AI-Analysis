@@ -428,13 +428,13 @@ public class UtilWS {
 	
 	@GET
 	@Path("/getEncryptedValue/{id}")
-	public String getEncryptedValue(@PathParam("id") String id) {
+	public String getEncryptedValue(@PathParam("id") String id) throws Exception {
 		return EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(id, ConfigReader.getProperty("FMT_SECRET_KEY")));
 	}
 	
 	@GET
 	@Path("/getDecryptedValue/{id}")
-	public String getDecryptedValue(@PathParam("id") String pEncryptedVaue) {
+	public String getDecryptedValue(@PathParam("id") String pEncryptedVaue) throws Exception {
 		String decString = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pEncryptedVaue),ConfigReader.getProperty("FMT_SECRET_KEY")); 
 		return decString;
 	}

@@ -158,11 +158,25 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				
 				JSONObject billingAddress = new JSONObject();
 				JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
-				String address = lJsonSellerAddress.optString("flatDoorBlock", " ")
-						+ lJsonSellerAddress.optString("building", " ")
-						+ lJsonSellerAddress.optString("roadStreetPost", " ")
-						+ lJsonSellerAddress.optString("areaLocality", " ");
-				billingAddress.put("address", address);
+				
+				StringBuilder address = new StringBuilder();
+				String flatDoorBlock = lJsonSellerAddress.optString("flatDoorBlock", WorkflowConstants.EMPTY_STRING);
+				if(org.apache.commons.lang.StringUtils.isNotBlank(flatDoorBlock)) {
+					address.append(flatDoorBlock).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+				}
+				String building = lJsonSellerAddress.optString("building", WorkflowConstants.EMPTY_STRING);
+				if(org.apache.commons.lang.StringUtils.isNotBlank(building)) {
+					address.append(building).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+				}
+				String roadStreetPost = lJsonSellerAddress.optString("roadStreetPost", WorkflowConstants.EMPTY_STRING);
+				if(org.apache.commons.lang.StringUtils.isNotBlank(roadStreetPost)) {
+					address.append(roadStreetPost).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+				}
+				String areaLocality = lJsonSellerAddress.optString("areaLocality", WorkflowConstants.EMPTY_STRING);
+				if(org.apache.commons.lang.StringUtils.isNotBlank(areaLocality)) {
+					address.append(areaLocality).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+				}
+				billingAddress.put("address", address.toString());
 				billingAddress.put("city", lJsonSellerAddress.optString("townCityDistrict", " "));
 				billingAddress.put("zip", lJsonSellerAddress.optString("pinCode", " "));
 				billingAddress.put("state", lJsonSellerAddress.optString("state", " "));
@@ -204,7 +218,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("irnNo", lIrnNumber);
 				invoiceTemplateJson.put("ackDate", lAckDate);
 				invoiceTemplateJson.put("grandTotal", lGrandTotal);	
-				
+				invoiceTemplateJson.put("is_oem_invoice", Boolean.FALSE.toString());
 				Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
 

@@ -100,13 +100,13 @@
 							<#if addr.address?? && addr.address!="">
 								${invoiceTemplate.billingAddress.address}
 							</#if>
-							<br />
+								<br />
 							<#if addr.city?? && addr.city!="">
-								${invoiceTemplate.billingAddress.city}
-							</#if> ,
+								${invoiceTemplate.billingAddress.city},
+							</#if>
 							<#if addr.state?? && addr.state!="">
-								${invoiceTemplate.billingAddress.state}
-							</#if>, 
+								${invoiceTemplate.billingAddress.state},
+							</#if>
 							<#if addr.country?? && addr.country!="">
 								${invoiceTemplate.billingAddress.country}
 							</#if>
@@ -114,11 +114,11 @@
 							<#if addr.zip?? && addr.zip!="">
 								${invoiceTemplate.billingAddress.zip}
 							</#if>
-							<br />
+								<br />
 							<#if addr.email?? && addr.email!="">
 								${invoiceTemplate.billingAddress.email}
 							</#if>
-							<br />
+								<br />
 							GSTIN: <#if addr.gstin?? && addr.gstin!="">${invoiceTemplate.billingAddress.gstin} </#if>
 					</td>
 				</tr>
@@ -339,6 +339,15 @@
 							</#if>
 					</#if>
 			</tr>
+			<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y"
+			 && invoiceTemplate.is_oem_invoice?? && invoiceTemplate.is_oem_invoice == "true">
+			<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						TDS deducted as mentioned on the invoice refers to TDS amount deducted under Income Tax Act 1961 which needs to be deducted by the OEM 
+						& to be deposited by the OEM in favour of Government e-Marketplace (GeM) to the Income Tax Department
+					</td>
+				</tr>
+			</#if>
 				<tr style="height:20px;border:1px solid transparent !important;">
 					<td class="max"  colspan="16">
 						<b>THIS IS SYSTEM GENERATED INVOICE AND DOES NOT REQUIRE SIGNATURES</b>

@@ -454,9 +454,10 @@
 		update shipmentnotification set `url` = ?, `input` = ?, output = ?, `status` = ? where shipment_number = ? and `action` = ?
 	]]>
 	</query>
+	<!-- GEMPST-445 -->>
 	<query name="select_sellerinvoicecount_by_unique_for_finencial_year">
 	<![CDATA[
-		SELECT shipment_number FROM seller s JOIN shipment sh ON s.contract_number = sh.contract_number WHERE s.organization_id = ? AND sh.sellerInvoiceNo = ? AND sh.invoiceDate BETWEEN ? AND ? AND sh.parentShipmentNumber <> - 1 AND CASE
+		SELECT shipment_number FROM seller s JOIN shipment sh ON s.contract_number = sh.contract_number WHERE s.organization_id = ? AND sh.sellerInvoiceNo = ? AND sh.invoiceDate >= ? AND sh.invoiceDate <= ? AND sh.parentShipmentNumber <> - 1 AND CASE
         WHEN sh.service_accepted_data IS NULL THEN TRUE
         WHEN sh.service_accepted_data = '{}' THEN TRUE
         WHEN sh.service_accepted_data IS NOT NULL
@@ -493,7 +494,7 @@
 	</query>
 	<query name="insert_order_payment_transaction">
 	<![CDATA[
-		insert into order_payment_transaction(payment_id,bill_number,contract_number,request_date,amount,buyer_id,cgst,sgst,igst,cess,amount_without_tax,percentage_charge,percentage_cgst,percentage_sgst,percentage_igst,percentage_cess,is_new_payment_structure,is_tc_applicable,is_amc_applicable,tc_details,TRANSACTION_STATUS,REQUEST_DATA,SELLER_ADDRESS,is_tds_applicable, tds_amount, check_status_time) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		insert into order_payment_transaction(payment_id,bill_number,contract_number,request_date,amount,buyer_id,cgst,sgst,igst,cess,amount_without_tax,percentage_charge,percentage_cgst,percentage_sgst,percentage_igst,percentage_cess,is_new_payment_structure,is_tc_applicable,is_amc_applicable,tc_details,TRANSACTION_STATUS,REQUEST_DATA,SELLER_ADDRESS,is_tds_applicable, tds_amount, check_status_time, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	<query name="select_order_payment_transaction">
@@ -961,7 +962,7 @@
 	</query>
 	<query name="tds_document_upload_check_for_oem">
 	<![CDATA[
-		SELECT a.invoice_number FROM oem_payment_transaction a JOIN oem_subscription_details b WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND DATE(a.REQUEST_DATE) < DATE_SUB(DATE_ADD(MAKEDATE (YEAR(CURDATE() - INTERVAL 1 QUARTER), 1), INTERVAL QUARTER(CURDATE() - INTERVAL 1 QUARTER) QUARTER), INTERVAL 1 QUARTER) AND a.tds_certificate_document_path IS NULL AND a.BUYER_ID = ? AND a.TRANSACTION_STATUS = ? AND a.REQUEST_DATE>= ? AND b.isActive=? LIMIT 1;
+		SELECT a.invoice_number FROM oem_payment_transaction a JOIN oem_subscription_details b WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND a.tds_certificate_document_path IS NULL AND a.BUYER_ID = ? AND a.TRANSACTION_STATUS = ? AND a.tds_amount <> 0 AND b.isActive=? LIMIT 1;
 	]]>
 	</query>
 	<query name="insert_oem_einvoice">
@@ -1134,7 +1135,8 @@
 	</query>	
 	<query name = "select_oem_subscription_details_by_arx_id">
 	<![CDATA[
-			select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID  where TRANSACTION_STATUS= ? and arx_seller_id= ? limit 5;
+			select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID
+			  where TRANSACTION_STATUS= ? and arx_seller_id= ? order by a.createOn desc limit 5;
 	]]>
 	</query>
 	<query name="select_additional_details_by_contract_number_by_order_item_id">
@@ -1143,15 +1145,31 @@
 		 and s.consignee_arx_id = ? and s.parentShipmentNumber != '-1' and si.order_item_id in (
 	]]>
 	</query>
-	<!-- START Update Delivery Date -->
-	<query name="select_order_by_contract_number">
+	<query name="insert_ot_payment_transaction">
 	<![CDATA[
-		SELECT o.contract_number,o.wfStage,o.wfStatus,o.start_date,o.service_start_date, oi.is_fulfilment_required FROM `order` o INNER JOIN orderitem oi ON o.contract_number = oi.contract_number WHERE o.contract_number = ?
+		insert into ot_payment_transaction(payment_id, bill_number, challan_number, request_date, amount, buyer_id, cgst, sgst, igst, cess, amount_without_tax, percentage_charge, percentage_cgst, percentage_sgst, percentage_igst, percentage_cess, transaction_status, 
+		request_data, seller_address, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
-	<query name="update_into_order_service_date">
+	<query name="insert_oem_payment_transaction">
 	<![CDATA[
-		update `order` set `start_date` = ? , `service_start_date` = ? WHERE contract_number = ?
+		insert into oem_payment_transaction(payment_id, bill_number, oem_subscription_details_id, request_date, amount, buyer_id, cgst, sgst, igst, cess, amount_without_tax, percentage_charge, percentage_cgst, percentage_sgst, percentage_igst, percentage_cess, transaction_status,  
+		request_data, seller_address, tds_amount, financial_year, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="tds_applicable_on_invoice_check">
+	<![CDATA[
+		SELECT invoice_number FROM oem_payment_transaction WHERE oem_subscription_details_id = ? AND TRANSACTION_STATUS = ? AND a.tds_amount <> 0 LIMIT 1; 
+	]]>
+	</query>
+	<query name="select_order_payment_transaction_by_contract_number">
+	<![CDATA[
+		SELECT CONTRACT_NUMBER FROM `order_payment_transaction` WHERE `CONTRACT_NUMBER` = ? AND `TRANSACTION_STATUS` = ?
+	]]>
+	</query>
+	<query name="select_orders_pending_payment">
+	<![CDATA[
+		SELECT contract_number , wfStatus FROM `order` WHERE createOn >= ? AND  createOn < ? AND wfStatus = ?;
 	]]>
 	</query>
 	</queries>

@@ -93,11 +93,11 @@ public interface IOrderService {
 	public JSONObject updateConsumableUnitIFields(List<ConsumableUnitData> pConsumableUnitData, String pContractNumber,
 			String pOrderItemId, String pConsigneeArxId);
 
-	public JSONObject getTaxPercentage(String pContractNumber, String pState) throws Exception;
+	public JSONObject getTaxPercentage(String pContractNumber, String pState, boolean isTdsApplicable) throws Exception;
 
 	public JSONObject updateOrderPaymentStatus(Order pOrder) throws SystemException, JSONException;
 
-	public JSONObject initiateOrderPayment(String pContractNumber, JSONObject pAddress);
+	public JSONObject initiateOrderPayment(String pContractNumber, JSONObject pAddress, String pTanNumber);
 
 	public JSONObject updateOrderPaymentStatus(String pPaymentResponse);
 

@@ -268,6 +268,10 @@ public class WorkflowConstants {
 	public static final String ORDER_CANCELLATION_REQUEST_BY_BUYER_EMAIL_FOR_SERVICE_EVENT_ID = "1491";
 	public static final String ORDER_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_EMAIL_TO_BUYER_FOR_SERVICE_EVENT_ID = "1493";
 	public static final String ORDER_CANCELLATION_REQUEST_AUTO_ACCEPTED_BY_SELLER_EMAIL_FOR_SERVICE_EVENT_ID = "1512";
+	/* START Changes for GEMFMT-2118 */
+	public static final String TDS_APPLICABLE_OEM_PAYMENT_SUCCESS_EMAIL_EVENT_ID = "1524";
+	/* END Changes for GEMFMT-2118 */
+	
 	/* START changes for GEMFMT-1804 - Integration with India Post */ 
 	public static final String EMPTY_STRING = "";
 	public static final String MH_RESPONSE = "MH_RESPONSE";
@@ -336,6 +340,10 @@ public class WorkflowConstants {
 	public static final String UNDERSCORE = "_";
 	public static final String DASH = "-";
 	public static final String FORWARD_SLASH = "/";
+	
+	/* START changes for E-Invoice functionality - addition of "District name" to address field 2 - GEMFMT-2653 */
+	public static final String COMMA = ",";
+	/* END changes for E-Invoice functionality - addition of "District name" to address field 2 - GEMFMT-2653 */
 	
 	public static final String SP = "SP";
 	public static final String GEM = "GEM";

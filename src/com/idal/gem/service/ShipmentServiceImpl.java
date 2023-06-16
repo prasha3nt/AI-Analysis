@@ -802,7 +802,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 							.equals(pShipment.getShipment_items().get(i).getOrder_item_id())
 							&& lDbListParentShipmentItem.get(j).getExpected_delivery_date().getTime() == pShipment
 									.getShipment_items().get(i).getExpected_delivery_date().getTime()) {
-						if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath())) {
+						/* START changes for GEMFMT-1517 */
+						if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath()) || pShipment.getShipment_items().get(i).getAdditionalDetails().contains(WorkflowConstants.SVC_DETAILS)) {
+						/* END changes for GEMFMT-1517 */
 							shipmentItemTotalValue = pShipment.getShipment_items().get(i).getUnitPrice().getValue()
 									.multiply(pShipment.getShipment_items().get(i).getQuantity());
 						} else {
@@ -821,7 +823,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 						shipmentTotalPrice = shipmentTotalPrice.add(shipmentItemTotalValue);
 						isValidOrderItem = true;
-						if (!StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath())) {
+						/* START changes for GEMFMT-1517 */
+						if (!StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath()) && !pShipment.getShipment_items().get(i).getAdditionalDetails().contains(WorkflowConstants.SVC_DETAILS)) {
+						/* END changes for GEMFMT-1517 */
 							pShipment.getShipment_items().get(i).setUnitPrice(new Amount());
 							pShipment.getShipment_items().get(i).getUnitPrice()
 									.setValue(lDbListParentShipmentItem.get(j).getUnitPrice().getValue());
@@ -2294,7 +2298,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				SystemException lSystemException = new SystemException("1217", new Throwable());
 				systemException.addException(lSystemException);
 			} else if (!StringUtils.doValidateByRegex(pShipment.getSellerInvoiceNo(),
-					WorkflowConstants.GEM_SELLER_INVOICE_REGEX)) {
+					WorkflowConstants.GEM_SELLER_INVOICE_REGEX)){
 				SystemException lSystemException = new SystemException("1217", new Throwable());
 				systemException.addException(lSystemException);
 			} else if (!lDbShipment.getSellerInvoiceNo().equals(pShipment.getSellerInvoiceNo())) {
@@ -2302,7 +2306,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 				lDbOrder = orderServiceImpl.getOrder(pShipment.getOrder_number());
 				int lInvoiceNoCount = getSellerInvoiceCountForCurrentFinancialYear(
-						lDbOrder.getSeller().getArx_seller_id(), lDbShipment.getInvoiceDate(),
+						lDbOrder.getSeller().getOrganizationId(), lDbShipment.getInvoiceDate(),
 						pShipment.getSellerInvoiceNo());
 				if (lInvoiceNoCount > 0) {
 					SystemException lSystemException = new SystemException("1217", new Throwable());
@@ -3407,22 +3411,25 @@ public class ShipmentServiceImpl implements IShipmentService {
 	}
 
 	private boolean isDuplicateBillingCycle(String pContractNumber, Date pBillingStartDate, Date pBillingEndDate,
-			String pConsigneeArxId , List<String> pServiceItemIds, LMDataAccessObject lmDataAccessObject) throws SystemException {
+			String pConsigneeArxId, List<String> pServiceItemIds, LMDataAccessObject lmDataAccessObject)
+			throws SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in isDuplicateBillingCycle : pContractNumber : %s",
 				pContractNumber);
 		boolean isDuplicateBillingCycle = false;
 		try {
 			StringBuilder lDuplicateBilling = new StringBuilder();
-			lDuplicateBilling.append(QueryHelper.getQueryByName("select_additional_details_by_contract_number_by_order_item_id"));
+			lDuplicateBilling.append(
+					QueryHelper.getQueryByName("select_additional_details_by_contract_number_by_order_item_id"));
 			lDuplicateBilling.append(LMDataAccessObject.getQueryPlaceHolder(pServiceItemIds.size())).append(")");
 			List<String> lInputParamas = new ArrayList<>();
 			lInputParamas.add(pContractNumber);
 			lInputParamas.add(pConsigneeArxId);
 			lInputParamas.addAll(pServiceItemIds);
-
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lDuplicateBilling.toString(),
 					lInputParamas);
 			if (StringUtils.isNotEmpty(lDataList)) {
+				String lShipmentAcceptedDataQuery = QueryHelper
+						.getQueryByName("select_service_accepted_data_by_shipment_number");
 				String lServiceExtraParam = null;
 				for (int i = 0; i < lDataList.size(); i++) {
 					lServiceExtraParam = lDataList.get(i).get("additional_details") == null ? ""
@@ -3432,8 +3439,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 								Shipment.class);
 						if (pBillingStartDate.compareTo(lShipment.getBillingStartDate()) == 0
 								&& pBillingEndDate.compareTo(lShipment.getBillingEndDate()) == 0) {
-							String lShipmentAcceptedDataQuery = QueryHelper
-									.getQueryByName("select_service_accepted_data_by_shipment_number");
+
 							String lShipmentNumber = lDataList.get(i).get("shipment_number").toString();
 							List<String> lshipmentAccptedInputParam = new ArrayList<>();
 							lshipmentAccptedInputParam.add(lShipmentNumber);
@@ -3779,6 +3785,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 			LOGGER.debug("Entering in getEInvoiceData : " + pInput);
 		}
 		String lSellerEinvoiceDeclaration = ConfigReader.getProperty("sellerEInvoiceDeclaration") + pInput + "&auth_token=" + ConfigReader.getProperty("INFI_AUTH_TOKEN");
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Inside getEInvoiceData : lSellerEinvoiceDeclaration : " + lSellerEinvoiceDeclaration);
+		}
 		String lUrlResponse = WebServiceUtil.getResponse(lSellerEinvoiceDeclaration, "", "",WorkflowConstants.REQUEST_TYPE_GET);
 		if (!StringUtils.isEmpty(lUrlResponse)) {
 			JSONObject lResponseJSON = new JSONObject(lUrlResponse);

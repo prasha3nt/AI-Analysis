@@ -125,7 +125,8 @@ public class MailNotificationUtility {
 			payloadData.put(WorkflowConstants.BUYER_OFFICE, pOrder.getBuyer().getOrganizationName());
 			payloadData.put(WorkflowConstants.ORDER_NUMBER, pOrder.getContract().getNumber());
 			payloadData.put(WorkflowConstants.ORDER_CREATE_DATE, pOrder.getCreateOn());
-			
+			payloadData.put(WorkflowConstants.DB_CONTRACT_NUMBER, pOrder.getContract().getNumber());
+			payloadData.put(WorkflowConstants.REASON, pOrder.getRejectionReason());
 			sendMail(payloadData, getRecipientArray(pOrder, WorkflowConstants.SELLER),
 					WorkflowConstants.ORDER_CANCELLATION_REQUEST_BY_BUYER_EMAIL_EVENT_ID, WorkflowConstants.BUYER_CANCELLATION_REQUEST, pOrder.getContract().getNumber());
 		}
@@ -807,8 +808,15 @@ public class MailNotificationUtility {
 
 			JSONArray lRecipientArray = getRecipientArray(lOrder, WorkflowConstants.SELLER);
 			String lEventId = "";
-			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_SUCCESS))
-				lEventId = WorkflowConstants.OEM_PAYMENT_SUCCESS_EMAIL_EVENT_ID;
+			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_SUCCESS)) {
+				//START Changes for GEMFMT-2118
+				if(pInputParams.getBoolean("is_tds_applicable_on_invoice")) {
+					lEventId = WorkflowConstants.TDS_APPLICABLE_OEM_PAYMENT_SUCCESS_EMAIL_EVENT_ID;
+				} else {
+					lEventId = WorkflowConstants.OEM_PAYMENT_SUCCESS_EMAIL_EVENT_ID;
+				}
+				//END Changes for GEMFMT-2118
+			}
 			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_PENDING))
 				lEventId = WorkflowConstants.OEM_PAYMENT_PENDING_EMAIL_EVENT_ID;
 			if (pPaymentStatus.equalsIgnoreCase(WorkflowConstants.PAYMENT_STATUS_FAILURE))

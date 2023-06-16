@@ -343,6 +343,16 @@ public class GenerateInvoice implements IWorkflowEvent {
 				} else {
 					itemJson.put(WorkflowConstants.DESCRIPTION, lOrderItem.getTitle());
 				}
+				/* END changes for  GEMFMT-1517 */
+				if (StringUtils.isNotBlank(lShipmentItem.getAdditionalDetails())) {
+					lAdditionalDetails = new JSONObject(lShipmentItem.getAdditionalDetails());
+					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.SVC_DETAILS)
+							&& !lAdditionalDetails.getString(WorkflowConstants.SVC_DETAILS).equalsIgnoreCase("null")
+								&& !lAdditionalDetails.getString(WorkflowConstants.SVC_DETAILS).equalsIgnoreCase("")) {
+						itemPricePerUnit = lShipmentItem.getUnitPrice().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					}
+				}
+				/* END changes for  GEMFMT-1517 */
 				BigDecimal itemCGST = lShipmentItem.getCGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal itemSGST_IGST_UTGST = lShipmentItem.getSGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal itemSGST = lShipmentItem.getB_sgst().setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -399,7 +409,6 @@ public class GenerateInvoice implements IWorkflowEvent {
 				itemJson.put("itemFreightTotalFee", itemFreightTotalFee + "");
 				itemJson.put(WorkflowConstants.ITEM_UOM, lOrderItem.getUom());
 				if (StringUtils.isNotBlank(lShipmentItem.getAdditionalDetails())) {
-					lAdditionalDetails = new JSONObject(lShipmentItem.getAdditionalDetails());
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.GST_UQ_NAME)
 							&& !lAdditionalDetails.getString(WorkflowConstants.GST_UQ_NAME).equalsIgnoreCase("null")
 							&& !lAdditionalDetails.getString(WorkflowConstants.GST_UQ_NAME).equalsIgnoreCase("")) {

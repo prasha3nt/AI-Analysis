@@ -30,8 +30,10 @@ import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.FileUtility;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.QRCodeUtility;
 import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -42,13 +44,11 @@ import com.polaris.tools.LMDataAccessObject;
  *
  */
 public class GeneratePaymentReceipt implements IWorkflowEvent {
-	private static final Logger logger = LogManager.getLogger(GeneratePaymentReceipt.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(GeneratePaymentReceipt.class.getName());
 
 	@Override
 	public void execute(WFEntity pEntity) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in GeneratePaymentReceipt execute :: WFEntity Details :: " + pEntity.getWfAction());
-		}
+		LoggerUtility.printDebugLog(LOGGER,"Entering in GeneratePaymentReceipt execute :: WFEntity Details :: %s", pEntity.getWfAction());
 		try {
 			Order lOrder = (Order) pEntity;
 			String wfAction = lOrder.getWfAction();
@@ -224,10 +224,23 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 					billingAddress.put("name", lOrder.getSeller().getOrganizationName());
 				} else {
 					JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
-					String address = lJsonSellerAddress.optString("flatDoorBlock", " ")
-							+ lJsonSellerAddress.optString("building", " ")
-							+ lJsonSellerAddress.optString("roadStreetPost", " ")
-							+ lJsonSellerAddress.optString("areaLocality", " ");
+					StringBuilder address = new StringBuilder();
+					String flatDoorBlock = lJsonSellerAddress.optString("flatDoorBlock", WorkflowConstants.EMPTY_STRING);
+					if(org.apache.commons.lang.StringUtils.isNotBlank(flatDoorBlock)) {
+						address.append(flatDoorBlock).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+					}
+					String building = lJsonSellerAddress.optString("building", WorkflowConstants.EMPTY_STRING);
+					if(org.apache.commons.lang.StringUtils.isNotBlank(building)) {
+						address.append(building).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+					}
+					String roadStreetPost = lJsonSellerAddress.optString("roadStreetPost", WorkflowConstants.EMPTY_STRING);
+					if(org.apache.commons.lang.StringUtils.isNotBlank(roadStreetPost)) {
+						address.append(roadStreetPost).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+					}
+					String areaLocality = lJsonSellerAddress.optString("areaLocality", WorkflowConstants.EMPTY_STRING);
+					if(org.apache.commons.lang.StringUtils.isNotBlank(areaLocality)) {
+						address.append(areaLocality).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+					}
 					billingAddress.put("address", address);
 					billingAddress.put("city", lJsonSellerAddress.optString("townCityDistrict", " "));
 					billingAddress.put("zip", lJsonSellerAddress.optString("pinCode", " "));
@@ -270,9 +283,9 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("ackNo", lAckNumber);
 				invoiceTemplateJson.put("irnNo", lIrnNumber);
 				invoiceTemplateJson.put("ackDate", lAckDate);
-				invoiceTemplateJson.put("grandTotal", lGrandTotal);				
-				if (logger.isDebugEnabled())
-					logger.debug("invoiceTemplateJson : " + invoiceTemplateJson.toString());
+				invoiceTemplateJson.put("grandTotal", lGrandTotal);
+				invoiceTemplateJson.put("is_oem_invoice", Boolean.FALSE.toString());
+				LoggerUtility.printDebugLog(LOGGER, "invoiceTemplateJson : %s", invoiceTemplateJson);
 				Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
 
