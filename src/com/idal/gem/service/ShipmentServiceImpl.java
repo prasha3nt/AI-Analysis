@@ -5292,7 +5292,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		try {
 			lShipmentJson.put(WorkflowConstants.ORDER_NUMBER, pContractNumber);
 			lShipmentJson.put(WorkflowConstants.POST_ID, pPostId);
-			if(pRequest.has(WorkflowConstants.SHIPMENT_NUMBER)) {
+			if(pRequest.has(WorkflowConstants.PRC_ID) ||  pRequest.has(WorkflowConstants.CRAC_ID)) {
 				lShipmentJson.put("number", pRequest.getString(WorkflowConstants.SHIPMENT_NUMBER));
 				if(pRequest.has(WorkflowConstants.PRC_ID)) {
 					lShipmentJson.put(WorkflowConstants.PRC_ID, pRequest.getString(WorkflowConstants.PRC_ID));
@@ -5304,7 +5304,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 				lShipmentJson.put("receivedDateTime", pRequest.has("received_date") ? pRequest.getString("received_date") : "");
 				lShipmentJson.put("mkp_shipment_id", pRequest.has("mkp_shipment_id") ? pRequest.getString("mkp_shipment_id") : "");
-			}else {
+			} if (!pRequest.has(WorkflowConstants.SHIPMENT_NUMBER) ) {
 				lShipmentJson.put("parentShipmentNumber", pRequest.getString("parent_shipment_number"));
 				lShipmentJson.put("sellerInvoiceNo", pRequest.getString("seller_invoice_number"));
 				lShipmentJson.put("invoiceDate", pRequest.has("invoice_date") ? pRequest.getString("invoice_date") : "");
@@ -5320,19 +5320,19 @@ public class ShipmentServiceImpl implements IShipmentService {
 			for(int i = 0; i < lShipmentItems.length(); i++) {
 				JSONObject lShipmentItem = lShipmentItems.getJSONObject(i);
 				JSONObject lShipmentItemJson = new JSONObject();
-				lShipmentItemJson.put("order_item_id", lShipmentItem.getString("order_item_id"));
-				lShipmentItemJson.put("receivedQty", Integer.parseInt(lShipmentItem.getString("received_qty")));
-				lShipmentItemJson.put("acceptedQty", Integer.parseInt(lShipmentItem.getString("accepted_qty")));
-				lShipmentItemJson.put("rejectedQty", Integer.parseInt(lShipmentItem.getString("rejected_qty")));
-				if(pRequest.has("shipment_number")) {
+				if(pRequest.has(WorkflowConstants.PRC_ID) ||  pRequest.has(WorkflowConstants.CRAC_ID)) {
+					lShipmentItemJson.put("order_item_id", lShipmentItem.getString("order_item_id"));
+					lShipmentItemJson.put("receivedQty", Integer.parseInt(lShipmentItem.getString("received_qty")));
 					if(pRequest.has(WorkflowConstants.CRAC_ID)) {
+						lShipmentItemJson.put("acceptedQty", Integer.parseInt(lShipmentItem.getString("accepted_qty")));
+						lShipmentItemJson.put("rejectedQty", Integer.parseInt(lShipmentItem.getString("rejected_qty")));
 						lShipmentItemJson.put("reason", lShipmentItem.has("reason") ? lShipmentItem.getString("reason") : "bulk upload crac");
 						lShipmentItemJson.put("inspected_by", lShipmentItem.has("inspected_by") ? lShipmentItem.getString("inspected_by") : "");
 						lShipmentItemJson.put("agency_name", lShipmentItem.has("agency_name") ? lShipmentItem.getString("agency_name") : "");
 						lShipmentItemJson.put("inspection_cert_no", lShipmentItem.has("inspection_cert_no") ? lShipmentItem.getString("inspection_cert_no") : "");
 						lShipmentItemJson.put("date_of_inspection", lShipmentItem.has("date_of_inspection") ? lShipmentItem.getString("date_of_inspection") : "");
 					}
-				} else {
+				} if (!pRequest.has(WorkflowConstants.SHIPMENT_NUMBER)) {
 					lShipmentItemJson.put("quantity", Integer.parseInt(lShipmentItem.getString("quantity")));
 					lShipmentItemJson.put("dispatchedQty", Integer.parseInt(lShipmentItem.getString("quantity")));
 					lShipmentItemJson.put("deliverySlotId", lShipmentItem.has("slot_id") ? lShipmentItem.getString("slot_id") : "");
@@ -5649,9 +5649,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 			String lEmptyJson = JSONUtility.getEmptyJSONObject().toString();
 			for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
 				lShipmentItem = new ArrayList();
+				pShipment.getShipment_items().get(i).setReceivedQty(null);
+				pShipment.getShipment_items().get(i).setAcceptedQty(null);
+				pShipment.getShipment_items().get(i).setRejectedQty(null);
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getOrder_item_id());
 				lShipmentItem.add(shipmentNumber);
-				lShipmentItem.add("");
+				lShipmentItem.add(null); //HSN
 //				if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getHSNCode())) {
 //					lShipmentItem.add(pShipment.getShipment_items().get(i).getHSNCode());
 //				} else if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getAdditionalDetails())) {
