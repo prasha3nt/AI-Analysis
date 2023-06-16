@@ -8843,14 +8843,11 @@ public class OrderServiceImpl implements IOrderService {
 				String lPaymentId = lOrder.getPaymentId();
 				JSONObject lPayloadData = getPaymentTransaction(lPaymentId);
 				String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
-				;
-				if (LOGGER.isDebugEnabled())
-					LOGGER.debug("Payment Status request" + lPayloadData.toString());
+				LoggerUtility.printDebugLog(LOGGER, "Payment Status request %s", lPayloadData);
 
 				String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lPayloadData.toString(),
 						WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
-				if (LOGGER.isDebugEnabled())
-					LOGGER.debug("Payment Status response2" + lPaymentResponse);
+				LoggerUtility.printDebugLog(LOGGER, "Payment Status response2 %s", lPaymentResponse);
 
 				JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
 				String lStrOrderCancelStatus = lJsonPaymentResponse.getString("order_cancel_status");
