@@ -5244,22 +5244,24 @@ public class ShipmentServiceImpl implements IShipmentService {
 								Shipment lShipment = this.getShipmentObject(lShipmentJson,
 										lRequest.getString(WorkflowConstants.CONTRACT_NUM),
 										lConsignee.getString(WorkflowConstants.POST_ID));
-								if (!lShipmentJson.has(WorkflowConstants.SHIPMENT_NUMBER)
-										|| JSONUtility.isValueBlank(lShipmentJson, WorkflowConstants.SHIPMENT_NUMBER)) {
-									// Generates a dummy shipment
-									lResponse = this.createDummyInvoice(lShipment, transactionManager);
-								}
-								if (lShipmentJson.has(WorkflowConstants.PRC_ID)
-										&& !JSONUtility.isValueBlank(lShipmentJson, WorkflowConstants.PRC_ID)) {
-									// Performs PRC for shipment
-									lPrcResponse = this.shipmentReceived(lShipment);
-									lResponse.put(WorkflowConstants.PRC_RESPONSE, lPrcResponse);
-								}
-								if (lShipmentJson.has(WorkflowConstants.CRAC_ID)
-										&& !JSONUtility.isValueBlank(lShipmentJson, WorkflowConstants.CRAC_ID)) {
-									// Performs CRAC for shipment
-									lCracResponse = this.shipmentAccepted(lShipment);
-									lResponse.put(WorkflowConstants.CRAC_RESPONSE, lCracResponse);
+								if(lShipment != null) {
+									if (!lShipmentJson.has(WorkflowConstants.SHIPMENT_NUMBER)
+											|| JSONUtility.isValueBlank(lShipmentJson, WorkflowConstants.SHIPMENT_NUMBER)) {
+										// Generates a dummy shipment
+										lResponse = this.createDummyInvoice(lShipment, transactionManager);
+									}
+									if (lShipmentJson.has(WorkflowConstants.PRC_ID)
+											&& !JSONUtility.isValueBlank(lShipmentJson, WorkflowConstants.PRC_ID)) {
+										// Performs PRC for shipment
+										lPrcResponse = this.shipmentReceived(lShipment);
+										lResponse.put(WorkflowConstants.PRC_RESPONSE, lPrcResponse);
+									}
+									if (lShipmentJson.has(WorkflowConstants.CRAC_ID)
+											&& !JSONUtility.isValueBlank(lShipmentJson, WorkflowConstants.CRAC_ID)) {
+										// Performs CRAC for shipment
+										lCracResponse = this.shipmentAccepted(lShipment);
+										lResponse.put(WorkflowConstants.CRAC_RESPONSE, lCracResponse);
+									}
 								}
 								String lShipmentNumber = lShipmentJson.has(WorkflowConstants.SHIPMENT_NUMBER)
 										? lShipmentJson.getString(WorkflowConstants.SHIPMENT_NUMBER)
