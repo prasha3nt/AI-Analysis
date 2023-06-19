@@ -8832,7 +8832,7 @@ public class OrderServiceImpl implements IOrderService {
 		return lResponse;
 	}
 
-	public JSONObject cancelOrderPayment(String pContractNumber) {
+	public JSONObject cancelOrderPayment(String pContractNumber, boolean pIsAutoCancelInitiated) {
 		JSONObject lResponse = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
 		try {
@@ -8859,7 +8859,11 @@ public class OrderServiceImpl implements IOrderService {
 					List lOrderPaymentTransactionParamList = new ArrayList();
 					lOrderPaymentTransactionParamList.add(lPayloadData.toString()); // pRequest.toString()
 					lOrderPaymentTransactionParamList.add(lPaymentResponse); // pResponse.toString()
-					lOrderPaymentTransactionParamList.add("Cancelled");
+					if(pIsAutoCancelInitiated) {
+						lOrderPaymentTransactionParamList.add("AutoCancelled");
+					}else {
+						lOrderPaymentTransactionParamList.add("Cancelled");
+					}
 					lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
 					lOrderPaymentTransactionParamList.add(lPaymentId);
 					if (lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction,

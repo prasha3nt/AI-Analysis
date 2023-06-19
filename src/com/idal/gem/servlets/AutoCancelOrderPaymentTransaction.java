@@ -78,7 +78,7 @@ public class AutoCancelOrderPaymentTransaction extends HttpServlet{
 				for(final HashMap<String, Object> lResultRow : lDataList) {
 					if(lResultRow.containsKey("CONTRACT_NUMBER") && lResultRow.get("CONTRACT_NUMBER") != null) {
 						lContractNumber = lResultRow.get("CONTRACT_NUMBER").toString();
-						lOrderService.cancelOrderPayment(lContractNumber);
+						lOrderService.cancelOrderPayment(lContractNumber,true);
 					}
 				}
 			}
