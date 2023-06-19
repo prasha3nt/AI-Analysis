@@ -1641,6 +1641,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lResponse.put("errors", SystemException.getListException(exceptionList));
 				return lResponse;
 			}
+			JSONObject lPaymentAmount = new JSONObject();
+			if(lPaymentData.has("paid_amount"))
+				lPaymentAmount = lPaymentData.getJSONObject("paid_amount");
+			 String lPaymentDate = lPaymentData.optString("payment_date");
 			// Validation Finish
 			 String plContractNumber = lPaymentData.getString("contract_number");
 			 IOrderService lOrderService = new OrderServiceImpl();
@@ -1672,9 +1676,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lDbOrder.setWfAction("orderPaid");
 				}else {
 					lDbOrder.setWfAction("OrderCompleted");
-				}
-				
+				}				
 				lResponse = lOrderService.updateAndRoute(lDbOrder);
+				MailNotificationUtility.sendOrderLevelSettelmentEmail(lDbOrder,lPaymentDate,lPaymentAmount.optString("value"));
 			}else if(lPaymentData.getBoolean("is_order_level_settlement") == true && lPaymentData.getBoolean("is_fulfilment_required")== true) {
 				JSONObject lAdditionalDetails = null;
 				if(lDbOrder.getAdditionalDetails() !=null) {
@@ -1686,6 +1690,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
 				lDbOrder.setWfAction("orderPaid");		
 				lResponse = lOrderService.updateAndRoute(lDbOrder);
+				MailNotificationUtility.sendOrderLevelSettelmentEmail(lDbOrder,lPaymentDate,lPaymentAmount.optString("value"));
 			}else if(lPaymentData.getBoolean("is_order_level_settlement") == false && lPaymentData.getBoolean("is_fulfilment_required")== false){
 				Shipment lDbShipment = shipmentService.getShipmentByNumber(lShipmentNumber);
 				JSONObject lShipmentAdditionalDetails = null;
@@ -1698,6 +1703,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lDbShipment.setAdditionalDetails(lShipmentAdditionalDetails.toString());
 				lDbShipment.setWfAction("ShipmentPaid");
 				lResponse = shipmentService.updateAndRoute(lDbShipment);
+				MailNotificationUtility.sendInvoiceLevelSettelmentEmail(lDbOrder,lPaymentDate,lPaymentAmount.optString("value"), lDbShipment.getGemInvoiceNo());
 			}
 			lTransactionManager.commit();
 		} catch (Exception e) {
