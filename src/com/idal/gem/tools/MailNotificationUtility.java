@@ -1794,4 +1794,37 @@ public class MailNotificationUtility {
 			}
 			
 		}
+		public static void sendOrderLevelSettelmentEmail(Order pOrder, String pPaymentDate, String pPaidAmount) {
+			try {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Entering in module for sending notification to seller for order cancelled + ");
+				}
+
+				JSONObject payLoadData = new JSONObject();
+				payLoadData.put(WorkflowConstants.ORDER_NUMBER, pOrder.getContract().getNumber());
+				payLoadData.put(LiteralConstants.PAYMENT_DATE, StringUtils.getDateAsString(StringUtils.getDateFromString(pPaymentDate), "dd-MM-yyyy"));
+				payLoadData.put(LiteralConstants.ORDER_PAID_AMOUNT, pPaidAmount);
+				sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), MailEventConstants.ORDER_LEVEL_SETTELMENT_EVENT_ID, "orderlevelsettelment", pOrder.getContract().getNumber());
+			} catch (Exception e) {
+				LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
+			}
+		}
+		
+		public static void sendInvoiceLevelSettelmentEmail(Order pOrder,String pPaymentDate, String pPaidAmount,String pInvoiceNumber) {
+			try {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Entering in module for sending notification to sendInvoiceLevelSettelmentEmail + ");
+				}
+
+				JSONObject payLoadData = new JSONObject();
+				payLoadData.put(WorkflowConstants.ORDER_NUMBER, pOrder.getContract().getNumber());
+				payLoadData.put(LiteralConstants.PAYMENT_DATE,  StringUtils.getDateAsString(StringUtils.getDateFromString(pPaymentDate), "dd-MM-yyyy"));
+				payLoadData.put(LiteralConstants.INVOICE_PAID_AMOUNT, pPaidAmount);
+				payLoadData.put(LiteralConstants.INVOICE_NUMBER,pInvoiceNumber);
+
+				sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), MailEventConstants.INVOICE_LEVEL_SETTELMENT_EVENT_ID, "invoicelevelsettlement,", pOrder.getContract().getNumber());
+			} catch (Exception e) {
+				LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
+			}
+		}
 }
