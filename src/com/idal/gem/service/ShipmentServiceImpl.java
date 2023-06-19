@@ -5226,38 +5226,50 @@ public class ShipmentServiceImpl implements IShipmentService {
 		try {
 			transactionManager.begin();
 			JSONObject lRequest = new JSONObject(pRequest);
-			if(lRequest.has(WorkflowConstants.CONTRACT_NUM) && !lRequest.isNull(WorkflowConstants.CONTRACT_NUM) && !lRequest.getString(WorkflowConstants.CONTRACT_NUM).isEmpty()) {
+			if (lRequest.has(WorkflowConstants.CONTRACT_NUM)
+					&& !JSONUtility.isValueBlank(lRequest, WorkflowConstants.CONTRACT_NUM)) {
 				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 				Order lOrder = orderServiceImpl.getOrder(lRequest.getString(WorkflowConstants.CONTRACT_NUM));
-				if(lOrder != null) {
-					JSONArray lConsignees = lRequest.getJSONArray(WorkflowConstants.CONSIGNEES);
-					for(int i=0; i < lConsignees.length(); i++) {
+				if (lOrder != null) {
+					JSONArray lConsignees = lRequest.optJSONArray(WorkflowConstants.CONSIGNEES);
+					for (int i = 0; i < lConsignees.length(); i++) {
 						JSONObject lConsignee = lConsignees.getJSONObject(i);
-						if(lConsignee.has(WorkflowConstants.SHIPMENTS) && !lConsignee.isNull(WorkflowConstants.SHIPMENTS) && lConsignee.has(WorkflowConstants.POST_ID) && lConsignee.has(WorkflowConstants.ARX_ID)) {
-							JSONArray lShipments = lConsignee.getJSONArray(WorkflowConstants.SHIPMENTS);
-							for(int j=0; j < lShipments.length(); j++) {
+						if (lConsignee.has(WorkflowConstants.SHIPMENTS)
+								&& !JSONUtility.isValueBlank(lConsignee, WorkflowConstants.SHIPMENTS)
+								&& lConsignee.has(WorkflowConstants.POST_ID)
+								&& lConsignee.has(WorkflowConstants.ARX_ID)) {
+							JSONArray lShipments = lConsignee.optJSONArray(WorkflowConstants.SHIPMENTS);
+							for (int j = 0; j < lShipments.length(); j++) {
 								JSONObject lShipmentJson = lShipments.getJSONObject(j);
-								if(!lShipmentJson.has(WorkflowConstants.SHIPMENT_NUMBER)  || lShipmentJson.isNull(WorkflowConstants.SHIPMENT_NUMBER) || lShipmentJson.getString(WorkflowConstants.SHIPMENT_NUMBER).isEmpty()) {
+								Shipment lShipment = this.getShipmentObject(lShipmentJson,
+										lRequest.getString(WorkflowConstants.CONTRACT_NUM),
+										lConsignee.getString(WorkflowConstants.POST_ID));
+								if (!lShipmentJson.has(WorkflowConstants.SHIPMENT_NUMBER)
+										|| JSONUtility.isValueBlank(lShipmentJson, WorkflowConstants.SHIPMENT_NUMBER)) {
 									// Generates a dummy shipment
-									lResponse = this.createDummyInvoice( this.getShipmentObject(lShipmentJson, lRequest.getString(WorkflowConstants.CONTRACT_NUM), lConsignee.getString(WorkflowConstants.POST_ID)) );
+									lResponse = this.createDummyInvoice(lShipment, transactionManager);
 								}
-								if(lShipmentJson.has(WorkflowConstants.PRC_ID) && !lShipmentJson.isNull(WorkflowConstants.PRC_ID) && !lShipmentJson.getString(WorkflowConstants.PRC_ID).isEmpty()) {
+								if (lShipmentJson.has(WorkflowConstants.PRC_ID)
+										&& !JSONUtility.isValueBlank(lShipmentJson, WorkflowConstants.PRC_ID)) {
 									// Performs PRC for shipment
-									lPrcResponse = this.shipmentReceived( this.getShipmentObject(lShipmentJson, lRequest.getString(WorkflowConstants.CONTRACT_NUM), lConsignee.getString(WorkflowConstants.POST_ID)) );
+									lPrcResponse = this.shipmentReceived(lShipment);
 									lResponse.put(WorkflowConstants.PRC_RESPONSE, lPrcResponse);
 								}
-								if(lShipmentJson.has(WorkflowConstants.CRAC_ID) && !lShipmentJson.isNull(WorkflowConstants.CRAC_ID) && !lShipmentJson.getString(WorkflowConstants.CRAC_ID).isEmpty()) {
+								if (lShipmentJson.has(WorkflowConstants.CRAC_ID)
+										&& !JSONUtility.isValueBlank(lShipmentJson, WorkflowConstants.CRAC_ID)) {
 									// Performs CRAC for shipment
-									lCracResponse = this.shipmentAccepted( this.getShipmentObject(lShipmentJson, lRequest.getString(WorkflowConstants.CONTRACT_NUM), lConsignee.getString(WorkflowConstants.POST_ID)) );
+									lCracResponse = this.shipmentAccepted(lShipment);
 									lResponse.put(WorkflowConstants.CRAC_RESPONSE, lCracResponse);
 								}
-								String lShipmentNumber = lShipmentJson.has(WorkflowConstants.SHIPMENT_NUMBER) ? lShipmentJson.getString(WorkflowConstants.SHIPMENT_NUMBER) : lResponse.getString(WorkflowConstants.SHIPMENT_NUMBER);
+								String lShipmentNumber = lShipmentJson.has(WorkflowConstants.SHIPMENT_NUMBER)
+										? lShipmentJson.getString(WorkflowConstants.SHIPMENT_NUMBER)
+										: lResponse.getString(WorkflowConstants.SHIPMENT_NUMBER);
 								Shipment lDbShipment = this.getShipmentByNumber(lShipmentNumber);
 								lDbShipment.setWfAction(WorkflowConstants.GEMSHIPMENT_STAGE_SHIPMENTPAID);
 								lResponse.put("route_shipment_response", this.updateAndRoute(lDbShipment));
 								transactionManager.commit();
 							}
-						}else {
+						} else {
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid request");
 						}
@@ -5285,63 +5297,80 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 	/* END changes for GEMFMT-2234 */
-	
-	private Shipment getShipmentObject( JSONObject pRequest, String pContractNumber, String pPostId) {
+
+	private Shipment getShipmentObject(JSONObject pRequest, String pContractNumber, String pPostId) {
+		JSONObject lShipmentItem;
+		JSONObject lShipmentItemJson = new JSONObject();
+		JSONObject lUnitPrice = new JSONObject();
+		JSONObject lAdditionalDetails = new JSONObject();
 		Shipment lShipment = null;
 		JSONObject lShipmentJson = new JSONObject();
 		try {
 			lShipmentJson.put(WorkflowConstants.ORDER_NUMBER, pContractNumber);
 			lShipmentJson.put(WorkflowConstants.POST_ID, pPostId);
-			if(pRequest.has(WorkflowConstants.PRC_ID) ||  pRequest.has(WorkflowConstants.CRAC_ID)) {
+			if (pRequest.has(WorkflowConstants.PRC_ID) || pRequest.has(WorkflowConstants.CRAC_ID)) {
 				lShipmentJson.put("number", pRequest.getString(WorkflowConstants.SHIPMENT_NUMBER));
-				if(pRequest.has(WorkflowConstants.PRC_ID)) {
+				if (pRequest.has(WorkflowConstants.PRC_ID)) {
 					lShipmentJson.put(WorkflowConstants.PRC_ID, pRequest.getString(WorkflowConstants.PRC_ID));
 				}
-				if(pRequest.has(WorkflowConstants.CRAC_ID)) {
+				if (pRequest.has(WorkflowConstants.CRAC_ID)) {
 					lShipmentJson.put(WorkflowConstants.CRAC_ID, pRequest.getString(WorkflowConstants.CRAC_ID));
-					lShipmentJson.put("crac_doc_url", pRequest.has("crac_doc_url") ? pRequest.getString("crac_doc_url") : "");
-					lShipmentJson.put("verification_date", pRequest.has("acceptance_date") ? pRequest.getString("acceptance_date") : "");
+					lShipmentJson.put("crac_doc_url",
+							pRequest.has("crac_doc_url") ? pRequest.getString("crac_doc_url") : "");
+					lShipmentJson.put("verification_date",
+							pRequest.has("acceptance_date") ? pRequest.getString("acceptance_date") : "");
 				}
-				lShipmentJson.put("receivedDateTime", pRequest.has("received_date") ? pRequest.getString("received_date") : "");
-				lShipmentJson.put("mkp_shipment_id", pRequest.has("mkp_shipment_id") ? pRequest.getString("mkp_shipment_id") : "");
-			} if (!pRequest.has(WorkflowConstants.SHIPMENT_NUMBER) ) {
+				lShipmentJson.put("receivedDateTime",
+						pRequest.has("received_date") ? pRequest.getString("received_date") : "");
+				lShipmentJson.put("mkp_shipment_id",
+						pRequest.has("mkp_shipment_id") ? pRequest.getString("mkp_shipment_id") : "");
+			}
+			if (!pRequest.has(WorkflowConstants.SHIPMENT_NUMBER)) {
 				lShipmentJson.put("parentShipmentNumber", pRequest.getString("parent_shipment_number"));
 				lShipmentJson.put("sellerInvoiceNo", pRequest.getString("seller_invoice_number"));
-				lShipmentJson.put("invoiceDate", pRequest.has("invoice_date") ? pRequest.getString("invoice_date") : "");
+				lShipmentJson.put("invoiceDate",
+						pRequest.has("invoice_date") ? pRequest.getString("invoice_date") : "");
 				JSONObject lTotal = new JSONObject();
 				lTotal.put("value", Integer.parseInt(pRequest.getString("total_value")));
 				lTotal.put("currency", "INR");
 				lShipmentJson.put("total", lTotal);
-				lShipmentJson.put("paymentType", pRequest.has("payment_type") ? pRequest.getString("payment_type") : "");
+				lShipmentJson.put("paymentType",
+						pRequest.has("payment_type") ? pRequest.getString("payment_type") : "");
 				lShipmentJson.put("supplyType", pRequest.has("supply_type") ? pRequest.getString("supply_type") : "");
 			}
 			JSONArray lShipmentItemsJson = new JSONArray();
-			JSONArray lShipmentItems = pRequest.getJSONArray("shipment_items");
-			for(int i = 0; i < lShipmentItems.length(); i++) {
-				JSONObject lShipmentItem = lShipmentItems.getJSONObject(i);
-				JSONObject lShipmentItemJson = new JSONObject();
-				if(pRequest.has(WorkflowConstants.PRC_ID) ||  pRequest.has(WorkflowConstants.CRAC_ID)) {
+			JSONArray lShipmentItems = pRequest.optJSONArray("shipment_items");
+			for (int i = 0; i < lShipmentItems.length(); i++) {
+				lShipmentItem = lShipmentItems.getJSONObject(i);
+				if (pRequest.has(WorkflowConstants.PRC_ID) || pRequest.has(WorkflowConstants.CRAC_ID)) {
 					lShipmentItemJson.put("order_item_id", lShipmentItem.getString("order_item_id"));
 					lShipmentItemJson.put("receivedQty", Integer.parseInt(lShipmentItem.getString("received_qty")));
-					if(pRequest.has(WorkflowConstants.CRAC_ID)) {
+					if (pRequest.has(WorkflowConstants.CRAC_ID)) {
 						lShipmentItemJson.put("acceptedQty", Integer.parseInt(lShipmentItem.getString("accepted_qty")));
 						lShipmentItemJson.put("rejectedQty", Integer.parseInt(lShipmentItem.getString("rejected_qty")));
-						lShipmentItemJson.put("reason", lShipmentItem.has("reason") ? lShipmentItem.getString("reason") : "bulk upload crac");
-						lShipmentItemJson.put("inspected_by", lShipmentItem.has("inspected_by") ? lShipmentItem.getString("inspected_by") : "");
-						lShipmentItemJson.put("agency_name", lShipmentItem.has("agency_name") ? lShipmentItem.getString("agency_name") : "");
-						lShipmentItemJson.put("inspection_cert_no", lShipmentItem.has("inspection_cert_no") ? lShipmentItem.getString("inspection_cert_no") : "");
-						lShipmentItemJson.put("date_of_inspection", lShipmentItem.has("date_of_inspection") ? lShipmentItem.getString("date_of_inspection") : "");
+						lShipmentItemJson.put("reason",
+								lShipmentItem.has("reason") ? lShipmentItem.getString("reason") : "bulk upload crac");
+						lShipmentItemJson.put("inspected_by",
+								lShipmentItem.has("inspected_by") ? lShipmentItem.getString("inspected_by") : "");
+						lShipmentItemJson.put("agency_name",
+								lShipmentItem.has("agency_name") ? lShipmentItem.getString("agency_name") : "");
+						lShipmentItemJson.put("inspection_cert_no",
+								lShipmentItem.has("inspection_cert_no") ? lShipmentItem.getString("inspection_cert_no")
+										: "");
+						lShipmentItemJson.put("date_of_inspection",
+								lShipmentItem.has("date_of_inspection") ? lShipmentItem.getString("date_of_inspection")
+										: "");
 					}
-				} if (!pRequest.has(WorkflowConstants.SHIPMENT_NUMBER)) {
+				}
+				if (!pRequest.has(WorkflowConstants.SHIPMENT_NUMBER)) {
 					lShipmentItemJson.put("quantity", Integer.parseInt(lShipmentItem.getString("quantity")));
 					lShipmentItemJson.put("dispatchedQty", Integer.parseInt(lShipmentItem.getString("quantity")));
-					lShipmentItemJson.put("deliverySlotId", lShipmentItem.has("slot_id") ? lShipmentItem.getString("slot_id") : "");
-					JSONObject lAdditionalDetails = new JSONObject();
+					lShipmentItemJson.put("deliverySlotId",
+							lShipmentItem.has("slot_id") ? lShipmentItem.getString("slot_id") : "");
 					lAdditionalDetails.put("taxable_amount", lShipmentItem.getString("taxable_amount"));
 					lAdditionalDetails.put("tax_rate", lShipmentItem.getString("tax_rate"));
 					lAdditionalDetails.put("cess_amount", lShipmentItem.getString("cess"));
 					lShipmentItemJson.put("additionalDetails", lAdditionalDetails.toString());
-					JSONObject lUnitPrice = new JSONObject();
 					lUnitPrice.put("value", Integer.parseInt(lShipmentItem.getString("unit_price")));
 					lUnitPrice.put("currency", "INR");
 					lShipmentItemJson.put("unitPrice", lUnitPrice);
@@ -5359,9 +5388,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 		}
 		return lShipment;
 	}
-	
+
 	@SuppressWarnings({ "unchecked", "rawtypes" })
-	private JSONObject createDummyInvoice( Shipment pShipment) {
+	private JSONObject createDummyInvoice(Shipment pShipment, TransactionManager pTransactionManager) {
 		JSONObject lResponse = new JSONObject();
 		LoggerUtility.printDebugLog(LOGGER, "Entering in createDummyInvoice :: pShipment :: %s", pShipment);
 		IShipmentService shipmentService = new ShipmentServiceImpl();
@@ -5369,19 +5398,18 @@ public class ShipmentServiceImpl implements IShipmentService {
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		SystemException systemException = new SystemException("500", "");
-		TransactionManager lTransactionmanager = new TransactionManager();
 		try {
-			lTransactionmanager.begin();
+			pTransactionManager.begin();
 			lConnection = lServiceUtil.getConnection();
 			lmDataAccessObject.setConnection(lConnection);
-			
+
 			String lStrInsertShipment = QueryHelper.getQueryByName("insert_shipment_for_shipmentDispatch");
 			String lStrInsertShipmentItem = QueryHelper.getQueryByName("insert_shipmentItem_for_shipmentDispatch");
 
 			String selectParentShipmentForUpdate = QueryHelper.getQueryByName("select_shipment_forupdate");
 			List<String> listParentShipmentForUpdate = new ArrayList<>();
 			listParentShipmentForUpdate.add(pShipment.getParentShipmentNumber());
-			lmDataAccessObject.fetchValues(selectParentShipmentForUpdate, listParentShipmentForUpdate);			
+			lmDataAccessObject.fetchValues(selectParentShipmentForUpdate, listParentShipmentForUpdate);
 
 			String selectOrderItemForUpdate = QueryHelper.getQueryByName("select_orderitem_forupdate");
 			List<String> listOrderItemForUpdate = new ArrayList<>();
@@ -5391,12 +5419,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 			String selectShipmentItemForUpdate = QueryHelper.getQueryByName("select_shipmentitem_forupdate");
 			List<String> listShipmentItemForUpdate = new ArrayList<>();
 			listShipmentItemForUpdate.add(pShipment.getParentShipmentNumber());
-			lmDataAccessObject.fetchValues(selectShipmentItemForUpdate, listShipmentItemForUpdate);		
+			lmDataAccessObject.fetchValues(selectShipmentItemForUpdate, listShipmentItemForUpdate);
 
-			String parentShipmentNumber = pShipment.getParentShipmentNumber(); 
+			String parentShipmentNumber = pShipment.getParentShipmentNumber();
 			Shipment lDbParentShipment = shipmentService.getShipmentByNumber(parentShipmentNumber);
 			List<ShipmentItem> lDbListParentShipmentItem = lDbParentShipment.getShipment_items();
-			
+
 			if (pShipment.getPost_id() == null || pShipment.getPost_id().equalsIgnoreCase("")) {
 				SystemException lSystemException = new SystemException("236", new Throwable());
 				systemException.addException(lSystemException);
@@ -5412,7 +5440,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				SystemException lSystemException = new SystemException("238", new Throwable());
 				systemException.addException(lSystemException);
 			}
-			
+
 			if (pShipment.getSellerInvoiceNo() == null || pShipment.getSellerInvoiceNo().equalsIgnoreCase("")) {
 				SystemException lSystemException = new SystemException("239", new Throwable());
 				systemException.addException(lSystemException);
@@ -5443,17 +5471,17 @@ public class ShipmentServiceImpl implements IShipmentService {
 					BigDecimal shipmentItemTotalValue = new BigDecimal(0);
 					if (lDbListParentShipmentItem.get(j).getOrder_item_id()
 							.equals(pShipment.getShipment_items().get(i).getOrder_item_id())) {
-						
-						shipmentItemTotalValue = pShipment.getShipment_items().get(i).getUnitPrice().getValue().multiply(pShipment.getShipment_items().get(i).getQuantity());
+
+						shipmentItemTotalValue = pShipment.getShipment_items().get(i).getUnitPrice().getValue()
+								.multiply(pShipment.getShipment_items().get(i).getQuantity());
 
 						if (pShipment.getShipment_items().get(i).getFreight() != null
 								&& (pShipment.getShipment_items().get(i).getFreight().getValue() != null
-								|| pShipment.getShipment_items().get(i).getFreight().getValue()
-										.compareTo(new BigDecimal(0)) == 1)) {
+										|| pShipment.getShipment_items().get(i).getFreight().getValue()
+												.compareTo(new BigDecimal(0)) == 1)) {
 							shipmentItemTotalValue = shipmentItemTotalValue
 									.add(pShipment.getShipment_items().get(i).getFreight().getTotalValue());
 						}
-						
 
 						shipmentTotalPrice = shipmentTotalPrice.add(shipmentItemTotalValue);
 						isValidOrderItem = true;
@@ -5467,7 +5495,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 						pShipment.getShipment_items().get(i).getTotalPrice()
 								.setCurrency(lDbListParentShipmentItem.get(j).getTotalPrice().getCurrency());
 						BigDecimal parentShipmentItemQty = lDbListParentShipmentItem.get(j).getPendingItemToShip();
-						if (pShipment.getShipment_items().get(i).getDispatchedQty().compareTo(parentShipmentItemQty) == 1) {
+						if (pShipment.getShipment_items().get(i).getDispatchedQty()
+								.compareTo(parentShipmentItemQty) == 1) {
 							SystemException systemExceptionStatus = new SystemException("251",
 									"Dispatched quantity can not be more than ordered quantity");
 							systemException.addException(systemExceptionStatus);
@@ -5477,23 +5506,22 @@ public class ShipmentServiceImpl implements IShipmentService {
 				pShipment.setTotal(new Amount());
 				pShipment.getTotal().setValue(shipmentTotalPrice);
 				pShipment.getTotal().setCurrency(lDbParentShipment.getTotal().getCurrency());
-				//correct item shipped Validation
-				if(!isValidOrderItem)
-				{
-					SystemException systemExceptionStatus = new SystemException("252","Dispatched Invalid Order Item");
+				// correct item shipped Validation
+				if (!isValidOrderItem) {
+					SystemException systemExceptionStatus = new SystemException("252", "Dispatched Invalid Order Item");
 					systemException.addException(systemExceptionStatus);
 				}
-				if(pShipment.getShipment_items().get(i).getOrder_item_id().equals(""))
-				{
-					SystemException systemExceptionStatus = new SystemException("244","Invalid Order Item Id in Shipment Dispatched");
+				if (pShipment.getShipment_items().get(i).getOrder_item_id().equals("")) {
+					SystemException systemExceptionStatus = new SystemException("244",
+							"Invalid Order Item Id in Shipment Dispatched");
 					systemException.addException(systemExceptionStatus);
 				}
 			}
-			if(systemException.getListException() != null) {
+			if (systemException.getListException() != null) {
 				JSONObject lExceptionResponse = new JSONObject();
-				lExceptionResponse.put(WorkflowConstants.RESPONSE_CODE,WorkflowConstants.FAILURE);
+				lExceptionResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lExceptionResponse.put("errorCodes", SystemException.getListException(systemException));
-				lExceptionResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Incorrect / incomplete input provided");
+				lExceptionResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Incorrect / incomplete input provided");
 				return lExceptionResponse;
 			}
 			List lShipment = new ArrayList();
@@ -5520,12 +5548,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lShipment.add(pShipment.getTracking_url());
 			lShipment.add(pShipment.getShipping_agent_code());
 			lShipment.add(pShipment.getBillingAddress());
-			lShipment.add(pShipment.getAccountDetails());		
+			lShipment.add(pShipment.getAccountDetails());
 
 			pShipment.setCreateOn(new Date());
 			pShipment.setLastUpdatedOn(new Date());
 
-			lShipment.add(pShipment.getCreateOn());// createdOn 
+			lShipment.add(pShipment.getCreateOn());// createdOn
 			lShipment.add(pShipment.getLastUpdatedOn()); // LastUpdated On
 			lShipment.add(pShipment.getSeller_invoice_document_path());
 			lShipment.add(pShipment.getSeller_shipment_invoice_doc_name());
@@ -5546,9 +5574,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lShipment.add("");
 			pShipment.setAdditionalDetails(lAddtionalDetailsJson.toString());
 			int shipmentNumber = lmDataAccessObject.executeUpdateWithAutoGeneratedKeys(lStrInsertShipment, lShipment);
-			if(shipmentNumber == 0)
-			{
-				throw new SystemException("911","");
+			if (shipmentNumber == 0) {
+				throw new SystemException("911", "");
 			}
 
 			pShipment.setNumber(String.valueOf(shipmentNumber));
@@ -5560,8 +5587,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 					AESUtility.doEncrypt(String.valueOf(shipmentNumber), ConfigReader.getProperty("FMT_SECRET_KEY"))));
 			List<List> lShipmentItems = new ArrayList<List>();
 			List lShipmentItem = null;
-			
-			//GEMFMT-1787
+
+			// GEMFMT-1787
 			String lEmptyJson = JSONUtility.getEmptyJSONObject().toString();
 			for (int i = 0; i < pShipment.getShipment_items().size(); i++) {
 				lShipmentItem = new ArrayList();
@@ -5570,7 +5597,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				pShipment.getShipment_items().get(i).setRejectedQty(null);
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getOrder_item_id());
 				lShipmentItem.add(shipmentNumber);
-				lShipmentItem.add(null); //HSN
+				lShipmentItem.add(null); // HSN
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getCGST());
 				lShipmentItem.add(null); // CHECK
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_sgst());
@@ -5578,15 +5605,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getB_utgst());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getTotalGST());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getCESS());
-				if(pShipment.getShipment_items().get(i).getFreight() == null)
-				{
+				if (pShipment.getShipment_items().get(i).getFreight() == null) {
 					lShipmentItem.add(0.0);
 					lShipmentItem.add("INR");
-				}
-				else
-				{
+				} else {
 					lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getValue());
-					lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getCurrency()); 
+					lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getCurrency());
 				}
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getUnitPrice().getValue());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getUnitPrice().getCurrency());
@@ -5600,33 +5624,35 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getAcceptedQty());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getRejectedQty());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getRemarks());
-				lShipmentItem.add(StringUtils.getDateAsString(pShipment.getShipment_items().get(i).getExpected_delivery_date()));
+				lShipmentItem.add(
+						StringUtils.getDateAsString(pShipment.getShipment_items().get(i).getExpected_delivery_date()));
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getOffering_type());
-				
-				//TO CHECK
-				
-				if(pShipment.getShipment_items().get(i).isFrieght_intensive())
-				{
+
+				// TO CHECK
+
+				if (pShipment.getShipment_items().get(i).isFrieght_intensive()) {
 					lShipmentItem.add("Y");
-				}
-				else
-				{
+				} else {
 					lShipmentItem.add("N");
 				}
-				
-				BigDecimal itemfreightGST = pShipment.getShipment_items().get(i).getFreight().getCGST().add(pShipment.getShipment_items().get(i).getFreight().getSGST_UGST_IGST());
-				BigDecimal itemFreightTotalTax = itemfreightGST.add(pShipment.getShipment_items().get(i).getFreight().getCESS());
-				BigDecimal itemFreightTotalValue = itemFreightTotalTax.add(pShipment.getShipment_items().get(i).getFreight().getValue());
-				
+
+				BigDecimal itemfreightGST = pShipment.getShipment_items().get(i).getFreight().getCGST()
+						.add(pShipment.getShipment_items().get(i).getFreight().getSGST_UGST_IGST());
+				BigDecimal itemFreightTotalTax = itemfreightGST
+						.add(pShipment.getShipment_items().get(i).getFreight().getCESS());
+				BigDecimal itemFreightTotalValue = itemFreightTotalTax
+						.add(pShipment.getShipment_items().get(i).getFreight().getValue());
+
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getCGST());
-				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getSGST().add(pShipment.getShipment_items().get(i).getFreight().getIGST())
+				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getSGST()
+						.add(pShipment.getShipment_items().get(i).getFreight().getIGST())
 						.add(pShipment.getShipment_items().get(i).getFreight().getUTGST()));
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getSGST());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getIGST());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getUTGST());
 				lShipmentItem.add(pShipment.getShipment_items().get(i).getFreight().getCESS());
 				lShipmentItem.add(itemfreightGST);
-				
+
 				lShipmentItem.add(itemFreightTotalValue);
 				lShipmentItem.add(StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getDeliverySlotId())
 						? pShipment.getShipment_items().get(i).getDeliverySlotId()
@@ -5634,22 +5660,21 @@ public class ShipmentServiceImpl implements IShipmentService {
 				JSONObject lAdditionalDetails = new JSONObject(
 						pShipment.getShipment_items().get(i).getAdditionalDetails());
 				lShipmentItem.add(lAdditionalDetails.toString());
-				//GEMFMT-1787
+				// GEMFMT-1787
 				lShipmentItem.add(lEmptyJson);
 				lShipmentItems.add(lShipmentItem);
 			}
 
 			int[] updateShipmentItem = lmDataAccessObject.batchExecution(lStrInsertShipmentItem, lShipmentItems);
-			for(int k : updateShipmentItem)
-			{
-				if(k == 0)
-				{
-					throw new SystemException("912","");
+			for (int k : updateShipmentItem) {
+				if (k == 0) {
+					throw new SystemException("912", "");
 				}
 			}
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Dummy Shipment Created, Shipment Number : " + shipmentNumber);
-		} catch( JSONException e) {
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+					"Dummy Shipment Created, Shipment Number : " + shipmentNumber);
+		} catch (JSONException e) {
 			LOGGER.fatal("JSONException ShipmentServiceImpl createDummyInvoice ", e);
 		} catch (SystemException sysEx) {
 			try {
@@ -5667,11 +5692,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 				LOGGER.fatal("JSONException in ShipmentServiceImpl createDummyInvoice ", e);
 			}
 			LOGGER.fatal("Exception in ShipmentServiceImpl createDummyInvoice :: ", ex);
-		} finally{
-			try{
-				lTransactionmanager.rollback();
-			}catch(Exception e){
-				LOGGER.fatal("Unable to rollback connection in finally block of create dummy invoice",e);
+		} finally {
+			try {
+				pTransactionManager.rollback();
+			} catch (Exception e) {
+				LOGGER.fatal("Unable to rollback connection in finally block of create dummy invoice", e);
 			}
 			if (lConnection != null) {
 				try {
@@ -5683,9 +5708,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 			}
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving shipmentDispatch :: lResponse :: " + lResponse);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving createDummyInvoice :: lResponse :: %s", lResponse);
 		return lResponse;
-	}	
+	}
 }
