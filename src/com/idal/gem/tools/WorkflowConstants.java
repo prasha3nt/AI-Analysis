@@ -568,6 +568,14 @@ public class WorkflowConstants {
 	public static final String BILLING_START_DATE = "billing_start_date";
 	public static final String BILLING_END_DATE = "billing_end_date";
 	public static final String SERVICE_PROVIDER_REMARKS = "service_provider_remarks";
+	
+//	Service Date Changes Start
+	public static final String SERVICE_START_DATE_CONTRACT_NUMBER = "Please enter the correct contract number.";
+	public static final String SERVICE_START_DATE_NOT_UPDATE = "The Start date has been not updated because order is in OrderAccespted State.";
+	public static final String SERVICE_START_DATE_UPDATE = "The Start date has been updated successfully.";
+	public static final String SERVICE_START_DATE_ORDER_NO_GOODS = "We can not update the service start date becasuse the mentioned order number offering_type is goods.";
+	public static final String SERVICE_START_DATE_SELECT_QUERY ="No data found, Please add the right contract number.";
+//	Service Date Changes END
 	private WorkflowConstants() {
 
 	}

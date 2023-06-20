@@ -1172,4 +1172,15 @@
 		SELECT contract_number , wfStatus FROM `order` WHERE createOn >= ? AND  createOn < ? AND wfStatus = ?;
 	]]>
 	</query>
+	<!-- START Update Delivery Date -->
+	<query name="select_order_by_contract_number">
+	<![CDATA[
+		SELECT o.contract_number,o.wfStage,o.wfStatus,o.start_date,o.service_start_date, oi.is_fulfilment_required , oi.offering_type FROM `order` o INNER JOIN orderitem oi ON o.contract_number = oi.contract_number WHERE o.contract_number =  ?
+	]]>
+	</query>
+	<query name="update_into_order_service_date">
+	<![CDATA[
+		update `order` set `start_date` = ? , `service_start_date` = ? WHERE contract_number = ?
+	]]>
+	</query>
 	</queries>

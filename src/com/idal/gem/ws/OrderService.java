@@ -1683,15 +1683,15 @@ public String orderTransactionStatus(String pContractNumber) {
 //update delivery start date
 	@POST
 	@Path("/updateDeliveryDate")
-	public String updateDeliveryDate(String contractdetails) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in updateDeliveryDate : pContractNumber : %s", contractdetails);
+	public String updateDeliveryDate(String pContractDetails) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateDeliveryDate : pContractNumber : %s", pContractDetails);
 		JSONObject lResponse = new JSONObject();
 			try {
-				if (contractdetails != null && !contractdetails.isEmpty()) {
-				JSONObject contractdetailsJson=	new JSONObject(contractdetails);
-				String contractNumber= contractdetailsJson.get("CONTRACT_NUMBER").toString();
-				IOrderService updateDeliveryDate = new OrderServiceImpl();
-				lResponse = updateDeliveryDate.updateServiceDate(contractNumber);
+				if (pContractDetails != null && !pContractDetails.isEmpty()) {
+				JSONObject lContractDetailsJson=	new JSONObject(pContractDetails);
+				String lContractNumber= lContractDetailsJson.get("CONTRACT_NUMBER").toString();
+				IOrderService lUpdateDeliveryDate = new OrderServiceImpl();
+				lResponse = lUpdateDeliveryDate.updateServiceDate(lContractNumber);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data not found");
