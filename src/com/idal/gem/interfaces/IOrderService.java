@@ -125,7 +125,7 @@ public interface IOrderService {
 
 	public JSONObject regeneratePaymentReceipt(String pContractNumber) throws SystemException;
 
-	public JSONObject cancelOrderPayment(String pContractNumber);
+	public JSONObject cancelOrderPayment(String pContractNumber, boolean pIsAutoCancelInitiated);
 
 	public JSONObject updateServiceStartDate(String pServiceStartDate, String contractNumber);
 

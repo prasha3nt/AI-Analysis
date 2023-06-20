@@ -6844,7 +6844,7 @@ public class OrderServiceImpl implements IOrderService {
 				}
 
 				String lStrInsertPaymentTransaction = "update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ? , invoice_number = ? where payment_id = ?";
-				List lOrderPaymentTransactionParamList = new ArrayList();
+				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 				lOrderPaymentTransactionParamList.add(lBankReferenceId);
 				lOrderPaymentTransactionParamList.add(lPaymentGatewayName);
 				lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateTransactionDate));
@@ -8832,7 +8832,7 @@ public class OrderServiceImpl implements IOrderService {
 		return lResponse;
 	}
 
-	public JSONObject cancelOrderPayment(String pContractNumber) {
+	public JSONObject cancelOrderPayment(String pContractNumber, boolean pIsAutoCancelInitiated) {
 		JSONObject lResponse = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
 		try {
@@ -8856,14 +8856,19 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setWfAction("paymentFailed");
 					LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 					String lStrQueryUpdateSuccessTransaction = "update order_payment_transaction set VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ?  where PAYMENT_ID = ?";
-					List lOrderPaymentTransactionParamList = new ArrayList();
+					List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 					lOrderPaymentTransactionParamList.add(lPayloadData.toString()); // pRequest.toString()
 					lOrderPaymentTransactionParamList.add(lPaymentResponse); // pResponse.toString()
-					lOrderPaymentTransactionParamList.add("Cancelled");
+					if(pIsAutoCancelInitiated) {
+						lOrderPaymentTransactionParamList.add("AutoCancelled");
+					}else {
+						lOrderPaymentTransactionParamList.add("Cancelled");
+					}
 					lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
 					lOrderPaymentTransactionParamList.add(lPaymentId);
-					if (lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction,
-							lOrderPaymentTransactionParamList) == 1) {
+					int lResult = lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction,
+							lOrderPaymentTransactionParamList);  
+					if (lResult == 1) {
 						JSONObject lJsonResponse = updateAndRoute(lOrder);
 						if (lJsonResponse.has(WorkflowConstants.RESPONSE_CODE) && lJsonResponse
 								.get(WorkflowConstants.RESPONSE_CODE).equals(WorkflowConstants.SUCCESS)) {
