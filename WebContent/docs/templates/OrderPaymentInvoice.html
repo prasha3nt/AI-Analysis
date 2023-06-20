@@ -121,6 +121,7 @@
 								<br />
 							GSTIN: <#if addr.gstin?? && addr.gstin!="">${invoiceTemplate.billingAddress.gstin} </#if>
 							<#if invoiceTemplate.tan_number ?? && invoiceTemplate.tan_number != "">
+							<br />
 							TAN Number: ${invoiceTemplate.tan_number} 							
 							</#if>	
 					</td>
