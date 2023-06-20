@@ -8856,7 +8856,7 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setWfAction("paymentFailed");
 					LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 					String lStrQueryUpdateSuccessTransaction = "update order_payment_transaction set VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ?  where PAYMENT_ID = ?";
-					List lOrderPaymentTransactionParamList = new ArrayList();
+					List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 					lOrderPaymentTransactionParamList.add(lPayloadData.toString()); // pRequest.toString()
 					lOrderPaymentTransactionParamList.add(lPaymentResponse); // pResponse.toString()
 					if(pIsAutoCancelInitiated) {
@@ -8866,8 +8866,9 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
 					lOrderPaymentTransactionParamList.add(lPaymentId);
-					if (lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction,
-							lOrderPaymentTransactionParamList) == 1) {
+					int lResult = lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction,
+							lOrderPaymentTransactionParamList);  
+					if (lResult == 1) {
 						JSONObject lJsonResponse = updateAndRoute(lOrder);
 						if (lJsonResponse.has(WorkflowConstants.RESPONSE_CODE) && lJsonResponse
 								.get(WorkflowConstants.RESPONSE_CODE).equals(WorkflowConstants.SUCCESS)) {
