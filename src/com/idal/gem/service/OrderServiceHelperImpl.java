@@ -1675,7 +1675,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				{
 					lDbOrder.setWfAction("orderPaid");
 				}else {
-					lDbOrder.setWfAction("OrderCompleted");
+					lDbOrder.setWfAction("orderCompleted");
 				}				
 				lResponse = lOrderService.updateAndRoute(lDbOrder);
 				MailNotificationUtility.sendOrderLevelSettelmentEmail(lDbOrder,lPaymentDate,lPaymentAmount.optString("value"));
