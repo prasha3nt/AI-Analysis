@@ -93,6 +93,9 @@ public class LiteralConstants {
 	public static final String ORDER_NO= "ORDER_NO";
 	//GEMFMT-2627
 	public static final String NA = "NA";
+	public static final String PAYMENT_DATE= "payment_date";
+	public static final String ORDER_PAID_AMOUNT= "order_paid_amount";
+	public static final String INVOICE_PAID_AMOUNT= "invoice_paid_amount";
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
 	  }
