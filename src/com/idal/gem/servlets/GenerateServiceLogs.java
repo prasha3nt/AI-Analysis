@@ -331,10 +331,6 @@ public class GenerateServiceLogs extends HttpServlet {
 							lAggregateEndDate = lBillingEndDate;
 							lServiceAggregateCycle.setBilling_cycle_id(Integer.parseInt(lCurrentBillingCycleId));
 						}
-						/*if (lBillingEndDate.after(lAggregateStartDate) && (lBillingEndDate.after(lAggregateEndDate))
-								|| lBillingEndDate.equals(lAggregateEndDate)) {
-							lServiceAggregateCycle.setBilling_cycle_id(Integer.parseInt(lCurrentBillingCycleId));
-						} else {*/
 							StringBuilder lDateWiseBillingQuery = new StringBuilder();
 							lDateWiseBillingQuery.append("select billing_cycle_id, billing_cycle_end_date ");
 							lDateWiseBillingQuery.append("from service_billing_cycle ");
@@ -371,7 +367,6 @@ public class GenerateServiceLogs extends HttpServlet {
 							} else {
 								lServiceAggregateCycle.setBilling_cycle_id(Integer.parseInt(lCurrentBillingCycleId));
 							}
-//						}
 					}
 
 					if (isNextNeedToCreate) {

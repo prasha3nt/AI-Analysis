@@ -199,19 +199,6 @@ public class OrderCancelled implements IWorkflowEvent {
 						.setCrac70Count(lResponseJson.getJSONObject(LiteralConstants.DATA).optString(LiteralConstants.CRAC_70_COUNT, ""));
 				iOrderService.updateBuyerRating(lBuyer);
 			}
-			/*
-			 * if (ConfigReader.getProperty("IM_ORDER_CANCELLATION_PUSH_REQUIRED")
-			 * .equalsIgnoreCase(WorkflowConstants.GEM_YES) &&
-			 * lOrder.isSellerRaiseCancellation() ||
-			 * StringUtils.isNotBlank(lOrder.getRejectionReason()) &&
-			 * lOrder.getRejectionReason().contains("Auto cancelled by system after ")){
-			 * if(lBuyer == null || lBuyer.getBuyerRating()== null ||
-			 * lBuyer.getBuyerRating().getCrac70Status() == null ||
-			 * !(lBuyer.getBuyerRating().getCrac70Status().equalsIgnoreCase("0"))){
-			 * rowInsert = this.orderNotificationInsertForIm(lOrder.getNumber(),
-			 * lJsonOrderRejected, lmDataAccessObject, lInsetrOrderNotificationQuery); if
-			 * (rowInsert != 1) { throw new SystemException("302", new Throwable()); } } }
-			 */
 
 			this.updateSellerAmcLedgerMaster(lOrder.getContract().getNumber());
 

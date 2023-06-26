@@ -141,17 +141,17 @@ public class ServicesServiceImpl implements IServicesService {
 						lServiceLog.setInvoice_number(LiteralConstants.INVOICE_NUMBER);
 						lServiceLog.setOrder_item_id(WorkflowConstants.ORDER_ITEM_ID);
 						lServiceLog.setConsignee_arx_id(LiteralConstants.CONSIGNEE_ARX_ID);
-						lServiceLog.setStart_date(null);//LiteralConstants.START_DATE);
-						lServiceLog.setEnd_date(null);//LiteralConstants.END_DATE);
-						lServiceLog.setSeller_entered_data(null);//LiteralConstants.SELLER_ENTERED_DATA);
-						lServiceLog.setConsignee_approved_data(null);//LiteralConstants.CONSIGNEE_APPROVED_DATA);
-						lServiceLog.setSubmittedDate(null);//"submittedDate");
-						lServiceLog.setApprovedDate(null);//"approvedDate");
+						lServiceLog.setStart_date(null);
+						lServiceLog.setEnd_date(null);
+						lServiceLog.setSeller_entered_data(null);
+						lServiceLog.setConsignee_approved_data(null);
+						lServiceLog.setSubmittedDate(null);
+						lServiceLog.setApprovedDate(null);
 						lServiceLog.setLogTotalValue("logTotalValue");
 						lServiceLog.setLogTotalCurrency("logTotalCurrency");
-						lServiceLog.setLogging_frequency_value(0);//LiteralConstants.LOGGING_FREQUENCY_VALUE);
-						lServiceLog.setLogging_frequency_unit(null);//LiteralConstants.LOGGING_FREQUENCY_UNIT);
-						lServiceLog.setAggregate_cycle_id(0);//WorkflowConstants.AGGREGATE_CYCLE_ID);
+						lServiceLog.setLogging_frequency_value(0);
+						lServiceLog.setLogging_frequency_unit(null);
+						lServiceLog.setAggregate_cycle_id(0);
 						lServiceLog.setConsumable_unit_id("consumable_unit_id");
 						lServiceLog.setSlot_id(WorkflowConstants.SLOT_ID_1);
 						lServiceLog.setIs_delivered(LiteralConstants.IS_DELIVERED);
@@ -159,9 +159,9 @@ public class ServicesServiceImpl implements IServicesService {
 						lServiceLog.setConsignee_comments("consignee_comments");
 						lServiceLog.setSla_required("sla_required");
 						lServiceLog.setSla_clause_id(LiteralConstants.SLA_CLAUSE_ID);
-						lServiceLog.setSla_instance(0);//LiteralConstants.SLA_INSTANCE);
-						lServiceLog.setSla_amount(null);//"sla_amount");
-						lServiceLog.setCrac_deduction_amount(null);//LiteralConstants.CRAC_DEDUCTION_AMOUNT);
+						lServiceLog.setSla_instance(0);
+						lServiceLog.setSla_amount(null);
+						lServiceLog.setCrac_deduction_amount(null);
 
 						lServiceLog.addLogCycleData(lServiceLog);
 					}

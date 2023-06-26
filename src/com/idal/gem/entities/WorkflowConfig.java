@@ -28,8 +28,6 @@ public class WorkflowConfig {
 	private String FalseStage;
 	private String FalseStatus;
 	private String ruleType = "EXPRESSION";
-	// private String entryBean;
-	// private String exitBean;
 	private WorkflowEvent[] entryBean;
 	private WorkflowEvent[] exitBean;
 

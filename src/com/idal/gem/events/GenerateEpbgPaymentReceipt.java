@@ -98,12 +98,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 						 String lQRCodeFilePathString = null;
 							String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_QR_CODE_STORAGE_PATH);
 							String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
-						/*
-						 * Calendar calendar = new GregorianCalendar();
-						 * calendar.setTime(pShipment.getInvoiceDate());
-						 */
 							int lYear = Calendar.getInstance().get(Calendar.YEAR);
-							//String year = String.valueOf(calendar.get(Calendar.YEAR));
 							String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
 							String lQRCodeFileName = lPaymentId;
 							String lQRCodeFileType = LiteralConstants.FILE_TYPE_PNG;

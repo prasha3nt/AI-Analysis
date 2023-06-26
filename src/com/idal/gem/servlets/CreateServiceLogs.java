@@ -229,7 +229,6 @@ public class CreateServiceLogs extends HttpServlet {
 							}else {
 								continue;
 							}
-//						}
 					}
 
 					boolean isNextLogNeedToCreate = true;

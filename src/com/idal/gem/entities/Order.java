@@ -117,7 +117,6 @@ public class Order extends WFEntity {
 	private boolean isUberInvoice = false;
 	/*START changes for GEMFMT-1517*/
 	private List<Payments> payments = new ArrayList<Payments>();
-//	private String payment_method;
 	/*GEMFMT-2547*/
 	private Date cancellationAcceptanceDate;
 	private boolean isSvcEnabled;
@@ -141,13 +140,6 @@ public class Order extends WFEntity {
 		this.payments = payments;
 	}
 	
-//	public String getPayment_method() {
-//		return payment_method;
-//	}
-//
-//	public void setPayment_method(String payment_method) {
-//		this.payment_method = payment_method;
-//	}
 	/*END changes for GEMFMT-1517*/
 
 	public int getDdoId() {

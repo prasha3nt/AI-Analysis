@@ -635,13 +635,6 @@ public class OrderService {
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
 				IOrderService lOrderService = new OrderServiceImpl();
 				JSONObject jsonObject = lOrderService.getLogDetails(lJsonObject);
-				/*
-				 * if (jsonObject != null && jsonArray.length() > 0) {
-				 * lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				 * lResponse.put(LiteralConstants.DATA, jsonArray); } else {
-				 * lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				 * lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Log cycle not found"); }
-				 */
 			} catch (SystemException syex) {
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);

@@ -97,7 +97,6 @@ public class AutoCancellationPostContractServiceOrder extends HttpServlet {
 							lInvoiceStatus=lDbOrder.getConsignees().get(0).getShipment().get(lDbOrder.getConsignees()
 									.get(0).getShipment().size()-1).getInvoiceStatus();
 						}
-						//lDbOrder.setRejectionReason("Cancelled By System");
 						if((lInvoiceStatus==null || !lInvoiceStatus.equalsIgnoreCase(WorkflowConstants.SERVICE_STATUS_REJECTED)) && lShipmentSize>0) {
 							lDbOrder.setWfAction(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
 							iOrderService.updateAndRoute(lDbOrder);

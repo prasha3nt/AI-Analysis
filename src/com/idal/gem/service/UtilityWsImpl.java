@@ -2047,7 +2047,6 @@ public class UtilityWsImpl implements IUtlityWS {
 								else {
 									continue;
 								}
-//							}
 						}
 
 						boolean isNextLogNeedToCreate = true;

@@ -578,7 +578,6 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			if (JSONUtility.isSuccessResponse(lResponse) && lResponse.has(LiteralConstants.SELLER_TURNOVER)) {
 				String lSellerTurnover = lResponse.getString(LiteralConstants.SELLER_TURNOVER);
 				String lThresholdQuery = "select threshold_limit from cm_turnover_wise_slab_rule where ? >= min_amount and ? < max_amount and is_active = ?";
-				//and slab_fy = ?";
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(lSellerTurnover);
 				lQueryParam.add(lSellerTurnover);

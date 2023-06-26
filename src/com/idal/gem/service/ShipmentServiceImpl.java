@@ -1369,7 +1369,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 								&& pShipmentItem.getOrder_item_id().equals(lDBShipmentItem.getOrder_item_id())) {
 								lDBShipmentItem.setReceivedQty(pShipmentItem.getReceivedQty());
 								break;
-//							}
 						}
 					}
 				}

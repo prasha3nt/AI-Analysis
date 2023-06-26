@@ -231,7 +231,6 @@ public class WorkflowService {
 					pWFEntity.setWfStatus(lWorkflowConfig.getFalseStatus());
 				}
 			}
-			// execution of exit beans;
 			if (lWorkflowConfig.getExitBean() != null) {
 				WorkflowEvent[] lExitBeanArray = lWorkflowConfig.getExitBean();
 				for (WorkflowEvent lBean : lExitBeanArray) {
@@ -259,7 +258,6 @@ public class WorkflowService {
 			WorkflowConfig lNextWorkflowConfig = this.getWorkflowConfig(lNextWPK);
 			pWFEntity.setStageCaption(lNextWorkflowConfig.getStageCaption());
 			pWFEntity.setStatusCaption(lNextWorkflowConfig.getStatusCaption());
-			// execution of exit beans ;
 			if (lNextWorkflowConfig.getEntryBean() != null) {
 				WorkflowEvent[] lEntryBeanArray = lNextWorkflowConfig.getEntryBean();
 				for (WorkflowEvent lBean : lEntryBeanArray) {

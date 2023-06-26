@@ -332,7 +332,6 @@ public class WorkflowConstants {
 	public static final String COD = "cod";
 	public static final String SERVICE_SP = "SP"; // Changes for GEMFMT-2440
 	public static final String NO = "NO";
-	//public static final byte ZERO = 0;
 	public static final String DATA = "data";
 	
 	public static final String SPACE = " ";
