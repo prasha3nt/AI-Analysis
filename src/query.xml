@@ -1159,7 +1159,7 @@
 	</query>
 	<query name="tds_applicable_on_invoice_check">
 	<![CDATA[
-		SELECT invoice_number FROM oem_payment_transaction WHERE oem_subscription_details_id = ? AND TRANSACTION_STATUS = ? AND a.tds_amount <> 0 LIMIT 1; 
+		SELECT invoice_number FROM oem_payment_transaction WHERE oem_subscription_details_id = ? AND TRANSACTION_STATUS = ? AND tds_amount <> 0 LIMIT 1; 
 	]]>
 	</query>
 	<query name="select_order_payment_transaction_by_contract_number">

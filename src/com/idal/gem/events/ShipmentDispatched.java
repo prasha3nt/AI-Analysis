@@ -415,6 +415,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					lJsonDispatchDetail.put("type_of_pacakges", lShipment.getTypeOfPackages());
 				if (StringUtils.isNotBlank(lShipment.getNumberOfPackages()))
 					lJsonDispatchDetail.put("number_of_packages", lShipment.getNumberOfPackages());
+				lJsonDispatchDetail.put("dispatch_mode", lShipment.getDispatchMode());
 
 				lJsonInfiRequest.put("dispatch_details", lJsonDispatchDetail);
 	
@@ -739,7 +740,12 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			if (StringUtils.isNotBlank(lShipment.getVendorGstinStatus()))
 				lJsonInfiRequest.put(WorkflowConstants.VENDOR_GSTIN_STATUS, lShipment.getVendorGstinStatus());
 			else
-				lJsonInfiRequest.put(WorkflowConstants.VENDOR_GSTIN_STATUS, "");
+				lJsonInfiRequest.put("vendor_gstin_status", "");
+			
+			JSONObject lJsonDispatchDetail = new JSONObject();
+			lJsonDispatchDetail.put("dispatch_mode", "NA");
+			lJsonDispatchDetail.put("shipped_at", "NA");
+			lJsonInfiRequest.put("dispatch_details", lJsonDispatchDetail);
 
 			JSONObject lJsonShipmentDispatch = new JSONObject();
 			String infiAuthToken = ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN);

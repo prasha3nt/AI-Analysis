@@ -1185,7 +1185,7 @@ public class OrderService {
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
 				String lContractNumber = lJsonObject.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 				IOrderService lOrderService = new OrderServiceImpl();
-				lResponse = lOrderService.cancelOrderPayment(lContractNumber);
+				lResponse = lOrderService.cancelOrderPayment(lContractNumber,false);
 			} catch (Exception e1) {
 				LOGGER.fatal("Exception in cancelOrderPayment : ", e1);
 				try {

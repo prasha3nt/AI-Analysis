@@ -859,8 +859,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 				else
 					itemJson.put("invoicingQuantityParams", "");
 
-				if (lShipmentItem.getServiceSuppliedQty() != null)
-					itemJson.put("serviceSuppliedQty", lShipmentItem.getServiceSuppliedQty());
+				itemJson.put("serviceSuppliedQty", null != lShipmentItem.getServiceSuppliedQty() ? lShipmentItem.getServiceSuppliedQty() : "");
 
 				itemJson.put(WorkflowConstants.TOTAL_PRICE,
 						(lShipmentItem.getTotalPrice().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()));

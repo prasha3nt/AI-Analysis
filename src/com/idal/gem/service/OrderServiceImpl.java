@@ -2613,12 +2613,15 @@ public class OrderServiceImpl implements IOrderService {
 							JSONObject lTotalAfterDeductionAmount = lServiceAcceptedData.getJSONObject(WorkflowConstants.INVOICE)
 									.getJSONObject("total_after_deduction");
 							lShipment.getCracAmount()
-									.setValue(new BigDecimal(lTotalAfterDeductionAmount.getDouble(WorkflowConstants.VALUE)));
-							lShipment.getCracAmount().setCurrency(lTotalAfterDeductionAmount.getString(WorkflowConstants.CURRENCY));
-						} else if (lServiceAcceptedData.has(LiteralConstants.REJECTED_REASON_1)) {
-							lShipment.setRejectedReason(lServiceAcceptedData.getString(LiteralConstants.REJECTED_REASON_1));
-							if (lServiceAcceptedData.getBoolean(LiteralConstants.IS_REJECTED))
-								lShipment.setInvoiceStatus(WorkflowConstants.SERVICE_STATUS_REJECTED);
+									.setValue(new BigDecimal(lTotalAfterDeductionAmount.getDouble("value")));
+							lShipment.getCracAmount().setCurrency(lTotalAfterDeductionAmount.getString("currency"));
+							//GEMFMT-2702 start
+							lShipment.setClaimRefNo(lServiceAcceptedData.optString("claimRefNo"));
+							//GEMFMT-2702 ends
+						} else if (lServiceAcceptedData.has("rejected_reason")) {
+							lShipment.setRejectedReason(lServiceAcceptedData.getString("rejected_reason"));
+							if (lServiceAcceptedData.getBoolean("is_rejected"))
+								lShipment.setInvoiceStatus("Rejected");
 						}
 					}
 				} else {
@@ -6359,9 +6362,13 @@ public class OrderServiceImpl implements IOrderService {
 			SellerTdsLedgerMaster lSellerTdsLedgerMaster = lIRevenueService.sellerTdsLedgerMaster(
 					lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionAmount,
 					lOrder.getPanNumber(), false, null, lFinancialYear, false);
-			lPercentage.put(LiteralConstants.IS_TDS_APPLICABLE_1, lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1"));
-			lPercentage.put(LiteralConstants.TDS_AMOUNT,
-					lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+			lPercentage.put("is_tds_applicable", lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1"));
+			/* START changes for GEMFMT-2705 */
+			if(!lPercentage.has("TDS_AMOUNT")) {
+				lPercentage.put("TDS_AMOUNT",
+						lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+			}
+			/* END changes for GEMFMT-2705 */
 			lPercentage.put("is_threshold_transaction", lSellerTdsLedgerMaster.getIsThresholdTransaction());
 
 			if (lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1")
@@ -6369,20 +6376,25 @@ public class OrderServiceImpl implements IOrderService {
 							|| lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION))) {
 				BigDecimal lNetPayableAmount = new BigDecimal(lPercentage.getString(LiteralConstants.NET_PAYABLE_AMOUNT))
 						.subtract(lSellerTdsLedgerMaster.getTdsAmount()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				lPercentage.put(LiteralConstants.NET_PAYABLE_AMOUNT, lNetPayableAmount);
-				JSONObject lNetTransactionDetails = lPercentage.optJSONObject(LiteralConstants.NET_TRANSACTION_DETAILS);
+				lPercentage.put("net_payable_amount", lNetPayableAmount);
+				JSONObject lNetTransactionDetails = lPercentage.optJSONObject("net_transaction_details");
+				// START changes for GEMFMT-2705
 				if (lNetTransactionDetails != null) {
-					lNetTransactionDetails.put(LiteralConstants.TDS_AMOUNT,
-							lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
-					lNetTransactionDetails.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lNetPayableAmount);
-					lPercentage.put(LiteralConstants.NET_TRANSACTION_DETAILS, lNetTransactionDetails);
+					if (!lNetTransactionDetails.has("TDS_AMOUNT")) {
+						lNetTransactionDetails.put("TDS_AMOUNT",
+								lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					}
+					lNetTransactionDetails.put("TOTAL_TRANSACTION_CHARGE", lNetPayableAmount);
+					lPercentage.put("net_transaction_details", lNetTransactionDetails);
 				}
 
 				JSONObject lOrderTransactionDetails = lPercentage.optJSONObject(LiteralConstants.ORDER_TRANSACTION_DETAILS);
 				if (lOrderTransactionDetails != null) {
-					lOrderTransactionDetails.put(LiteralConstants.TDS_AMOUNT,
-							lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
-					lPercentage.put(LiteralConstants.ORDER_TRANSACTION_DETAILS, lOrderTransactionDetails);
+					if (!lOrderTransactionDetails.has("TDS_AMOUNT")) {
+						lOrderTransactionDetails.put("TDS_AMOUNT",
+								lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					}
+					lPercentage.put("order_transaction_details", lOrderTransactionDetails);
 				}
 			}
 		} else {
@@ -6845,7 +6857,7 @@ public class OrderServiceImpl implements IOrderService {
 				}
 
 				String lStrInsertPaymentTransaction = "update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ? , invoice_number = ? where payment_id = ?";
-				List lOrderPaymentTransactionParamList = new ArrayList();
+				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 				lOrderPaymentTransactionParamList.add(lBankReferenceId);
 				lOrderPaymentTransactionParamList.add(lPaymentGatewayName);
 				lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateTransactionDate));
@@ -8833,7 +8845,7 @@ public class OrderServiceImpl implements IOrderService {
 		return lResponse;
 	}
 
-	public JSONObject cancelOrderPayment(String pContractNumber) {
+	public JSONObject cancelOrderPayment(String pContractNumber, boolean pIsAutoCancelInitiated) {
 		JSONObject lResponse = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
 		try {
@@ -8857,14 +8869,19 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setWfAction(WfActionConstants.paymentFailed);
 					LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 					String lStrQueryUpdateSuccessTransaction = "update order_payment_transaction set VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ?  where PAYMENT_ID = ?";
-					List lOrderPaymentTransactionParamList = new ArrayList();
+					List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 					lOrderPaymentTransactionParamList.add(lPayloadData.toString()); // pRequest.toString()
 					lOrderPaymentTransactionParamList.add(lPaymentResponse); // pResponse.toString()
-					lOrderPaymentTransactionParamList.add(LiteralConstants.CANCELLED);
+					if(pIsAutoCancelInitiated) {
+						lOrderPaymentTransactionParamList.add("AutoCancelled");
+					}else {
+						lOrderPaymentTransactionParamList.add("Cancelled");
+					}
 					lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
 					lOrderPaymentTransactionParamList.add(lPaymentId);
-					if (lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction,
-							lOrderPaymentTransactionParamList) == 1) {
+					int lResult = lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction,
+							lOrderPaymentTransactionParamList);  
+					if (lResult == 1) {
 						JSONObject lJsonResponse = updateAndRoute(lOrder);
 						if (lJsonResponse.has(WorkflowConstants.RESPONSE_CODE) && lJsonResponse
 								.get(WorkflowConstants.RESPONSE_CODE).equals(WorkflowConstants.SUCCESS)) {

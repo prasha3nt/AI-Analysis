@@ -62,7 +62,7 @@ public class AutoCancelOrderPaymentTransaction extends HttpServlet{
 		LoggerUtility.printDebugLog(LOGGER, "Starting Auto Cancellation for payment transactions older than 7 days");
 		StringBuilder lQuery = new StringBuilder();
 		String lTimeFrame = ConfigReader.getProperty("PAYMENT_AUTO_CANCEL_TIME_FRAME");
-		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ?) and REQUEST_DATE > date(NOW() - INTERVAL ");
+		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ?) and REQUEST_DATE < date(NOW() - INTERVAL ");
 		lQuery.append(lTimeFrame);
 	    lQuery.append(")");
 	    List<String> lQueryParam = new ArrayList<>();
@@ -78,9 +78,9 @@ public class AutoCancelOrderPaymentTransaction extends HttpServlet{
 			IOrderService lOrderService = new OrderServiceImpl();
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for(final HashMap<String, Object> lResultRow : lDataList) {
-					if(lResultRow.containsKey(WorkflowConstants.DB_CONTACT_NUMBER_1) && lResultRow.get(WorkflowConstants.DB_CONTACT_NUMBER_1) != null) {
-						lContractNumber = lResultRow.get(WorkflowConstants.DB_CONTACT_NUMBER_1).toString();
-						lOrderService.cancelOrderPayment(lContractNumber);
+					if(lResultRow.containsKey("CONTRACT_NUMBER") && lResultRow.get("CONTRACT_NUMBER") != null) {
+						lContractNumber = lResultRow.get("CONTRACT_NUMBER").toString();
+						lOrderService.cancelOrderPayment(lContractNumber,true);
 					}
 				}
 			}
