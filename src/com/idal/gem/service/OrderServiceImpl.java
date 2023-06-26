@@ -6364,8 +6364,8 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.getPanNumber(), false, null, lFinancialYear, false);
 			lPercentage.put("is_tds_applicable", lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1"));
 			/* START changes for GEMFMT-2705 */
-			if(!lPercentage.has("TDS_AMOUNT")) {
-				lPercentage.put("TDS_AMOUNT",
+			if(!lPercentage.has(LiteralConstants.TDS_AMOUNT)) {
+				lPercentage.put(LiteralConstants.TDS_AMOUNT,
 						lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
 			}
 			/* END changes for GEMFMT-2705 */
@@ -6380,18 +6380,18 @@ public class OrderServiceImpl implements IOrderService {
 				JSONObject lNetTransactionDetails = lPercentage.optJSONObject("net_transaction_details");
 				// START changes for GEMFMT-2705
 				if (lNetTransactionDetails != null) {
-					if (!lNetTransactionDetails.has("TDS_AMOUNT")) {
-						lNetTransactionDetails.put("TDS_AMOUNT",
+					if (!lNetTransactionDetails.has(LiteralConstants.TDS_AMOUNT)) {
+						lNetTransactionDetails.put(LiteralConstants.TDS_AMOUNT,
 								lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					}
-					lNetTransactionDetails.put("TOTAL_TRANSACTION_CHARGE", lNetPayableAmount);
+					lNetTransactionDetails.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lNetPayableAmount);
 					lPercentage.put("net_transaction_details", lNetTransactionDetails);
 				}
 
 				JSONObject lOrderTransactionDetails = lPercentage.optJSONObject(LiteralConstants.ORDER_TRANSACTION_DETAILS);
 				if (lOrderTransactionDetails != null) {
-					if (!lOrderTransactionDetails.has("TDS_AMOUNT")) {
-						lOrderTransactionDetails.put("TDS_AMOUNT",
+					if (!lOrderTransactionDetails.has(LiteralConstants.TDS_AMOUNT)) {
+						lOrderTransactionDetails.put(LiteralConstants.TDS_AMOUNT,
 								lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					}
 					lPercentage.put("order_transaction_details", lOrderTransactionDetails);
@@ -6510,7 +6510,7 @@ public class OrderServiceImpl implements IOrderService {
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
 				if (StringUtils.isNotEmpty(lDataList)) {
 					String lIsTdsApplicable = lDataList.get(0).get(LiteralConstants.IS_TDS_APPLICABLE_1).toString();
-					String lTanNumber = lDataList.get(0).get("tan_number") == null ? "": lDataList.get(0).get("tan_number").toString();
+					String lTanNumber = lDataList.get(0).get(LiteralConstants.TAN_NUMBER) == null ? "": lDataList.get(0).get(LiteralConstants.TAN_NUMBER).toString();
 					LocalDate lRequestDate = new SimpleDateFormat(LiteralConstants.DATETIME_FORMAT)
 							.parse(lDataList.get(0).get(LiteralConstants.REQUEST_DATE).toString()).toInstant()
 							.atZone(ZoneId.systemDefault()).toLocalDate();

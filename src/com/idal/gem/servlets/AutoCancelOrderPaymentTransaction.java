@@ -78,8 +78,8 @@ public class AutoCancelOrderPaymentTransaction extends HttpServlet{
 			IOrderService lOrderService = new OrderServiceImpl();
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for(final HashMap<String, Object> lResultRow : lDataList) {
-					if(lResultRow.containsKey("CONTRACT_NUMBER") && lResultRow.get("CONTRACT_NUMBER") != null) {
-						lContractNumber = lResultRow.get("CONTRACT_NUMBER").toString();
+					if(lResultRow.containsKey(WorkflowConstants.DB_CONTACT_NUMBER_1) && lResultRow.get(WorkflowConstants.DB_CONTACT_NUMBER_1) != null) {
+						lContractNumber = lResultRow.get(WorkflowConstants.DB_CONTACT_NUMBER_1).toString();
 						lOrderService.cancelOrderPayment(lContractNumber,true);
 					}
 				}

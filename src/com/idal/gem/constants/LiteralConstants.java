@@ -770,6 +770,8 @@ public class LiteralConstants {
     public static final String EXCEPTION_IN_GET_EPBG_PDF = "Exception in getEpbgPdf :: ";
     public static final String ERROR_WHILE_INSERTING_ORDER_AMENDMENT_DETAILS = "Error while inserting order amendment details";
     public static final String CANNOT_SEND_NOTIFICATION_INVALID_EMAIL = "Can't send notification as seller dont have any email id or a invalid emailID ";
+    public static final String DISPATCH_MODE = "dispatch_mode";
+    public static final String TAN_NUMBER = "tan_number";
 	private LiteralConstants() {
 
 	}

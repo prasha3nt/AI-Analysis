@@ -16,6 +16,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderItem;
@@ -64,7 +65,7 @@ public class ShipmentReceived implements IWorkflowEvent {
 				JSONObject dataToSend = new JSONObject();
 				dataToSend.put(WorkflowConstants.SHIPMENT_NUMBER, lShipment.getNumber());
 				dataToSend.put(WorkflowConstants.SELLER_INVOICE_NUMBER, lShipment.getSellerInvoiceNo());
-				dataToSend.put("dispatch_mode", lShipment.getDispatchMode());
+				dataToSend.put(LiteralConstants.DISPATCH_MODE, lShipment.getDispatchMode());
 				dataToSend.put(WorkflowConstants.BILLING_ADDRESS_1, lShipment.getBillingAddress());
 				dataToSend.put(WorkflowConstants.ACCOUNT_DETAILS_1, lShipment.getAccountDetails());
 				String url = ConfigReader.getProperty("ShipmentUpdateUrl");

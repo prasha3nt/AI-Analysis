@@ -77,7 +77,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						? lResultRow.get("is_tds_applicable").toString().equalsIgnoreCase("1") ? "Y": "N"
 						: "N";
 				BigDecimal lTdsAmount = lIsTdsApplicable.equalsIgnoreCase("Y") ? new BigDecimal(lResultRow.get("tds_amount").toString()) : null;
-				String lTanNumber = lResultRow.get("tan_number") != null ? lResultRow.get("tan_number").toString() : "";
+				String lTanNumber = lResultRow.get(LiteralConstants.TAN_NUMBER) != null ? lResultRow.get(LiteralConstants.TAN_NUMBER).toString() : "";
 				//transaction e-invoice changes
 				 String lIrnNumber = "";
 				 String lAckNumber = "";
@@ -184,17 +184,17 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						lCESS = new BigDecimal(lOrderTcDetailsJson.get(LiteralConstants.TRANSACTION_CESS).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
 							lTotalTransactionCharge = new BigDecimal(
-									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
+									lOrderTcDetailsJson.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString())
 									.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						} else {
-							if (lOrderTcDetailsJson.has("TDS_AMOUNT")) {
+							if (lOrderTcDetailsJson.has(LiteralConstants.TDS_AMOUNT)) {
 								lTotalTransactionCharge = new BigDecimal(
-										lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
-										.add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString()))
+										lOrderTcDetailsJson.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString())
+										.add(new BigDecimal(lOrderTcDetailsJson.get(LiteralConstants.TDS_AMOUNT).toString()))
 										.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 							} else {
 								lTotalTransactionCharge = new BigDecimal(
-										lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
+										lOrderTcDetailsJson.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString())
 										.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 							}
 						}
@@ -294,7 +294,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("ackDate", lAckDate);
 				invoiceTemplateJson.put("grandTotal", lGrandTotal);
 				invoiceTemplateJson.put("is_oem_invoice", Boolean.FALSE.toString());
-				invoiceTemplateJson.put("tan_number", lTanNumber);
+				invoiceTemplateJson.put(LiteralConstants.TAN_NUMBER, lTanNumber);
 				LoggerUtility.printDebugLog(LOGGER, "invoiceTemplateJson : %s", invoiceTemplateJson);
 				Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put(WorkflowConstants.INVOICE_TEMPLATE, invoiceTemplateJson);

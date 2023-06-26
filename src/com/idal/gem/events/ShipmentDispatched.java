@@ -84,7 +84,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			invoice.put(LiteralConstants.URL, ConfigReader.getProperty(WorkflowConstants.SERVER_BASE_URL) + lShipment.getEncryptedShipmentNumber());
 			invoice.put(WorkflowConstants.NUMBER, lShipment.getGemInvoiceNo());
 			invoice.put(WorkflowConstants.INVOICED_AT, StringUtils.getDateAsString(lShipment.getInvoiceDate()));
-			invoice.put("dispatch_mode", lShipment.getDispatchMode());
+			invoice.put(LiteralConstants.DISPATCH_MODE, lShipment.getDispatchMode());
 			invoice.put(LiteralConstants.TRACKING_CODE, lShipment.getTracking_code());
 			invoice.put(LiteralConstants.TRACKING_URL, lShipment.getTracking_url());
 			invoice.put(WorkflowConstants.SELLER_INVOICE_NUMBER, "SN-" + lShipment.getSellerInvoiceNo());
@@ -415,7 +415,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					lJsonDispatchDetail.put("type_of_pacakges", lShipment.getTypeOfPackages());
 				if (StringUtils.isNotBlank(lShipment.getNumberOfPackages()))
 					lJsonDispatchDetail.put("number_of_packages", lShipment.getNumberOfPackages());
-				lJsonDispatchDetail.put("dispatch_mode", lShipment.getDispatchMode());
+				lJsonDispatchDetail.put(LiteralConstants.DISPATCH_MODE, lShipment.getDispatchMode());
 
 				lJsonInfiRequest.put("dispatch_details", lJsonDispatchDetail);
 	
@@ -743,7 +743,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lJsonInfiRequest.put("vendor_gstin_status", "");
 			
 			JSONObject lJsonDispatchDetail = new JSONObject();
-			lJsonDispatchDetail.put("dispatch_mode", "NA");
+			lJsonDispatchDetail.put(LiteralConstants.DISPATCH_MODE, "NA");
 			lJsonDispatchDetail.put("shipped_at", "NA");
 			lJsonInfiRequest.put("dispatch_details", lJsonDispatchDetail);
 

@@ -69,7 +69,7 @@ public class ShipmentDelivered implements IWorkflowEvent {
 			invoice.put(LiteralConstants.URL, ConfigReader.getProperty(WorkflowConstants.SERVER_BASE_URL) + lShipment.getEncryptedShipmentNumber());
 			invoice.put(WorkflowConstants.NUMBER, lShipment.getGemInvoiceNo());
 			invoice.put(WorkflowConstants.INVOICED_AT, StringUtils.getDateAsString(lShipment.getInvoiceDate()));
-			invoice.put("dispatch_mode", lShipment.getDispatchMode());
+			invoice.put(LiteralConstants.DISPATCH_MODE, lShipment.getDispatchMode());
 			invoice.put(LiteralConstants.TRACKING_CODE, lShipment.getTracking_code());
 			invoice.put(LiteralConstants.TRACKING_URL, lShipment.getTracking_url());
 			invoice.put(WorkflowConstants.SELLER_INVOICE_NUMBER, lShipment.getSellerInvoiceNo());
