@@ -97,7 +97,7 @@ public class WorkflowConstants {
 	public static final String PAYMENT_TYPE_OTHER = "OTHER";
 
 	public static final String CONTENT_TYPE_APPLICATION_JSON = "application/json";
-	public static final String SELLER_PARENT_ID = "SellerOrg";
+	public static final String SELLER_PARENT_ID = WorkflowConstants.SELLER_PARENT_ID;
 	public static final String TYPE_OF_SELLER_ADDRESS_REGISTERED = "Registered";
 	public static final String TYPE_OF_SELLER_ADDRESS_BILLING = "Billing";
 
@@ -492,6 +492,7 @@ public class WorkflowConstants {
 	public static final String ORDER_DATE_1 = "order_date";
 	public static final String ORDER_CREATE_DATE = "order_create_date";
 	public static final String INVOICE_DATE = "invoiceDate";
+	public static final String DISPATCH_DATE = "dispatchDate";
 	public static final String GEM_INVOICE_DATE = "gemInvoiceDate";
 	public static final String DISPLAY_LOT_NO = "displayLotNo";
 	public static final String PARENT_GEM_INVOICE_NO = "parentGemInvoiceNo";
@@ -523,6 +524,7 @@ public class WorkflowConstants {
 	public static final String CESS_IN_QUANTUM = "cess_in_quantum";
 	public static final String ITEM_CESS_IN_QUANTUM = "itemCessInQuantum";
 	public static final String CESS_AMOUNT = "cess_amount";
+	public static final String CESS_PER_QUANTUM = "cess_per_quantum";
 	public static final String ITEM_CESS_AMOUNT = "itemCessAmount";
 	public static final String ROUNDING_OFF = "rounding_off";
 	public static final String ROUNDING_OFF_1 = "roundingOff";
@@ -592,7 +594,7 @@ public class WorkflowConstants {
 	public static final String VENDOR_GSTIN_STATUS = "vendor_gstin_status";
 	public static final String INVOICE = "invoice";
 	public static final String FMT_SECRET_KEY = "FMT_SECRET_KEY";
-	public static final String INVOICE_TYPE = "invoice_type";
+	public static final String INVOICE_TYPE = WorkflowConstants.INVOICE_TYPE;
 	public static final String GST_UQ_CODE = "gst_uq_code";
 	public static final String JMS_EXCEPTION = "JMS Exception in MessageListenerMDB ";
 	public static final String IS_CACHED = "isCached";

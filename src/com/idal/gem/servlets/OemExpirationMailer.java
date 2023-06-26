@@ -22,6 +22,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.StringUtils;
@@ -140,7 +141,7 @@ public class OemExpirationMailer extends HttpServlet {
 				} else {
 					lOemNotificationQuery.append("?,");
 				}
-				lQueryParam.add(lOemData.get(index).get("arx_seller_id").toString());
+				lQueryParam.add(lOemData.get(index).get(LiteralConstants.ARX_SELLER_ID).toString());
 			}
 		}
 		List<HashMap<String, Object>> lOemNotificationList = pLmDataAccessObject

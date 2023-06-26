@@ -26,6 +26,8 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
@@ -85,8 +87,8 @@ public class OrderAutoAccepted extends HttpServlet {
 		lStrQuery.append(lOrderExpireDurationAfterSpecificDate);
 
 		List<String> lQueryParam = new ArrayList<String>();
-		lQueryParam.add("OrderPlaced");
-		lQueryParam.add("WaitingForSellerConfirmation");
+		lQueryParam.add(WfStageConstants.ORDER_PLACED);
+		lQueryParam.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION);
 		lQueryParam.add(WorkflowConstants.BID_ORDER);
 		lQueryParam.add(WorkflowConstants.DA_ORDER);
 		lQueryParam.add(WorkflowConstants.RA_ORDER);
@@ -107,7 +109,7 @@ public class OrderAutoAccepted extends HttpServlet {
 					logger.debug("No Of Auto accepted Orders : " + lDataList.size());
 				for (int i = 0; i < lDataList.size(); i++) {
 					lOrder = new Order();
-					lOrder.setNumber(lDataList.get(i).get("contract_number").toString());
+					lOrder.setNumber(lDataList.get(i).get(LiteralConstants.CONTRACT_NUMBER).toString());
 					lOrder.setAcceptanceDate((new Date()));
 					lOrder.setIsEsignDone("O");
 					lOrder.setReason("Auto Accepted by system after " + lOrderExpireDurationAfterSpecificDate + " of non-acceptance");

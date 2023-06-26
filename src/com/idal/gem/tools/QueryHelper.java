@@ -251,11 +251,11 @@ public class QueryHelper {
 				List<String> lColumnList = new ArrayList<>();
 				if (lColumnJsonArray != null && lColumnJsonArray.length() > 0)
 					for (int i = 0; i < lColumnJsonArray.length(); i++) {
-						lColumnList.add(lColumnJsonArray.getJSONObject(i).getString("column_name"));
+						lColumnList.add(lColumnJsonArray.getJSONObject(i).getString(WorkflowConstants.COLUMN_NAME));
 					}
 				lColumnString = QueryHelper.getColumnStringForQuery(lColumnList);
 			}
-			JSONArray lFilterJSONArray = pDataJSON.getJSONArray("filters");
+			JSONArray lFilterJSONArray = pDataJSON.getJSONArray(LiteralConstants.FILTERS);
 			String lOrderByColumn = "";
 			String lOrderBy = "";
 			String lStart = "";
@@ -281,9 +281,9 @@ public class QueryHelper {
 			
 			for (int i = 0; i < lFilterJSONArray.length(); i++) {
 				JSONObject lJsonObject = lFilterJSONArray.getJSONObject(i);
-				String lColumnName = lJsonObject.getString("column_name");
-				String lOperator = lJsonObject.getString("operator");
-				String lColumnValue = lJsonObject.getString("column_value");
+				String lColumnName = lJsonObject.getString(WorkflowConstants.COLUMN_NAME);
+				String lOperator = lJsonObject.getString(WorkflowConstants.OPERATOR);
+				String lColumnValue = lJsonObject.getString(WorkflowConstants.COLUMN_VALUE);
 				String lConnector = "";
 				if (lJsonObject.has(WorkflowConstants.CONNECTOR) && lJsonObject.getString(WorkflowConstants.CONNECTOR) != null)
 					lConnector = lJsonObject.getString(WorkflowConstants.CONNECTOR);
@@ -320,18 +320,18 @@ public class QueryHelper {
 		for (int i = 0; i < lSize; i++) {
 			lFilterObject = pFilterArray.getJSONObject(i);
 			lFilterColumn = lFilterObject.optString("coloumn");
-			lFilterValue = lFilterObject.optString("value");
-			lFilterOperator = lFilterObject.optString("operator");
+			lFilterValue = lFilterObject.optString(WorkflowConstants.VALUE);
+			lFilterOperator = lFilterObject.optString(WorkflowConstants.OPERATOR);
 			if (StringUtils.isNotBlank(lFilterColumn) && StringUtils.isNotBlank(lFilterValue)
 					&& StringUtils.isNotBlank(lFilterOperator)) {
 				if (LiteralConstants.CONTRACT_NUMBER.equalsIgnoreCase(lFilterColumn) || LiteralConstants.ORGANIZATION_ID.equalsIgnoreCase(lFilterColumn)) {
 					lFilterQuery.append("B.");
-				} else if (lFilterColumn.equalsIgnoreCase("transaction_status") || lFilterColumn.equalsIgnoreCase("challan_number")) {
+				} else if (lFilterColumn.equalsIgnoreCase(LiteralConstants.TRANSACTION_STATUS) || lFilterColumn.equalsIgnoreCase(LiteralConstants.CHALLAN_NUMBER)) {
 					lFilterQuery.append("a.");
 				}
 				
 				if("creation_date".equalsIgnoreCase(lFilterColumn)) {
-					lFilterQuery.append("createOn");
+					lFilterQuery.append(LiteralConstants.CREATED_ON);
 				} else {
 					lFilterQuery.append(lFilterColumn);
 				}
@@ -348,7 +348,7 @@ public class QueryHelper {
 				throw new SystemException("Invalid filter object");
 			}
 			if (lSize != LiteralConstants.ONE && i < lSize - 1) {
-				lFilterQuery.append(StringUtils.addLeftAndRightPadding("and", 1, 1, " "));
+				lFilterQuery.append(StringUtils.addLeftAndRightPadding(LiteralConstants.AND, 1, 1, " "));
 			}
 		}
 		return lFilterQuery.toString();
@@ -361,13 +361,13 @@ public class QueryHelper {
 		lPaginationQuery.append(" order by ");
 		if (pSortObj != null) {
 			final String lColumn = pSortObj.optString("column");
-			final String lValue = pSortObj.optString("value");
+			final String lValue = pSortObj.optString(WorkflowConstants.VALUE);
 			if (StringUtils.isNotBlank(lColumn) && StringUtils.isNotBlank(lValue)) {
 				if (CONTRACT_NUMBER.equalsIgnoreCase(lColumn)) {
 					lPaginationQuery.append("B.");
 				}
 				if ("creation_date".equalsIgnoreCase(lColumn)) {
-					lPaginationQuery.append("createOn");
+					lPaginationQuery.append(LiteralConstants.CREATED_ON);
 				} else {
 					lPaginationQuery.append(lColumn);
 				}

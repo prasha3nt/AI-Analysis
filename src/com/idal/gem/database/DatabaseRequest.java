@@ -25,6 +25,7 @@ import org.apache.logging.log4j.Logger;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.tools.MessageConstants;
 import com.idal.gem.tools.ServiceUtil;
+import com.idal.gem.tools.WorkflowConstants;
 import com.mysql.jdbc.Statement;
 import com.polaris.tools.DBResourceUtil;
 
@@ -363,7 +364,7 @@ public class DatabaseRequest {
 			lPreparedStatement = lConnection.prepareStatement(lQueryCount.toString());
 			lResultSet = lPreparedStatement.executeQuery();
 			while (lResultSet.next()) {
-				lTotalNoOfRecords = lResultSet.getInt("totalNoOfRecords");
+				lTotalNoOfRecords = lResultSet.getInt(WorkflowConstants.TOTAL_NO_OF_RECORDS);
 			}
 		} catch (Exception e) {
 			throw new SystemException("100", e);

@@ -38,10 +38,10 @@ public class GenerateEinvoiceHelper {
 	protected static void buyerAddressMapper(JSONObject pJsonSellerAddress, JSONObject pBuyerDetails)
 			throws JSONException {
 		/* START changes for E-Invoice functionality - GEMFMT-2301 */
-		String lAddress1 = pJsonSellerAddress.optString("flatDoorBlock", " ");
-		String lAddress2 = pJsonSellerAddress.optString("areaLocality", " ");
+		String lAddress1 = pJsonSellerAddress.optString(WorkflowConstants.FLAT_DOOR_BLOCK, " ");
+		String lAddress2 = pJsonSellerAddress.optString(WorkflowConstants.AREA_LOCALITY, " ");
 
-		String lTownCityDistrict = pJsonSellerAddress.optString("townCityDistrict", " ");
+		String lTownCityDistrict = pJsonSellerAddress.optString(WorkflowConstants.TOWN_CITY_DISTRICT, " ");
 		StringBuilder lAddressBui1der1 = new StringBuilder();
 		StringBuilder lAddressBui1der2 = new StringBuilder();
 		if (StringUtils.isNotBlank(lAddress2.trim())) {

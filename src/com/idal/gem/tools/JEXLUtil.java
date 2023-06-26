@@ -18,6 +18,7 @@ import org.apache.commons.jexl3.MapContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Entity;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.entities.WorkflowConfig;
@@ -57,7 +58,7 @@ public class JEXLUtil {
 		JxltEngine JXLT = ENGINE.createJxltEngine();
 		JxltEngine.Expression lExpression = JXLT.createExpression(pTemplate);
 		JexlContext context = new MapContext();
-		context.set("entity", pEntity);
+		context.set(LiteralConstants.ENTITY, pEntity);
 		Object lResult = lExpression.evaluate(context);
 		return lResult;
 	}
@@ -98,7 +99,7 @@ public class JEXLUtil {
 
 	private JexlContext buildJEXLContext(Entity pEntity) {
 		JexlContext context = new MapContext();
-		context.set("entity", pEntity);
+		context.set(LiteralConstants.ENTITY, pEntity);
 		context.set("WorkflowConstats", WorkflowConstants.class);
 		return context;
 	}

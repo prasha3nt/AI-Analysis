@@ -28,6 +28,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Seller;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.tools.QueryHelper;
@@ -94,7 +95,7 @@ public class GetSellerData extends HttpServlet {
 				if (logger.isDebugEnabled())
 					logger.debug("No Of Expired Orders : " + lDataList.size());
 				for (int i = 0; i < lDataList.size(); i++) {
-					String organizationId = lDataList.get(i).get("entity").toString();
+					String organizationId = lDataList.get(i).get(LiteralConstants.ENTITY).toString();
 					Seller lSeller = new Seller();
 					lSeller.setCompany_id(organizationId);
 					getUserDetails("-1",
@@ -133,17 +134,17 @@ public class GetSellerData extends HttpServlet {
 			JSONArray lListEntity = pEntityDetails.getJSONArray("entityList");
 			for (int i = 0; i < lListEntity.length(); i++) {
 				JSONObject lJsonEntity = lListEntity.getJSONObject(i);
-				if (lJsonEntity.has("parentId")) {
-					if (lJsonEntity.getString("parentId").equals(WorkflowConstants.SELLER_PARENT_ID)) {
+				if (lJsonEntity.has(LiteralConstants.PARENTID)) {
+					if (lJsonEntity.getString(LiteralConstants.PARENTID).equals(WorkflowConstants.SELLER_PARENT_ID)) {
 						isSellerOrgExists = true;
 						if (lJsonEntity.has("seqId")) {
 							seller.setOrganizationId(lJsonEntity.getString("seqId"));
 						}
-						if (lJsonEntity.has("entityDescr")) {
-							seller.setOrganizationName(lJsonEntity.getString("entityDescr"));
+						if (lJsonEntity.has(LiteralConstants.ENTITY_DESCR)) {
+							seller.setOrganizationName(lJsonEntity.getString(LiteralConstants.ENTITY_DESCR));
 						}
-						if (lJsonEntity.has("entityEnv")) {
-							JSONObject entityEnv = lJsonEntity.getJSONObject("entityEnv");
+						if (lJsonEntity.has(LiteralConstants.ENTITYENV)) {
+							JSONObject entityEnv = lJsonEntity.getJSONObject(LiteralConstants.ENTITYENV);
 							if (entityEnv.has("GSTIN")) {
 								seller.setGSTIN(entityEnv.getString("GSTIN"));
 							}
@@ -224,14 +225,14 @@ public class GetSellerData extends HttpServlet {
 										seller.setCountry(" ");
 									}
 								}
-								if (companyDetails.has("companyBankDetails")) {
-									JSONArray lBankDetails = companyDetails.getJSONArray("companyBankDetails");
+								if (companyDetails.has(LiteralConstants.COMPANY_BANK_DETAILS)) {
+									JSONArray lBankDetails = companyDetails.getJSONArray(LiteralConstants.COMPANY_BANK_DETAILS);
 
 									for (int m = 0; m < lBankDetails.length(); m++) {
 										JSONObject lBankDetail = lBankDetails.getJSONObject(m);
 
 										if (lBankDetail.has("primaryAccount")) {
-											if (lBankDetail.getString("primaryAccount").equalsIgnoreCase("true")) {
+											if (lBankDetail.getString("primaryAccount").equalsIgnoreCase(LiteralConstants.BOOLEAN_TRUE)) {
 												if (lBankDetail.has(WorkflowConstants.ACCOUNT_NO) && lBankDetail.has(WorkflowConstants.IFSC_CODE)) {
 													seller.setBankAccountNo(lBankDetail.getString(WorkflowConstants.ACCOUNT_NO));
 													seller.setIFSCCode(lBankDetail.getString(WorkflowConstants.IFSC_CODE));
@@ -311,17 +312,17 @@ public class GetSellerData extends HttpServlet {
 
 		if (lEntity instanceof Seller) {
 			JSONObject json = new JSONObject();
-			json.put("userTicket", pUserTicket);
-			json.put("entity", ((Seller) lEntity).getCompany_id());
+			json.put(LiteralConstants.USER_TICKET, pUserTicket);
+			json.put(LiteralConstants.ENTITY, ((Seller) lEntity).getCompany_id());
 
 			ClientResponse response = WebServiceUtil.getClientResponse(
 					"http://100.114.2.71:8080/ARXAL/rest/ArmorSOAServices/GetUserDetailsByEntity", json.toString(),
 					MediaType.APPLICATION_JSON);
 			if (response.getStatus() == Status.OK.getStatusCode()) {
 				JSONObject responseJson = new JSONObject(response.getEntity(String.class));
-				JSONObject statusResponse = (JSONObject) responseJson.get("serviceStatusResponse");
-				int responseCode = (Integer) statusResponse.get("responseCode");
-				String responseMsg = (String) statusResponse.get("responseMsg");
+				JSONObject statusResponse = (JSONObject) responseJson.get(LiteralConstants.SERVICE_STATUS_RESPONSE);
+				int responseCode = (Integer) statusResponse.get(WorkflowConstants.RESPONSE_CODE);
+				String responseMsg = (String) statusResponse.get(LiteralConstants.RESPONSE_MSG);
 				if (responseCode == 0) {
 					this.putSellerDetails(lEntity, responseJson);
 				} else if (responseCode > 0) {

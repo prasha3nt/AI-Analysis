@@ -174,14 +174,14 @@ public class OrderService {
 			try {
 				IOrderService lOrderService = new OrderServiceImpl();
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
-				String contractNumber = lJsonObject.getString("number");
+				String contractNumber = lJsonObject.getString(WorkflowConstants.NUMBER);
 				Order lOrder = null;
 				if (contractNumber != null)
 					lOrder = lOrderService.getOrder(contractNumber);
 				if (lOrder != null) {
 					String lStrOrder = StringUtils.convertEntityToJson(lOrder, Order.class);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("data", lStrOrder);
+					lResponse.put(LiteralConstants.DATA, lStrOrder);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order id not found");
@@ -417,7 +417,7 @@ public class OrderService {
 					jsonArray = lOrderService.getBillingCycles(pOrderItemId, pConsigneeArxId);
 				if (jsonArray != null && jsonArray.length() > 0) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("data", jsonArray);
+					lResponse.put(LiteralConstants.DATA, jsonArray);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Billing cycle not found");
@@ -453,7 +453,7 @@ public class OrderService {
 		if (pOrderDetails != null) {
 			try {
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
-				String pBillingCycleId = lJsonObject.getString("billing_cycle_id");
+				String pBillingCycleId = lJsonObject.getString(WorkflowConstants.BILLING_CYCLE_ID);
 				String pConsumer = lJsonObject.getString("consumer");
 				IOrderService lOrderService = new OrderServiceImpl();
 				JSONArray jsonArray = null;
@@ -461,7 +461,7 @@ public class OrderService {
 					jsonArray = lOrderService.getAggregateCycles(pBillingCycleId, pConsumer);
 				if (jsonArray != null && jsonArray.length() > 0) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("data", jsonArray);
+					lResponse.put(LiteralConstants.DATA, jsonArray);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Aggregate cycle not found");
@@ -638,7 +638,7 @@ public class OrderService {
 				/*
 				 * if (jsonObject != null && jsonArray.length() > 0) {
 				 * lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				 * lResponse.put("data", jsonArray); } else {
+				 * lResponse.put(LiteralConstants.DATA, jsonArray); } else {
 				 * lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				 * lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Log cycle not found"); }
 				 */
@@ -688,14 +688,14 @@ public class OrderService {
 		JSONObject lReponse = new JSONObject();
 		try {
 			JSONObject inputJOSN = new JSONObject(pInputData);
-			if (inputJOSN.has("data") && inputJOSN.has(WorkflowConstants.ORDER_ITEM_ID) && inputJOSN.has(WorkflowConstants.CONSIGNEE_ARX_ID)
+			if (inputJOSN.has(LiteralConstants.DATA) && inputJOSN.has(WorkflowConstants.ORDER_ITEM_ID) && inputJOSN.has(WorkflowConstants.CONSIGNEE_ARX_ID)
 					&& inputJOSN.has(WorkflowConstants.DB_CONTRACT_NUMBER)) {
 				String contract_number = inputJOSN.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 				String order_item_id = inputJOSN.getString(WorkflowConstants.ORDER_ITEM_ID);
 				String consignee_arx_id = inputJOSN.getString(WorkflowConstants.CONSIGNEE_ARX_ID);
 				IOrderService orderService = new OrderServiceImpl();
 				List<ConsumableUnitData> consumableList = StringUtils.convertJsonToConsumableUnitDataList(
-						inputJOSN.getJSONArray("data").toString(), ConsumableUnitData.class);
+						inputJOSN.getJSONArray(LiteralConstants.DATA).toString(), ConsumableUnitData.class);
 				lReponse = orderService.updateConsumableUnitIFields(consumableList, contract_number, order_item_id,
 						consignee_arx_id);
 			}
@@ -984,7 +984,7 @@ public class OrderService {
 			try {
 				IOrderService lOrderService = new OrderServiceImpl();
 				JSONObject lJsonObject = new JSONObject(pInputDetails);
-				String lOrganizationId = lJsonObject.getString("organization_id");
+				String lOrganizationId = lJsonObject.getString(LiteralConstants.ORGANIZATION_ID);
 
 				if (lOrganizationId != null)
 					lResponse = lOrderService.getOrderStatsForSeller(lOrganizationId);
@@ -1091,7 +1091,7 @@ public class OrderService {
 			try {
 				IOrderService lOrderService = new OrderServiceImpl();
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
-				String contractNumber = lJsonObject.getString("number");
+				String contractNumber = lJsonObject.getString(WorkflowConstants.NUMBER);
 				lResponse = lOrderService.regeneratePaymentReceipt(contractNumber);
 
 			} catch (Exception ex) {
@@ -1111,7 +1111,7 @@ public class OrderService {
 	@GET
 	@Produces("application/pdf")
 	@Path("/paymentreceipt/{contractNumber}")
-	public Response generatePaymentReciptPDF(@PathParam("contractNumber") String contractNumber) {
+	public Response generatePaymentReciptPDF(@PathParam(WorkflowConstants.CONTRACT_NUMBER) String contractNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in generatePaymentReciptPDF for %s", contractNumber);
 		IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
 		return lOrderServiceHelper.generatePaymentReceiptPDF(contractNumber);
@@ -1126,8 +1126,8 @@ public class OrderService {
 			try {
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
 				String lContractNumber = lJsonObject.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
-				String lState = lJsonObject.getString("state");
-				boolean isTdsApplicable = !JSONUtility.isValueBlank(lJsonObject, "tanNo");
+				String lState = lJsonObject.getString(WorkflowConstants.STATE);
+				boolean isTdsApplicable = !JSONUtility.isValueBlank(lJsonObject, LiteralConstants.TAN_NO);
 				IOrderService lOrderService = new OrderServiceImpl();
 				lResponse = lOrderService.getTaxPercentage(lContractNumber, lState, isTdsApplicable);
 			} catch (Exception e1) {
@@ -1153,9 +1153,9 @@ public class OrderService {
 			try {
 				JSONObject lJsonObject = new JSONObject(pOrderDetails);
 				String lContractNumber = lJsonObject.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
-				String lStrAddress = lJsonObject.getString("address");
+				String lStrAddress = lJsonObject.getString(LiteralConstants.ADDRESS);
 				JSONObject lAddress = new JSONObject(lStrAddress);
-				String lTanNumber =lJsonObject.optString("tanNo", null);
+				String lTanNumber =lJsonObject.optString(LiteralConstants.TAN_NO, null);
 				IOrderService lOrderService = new OrderServiceImpl();
 				lResponse = lOrderService.initiateOrderPayment(lContractNumber, lAddress, lTanNumber);
 			} catch (Exception e1) {
@@ -1204,7 +1204,7 @@ public class OrderService {
 	@GET
 	@Produces("application/pdf")
 	@Path("/bidepbgpdf/{contractNumber}")
-	public Response getBidEpbgPdf(@PathParam("contractNumber") String pContractNumber) {
+	public Response getBidEpbgPdf(@PathParam(WorkflowConstants.CONTRACT_NUMBER) String pContractNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getBidEpbgPdf : contractNumber : %s", pContractNumber);
 		try {
 			IEpbgService iEpbgService = new EpbgServiceImpl();
@@ -1292,7 +1292,7 @@ public class OrderService {
 				IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();
 				lResponse = lOIOrderServiceHelper.raiseAmendmentRequest(pAmendmentDetails);
 			} catch (Exception ex) {
-				LOGGER.fatal("Exception in raiseAmendmentRequest :: ", ex);
+				LOGGER.fatal(LiteralConstants.EXCEPTION_IN_RAISE_AMENDMENT_REQUEST, ex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
@@ -1313,8 +1313,8 @@ public class OrderService {
 		try {
 			if (pOrderNuber != null) {
 				JSONObject inputJSON = new JSONObject(pOrderNuber);
-				if (inputJSON.has("order_id") && inputJSON.has(WorkflowConstants.RESPONSE)) {
-					String contractNumber = inputJSON.getString("order_id");
+				if (inputJSON.has(LiteralConstants.ORDER_ID) && inputJSON.has(WorkflowConstants.RESPONSE)) {
+					String contractNumber = inputJSON.getString(LiteralConstants.ORDER_ID);
 					String response = inputJSON.getString(WorkflowConstants.RESPONSE);
 					IOrderServiceHelper orderService = new OrderServiceHelperImpl();
 					lResponse = orderService.orderAmendmentSellerResponse(contractNumber, response);
@@ -1396,7 +1396,7 @@ public class OrderService {
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lOrderDetailJson = new JSONObject(pOrderDetailJson);
-			String lOrderNumber = lOrderDetailJson.getString("orderNumber");
+			String lOrderNumber = lOrderDetailJson.getString(WorkflowConstants.ORDER_NUMBER);
 			String lEncryptedOrderNumber = lOrderDetailJson.getString("encOrderNumber");
 			IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
 			if (lOrderNumber != null && lEncryptedOrderNumber != null) {
@@ -1443,7 +1443,7 @@ public class OrderService {
 	@GET
 	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
 	@Path("/tdsCertificate/{contractNumber}")
-	public Response getTdsCertificate(@PathParam("contractNumber") String pContractNumber) {
+	public Response getTdsCertificate(@PathParam(WorkflowConstants.CONTRACT_NUMBER) String pContractNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getTdsCertificate : %s", pContractNumber);
 		try {
 			IOrderServiceHelper lOIOrderServiceHelper = new OrderServiceHelperImpl();

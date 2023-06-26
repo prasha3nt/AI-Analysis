@@ -72,7 +72,7 @@ public class MailNotificationUtility {
 			/*GEMMISC-1166 START*/
 			Date lConfirmedDate=null;
 			/*GEMMISC-1166 ENDS*/
-			if(pOrder.getIsBidEpbgEnable().equals("Yes"))
+			if(pOrder.getIsBidEpbgEnable().equals(WorkflowConstants.GEM_YES))
 			{
 				contractNumber = pOrder.getContract().getNumber();
 				/*GEMMISC-1166 START*/
@@ -111,7 +111,7 @@ public class MailNotificationUtility {
 
 			sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), WorkflowConstants.SELLER_CANCELLED_ORDER_EMAIL_TO_SELLER_EVENT_ID, "CancelOrderNotification", pOrder.getContract().getNumber());
 		} catch (Exception e) {
-			LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
+			LOGGER.fatal(LiteralConstants.CANNOT_SEND_NOTIFICATION_INVALID_EMAIL, e);
 		}
 	}
 	public static void buyerCancellationRequestMailToSeller(Order pOrder)
@@ -144,7 +144,7 @@ public class MailNotificationUtility {
 		JSONObject payloadData = new JSONObject();
 		try
 		{
-			payloadData.put("seller_name", pOrder.getSeller().getOrganizationName());
+			payloadData.put(LiteralConstants.SELLER_NAME, pOrder.getSeller().getOrganizationName());
 			payloadData.put(WorkflowConstants.ORDER_NUMBER, pOrder.getContract().getNumber());
 			payloadData.put(WorkflowConstants.ORDER_CREATE_DATE, pOrder.getCreateOn());
 			payloadData.put("days", ConfigReader.getProperty("BuyerCancelltionRequestAutoRejectionPeriodInDays"));
@@ -192,9 +192,9 @@ public class MailNotificationUtility {
 			JSONObject payLoadData = new JSONObject();
 			payLoadData.put(WorkflowConstants.ORDER_NUMBER, StringUtils.getValueOrHyphen(lDbOrder.getContract().getNumber()));
 			payLoadData.put(WorkflowConstants.ORDER_DATE_1, StringUtils.getValueOrHyphen(lDbOrder.getConfirmedAt().toString()));
-			payLoadData.put(WorkflowConstants.ORDER_CREATE_DATE, StringUtils.getDateAsString(lDbOrder.getConfirmedAt(),"dd-MM-yyyy"));
-			payLoadData.put("order_value", StringUtils.getValueOrHyphen(lDbOrder.getTotal().getValue().toString()));
-			payLoadData.put("buyer_name",
+			payLoadData.put(WorkflowConstants.ORDER_CREATE_DATE, StringUtils.getDateAsString(lDbOrder.getConfirmedAt(),LiteralConstants.DATE_PATTERN));
+			payLoadData.put(LiteralConstants.ORDER_VALUE, StringUtils.getValueOrHyphen(lDbOrder.getTotal().getValue().toString()));
+			payLoadData.put(LiteralConstants.BUYER_NAME,
 					isMaskedValueNeedToDisplay
 							? StringUtils.getMaskedvalue(StringUtils.getValueOrHyphen(lDbOrder.getBuyer().getName()))
 							: StringUtils.getValueOrHyphen(lDbOrder.getBuyer().getName()));
@@ -275,19 +275,19 @@ public class MailNotificationUtility {
 					String product_expected_delivery_date = StringUtils.getDateAsString(lDbOrder.getConsignees().get(i)
 							.getParentShipment().getShipment_items().get(j).getExpected_delivery_date());
 					product.put(WorkflowConstants.PRODUCT_TITLE, StringUtils.getValueOrHyphen(product_title));
-					product.put("quantity", StringUtils.getValueOrHyphen(product_qty));
+					product.put(WorkflowConstants.QUANTITY, StringUtils.getValueOrHyphen(product_qty));
 					product.put("quantity_unit", StringUtils.getValueOrHyphen(quantity_unit));
 					product.put("price", StringUtils.getValueOrHyphen(product_price));
-					product.put("expected_delivery_date", StringUtils.getValueOrHyphen(product_expected_delivery_date));
+					product.put(LiteralConstants.EXPECTED_DELIVERY_DATE, StringUtils.getValueOrHyphen(product_expected_delivery_date));
 					product_per_consignee.put(product);
 				}
-				consignee.put("consignee_name", StringUtils.getValueOrHyphen(consignee_name));
+				consignee.put(LiteralConstants.CONSIGNEE_NAME, StringUtils.getValueOrHyphen(consignee_name));
 				consignee.put("location", StringUtils.getValueOrHyphen(consignee_location.toString()));
 				consignee.put("contact", StringUtils.getValueOrHyphen(consignee_contact_number));
 				consignee.put(WorkflowConstants.PRODUCTS, product_per_consignee);
 				consignees.put(consignee);
 			}
-			payLoadData.put("consignees", consignees);
+			payLoadData.put(LiteralConstants.CONSIGNEES, consignees);
 			payLoadData.put("order_qty", StringUtils.getValueOrHyphen(String.valueOf(order_total_quantity)));
 			if (CollectionUtils.isNotEmpty(lDbOrder.getOrderItems())) {
 				if (lDbOrder.getOrderItems().size() == 1) {
@@ -298,7 +298,7 @@ public class MailNotificationUtility {
 			}
 			sendMail(payLoadData, getRecipientArray(lDbOrder, WorkflowConstants.SELLER), eventId, notificationAction,
 					pContractNumber);
-			return "Success";
+			return LiteralConstants.SUCCESS;
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in notifySellerForOrderPlaced : ", e);
 			return WorkflowConstants.FAILURE_1;
@@ -343,7 +343,7 @@ public class MailNotificationUtility {
 		JSONObject payLoadData = new JSONObject();
 		payLoadData.put(WorkflowConstants.ORDER_NUMBER, lDbOrder.getContract().getNumber() != null ? lDbOrder.getContract().getNumber() : "");
 		payLoadData.put(WorkflowConstants.ORDER_CREATE_DATE, lDbOrder.getCreateOn() != null ? StringUtils.getDateAsString(lDbOrder.getCreateOn()) : "");
-		payLoadData.put("invoice_number", pShipment.getGemInvoiceNo() != null ? pShipment.getGemInvoiceNo() : "");
+		payLoadData.put(LiteralConstants.INVOICE_NUMBER, pShipment.getGemInvoiceNo() != null ? pShipment.getGemInvoiceNo() : "");
 		payLoadData.put("crac_number", pShipment.getCrac_id() != null ? pShipment.getCrac_id() : "");
 		payLoadData.put("crac_date", pShipment.getAcceptanceDate() != null ? StringUtils.getDateAsString(pShipment.getAcceptanceDate()) : StringUtils.getDateAsString(new Date()));
 		
@@ -379,7 +379,7 @@ public class MailNotificationUtility {
 
 		JSONObject payLoadData = new JSONObject();
 		payLoadData.put(WorkflowConstants.ORDER_NUMBER, pOrder.getContract().getNumber());
-		payLoadData.put("qty", pOrder.getOrderItems().get(0).getQuantity());
+		payLoadData.put(LiteralConstants.QTY, pOrder.getOrderItems().get(0).getQuantity());
 		payLoadData.put(WorkflowConstants.PRODUCT_NAME_1, pOrder.getOrderItems().get(0).getTitle());
 		List<OrderItem> orderItemList = pOrder.getOrderItems();
 		if (CollectionUtils.isNotEmpty(orderItemList)) {
@@ -467,7 +467,7 @@ public class MailNotificationUtility {
 			String lCorrelationId = "CR-" + String.valueOf(new Date().getTime());
 			lDataToSendJson.put("correlationId", lCorrelationId);
 			lDataToSendJson.put("eventId", pEventId);
-			lDataToSendJson.put("notificationData", pPayLoadData);
+			lDataToSendJson.put(LiteralConstants.NOTIFICATION_DATA, pPayLoadData);
 			lDataToSendJson.put("recipientDetails", pRecipientArray);
 			lDataToSendJson.put("referenceNumber", "GEM-" + lCorrelationId);
 			lDataToSendJson.put("initiatingAppId", "Fulfilment");
@@ -544,7 +544,7 @@ public class MailNotificationUtility {
 
 		try {
 			JSONObject paymentDetails = new JSONObject();
-			paymentDetails.put("order_id", pInputParams.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
+			paymentDetails.put(LiteralConstants.ORDER_ID, pInputParams.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 			paymentDetails.put(WorkflowConstants.ORDER_NUMBER, pInputParams.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 			paymentDetails.put(WorkflowConstants.REFERENCE_NUMBER, pInputParams.getString(WorkflowConstants.REFERENCE_NUMBER));
 			paymentDetails.put(WorkflowConstants.PAYMENT_DATE, pInputParams.getString(WorkflowConstants.PAYMENT_DATE));
@@ -590,7 +590,7 @@ public class MailNotificationUtility {
 			dataToSend.put("tenantId", "IDA");
 			dataToSend.put("referenceNumber", currentTime);
 			dataToSend.put("recipientDetails", recipentDetails);
-			dataToSend.put("notificationData", notificationData);
+			dataToSend.put(LiteralConstants.NOTIFICATION_DATA, notificationData);
 
 			url = ConfigReader.getProperty("blindEmailSenderUrl");
 			lStrResponse = WebServiceUtil.getResponse(url, dataToSend.toString(), "application/json", "POST");
@@ -759,19 +759,19 @@ public class MailNotificationUtility {
 			LOGGER.debug("Entering in startupMailToSeller");
 
 		JSONObject lPayload = new JSONObject();
-		lPayload.put("startup_name", pInputDetails.getString("startup_name"));
-		lPayload.put("product_name", pInputDetails.getString("product_name"));
+		lPayload.put(LiteralConstants.STARTUP_NAME, pInputDetails.getString(LiteralConstants.STARTUP_NAME));
+		lPayload.put(LiteralConstants.PRODUCT_NAME, pInputDetails.getString(LiteralConstants.PRODUCT_NAME));
 		lPayload.put("sector", pInputDetails.getString("sector"));
 
 		Seller lSeller = new Seller();
 		lSeller.setOrganizationName("");
 		lSeller.setMobile("");
-		lSeller.setEmail(pInputDetails.getString("seller_email"));
+		lSeller.setEmail(pInputDetails.getString(LiteralConstants.SELLER_EMAIL));
 		Order lOrder = new Order();
 		lOrder.setSeller(lSeller);
 
 		sendMail(lPayload, getRecipientArray(lOrder, WorkflowConstants.SELLER), WorkflowConstants.STARTUP_EVENT_ID,
-				"Startup", pInputDetails.getString("arx_seller_id"));
+				"Startup", pInputDetails.getString(LiteralConstants.ARX_SELLER_ID));
 	}
 
 	/**
@@ -802,7 +802,7 @@ public class MailNotificationUtility {
 			Seller lSeller = new Seller();
 			lSeller.setOrganizationName("");
 			lSeller.setMobile(lUserDetailJSON.getString(WorkflowConstants.MOBILE_NUMBER));
-			lSeller.setEmail(lUserDetailJSON.getString("emailAddress"));
+			lSeller.setEmail(lUserDetailJSON.getString(WorkflowConstants.EMAIL_ADDRESS));
 			Order lOrder = new Order();
 			lOrder.setSeller(lSeller);
 
@@ -899,7 +899,7 @@ public class MailNotificationUtility {
 			JSONObject lPayloadData = new JSONObject();
 			lPayloadData.put(WorkflowConstants.CHALLAN_NUMBER, lChallanMaster.getGemChallanNumber());
 			lPayloadData.put(WorkflowConstants.AMOUNT_IN_INR, lChallanMaster.getChallanAmount().toString());
-			lPayloadData.put("payment_due_date", lChallanMaster.getPaymentDueDate());
+			lPayloadData.put(LiteralConstants.PAYMENT_DUE_DATE, lChallanMaster.getPaymentDueDate());
 			sendMail(lPayloadData, lRecipientArray, WorkflowConstants.EPBG_GENERATE_CHALLAN_EMAIL_EVENT_ID,
 					"EpbgChallanGeneration", lChallanMaster.getGemChallanNumber());
 		} catch (Exception e) {
@@ -919,7 +919,7 @@ public class MailNotificationUtility {
 		try {
 			JSONObject payloadData = new JSONObject();
 			payloadData.put(WorkflowConstants.ORDER_NUMBER, pOrder.getContract().getNumber());
-			payloadData.put("qty", pOrder.getOrderItems().get(0).getQuantity());
+			payloadData.put(LiteralConstants.QTY, pOrder.getOrderItems().get(0).getQuantity());
 			payloadData.put(WorkflowConstants.PRODUCT_NAME_1, pOrder.getOrderItems().get(0).getTitle());
 			List<OrderItem> orderItemList = pOrder.getOrderItems();
 			if (CollectionUtils.isNotEmpty(orderItemList)) {
@@ -974,7 +974,7 @@ public class MailNotificationUtility {
 		try {
 			JSONObject payloadData = new JSONObject();
 			payloadData.put(WorkflowConstants.ORDER_NUMBER, pOrder.getContract().getNumber());
-			payloadData.put("qty", pOrder.getOrderItems().get(0).getQuantity());
+			payloadData.put(LiteralConstants.QTY, pOrder.getOrderItems().get(0).getQuantity());
 			payloadData.put(WorkflowConstants.PRODUCT_NAME_1, pOrder.getOrderItems().get(0).getTitle());
 			List<OrderItem> orderItemList = pOrder.getOrderItems();
 			if (CollectionUtils.isNotEmpty(orderItemList)) {
@@ -1031,7 +1031,7 @@ public class MailNotificationUtility {
 		}
 		JSONObject lPayload = new JSONObject();
 		lPayload.put(WorkflowConstants.BUYER_OFFICE, StringUtils.getValueOrHyphen(pOrder.getBuyer().getOrganizationName()));
-		lPayload.put("number", StringUtils.getValueOrHyphen(pOrder.getContract().getNumber()));
+		lPayload.put(WorkflowConstants.NUMBER, StringUtils.getValueOrHyphen(pOrder.getContract().getNumber()));
 		JSONObject lBidJson = new JSONObject(pOrder.getTender_details().toString());
 		lPayload.put("BidNo", StringUtils.getValueOrHyphen(lBidJson.getString("bid_no")));
 
@@ -1040,7 +1040,7 @@ public class MailNotificationUtility {
 		for (OrderItem lOrderItem : lOrderItemList) {
 			JSONObject lProductObject = new JSONObject();
 			lProductObject.put(WorkflowConstants.PRODUCT_TITLE, StringUtils.getValueOrHyphen(lOrderItem.getTitle()));
-			lProductObject.put("qty", StringUtils.getValueOrHyphen(String.valueOf(lOrderItem.getQuantity())));
+			lProductObject.put(LiteralConstants.QTY, StringUtils.getValueOrHyphen(String.valueOf(lOrderItem.getQuantity())));
 			lProductObject.put("unit_price",
 					StringUtils.getValueOrHyphen(String.valueOf(lOrderItem.getUnitPrice().getValue())));
 			lProductJson.put(lProductObject);
@@ -1062,15 +1062,15 @@ public class MailNotificationUtility {
 		String lEventId = "";
 		String lArxId = "";
 		for (HashMap<String, Object> lOemData : lOemNotificationList) {
-			lArxId = lOemData.get("arx_seller_id").toString();
+			lArxId = lOemData.get(LiteralConstants.ARX_SELLER_ID).toString();
 			lUserDetailJSON = ArxUtility.getUserDetailsByArxUserId(lArxId);
 			lSeller.setMobile(lUserDetailJSON.getString(WorkflowConstants.MOBILE_NUMBER));
-			lSeller.setEmail(lUserDetailJSON.getString("emailAddress"));
+			lSeller.setEmail(lUserDetailJSON.getString(WorkflowConstants.EMAIL_ADDRESS));
 			lOrder.setSeller(lSeller);
 			lRecipientArray = getRecipientArray(lOrder, WorkflowConstants.SELLER);
-			String subscriptionEndDate = lOemData.get("subscription_end_date").toString();
+			String subscriptionEndDate = lOemData.get(LiteralConstants.SUBSCRIPTION_END_DATE).toString();
 			subscriptionEndDate = subscriptionEndDate.split(" ")[0];
-			lOemDetailJson.put("subscription_end_date", subscriptionEndDate);
+			lOemDetailJson.put(LiteralConstants.SUBSCRIPTION_END_DATE, subscriptionEndDate);
 			if (pContractExpiration.equalsIgnoreCase(WorkflowConstants.GEM_PRE_OEM_SUBSCRIPTION_EXPIRATAION)) {
 				lEventId = WorkflowConstants.PRE_OEM_SUBSCRIPTION_EXPIRATION_EVENT_ID;
 			} else if (pContractExpiration.equalsIgnoreCase(WorkflowConstants.GEM_POST_OEM_SUBSCRIPTION_EXPIRATAION)) {
@@ -1117,19 +1117,19 @@ public class MailNotificationUtility {
 		}
 		try {
 			JSONObject lPayloadJson = new JSONObject();
-			lPayloadJson.put("account_number", pInputParams.getString("seller_account_no"));
+			lPayloadJson.put("account_number", pInputParams.getString(LiteralConstants.SELLER_ACCOUNT_NO_LOWERCASE));
 			lPayloadJson.put("ifsc_code", pInputParams.getString("ifsc_code"));
 
 			Seller lSeller = new Seller();
 			lSeller.setOrganizationName("");
 			lSeller.setMobile("");
-			lSeller.setEmail(pInputParams.getString("seller_email_id"));
+			lSeller.setEmail(pInputParams.getString(LiteralConstants.SELLER_EMAIL_ID));
 			Order lOrder = new Order();
 			lOrder.setSeller(lSeller);
 
 			sendMail(lPayloadJson, getRecipientArray(lOrder, WorkflowConstants.SELLER),
 					MailEventConstants.CM_ACCOUNT_CREATION_EMAIL_EVENT_ID, "CmCreateAccount",
-					pInputParams.getString("seller_email_id"));
+					pInputParams.getString(LiteralConstants.SELLER_EMAIL_ID));
 		} catch (Exception exception) {
 			LOGGER.debug("Exception in cmAccountCreationNotification : ", exception);
 		}
@@ -1142,12 +1142,12 @@ public class MailNotificationUtility {
 			IOrderService iOrderService = new OrderServiceImpl();
 			Order lDbOrder = iOrderService.getOrder(pContractNumber);
 			JSONObject lPayload = new JSONObject();
-			lPayload.put("quantity", StringUtils.getValueOrHyphen(String.valueOf(lDbOrder.getTotalQuantity())));
+			lPayload.put(WorkflowConstants.QUANTITY, StringUtils.getValueOrHyphen(String.valueOf(lDbOrder.getTotalQuantity())));
 			lPayload.put(WorkflowConstants.DB_CONTRACT_NUMBER,
 					StringUtils.getValueOrHyphen(lDbOrder.getAmendment().getAmended_purchase_number()));
 			lPayload.put("child_contract_number", StringUtils.getValueOrHyphen(pContractNumber));
-			lPayload.put("start_date", StringUtils.getValueOrHyphen(lDbOrder.getContract().getStart_date().toString()));
-			lPayload.put("end_date", StringUtils.getValueOrHyphen(lDbOrder.getContract().getEnd_date().toString()));
+			lPayload.put(LiteralConstants.START_DATE, StringUtils.getValueOrHyphen(lDbOrder.getContract().getStart_date().toString()));
+			lPayload.put(LiteralConstants.END_DATE, StringUtils.getValueOrHyphen(lDbOrder.getContract().getEnd_date().toString()));
 			sendMail(lPayload, getRecipientArray(lDbOrder, WorkflowConstants.SELLER),
 					WorkflowConstants.SERVICE_QUANTITY_INCRESING_EVENT_ID, "notifySellerForSeriviceQtyIncrease",
 					pContractNumber);
@@ -1245,7 +1245,7 @@ public class MailNotificationUtility {
 			JSONObject payLoadData = new JSONObject();
 			payLoadData.put(WorkflowConstants.DB_CONTRACT_NUMBER, pContractNumber);
 			payLoadData.put("buyer_org_name", lOrder.getBuyer().getOrganizationName());
-			payLoadData.put("amendment_number", pAmendmentNumber);
+			payLoadData.put(LiteralConstants.AMENDMENT_NUMBER, pAmendmentNumber);
 			payLoadData.put("amendment_url", pAmendmentUrl);
 
 			if (pAmendmentType.equalsIgnoreCase(WorkflowConstants.DP_REFIXATION))
@@ -1288,7 +1288,7 @@ public class MailNotificationUtility {
 		JSONObject payLoadData = new JSONObject();
 		payLoadData.put(WorkflowConstants.ORDER_NUMBER,
 				lOrder.getContract().getNumber() != null ? lOrder.getContract().getNumber() : "");
-		payLoadData.put("consignee_name", lOrder.getConsignees().get(0).getShipping_address().getName());
+		payLoadData.put(LiteralConstants.CONSIGNEE_NAME, lOrder.getConsignees().get(0).getShipping_address().getName());
 
 		sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
 				WorkflowConstants.SERVICE_AFTER_VERIFICATION_AND_SUBMISSION_OF_CONSIGNEE_LOG_SHEET_EVENT_ID,
@@ -1321,8 +1321,8 @@ public class MailNotificationUtility {
 				lAggregateEndDate = lCurrentAggregateData.get(0).get("aggregate_cycle_end_date") != null
 						? lCurrentAggregateData.get(0).get("aggregate_cycle_end_date").toString()
 						: null;
-				lBillingCycleId = lCurrentAggregateData.get(0).get("billing_cycle_id") != null
-						? lCurrentAggregateData.get(0).get("billing_cycle_id").toString()
+				lBillingCycleId = lCurrentAggregateData.get(0).get(WorkflowConstants.BILLING_CYCLE_ID) != null
+						? lCurrentAggregateData.get(0).get(WorkflowConstants.BILLING_CYCLE_ID).toString()
 						: null;
 			}
 			String lCurrentBillingQuery = "select billing_cycle_start_date, billing_cycle_end_date from service_billing_cycle where billing_cycle_id = ?";
@@ -1382,7 +1382,7 @@ public class MailNotificationUtility {
 				List<HashMap<String, Object>> lCurrentBillingData = lmDataAccessObject.fetchValues(lCurrentBillingQuery,
 						lCurrentBillingInputParam);
 				if (StringUtils.isNotEmpty(lCurrentBillingData) && lCurrentBillingData.get(0) != null) {
-					payLoadData.put(WorkflowConstants.BILLING_START_DATE, lCurrentBillingData.get(0).get("billing_cycle_start_date"));
+					payLoadData.put(WorkflowConstants.BILLING_START_DATE, lCurrentBillingData.get(0).get(LiteralConstants.BILLING_CYCLE_START_DATE));
 					payLoadData.put(WorkflowConstants.BILLING_END_DATE, lCurrentBillingData.get(0).get(WorkflowConstants.BILLING_CYCLE_END_DATE));
 				}
 				IOrderService lIOrderService = new OrderServiceImpl();
@@ -1496,8 +1496,8 @@ public class MailNotificationUtility {
 			JSONObject payLoadData = new JSONObject();
 			if(pOrder.getContract() != null) {
 			payLoadData.put(WorkflowConstants.ORDER_NUMBER, pOrder.getContract().getNumber());
-			payLoadData.put("contract_start_date", StringUtils.getDateAsString(pOrder.getContract().getStart_date(),WorkflowConstants.DATE_FORMAT_1));
-			payLoadData.put("contract_end_date", StringUtils.getDateAsString(pOrder.getContract().getEnd_date(),WorkflowConstants.DATE_FORMAT_1));
+			payLoadData.put(LiteralConstants.CONTRACT_START_DATE, StringUtils.getDateAsString(pOrder.getContract().getStart_date(),WorkflowConstants.DATE_FORMAT_1));
+			payLoadData.put(LiteralConstants.CONTRACT_END_DATE, StringUtils.getDateAsString(pOrder.getContract().getEnd_date(),WorkflowConstants.DATE_FORMAT_1));
 			}
 			payLoadData.put(WorkflowConstants.ORDER_CREATE_DATE, StringUtils.getDateAsString(pOrder.getCreateOn(),WorkflowConstants.DATE_FORMAT_1));
 			if(pOrder.getTotal() != null) {
@@ -1513,7 +1513,7 @@ public class MailNotificationUtility {
 					buyerLocation.append(pOrder.getBuyer().getState());
 				}
 				payLoadData.put(WorkflowConstants.BUYER_ORG, pOrder.getBuyer().getOrganizationName());
-				payLoadData.put("buyer_phone_number", pOrder.getBuyer().getMobile());
+				payLoadData.put(LiteralConstants.BUYER_PHONE_NUMBER, pOrder.getBuyer().getMobile());
 				payLoadData.put("buyer_email_id", pOrder.getBuyer().getEmail());
 				payLoadData.put(WorkflowConstants.BUYER_OFFICE, StringUtils.getValueOrHyphen(buyerLocation.toString()));
 				// GEMFMT-1708 start
@@ -1521,7 +1521,7 @@ public class MailNotificationUtility {
 						pOrder.getBuyer().getGstin() != null ? pOrder.getBuyer().getGstin() : WorkflowConstants.EMPTY_STRING);
 				payLoadData.put("buyer_org_name",
 						pOrder.getBuyer().getOrganizationName() != null ? pOrder.getBuyer().getOrganizationName() : WorkflowConstants.EMPTY_STRING);
-				payLoadData.put("buyer_address",
+				payLoadData.put(LiteralConstants.BUYER_ADDRESS,
 						pOrder.getBuyer().getAddress() != null ? pOrder.getBuyer().getAddress() : WorkflowConstants.EMPTY_STRING);
 			}
 			//GEMFMT-1708 end
@@ -1540,7 +1540,7 @@ public class MailNotificationUtility {
 			Order lOrder = lIOrderService.getOrder(pContractNumber);
 			JSONObject payLoadData = new JSONObject();
 			payLoadData.put("Contract_No", pContractNumber);
-			payLoadData.put("amendment_number", pAmendmentNumber);
+			payLoadData.put(LiteralConstants.AMENDMENT_NUMBER, pAmendmentNumber);
 			
 			if (pAmendmentType.equalsIgnoreCase(WorkflowConstants.DP_REFIXATION))
 				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
@@ -1594,7 +1594,7 @@ public class MailNotificationUtility {
 				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER), MailEventConstants.AMC_PAYMENT_INTIMATION_EMAIL_EVENT_ID, "amcpaymentintimationnotification", lOrder.getContract().getNumber());
 			}
 			catch (Exception e) {
-				LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
+				LOGGER.fatal(LiteralConstants.CANNOT_SEND_NOTIFICATION_INVALID_EMAIL, e);
 			}
 		}
 		
@@ -1611,7 +1611,7 @@ public class MailNotificationUtility {
 				JSONArray lRecipientArray = getRecipientArray(
 						new OrderServiceImpl().getOrder(pInputParams.getString(WorkflowConstants.ORDER_NUMBER)),
 						WorkflowConstants.SELLER);
-				if(pInputParams.optString("isAmcApplicable").equalsIgnoreCase("Y")) {
+				if(pInputParams.optString(LiteralConstants.IS_AMC_APPLICABLE).equalsIgnoreCase("Y")) {
 					lPaymentDetailJson.put("irn", pInputParams.getString("irn"));
 					lPaymentDetailJson.put(WorkflowConstants.AMCFY, pInputParams.getString(WorkflowConstants.AMCFY));
 					String pNotificationAction=WorkflowConstants.IRN_GENERATED_FOR_AMC_CHARGES_NOTIFICATION_ACTION;
@@ -1619,7 +1619,7 @@ public class MailNotificationUtility {
 					sendMail(lPaymentDetailJson, lRecipientArray, lEventId, pNotificationAction,
 							pInputParams.getString(WorkflowConstants.ORDER_NUMBER));
 				}
-				else if(pInputParams.optString("isTcApplicable").equalsIgnoreCase("Y")) {
+				else if(pInputParams.optString(LiteralConstants.IS_TC_APPLICABLE).equalsIgnoreCase("Y")) {
 					lPaymentDetailJson.put("irn", pInputParams.getString("irn"));
 					lPaymentDetailJson.put(WorkflowConstants.ORDER_NUMBER, pInputParams.getString(WorkflowConstants.ORDER_NUMBER));
 					String pNotificationAction=WorkflowConstants.IRN_GENERATED_FOR_TRANSACTION_CHARGES_NOTIFICATION_ACTION;
@@ -1643,7 +1643,7 @@ public class MailNotificationUtility {
 				IOrderService lIOrderService = new OrderServiceImpl();
 				Order lOrder = lIOrderService.getOrder(pContractNumber);
 				JSONObject payLoadData = new JSONObject();
-				payLoadData.put("invoice_number", pInvoiceNumber);
+				payLoadData.put(LiteralConstants.INVOICE_NUMBER, pInvoiceNumber);
 				payLoadData.put(WorkflowConstants.ORDER_NUMBER, pContractNumber);
 				
 				if (pResponse.equalsIgnoreCase(WorkflowConstants.SUCCESS))
@@ -1687,7 +1687,7 @@ public class MailNotificationUtility {
 				Order lDbOrder = iOrderService.getOrder(pContractNumber);
 				JSONObject lPayload = new JSONObject();
 				Date newDate = new Date(lDbOrder.getBuyerCancellationrequestDate().getTime() + TimeUnit.HOURS.toMillis(120));
-					SimpleDateFormat finalDate = new SimpleDateFormat("dd-MMM-yyyy");
+					SimpleDateFormat finalDate = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 					lPayload.put("Date", finalDate.format(newDate.getTime()));
 				    lPayload.put(WorkflowConstants.DB_CONTRACT_NUMBER, StringUtils.getValueOrHyphen(pContractNumber));
 				
@@ -1755,8 +1755,8 @@ public class MailNotificationUtility {
 					payloadData.put(WorkflowConstants.SERVICE_PROVIDER_REMARKS, "");
 				} else {
 					lAdditionalDetails = new JSONObject(pOrder.getAdditionalDetails());
-					if(lAdditionalDetails.has("seller_remark")){
-						payloadData.put(WorkflowConstants.SERVICE_PROVIDER_REMARKS, lAdditionalDetails.get("seller_remark"));
+					if(lAdditionalDetails.has(LiteralConstants.SELLER_REMARK)){
+						payloadData.put(WorkflowConstants.SERVICE_PROVIDER_REMARKS, lAdditionalDetails.get(LiteralConstants.SELLER_REMARK));
 					}else
 						payloadData.put(WorkflowConstants.SERVICE_PROVIDER_REMARKS, "");
 				}
@@ -1780,7 +1780,7 @@ public class MailNotificationUtility {
 
 			try {
 				JSONObject payloadData = new JSONObject();
-				payloadData.put("contract_number", lDbOrder.getContract().getNumber());
+				payloadData.put(LiteralConstants.CONTRACT_NUMBER, lDbOrder.getContract().getNumber());
 				sendMail(payloadData, getRecipientArray(lDbOrder, WorkflowConstants.SELLER),
 						WorkflowConstants.ORDER_CANCELLATION_REQUEST_AUTO_ACCEPTED_BY_SELLER_EMAIL_FOR_SERVICE_EVENT_ID,
 						WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER,
@@ -1802,11 +1802,11 @@ public class MailNotificationUtility {
 
 				JSONObject payLoadData = new JSONObject();
 				payLoadData.put(WorkflowConstants.ORDER_NUMBER, pOrder.getContract().getNumber());
-				payLoadData.put(LiteralConstants.PAYMENT_DATE, StringUtils.getDateAsString(StringUtils.getDateFromString(pPaymentDate), "dd-MM-yyyy"));
+				payLoadData.put(LiteralConstants.PAYMENT_DATE, StringUtils.getDateAsString(StringUtils.getDateFromString(pPaymentDate), LiteralConstants.DATE_PATTERN));
 				payLoadData.put(LiteralConstants.ORDER_PAID_AMOUNT, pPaidAmount);
 				sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), MailEventConstants.ORDER_LEVEL_SETTELMENT_EVENT_ID, "orderlevelsettelment", pOrder.getContract().getNumber());
 			} catch (Exception e) {
-				LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
+				LOGGER.fatal(LiteralConstants.CANNOT_SEND_NOTIFICATION_INVALID_EMAIL, e);
 			}
 		}
 		
@@ -1818,13 +1818,13 @@ public class MailNotificationUtility {
 
 				JSONObject payLoadData = new JSONObject();
 				payLoadData.put(WorkflowConstants.ORDER_NUMBER, pOrder.getContract().getNumber());
-				payLoadData.put(LiteralConstants.PAYMENT_DATE,  StringUtils.getDateAsString(StringUtils.getDateFromString(pPaymentDate), "dd-MM-yyyy"));
+				payLoadData.put(LiteralConstants.PAYMENT_DATE,  StringUtils.getDateAsString(StringUtils.getDateFromString(pPaymentDate), LiteralConstants.DATE_PATTERN));
 				payLoadData.put(LiteralConstants.INVOICE_PAID_AMOUNT, pPaidAmount);
 				payLoadData.put(LiteralConstants.INVOICE_NUMBER,pInvoiceNumber);
 
 				sendMail(payLoadData, getRecipientArray(pOrder, WorkflowConstants.SELLER), MailEventConstants.INVOICE_LEVEL_SETTELMENT_EVENT_ID, "invoicelevelsettlement,", pOrder.getContract().getNumber());
 			} catch (Exception e) {
-				LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
+				LOGGER.fatal(LiteralConstants.CANNOT_SEND_NOTIFICATION_INVALID_EMAIL, e);
 			}
 		}
 }

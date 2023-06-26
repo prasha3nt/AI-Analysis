@@ -22,6 +22,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.interfaces.IEpbgService;
 import com.idal.gem.service.EpbgServiceImpl;
 import com.idal.gem.tools.StringUtils;
@@ -70,7 +71,7 @@ public class GenerateEpbgChallan extends HttpServlet {
 			if (StringUtils.isNotEmpty(lChallanDataList)) {
 				IEpbgService lEpbgService = new EpbgServiceImpl();
 				for (HashMap<String, Object> lDataMap : lChallanDataList) {
-					String lChallanNumber = lDataMap.get("challan_number").toString();
+					String lChallanNumber = lDataMap.get(LiteralConstants.CHALLAN_NUMBER).toString();
 					// TODO
 				}
 			}

@@ -22,6 +22,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
@@ -81,7 +82,7 @@ public class ServiceStartDateReachedReminder extends HttpServlet {
 			lServiceStartDateReachedQueryParam.add(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES);
 			lServiceStartDateReachedQueryParam.add(WorkflowConstants.VERSION_2_0);
 			lServiceStartDateReachedQueryParam.add("N");
-			lServiceStartDateReachedQueryParam.add("true");
+			lServiceStartDateReachedQueryParam.add(LiteralConstants.BOOLEAN_TRUE);
 			lServiceStartDateReachedQueryParam.add(WorkflowConstants.AUTO_CREATED);
 
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -89,7 +90,7 @@ public class ServiceStartDateReachedReminder extends HttpServlet {
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lServiceStartDateReachedQuery.toString(), lServiceStartDateReachedQueryParam);
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for (HashMap<String, Object> lDataMap : lDataList) {
-					Order lOrder = lIOrderService.getOrder(lDataMap.get("contract_number").toString());
+					Order lOrder = lIOrderService.getOrder(lDataMap.get(LiteralConstants.CONTRACT_NUMBER).toString());
 					MailNotificationUtility.serviceStartDateReachedResourcesNotAssignedReminderMailToSeller(lOrder);
 				}
 			}

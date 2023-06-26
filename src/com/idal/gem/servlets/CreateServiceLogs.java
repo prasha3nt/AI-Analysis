@@ -31,6 +31,7 @@ import org.json.JSONObject;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Duration;
 import com.idal.gem.entities.ServiceLog;
 import com.idal.gem.exception.SystemException;
@@ -120,13 +121,13 @@ public class CreateServiceLogs extends HttpServlet {
 			if (CollectionUtils.isNotEmpty(lLoggingQueryResult)) {
 				logger.debug("lLoggingQueryResult.size() = " + lLoggingQueryResult.size());
 				for (HashMap<String, Object> lLoggingMap : lLoggingQueryResult) {
-					int lLastLogCycleId = Integer.parseInt(lLoggingMap.get("service_log_id").toString());
-					String lCurrentAggregateCycleId = lLoggingMap.get("aggregate_cycle_id").toString();
-					String lContractNumber = String.valueOf(lLoggingMap.get("contract_number"));
+					int lLastLogCycleId = Integer.parseInt(lLoggingMap.get(LiteralConstants.SERVICE_LOG_ID).toString());
+					String lCurrentAggregateCycleId = lLoggingMap.get(WorkflowConstants.AGGREGATE_CYCLE_ID).toString();
+					String lContractNumber = String.valueOf(lLoggingMap.get(LiteralConstants.CONTRACT_NUMBER));
 					Date lContractEndDate = StringUtils
-							.getDateFromString(lLoggingMap.get("contract_end_date").toString(), WorkflowConstants.DATE_FORMAT_1);
+							.getDateFromString(lLoggingMap.get(LiteralConstants.CONTRACT_END_DATE).toString(), WorkflowConstants.DATE_FORMAT_1);
 					ServiceLog lServiceLog = new ServiceLog();
-					String lLastLogCycleEndDateAsString = lLoggingMap.get("end_date").toString();
+					String lLastLogCycleEndDateAsString = lLoggingMap.get(LiteralConstants.END_DATE).toString();
 					Date lLastLogCycleEndDate = lDateFormat.parse(lLastLogCycleEndDateAsString);
 					if (StringUtils.isNotBlank(lLoggingMap.get(WorkflowConstants.OI_LOG_LEVEL).toString()) && lLoggingMap
 							.get(WorkflowConstants.OI_LOG_LEVEL).toString().equalsIgnoreCase(WorkflowConstants.CONSUMABLE_UNIT)) {
@@ -146,8 +147,8 @@ public class CreateServiceLogs extends HttpServlet {
 					Date lLogCycleStartDate = DateUtility.addOrSubtractDays(lLastLogCycleEndDate, 2);
 					Date lLogCycleEndDate = DateUtility
 							.getEndDateByDuration(lLastLogCycleEndDate,
-									new Duration(String.valueOf(lLoggingMap.get("logging_frequency_unit")),
-											Integer.parseInt(lLoggingMap.get("logging_frequency_value").toString())),
+									new Duration(String.valueOf(lLoggingMap.get(LiteralConstants.LOGGING_FREQUENCY_UNIT)),
+											Integer.parseInt(lLoggingMap.get(LiteralConstants.LOGGING_FREQUENCY_VALUE).toString())),
 									true);
 					boolean isNextCreated = false;
 					Date lComparableLogEndDate = StringUtils
@@ -168,8 +169,8 @@ public class CreateServiceLogs extends HttpServlet {
 					lServiceLog.setSeller_entered_data(lSellerEnteredData);
 					lServiceLog.setConsignee_approved_data(lSellerEnteredData);
 					lServiceLog.setLogging_frequency_value(
-							Integer.parseInt(lLoggingMap.get("logging_frequency_value").toString()));
-					lServiceLog.setLogging_frequency_unit(String.valueOf(lLoggingMap.get("logging_frequency_unit")));
+							Integer.parseInt(lLoggingMap.get(LiteralConstants.LOGGING_FREQUENCY_VALUE).toString()));
+					lServiceLog.setLogging_frequency_unit(String.valueOf(lLoggingMap.get(LiteralConstants.LOGGING_FREQUENCY_UNIT)));
 					lServiceLog.setWfStage("New");
 					lServiceLog.setWfStatus("New");
 					lServiceLog.setNextCreated(isNextCreated);
@@ -218,7 +219,7 @@ public class CreateServiceLogs extends HttpServlet {
 							if (StringUtils.isNotEmpty(lDateWiseResult)) {
 								logger.debug("lDateWiseResult.size() : " + lDateWiseResult.size());
 								HashMap<String, Object> lDateWiseMap = lDateWiseResult.get(0);
-								String lDateWiseAggregateCycleId = lDateWiseMap.get("aggregate_cycle_id").toString();
+								String lDateWiseAggregateCycleId = lDateWiseMap.get(WorkflowConstants.AGGREGATE_CYCLE_ID).toString();
 								Date lAggregateCycleEndDate = StringUtils
 										.getDateFromString(lDateWiseMap.get("aggregate_cycle_end_date").toString(), WorkflowConstants.DATE_FORMAT_1);
 								lServiceLog.setAggregate_cycle_id(Integer.parseInt(lDateWiseAggregateCycleId));
@@ -232,7 +233,7 @@ public class CreateServiceLogs extends HttpServlet {
 					}
 
 					boolean isNextLogNeedToCreate = true;
-					Date lLastLogEndDate = StringUtils.getDateFromString(lLoggingMap.get("end_date").toString(),
+					Date lLastLogEndDate = StringUtils.getDateFromString(lLoggingMap.get(LiteralConstants.END_DATE).toString(),
 							WorkflowConstants.DATE_FORMAT_1);
 					Date lLogStartDate = StringUtils.getDateFromString(StringUtils.getDateAsString(lLogCycleStartDate),
 							WorkflowConstants.DATE_FORMAT_1);
@@ -246,7 +247,7 @@ public class CreateServiceLogs extends HttpServlet {
 						JSONObject lCreateLogResponse = lOrderService.createServiceLog(lServiceLog);
 						if (lCreateLogResponse.has(WorkflowConstants.RESPONSE_CODE) && lCreateLogResponse
 								.getString(WorkflowConstants.RESPONSE_CODE).equalsIgnoreCase(WorkflowConstants.SUCCESS)
-								&& lCreateLogResponse.has("service_log_id")) {
+								&& lCreateLogResponse.has(LiteralConstants.SERVICE_LOG_ID)) {
 							logger.debug("isNextLogNeedToCreate :::: " + isNextLogNeedToCreate);
 							// update last log cycle status
 							StringBuilder lUpdateLogCycleQuery = new StringBuilder();
@@ -339,7 +340,7 @@ public class CreateServiceLogs extends HttpServlet {
 		lConsumableUnitQueryParams.add(pOrderItemId);
 		lConsumableUnitQueryParams.add(pConsigneeArxId);
 		lConsumableUnitQueryParams.add(pSlotId);
-		lConsumableUnitQueryParams.add("true");
+		lConsumableUnitQueryParams.add(LiteralConstants.BOOLEAN_TRUE);
 
 		Map<String, String> lReturnMap = new HashMap<>();
 		List<HashMap<String, Object>> lConsumableUnitDataList = null;
@@ -351,8 +352,8 @@ public class CreateServiceLogs extends HttpServlet {
 				for (HashMap<String, Object> lConsumableUnitDataMap : lConsumableUnitDataList) {
 					lReturnMap.put(
 							lConsumableUnitDataMap.get(WorkflowConstants.CONSIGNEE_ARX_ID).toString() + "##"
-									+ lConsumableUnitDataMap.get("slot").toString(),
-							lConsumableUnitDataMap.get("consumable_unit_data_id").toString());
+									+ lConsumableUnitDataMap.get(LiteralConstants.SLOT).toString(),
+							lConsumableUnitDataMap.get(LiteralConstants.CONSUMABLE_UNIT_DATA_ID).toString());
 				}
 			}
 		} catch (Exception e) {

@@ -18,6 +18,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
+
 /**
  * 
  * @author amit1.k
@@ -104,8 +106,8 @@ public class JSONUtility {
 		if (pDataType != null) {
 			String lDataType = String.valueOf(pDataType);
 			if (lDataType.equalsIgnoreCase("boolean"))
-				lReturnString = "true";
-			else if (lDataType.equalsIgnoreCase("number"))
+				lReturnString = LiteralConstants.BOOLEAN_TRUE;
+			else if (lDataType.equalsIgnoreCase(WorkflowConstants.NUMBER))
 				lReturnString = "0";
 			else if (lDataType.equalsIgnoreCase("string"))
 				lReturnString = "";
@@ -135,8 +137,8 @@ public class JSONUtility {
 		try {
 			for (int i = 0; i < pConsumableUnitData.length(); i++) {
 				JSONObject jsonObject = pConsumableUnitData.getJSONObject(i);
-				if (jsonObject.has("code")) {
-					lConsumableData.put(jsonObject.getString("code"), "");
+				if (jsonObject.has(LiteralConstants.CODE)) {
+					lConsumableData.put(jsonObject.getString(LiteralConstants.CODE), "");
 				}
 			}
 		} catch (Exception exception) {
@@ -173,8 +175,8 @@ public class JSONUtility {
 	
 	public static JSONObject convertAmountAndCurrencyToJson(BigDecimal pValue, String pCurrency) throws JSONException {
 		JSONObject lJsonResult = new JSONObject();
-		lJsonResult.put("value", pValue);
-		lJsonResult.put("currency", pCurrency);
+		lJsonResult.put(WorkflowConstants.VALUE, pValue);
+		lJsonResult.put(WorkflowConstants.CURRENCY, pCurrency);
 		
 		return lJsonResult;
 	}

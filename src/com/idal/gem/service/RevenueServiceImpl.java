@@ -96,7 +96,7 @@ public class RevenueServiceImpl implements IRevenueService {
 		Map<String, Object>  isSellerAmcPendingDetails = new HashMap<>();
 		isSellerAmcPendingDetails.put(LiteralConstants.RESULT, false);
 		try {
-			isSellerAmcPendingDetails = this.isRecordPresent(pPanNumber, pFinancialYear, "Pending");
+			isSellerAmcPendingDetails = this.isRecordPresent(pPanNumber, pFinancialYear, LiteralConstants.PENDING);
 		} catch (SystemException e) {
 			LOGGER.fatal("Exception in isSellerAmcPending : ", e);
 			throw new SystemException("101","Exception in isSellerAmcPending : " + e.getMessage());
@@ -118,8 +118,8 @@ public class RevenueServiceImpl implements IRevenueService {
 			final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lTotalValueQuery, lQueryParams);
 			if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null
-					&& lDataList.get(0).get("totalAmount") != null) {
-				lTotalAmount = lDataList.get(0).get("totalAmount").toString();
+					&& lDataList.get(0).get(LiteralConstants.TOTAL_AMOUNT) != null) {
+				lTotalAmount = lDataList.get(0).get(LiteralConstants.TOTAL_AMOUNT).toString();
 			}
 		} catch (SystemException e) {
 			LOGGER.fatal("Exception in getOrderTotalForCurrentFinancialYear : ", e);
@@ -155,7 +155,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			
 		} catch (SystemException | SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.ERROR_OCCURED + e.getMessage());
 			LOGGER.fatal("Exception in createSellerAmcDetails : ", e);
 			throw new SystemException("Exception while creating amc detail: ", e.getMessage());
 		}
@@ -186,7 +186,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			
 		} catch (SystemException | SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.ERROR_OCCURED + e.getMessage());
 			LOGGER.fatal("Exception in updateSellerAmcDetails : ", e);
 			throw new SystemException("Error occured updateSellerAmcDetails" ,e.getMessage());
 		}
@@ -217,7 +217,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			lResponse.put(LiteralConstants.RECORD_COUNT, lResult);
 		} catch (SystemException | SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.ERROR_OCCURED + e.getMessage());
 			LOGGER.fatal("Exception in createSellerAmcLedgerMaster : ", e);
 			throw new SystemException("Exception while creating amc ledger detail: ", e.getMessage());
 		}
@@ -250,7 +250,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			
 		} catch (SystemException | SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.ERROR_OCCURED + e.getMessage());
 			LOGGER.fatal("Exception in updateSellerAmcLedgerMaster : ", e);
 			throw new SystemException("Error occured updateSellerAmcLedgerMaster" ,e.getMessage());
 		}
@@ -285,7 +285,7 @@ public class RevenueServiceImpl implements IRevenueService {
 		final boolean lIsTcRequired = (boolean) pRequestMap.get("isTcRequired");
 		final String lOfferingType = pRequestMap.get("offeringType").toString();
 		final String lRuleType = pRequestMap.get("ruleType").toString();
-		final String lFinancialYear = pRequestMap.containsKey("financial_year") ? pRequestMap.get("financial_year").toString() : null;
+		final String lFinancialYear = pRequestMap.containsKey(LiteralConstants.FINANCIAL_YEAR) ? pRequestMap.get(LiteralConstants.FINANCIAL_YEAR).toString() : null;
 		BigDecimal lAmcAmount;
 		BigDecimal lTransactionChargeAmount;
 		lAmcAmount = lTransactionChargeAmount = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -322,14 +322,14 @@ public class RevenueServiceImpl implements IRevenueService {
 				lOrderTransactionDetails.put(LiteralConstants.PERCENTAGE_IGST, lTc.opt(LiteralConstants.PERCENTAGE_IGST));
 				lOrderTransactionDetails.put(LiteralConstants.PERCENTAGE_SGST, lTc.opt(LiteralConstants.PERCENTAGE_SGST));
 				lOrderTransactionDetails.put(LiteralConstants.PERCENTAGE_CHARGE, lTc.opt(LiteralConstants.PERCENTAGE_CHARGE));
-				lOrderTransactionDetails.put("MIN_AMOUNT", BigDecimal.ZERO);
-				lOrderTransactionDetails.put("MAX_AMOUNT", lTransactionChargeAmount);
+				lOrderTransactionDetails.put(LiteralConstants.MIN_AMOUNT, BigDecimal.ZERO);
+				lOrderTransactionDetails.put(LiteralConstants.MAX_AMOUNT, lTransactionChargeAmount);
 				
 				BigDecimal lSgst = ((BigDecimal) lTc.get(LiteralConstants.TRANSACTION_SGST)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lCgst = ((BigDecimal) lTc.get(LiteralConstants.TRANSACTION_CGST)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lCess = ((BigDecimal) lTc.get(LiteralConstants.TRANSACTION_CESS)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lIgst = ((BigDecimal) lTc.get(LiteralConstants.TRANSACTION_IGST)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lTransactionCharge = ((BigDecimal) lTc.get("TRANSACTION_CHARGE")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lTransactionCharge = ((BigDecimal) lTc.get(LiteralConstants.TRANSACTION_CHARGE)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lTotalTc = ((BigDecimal) lTc.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 
 				for (int i = 1; i < lTransactionCharges.length(); i++) {
@@ -338,7 +338,7 @@ public class RevenueServiceImpl implements IRevenueService {
 					lCess = lCess.add((BigDecimal) lTransactionCharges.getJSONObject(i).get(LiteralConstants.TRANSACTION_CESS)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lIgst = lIgst.add((BigDecimal) lTransactionCharges.getJSONObject(i).get(LiteralConstants.TRANSACTION_IGST)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lTransactionCharge = lTransactionCharge
-							.add((BigDecimal) lTransactionCharges.getJSONObject(i).get("TRANSACTION_CHARGE")).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+							.add((BigDecimal) lTransactionCharges.getJSONObject(i).get(LiteralConstants.TRANSACTION_CHARGE)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lTotalTc = lTotalTc
 							.add((BigDecimal) lTransactionCharges.getJSONObject(i).get(LiteralConstants.TOTAL_TRANSACTION_CHARGE)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				}
@@ -347,29 +347,29 @@ public class RevenueServiceImpl implements IRevenueService {
 				lOrderTransactionDetails.put(LiteralConstants.TRANSACTION_CGST, lCgst);
 				lOrderTransactionDetails.put(LiteralConstants.TRANSACTION_CESS, lCess);
 				lOrderTransactionDetails.put(LiteralConstants.TRANSACTION_IGST, lIgst);
-				lOrderTransactionDetails.put("TRANSACTION_CHARGE", lTransactionCharge);
+				lOrderTransactionDetails.put(LiteralConstants.TRANSACTION_CHARGE, lTransactionCharge);
 				lOrderTransactionDetails.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lTotalTc);
 
 				JSONObject lNetTransactionDetails = lIsAmcRequired
 						? getNetTransactionDetails(lOrderTransactionDetails, lAmcDetails)
 						: lOrderTransactionDetails;
-				lNetTransactionDetails.put("MAX_AMOUNT", lAmcAmount.add(lTransactionChargeAmount));
-				lOrderWiseTransactionDetails.put("net_transaction_details", lNetTransactionDetails);
-				lOrderWiseTransactionDetails.put("order_transaction_details", lOrderTransactionDetails);
+				lNetTransactionDetails.put(LiteralConstants.MAX_AMOUNT, lAmcAmount.add(lTransactionChargeAmount));
+				lOrderWiseTransactionDetails.put(LiteralConstants.NET_TRANSACTION_DETAILS, lNetTransactionDetails);
+				lOrderWiseTransactionDetails.put(LiteralConstants.ORDER_TRANSACTION_DETAILS, lOrderTransactionDetails);
 			}
 
 			if (lIsAmcRequired) {
-				lOrderWiseTransactionDetails.put("seller_amc_transaction_details", lSellerAmcTransactionDetails);
+				lOrderWiseTransactionDetails.put(LiteralConstants.SELLER_AMC_TRANSACTION_DETAILS, lSellerAmcTransactionDetails);
 				if (!lIsTcRequired) {
-					lSellerAmcTransactionDetails.put("MAX_AMOUNT", lAmcAmount.add(lTransactionChargeAmount));
-					lOrderWiseTransactionDetails.put("net_transaction_details", lSellerAmcTransactionDetails);
+					lSellerAmcTransactionDetails.put(LiteralConstants.MAX_AMOUNT, lAmcAmount.add(lTransactionChargeAmount));
+					lOrderWiseTransactionDetails.put(LiteralConstants.NET_TRANSACTION_DETAILS, lSellerAmcTransactionDetails);
 				}
 			}
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put("slab_wise_transaction_details", lSlabWiseTransactionDetails);
 			lResponse.put("order_wise_transaction_details", lOrderWiseTransactionDetails);
-			lResponse.put("is_amc_applicable", lIsAmcRequired);
-			lResponse.put("is_tc_applicable", lIsTcRequired);
+			lResponse.put(LiteralConstants.IS_AMC_APPLICABLE_1, lIsAmcRequired);
+			lResponse.put(LiteralConstants.IS_TC_APPLICABLE_1, lIsTcRequired);
 		} catch (SystemException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Exception while calculating transaction charges");
@@ -390,7 +390,7 @@ public class RevenueServiceImpl implements IRevenueService {
 		lNetTransactionDetails.put(LiteralConstants.PERCENTAGE_SGST, pTransactionDetails.opt(LiteralConstants.PERCENTAGE_SGST));
 		lNetTransactionDetails.put(LiteralConstants.PERCENTAGE_CHARGE, pTransactionDetails.opt(LiteralConstants.PERCENTAGE_CHARGE));
 
-		lNetTransactionDetails.put("MIN_AMOUNT", BigDecimal.ZERO);
+		lNetTransactionDetails.put(LiteralConstants.MIN_AMOUNT, BigDecimal.ZERO);
 
 		final BigDecimal lSgst = ((BigDecimal) pTransactionDetails.get(LiteralConstants.TRANSACTION_SGST))
 				.add((BigDecimal) pAmcDetails.get(LiteralConstants.TRANSACTION_SGST));
@@ -400,8 +400,8 @@ public class RevenueServiceImpl implements IRevenueService {
 				.add((BigDecimal) pAmcDetails.get(LiteralConstants.TRANSACTION_CESS));
 		final BigDecimal lIgst = ((BigDecimal) pTransactionDetails.get(LiteralConstants.TRANSACTION_IGST))
 				.add((BigDecimal) pAmcDetails.get(LiteralConstants.TRANSACTION_IGST));
-		final BigDecimal lTransactionCharge = ((BigDecimal) pTransactionDetails.get("TRANSACTION_CHARGE"))
-				.add((BigDecimal) pAmcDetails.get("TRANSACTION_CHARGE"));
+		final BigDecimal lTransactionCharge = ((BigDecimal) pTransactionDetails.get(LiteralConstants.TRANSACTION_CHARGE))
+				.add((BigDecimal) pAmcDetails.get(LiteralConstants.TRANSACTION_CHARGE));
 		final BigDecimal lTotalTc = ((BigDecimal) pTransactionDetails.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE))
 				.add((BigDecimal) pAmcDetails.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE));
 
@@ -409,7 +409,7 @@ public class RevenueServiceImpl implements IRevenueService {
 		lNetTransactionDetails.put(LiteralConstants.TRANSACTION_CGST, lCgst);
 		lNetTransactionDetails.put(LiteralConstants.TRANSACTION_CESS, lCess);
 		lNetTransactionDetails.put(LiteralConstants.TRANSACTION_IGST, lIgst);
-		lNetTransactionDetails.put("TRANSACTION_CHARGE", lTransactionCharge);
+		lNetTransactionDetails.put(LiteralConstants.TRANSACTION_CHARGE, lTransactionCharge);
 		lNetTransactionDetails.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lTotalTc);
 
 		return lNetTransactionDetails;
@@ -444,8 +444,8 @@ public class RevenueServiceImpl implements IRevenueService {
 		lMinAmount = lMaxAmount = lDifference = BigDecimal.ZERO;
 		String lTransactionCharge = "";
 		for(final HashMap<String, Object> lResultRow: pTransactionChargeRules) {
-			lMinAmount = new BigDecimal(lResultRow.get("MIN_AMOUNT").toString());
-			lMaxAmount = new BigDecimal(lResultRow.get("MAX_AMOUNT").toString());
+			lMinAmount = new BigDecimal(lResultRow.get(LiteralConstants.MIN_AMOUNT).toString());
+			lMaxAmount = new BigDecimal(lResultRow.get(LiteralConstants.MAX_AMOUNT).toString());
 			if ((lMinAmount.compareTo(pAmount) < 0 || lMinAmount.compareTo(pAmount) == 0)
 					&& (lMaxAmount.compareTo(pAmount) > 0 || lMaxAmount.compareTo(pAmount) == 0)) {
 				final JSONObject lTransactionJson = constructTransactionObject(lResultRow, lBalanceAmount, lMinAmount,
@@ -475,14 +475,14 @@ public class RevenueServiceImpl implements IRevenueService {
 
 	private JSONObject constructTransactionObject(final Map<String, Object> pResultRow, final BigDecimal pBalanceAmount,
 			final BigDecimal pMinAmount, final BigDecimal pMaxAmount) throws JSONException {
-		final BigDecimal lPercentageCharge = new BigDecimal(pResultRow.get("TRANSACTION_CHARGES_PERCENTAGE").toString());
+		final BigDecimal lPercentageCharge = new BigDecimal(pResultRow.get(LiteralConstants.TRANSACTION_CHARGES_PERCENTAGE).toString());
 		final BigDecimal lTransactionCharge = pBalanceAmount.multiply(lPercentageCharge).setScale(2,
 				BigDecimal.ROUND_HALF_EVEN);
 
-		final BigDecimal lPercentageCGST = new BigDecimal(pResultRow.get("CGST").toString());
-		final BigDecimal lPercentageSGST = new BigDecimal(pResultRow.get("SGST").toString());
-		final BigDecimal lPercentageIGST = new BigDecimal(pResultRow.get("IGST").toString());
-		final BigDecimal lPercentageCESS = new BigDecimal(pResultRow.get("CESS").toString());
+		final BigDecimal lPercentageCGST = new BigDecimal(pResultRow.get(LiteralConstants.CGST_1).toString());
+		final BigDecimal lPercentageSGST = new BigDecimal(pResultRow.get(LiteralConstants.SGST_1).toString());
+		final BigDecimal lPercentageIGST = new BigDecimal(pResultRow.get(LiteralConstants.IGST_1).toString());
+		final BigDecimal lPercentageCESS = new BigDecimal(pResultRow.get(LiteralConstants.CESS_1).toString());
 		final BigDecimal lCGST = lTransactionCharge.multiply(lPercentageCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		final BigDecimal lSGST = lTransactionCharge.multiply(lPercentageSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		final BigDecimal lIGST = lTransactionCharge.multiply(lPercentageIGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -496,14 +496,14 @@ public class RevenueServiceImpl implements IRevenueService {
 		lResponse.put(LiteralConstants.PERCENTAGE_SGST, lPercentageSGST);
 		lResponse.put(LiteralConstants.PERCENTAGE_IGST, lPercentageIGST);
 		lResponse.put(LiteralConstants.PERCENTAGE_CESS, lPercentageCESS);
-		lResponse.put("TRANSACTION_CHARGE", lTransactionCharge);
+		lResponse.put(LiteralConstants.TRANSACTION_CHARGE, lTransactionCharge);
 		lResponse.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lNetTransactionCharge);
 		lResponse.put(LiteralConstants.TRANSACTION_CGST, lCGST);
 		lResponse.put(LiteralConstants.TRANSACTION_SGST, lSGST);
 		lResponse.put(LiteralConstants.TRANSACTION_IGST, lIGST);
 		lResponse.put(LiteralConstants.TRANSACTION_CESS, lCESS);
-		lResponse.put("MIN_AMOUNT", pMinAmount);
-		lResponse.put("MAX_AMOUNT", pMaxAmount);
+		lResponse.put(LiteralConstants.MIN_AMOUNT, pMinAmount);
+		lResponse.put(LiteralConstants.MAX_AMOUNT, pMaxAmount);
 
 		return lResponse;
 	}
@@ -514,31 +514,31 @@ public class RevenueServiceImpl implements IRevenueService {
 		try {
 			String lPaymentQuery = "select is_new_payment_structure,is_amc_applicable,is_tc_applicable,tc_details from order_payment_transaction where PAYMENT_ID = ?";
 			final List<String> lQueryParams = new ArrayList<>();
-			lQueryParams.add(pMailDetailJson.getString("gem_reference_number"));
+			lQueryParams.add(pMailDetailJson.getString(LiteralConstants.GEM_REFERENCE_NUMBER));
 			final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lPaymentQuery, lQueryParams);
 			if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
 				final HashMap<String, Object> lDataMap = lDataList.get(0);
-				final String lIsNewPaymentStructure = lDataMap.get("is_new_payment_structure").toString();
-				final String lIsAmcApplicable = lDataMap.get("is_amc_applicable").toString();
-				final String lIsTcApplicable = lDataMap.get("is_tc_applicable").toString();
-				if (!StringUtils.isNotBlank(pMailDetailJson.getString("payment_date")))
-					pMailDetailJson.put("payment_date", StringUtils.getDateAsString(new Date(), "dd-MM-YYYY"));
+				final String lIsNewPaymentStructure = lDataMap.get(LiteralConstants.IS_NEW_PAYMENT_STRUCTURE_1).toString();
+				final String lIsAmcApplicable = lDataMap.get(LiteralConstants.IS_AMC_APPLICABLE_1).toString();
+				final String lIsTcApplicable = lDataMap.get(LiteralConstants.IS_TC_APPLICABLE_1).toString();
+				if (!StringUtils.isNotBlank(pMailDetailJson.getString(LiteralConstants.PAYMENT_DATE)))
+					pMailDetailJson.put(LiteralConstants.PAYMENT_DATE, StringUtils.getDateAsString(new Date(), "dd-MM-YYYY"));
 				if ("N".equalsIgnoreCase(lIsNewPaymentStructure)) {
 					MailNotificationUtility.paymentStatusNotification(pMailDetailJson, pPaymentStatus,
 							"Order-TransactionCharge-Payment");
 				} else if ("Y".equalsIgnoreCase(lIsNewPaymentStructure)) {
-					final JSONObject lTcDetailsJson = new JSONObject(lDataMap.get("tc_details").toString());
+					final JSONObject lTcDetailsJson = new JSONObject(lDataMap.get(LiteralConstants.TC_DETAILS).toString());
 					if ("Y".equalsIgnoreCase(lIsAmcApplicable)) {
-						pMailDetailJson.put("amount_in_inr",
-								lTcDetailsJson.getJSONObject("seller_amc_transaction_details")
+						pMailDetailJson.put(WorkflowConstants.AMOUNT_IN_INR,
+								lTcDetailsJson.getJSONObject(LiteralConstants.SELLER_AMC_TRANSACTION_DETAILS)
 										.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString());
-						pMailDetailJson.put("amcFY", pFinancialYear);
+						pMailDetailJson.put(WorkflowConstants.AMCFY, pFinancialYear);
 						MailNotificationUtility.amcPaymentStatusNotification(pMailDetailJson, pPaymentStatus,
 								"Order-AMC-Payment");
 					}
 					if ("Y".equalsIgnoreCase(lIsTcApplicable)) {
-						pMailDetailJson.put("amount_in_inr", lTcDetailsJson.getJSONObject("order_transaction_details")
+						pMailDetailJson.put(WorkflowConstants.AMOUNT_IN_INR, lTcDetailsJson.getJSONObject(LiteralConstants.ORDER_TRANSACTION_DETAILS)
 								.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString());
 						MailNotificationUtility.paymentStatusNotification(pMailDetailJson, pPaymentStatus,
 								"Order-TransactionCharge-Payment");
@@ -745,13 +745,13 @@ public class RevenueServiceImpl implements IRevenueService {
 		List<HashMap<String, Object>> lDataList = pLMDataAccessObject.fetchValues(lSellerTdsDetailsQuery, lQueryParams);
 		if (StringUtils.isNotEmpty(lDataList)) {
 			final HashMap<String, Object> lResultRow = lDataList.get(0);
-			if (lResultRow.get("is_threshold_passed") != null
-					&& "1".equalsIgnoreCase(lResultRow.get("is_threshold_passed").toString())) {
+			if (lResultRow.get(LiteralConstants.IS_THRESHOLD_PASSED) != null
+					&& "1".equalsIgnoreCase(lResultRow.get(LiteralConstants.IS_THRESHOLD_PASSED).toString())) {
 				final SellerTdsDetailsBuilder lSellerTdsDetailsBuilder = getSellerTdsDetails(lResultRow);
 				return lSellerTdsDetailsBuilder.orgId(pOrgId).panNumber(pPanNumber).isTdsLimitReached(true)
 						.tdsFinancialYear(pFinancialYear).isActive("1").build();
-			} else if (lResultRow.get("is_threshold_passed") != null
-					&& "0".equalsIgnoreCase(lResultRow.get("is_threshold_passed").toString())) {
+			} else if (lResultRow.get(LiteralConstants.IS_THRESHOLD_PASSED) != null
+					&& "0".equalsIgnoreCase(lResultRow.get(LiteralConstants.IS_THRESHOLD_PASSED).toString())) {
 				final SellerTdsDetailsBuilder lSellerTdsDetailsBuilder = getSellerTdsDetails(lResultRow);
 				return lSellerTdsDetailsBuilder.orgId(pOrgId).panNumber(pPanNumber).isTdsLimitReached(false)
 						.tdsFinancialYear(pFinancialYear).isActive("1").build();
@@ -934,7 +934,7 @@ public class RevenueServiceImpl implements IRevenueService {
 				.orgId(pInputRow.get(LiteralConstants.ORGANIZATION_ID) != null ? pInputRow.get(LiteralConstants.ORGANIZATION_ID).toString() : null)
 				.panNumber(pInputRow.get(LiteralConstants.PAN_NUMBER) != null ? pInputRow.get(LiteralConstants.PAN_NUMBER).toString() : null)
 				.referenceNumber(
-						pInputRow.get("reference_number") != null ? pInputRow.get("reference_number").toString() : null)
+						pInputRow.get(WorkflowConstants.REFERENCE_NUMBER) != null ? pInputRow.get(WorkflowConstants.REFERENCE_NUMBER).toString() : null)
 				.baseTransactionAmount(pInputRow.get("base_tc_amount") != null
 						? new BigDecimal(pInputRow.get("base_tc_amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN)
 						: lZeroDecimal)
@@ -946,12 +946,12 @@ public class RevenueServiceImpl implements IRevenueService {
 				.isThresholdTransaction(pInputRow.get("is_threshold_transaction") != null
 						? pInputRow.get("is_threshold_transaction").toString()
 						: null)
-				.paymentId(pInputRow.get("payment_id") != null ? pInputRow.get("payment_id").toString() : null)
+				.paymentId(pInputRow.get(LiteralConstants.PAYMENT_ID) != null ? pInputRow.get(LiteralConstants.PAYMENT_ID).toString() : null)
 				.isTdsApplicable(
-						pInputRow.get("is_tds_applicable") != null ? pInputRow.get("is_tds_applicable").toString()
+						pInputRow.get(LiteralConstants.IS_TDS_APPLICABLE_1) != null ? pInputRow.get(LiteralConstants.IS_TDS_APPLICABLE_1).toString()
 								: null)
 				.transactionStatus(
-						pInputRow.get("transaction_status") != null ? pInputRow.get("transaction_status").toString()
+						pInputRow.get(LiteralConstants.TRANSACTION_STATUS) != null ? pInputRow.get(LiteralConstants.TRANSACTION_STATUS).toString()
 								: null)
 				.tdsFinancialYear(pInputRow.get(LiteralConstants.TDS_FY) != null ? pInputRow.get(LiteralConstants.TDS_FY).toString() : null)
 				.isActive(pInputRow.get(LiteralConstants.IS_ACTIVE) != null ? pInputRow.get(LiteralConstants.IS_ACTIVE).toString() : null);
@@ -969,7 +969,7 @@ public class RevenueServiceImpl implements IRevenueService {
 						? new BigDecimal(pInputRow.get("last_tc_accumulation").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN)
 						: new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN))
 				.isThresholdPassed(
-						pInputRow.get("is_threshold_passed") != null ? pInputRow.get("is_threshold_passed").toString()
+						pInputRow.get(LiteralConstants.IS_THRESHOLD_PASSED) != null ? pInputRow.get(LiteralConstants.IS_THRESHOLD_PASSED).toString()
 								: null)
 				.tdsFinancialYear(pInputRow.get(LiteralConstants.TDS_FY) != null ? pInputRow.get(LiteralConstants.TDS_FY).toString() : null)
 				.isActive(pInputRow.get(LiteralConstants.IS_ACTIVE) != null ? pInputRow.get(LiteralConstants.IS_ACTIVE).toString() : null);
@@ -984,7 +984,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			lQueryParam.add(pOrganizationId);
 			lQueryParam.add("1");
 			lQueryParam.add("1");
-			lQueryParam.add("Success");
+			lQueryParam.add(LiteralConstants.SUCCESS);
 			final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
 			if(lDataList != null && !lDataList.isEmpty()) {
@@ -1051,7 +1051,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			lQueryParams.add(pOrder.getNumber());
 			lQueryParams.add(new Date());
 			lQueryParams.add(lSellerDetails);
-			lQueryParams.add("NEW");
+			lQueryParams.add(WorkflowConstants.NEW);
 			final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
 			if (lResult == 0) {
 				throw new SystemException("Unable to insert Transaction E-invoice details : " + pOrder);
@@ -1081,7 +1081,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			final List<HashMap<String, Object>> lDataList = lmDataObj.fetchValues(lQuery, lQueryParams);
 			if(lDataList != null && !lDataList.isEmpty()) {
 				for(HashMap<String, Object> lRow: lDataList) {
-					String lPaymentId = (String) lRow.get("payment_id");
+					String lPaymentId = (String) lRow.get(LiteralConstants.PAYMENT_ID);
 					if(lPaymentId != null && !lPaymentId.isEmpty()) {
 						lResult = true;
 						break;

@@ -150,7 +150,7 @@ public class ShipmentNotification extends HttpServlet {
 			}
 
 			lQueryParams.add("0");
-			lQueryParams.add(ConfigReader.getProperty("paymentSystemInvoicePushURL"));
+			lQueryParams.add(ConfigReader.getProperty(LiteralConstants.PAYMENT_SYSTEM_INVOICE_PUSH_URL));
 
 			lConnection = ServiceUtil.getInstance().getConnection();
 			final LMDataAccessObject lDataAccessObject = new LMDataAccessObject();
@@ -189,18 +189,18 @@ public class ShipmentNotification extends HttpServlet {
 		String input = "";
 		String action = "";
 		int tryCount = 0;
-		lShipmentNumber = pResultRow.get("shipment_number").toString();
-		if (pResultRow.get("url") != null) {
-			url = pResultRow.get("url").toString();
+		lShipmentNumber = pResultRow.get(WorkflowConstants.SHIPMENT_NUMBER).toString();
+		if (pResultRow.get(LiteralConstants.URL) != null) {
+			url = pResultRow.get(LiteralConstants.URL).toString();
 		}
-		if (pResultRow.get("input") != null) {
-			input = pResultRow.get("input").toString();
+		if (pResultRow.get(WorkflowConstants.INPUT) != null) {
+			input = pResultRow.get(WorkflowConstants.INPUT).toString();
 		}
-		if (pResultRow.get("action") != null) {
-			action = pResultRow.get("action").toString();
+		if (pResultRow.get(WorkflowConstants.ACTION) != null) {
+			action = pResultRow.get(WorkflowConstants.ACTION).toString();
 		}
 
-		tryCount = Integer.parseInt(pResultRow.get("try_count").toString());
+		tryCount = Integer.parseInt(pResultRow.get(LiteralConstants.TRY_COUNT).toString());
 		String lStrResponse = "";
 		String lStrStatus = "";
 		try {
@@ -208,7 +208,7 @@ public class ShipmentNotification extends HttpServlet {
 			lStrResponse = lResponse.getEntity(String.class);
 			LoggerUtility.printDebugLog(LOGGER, "lStrResponse : %s", lStrResponse);
 			final JSONObject lJsonObject = new JSONObject(lStrResponse);
-			if (url.contains(ConfigReader.getProperty("paymentSystemInvoicePushURL"))) {
+			if (url.contains(ConfigReader.getProperty(LiteralConstants.PAYMENT_SYSTEM_INVOICE_PUSH_URL))) {
 				if (lJsonObject.has(RESPONSE_CODE) && StringUtils.isNotBlank(lJsonObject.getString(RESPONSE_CODE))) {
 					final String lResponseCode = lJsonObject.getString(RESPONSE_CODE);
 					lStrStatus = lJsonObject.getString("responseStatus");
@@ -225,12 +225,12 @@ public class ShipmentNotification extends HttpServlet {
 					updateShipmentNotification(tryCount, lStrResponse, lShipmentNumber, action, url, lDataAccessObject);
 				}
 			} else {
-				if (lJsonObject.has("meta")) {
+				if (lJsonObject.has(LiteralConstants.META)) {
 					LoggerUtility.printDebugLog(LOGGER, "infi response meta : %s", lShipmentNumber);
-					final JSONObject lJsonMeta = lJsonObject.getJSONObject("meta");
-					if (lJsonMeta.has("result")) {
+					final JSONObject lJsonMeta = lJsonObject.getJSONObject(LiteralConstants.META);
+					if (lJsonMeta.has(LiteralConstants.RESULT)) {
 						LOGGER.debug(String.format("infi response result : %s", lShipmentNumber));
-						lStrStatus = lJsonMeta.getString("result");
+						lStrStatus = lJsonMeta.getString(LiteralConstants.RESULT);
 						if (lStrStatus.equalsIgnoreCase("success") || (lJsonMeta.has(LiteralConstants.MESSAGE)
 								&& (lJsonMeta.getString(LiteralConstants.MESSAGE)
 										.equalsIgnoreCase("Shipment is already created")
@@ -274,7 +274,7 @@ public class ShipmentNotification extends HttpServlet {
 		final List<String> lShipmentNumbers = new ArrayList<>();
 		Object lShipmentNumber;
 		for (final HashMap<String, Object> lResultRow : pQueryResult) {
-			lShipmentNumber = lResultRow.get("shipment_number");
+			lShipmentNumber = lResultRow.get(WorkflowConstants.SHIPMENT_NUMBER);
 			if (lShipmentNumber != null) {
 				lShipmentNumbers.add(lShipmentNumber.toString());
 			}

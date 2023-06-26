@@ -59,7 +59,7 @@ public class ShipmentService {
 				if (lShipment != null) {
 					String lShipmentString = StringUtils.convertEntityToJson(lShipment, Shipment.class);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("data", lShipmentString);
+					lResponse.put(LiteralConstants.DATA, lShipmentString);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
@@ -368,7 +368,7 @@ public class ShipmentService {
 	@GET
 	@Produces("application/pdf")
 	@Path("/serviceinvoice/{billingCycleId}")
-	public Response getServiceInvoicePdf(@PathParam("billingCycleId") String pBillingCycleId) {
+	public Response getServiceInvoicePdf(@PathParam(LiteralConstants.BILLING_CYCLE_ID_1) String pBillingCycleId) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getServiceInvoicePdf : billingCycleId : %s", pBillingCycleId);
 		try {
 			IServicesService iServicesService = new ServicesServiceImpl();
@@ -659,7 +659,7 @@ public class ShipmentService {
 			try {
 				IShipmentService lShipmentService = new ShipmentServiceImpl();
 				JSONObject lJsonObject = new JSONObject(pShipmentNumber);
-				String lShipmentNumber = lJsonObject.getString("shipment_number");
+				String lShipmentNumber = lJsonObject.getString(WorkflowConstants.SHIPMENT_NUMBER);
 				lResponse = lShipmentService.raisePaymentRequest(lShipmentNumber);
 			} catch (Exception ex) {
 				LOGGER.fatal("Exception in raisePaymentRequest :: ", ex);
@@ -706,7 +706,7 @@ public class ShipmentService {
 		if (pShipmentNumber != null) {
 			JSONObject lShipmentNumberJson = new JSONObject(pShipmentNumber);
 			IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
-			lResponse = shipmentServiceImpl.generateDuplicateDispatchSlip(lShipmentNumberJson.optString("number"));
+			lResponse = shipmentServiceImpl.generateDuplicateDispatchSlip(lShipmentNumberJson.optString(WorkflowConstants.NUMBER));
 		}
 		LoggerUtility.printDebugLog(LOGGER, "leaving Generate Duplicate Dispatch Slip :: response :: %s", lResponse);
 		return lResponse.toString();
@@ -856,9 +856,9 @@ public class ShipmentService {
 		try {
 			if (pInputJson != null && !pInputJson.isEmpty()) {
 				JSONObject lInputJson = new JSONObject(pInputJson);
-				String lContractNumber = lInputJson.optString("contract_number");
-				String lOrderItemId = lInputJson.optString("orderItemId");
-				String lConsigneeArxId = lInputJson.optString("consignee_arx_id");
+				String lContractNumber = lInputJson.optString(LiteralConstants.CONTRACT_NUMBER);
+				String lOrderItemId = lInputJson.optString(LiteralConstants.ORDER_ITEM_ID);
+				String lConsigneeArxId = lInputJson.optString(LiteralConstants.CONSIGNEE_ARX_ID);
 
 				if (lContractNumber != null && !lContractNumber.isEmpty() && lOrderItemId != null
 						&& !lOrderItemId.isEmpty() && lConsigneeArxId != null && !lConsigneeArxId.isEmpty()) {
@@ -922,7 +922,7 @@ public class ShipmentService {
 			try {
 				if (pRequest != null && !pRequest.isEmpty()) {
 					IShipmentService lShipmentService = new ShipmentServiceImpl();
-					lResponse.put("data", lShipmentService.getPendingCracOrders(pRequest));
+					lResponse.put(LiteralConstants.DATA, lShipmentService.getPendingCracOrders(pRequest));
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);

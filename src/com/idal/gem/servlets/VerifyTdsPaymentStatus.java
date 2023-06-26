@@ -16,6 +16,8 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
@@ -68,8 +70,8 @@ public class VerifyTdsPaymentStatus extends HttpServlet{
 		String lStrQuery = "select a.PAYMENT_ID, a.CONTRACT_NUMBER, a.TRANSACTION_STATUS, b.TRANSACTION_STATUS as tds_status, b.pan_number, b.organization_id, b.tds_fy from order_payment_transaction a"
 				+ " inner join ot_seller_tds_ledger_master b on a.PAYMENT_ID = b.PAYMENT_ID where a.TRANSACTION_STATUS <> ? and b.TRANSACTION_STATUS = ? limit 200";
 		List<String> lQueryParam = new ArrayList<String>();
-		lQueryParam.add("Pending");
-		lQueryParam.add("Pending");
+		lQueryParam.add(LiteralConstants.PENDING);
+		lQueryParam.add(LiteralConstants.PENDING);
 
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
@@ -85,11 +87,11 @@ public class VerifyTdsPaymentStatus extends HttpServlet{
 						lOrder.setStatusUpdateTransaction(true);
 						try {
 						lStatus = lRow.get(WorkflowConstants.TRANSACTION_STATUS).toString();
-						if (lStatus.equalsIgnoreCase("Success")) {
-							lOrder.setWfAction("paymentSuccessful");
+						if (lStatus.equalsIgnoreCase(LiteralConstants.SUCCESS)) {
+							lOrder.setWfAction(WfActionConstants.paymentSuccessful);
 							this.processTdsPaymentStatus(lOrder);
-						} else if (lStatus.equalsIgnoreCase("Failure") || lStatus.equalsIgnoreCase("Cancelled")) {
-							lOrder.setWfAction("paymentFailed");
+						} else if (lStatus.equalsIgnoreCase(LiteralConstants.FAILURE) || lStatus.equalsIgnoreCase(LiteralConstants.CANCELLED)) {
+							lOrder.setWfAction(WfActionConstants.paymentFailed);
 							this.processTdsPaymentStatus(lOrder);
 						}
 
@@ -109,7 +111,7 @@ public class VerifyTdsPaymentStatus extends HttpServlet{
 	private boolean isRecordValid(HashMap<String, Object> pRow) {
 		if (logger.isDebugEnabled())
 			logger.debug("Entering isRecordValid in VerifyTdsPaymentStatus");
-		if(pRow.get("organization_id") == null || pRow.get("organization_id").toString().isEmpty()) {
+		if(pRow.get(LiteralConstants.ORGANIZATION_ID) == null || pRow.get(LiteralConstants.ORGANIZATION_ID).toString().isEmpty()) {
 			return false;
 		}
 		if(pRow.get(WorkflowConstants.DB_CONTACT_NUMBER_1) == null || pRow.get(WorkflowConstants.DB_CONTACT_NUMBER_1).toString().isEmpty()) {
@@ -127,7 +129,7 @@ public class VerifyTdsPaymentStatus extends HttpServlet{
 		if(pRow.get(WorkflowConstants.PAYMNET_ID) == null || pRow.get(WorkflowConstants.PAYMNET_ID).toString().isEmpty()) {
 			return false;
 		}
-		if(pRow.get("tds_fy") == null || pRow.get("tds_fy").toString().isEmpty()) {
+		if(pRow.get(LiteralConstants.TDS_FY) == null || pRow.get(LiteralConstants.TDS_FY).toString().isEmpty()) {
 			return false;
 		}
 		

@@ -9,6 +9,7 @@ import java.net.URL;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.events.GeneratePaymentReceipt;
 import com.idal.gem.exception.SystemException;
@@ -41,7 +42,7 @@ public class TestJava<R> {
 	public static void generateInvoice(){
 		IOrderService impl = new OrderServiceImpl();
 		Order lOrder = impl.getOrderOrNull("GEMC-511687763875035");
-		lOrder.setWfAction("paymentSuccessful");
+		lOrder.setWfAction(WfActionConstants.paymentSuccessful);
 		
 	
 		IWorkflowEvent lEvent = new GeneratePaymentReceipt();

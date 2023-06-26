@@ -22,10 +22,12 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -74,13 +76,13 @@ public class NonResponsedCancellationRequestByBuyerForServiceOrder extends HttpS
 		queryToGetOrders.append(" and date(cancellation_request_by_buyer_date) < now() - interval ");
 		queryToGetOrders.append(pendingTimePeriod + " day");
 		List<String> queryParams = new ArrayList<>();
-		queryParams.add("CancellationRequestedByBuyer");
-		queryParams.add("CancellationRequestedByBuyer");
+		queryParams.add(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER);
+		queryParams.add(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER);
 		try {
 			final List<HashMap<String, Object>> orderList = accessObject.fetchValues(queryToGetOrders.toString(),
 					queryParams);
 			for (HashMap<String, Object> data : orderList) {
-				String orderNumber = data.get("contract_number").toString();
+				String orderNumber = data.get(LiteralConstants.CONTRACT_NUMBER).toString();
 				Order lDbOrder = orderServiceImpl.getOrder(orderNumber);
 				orderServiceImpl.orderCancellationSellerResponse(lDbOrder.getContract().getNumber(), "N",
 						"AUTO_REQUEST_REJECT","");

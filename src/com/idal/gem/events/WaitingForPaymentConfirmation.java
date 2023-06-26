@@ -16,6 +16,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
@@ -55,23 +56,23 @@ public class WaitingForPaymentConfirmation implements IWorkflowEvent {
 		JSONObject lInputJSON = new JSONObject();
 		try {
 			JSONObject lPayload = new JSONObject();
-			lPayload.put("contract_number", lContractNumber);
-			lPayload.put("cancellation_response", "rejected");
-			lPayload.put("reason", lReason);
+			lPayload.put(LiteralConstants.CONTRACT_NUMBER, lContractNumber);
+			lPayload.put(LiteralConstants.CANCELLATION_RESPONSE, LiteralConstants.REJECTED);
+			lPayload.put(WorkflowConstants.REASON, lReason);
 
-			lInputJSON.put("payload", lPayload);
-			lInputJSON.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
+			lInputJSON.put(WorkflowConstants.PAYLOAD, lPayload);
+			lInputJSON.put(LiteralConstants.AUTH_TOKEN, ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN));
 
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			String url = ConfigReader.getProperty("infi_url_seller_response_on_order_cancellation");
+			String url = ConfigReader.getProperty(LiteralConstants.INFI_URL_ORDER_CANCELLATION);
 
-			String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+			String queryInsertOrderNotification = QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION);
 			List<String> queryParams = new ArrayList<String>();
-			queryParams.add(lInputJSON.getJSONObject("payload").getString("contract_number"));
+			queryParams.add(lInputJSON.getJSONObject(WorkflowConstants.PAYLOAD).getString(LiteralConstants.CONTRACT_NUMBER));
 			queryParams.add(url);
 			queryParams.add(lInputJSON.toString());
 			queryParams.add("");
-			queryParams.add("NEW");
+			queryParams.add(WorkflowConstants.NEW);
 			queryParams.add("SellerResponseOnOrderCancellation");
 
 			int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams);

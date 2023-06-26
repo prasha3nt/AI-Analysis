@@ -25,6 +25,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.events.GenerateOemSubscriptionPaymentReceipt;
 import com.idal.gem.interfaces.IOemService;
@@ -82,7 +84,7 @@ public class GenerateOemEinvoice extends HttpServlet {
 			lPercentageQuery.append("SELECT e.SELLER_DETAILS,a.payment_id,a.`oem_subscription_details_id`,AMOUNT,CGST,SGST,IGST,AMOUNT_WITHOUT_TAX, DATE_FORMAT(TRANSACTION_DATE,'%d/%m/%Y') AS TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS FROM OEM_PAYMENT_TRANSACTION a INNER JOIN `transaction_einvoice` AS e ON e.payment_id = a.payment_id WHERE e.STATUS = ? AND e.OEM_SUBSCRIPTION_ID IS NOT NULL LIMIT 100");					
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<String>();
-			lQueryParam.add("NEW");
+			lQueryParam.add(WorkflowConstants.NEW);
 			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lPercentageQuery.toString(),
 					lQueryParam);
 			if (lDataList != null && !lDataList.isEmpty()) {
@@ -91,17 +93,17 @@ public class GenerateOemEinvoice extends HttpServlet {
 					String InterfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
 					String gemGstin = ConfigReader.getProperty("MH_GSTIN");
 					String invoiveTransactionDetails = ConfigReader.getProperty("invoice_transaction_details");
-					String lStrSellerAddress = lDataList.get(i).get("SELLER_ADDRESS").toString();
-					String lPaymentId = lDataList.get(i).get("payment_id").toString();
+					String lStrSellerAddress = lDataList.get(i).get(LiteralConstants.SELLER_ADDRESS_1).toString();
+					String lPaymentId = lDataList.get(i).get(LiteralConstants.PAYMENT_ID).toString();
 					JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
 					JSONObject lBuyerDetails = new JSONObject();
-					String buyetGstin = lJsonSellerAddress.optString("gstin", "-").toUpperCase(); // Changes for E-Invoice functionality - GEMFMT-2264
+					String buyetGstin = lJsonSellerAddress.optString(WorkflowConstants.GSTIN_LOWERCASE, "-").toUpperCase(); // Changes for E-Invoice functionality - GEMFMT-2264
 					/* START changes for E-Invoice functionality - GEMFMT-2264 */
 					boolean lIsBuyerGstinMissing = false;
 					/* END changes for E-Invoice functionality - GEMFMT-2264 */
-					lBuyerDetails.put("Gstin", buyetGstin);
-					lBuyerDetails.put("LglNm", lJsonSellerAddress.optString("organizationName", lJsonSellerAddress.optString("name", "-")));
-					lBuyerDetails.put("TrdNm", lJsonSellerAddress.optString("organizationName", lJsonSellerAddress.optString("name", "-")));
+					lBuyerDetails.put(WorkflowConstants.GSTIN_1, buyetGstin);
+					lBuyerDetails.put("LglNm", lJsonSellerAddress.optString(LiteralConstants.ORGANIZATION_NAME, lJsonSellerAddress.optString(LiteralConstants.NAME, "-")));
+					lBuyerDetails.put("TrdNm", lJsonSellerAddress.optString(LiteralConstants.ORGANIZATION_NAME, lJsonSellerAddress.optString(LiteralConstants.NAME, "-")));
 					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin)) {
 						lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
 					}else {
@@ -115,9 +117,9 @@ public class GenerateOemEinvoice extends HttpServlet {
 					GenerateEinvoiceHelper.buyerAddressMapper(lJsonSellerAddress, lBuyerDetails);
 					/* END changes for E-Invoice functionality - addition of "District name" to address field 2 - GEMFMT-2653 */
 					
-					lBuyerDetails.put("Loc", lJsonSellerAddress.optString("townCityDistrict", " "));
+					lBuyerDetails.put("Loc", lJsonSellerAddress.optString(WorkflowConstants.TOWN_CITY_DISTRICT, " "));
 					
-					String pinCode = lJsonSellerAddress.optString("pinCode", " ");
+					String pinCode = lJsonSellerAddress.optString(WorkflowConstants.PINCODE_1, " ");
 					if(StringUtils.isNotBlank(pinCode)) {
 						lBuyerDetails.put("Pin", Integer.valueOf(pinCode));
 					}else {
@@ -128,12 +130,12 @@ public class GenerateOemEinvoice extends HttpServlet {
 						lBuyerDetails.put("Stcd", buyetGstin.substring(0, 2));
 						else
 							lBuyerDetails.put("Stcd", buyetGstin);
-					lBuyerDetails.put("Ph", lJsonSellerAddress.optString("mobileNo", " "));
-					lBuyerDetails.put("Em", lJsonSellerAddress.optString("emailId", " "));
+					lBuyerDetails.put("Ph", lJsonSellerAddress.optString(WorkflowConstants.MOBILE_NO, " "));
+					lBuyerDetails.put("Em", lJsonSellerAddress.optString(WorkflowConstants.EMAILID, " "));
 
 					JSONObject lMhInvoiceObject = new JSONObject();
 					lMhInvoiceObject.put("InterfaceName", InterfaceName);
-					lMhInvoiceObject.put("gstin", gemGstin);
+					lMhInvoiceObject.put(WorkflowConstants.GSTIN_LOWERCASE, gemGstin);
 					
 					JSONObject lSellerDetails = new JSONObject(lDataList.get(i).get("SELLER_DETAILS").toString());
 					JSONObject lTransactionDetailsJson  = new JSONObject(invoiveTransactionDetails);
@@ -145,10 +147,10 @@ public class GenerateOemEinvoice extends HttpServlet {
 					
 					String lOemSubscriptionId = lDataList.get(i).get("oem_subscription_details_id").toString();
 					//item details
-					BigDecimal lTransactionCharge = new BigDecimal(lDataList.get(i).get("AMOUNT_WITHOUT_TAX").toString());
-					BigDecimal lCGST = new BigDecimal(lDataList.get(i).get("CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					BigDecimal lSGST = new BigDecimal(lDataList.get(i).get("SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					BigDecimal lIGST = new BigDecimal(lDataList.get(i).get("IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					BigDecimal lTransactionCharge = new BigDecimal(lDataList.get(i).get(LiteralConstants.AMOUNT_WITHOUT_TAX_2).toString());
+					BigDecimal lCGST = new BigDecimal(lDataList.get(i).get(LiteralConstants.CGST_1).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					BigDecimal lSGST = new BigDecimal(lDataList.get(i).get(LiteralConstants.SGST_1).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					BigDecimal lIGST = new BigDecimal(lDataList.get(i).get(LiteralConstants.IGST_1).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					ArrayList<JSONObject> eInvoiceItemArray = new ArrayList<JSONObject>();
 					BigDecimal totalCharges = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST);
 					JSONObject eInvoiceItemJson = new JSONObject();
@@ -173,11 +175,11 @@ public class GenerateOemEinvoice extends HttpServlet {
 					lValueDetails.put("IgstVal",lIGST);
 					lValueDetails.put("TotInvVal", totalCharges);
 
-					String lTransactionDate = lDataList.get(i).get("TRANSACTION_DATE").toString();
-					String lGemReceiptNumber = lDataList.get(i).get("INVOICE_NUMBER").toString();
+					String lTransactionDate = lDataList.get(i).get(LiteralConstants.TRANSACTION_DATE_1).toString();
+					String lGemReceiptNumber = lDataList.get(i).get(LiteralConstants.INVOICE_NUMBER_2).toString();
 					JSONObject lDocDetails = new JSONObject();
 					lDocDetails.put("Typ", "INV");
-					lDocDetails.put("No", lGemReceiptNumber);
+					lDocDetails.put(WorkflowConstants.GEM_No, lGemReceiptNumber);
 					lDocDetails.put("Dt", lTransactionDate);
 
 					lGstinInfo.put("ItemList", eInvoiceItemArray);
@@ -216,13 +218,13 @@ public class GenerateOemEinvoice extends HttpServlet {
 								logger.debug("Challan Number :: ", lOemSubscriptionId);
 								IOemService lOemService = new OemServiceImpl();
 								OemSubscriptionDetails loemSebscriptionDetails = lOemService.getOemSubscriptionDetailsById(lOemSubscriptionId);					
-								loemSebscriptionDetails.setWfAction("paymentSuccessful");
+								loemSebscriptionDetails.setWfAction(WfActionConstants.paymentSuccessful);
 								generatePaymentReceipt.execute(loemSebscriptionDetails);
 						  }						  
 					  }
 					  else {
 						  /* START changes for E-Invoice functionality - GEMFMT-2264 */
-						  this.generateInvoice(lMhInvoiceObject, responseJson, lPaymentId, lOemSubscriptionId, "Failure");
+						  this.generateInvoice(lMhInvoiceObject, responseJson, lPaymentId, lOemSubscriptionId, LiteralConstants.FAILURE);
 						  /* END changes for E-Invoice functionality - GEMFMT-2264 */
 					  }
 					}										
@@ -247,7 +249,7 @@ public class GenerateOemEinvoice extends HttpServlet {
 		lOrderPaymentTransactionParamList.add(lAckDt);
 		lOrderPaymentTransactionParamList.add(lIrn);
 		lOrderPaymentTransactionParamList.add(lSignedQRCode);
-		lOrderPaymentTransactionParamList.add("Success");
+		lOrderPaymentTransactionParamList.add(LiteralConstants.SUCCESS);
 		lOrderPaymentTransactionParamList.add(pPaymentId);
 		return lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction, lOrderPaymentTransactionParamList);
 	}
@@ -283,7 +285,7 @@ public class GenerateOemEinvoice extends HttpServlet {
 			logger.debug("Challan Number :: ", pOemSubscriptionId);
 			IOemService lOemService = new OemServiceImpl();
 			OemSubscriptionDetails loemSebscriptionDetails = lOemService.getOemSubscriptionDetailsById(pOemSubscriptionId);						
-			loemSebscriptionDetails.setWfAction("paymentSuccessful");
+			loemSebscriptionDetails.setWfAction(WfActionConstants.paymentSuccessful);
 			generatePaymentReceipt.execute(loemSebscriptionDetails);
 		}		
 	}

@@ -22,6 +22,8 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
@@ -67,16 +69,16 @@ public class OrderPlacedReminder extends HttpServlet {
 			LMDataAccessObject accessObject = new LMDataAccessObject();
 			String queryForReminderSecondDay = QueryHelper.getQueryByName("select_order_for_second_and_fourth_day_reminder");
 			List<String> lQueryParam = new ArrayList<>();
-			lQueryParam.add("OrderPlaced");
-			lQueryParam.add("WaitingForSellerConfirmation");
+			lQueryParam.add(WfStageConstants.ORDER_PLACED);
+			lQueryParam.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION);
 			List<HashMap<String , Object>> queryResult = accessObject.fetchValues(queryForReminderSecondDay, lQueryParam);
 			if (queryResult != null && queryResult.size() > 0) {
 				for (HashMap<String, Object> orderForNotification : queryResult) {
 					String timeRemainForOrderCencelled = orderForNotification.get("leftHour").toString();
-					String lOrderNumber = orderForNotification.get("contract_number").toString();
+					String lOrderNumber = orderForNotification.get(LiteralConstants.CONTRACT_NUMBER).toString();
 					IOrderService lIOrderService = new OrderServiceImpl();
 					Order lDbOrder = lIOrderService.getOrder(lOrderNumber);
-					if (lDbOrder.getWfStage() != null && lDbOrder.getWfStage().equals("OrderPlaced") && 
+					if (lDbOrder.getWfStage() != null && lDbOrder.getWfStage().equals(WfStageConstants.ORDER_PLACED) && 
 							lDbOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)) {
 						MailNotificationUtility.notifySellerForOrderPlaced(lOrderNumber, WorkflowConstants.ORDER_PLACED_REMINDER_EVENT_ID, timeRemainForOrderCencelled, "OrderPlacedReminderNotification");
 						logger.debug("OrderPlacedReminder email notification successfully send to : " + lOrderNumber);

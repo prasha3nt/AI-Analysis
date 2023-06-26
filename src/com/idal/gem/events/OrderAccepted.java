@@ -21,6 +21,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.Buyer;
 import com.idal.gem.entities.BuyerRating;
@@ -93,15 +94,15 @@ public class OrderAccepted implements IWorkflowEvent {
 				IEpbgService iEpbgService = new EpbgServiceImpl();
 				JSONObject lResponse = iEpbgService.checkEpbgStatus(lContractNumber);
 				if (JSONUtility.isSuccessResponse(lResponse)) {
-					if (lResponse.getString("epbg_status").equals("acceptOrderWithInEpbg")) {
+					if (lResponse.getString(LiteralConstants.EPBG_STATUS).equals("acceptOrderWithInEpbg")) {
 						JSONObject lLedgerResponse = iEpbgService.addLedgerAndUpdateRollup(lContractNumber);
 						if (JSONUtility.isSuccessResponse(lLedgerResponse)) {
 							// need to confirm, anything else need to be add or not........// completed
 						}
-					} else if (lResponse.getString("epbg_status").equals("epbgExausting")) {
+					} else if (lResponse.getString(LiteralConstants.EPBG_STATUS).equals("epbgExausting")) {
 						JSONObject lLedgerResponse = iEpbgService.addLedgerAndUpdateRollup(lContractNumber);
 						if (JSONUtility.isSuccessResponse(lLedgerResponse) && !lLedgerResponse.getBoolean("is_challan_generated")) {
-							String lCurrentChallanNumber = lLedgerResponse.getString("current_challan_number");
+							String lCurrentChallanNumber = lLedgerResponse.getString(LiteralConstants.CURRENT_CHALLAN_NUMBER);
 							// generate the challan
 							boolean isEpbgChallanGenerated = iEpbgService.generateEpbgChallanPdf(lCurrentChallanNumber,
 									null, new Date(), true);
@@ -117,7 +118,7 @@ public class OrderAccepted implements IWorkflowEvent {
 			// AMC check start
 			IRevenueService lIRevenueService = new RevenueServiceImpl();
 			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(), lFinancialYear);
-			if (lOrder.getSeller().getIsExemptedFromTransactionCharges().equalsIgnoreCase("No")
+			if (lOrder.getSeller().getIsExemptedFromTransactionCharges().equalsIgnoreCase(WorkflowConstants.GEM_No)
 					&& !lIRevenueService.isExemptedFromTc(lOrder)
 					&& !lOrder.getAmendment().getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_DELIVERY_DATE_EXTENSION)
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") && !isSellerPaidAmc) {
@@ -133,7 +134,7 @@ public class OrderAccepted implements IWorkflowEvent {
 					throw new SystemException("301", new Throwable());
 				}
 				try {
-					BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT"));
+					BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty(LiteralConstants.AMC_LIMIT));
 					BigDecimal lRemainingInCurrentFy = lAmcLimit.subtract(new BigDecimal(lIRevenueService
 							.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(),lFinancialYear)));
 					// Rollback the orders from WFSC to WFSP
@@ -186,12 +187,12 @@ public class OrderAccepted implements IWorkflowEvent {
 					&& lOrder.getAcceptanceDate() == null) {
 				lOrder.setAcceptanceDate(new Date());
 			}
-			lJsonInfiRequest.put("acceptance_date", StringUtils.getDateAsString(lOrder.getAcceptanceDate()));
+			lJsonInfiRequest.put(LiteralConstants.ACCEPTANCE_DATE, StringUtils.getDateAsString(lOrder.getAcceptanceDate()));
 			JSONObject lJsonOrderAcceptance = new JSONObject();
 			String infiAuthToken = ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN);
 			lJsonOrderAcceptance.put(WorkflowConstants.AUTH_TOKEN, infiAuthToken);
 			lJsonOrderAcceptance.put(WorkflowConstants.PAYLOAD, lJsonInfiRequest);
-			String infiOrderAcceptedURL = ConfigReader.getProperty("infiOrderAcceptedURL");
+			String infiOrderAcceptedURL = ConfigReader.getProperty(LiteralConstants.INFI_ORDER_ACCEPTED_URL);
 
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lmDataAccessObejct.setConnection(lConnection);
@@ -202,7 +203,7 @@ public class OrderAccepted implements IWorkflowEvent {
 			queryParams.add(infiOrderAcceptedURL);
 			queryParams.add(lJsonOrderAcceptance.toString());
 			queryParams.add("");
-			queryParams.add("NEW");
+			queryParams.add(WorkflowConstants.NEW);
 			queryParams.add("orderAccept");
 
 			int rowInsert = lmDataAccessObejct.executeUpdate(queryInsertOrderNotification, queryParams);
@@ -213,13 +214,13 @@ public class OrderAccepted implements IWorkflowEvent {
 			boolean isNotificationRequired = false;
 			if (StringUtils.isNotBlank(lOrder.getOffering_type())
 					&& WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES.equalsIgnoreCase(lOrder.getOffering_type())
-					&& lOrder.getOrderItems() != null && ConfigReader.getProperty("LOGGING_ENABLED") != null
-					&& ConfigReader.getProperty("LOGGING_ENABLED").equalsIgnoreCase("YES")) {
+					&& lOrder.getOrderItems() != null && ConfigReader.getProperty(LiteralConstants.LOGGING_ENABLED) != null
+					&& ConfigReader.getProperty(LiteralConstants.LOGGING_ENABLED).equalsIgnoreCase("YES")) {
 				for (OrderItem lOrderItem : lOrder.getOrderItems()) {
 					if (lOrderItem != null && StringUtils.isNotBlank(lOrderItem.getVersion())
 							&& WorkflowConstants.VERSION_2_0.equalsIgnoreCase(lOrderItem.getVersion())
 							&& StringUtils.isNotBlank(lOrderItem.getIsFulfilmentRequired())
-							&& "true".equalsIgnoreCase(lOrderItem.getIsFulfilmentRequired())) {
+							&& LiteralConstants.BOOLEAN_TRUE.equalsIgnoreCase(lOrderItem.getIsFulfilmentRequired())) {
 						isNotificationRequired = true;
 						break;
 					}
@@ -234,22 +235,22 @@ public class OrderAccepted implements IWorkflowEvent {
 					&& StringUtils.isNotBlank(lOrder.getBuying_mode())
 					&& !lOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.BID_ORDER)
 					&& !lOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.SOFT_BID_ORDER)
-					&& !lOrder.getWfStage().equalsIgnoreCase("CancellationRequestedByBuyer")
-					&& !lOrder.getWfStage().equalsIgnoreCase("ContractChangeRequested")
+					&& !lOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER)
+					&& !lOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.ORDER_STAGE_CONTRACT_CHANGE_REQUESTED)
 					&& !lOrder.getWfAction().equalsIgnoreCase("amendmentRejected")
 					&& lOrder.getBuyerCancellationrequestDate() == null) {
 				IUtlityWS iUtlityWS = new UtilityWsImpl();
 				JSONObject lRequestJson = new JSONObject();
-				lRequestJson.put("userId", lOrder.getBuyer().getArxUserId());
+				lRequestJson.put(WorkflowConstants.USER_ID, lOrder.getBuyer().getArxUserId());
 				JSONObject lResponseJson = iUtlityWS.getBuyerRatingData(lRequestJson.toString());
 				if (JSONUtility.isSuccessResponse(lResponseJson)) {
 					IOrderService iOrderService = new OrderServiceImpl();
 					Buyer lBuyer = lOrder.getBuyer();
 					lBuyer.setBuyerRating(new BuyerRating());
 					lBuyer.getBuyerRating()
-							.setCrac70Status(lResponseJson.getJSONObject("data").getString("color_number"));
+							.setCrac70Status(lResponseJson.getJSONObject(LiteralConstants.DATA).getString(LiteralConstants.COLOR_NUMBER));
 					lBuyer.getBuyerRating()
-							.setCrac70Count(lResponseJson.getJSONObject("data").optString("crac_70_count", ""));
+							.setCrac70Count(lResponseJson.getJSONObject(LiteralConstants.DATA).optString(LiteralConstants.CRAC_70_COUNT, ""));
 					iOrderService.updateBuyerRating(lBuyer);
 				}
 			}
@@ -278,7 +279,7 @@ public class OrderAccepted implements IWorkflowEvent {
 		if (!StringUtils.isEmpty(orderFormEntity.getAdditionalDetails())) {
 			try {
 				lAdditionalDetails = new JSONObject(orderFormEntity.getAdditionalDetails());
-				sellerRemark=lAdditionalDetails.optString("seller_remark");
+				sellerRemark=lAdditionalDetails.optString(LiteralConstants.SELLER_REMARK);
 			} catch (JSONException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
@@ -288,8 +289,8 @@ public class OrderAccepted implements IWorkflowEvent {
 		try {
 			JSONObject payload = new JSONObject();
 			payload.put(WorkflowConstants.DB_CONTRACT_NUMBER, contractNumber);
-			payload.put("cancellation_response", "rejected");
-			payload.put("reason", reason);
+			payload.put(LiteralConstants.CANCELLATION_RESPONSE, LiteralConstants.REJECTED);
+			payload.put(WorkflowConstants.REASON, reason);
 			if(!StringUtils.isEmpty(sellerRemark)) {
 				payload.put("rejection_remarks", sellerRemark);
 			}
@@ -297,7 +298,7 @@ public class OrderAccepted implements IWorkflowEvent {
 			inputJSON.put(WorkflowConstants.AUTH_TOKEN, ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN));
 
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			String url = ConfigReader.getProperty("infi_url_seller_response_on_order_cancellation");
+			String url = ConfigReader.getProperty(LiteralConstants.INFI_URL_ORDER_CANCELLATION);
 
 			String queryInsertOrderNotification = QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION);
 			List<String> queryParams = new ArrayList<String>();
@@ -305,7 +306,7 @@ public class OrderAccepted implements IWorkflowEvent {
 			queryParams.add(url);
 			queryParams.add(inputJSON.toString());
 			queryParams.add("");
-			queryParams.add("NEW");
+			queryParams.add(WorkflowConstants.NEW);
 			queryParams.add("SellerResponseOnOrderCancellation");
 
 			int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams);
@@ -331,14 +332,14 @@ public class OrderAccepted implements IWorkflowEvent {
 		try {
 			JSONObject payload = new JSONObject();
 			payload.put(WorkflowConstants.DB_CONTRACT_NUMBER, contractNumber);
-			payload.put("cancellation_response", "accepted");
-			payload.put("reason", reason);
+			payload.put(LiteralConstants.CANCELLATION_RESPONSE, LiteralConstants.ACCEPTED);
+			payload.put(WorkflowConstants.REASON, reason);
 
 			inputJSON.put(WorkflowConstants.PAYLOAD, payload);
 			inputJSON.put(WorkflowConstants.AUTH_TOKEN, ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN));
 
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			String url = ConfigReader.getProperty("infi_url_seller_response_on_order_cancellation");
+			String url = ConfigReader.getProperty(LiteralConstants.INFI_URL_ORDER_CANCELLATION);
 
 			String queryInsertOrderNotification = QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION);
 			List<String> queryParams = new ArrayList<String>();
@@ -346,7 +347,7 @@ public class OrderAccepted implements IWorkflowEvent {
 			queryParams.add(url);
 			queryParams.add(inputJSON.toString());
 			queryParams.add("");
-			queryParams.add("NEW");
+			queryParams.add(WorkflowConstants.NEW);
 			queryParams.add("SellerResponseOnOrderCancellation");
 
 			int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams);

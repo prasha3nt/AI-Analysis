@@ -40,11 +40,13 @@ import org.json.JSONObject;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ConsumableUnitData;
 import com.idal.gem.interfaces.IExcelService;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 import com.idal.gem.tools.WriteExcel;
 import com.idal.gem.ws.OrderService;
 import com.polaris.tools.LMDataAccessObject;
@@ -61,8 +63,8 @@ public class ExcelServiceImpl implements IExcelService {
 	private static final Logger logger = LogManager.getLogger(ExcelServiceImpl.class.getName());
 
 	private boolean isValidateConsumableDetailJson(JSONObject pConsumableDetailJson) {
-		if (pConsumableDetailJson != null && pConsumableDetailJson.has("contract_number")
-				&& pConsumableDetailJson.has("consignee_arx_id") && pConsumableDetailJson.has("order_item_id"))
+		if (pConsumableDetailJson != null && pConsumableDetailJson.has(LiteralConstants.CONTRACT_NUMBER)
+				&& pConsumableDetailJson.has(LiteralConstants.CONSIGNEE_ARX_ID) && pConsumableDetailJson.has(WorkflowConstants.ORDER_ITEM_ID))
 			return true;
 		else
 			return false;
@@ -84,8 +86,8 @@ public class ExcelServiceImpl implements IExcelService {
 				if (StringUtils.isNotEmpty(lDataMapList)) {
 					JSONArray lHeaderMetaData = new JSONArray();
 					List<JSONObject> lDataList = new ArrayList<>();
-					if (lDataJSON.has("column_list") && lDataJSON.getJSONArray("column_list") != null) {
-						JSONArray lColumnJsonArray = lDataJSON.getJSONArray("column_list");
+					if (lDataJSON.has(WorkflowConstants.COLUMN_LIST) && lDataJSON.getJSONArray(WorkflowConstants.COLUMN_LIST) != null) {
+						JSONArray lColumnJsonArray = lDataJSON.getJSONArray(WorkflowConstants.COLUMN_LIST);
 						if (lColumnJsonArray != null && lColumnJsonArray.length() > 0
 								&& lConsumableUnitFieldsDataJsonArray != null
 								&& lConsumableUnitFieldsDataJsonArray.length() > 0) {
@@ -95,11 +97,11 @@ public class ExcelServiceImpl implements IExcelService {
 					}
 					for (HashMap<String, Object> dataMap : lDataMapList) {
 						JSONObject lJsonObject = new JSONObject();
-						lJsonObject.put("consumable_unit_data_id", dataMap.get("consumable_unit_data_id").toString());
-						lJsonObject.put("contract_number", dataMap.get("contract_number").toString());
-						lJsonObject.put("order_item_id", dataMap.get("order_item_id").toString());
-						lJsonObject.put("consignee_arx_id", dataMap.get("consignee_arx_id").toString());
-						lJsonObject.put("slot", dataMap.get("slot").toString());
+						lJsonObject.put(LiteralConstants.CONSUMABLE_UNIT_DATA_ID, dataMap.get(LiteralConstants.CONSUMABLE_UNIT_DATA_ID).toString());
+						lJsonObject.put(LiteralConstants.CONTRACT_NUMBER, dataMap.get(LiteralConstants.CONTRACT_NUMBER).toString());
+						lJsonObject.put(WorkflowConstants.ORDER_ITEM_ID, dataMap.get(WorkflowConstants.ORDER_ITEM_ID).toString());
+						lJsonObject.put(LiteralConstants.CONSIGNEE_ARX_ID, dataMap.get(LiteralConstants.CONSIGNEE_ARX_ID).toString());
+						lJsonObject.put(LiteralConstants.SLOT, dataMap.get(LiteralConstants.SLOT).toString());
 						lDataList.add(lJsonObject);
 					}
 					lFile = createExcel(lHeaderMetaData, lDataList);
@@ -187,16 +189,16 @@ public class ExcelServiceImpl implements IExcelService {
 									for (int i = 0; i < lConsumableJsonAarray.length(); i++) {
 										JSONObject lConsumableJson = lConsumableJsonAarray.getJSONObject(i);
 										if (i == 0) {
-											lContractNumber = lConsumableJson.getString("consumable_unit_data_id");
-											lOrderItemId = lConsumableJson.getString("order_item_id");
-											lConsigneeArxId = lConsumableJson.getString("contract_number");
+											lContractNumber = lConsumableJson.getString(LiteralConstants.CONSUMABLE_UNIT_DATA_ID);
+											lOrderItemId = lConsumableJson.getString(WorkflowConstants.ORDER_ITEM_ID);
+											lConsigneeArxId = lConsumableJson.getString(LiteralConstants.CONTRACT_NUMBER);
 										}
 										ConsumableUnitData lConsumableUnitData = new ConsumableUnitData();
-										lConsumableUnitData.setConsumable_unit_data_id(lConsumableJson.getString("consumable_unit_data_id"));
+										lConsumableUnitData.setConsumable_unit_data_id(lConsumableJson.getString(LiteralConstants.CONSUMABLE_UNIT_DATA_ID));
 										JSONObject lConsumableUnitFieldsJson = lConsumableJson.getJSONObject("consumable_unit_fields_data");
 										JsonElement jsonElement = new Gson().fromJson(lConsumableUnitFieldsJson.toString(), JsonElement.class);
 										lConsumableUnitData.setConsumable_unit_fields_data(jsonElement);
-										lConsumableUnitData.set_is_active("true");
+										lConsumableUnitData.set_is_active(LiteralConstants.BOOLEAN_TRUE);
 										lConsumableUnitDataList.add(lConsumableUnitData);
 									}
 								}
@@ -255,13 +257,13 @@ public class ExcelServiceImpl implements IExcelService {
 		String lConsumableFieldsScript = "select consumable_unit_fields from orderitem where contract_number = ? and id = ?";
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		List<String> lInputParamList = new ArrayList<>();
-		lInputParamList.add(pConsumableDetailJson.getString("contract_number"));
-		lInputParamList.add(pConsumableDetailJson.getString("order_item_id"));
+		lInputParamList.add(pConsumableDetailJson.getString(LiteralConstants.CONTRACT_NUMBER));
+		lInputParamList.add(pConsumableDetailJson.getString(WorkflowConstants.ORDER_ITEM_ID));
 		List<HashMap<String, Object>> lConsumableDataMapList = lmDataAccessObject.fetchValues(lConsumableFieldsScript, lInputParamList);
 		if (StringUtils.isNotEmpty(lConsumableDataMapList)) {
 			HashMap<String, Object> lConsumableDataMap = lConsumableDataMapList.get(0);
-			if (lConsumableDataMap.get("consumable_unit_fields") != null)
-				lConsumableUnitFieldsDataJsonArray = new JSONArray(lConsumableDataMap.get("consumable_unit_fields").toString());
+			if (lConsumableDataMap.get(LiteralConstants.CONSUMABLE_UNIT_FIELDS) != null)
+				lConsumableUnitFieldsDataJsonArray = new JSONArray(lConsumableDataMap.get(LiteralConstants.CONSUMABLE_UNIT_FIELDS).toString());
 		}
 		return lConsumableUnitFieldsDataJsonArray;
 	}
@@ -272,45 +274,45 @@ public class ExcelServiceImpl implements IExcelService {
 			lDataJson.put("table_name", "consumable_unit_data");
 			JSONArray lColumnJsonArray = new JSONArray();
 			JSONObject lConsumableUnitDataIdJsonObject = new JSONObject();
-			lConsumableUnitDataIdJsonObject.put("column_name", "consumable_unit_data_id");
-			lConsumableUnitDataIdJsonObject.put("data_type", "number");
+			lConsumableUnitDataIdJsonObject.put(WorkflowConstants.COLUMN_NAME, LiteralConstants.CONSUMABLE_UNIT_DATA_ID);
+			lConsumableUnitDataIdJsonObject.put(WorkflowConstants.DATA_TYPE, WorkflowConstants.NUMBER);
 			JSONObject lContractNumberJsonObject = new JSONObject();
-			lContractNumberJsonObject.put("column_name", "contract_number");
-			lContractNumberJsonObject.put("data_type", "text");
+			lContractNumberJsonObject.put(WorkflowConstants.COLUMN_NAME, LiteralConstants.CONTRACT_NUMBER);
+			lContractNumberJsonObject.put(WorkflowConstants.DATA_TYPE, LiteralConstants.TEXT);
 			JSONObject lOrderItemIdJsonObject = new JSONObject();
-			lOrderItemIdJsonObject.put("column_name", "order_item_id");
-			lOrderItemIdJsonObject.put("data_type", "number");
+			lOrderItemIdJsonObject.put(WorkflowConstants.COLUMN_NAME, WorkflowConstants.ORDER_ITEM_ID);
+			lOrderItemIdJsonObject.put(WorkflowConstants.DATA_TYPE, WorkflowConstants.NUMBER);
 			JSONObject lConsigneeArxIdJsonObject = new JSONObject();
-			lConsigneeArxIdJsonObject.put("column_name", "consignee_arx_id");
-			lConsigneeArxIdJsonObject.put("data_type", "text");
+			lConsigneeArxIdJsonObject.put(WorkflowConstants.COLUMN_NAME, LiteralConstants.CONSIGNEE_ARX_ID);
+			lConsigneeArxIdJsonObject.put(WorkflowConstants.DATA_TYPE, LiteralConstants.TEXT);
 			JSONObject lSlotJsonObject = new JSONObject();
-			lSlotJsonObject.put("column_name", "slot");
-			lSlotJsonObject.put("data_type", "text");
+			lSlotJsonObject.put(WorkflowConstants.COLUMN_NAME, LiteralConstants.SLOT);
+			lSlotJsonObject.put(WorkflowConstants.DATA_TYPE, LiteralConstants.TEXT);
 			lColumnJsonArray.put(lConsumableUnitDataIdJsonObject);
 			lColumnJsonArray.put(lContractNumberJsonObject);
 			lColumnJsonArray.put(lOrderItemIdJsonObject);
 			lColumnJsonArray.put(lConsigneeArxIdJsonObject);
 			lColumnJsonArray.put(lSlotJsonObject);
-			lDataJson.put("column_list", lColumnJsonArray);
+			lDataJson.put(WorkflowConstants.COLUMN_LIST, lColumnJsonArray);
 			JSONArray lFilters = new JSONArray();
 			JSONObject lJsonObject = new JSONObject();
-			lJsonObject.put("column_name", "consignee_arx_id");
-			lJsonObject.put("operator", "=");
-			lJsonObject.put("column_value", pConsumableDetailJson.getString("consignee_arx_id"));
-			lJsonObject.put("connector", "and");
+			lJsonObject.put(WorkflowConstants.COLUMN_NAME, LiteralConstants.CONSIGNEE_ARX_ID);
+			lJsonObject.put(WorkflowConstants.OPERATOR, "=");
+			lJsonObject.put(WorkflowConstants.COLUMN_VALUE, pConsumableDetailJson.getString(LiteralConstants.CONSIGNEE_ARX_ID));
+			lJsonObject.put(WorkflowConstants.CONNECTOR, LiteralConstants.AND);
 			lFilters.put(lJsonObject);
 			lJsonObject = new JSONObject();
-			lJsonObject.put("column_name", "order_item_id");
-			lJsonObject.put("operator", "=");
-			lJsonObject.put("column_value", pConsumableDetailJson.getString("order_item_id"));
-			lJsonObject.put("connector", "and");
+			lJsonObject.put(WorkflowConstants.COLUMN_NAME, WorkflowConstants.ORDER_ITEM_ID);
+			lJsonObject.put(WorkflowConstants.OPERATOR, "=");
+			lJsonObject.put(WorkflowConstants.COLUMN_VALUE, pConsumableDetailJson.getString(WorkflowConstants.ORDER_ITEM_ID));
+			lJsonObject.put(WorkflowConstants.CONNECTOR, LiteralConstants.AND);
 			lFilters.put(lJsonObject);
 			lJsonObject = new JSONObject();
-			lJsonObject.put("column_name", "contract_number");
-			lJsonObject.put("operator", "=");
-			lJsonObject.put("column_value", pConsumableDetailJson.getString("contract_number"));
+			lJsonObject.put(WorkflowConstants.COLUMN_NAME, LiteralConstants.CONTRACT_NUMBER);
+			lJsonObject.put(WorkflowConstants.OPERATOR, "=");
+			lJsonObject.put(WorkflowConstants.COLUMN_VALUE, pConsumableDetailJson.getString(LiteralConstants.CONTRACT_NUMBER));
 			lFilters.put(lJsonObject);
-			lDataJson.put("filters", lFilters);
+			lDataJson.put(LiteralConstants.FILTERS, lFilters);
 		} catch (JSONException e) {
 			logger.fatal("Exception in getJsonForSelectScript : ", e);
 			throw new SystemException();
@@ -327,9 +329,9 @@ public class ExcelServiceImpl implements IExcelService {
 		if (pColumnJsonArray != null && pColumnJsonArray.length() > 0) {
 			for (int i = 0; i < pColumnJsonArray.length(); i++) {
 				JSONObject lMetaData = new JSONObject();
-				lMetaData.put("header_label", pColumnJsonArray.getJSONObject(i).getString("column_name"));
-				lMetaData.put("data_type", pColumnJsonArray.getJSONObject(i).getString("data_type"));
-				lMetaData.put("is_editable", false);
+				lMetaData.put(LiteralConstants.HEADER_LABEL, pColumnJsonArray.getJSONObject(i).getString(WorkflowConstants.COLUMN_NAME));
+				lMetaData.put(WorkflowConstants.DATA_TYPE, pColumnJsonArray.getJSONObject(i).getString(WorkflowConstants.DATA_TYPE));
+				lMetaData.put(LiteralConstants.IS_EDITABLE, false);
 				lHeaderMetaData.put(lMetaData);
 			}
 		}
@@ -337,9 +339,9 @@ public class ExcelServiceImpl implements IExcelService {
 			for (int i = 0; i < pConsumableJsonArray.length(); i++) {
 				JSONObject lConsumableJsonObject = pConsumableJsonArray.getJSONObject(i);
 				JSONObject lMetaData = new JSONObject();
-				lMetaData.put("header_label", lConsumableJsonObject.getString("code"));
-				lMetaData.put("data_type", lConsumableJsonObject.getString("data_type"));
-				lMetaData.put("is_editable", true);
+				lMetaData.put(LiteralConstants.HEADER_LABEL, lConsumableJsonObject.getString(LiteralConstants.CODE));
+				lMetaData.put(WorkflowConstants.DATA_TYPE, lConsumableJsonObject.getString(WorkflowConstants.DATA_TYPE));
+				lMetaData.put(LiteralConstants.IS_EDITABLE, true);
 				lHeaderMetaData.put(lMetaData);
 			}
 		}
@@ -380,7 +382,7 @@ public class ExcelServiceImpl implements IExcelService {
 			JSONObject lMetaData = pHeaderMetaData.getJSONObject(i);
 			lHeaderCell = lHeaderRow.createCell(lHeaderCount++);
 			lHeaderCell.setCellStyle(lHeaderCellStyle);
-			lHeaderCell.setCellValue(lMetaData.getString("header_label"));
+			lHeaderCell.setCellValue(lMetaData.getString(LiteralConstants.HEADER_LABEL));
 		}
 
 		for (JSONObject lJsonObject : pDataList) {
@@ -390,19 +392,19 @@ public class ExcelServiceImpl implements IExcelService {
 			for (int i = 0; i < pHeaderMetaData.length(); i++) {
 				JSONObject lMetaData = pHeaderMetaData.getJSONObject(i);
 				lCell = lRow.createCell(n++);
-				if (lJsonObject.has(lMetaData.getString("header_label")) && lJsonObject.get(lMetaData.getString("header_label")) != null && !lJsonObject.get(lMetaData.getString("header_label")).equals("")) {
-					if (StringUtils.isNotBlank(lMetaData.getString("data_type")) && lMetaData.getString("data_type").equalsIgnoreCase("text"))
-						lCell.setCellValue(lJsonObject.getString(lMetaData.getString("header_label")));
-					else if (StringUtils.isNotBlank(lMetaData.getString("data_type")) && lMetaData.getString("data_type").equalsIgnoreCase("number")) {
+				if (lJsonObject.has(lMetaData.getString(LiteralConstants.HEADER_LABEL)) && lJsonObject.get(lMetaData.getString(LiteralConstants.HEADER_LABEL)) != null && !lJsonObject.get(lMetaData.getString(LiteralConstants.HEADER_LABEL)).equals("")) {
+					if (StringUtils.isNotBlank(lMetaData.getString(WorkflowConstants.DATA_TYPE)) && lMetaData.getString(WorkflowConstants.DATA_TYPE).equalsIgnoreCase(LiteralConstants.TEXT))
+						lCell.setCellValue(lJsonObject.getString(lMetaData.getString(LiteralConstants.HEADER_LABEL)));
+					else if (StringUtils.isNotBlank(lMetaData.getString(WorkflowConstants.DATA_TYPE)) && lMetaData.getString(WorkflowConstants.DATA_TYPE).equalsIgnoreCase(WorkflowConstants.NUMBER)) {
 						lCell.setCellType(CellType.NUMERIC);
-						lCell.setCellValue(lJsonObject.getInt(lMetaData.getString("header_label")));
+						lCell.setCellValue(lJsonObject.getInt(lMetaData.getString(LiteralConstants.HEADER_LABEL)));
 					}
 					else {
-						lCell.setCellValue(lJsonObject.getString(lMetaData.getString("header_label")));
+						lCell.setCellValue(lJsonObject.getString(lMetaData.getString(LiteralConstants.HEADER_LABEL)));
 					}
 				} else
 					lCell.setCellValue("-");
-				if (lMetaData.getBoolean("is_editable"))
+				if (lMetaData.getBoolean(LiteralConstants.IS_EDITABLE))
 					lCell.setCellStyle(lCellStyle);
 				else
 					lCell.setCellStyle(lLockedCellStyle);
@@ -430,7 +432,7 @@ public class ExcelServiceImpl implements IExcelService {
     * @return
     */
 	private String getFileName(MultivaluedMap<String, String> multivaluedMap) {
-		String[] contentDisposition = multivaluedMap.getFirst("Content-Disposition").split(";");
+		String[] contentDisposition = multivaluedMap.getFirst(LiteralConstants.CONTENT_DISPOSITION).split(";");
 		for (String filename : contentDisposition) {
 			if ((filename.trim().startsWith("filename"))) {
 				String[] name = filename.split("=");
@@ -483,22 +485,22 @@ public class ExcelServiceImpl implements IExcelService {
 
 						try {
 							switch (StringUtils.getKeyFromDecoratedString(headerCellTemp.getStringCellValue())) {
-							case "end_date": {
+							case LiteralConstants.END_DATE: {
 								break;
 							}
-							case "start_date": {
+							case LiteralConstants.START_DATE: {
 								break;
 							}
-							case "slot_id": {
+							case WorkflowConstants.SLOT_ID_1: {
 								break;
 							}
-							case "is_delivered": {
+							case LiteralConstants.IS_DELIVERED: {
 
-								singleRowServiceLog.put("is_delivered", cell.getStringCellValue());
+								singleRowServiceLog.put(LiteralConstants.IS_DELIVERED, cell.getStringCellValue());
 								break;
 							}
-							case "service_log_id": {
-								singleRowServiceLog.put("service_log_id", cell.getStringCellValue());
+							case LiteralConstants.SERVICE_LOG_ID: {
+								singleRowServiceLog.put(LiteralConstants.SERVICE_LOG_ID, cell.getStringCellValue());
 								break;
 							}
 							default: {
@@ -526,7 +528,7 @@ public class ExcelServiceImpl implements IExcelService {
 						}
 					}
 					try {
-						singleRowServiceLog.put("seller_entered_data", sellerEnteredData);
+						singleRowServiceLog.put(LiteralConstants.SELLER_ENTERED_DATA, sellerEnteredData);
 					} catch (JSONException exception) {
 						logger.fatal("Unable to parse data into json object ::", exception);
 					}

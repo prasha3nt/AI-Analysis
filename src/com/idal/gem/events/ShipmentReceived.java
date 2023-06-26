@@ -62,18 +62,18 @@ public class ShipmentReceived implements IWorkflowEvent {
 			try {
 				LMDataAccessObject accessObject = new LMDataAccessObject();
 				JSONObject dataToSend = new JSONObject();
-				dataToSend.put("shipment_number", lShipment.getNumber());
-				dataToSend.put("seller_invoice_number", lShipment.getSellerInvoiceNo());
+				dataToSend.put(WorkflowConstants.SHIPMENT_NUMBER, lShipment.getNumber());
+				dataToSend.put(WorkflowConstants.SELLER_INVOICE_NUMBER, lShipment.getSellerInvoiceNo());
 				dataToSend.put("dispatch_mode", lShipment.getDispatchMode());
-				dataToSend.put("billing_address", lShipment.getBillingAddress());
-				dataToSend.put("account_details", lShipment.getAccountDetails());
+				dataToSend.put(WorkflowConstants.BILLING_ADDRESS_1, lShipment.getBillingAddress());
+				dataToSend.put(WorkflowConstants.ACCOUNT_DETAILS_1, lShipment.getAccountDetails());
 				String url = ConfigReader.getProperty("ShipmentUpdateUrl");
 				String query = "insert into shipmentNotification(shipment_number, url, input,status, action) values (?,?,?,?,?)";
 				List<String> queryParams = new ArrayList<>();
 				queryParams.add(lShipment.getNumber());
 				queryParams.add(url);
 				queryParams.add(dataToSend.toString());
-				queryParams.add("NEW");
+				queryParams.add(WorkflowConstants.NEW);
 				queryParams.add("ShipmentEditWhileReceived");
 				int insertedRow = accessObject.executeUpdate(query, queryParams);
 

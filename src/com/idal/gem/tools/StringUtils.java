@@ -85,11 +85,11 @@ public class StringUtils {
 				public JsonElement serialize(Amount pAmount, Type typeOfSrc, JsonSerializationContext context) {
 					JsonObject jsonAmount = new JsonObject();
 					if (pAmount != null && pAmount.getValue() != null)
-						jsonAmount.addProperty("value", pAmount.getValue().toString());
+						jsonAmount.addProperty(WorkflowConstants.VALUE, pAmount.getValue().toString());
 					else
-						jsonAmount.addProperty("value", "0.0");
+						jsonAmount.addProperty(WorkflowConstants.VALUE, "0.0");
 					if (pAmount != null)
-						jsonAmount.addProperty("currency", pAmount.getCurrency());
+						jsonAmount.addProperty(WorkflowConstants.CURRENCY, pAmount.getCurrency());
 
 					return jsonAmount;
 				}
@@ -179,7 +179,7 @@ public class StringUtils {
 
 	public static String getDateAsString(Date pDate) {
 		if (pDate != null) {
-			String pattern = "yyyy-MM-dd'T'HH:mm:ss";
+			String pattern = WorkflowConstants.DATE_FORMAT;
 			SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
 			String lStrDate = simpleDateFormat.format(pDate);
 			return lStrDate;
@@ -200,7 +200,7 @@ public class StringUtils {
 	public static Date getDateFromString(String strDate) {
 		Date lDate = null;
 		if (strDate != null) {
-			String pattern = "yyyy-MM-dd'T'HH:mm:ss";
+			String pattern = WorkflowConstants.DATE_FORMAT;
 			SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
 			try {
 				lDate = simpleDateFormat.parse(strDate);

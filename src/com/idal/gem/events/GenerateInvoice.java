@@ -81,8 +81,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 			String orderNumber = lShipment.getOrder_number();
 			IOrderService lOrderService = new OrderServiceImpl();
 			Order lOrder = lOrderService.getOrder(orderNumber);
-			String invoiceTemplatePath = ConfigReader.getProperty("INVOICE_TEMPLATE_PATH");
-			String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
+			String invoiceTemplatePath = ConfigReader.getProperty(LiteralConstants.INVOICE_TEMPLATE_PATH);
+			String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_PDF_STORE_PATH);
 			String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 			Calendar calendar = new GregorianCalendar();
 			calendar.setTime(lShipment.getInvoiceDate());
@@ -277,7 +277,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 			// add formatted date in invoiceTemplateJson
 			invoiceTemplateJson.put(WorkflowConstants.ORDER_DATE, simpleDateFormat.format(pOrder.getConfirmedAt()));
 			invoiceTemplateJson.put(WorkflowConstants.INVOICE_DATE, simpleDateFormat.format(pShipment.getInvoiceDate()));
-			invoiceTemplateJson.put("dispatchDate", simpleDateFormat.format(pShipment.getShipped_at()));
+			invoiceTemplateJson.put(WorkflowConstants.DISPATCH_DATE, simpleDateFormat.format(pShipment.getShipped_at()));
 			invoiceTemplateJson.put(WorkflowConstants.GEM_INVOICE_DATE, simpleDateFormat.format(pShipment.getCreateOn()));
 			if (pShipment.getDisplayLotNo() != null) {
 				invoiceTemplateJson.put(WorkflowConstants.DISPLAY_LOT_NO, pShipment.getDisplayLotNo().toString());
@@ -292,16 +292,16 @@ public class GenerateInvoice implements IWorkflowEvent {
 			String lSellerRegMobileNo = "";
 			if (StringUtils.isNotBlank(pShipment.getSellerRegMobileNo()))
 				lSellerRegMobileNo = pShipment.getSellerRegMobileNo();
-			invoiceTemplateJson.put("sellerRegMobileNo", lSellerRegMobileNo);
-			String sellerTaxInvoiceUrl = ConfigReader.getProperty("FulfilmentBaseURL")
-					+ ConfigReader.getProperty("FMT_SELLER_TAX_INVOICE_URL") + pShipment.getEncryptedShipmentNumber();
-			invoiceTemplateJson.put("sellerTaxInvoiceUrl", sellerTaxInvoiceUrl);
+			invoiceTemplateJson.put(WorkflowConstants.SELLER_REG_MOBILE_NO, lSellerRegMobileNo);
+			String sellerTaxInvoiceUrl = ConfigReader.getProperty(WorkflowConstants.FULFILMENT_BASE_URL)
+					+ ConfigReader.getProperty(WorkflowConstants.FMT_SELLER_TAX_INVOICE_URL) + pShipment.getEncryptedShipmentNumber();
+			invoiceTemplateJson.put(WorkflowConstants.SELLER_TAX_INVOICE_URL, sellerTaxInvoiceUrl);
 			//GEMFMT-2627 starts
 			String lDeliveryInstructions = LiteralConstants.NA;
 			if (StringUtils.isNotBlank(pOrder.getAdditionalDetails())) {
 				lOrderAdditionalDetails = new JSONObject(pOrder.getAdditionalDetails());
-				if (StringUtils.isNotBlank(lOrderAdditionalDetails.optString("delivery_instructions"))) {
-					lDeliveryInstructions = lOrderAdditionalDetails.optString("delivery_instructions");
+				if (StringUtils.isNotBlank(lOrderAdditionalDetails.optString(LiteralConstants.DELIVERY_INSTRUCTIONS))) {
+					lDeliveryInstructions = lOrderAdditionalDetails.optString(LiteralConstants.DELIVERY_INSTRUCTIONS);
 				}
 			}
 			invoiceTemplateJson.put("deliveryInstructions", lDeliveryInstructions);
@@ -347,7 +347,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 				if (StringUtils.isNotBlank(lShipmentItem.getAdditionalDetails())) {
 					lAdditionalDetails = new JSONObject(lShipmentItem.getAdditionalDetails());
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.SVC_DETAILS)
-							&& !lAdditionalDetails.getString(WorkflowConstants.SVC_DETAILS).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.SVC_DETAILS).equalsIgnoreCase(LiteralConstants.NULL)
 								&& !lAdditionalDetails.getString(WorkflowConstants.SVC_DETAILS).equalsIgnoreCase("")) {
 						itemPricePerUnit = lShipmentItem.getUnitPrice().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					}
@@ -376,7 +376,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 				} else {
 					itemJson.put(WorkflowConstants.SLOT_ID, "-");
 				}
-				if (lShipmentItem.getHSNCode() != null && !lShipmentItem.getHSNCode().equalsIgnoreCase("null")) {
+				if (lShipmentItem.getHSNCode() != null && !lShipmentItem.getHSNCode().equalsIgnoreCase(LiteralConstants.NULL)) {
 					itemJson.put(WorkflowConstants.HSN_CODE, lShipmentItem.getHSNCode());
 				} else {
 					itemJson.put(WorkflowConstants.HSN_CODE, "-");
@@ -386,8 +386,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 							simpleDateFormat.format(lShipmentItem.getExpected_delivery_date()));
 				else
 					itemJson.put(WorkflowConstants.EXPECTED_DELIVERY_DATE, "");
-				itemJson.put("suppliedQty", lShipmentItem.getDispatchedQty());
-				itemJson.put("unitPrice", itemPricePerUnit + "");
+				itemJson.put(LiteralConstants.SUPPLIED_QTY, lShipmentItem.getDispatchedQty());
+				itemJson.put(LiteralConstants.UNIT_PRICE, itemPricePerUnit + "");
 				itemJson.put(WorkflowConstants.TOTAL_PRICE, itemTotalPriceWithoutFreight + "");
 				// add item wise GST related details in itemJson
 				itemJson.put(WorkflowConstants.ITEM_CGST, itemCGST + "");
@@ -398,61 +398,61 @@ public class GenerateInvoice implements IWorkflowEvent {
 				itemJson.put(WorkflowConstants.ITEM_CESS, itemCESS + "");
 				// add item wise freight values in itemJson
 				itemJson.put("directFreightIntensive", lShipmentItem.isDirectFreightIntensive());
-				itemJson.put("freightIntensive", freightIntensive);
-				itemJson.put("itemfreightValue", itemfreightValue + "");
-				itemJson.put("itemfreightSGST", itemFreightSGST);
-				itemJson.put("itemfreightIGST", itemFreightIGST);
-				itemJson.put("itemfreightUTGST", itemFreightUTGST);
-				itemJson.put("itemfreightCGST", itemfreightCGST + "");
-				itemJson.put("itemfreightSGST_UGST_IGST", itemfreightSGST_UGST_IGST + "");
-				itemJson.put("itemfreightCESS", itemfreightCESS + "");
-				itemJson.put("itemFreightTotalFee", itemFreightTotalFee + "");
+				itemJson.put(LiteralConstants.FREIGHT_INTENSIVE, freightIntensive);
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_VALUE, itemfreightValue + "");
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_SGST, itemFreightSGST);
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_IGST, itemFreightIGST);
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_UTGST, itemFreightUTGST);
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_CGST, itemfreightCGST + "");
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_SGST_UGST_IGST, itemfreightSGST_UGST_IGST + "");
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_CESS, itemfreightCESS + "");
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_TOTAL_FEE, itemFreightTotalFee + "");
 				itemJson.put(WorkflowConstants.ITEM_UOM, lOrderItem.getUom());
 				if (StringUtils.isNotBlank(lShipmentItem.getAdditionalDetails())) {
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.GST_UQ_NAME)
-							&& !lAdditionalDetails.getString(WorkflowConstants.GST_UQ_NAME).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.GST_UQ_NAME).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.GST_UQ_NAME).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_UQC_CODE, lAdditionalDetails.getString(WorkflowConstants.GST_UQ_NAME) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_UQC_CODE, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.TAXABLE_AMOUNT)
-							&& !lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_TAXABLE_AMOUNT, lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_TAXABLE_AMOUNT, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.TAX_RATE)
-							&& !lAdditionalDetails.getString(WorkflowConstants.TAX_RATE).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.TAX_RATE).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.TAX_RATE).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_TAX_RATE, lAdditionalDetails.getString(WorkflowConstants.TAX_RATE) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_TAX_RATE, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.CESS_RATE)
-							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_RATE).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_RATE).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_RATE).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_CESS_RATE, lAdditionalDetails.getString(WorkflowConstants.CESS_RATE) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_CESS_RATE, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.CESS_IN_QUANTUM)
-							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_IN_QUANTUM).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_IN_QUANTUM).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_IN_QUANTUM).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_CESS_IN_QUANTUM, lAdditionalDetails.getString(WorkflowConstants.CESS_IN_QUANTUM) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_CESS_IN_QUANTUM, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.CESS_AMOUNT)
-							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_AMOUNT).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_AMOUNT).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_AMOUNT).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_CESS_AMOUNT, lAdditionalDetails.getString(WorkflowConstants.CESS_AMOUNT) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_CESS_AMOUNT, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.ROUNDING_OFF)
-							&& !lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ROUNDING_OFF_1, lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF) + "");
 					} else {
@@ -460,7 +460,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 					}
 					/* START changes for GEMFMT-1517 */
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.SVC_DETAILS)
-							&& !lAdditionalDetails.getString(WorkflowConstants.SVC_DETAILS).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.SVC_DETAILS).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.SVC_DETAILS).equalsIgnoreCase("")) {
 						itemJson.put("isSvcEnabled", true + "");
 					} else {
@@ -495,16 +495,16 @@ public class GenerateInvoice implements IWorkflowEvent {
 				lQRCodeText.append("Please login to GeM portal for further action ");
 				lQRCodeText.append(ConfigReader.getProperty("LOGISTICS_QR_CODE_URL"));
 				JSONObject lDataJson = new JSONObject();
-				lDataJson.put("contract_number", pOrder.getNumber());
-				lDataJson.put("shipment_number", pShipment.getNumber());
-				String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
+				lDataJson.put(LiteralConstants.CONTRACT_NUMBER, pOrder.getNumber());
+				lDataJson.put(WorkflowConstants.SHIPMENT_NUMBER, pShipment.getNumber());
+				String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_QR_CODE_STORAGE_PATH);
 				String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(pShipment.getInvoiceDate());
 				String year = String.valueOf(calendar.get(Calendar.YEAR));
 				String lQRCodeFileStoragePath = basePath + year + lPdfstorepath;
 				String lQRCodeFileName = pShipment.getNumber();
-				String lQRCodeFileType = "png";
+				String lQRCodeFileType = LiteralConstants.FILE_TYPE_PNG;
 				StringBuilder lQRCodeFilePath = new StringBuilder();
 				lQRCodeFilePath.append(lQRCodeFileStoragePath);
 				lQRCodeFilePath.append(StringUtils.getDirectoryStructureByDate(pShipment.getInvoiceDate()));
@@ -536,7 +536,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 			}
 			// QRCode end
 			// add QRCode in invoiceTemplate JSON
-			invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
+			invoiceTemplateJson.put(LiteralConstants.QR_CODE_PATH, lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
 			// add invoiceTemplateJson in rootMap
 			/*
 			 * START changes for GEMFMT-2259 - buyer/ consignee details under bill to
@@ -607,8 +607,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 			throws CConvertException, SystemException {
 		if (LOGGER.isDebugEnabled())
 			LOGGER.debug("Entering generatePDF: ");
-		String fontPath = ConfigReader.getProperty("pdffontpath");
-		String fileBaseURL = ConfigReader.getProperty("fileBaseURL");
+		String fontPath = ConfigReader.getProperty(LiteralConstants.PDF_FONT_PATH);
+		String fileBaseURL = ConfigReader.getProperty(LiteralConstants.FILE_BASE_URL);
 		CYaHPConverter converter = null;
 		List headerFooterList = new ArrayList();
 		Map properties = new HashMap();
@@ -773,10 +773,10 @@ public class GenerateInvoice implements IWorkflowEvent {
 			String sellerTaxInvoiceUrl = ConfigReader.getProperty(WorkflowConstants.FULFILMENT_BASE_URL)
 					+ ConfigReader.getProperty(WorkflowConstants.FMT_SELLER_TAX_INVOICE_URL) + pShipment.getEncryptedShipmentNumber();
 			invoiceTemplateJson.put(WorkflowConstants.SELLER_TAX_INVOICE_URL, sellerTaxInvoiceUrl);
-			invoiceTemplateJson.put("place_of_supply", pShipment.getPlaceOfSupply());
-			invoiceTemplateJson.put("place_of_supply_state", pShipment.getPlaceOfSupplyState());
-			invoiceTemplateJson.put("pos_gstin", pShipment.getPos_Gstin());
-			invoiceTemplateJson.put("supply_type", pShipment.getSupplyType());
+			invoiceTemplateJson.put(LiteralConstants.PLACE_OF_SUPPLY, pShipment.getPlaceOfSupply());
+			invoiceTemplateJson.put(LiteralConstants.PLACE_OF_SUUPLY_STATE, pShipment.getPlaceOfSupplyState());
+			invoiceTemplateJson.put(LiteralConstants.POS_GSTIN, pShipment.getPos_Gstin());
+			invoiceTemplateJson.put(LiteralConstants.SUPPLY_TYPE, pShipment.getSupplyType());
 			
 			List lAddOnsList = new ArrayList<>();
 			List itemList = new ArrayList<>();
@@ -793,8 +793,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 						lOrderItem = llOrderItem;
 						for (int i1 = 0; i1 < lShipmentItem.getServiceAddOn().size(); i1++) {
 							JSONObject lAddOnJson = new JSONObject();
-							lAddOnJson.put("displayName", lShipmentItem.getServiceAddOn().get(i1).getDisplayName());
-							lAddOnJson.put("value", lShipmentItem.getServiceAddOn().get(i1).getValue() + "");
+							lAddOnJson.put(LiteralConstants.DISPLAY_NAME, lShipmentItem.getServiceAddOn().get(i1).getDisplayName());
+							lAddOnJson.put(WorkflowConstants.VALUE, lShipmentItem.getServiceAddOn().get(i1).getValue() + "");
 							lAddOnJson.put("itemId", lOrderItem.getItemId());
 							lAddOnsList.add(lAddOnJson);
 						}
@@ -841,18 +841,18 @@ public class GenerateInvoice implements IWorkflowEvent {
 				// add item details in itemJson
 				itemJson.put(WorkflowConstants.DESCRIPTION, lOrderItem.getTitle());
 
-				if (lOrderItem.getHsn_code() != null && !lOrderItem.getHsn_code().equalsIgnoreCase("null")) {
+				if (lOrderItem.getHsn_code() != null && !lOrderItem.getHsn_code().equalsIgnoreCase(LiteralConstants.NULL)) {
 					itemJson.put(WorkflowConstants.HSN_CODE, lOrderItem.getHsn_code());
 				} else {
 					itemJson.put(WorkflowConstants.HSN_CODE, "-");
 				}
 				if (lShipmentItem.getOutputData() != null)
-					itemJson.put("outputData", lShipmentItem.getOutputData());
+					itemJson.put(LiteralConstants.OUTPUT_DATA, lShipmentItem.getOutputData());
 				else {
 					Specification lOutputData = new Specification();
 					lOutputData.setDisplayName("Total");
 					lShipmentItem.setOutputData(lOutputData);
-					itemJson.put("outputData", lShipmentItem.getOutputData());
+					itemJson.put(LiteralConstants.OUTPUT_DATA, lShipmentItem.getOutputData());
 				}
 				if (lShipmentItem.getInvoicingQuantityParams() != null)
 					itemJson.put("invoicingQuantityParams", lShipmentItem.getInvoicingQuantityParams());
@@ -890,7 +890,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 				itemJson.put(WorkflowConstants.ITEM_UTGST, itemUTGST.toString() + "");
 				itemJson.put(WorkflowConstants.ITEM_SGST_IGST_UTGST, itemSGST_IGST_UTGST.toString() + "");
 				itemJson.put(WorkflowConstants.ITEM_CESS, itemCESS.toString() + "");
-				if (lOrderItem.getUom() != null && !lOrderItem.getUom().equalsIgnoreCase("null")) {
+				if (lOrderItem.getUom() != null && !lOrderItem.getUom().equalsIgnoreCase(LiteralConstants.NULL)) {
 					itemJson.put(WorkflowConstants.ITEM_UOM, lOrderItem.getUom());
 				} else {
 					itemJson.put(WorkflowConstants.ITEM_UOM, "");
@@ -898,14 +898,14 @@ public class GenerateInvoice implements IWorkflowEvent {
 				if (StringUtils.isNotBlank(lShipmentItem.getAdditionalDetails())) {
 					JSONObject lAdditionalDetails = new JSONObject(lShipmentItem.getAdditionalDetails());
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.GST_UQ_NAME)
-							&& !lAdditionalDetails.getString(WorkflowConstants.GST_UQ_NAME).equalsIgnoreCase("null")
-							&& !lAdditionalDetails.getString("gst_uq_name").equalsIgnoreCase("")) {
+							&& !lAdditionalDetails.getString(WorkflowConstants.GST_UQ_NAME).equalsIgnoreCase(LiteralConstants.NULL)
+							&& !lAdditionalDetails.getString(WorkflowConstants.GST_UQ_NAME).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_UQC_CODE, lAdditionalDetails.getString(WorkflowConstants.GST_UQ_NAME) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_UQC_CODE, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.TAXABLE_AMOUNT)
-							&& !lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_TAXABLE_AMOUNT, new BigDecimal(lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT))
 								.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
@@ -913,7 +913,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 						itemJson.put(WorkflowConstants.ITEM_TAXABLE_AMOUNT, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.TAX_RATE)
-							&& !lAdditionalDetails.getString(WorkflowConstants.TAX_RATE).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.TAX_RATE).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.TAX_RATE).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_TAX_RATE, new BigDecimal(lAdditionalDetails.getString(WorkflowConstants.TAX_RATE))
 								.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
@@ -921,7 +921,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 						itemJson.put(WorkflowConstants.ITEM_TAX_RATE, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.CESS_RATE)
-							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_RATE).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_RATE).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_RATE).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_CESS_RATE, new BigDecimal(lAdditionalDetails.getString(WorkflowConstants.CESS_RATE))
 								.setScale(3, BigDecimal.ROUND_HALF_EVEN).toString() + "");
@@ -929,14 +929,14 @@ public class GenerateInvoice implements IWorkflowEvent {
 						itemJson.put(WorkflowConstants.ITEM_CESS_RATE, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.CESS_AMOUNT)
-							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_AMOUNT).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_AMOUNT).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_AMOUNT).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_CESS_AMOUNT, lAdditionalDetails.getString(WorkflowConstants.CESS_AMOUNT) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_CESS_AMOUNT, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.CESS_IN_QUANTUM)
-							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_IN_QUANTUM).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_IN_QUANTUM).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_IN_QUANTUM).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_CESS_IN_QUANTUM,
 								new BigDecimal(lAdditionalDetails.getString(WorkflowConstants.CESS_IN_QUANTUM))
@@ -945,7 +945,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 						itemJson.put(WorkflowConstants.ITEM_CESS_IN_QUANTUM, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.ROUNDING_OFF)
-							&& !lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ROUNDING_OFF_1, new BigDecimal(lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF))
 								.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
@@ -953,7 +953,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 						itemJson.put(WorkflowConstants.ROUNDING_OFF_1, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.SAC_CODE)
-							&& !lAdditionalDetails.getString(WorkflowConstants.SAC_CODE).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.SAC_CODE).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.SAC_CODE).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_SAC_CODE, lAdditionalDetails.getString(WorkflowConstants.SAC_CODE) + "");
 					} else {
@@ -969,15 +969,15 @@ public class GenerateInvoice implements IWorkflowEvent {
 					itemJson.put(WorkflowConstants.ITEM_SAC_CODE, "");
 				}
 				// add item wise freight values in itemJson
-				itemJson.put("freightIntensive", freightIntensive);
-				itemJson.put("itemfreightValue", itemfreightValue.toString() + "");
-				itemJson.put("itemfreightSGST", itemFreightSGST.toString());
-				itemJson.put("itemfreightIGST", itemFreightIGST.toString());
-				itemJson.put("itemfreightUTGST", itemFreightUTGST.toString());
-				itemJson.put("itemfreightCGST", itemfreightCGST.toString() + "");
-				itemJson.put("itemfreightSGST_UGST_IGST", itemfreightSGST_UGST_IGST.toString() + "");
-				itemJson.put("itemfreightCESS", itemfreightCESS.toString() + "");
-				itemJson.put("itemFreightTotalFee", itemFreightTotalFee.toString() + "");
+				itemJson.put(LiteralConstants.FREIGHT_INTENSIVE, freightIntensive);
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_VALUE, itemfreightValue.toString() + "");
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_SGST, itemFreightSGST.toString());
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_IGST, itemFreightIGST.toString());
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_UTGST, itemFreightUTGST.toString());
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_CGST, itemfreightCGST.toString() + "");
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_SGST_UGST_IGST, itemfreightSGST_UGST_IGST.toString() + "");
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_CESS, itemfreightCESS.toString() + "");
+				itemJson.put(LiteralConstants.ITEM_FREIGHT_TOTAL_FEE, itemFreightTotalFee.toString() + "");
 				//
 				if(lOrderItem != null) {
 					itemJson.put("itemId", lOrderItem.getItemId());
@@ -1004,7 +1004,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 			rootMap.put(WorkflowConstants.INVOICE_TEMPLATE, invoiceTemplateJson);
 			// add itemList in rootMap
 			rootMap.put(WorkflowConstants.ITEM_LIST, itemList);
-			rootMap.put("addOns", lAddOnsList);
+			rootMap.put(LiteralConstants.ADD_ON, lAddOnsList);
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getJSONForTemplate: ", e);
 			throw new SystemException("300", e);
@@ -1181,7 +1181,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 			// add formatted date in invoiceTemplateJson
 			invoiceTemplateJson.put(WorkflowConstants.ORDER_DATE, simpleDateFormat.format(pOrder.getConfirmedAt()));
 			invoiceTemplateJson.put(WorkflowConstants.INVOICE_DATE, simpleDateFormat.format(pShipment.getInvoiceDate()));
-			invoiceTemplateJson.put("dispatchDate", simpleDateFormat.format(pShipment.getShipped_at()));
+			invoiceTemplateJson.put(WorkflowConstants.DISPATCH_DATE, simpleDateFormat.format(pShipment.getShipped_at()));
 			invoiceTemplateJson.put(WorkflowConstants.GEM_INVOICE_DATE, simpleDateFormat.format(pShipment.getCreateOn()));
 			if (pShipment.getDisplayLotNo() != null) {
 				invoiceTemplateJson.put(WorkflowConstants.DISPLAY_LOT_NO, pShipment.getDisplayLotNo().toString());
@@ -1232,7 +1232,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 				if (StringUtils.isNotBlank(lShipmentItem.getAdditionalDetails())) {
 					lAdditionalDetails = new JSONObject(lShipmentItem.getAdditionalDetails());
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.TOTAL_PRICE_VALUE)
-							&& !lAdditionalDetails.getString(WorkflowConstants.TOTAL_PRICE_VALUE).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.TOTAL_PRICE_VALUE).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.TOTAL_PRICE_VALUE).equalsIgnoreCase("")) {
 						itemPricePerUnit = BigDecimal.valueOf(lAdditionalDetails.optDouble(WorkflowConstants.TOTAL_PRICE_VALUE, 0.00d));
 					} else {
@@ -1271,7 +1271,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 
 				// add item details in itemJson
 
-				if (lShipmentItem.getHSNCode() != null && !lShipmentItem.getHSNCode().equalsIgnoreCase("null")) {
+				if (lShipmentItem.getHSNCode() != null && !lShipmentItem.getHSNCode().equalsIgnoreCase(LiteralConstants.NULL)) {
 					itemJson.put(WorkflowConstants.HSN_CODE, lShipmentItem.getHSNCode());
 				} else {
 					itemJson.put(WorkflowConstants.HSN_CODE, "-");
@@ -1290,8 +1290,8 @@ public class GenerateInvoice implements IWorkflowEvent {
 							simpleDateFormat.format(lShipmentItem.getExpected_delivery_date()));
 				else
 					itemJson.put(WorkflowConstants.EXPECTED_DELIVERY_DATE, "");
-				itemJson.put("suppliedQty", lShipmentItem.getDispatchedQty());
-				itemJson.put("unitPrice", itemPricePerUnit + "");
+				itemJson.put(LiteralConstants.SUPPLIED_QTY, lShipmentItem.getDispatchedQty());
+				itemJson.put(LiteralConstants.UNIT_PRICE, itemPricePerUnit + "");
 				itemJson.put(WorkflowConstants.TOTAL_PRICE, itemTotalPriceWithoutFreight + "");
 				// add item wise GST related details in itemJson
 				itemJson.put(WorkflowConstants.ITEM_CGST, itemCGST + "");
@@ -1304,56 +1304,56 @@ public class GenerateInvoice implements IWorkflowEvent {
 				if (StringUtils.isNotBlank(lShipmentItem.getAdditionalDetails())) {
 					lAdditionalDetails = new JSONObject(lShipmentItem.getAdditionalDetails());
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.GST_UQ_NAME)
-							&& !lAdditionalDetails.getString(WorkflowConstants.GST_UQ_NAME).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.GST_UQ_NAME).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.GST_UQ_NAME).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_UQC_CODE, lAdditionalDetails.getString(WorkflowConstants.GST_UQ_NAME) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_UQC_CODE, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.TAXABLE_AMOUNT)
-							&& !lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_TAXABLE_AMOUNT, lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_TAXABLE_AMOUNT, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.TAX_RATE)
-							&& !lAdditionalDetails.getString(WorkflowConstants.TAX_RATE).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.TAX_RATE).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.TAX_RATE).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_TAX_RATE, lAdditionalDetails.getString(WorkflowConstants.TAX_RATE) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_TAX_RATE, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.CESS_RATE)
-							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_RATE).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_RATE).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_RATE).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_CESS_RATE, lAdditionalDetails.getString(WorkflowConstants.CESS_RATE) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_CESS_RATE, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.CESS_IN_QUANTUM)
-							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_IN_QUANTUM).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_IN_QUANTUM).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_IN_QUANTUM).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_CESS_IN_QUANTUM, lAdditionalDetails.getString(WorkflowConstants.CESS_IN_QUANTUM) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_CESS_IN_QUANTUM, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.CESS_AMOUNT)
-							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_AMOUNT).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_AMOUNT).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_AMOUNT).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_CESS_AMOUNT, lAdditionalDetails.getString(WorkflowConstants.CESS_AMOUNT) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_CESS_AMOUNT, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.ROUNDING_OFF)
-							&& !lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ROUNDING_OFF_1, lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF) + "");
 					} else {
 						itemJson.put(WorkflowConstants.ROUNDING_OFF_1, "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.UNCONDITIONAL_DISCOUNT)
-							&& !lAdditionalDetails.getString(WorkflowConstants.UNCONDITIONAL_DISCOUNT).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.UNCONDITIONAL_DISCOUNT).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.UNCONDITIONAL_DISCOUNT).equalsIgnoreCase("")) {
 						itemJson.put("unconditionalDiscount",
 								lAdditionalDetails.getString(WorkflowConstants.UNCONDITIONAL_DISCOUNT) + "");
@@ -1361,56 +1361,56 @@ public class GenerateInvoice implements IWorkflowEvent {
 						itemJson.put("unconditionalDiscount", "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.PACKING_CHARGES)
-							&& !lAdditionalDetails.getString(WorkflowConstants.PACKING_CHARGES).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.PACKING_CHARGES).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.PACKING_CHARGES).equalsIgnoreCase("")) {
 						itemJson.put("packingCharges", lAdditionalDetails.getString(WorkflowConstants.PACKING_CHARGES) + "");
 					} else {
 						itemJson.put("packingCharges", "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.EXCISE_DUTY_RATE)
-							&& !lAdditionalDetails.getString(WorkflowConstants.EXCISE_DUTY_RATE).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.EXCISE_DUTY_RATE).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.EXCISE_DUTY_RATE).equalsIgnoreCase("")) {
 						itemJson.put("exciseDutyRate", lAdditionalDetails.getString(WorkflowConstants.EXCISE_DUTY_RATE) + "");
 					} else {
 						itemJson.put("exciseDutyRate", "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.FORWARDING_CHARGES)
-							&& !lAdditionalDetails.getString(WorkflowConstants.FORWARDING_CHARGES).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.FORWARDING_CHARGES).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.FORWARDING_CHARGES).equalsIgnoreCase("")) {
 						itemJson.put("forwardingCharges", lAdditionalDetails.getString(WorkflowConstants.FORWARDING_CHARGES) + "");
 					} else {
 						itemJson.put("forwardingCharges", "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.FREIGHT)
-							&& !lAdditionalDetails.getString(WorkflowConstants.FREIGHT).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.FREIGHT).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.FREIGHT).equalsIgnoreCase("")) {
 						itemJson.put("freightRate", lAdditionalDetails.getString(WorkflowConstants.FREIGHT) + "");
 					} else {
 						itemJson.put("freightRate", "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.SALES_TAX_RATE)
-							&& !lAdditionalDetails.getString(WorkflowConstants.SALES_TAX_RATE).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.SALES_TAX_RATE).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.SALES_TAX_RATE).equalsIgnoreCase("")) {
 						itemJson.put("salesTaxRate", lAdditionalDetails.getString(WorkflowConstants.SALES_TAX_RATE) + "");
 					} else {
 						itemJson.put("salesTaxRate", "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.GST_RATE)
-							&& !lAdditionalDetails.getString(WorkflowConstants.GST_RATE).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.GST_RATE).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.GST_RATE).equalsIgnoreCase("")) {
 						itemJson.put("gstOnFreight", lAdditionalDetails.getString(WorkflowConstants.GST_RATE) + "");
 					} else {
 						itemJson.put("gstOnFreight", "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.OTHER_CHARGES_I)
-							&& !lAdditionalDetails.getString(WorkflowConstants.OTHER_CHARGES_I).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.OTHER_CHARGES_I).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.OTHER_CHARGES_I).equalsIgnoreCase("")) {
 						itemJson.put("otherChargesI", lAdditionalDetails.getString(WorkflowConstants.OTHER_CHARGES_I) + "");
 					} else {
 						itemJson.put("otherChargesI", "");
 					}
 					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.OTHER_CHARGES_II)
-							&& !lAdditionalDetails.getString(WorkflowConstants.OTHER_CHARGES_II).equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString(WorkflowConstants.OTHER_CHARGES_II).equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lAdditionalDetails.getString(WorkflowConstants.OTHER_CHARGES_II).equalsIgnoreCase("")) {
 						itemJson.put("otherChargesII", lAdditionalDetails.getString(WorkflowConstants.OTHER_CHARGES_II) + "");
 					} else {
@@ -1452,16 +1452,16 @@ public class GenerateInvoice implements IWorkflowEvent {
 				lQRCodeText.append("Please login to GeM portal for further action ");
 				lQRCodeText.append(ConfigReader.getProperty("LOGISTICS_QR_CODE_URL"));
 				JSONObject lDataJson = new JSONObject();
-				lDataJson.put("contract_number", pOrder.getNumber());
-				lDataJson.put("shipment_number", pShipment.getNumber());
-				String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
+				lDataJson.put(LiteralConstants.CONTRACT_NUMBER, pOrder.getNumber());
+				lDataJson.put(WorkflowConstants.SHIPMENT_NUMBER, pShipment.getNumber());
+				String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_QR_CODE_STORAGE_PATH);
 				String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(pShipment.getInvoiceDate());
 				String year = String.valueOf(calendar.get(Calendar.YEAR));
 				String lQRCodeFileStoragePath = basePath + year + lPdfstorepath;
 				String lQRCodeFileName = pShipment.getNumber();
-				String lQRCodeFileType = "png";
+				String lQRCodeFileType = LiteralConstants.FILE_TYPE_PNG;
 				StringBuilder lQRCodeFilePath = new StringBuilder();
 				lQRCodeFilePath.append(lQRCodeFileStoragePath);
 				lQRCodeFilePath.append(StringUtils.getDirectoryStructureByDate(pShipment.getInvoiceDate()));
@@ -1493,7 +1493,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 			}
 			// QRCode end
 			// add QRCode in invoiceTemplate JSON
-			invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
+			invoiceTemplateJson.put(LiteralConstants.QR_CODE_PATH, lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
 			/*
 			 * START changes for GEMFMT-2259 - buyer/ consignee details under bill to
 			 * section of the invoice

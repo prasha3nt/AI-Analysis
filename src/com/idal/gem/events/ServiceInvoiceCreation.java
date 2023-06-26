@@ -18,6 +18,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ProRata;
 import com.idal.gem.entities.ServiceBillingCycle;
 import com.idal.gem.tools.ConfigReader;
@@ -45,23 +46,23 @@ public class ServiceInvoiceCreation {
 
 		JSONObject payload = new JSONObject();
 		try {
-			String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
-			payload.put("contract_number", pBillingCycle.getContract_number());
-			payload.put("consignee_post_id", pBillingCycle.getConsignee_post_id());
+			String infiAuthToken = ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN);
+			payload.put(LiteralConstants.CONTRACT_NUMBER, pBillingCycle.getContract_number());
+			payload.put(WorkflowConstants.CONSIGNEE_POST_ID, pBillingCycle.getConsignee_post_id());
 
 			JSONObject dispatchDetails = new JSONObject();
 			dispatchDetails.put("shipped_at", StringUtils.getDateAsString(pBillingCycle.getShipment_at()));
 
 			payload.put("dispatch_details", dispatchDetails);
-			payload.put("account_details", new JSONObject(pBillingCycle.getAccount_details()));
-			payload.put("billing_address", new JSONObject(pBillingCycle.getBilling_address()));
+			payload.put(WorkflowConstants.ACCOUNT_DETAILS_1, new JSONObject(pBillingCycle.getAccount_details()));
+			payload.put(WorkflowConstants.BILLING_ADDRESS_1, new JSONObject(pBillingCycle.getBilling_address()));
 
 			JSONObject invoice = new JSONObject();
-			String lSellerTaxInvoiceFilePath = ConfigReader.getProperty("FulfilmentBaseURL")
+			String lSellerTaxInvoiceFilePath = ConfigReader.getProperty(WorkflowConstants.FULFILMENT_BASE_URL)
 					+ ConfigReader.getProperty("FMT_SERVICE_SELLER_TAX_INVOICE")
 					+ pBillingCycle.getEncryptedBillingCycleId();
 			invoice.put("seller_tax_invoice_url", lSellerTaxInvoiceFilePath);
-			invoice.put("number", pBillingCycle.getGemInvoiceNumber());
+			invoice.put(WorkflowConstants.NUMBER, pBillingCycle.getGemInvoiceNumber());
 
 			JSONObject amount = new JSONObject();
 			BigDecimal lNetPayableValue = pBillingCycle.getPro_rata().getValue();
@@ -72,33 +73,33 @@ public class ServiceInvoiceCreation {
 			}
 			amount.put(WorkflowConstants.VALUE, lNetPayableValue);
 			amount.put(WorkflowConstants.CURRENCY, pBillingCycle.getPro_rata().getCurrency());
-			invoice.put("billing_start_date", StringUtils.getDateAsString(pBillingCycle.getBilling_cycle_start_date()));
-			invoice.put("billing_end_date", StringUtils.getDateAsString(pBillingCycle.getBilling_cycle_end_date()));
-			invoice.put("amount", amount);
+			invoice.put(WorkflowConstants.BILLING_START_DATE, StringUtils.getDateAsString(pBillingCycle.getBilling_cycle_start_date()));
+			invoice.put(WorkflowConstants.BILLING_END_DATE, StringUtils.getDateAsString(pBillingCycle.getBilling_cycle_end_date()));
+			invoice.put(LiteralConstants.AMOUNT, amount);
 			invoice.put("service_non_delivery_charges_included", true);
-			invoice.put("seller_invoice_number", pBillingCycle.getSeller_invoice_number());
-			invoice.put("invoiced_at", StringUtils.getDateAsString(pBillingCycle.getInvoice_date()));
+			invoice.put(WorkflowConstants.SELLER_INVOICE_NUMBER, pBillingCycle.getSeller_invoice_number());
+			invoice.put(WorkflowConstants.INVOICED_AT, StringUtils.getDateAsString(pBillingCycle.getInvoice_date()));
 			invoice.put("gem_invoice_date", StringUtils.getDateAsString(new Date()));
-			invoice.put("url", pBillingCycle.getInvoice_pdf_url());
-			invoice.put("gstin", pBillingCycle.getGstin());
-			invoice.put("place_of_supply", pBillingCycle.getPlaceOfSupply());
+			invoice.put(LiteralConstants.URL, pBillingCycle.getInvoice_pdf_url());
+			invoice.put(WorkflowConstants.GSTIN_LOWERCASE, pBillingCycle.getGstin());
+			invoice.put(LiteralConstants.PLACE_OF_SUPPLY, pBillingCycle.getPlaceOfSupply());
 			if (StringUtils.isNotBlank(pBillingCycle.getPlaceOfSupplyState())) {
 				String[] lPlaceOfSupply = pBillingCycle.getPlaceOfSupplyState().split(" / ");
-				invoice.put("place_of_supply_state", lPlaceOfSupply[0]);
-				invoice.put("place_of_supply_state_code", lPlaceOfSupply[1]);
+				invoice.put(LiteralConstants.PLACE_OF_SUUPLY_STATE, lPlaceOfSupply[0]);
+				invoice.put(LiteralConstants.PLACE_OF_SUPPLY_STATE_CODE, lPlaceOfSupply[1]);
 			}
 			if (StringUtils.isNotBlank(pBillingCycle.getSupplyType())) {
-				invoice.put("supply_type", pBillingCycle.getSupplyType());
+				invoice.put(LiteralConstants.SUPPLY_TYPE, pBillingCycle.getSupplyType());
 			}
 			if (StringUtils.isNotBlank(pBillingCycle.geteInvoiceData())) {
-				invoice.put("einvoice_data", new JSONObject(pBillingCycle.geteInvoiceData()));
+				invoice.put(WorkflowConstants.EINVOICE_DATA, new JSONObject(pBillingCycle.geteInvoiceData()));
 			}
-			payload.put("invoice", invoice);
+			payload.put(WorkflowConstants.INVOICE, invoice);
 
 			JSONArray items = new JSONArray();
 			JSONObject item = new JSONObject();
 
-			item.put("order_item_id", pBillingCycle.getOrder_item_id());
+			item.put(WorkflowConstants.ORDER_ITEM_ID, pBillingCycle.getOrder_item_id());
 
 			JSONObject cgst = new JSONObject();
 			cgst.put(WorkflowConstants.VALUE, pBillingCycle.getPro_rata().getCGST());
@@ -136,33 +137,33 @@ public class ServiceInvoiceCreation {
 			freight_cess.put(WorkflowConstants.VALUE, pBillingCycle.getFreight().getCESS());
 			freight_cess.put(WorkflowConstants.CURRENCY, pBillingCycle.getFreight().getCurrency());
 
-			item.put("cgst", cgst);
-			item.put("sgst", sgst);
+			item.put(LiteralConstants.CGST, cgst);
+			item.put(LiteralConstants.SGST, sgst);
 			item.put("utgst", utgst);
-			item.put("igst", igst);
-			item.put("cess", cess);
-			item.put("freight", freight);
+			item.put(LiteralConstants.IGST, igst);
+			item.put(LiteralConstants.CESS, cess);
+			item.put(WorkflowConstants.FREIGHT, freight);
 			item.put("freight_cgst", freight_cgst);
 			item.put("freight_cess", freight_cess);
-			item.put("freight_sgst", freight_sgst);
+			item.put(LiteralConstants.FREIGHT_SGST, freight_sgst);
 			ProRata lProRata = pBillingCycle.getPro_rata();
 			if (lProRata != null) {
-				item.put("taxable_amount", lProRata.getTaxableAmount());
-				item.put("tax_rate", lProRata.getTaxRate());
-				item.put("cess_rate", lProRata.getCessRate());
-				item.put("cess_per_quantum", lProRata.getCessPerQuantum());
-				item.put("rounding_off", lProRata.getRoundingOff());
-				item.put("cess_amount", lProRata.getCessAmount());
+				item.put(WorkflowConstants.TAXABLE_AMOUNT, lProRata.getTaxableAmount());
+				item.put(WorkflowConstants.TAX_RATE, lProRata.getTaxRate());
+				item.put(WorkflowConstants.CESS_RATE, lProRata.getCessRate());
+				item.put(WorkflowConstants.CESS_PER_QUANTUM, lProRata.getCessPerQuantum());
+				item.put(WorkflowConstants.ROUNDING_OFF, lProRata.getRoundingOff());
+				item.put(WorkflowConstants.CESS_AMOUNT, lProRata.getCessAmount());
 			}
 			items.put(item);
 
-			payload.put("items", items);
-			payload.put("consignee_post_id", pBillingCycle.getConsignee_post_id());
-			payload.put("billing_cycle_id", pBillingCycle.getBilling_cycle_id());
+			payload.put(LiteralConstants.ITEMS, items);
+			payload.put(WorkflowConstants.CONSIGNEE_POST_ID, pBillingCycle.getConsignee_post_id());
+			payload.put(WorkflowConstants.BILLING_CYCLE_ID, pBillingCycle.getBilling_cycle_id());
 
 			JSONObject objectToSend = new JSONObject();
-			objectToSend.put("payload", payload);
-			objectToSend.put("auth_token", infiAuthToken);
+			objectToSend.put(WorkflowConstants.PAYLOAD, payload);
+			objectToSend.put(LiteralConstants.AUTH_TOKEN, infiAuthToken);
 
 			LMDataAccessObject dataAccessObject = new LMDataAccessObject();
 			String lQuery = "insert into service_invoice_notification(billing_cycle_id, url, input, status, `action`,`is_esign_done`) values (?,?,?,?,?,?)";
@@ -185,7 +186,7 @@ public class ServiceInvoiceCreation {
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	private void serviceInvoiceNotificationInsert(LMDataAccessObject dataAccessObject, String query,
 			int pBillingCycleId, JSONObject objectToSend, String pConsigneePostId) throws Exception {
-		String lPaymentMode = "RAIL";
+		String lPaymentMode = WorkflowConstants.RAIL;
 		String lRequestType = "INVOICE";
 		String lClientId = "Fulfilment";
 		Long lTimeStamp = new Date().getTime();
@@ -194,22 +195,22 @@ public class ServiceInvoiceCreation {
 		lCheckSumInputString.append(lPaymentMode);
 		lCheckSumInputString.append(lRequestType);
 		lCheckSumInputString.append(lClientId);
-		lCheckSumInputString.append(ConfigReader.getProperty("paymentSystemInvoicePushcheckSumConstant"));
+		lCheckSumInputString.append(ConfigReader.getProperty(LiteralConstants.PAYMENT_SYSTEM_INVOICE_PUSH_CHECKSUM_CONSTANT));
 		lCheckSumInputString.append(lTimeStamp.toString());
 		lCheckSumInputString.append(pConsigneePostId);
 		lCheckSumInputString.append(pBillingCycleId);
 
 		String checkSum = EncryptionUtility.paymentCheckSumLogic(lCheckSumInputString.toString());
 
-		objectToSend.put("REQUEST_TYPE", lRequestType);
+		objectToSend.put(LiteralConstants.REQUEST_TYPE, lRequestType);
 		objectToSend.put("PAYMENT_MODE", lPaymentMode);
 		objectToSend.put("USER_ID", pConsigneePostId);
-		objectToSend.put("TIMESTAMP", lTimeStamp.toString());
-		objectToSend.put("CHECKSUM", checkSum);
+		objectToSend.put(LiteralConstants.TIMESTAMP, lTimeStamp.toString());
+		objectToSend.put(LiteralConstants.CHECKSUM, checkSum);
 		objectToSend.put("GEM_UID", String.valueOf(pBillingCycleId));
-		objectToSend.put("CLIENT_ID", lClientId);
+		objectToSend.put(LiteralConstants.CLIENT_ID, lClientId);
 
-		String paymentURL = ConfigReader.getProperty("paymentSystemInvoicePushURL");
+		String paymentURL = ConfigReader.getProperty(LiteralConstants.PAYMENT_SYSTEM_INVOICE_PUSH_URL);
 		List lQueryParam = new ArrayList<>();
 		lQueryParam.add(pBillingCycleId);
 		lQueryParam.add(paymentURL);

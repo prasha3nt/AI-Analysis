@@ -14,12 +14,15 @@ import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
+
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.QueryHelper;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -42,27 +45,27 @@ public class OrderRejected implements IWorkflowEvent{
 		try{
 				Order lOrder = (Order) pEntity;
 				JSONObject lJsonInfiRequest=new JSONObject();
-				lJsonInfiRequest.put("contract_number", lOrder.getContract().getNumber());
-				lJsonInfiRequest.put("reason", lOrder.getRejectionReason());
+				lJsonInfiRequest.put(LiteralConstants.CONTRACT_NUMBER, lOrder.getContract().getNumber());
+				lJsonInfiRequest.put(WorkflowConstants.REASON, lOrder.getRejectionReason());
 				JSONObject lJsonOrderRejected = new JSONObject();
-				String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
-				lJsonOrderRejected.put("auth_token", infiAuthToken);
-				lJsonOrderRejected.put("payload", lJsonInfiRequest);
+				String infiAuthToken = ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN);
+				lJsonOrderRejected.put(LiteralConstants.AUTH_TOKEN, infiAuthToken);
+				lJsonOrderRejected.put(WorkflowConstants.PAYLOAD, lJsonInfiRequest);
 				
 				if(logger.isDebugEnabled())
 					logger.debug("Infibeam JSON for order rejection" + lJsonInfiRequest);
 				
-				String infiOrderRejectedURL = ConfigReader.getProperty("infiOrderRejectedURL");
+				String infiOrderRejectedURL = ConfigReader.getProperty(LiteralConstants.INFI_ORDER_REJECTED_URL);
 				
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				
-				String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+				String queryInsertOrderNotification = QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION);
 				List queryParams = new ArrayList<String>();
 				queryParams.add(lOrder.getNumber());
 				queryParams.add(infiOrderRejectedURL);
 				queryParams.add(lJsonOrderRejected.toString());
 				queryParams.add("");
-				queryParams.add("NEW");
+				queryParams.add(WorkflowConstants.NEW);
 				queryParams.add("orderReject");
 				
 				int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams);

@@ -21,6 +21,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.tools.WorkflowConstants;
 import com.sun.jersey.api.client.Client;
 import com.sun.jersey.api.client.ClientResponse;
@@ -91,7 +92,7 @@ public class WebServiceUtil {
 			try {
 				lJsonMetaObject.put(WorkflowConstants.RESULT, "failure");
 				lJsonMetaObject.put(WorkflowConstants.RESPONSE_MESSAGE, "MalformedURLException" + e.getMessage());
-				lJsonObject.put("meta",lJsonMetaObject);
+				lJsonObject.put(LiteralConstants.META,lJsonMetaObject);
 			} catch (JSONException e1) {
 				
 			}
@@ -102,7 +103,7 @@ public class WebServiceUtil {
 			try {
 				lJsonMetaObject.put(WorkflowConstants.RESULT, "FAILURE");
 				lJsonMetaObject.put(WorkflowConstants.RESPONSE_MESSAGE, "IOException" + e.getMessage());
-				lJsonObject.put("meta",lJsonMetaObject);
+				lJsonObject.put(LiteralConstants.META,lJsonMetaObject);
 			} catch (JSONException e1) {
 				
 			}
@@ -113,7 +114,7 @@ public class WebServiceUtil {
 			try {
 				lJsonMetaObject.put(WorkflowConstants.RESULT, "FAILURE");
 				lJsonMetaObject.put(WorkflowConstants.RESPONSE_MESSAGE, "Exception" + e.getMessage());
-				lJsonObject.put("meta",lJsonMetaObject);
+				lJsonObject.put(LiteralConstants.META,lJsonMetaObject);
 			} catch (JSONException e1) {
 				
 			}

@@ -30,6 +30,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
 import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
@@ -100,9 +101,9 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add(WorkflowConstants.PENDING_1);
 		lQueryParam.add("New");
-		String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
-		String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
-		String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
+		String lClientId = ConfigReader.getProperty(LiteralConstants.PAYMENT_GATEWAY_CLIENT_ID);
+		String lClientToken = ConfigReader.getProperty(LiteralConstants.PAYMENT_GATEWAY_CLIENT_TOKEN);
+		String lUrlPaymentStatus = ConfigReader.getProperty(LiteralConstants.PAYMENT_GATEWAY_STATUSAPI_URL);
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
@@ -140,29 +141,29 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		BigDecimal lTransactionCharge = null;
 		String lPaymentStatus = "";
 		String lOrderId = "";
-		SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-yyyy");
+		SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat(LiteralConstants.DATE_PATTERN);
 		String lRequestDate = "";
 		JSONObject lJsonData = null;
 		String lPaymentResponse = "";
 		JSONObject lResponse = new JSONObject();
 		try {
-			if (pRow.get("BANK_TRANSACTION_ID") != null) {
-				lBankTransactionId = pRow.get("BANK_TRANSACTION_ID").toString();
+			if (pRow.get(LiteralConstants.BANK_TRANSACTION_ID) != null) {
+				lBankTransactionId = pRow.get(LiteralConstants.BANK_TRANSACTION_ID).toString();
 			}
 			if (pRow.get(WorkflowConstants.PAYMNET_ID) != null) {
 				lPaymentId = pRow.get(WorkflowConstants.PAYMNET_ID).toString();
 			}
-			if (pRow.get("BILL_NUMBER") != null) {
-				lBillNumber = pRow.get("BILL_NUMBER").toString();
+			if (pRow.get(LiteralConstants.BILL_NUMBER_UPPERCASE) != null) {
+				lBillNumber = pRow.get(LiteralConstants.BILL_NUMBER_UPPERCASE).toString();
 			}
 
-			lTransactionCharge = new BigDecimal(pRow.get("AMOUNT").toString());
-			if (pRow.get("TRANSACTION_DATE") != null) {
-				Date lDateTransactionDate = (Date) pRow.get("TRANSACTION_DATE");
+			lTransactionCharge = new BigDecimal(pRow.get(LiteralConstants.AMOUNT_UPPERCASE).toString());
+			if (pRow.get(LiteralConstants.TRANSACTION_DATE_1) != null) {
+				Date lDateTransactionDate = (Date) pRow.get(LiteralConstants.TRANSACTION_DATE_1);
 				lStrTransactionDate = lTransactionDateFormat.format(lDateTransactionDate);
 			}
-			lOrderId = pRow.get("CONTRACT_NUMBER").toString();
-			lPaymentStatus = pRow.get("TRANSACTION_STATUS").toString();
+			lOrderId = pRow.get(WorkflowConstants.DB_CONTACT_NUMBER_1).toString();
+			lPaymentStatus = pRow.get(LiteralConstants.TRANSACTION_STATUS).toString();
 			if (lPaymentStatus.equalsIgnoreCase(WorkflowConstants.PENDING_1) || lPaymentStatus.equalsIgnoreCase("New")) {
 				lBankTransactionId = "";
 			}
@@ -171,17 +172,17 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			String lAuthenticationToken = this.getAuthenticationToken(lPaymentId, lClientId, lBankTransactionId,
 					lOrderId, lStrTransactionDate, lRequestDate, lBillNumber, lTransactionCharge, lClientToken);
 			lJsonData = JSONUtility.getEmptyJSONObject();
-			lJsonData.put("client_id", lClientId);
-			lJsonData.put("bank_transaction_id", lBankTransactionId);
-			lJsonData.put("order_id", lOrderId);
-			lJsonData.put("transaction_date", lStrTransactionDate);
+			lJsonData.put(LiteralConstants.CLIENT_ID_1, lClientId);
+			lJsonData.put(LiteralConstants.BANK_TRANSACTION_ID_LOWERCASE, lBankTransactionId);
+			lJsonData.put(LiteralConstants.ORDER_ID, lOrderId);
+			lJsonData.put(LiteralConstants.TRANSACTION_DATE, lStrTransactionDate);
 
-			lJsonData.put("payment_id", lPaymentId);
-			lJsonData.put("request_date", lRequestDate);
-			lJsonData.put("bill_number", lBillNumber);
-			lJsonData.put("amount", lTransactionCharge.toPlainString());
-			lJsonData.put("authentication", lAuthenticationToken);
-			lJsonData.put("transaction_type", "double_verification");
+			lJsonData.put(LiteralConstants.PAYMENT_ID, lPaymentId);
+			lJsonData.put(LiteralConstants.REQUEST_DATE_1, lRequestDate);
+			lJsonData.put(LiteralConstants.BILL_NUMBER, lBillNumber);
+			lJsonData.put(LiteralConstants.AMOUNT, lTransactionCharge.toPlainString());
+			lJsonData.put(LiteralConstants.AUTHENTICATION, lAuthenticationToken);
+			lJsonData.put(LiteralConstants.TRANSACTION_TYPE, "double_verification");
 			LoggerUtility.printDebugLog(LOGGER, "Payment transaction Status request %s", lJsonData.toString());
 			lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lJsonData.toString(),
 					WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
@@ -208,12 +209,12 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 	public boolean checkAuthenticationToken(JSONObject paymentData) {
 		boolean lIsDataAuthenticated = false;
 		try {
-			String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
+			String lClientToken = ConfigReader.getProperty(LiteralConstants.PAYMENT_GATEWAY_CLIENT_TOKEN);
 			String lBankReferenceId;
 			lBankReferenceId = paymentData.getString("order_bank_ref_no");
 			String lOrderId = paymentData.getString("order_no");
 			String lAmount = paymentData.getString("order_amt");
-			String lResponseAuthenticationToken = paymentData.getString("authentication");
+			String lResponseAuthenticationToken = paymentData.getString(LiteralConstants.AUTHENTICATION);
 			String lSellerPTransId = paymentData.getString("seller_p_trans_id");
 			String lBillNumber = paymentData.getString("order_bill_number");
 
@@ -265,9 +266,9 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			String lGemReceiptNumber = "";
 			lTransactionManager.begin();
 
-			if (lJsonResponse.has("response_code") && lJsonResponse.has("response_status")) {
-				if (lJsonResponse.getString("response_code").equalsIgnoreCase("401")
-						&& lJsonResponse.getString("response_status").equalsIgnoreCase("Error")) {
+			if (lJsonResponse.has(LiteralConstants.RESPONSE_CODE) && lJsonResponse.has(LiteralConstants.RESPONSE_STATUS)) {
+				if (lJsonResponse.getString(LiteralConstants.RESPONSE_CODE).equalsIgnoreCase("401")
+						&& lJsonResponse.getString(LiteralConstants.RESPONSE_STATUS).equalsIgnoreCase("Error")) {
 					int result = this.updatePaymentDoubleVerificationStatus("", pRequest, lJsonResponse, WorkflowConstants.FAILURE_2,
 							pPaymentId, lGemReceiptNumber);
 					if (result == 0) {
@@ -275,7 +276,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 					}
 					IOrderService lIOrderService = new OrderServiceImpl();
 					Order lOrder = lIOrderService.getOrder(pOrderid);
-					lOrder.setWfAction("paymentFailed");
+					lOrder.setWfAction(WfActionConstants.paymentFailed);
 					lOrder.setPaymentId(pPaymentId);
 					lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
 					lResponse.put(LiteralConstants.PAYMENT_STATUS, WorkflowConstants.FAILURE_2);
@@ -287,23 +288,23 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 				String lBankReferenceId = lJsonResponse.getString("order_bank_ref_no");
 				String lOrderId = lJsonResponse.getString("order_no");
 				String lAmount = lJsonResponse.getString("order_amt");
-				String lOrderStatus = lJsonResponse.getString("order_status");
+				String lOrderStatus = lJsonResponse.getString(WorkflowConstants.ORDER_STATUS);
 				String lBillNumber = lJsonResponse.getString("order_bill_number");
 
 				JSONObject mailDetails = new JSONObject();
-				mailDetails.put("order_number", lOrderId);
-				mailDetails.put("contract_number", lOrderId);
-				mailDetails.put("reference_number", lBankReferenceId);
-				mailDetails.put("gem_reference_number", lBillNumber);
-				mailDetails.put("payment_date", pRequest.getString("transaction_date"));
-				mailDetails.put("amount_in_inr", lAmount);
+				mailDetails.put(WorkflowConstants.ORDER_NUMBER, lOrderId);
+				mailDetails.put(LiteralConstants.CONTRACT_NUMBER, lOrderId);
+				mailDetails.put(WorkflowConstants.REFERENCE_NUMBER, lBankReferenceId);
+				mailDetails.put(LiteralConstants.GEM_REFERENCE_NUMBER, lBillNumber);
+				mailDetails.put(LiteralConstants.PAYMENT_DATE, pRequest.getString(LiteralConstants.TRANSACTION_DATE));
+				mailDetails.put(WorkflowConstants.AMOUNT_IN_INR, lAmount);
 
 				if (this.checkAuthenticationToken(lJsonResponse)) {
 					IRevenueService lIRevenueService = new RevenueServiceImpl();
 					IOrderService lIOrderService = new OrderServiceImpl();
 					Order lOrder = lIOrderService.getOrder(lOrderId);
 					String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
-					if (lOrderStatus.equalsIgnoreCase("Success")) {
+					if (lOrderStatus.equalsIgnoreCase(LiteralConstants.SUCCESS)) {
 						int lReceiptNumber = lIOrderService.getOrderPaymentReceiptNumber();
 						Calendar now = Calendar.getInstance();
 						int year = now.get(Calendar.YEAR);
@@ -316,9 +317,9 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 						}
 						lOrder.setPaymentId(pPaymentId);
 						lOrder.setPaymentTransactionCharge(new BigDecimal(lAmount));
-						lOrder.setWfAction("paymentSuccessful");
+						lOrder.setWfAction(WfActionConstants.paymentSuccessful);
 						lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
-						lResponse.put(LiteralConstants.PAYMENT_STATUS, "Success");
+						lResponse.put(LiteralConstants.PAYMENT_STATUS, LiteralConstants.SUCCESS);
 						if (!JSONUtility.isSuccessResponse(lResponse)) {
 							throw new SystemException(LiteralConstants.UPDATE_ORDER_PAYMENT_STATUS_EXCEPTION);
 						}
@@ -330,7 +331,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 						if (result == 0) {
 							throw new SystemException(LiteralConstants.UPDATE_ORDER_PAYMENT_STATUS_EXCEPTION);
 						}
-						lOrder.setWfAction("paymentFailed");
+						lOrder.setWfAction(WfActionConstants.paymentFailed);
 						lOrder.setPaymentId(pPaymentId);
 						lResponse = lIOrderService.updateOrderPaymentStatus(lOrder);
 						lResponse.put(LiteralConstants.PAYMENT_STATUS, WorkflowConstants.FAILURE_2);
@@ -382,7 +383,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lCountQuery, lInputParamas);
 			if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
-				totalNoOfRecords = Integer.valueOf(lDataList.get(0).get("totalNoOfRecords").toString());
+				totalNoOfRecords = Integer.valueOf(lDataList.get(0).get(WorkflowConstants.TOTAL_NO_OF_RECORDS).toString());
 			}
 		} catch (SystemException e) {
 			LOGGER.fatal(String.format("Error in checkCronStatus %s", e));

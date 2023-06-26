@@ -21,6 +21,7 @@ import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.service.OrderServiceImpl;
+import com.idal.gem.tools.WorkflowConstants;
 
 /**
  * 
@@ -57,7 +58,7 @@ public class ShipmentPaid implements IWorkflowEvent{
 					{
 						if(!lShipment.getNumber().equals(lCurrentShipment.getNumber()))
 						{
-							if(!lShipment.getWfStage().equals("ShipmentPaid") )
+							if(!lShipment.getWfStage().equals(WorkflowConstants.GEMSHIPMENT_STAGE_SHIPMENTPAID) )
 							{
 								isOrderPaid = false;
 							}

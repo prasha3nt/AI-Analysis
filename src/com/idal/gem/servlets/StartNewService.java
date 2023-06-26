@@ -27,6 +27,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderItem;
@@ -103,14 +104,14 @@ public class StartNewService extends HttpServlet {
 			queryParams.add("services");
 			queryParams.add(WorkflowConstants.VERSION_2_0);
 			queryParams.add("N");
-			queryParams.add("true");
+			queryParams.add(LiteralConstants.BOOLEAN_TRUE);
 			queryParams.add(WorkflowConstants.GEMORDER_STAGE_ORDER_ACCEPTED);
 			queryParams.add(WorkflowConstants.GEMORDER_STAGE_ORDER_ACCEPTED);
 
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery.toString(), queryParams);
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for (HashMap<String, Object> lDataMap : lDataList) {
-					Order lOrder = lOrderService.getOrder(lDataMap.get("contract_number").toString());
+					Order lOrder = lOrderService.getOrder(lDataMap.get(LiteralConstants.CONTRACT_NUMBER).toString());
 					List<Consignee> lConsignee = lOrder.getConsignees();
 					for (Consignee consigneeRow : lConsignee) {
 						Shipment lParentShipment = consigneeRow.getParentShipment();
@@ -126,9 +127,9 @@ public class StartNewService extends HttpServlet {
 							}
 							if (lOrder.getServiceStartDate() != null && lOrder.getContract().getEnd_date() != null) {
 								Date lServiceStartDate = StringUtils.getDateFromString(
-										StringUtils.getDateAsString(lOrder.getServiceStartDate()), "yyyy-MM-dd");
+										StringUtils.getDateAsString(lOrder.getServiceStartDate()), WorkflowConstants.DATE_FORMAT_1);
 								Date lContractEndDate = StringUtils.getDateFromString(
-										StringUtils.getDateAsString(lOrder.getContract().getEnd_date()), "yyyy-MM-dd");
+										StringUtils.getDateAsString(lOrder.getContract().getEnd_date()), WorkflowConstants.DATE_FORMAT_1);
 
 								if (lServiceStartDate.before(lContractEndDate)
 										|| lServiceStartDate.equals(lContractEndDate)) {
@@ -182,8 +183,8 @@ public class StartNewService extends HttpServlet {
 
 									JSONObject lResponse = lOrderService.createServiceBillingCycle(lBillingCycle);
 									int billingCycleId = 0;
-									if (lResponse.has("billing_cycle_id")) {
-										billingCycleId = lResponse.getInt("billing_cycle_id");
+									if (lResponse.has(WorkflowConstants.BILLING_CYCLE_ID)) {
+										billingCycleId = lResponse.getInt(WorkflowConstants.BILLING_CYCLE_ID);
 										if (lResponse.has(WorkflowConstants.RESPONSE_CODE)) {
 											String responseCode = lResponse.getString(WorkflowConstants.RESPONSE_CODE);
 											if (!responseCode.equals(WorkflowConstants.SUCCESS)) {
@@ -224,8 +225,8 @@ public class StartNewService extends HttpServlet {
 
 									JSONObject lResponseAggregate = lOrderService.createAggregateCycle(aggregateCycle);
 									int aggregareCycleId = 0;
-									if (lResponseAggregate.has("aggregate_cycle_id")) {
-										aggregareCycleId = lResponseAggregate.getInt("aggregate_cycle_id");
+									if (lResponseAggregate.has(WorkflowConstants.AGGREGATE_CYCLE_ID)) {
+										aggregareCycleId = lResponseAggregate.getInt(WorkflowConstants.AGGREGATE_CYCLE_ID);
 										if (lResponseAggregate.has(WorkflowConstants.RESPONSE_CODE)) {
 											String responseCode = lResponseAggregate
 													.getString(WorkflowConstants.RESPONSE_CODE);

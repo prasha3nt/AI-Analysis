@@ -125,7 +125,7 @@ public class ServiceLogVerificationStatus extends HttpServlet {
 			List<HashMap<String, Object>> lCurrentBillingData = lmDataAccessObject.fetchValues(lCurrentBillingQuery, lCurrentBillingInputParam);
 			if (StringUtils.isNotEmpty(lCurrentBillingData)) {
 				for (HashMap<String, Object> lDataRow : lCurrentBillingData) {
-					String lBillingCycleId = lDataRow.get("billing_cycle_id").toString();
+					String lBillingCycleId = lDataRow.get(WorkflowConstants.BILLING_CYCLE_ID).toString();
 					String lUpdateBillingQuery = "update service_billing_cycle set wf_stage = ?, wf_status = ?, wf_action = ?, stage_caption = ?, status_caption = ? where billing_cycle_id = ?";
 					List<String> lUpdateBillingInputParam = new ArrayList<>();
 					lUpdateBillingInputParam.add(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_WAITING_TO_GENERATE_INVOICE);

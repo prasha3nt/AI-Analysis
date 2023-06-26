@@ -100,14 +100,14 @@ public class EpbgService {
 			if (pInput != null) {
 				EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
 				JSONObject inputObject = new JSONObject(pInput);
-				String orgId = inputObject.getString("organization_id");
+				String orgId = inputObject.getString(LiteralConstants.ORGANIZATION_ID);
 				lResponse = epbgServiceImpl.getChallanByOrgId(orgId);
 			}
 		} catch (JSONException jsonException1) {
 			LOGGER.fatal("Exception in getChallanByOrganizationId : ", jsonException1);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 			} catch (JSONException jsonException2) {
 				LOGGER.fatal("Exception in getChallanByOrganizationId : while parsing the failure response : ",
 						jsonException2);
@@ -125,14 +125,14 @@ public class EpbgService {
 			if (pInput != null) {
 				EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
 				JSONObject inputObject = new JSONObject(pInput);
-				String orgId = inputObject.getString("organization_id");
+				String orgId = inputObject.getString(LiteralConstants.ORGANIZATION_ID);
 				lResponse = epbgServiceImpl.getLedgerDetailsOfSeller(orgId);
 			}
 		} catch (JSONException jsonException1) {
 			LOGGER.fatal("Exception in getLedgerDetailsOfSeller : ", jsonException1);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 			} catch (JSONException jsonException2) {
 				LOGGER.fatal("Exception in getLedgerDetailsOfSeller : while parsing the failure response : ",
 						jsonException2);
@@ -144,7 +144,7 @@ public class EpbgService {
 	@GET
 	@Produces("application/pdf")
 	@Path("/epbgpdf/{organizationId}")
-	public Response getEpbgPdf(@PathParam("organizationId") String pOrganizationId) {
+	public Response getEpbgPdf(@PathParam(LiteralConstants.ORGANIZATION_ID_1) String pOrganizationId) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgPdf with value : %s", pOrganizationId);
 
 		try {
@@ -160,7 +160,7 @@ public class EpbgService {
 	@GET
 	@Produces("application/pdf")
 	@Path("/epbgchallanpdf/{challanNumber}")
-	public Response getEpbgChallanPdf(@PathParam("challanNumber") final String pChallanNumber) {
+	public Response getEpbgChallanPdf(@PathParam(LiteralConstants.CHALLAN_NUMBER_1) final String pChallanNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgChallanPdf : challanNumber : %s", pChallanNumber);
 
 		try {
@@ -182,8 +182,8 @@ public class EpbgService {
 		if (StringUtils.isNotBlank(pChallanDetails)) {
 			try {
 				JSONObject lJsonObject = new JSONObject(pChallanDetails);
-				String lChallanNumber = lJsonObject.getString("challan_number");
-				String lState = lJsonObject.getString("state");
+				String lChallanNumber = lJsonObject.getString(LiteralConstants.CHALLAN_NUMBER);
+				String lState = lJsonObject.getString(WorkflowConstants.STATE);
 				IEpbgService lEpbgService = new EpbgServiceImpl();
 				lResponse = lEpbgService.getTaxPercentageByChallan(lChallanNumber, lState);
 			} catch (Exception e1) {
@@ -297,7 +297,7 @@ public class EpbgService {
 	@GET
 	@Produces({ "application/pdf", "image/jpeg", "image/ief", "image/png", "image/jpg" })
 	@Path("/epbgTdsCertificate/{challanNumber}")
-	public Response getEpbgTdsCertificate(@PathParam("challanNumber") final String pChallanNumber) {
+	public Response getEpbgTdsCertificate(@PathParam(LiteralConstants.CHALLAN_NUMBER_1) final String pChallanNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgTdsCertificate : %s", pChallanNumber);
 		final IEpbgService lEpbgService = new EpbgServiceImpl();
 		return lEpbgService.getEpbgTdsCertificate(pChallanNumber);

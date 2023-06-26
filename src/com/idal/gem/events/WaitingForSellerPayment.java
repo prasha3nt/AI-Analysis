@@ -17,6 +17,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
@@ -56,22 +57,22 @@ public class WaitingForSellerPayment implements IWorkflowEvent {
 		try {
 			JSONObject payload = new JSONObject();
 			payload.put(WorkflowConstants.DB_CONTRACT_NUMBER, contractNumber);
-			payload.put("cancellation_response", "rejected");
-			payload.put("reason", reason);
+			payload.put(LiteralConstants.CANCELLATION_RESPONSE, LiteralConstants.REJECTED);
+			payload.put(WorkflowConstants.REASON, reason);
 
 			inputJSON.put(WorkflowConstants.PAYLOAD, payload);
-			inputJSON.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
+			inputJSON.put(LiteralConstants.AUTH_TOKEN, ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN));
 
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			String url = ConfigReader.getProperty("infi_url_seller_response_on_order_cancellation");
+			String url = ConfigReader.getProperty(LiteralConstants.INFI_URL_ORDER_CANCELLATION);
 
-			String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+			String queryInsertOrderNotification = QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION);
 			List<String> queryParams = new ArrayList<String>();
 			queryParams.add(inputJSON.getJSONObject(WorkflowConstants.PAYLOAD).getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 			queryParams.add(url);
 			queryParams.add(inputJSON.toString());
 			queryParams.add("");
-			queryParams.add("NEW");
+			queryParams.add(WorkflowConstants.NEW);
 			queryParams.add("SellerResponseOnOrderCancellation");
 
 			int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams);
@@ -94,21 +95,21 @@ public class WaitingForSellerPayment implements IWorkflowEvent {
 		try {
 			JSONObject lJsonInfiRequest = new JSONObject();
 			lJsonInfiRequest.put(WorkflowConstants.DB_CONTRACT_NUMBER, lOrder.getContract().getNumber());
-			lJsonInfiRequest.put("acceptance_date", StringUtils.getDateAsString(new Date()));
+			lJsonInfiRequest.put(LiteralConstants.ACCEPTANCE_DATE, StringUtils.getDateAsString(new Date()));
 			JSONObject lJsonOrderAcceptance = new JSONObject();
-			String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
-			lJsonOrderAcceptance.put("auth_token", infiAuthToken);
+			String infiAuthToken = ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN);
+			lJsonOrderAcceptance.put(LiteralConstants.AUTH_TOKEN, infiAuthToken);
 			lJsonOrderAcceptance.put(WorkflowConstants.PAYLOAD, lJsonInfiRequest);
-			String infiOrderAcceptedURL = ConfigReader.getProperty("infiOrderAcceptedURL");
+			String infiOrderAcceptedURL = ConfigReader.getProperty(LiteralConstants.INFI_ORDER_ACCEPTED_URL);
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			
-			String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+			String queryInsertOrderNotification = QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION);
 			List<String> queryParams = new ArrayList<>();
 			queryParams.add(lOrder.getNumber());
 			queryParams.add(infiOrderAcceptedURL);
 			queryParams.add(lJsonOrderAcceptance.toString());
 			queryParams.add("");
-			queryParams.add("NEW");
+			queryParams.add(WorkflowConstants.NEW);
 			queryParams.add("orderAccept");
 			int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams);
 			if (rowInsert != 1)

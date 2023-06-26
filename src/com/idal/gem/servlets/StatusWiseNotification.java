@@ -52,7 +52,7 @@ public class StatusWiseNotification extends HttpServlet {
 		String fetch = "getAll";
 		if (request.getParameter(WorkflowConstants.FETCH) != null &&  !request.getParameter(WorkflowConstants.FETCH).equals(""))
 			fetch = request.getParameter(WorkflowConstants.FETCH);
-		String status = "NEW";
+		String status = WorkflowConstants.NEW;
 		if (request.getParameter(WorkflowConstants.STATUS) != null &&  !request.getParameter(WorkflowConstants.STATUS).equals(""))
 			status = request.getParameter(WorkflowConstants.STATUS);
 		PrintWriter out = response.getWriter();
@@ -94,7 +94,7 @@ public class StatusWiseNotification extends HttpServlet {
 				for (HashMap<String, Object> notificationMap : queryResult) {
 					sb.append("<tr>");
 					sb.append("<td class='max-width-shipmentNumber'>" + notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER) + LiteralConstants.TD_CLOSING_TAG);
-					sb.append("<td class='max-width-url'>" + notificationMap.get("url") + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td class='max-width-url'>" + notificationMap.get(LiteralConstants.URL) + LiteralConstants.TD_CLOSING_TAG);
 					sb.append("<td class='max-width-input'>" + notificationMap.get(WorkflowConstants.INPUT) + LiteralConstants.TD_CLOSING_TAG);
 					sb.append("<td class='max-width-input'>" + notificationMap.get(WorkflowConstants.OUTPUT) + LiteralConstants.TD_CLOSING_TAG);
 					sb.append("<td>" + notificationMap.get(WorkflowConstants.STATUS) + LiteralConstants.TD_CLOSING_TAG);
@@ -133,7 +133,7 @@ public class StatusWiseNotification extends HttpServlet {
 			if (CollectionUtils.isNotEmpty(queryResult)) {
 				for (HashMap<String, Object> notificationMap : queryResult) {
 					jsonObject.put(WorkflowConstants.SHIPMENT_NUMBER_1, notificationMap.get(WorkflowConstants.SHIPMENT_NUMBER));
-					jsonObject.put("url", notificationMap.get("url"));
+					jsonObject.put(LiteralConstants.URL, notificationMap.get(LiteralConstants.URL));
 					jsonObject.put(WorkflowConstants.INPUT, notificationMap.get(WorkflowConstants.INPUT));
 					jsonObject.put(WorkflowConstants.OUTPUT, notificationMap.get(WorkflowConstants.OUTPUT));
 					jsonObject.put(WorkflowConstants.STATUS, notificationMap.get(WorkflowConstants.STATUS));
@@ -196,7 +196,7 @@ public class StatusWiseNotification extends HttpServlet {
 		try {
 			JSONObject jsonObject = new JSONObject(request.getParameter("dataToSend"));
 			String shipmentNumber = jsonObject.getString(WorkflowConstants.SHIPMENT_NUMBER_1);
-			String url = jsonObject.getString("url");
+			String url = jsonObject.getString(LiteralConstants.URL);
 			String input = jsonObject.getString(WorkflowConstants.INPUT);
 			String output = jsonObject.getString(WorkflowConstants.OUTPUT);
 			String status = jsonObject.getString(WorkflowConstants.STATUS);

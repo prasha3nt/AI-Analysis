@@ -23,6 +23,7 @@ import com.idal.gem.exception.SystemException;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.QueryHelper;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 import com.idal.gem.tools.FileUtility;
 
@@ -55,7 +56,7 @@ public class EsignPdfFilesDeletion extends HttpServlet {
     	LoggerUtility.printDebugLog(LOGGER, "Starting Esign pdf files deletion");
 		String lStrQuery = "select id, filename, filepath, is_valid, is_deleted, error_msg, try_count FROM esign_pdf_validation_history WHERE `is_valid` = 0 AND is_deleted = 0 order by id desc";
 		final LMDataAccessObject lDataAccessObj = new LMDataAccessObject();
-		final String lNasStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+		final String lNasStoreBasePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 		final String lUnsignedPdfStoreBasePath = ConfigReader.getProperty("UNSIGNED_PDF_STORE_PATH");
 		try {
 			final List<String> lQueryParam = new ArrayList<>();
@@ -65,7 +66,7 @@ public class EsignPdfFilesDeletion extends HttpServlet {
 				String lFileName = lResultRow.get("filename").toString();
 				String lFileRelPath = lResultRow.get("filepath").toString();
 				int lId = Integer.parseInt(lResultRow.get("id").toString());
-				int lTryCount =  Integer.parseInt(lResultRow.get("try_count").toString());
+				int lTryCount =  Integer.parseInt(lResultRow.get(LiteralConstants.TRY_COUNT).toString());
 				String lIsDeleted = lResultRow.get("is_deleted").toString();
 				String lExceptionMsg = lResultRow.get("error_msg").toString(); 
 				final String lNasStorePathStr = lNasStoreBasePath + lFileRelPath + lFileName;

@@ -58,7 +58,7 @@ import com.sun.jersey.api.client.ClientResponse.Status;
 public class EsignServiceImpl implements IEsignService {
 	private static final Logger LOGGER = LogManager.getLogger(EsignServiceImpl.class.getName());
 
-	private static final String FMT_SECRET_KEY = ConfigReader.getProperty("FMT_SECRET_KEY");
+	private static final String FMT_SECRET_KEY = ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY);
 	private static final String ESIGN_AUTH_TOKEN = ConfigReader.getProperty("eSignFMTAuthToken");
 
 	@Override
@@ -68,7 +68,7 @@ public class EsignServiceImpl implements IEsignService {
 		try {
 			final JSONObject lInputJson = new JSONObject(pRequest);
 			final String lEditInvoice = lInputJson.optString("editInvoice", "N");
-			final boolean isOldService = lInputJson.getBoolean("isOldService");
+			final boolean isOldService = lInputJson.getBoolean(LiteralConstants.IS_OLD_SERVICE);
 			final Long lTimeStamp = new Date().getTime();
 			final String lShipmentNumber = lInputJson.getString(LiteralConstants.TRANSACTIONID);
 			final String lUserTicket = lInputJson.optString("userToken");
@@ -92,8 +92,8 @@ public class EsignServiceImpl implements IEsignService {
 				List<List> lInpurParamsBatchList = new ArrayList<>();
 				for (final HashMap<String, Object> lResultRow : lQueryResult) {
 					final List<String> lInputParam = new ArrayList<>();
-					lTransactionId = lResultRow.get("transaction_id").toString();
-					lRequestId = lResultRow.get("request_id").toString();
+					lTransactionId = lResultRow.get(LiteralConstants.TRANSACTION_ID).toString();
+					lRequestId = lResultRow.get(LiteralConstants.REQUEST_ID).toString();
 					lInputParam.add(LiteralConstants.REGENRATED);
 					lInputParam.add(lTransactionId);
 					lInputParam.add(lRequestId);
@@ -120,7 +120,7 @@ public class EsignServiceImpl implements IEsignService {
 				lNasPdfStorePath = ConfigReader.getProperty("nasServiceInvoiceFilePath");
 			} else {
 				lPdfStorePath = ConfigReader.getProperty("pdfstorepath");
-				lNasPdfStorePath = ConfigReader.getProperty("naspdfstorepath");
+				lNasPdfStorePath = ConfigReader.getProperty(LiteralConstants.NAS_PDF_STORE_PATH);
 				lShipmentQuery = QueryHelper.getQueryByName("select_shipment_by_shipment_number");
 			}
 
@@ -135,12 +135,12 @@ public class EsignServiceImpl implements IEsignService {
 					LiteralConstants.ESIGN);
 			final String lEsignResponseURL = this.generateResponseUrl(lShipmentNumber, lTimeStamp.toString(),
 					String.valueOf(lCount), String.valueOf(isOldService), lSignatureMethod, lIsSystemTriggered);
-			lInputJson.put("documentList", lDocumentList);
+			lInputJson.put(LiteralConstants.DOCUMENT_LIST, lDocumentList);
 			lInputJson.put("esignResponseUrl", lEsignResponseURL);
 			if("DSC".equalsIgnoreCase(lSignatureMethod) && lIsSystemTriggered) { //GEMFMT-2047 for DSC // Adding AND condition as part of GEMFMT-2204 
-				lInputJson.put("userTicket", lUserTicket);
+				lInputJson.put(LiteralConstants.USER_TICKET, lUserTicket);
 			}else {
-				lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());	
+				lInputJson.put(LiteralConstants.USER_TICKET, new OrderServiceImpl().getUserTicket());	
 			}
 			lInputJson.put(LiteralConstants.SIGNATURE_METHOD, lSignatureMethod);
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
@@ -182,20 +182,20 @@ public class EsignServiceImpl implements IEsignService {
 		
 		LoggerUtility.printDebugLog(LOGGER, "Entering getDocumentList pDataList:: %s pShipmentNumber:: %s ", pDataList.toString(), pShipmentNumber);
 
-		final String lNasStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+		final String lNasStoreBasePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 		final String lFileStoreBasePath = ConfigReader.getProperty("FILE_STORE_BASE_PATH");
 		final String lUnsignedPdfStorePath = ConfigReader.getProperty("UNSIGNED_PDF_STORE_PATH");
 
 		final JSONArray lDocumentList = new JSONArray();
 		for (final HashMap<String, Object> lResultRow : pDataList) {
-			final String lInvoiceDate = lResultRow.get("invoiceDate").toString();
+			final String lInvoiceDate = lResultRow.get(WorkflowConstants.INVOICE_DATE).toString();
 			final JSONObject lInvoiceDocument = this.getInvoiceDocumentJSONObj(lInvoiceDate, pShipmentNumber,
 					lNasStoreBasePath, pNasPdfStorePath, pPdfStorePath, lFileStoreBasePath, lUnsignedPdfStorePath,
 					pResponse);
 
 			lDocumentList.put(lInvoiceDocument);
 			if ("N".equalsIgnoreCase(pEditInvoice)) {
-				final String lSellerTaxInvoicePath = lResultRow.get("seller_invoice_document_path").toString();
+				final String lSellerTaxInvoicePath = lResultRow.get(LiteralConstants.SELLER_INVOICE_DOCUMENT_PATH).toString();
 				final JSONObject lSellerTaxInvoiceObj = this.getSellerTaxInvoiceJSONObj(lSellerTaxInvoicePath,
 						lFileStoreBasePath, lNasStoreBasePath, lUnsignedPdfStorePath, pResponse);
 				lSellerTaxInvoiceObj.put("docId", lResultRow.get("sellerInvoiceNo"));
@@ -213,7 +213,7 @@ public class EsignServiceImpl implements IEsignService {
 		LoggerUtility.printDebugLog(LOGGER, "Entering getSellerTaxInvoiceJSONObj pSellerTaxInvoicePath:: %s pResponse:: %s", pSellerTaxInvoicePath, pResponse.toString());
 		final File lSellerTaxInvoiceFile = new File(pSellerTaxInvoicePath);
 		if (!lSellerTaxInvoiceFile.exists()) {
-			throw new FileNotFoundException(String.format("File not found at location: %s", pSellerTaxInvoicePath));
+			throw new FileNotFoundException(String.format(LiteralConstants.FILE_NOT_FOUND, pSellerTaxInvoicePath));
 		}
 		String lDestinationPath;
 		final JSONObject lSellerTaxInvoice = new JSONObject();
@@ -270,7 +270,7 @@ public class EsignServiceImpl implements IEsignService {
 		}
 
 		if (lDestinationPath.isEmpty()) {
-			throw new FileNotFoundException(String.format("File not found at location: %s", lPdfFilePath));
+			throw new FileNotFoundException(String.format(LiteralConstants.FILE_NOT_FOUND, lPdfFilePath));
 		}
 
 		final boolean isCopied = FileUtility.copyFile(lPdfFilePath, pUnsignedPdfStorePath + lDestinationPath);
@@ -331,7 +331,7 @@ public class EsignServiceImpl implements IEsignService {
 			lRequestId = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lEncryptRequestId),
 					FMT_SECRET_KEY);
 			final String count = lRequestJson.getString("c");
-			final String lIsOldService = lRequestJson.getString("isOldService");
+			final String lIsOldService = lRequestJson.getString(LiteralConstants.IS_OLD_SERVICE);
 			final String lSignatureMethod = AESUtility.doDecrypt(
 					EncryptionUtility.doBase64Decode(lRequestJson.optString(LiteralConstants.SIGNATURE_METHOD)),
 					FMT_SECRET_KEY);
@@ -353,7 +353,7 @@ public class EsignServiceImpl implements IEsignService {
 						lResponse.toString());
 				final String lStatus = lResponse.optString(LiteralConstants.STATUS, "");
 				if (Integer.toString(LiteralConstants.ONE).equalsIgnoreCase(lStatus)) {
-					final JSONArray lDocumentList = lResponse.optJSONArray("documentList");
+					final JSONArray lDocumentList = lResponse.optJSONArray(LiteralConstants.DOCUMENT_LIST);
 					if (lDocumentList == null) {
 						throw new SystemException(
 								lResponse.optString(LiteralConstants.ERRMSG, WorkflowConstants.FAILURE));
@@ -370,7 +370,7 @@ public class EsignServiceImpl implements IEsignService {
 						lMessage = "DSC successfully done";
 						lMethod = LiteralConstants.DSC;
 					}
-					lTryCount = lRequestJson.has("try_count")? Integer.parseInt(lRequestJson.getString("try_count")) : 1;
+					lTryCount = lRequestJson.has(LiteralConstants.TRY_COUNT)? Integer.parseInt(lRequestJson.getString(LiteralConstants.TRY_COUNT)) : 1;
 					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(),
 							LiteralConstants.SUCCESS, Integer.toString(lTryCount));
 
@@ -386,7 +386,7 @@ public class EsignServiceImpl implements IEsignService {
 
 				} else if(Integer.toString(LiteralConstants.TWO).equalsIgnoreCase(lStatus)){
 					/* START changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
-					String lSignStatus =  lIsSystemTriggered ? "Pending" : LiteralConstants.FAILURE;
+					String lSignStatus =  lIsSystemTriggered ? LiteralConstants.PENDING : LiteralConstants.FAILURE;
 					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), lSignStatus, Integer.toString(lTryCount));
 					/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -446,7 +446,7 @@ public class EsignServiceImpl implements IEsignService {
 
 				final File lSignedPdfFile = new File(lSrcPath.toString());
 				if (!lSignedPdfFile.exists()) {
-					throw new SystemException(String.format("File not found at location: %s", lSrcPath.toString()));
+					throw new SystemException(String.format(LiteralConstants.FILE_NOT_FOUND, lSrcPath.toString()));
 				}
 
 				lDestPath = new StringBuilder(lNasFileStoreBasePath)
@@ -688,14 +688,14 @@ public class EsignServiceImpl implements IEsignService {
 					generateResponseUrlOrderAcceptance(lTimeStamp.toString(), lOrderNumber, lSignatureMethod));
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
 			if("DSC".equalsIgnoreCase(lSignatureMethod)) { //GEMFMT-2047 for DSC
-				lInputJson.put("userTicket", lUserTicket);
+				lInputJson.put(LiteralConstants.USER_TICKET, lUserTicket);
 			}else {
-				lInputJson.put("userTicket", new OrderServiceImpl().getUserTicket());	
+				lInputJson.put(LiteralConstants.USER_TICKET, new OrderServiceImpl().getUserTicket());	
 			}
 			
 			lInputJson.put(LiteralConstants.TRANSACTIONID, lTimeStamp.toString());
 			lInputJson.put(LiteralConstants.REQUESTID, lOrderNumber);
-			lInputJson.put("orderId", lOrderNumber);
+			lInputJson.put(LiteralConstants.ORDER_ID_1, lOrderNumber);
 			lInputJson.put(LiteralConstants.SIGNATURE_METHOD, lSignatureMethod);
 
 			final ClientResponse response = WebServiceUtil.getClientResponse(
@@ -730,7 +730,7 @@ public class EsignServiceImpl implements IEsignService {
 			final JSONObject lRequestJson = new JSONObject(pRequest);
 			final String transactionId = lRequestJson.getString(LiteralConstants.TRANSACTIONID);
 			final String requestId = lRequestJson.getString(LiteralConstants.REQUESTID);
-			final String orderId = lRequestJson.getString("orderId");
+			final String orderId = lRequestJson.getString(LiteralConstants.ORDER_ID_1);
 			final String lSignatureMethod = AESUtility.doDecrypt(
 					EncryptionUtility.doBase64Decode(lRequestJson.optString(LiteralConstants.SIGNATURE_METHOD)),
 					FMT_SECRET_KEY);
@@ -740,7 +740,7 @@ public class EsignServiceImpl implements IEsignService {
 					AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(transactionId), FMT_SECRET_KEY));
 			lInputJson.put(LiteralConstants.REQUESTID,
 					AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(requestId), FMT_SECRET_KEY));
-			lInputJson.put("orderId", AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(orderId), FMT_SECRET_KEY));
+			lInputJson.put(LiteralConstants.ORDER_ID_1, AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(orderId), FMT_SECRET_KEY));
 			lInputJson.put(LiteralConstants.IS_SELLER, true);
 
 			final ClientResponse response = WebServiceUtil.getClientResponse(
@@ -802,7 +802,7 @@ public class EsignServiceImpl implements IEsignService {
 		lInputParam.add(pOutput);
 		lInputParam.add(pRedirectionUrl);
 		lInputParam.add(pMethod);
-		lInputParam.add("Pending");
+		lInputParam.add(LiteralConstants.PENDING);
 		final int lResult = lDataAccessObj.executeUpdate(lInsertQuery, lInputParam);
 		if (lResult == 0) {
 			throw new SystemException("Exception while inserting esign logs");
@@ -845,7 +845,7 @@ public class EsignServiceImpl implements IEsignService {
 		try {
 			final JSONObject lRequestJson = new JSONObject(pRequest);
 			final String lFilepath = lRequestJson.getString("filepath");
- 			final String lNasStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+ 			final String lNasStoreBasePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 			final String lFileStoreBasePath = ConfigReader.getProperty("FILE_STORE_BASE_PATH");
 			final String lUnsignedPdfStorePath = ConfigReader.getProperty("UNSIGNED_PDF_STORE_PATH");
 			final String lEsignRequestURL = ConfigReader.getProperty("ESIGN_PDF_VALIDATION_URL");
@@ -860,7 +860,7 @@ public class EsignServiceImpl implements IEsignService {
 			lJsonArray.put(lSellerTaxInvoiceObj);
 	        final JSONObject lClientRequest = new JSONObject();
 	        lClientRequest.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
-	        lClientRequest.put("documentList", lJsonArray);
+	        lClientRequest.put(LiteralConstants.DOCUMENT_LIST, lJsonArray);
 	        
 	        final ClientResponse lClientResponse = WebServiceUtil.getClientResponse(lEsignRequestURL, lClientRequest.toString(),
 					MediaType.APPLICATION_JSON);
@@ -941,7 +941,7 @@ public class EsignServiceImpl implements IEsignService {
 		
 		if (StringUtils.isNotBlank(lShipmentNumber)) {
 			lInputJson.put(LiteralConstants.INITIATOR, LiteralConstants.MANUAL);
-			lInputJson.put("isOldService", lInputJson.optBoolean("isOldService", false));
+			lInputJson.put(LiteralConstants.IS_OLD_SERVICE, lInputJson.optBoolean(LiteralConstants.IS_OLD_SERVICE, false));
 			lResponse = this.eSignRequest(lInputJson.toString());
 		} else {
 			throw new SystemException(ErrorMessageConstants.INVALID_REQUEST);

@@ -35,6 +35,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.MinWage;
 import com.idal.gem.entities.Order;
@@ -73,7 +74,7 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 		}
 
 		String fileName = String.valueOf(pServiceBillingcycle.getBilling_cycle_id()) + ".pdf";
-		String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+		String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 		Calendar calendar = new GregorianCalendar();
 		calendar.setTime(pServiceBillingcycle.getInvoice_date());
 		String year = String.valueOf(calendar.get(Calendar.YEAR));
@@ -122,7 +123,7 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 		JSONObject templateData = new JSONObject();
 		Consignee lConsignee = null;
 		OrderItem lOrderItem = null;
-		String pattern = "dd-MM-yyyy";
+		String pattern = LiteralConstants.DATE_PATTERN;
 		SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
 		Map<String, Object> dataMap = new HashMap<String, Object>();
 		try {
@@ -146,52 +147,52 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 					break;
 				}
 			}
-			templateData.put("isCompositionScheme",
+			templateData.put(WorkflowConstants.IS_COMPOSITION_SCHEME,
 					pServiceBillingCycle.getIsCompositionScheme() != null
 							? pServiceBillingCycle.getIsCompositionScheme()
 							: false);
-			templateData.put("isUnregisteredSeller",
+			templateData.put(WorkflowConstants.IS_UNREGISTERED_SELLER,
 					pServiceBillingCycle.getIsUnregisteredSeller() != null
 							? pServiceBillingCycle.getIsUnregisteredSeller()
 							: false);
-			templateData.put("isNormalTaxPayer",
+			templateData.put(WorkflowConstants.IS_NORMAL_TAX_PAYER,
 					pServiceBillingCycle.getIsNormalTaxPayer() != null ? pServiceBillingCycle.getIsNormalTaxPayer()
 							: false);
 			if (StringUtils.isNotBlank(pServiceBillingCycle.geteInvoiceData())) {
 				JSONObject eInvoiceData = new JSONObject(pServiceBillingCycle.geteInvoiceData());
-				String lTurnOverAmount = eInvoiceData.optString("turnover", "0.0");
-				templateData.put("turnoverAmount", lTurnOverAmount);
+				String lTurnOverAmount = eInvoiceData.optString(WorkflowConstants.TURNOVER, "0.0");
+				templateData.put(WorkflowConstants.TURNOVER_AMOUNT, lTurnOverAmount);
 			} else {
-				templateData.put("turnoverAmount", "0.0");
+				templateData.put(WorkflowConstants.TURNOVER_AMOUNT, "0.0");
 			}
 			
-			templateData.put("declarationType",
+			templateData.put(WorkflowConstants.DECLARATION_TYPE,
 					StringUtils.isNotBlank(pServiceBillingCycle.getDeclarationType())
 							? pServiceBillingCycle.getDeclarationType()
 							: "");
 			// add gem logo path in invoiceTemplateJson
-			templateData.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+			templateData.put(WorkflowConstants.GEM_IMAGE_LOGO_PATH, ConfigReader.getProperty(WorkflowConstants.GEM_LOGO_PATH));
 			// add akam logo path in invoiceTemplateJson
-			templateData.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
+			templateData.put(WorkflowConstants.AKAM_LOGO_PATH, ConfigReader.getProperty(WorkflowConstants.AKAM_LOGO_PATH_1));
 			// setting empty string to any json value of billing address.
-			if (!lBillingAddress.has("building"))
-				lBillingAddress.put("building", "");
-			if (!lBillingAddress.has("flatDoorBlock"))
-				lBillingAddress.put("flatDoorBlock", "");
-			if (!lBillingAddress.has("roadStreetPost"))
-				lBillingAddress.put("roadStreetPost", "");
-			if (!lBillingAddress.has("areaLocality"))
-				lBillingAddress.put("areaLocality", "");
-			if (!lBillingAddress.has("townCityDistrict"))
-				lBillingAddress.put("townCityDistrict", "");
-			if (!lBillingAddress.has("state"))
-				lBillingAddress.put("state", "");
-			if (!lBillingAddress.has("pinCode"))
-				lBillingAddress.put("pinCode", "");
-			if (!lBillingAddress.has("emailId"))
-				lBillingAddress.put("emailId", "");
-			if (!lBillingAddress.has("mobileNo"))
-				lBillingAddress.put("mobileNo", "");
+			if (!lBillingAddress.has(WorkflowConstants.BUILDING))
+				lBillingAddress.put(WorkflowConstants.BUILDING, "");
+			if (!lBillingAddress.has(WorkflowConstants.FLAT_DOOR_BLOCK))
+				lBillingAddress.put(WorkflowConstants.FLAT_DOOR_BLOCK, "");
+			if (!lBillingAddress.has(WorkflowConstants.ROAD_STREET_POST))
+				lBillingAddress.put(WorkflowConstants.ROAD_STREET_POST, "");
+			if (!lBillingAddress.has(WorkflowConstants.AREA_LOCALITY))
+				lBillingAddress.put(WorkflowConstants.AREA_LOCALITY, "");
+			if (!lBillingAddress.has(WorkflowConstants.TOWN_CITY_DISTRICT))
+				lBillingAddress.put(WorkflowConstants.TOWN_CITY_DISTRICT, "");
+			if (!lBillingAddress.has(WorkflowConstants.STATE))
+				lBillingAddress.put(WorkflowConstants.STATE, "");
+			if (!lBillingAddress.has(WorkflowConstants.PINCODE_1))
+				lBillingAddress.put(WorkflowConstants.PINCODE_1, "");
+			if (!lBillingAddress.has(WorkflowConstants.EMAILID))
+				lBillingAddress.put(WorkflowConstants.EMAILID, "");
+			if (!lBillingAddress.has(WorkflowConstants.MOBILE_NO))
+				lBillingAddress.put(WorkflowConstants.MOBILE_NO, "");
 			if (lBillingAddress.has(WorkflowConstants.GSTIN_1))
 				lBillingAddress.put(WorkflowConstants.GSTIN_1, lBillingAddress.get(WorkflowConstants.GSTIN_1));
 			else if (lBillingAddress.has(WorkflowConstants.GSTIN_LOWERCASE))
@@ -201,36 +202,36 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 			else
 				lBillingAddress.put(WorkflowConstants.GSTIN_1, "");
 
-			templateData.put("billingAddress", lBillingAddress);
+			templateData.put(WorkflowConstants.BILLING_ADDRESS, lBillingAddress);
 			templateData.put("gemInvoiceNumber", pServiceBillingCycle.getGemInvoiceNumber());
-			templateData.put("contract_number", pOrder.getContract().getNumber());
+			templateData.put(LiteralConstants.CONTRACT_NUMBER, pOrder.getContract().getNumber());
 			templateData.put("contract_generate_date", simpleDateFormat.format(pOrder.getCreateOn()));
-			templateData.put("contract_start_date", simpleDateFormat.format(pOrder.getContract().getStart_date()));
-			templateData.put("contract_end_date", simpleDateFormat.format(pOrder.getContract().getEnd_date()));
-			templateData.put("billing_cycle_start_date",
+			templateData.put(LiteralConstants.CONTRACT_START_DATE, simpleDateFormat.format(pOrder.getContract().getStart_date()));
+			templateData.put(LiteralConstants.CONTRACT_END_DATE, simpleDateFormat.format(pOrder.getContract().getEnd_date()));
+			templateData.put(LiteralConstants.BILLING_CYCLE_START_DATE,
 					simpleDateFormat.format(pServiceBillingCycle.getBilling_cycle_start_date()));
-			templateData.put("billing_cycle_end_date",
+			templateData.put(WorkflowConstants.BILLING_CYCLE_END_DATE,
 					simpleDateFormat.format(pServiceBillingCycle.getBilling_cycle_end_date()));
-			String sellerTaxInvoiceUrl = ConfigReader.getProperty("FulfilmentBaseURL")
+			String sellerTaxInvoiceUrl = ConfigReader.getProperty(WorkflowConstants.FULFILMENT_BASE_URL)
 					+ ConfigReader.getProperty("FMT_SERVICE_SELLER_TAX_INVOICE")
 					+ pServiceBillingCycle.getEncryptedBillingCycleId();
-			templateData.put("sellerTaxInvoiceUrl", sellerTaxInvoiceUrl);
-			templateData.put("seller_invoice_document_path", pServiceBillingCycle.getSeller_invoice_document_path());
-			templateData.put("buyer", pOrder.getBuyer());
-			templateData.put("seller", pOrder.getSeller());
-			templateData.put("consignee", lConsignee);
-			templateData.put("seller_invoice_number", pServiceBillingCycle.getSeller_invoice_number());
-			templateData.put("invoice_date", simpleDateFormat.format(pServiceBillingCycle.getInvoice_date()));
-			templateData.put("title", lOrderItem.getTitle());
-			templateData.put("place_of_supply", pServiceBillingCycle.getPlaceOfSupply());
-			templateData.put("place_of_supply_state", pServiceBillingCycle.getPlaceOfSupplyState());
+			templateData.put(WorkflowConstants.SELLER_TAX_INVOICE_URL, sellerTaxInvoiceUrl);
+			templateData.put(LiteralConstants.SELLER_INVOICE_DOCUMENT_PATH, pServiceBillingCycle.getSeller_invoice_document_path());
+			templateData.put(WorkflowConstants.BUYER_LOWERCASE, pOrder.getBuyer());
+			templateData.put(WorkflowConstants.SELLER_LOWERCASE, pOrder.getSeller());
+			templateData.put(WorkflowConstants.CONSIGNEE, lConsignee);
+			templateData.put(WorkflowConstants.SELLER_INVOICE_NUMBER, pServiceBillingCycle.getSeller_invoice_number());
+			templateData.put(LiteralConstants.INVOICE_DATE, simpleDateFormat.format(pServiceBillingCycle.getInvoice_date()));
+			templateData.put(LiteralConstants.TITLE, lOrderItem.getTitle());
+			templateData.put(LiteralConstants.PLACE_OF_SUPPLY, pServiceBillingCycle.getPlaceOfSupply());
+			templateData.put(LiteralConstants.PLACE_OF_SUUPLY_STATE, pServiceBillingCycle.getPlaceOfSupplyState());
 			if (StringUtils.isNotBlank(pServiceBillingCycle.getPosGstin())) {
-				templateData.put("pos_gstin", pServiceBillingCycle.getPosGstin());
+				templateData.put(LiteralConstants.POS_GSTIN, pServiceBillingCycle.getPosGstin());
 			} else {
-				templateData.put("pos_gstin", "");
+				templateData.put(LiteralConstants.POS_GSTIN, "");
 			}
 
-			templateData.put("supply_type", pServiceBillingCycle.getSupplyType());
+			templateData.put(LiteralConstants.SUPPLY_TYPE, pServiceBillingCycle.getSupplyType());
 			templateData.put("pro_rata_value",
 					pServiceBillingCycle.getPro_rata().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 			templateData.put("pro_rata_cgst_value",
@@ -259,25 +260,25 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 				templateData.put("pro_rata_sac_code_value", "");
 			}
 
-			if (lOrderItem.getUom() != null && !lOrderItem.getUom().equalsIgnoreCase("null")) {
-				templateData.put("itemUom", lOrderItem.getUom());
+			if (lOrderItem.getUom() != null && !lOrderItem.getUom().equalsIgnoreCase(LiteralConstants.NULL)) {
+				templateData.put(WorkflowConstants.ITEM_UOM, lOrderItem.getUom());
 			} else {
-				templateData.put("itemUom", "");
+				templateData.put(WorkflowConstants.ITEM_UOM, "");
 			}
 			templateData.put("other_charges_value", pServiceBillingCycle.getOtherCharges().getValue()
 					.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 			String lServiceCode = "-";
 			if (pServiceBillingCycle.getPro_rata().getSacCode() != null
-					&& !pServiceBillingCycle.getPro_rata().getSacCode().equalsIgnoreCase("null")) {
-				templateData.put("service_code", pServiceBillingCycle.getPro_rata().getSacCode());
+					&& !pServiceBillingCycle.getPro_rata().getSacCode().equalsIgnoreCase(LiteralConstants.NULL)) {
+				templateData.put(LiteralConstants.SERVICE_CODE, pServiceBillingCycle.getPro_rata().getSacCode());
 			} else {
-				templateData.put("service_code", "-");
+				templateData.put(LiteralConstants.SERVICE_CODE, "-");
 			}
 			boolean isMinWageRequired = pServiceBillingCycle.isMinWageRequired();
-			templateData.put("isMinWageRequired", isMinWageRequired);
+			templateData.put(LiteralConstants.IS_MIN_WAGE_REQUIRED, isMinWageRequired);
 			if (isMinWageRequired) {
 				MinWage lMinWage = pServiceBillingCycle.getMinWage();
-				templateData.put("total_min_wage_per_day",
+				templateData.put(LiteralConstants.TOTAL_MIN_WAGE_PER_DAY,
 						lMinWage.getTotalMinWagePerDay().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 				templateData.put("esi", lMinWage.getEsi().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 				templateData.put("epf", lMinWage.getEpf().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
@@ -293,8 +294,8 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 			String lSellerRegMobileNo = "";
 			if (StringUtils.isNotBlank(pServiceBillingCycle.getSellerRegMobileNo()))
 				lSellerRegMobileNo = pServiceBillingCycle.getSellerRegMobileNo();
-			templateData.put("sellerRegMobileNo", lSellerRegMobileNo);
-			templateData.put("crac_deduction_amount", pServiceBillingCycle.getCrac_deduction_amount().getValue()
+			templateData.put(WorkflowConstants.SELLER_REG_MOBILE_NO, lSellerRegMobileNo);
+			templateData.put(LiteralConstants.CRAC_DEDUCTION_AMOUNT, pServiceBillingCycle.getCrac_deduction_amount().getValue()
 					.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 			// total_amount_due start
 			BigDecimal lTotalAmountDue = new BigDecimal(WorkflowConstants.GEM_ZERO);
@@ -305,13 +306,13 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 			templateData.put("total_amount_due", lTotalAmountDue.toString());
 			// total_amount_due end
 			/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
-			String gstInvoiceOwner = "Buyer";
+			String gstInvoiceOwner = WorkflowConstants.BUYER;
 			if(null != pOrder && null != pOrder.getOtherDetails()) {
 				gstInvoiceOwner = pOrder.getOtherDetails().getGstInvoiceOwner();
 			}
-			templateData.put("gstInvoiceOwner", gstInvoiceOwner);
+			templateData.put(WorkflowConstants.GST_INVOICE_OWNER, gstInvoiceOwner);
 			/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
-			dataMap.put("invoiceTemplate", templateData);
+			dataMap.put(WorkflowConstants.INVOICE_TEMPLATE, templateData);
 		} catch (Exception exception) {
 			logger.fatal("Exception in creating template data for service Invoice :: ", exception);
 		}
@@ -344,8 +345,8 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 			int pBillingCycleId) throws CConvertException, SystemException {
 		if (logger.isDebugEnabled())
 			logger.debug("Entering generatePDF: ");
-		String fontPath = ConfigReader.getProperty("pdffontpath");
-		String fileBaseURL = ConfigReader.getProperty("fileBaseURL");
+		String fontPath = ConfigReader.getProperty(LiteralConstants.PDF_FONT_PATH);
+		String fileBaseURL = ConfigReader.getProperty(LiteralConstants.FILE_BASE_URL);
 		CYaHPConverter converter = null;
 		List headerFooterList = new ArrayList();
 		Map properties = new HashMap();
@@ -388,10 +389,10 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 					lSlaCracQueryParam);
 			if (StringUtils.isNotEmpty(lDataList)) {
 				HashMap<String, Object> lDataMap = lDataList.get(0);
-				if (lDataMap != null && lDataMap.get("sla_total_amount") != null
-						&& lDataMap.get("crac_deduction_total_amount") != null) {
-					lSlaTotalAmount = lDataMap.get("sla_total_amount").toString();
-					lCracDeductionTotalAmount = lDataMap.get("crac_deduction_total_amount").toString();
+				if (lDataMap != null && lDataMap.get(LiteralConstants.SLA_TOTAL_AMOUNT) != null
+						&& lDataMap.get(LiteralConstants.CRAC_DEDUCTION_TOTAL_AMOUNT) != null) {
+					lSlaTotalAmount = lDataMap.get(LiteralConstants.SLA_TOTAL_AMOUNT).toString();
+					lCracDeductionTotalAmount = lDataMap.get(LiteralConstants.CRAC_DEDUCTION_TOTAL_AMOUNT).toString();
 				}
 			}
 			StringBuilder lUpdateQuery = new StringBuilder();
@@ -402,9 +403,9 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 			List lUpdateQueryParams = new ArrayList<>();
 			lUpdateQueryParams.add(pdfFilePath);
 			lUpdateQueryParams.add(lSlaTotalAmount);
-			lUpdateQueryParams.add("INR");
+			lUpdateQueryParams.add(LiteralConstants.INR);
 			lUpdateQueryParams.add(lCracDeductionTotalAmount);
-			lUpdateQueryParams.add("INR");
+			lUpdateQueryParams.add(LiteralConstants.INR);
 			lUpdateQueryParams.add(pBillingCycleId);
 			int updatedRow = dataAccessObject.executeUpdate(lUpdateQuery.toString(), lUpdateQueryParams);
 			if (updatedRow != 1)

@@ -82,7 +82,7 @@ public class RegenerateInvoice extends HttpServlet {
 				if (logger.isDebugEnabled())
 					logger.debug("No Of Expired Orders : " + lDataList.size());
 				for (int i = 0; i < lDataList.size(); i++) {
-					String shipmentNumber = lDataList.get(i).get("shipment_number").toString();
+					String shipmentNumber = lDataList.get(i).get(WorkflowConstants.SHIPMENT_NUMBER).toString();
 					String input = "{\"number\":" + shipmentNumber + "}";
 					String lStrResponse = WebServiceUtil.getResponse(
 							"http://100.114.2.75:8280/GEMWS/rest/shipmentws/generateDuplicateInvoice", input,

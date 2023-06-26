@@ -15,6 +15,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Shipment;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
@@ -25,6 +26,7 @@ import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -64,22 +66,22 @@ public class ShipmentDelivered implements IWorkflowEvent {
 			JSONObject invoice = new JSONObject();
 			JSONObject payload = new JSONObject();
 
-			invoice.put("url", ConfigReader.getProperty("serverBaseURL") + lShipment.getEncryptedShipmentNumber());
-			invoice.put("number", lShipment.getGemInvoiceNo());
-			invoice.put("invoiced_at", StringUtils.getDateAsString(lShipment.getInvoiceDate()));
+			invoice.put(LiteralConstants.URL, ConfigReader.getProperty(WorkflowConstants.SERVER_BASE_URL) + lShipment.getEncryptedShipmentNumber());
+			invoice.put(WorkflowConstants.NUMBER, lShipment.getGemInvoiceNo());
+			invoice.put(WorkflowConstants.INVOICED_AT, StringUtils.getDateAsString(lShipment.getInvoiceDate()));
 			invoice.put("dispatch_mode", lShipment.getDispatchMode());
-			invoice.put("tracking_code", lShipment.getTracking_code());
-			invoice.put("tracking_url", lShipment.getTracking_url());
-			invoice.put("seller_invoice_number", lShipment.getSellerInvoiceNo());
-			payload.put("consignee_post_id", lShipment.getPost_id());
-			payload.put("shipment_id", lShipment.getNumber());
-			payload.put("contract_number", lShipment.getOrder_number());
-			payload.put("account_details", new JSONObject(lShipment.getAccountDetails()));
-			payload.put("billing_address", new JSONObject(lShipment.getBillingAddress()));
-			payload.put("invoice", invoice);
+			invoice.put(LiteralConstants.TRACKING_CODE, lShipment.getTracking_code());
+			invoice.put(LiteralConstants.TRACKING_URL, lShipment.getTracking_url());
+			invoice.put(WorkflowConstants.SELLER_INVOICE_NUMBER, lShipment.getSellerInvoiceNo());
+			payload.put(WorkflowConstants.CONSIGNEE_POST_ID, lShipment.getPost_id());
+			payload.put(WorkflowConstants.SHIPMENT_ID, lShipment.getNumber());
+			payload.put(LiteralConstants.CONTRACT_NUMBER, lShipment.getOrder_number());
+			payload.put(WorkflowConstants.ACCOUNT_DETAILS_1, new JSONObject(lShipment.getAccountDetails()));
+			payload.put(WorkflowConstants.BILLING_ADDRESS_1, new JSONObject(lShipment.getBillingAddress()));
+			payload.put(WorkflowConstants.INVOICE, invoice);
 
-			dataToSend.put("payload", payload);
-			dataToSend.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
+			dataToSend.put(WorkflowConstants.PAYLOAD, payload);
+			dataToSend.put(LiteralConstants.AUTH_TOKEN, ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN));
 
 			String url = ConfigReader.getProperty("infiShipmentEditUrl");
 			String query = "insert into shipmentNotification(shipment_number, url, input,status, action) values (?,?,?,?,?)";
@@ -116,20 +118,20 @@ public class ShipmentDelivered implements IWorkflowEvent {
 		try {
 			Shipment lShipment = (Shipment) pEntity;
 			JSONObject lJsonInfoRequest = new JSONObject();
-			lJsonInfoRequest.put("contract_number", lShipment.getOrder_number());
-			lJsonInfoRequest.put("consignee_post_id", lShipment.getPost_id());
-			lJsonInfoRequest.put("shipment_id", lShipment.getNumber());
+			lJsonInfoRequest.put(LiteralConstants.CONTRACT_NUMBER, lShipment.getOrder_number());
+			lJsonInfoRequest.put(WorkflowConstants.CONSIGNEE_POST_ID, lShipment.getPost_id());
+			lJsonInfoRequest.put(WorkflowConstants.SHIPMENT_ID, lShipment.getNumber());
 			lJsonInfoRequest.put("delivered_at", StringUtils.getDateAsString(lShipment.getDeliveryDate()));
 			lShipment.setEncryptedShipmentNumber(EncryptionUtility.doBase64Encode(AESUtility
-					.doEncrypt(String.valueOf(lShipment.getNumber()), ConfigReader.getProperty("FMT_SECRET_KEY"))));
-			String lSellerDeliveryProofFilePath = ConfigReader.getProperty("FulfilmentBaseURL")
+					.doEncrypt(String.valueOf(lShipment.getNumber()), ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY))));
+			String lSellerDeliveryProofFilePath = ConfigReader.getProperty(WorkflowConstants.FULFILMENT_BASE_URL)
 					+ ConfigReader.getProperty("FMT_SELLER_DELIVERY_PROOF_URL")
 					+ lShipment.getEncryptedShipmentNumber();
 			lJsonInfoRequest.put("seller_delivery_proof_url", lSellerDeliveryProofFilePath);
 			JSONObject lJsonDeliverShipment = new JSONObject();
-			String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
-			lJsonDeliverShipment.put("auth_token", infiAuthToken);
-			lJsonDeliverShipment.put("payload", lJsonInfoRequest);
+			String infiAuthToken = ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN);
+			lJsonDeliverShipment.put(LiteralConstants.AUTH_TOKEN, infiAuthToken);
+			lJsonDeliverShipment.put(WorkflowConstants.PAYLOAD, lJsonInfoRequest);
 			if (logger.isDebugEnabled()) {
 				logger.debug("Infibeam JSON for shipment delivered" + lJsonDeliverShipment);
 			}
@@ -141,7 +143,7 @@ public class ShipmentDelivered implements IWorkflowEvent {
 			queryParam.add(infiShipmentDeliverURL);
 			queryParam.add(lJsonDeliverShipment.toString());
 			queryParam.add("");
-			queryParam.add("NEW");
+			queryParam.add(WorkflowConstants.NEW);
 			queryParam.add("ShipmentDelivered");
 			queryParam.add("1");
 

@@ -46,21 +46,21 @@ public class IncidentServiceImpl implements IIncidentService {
 		for (final HashMap<String, Object> lResultRow : lDataList) {
 			lResponseJson = JSONUtility.getEmptyJSONObject();
 			lResponseJson.put(CONTRACT_NUMBER, StringUtils.getCheckedValue(lResultRow, CONTRACT_NUMBER));
-			lResponseJson.put("buyer_arx_user_id", StringUtils.getCheckedValue(lResultRow, "buyer_arx_user_id"));
-			lResponseJson.put("buyer_post_id", StringUtils.getCheckedValue(lResultRow, "buyer_post_id"));
+			lResponseJson.put(LiteralConstants.BUYER_ARX_USER_ID, StringUtils.getCheckedValue(lResultRow, LiteralConstants.BUYER_ARX_USER_ID));
+			lResponseJson.put(LiteralConstants.BUYER_POST_ID, StringUtils.getCheckedValue(lResultRow, LiteralConstants.BUYER_POST_ID));
 			lResponseJson.put(LiteralConstants.BUYER_PARENT_ID,
 					StringUtils.getCheckedValue(lResultRow, LiteralConstants.BUYER_PARENT_ID));
-			lResponseJson.put("buyer_organizationName",
-					StringUtils.getCheckedValue(lResultRow, "buyer_organizationName"));
-			lResponseJson.put("arx_seller_id", StringUtils.getCheckedValue(lResultRow, "arx_seller_id"));
+			lResponseJson.put(LiteralConstants.BUYER_ORGANIZATION_NAME,
+					StringUtils.getCheckedValue(lResultRow, LiteralConstants.BUYER_ORGANIZATION_NAME));
+			lResponseJson.put(LiteralConstants.ARX_SELLER_ID, StringUtils.getCheckedValue(lResultRow, LiteralConstants.ARX_SELLER_ID));
 			lResponseJson.put("seller_organization_id",
 					StringUtils.getCheckedValue(lResultRow, "seller_organization_id"));
-			lResponseJson.put("status", StringUtils.getCheckedValue(lResultRow, "status"));
-			lResponseJson.put("totalValue", StringUtils.getCheckedValue(lResultRow, "totalValue"));
-			lResponseJson.put("offering_type", StringUtils.getCheckedValue(lResultRow, "offering_type"));
+			lResponseJson.put(LiteralConstants.STATUS, StringUtils.getCheckedValue(lResultRow, LiteralConstants.STATUS));
+			lResponseJson.put(LiteralConstants.TOTAL_VALUE, StringUtils.getCheckedValue(lResultRow, LiteralConstants.TOTAL_VALUE));
+			lResponseJson.put(LiteralConstants.OFFERING_TTPE, StringUtils.getCheckedValue(lResultRow, LiteralConstants.OFFERING_TTPE));
 			lResponseJson.put("seller_organizationName",
 					StringUtils.getCheckedValue(lResultRow, "seller_organizationName"));
-			lResponseJson.put("creation_date", StringUtils.getCheckedValue(lResultRow, "createOn"));
+			lResponseJson.put("creation_date", StringUtils.getCheckedValue(lResultRow, LiteralConstants.CREATED_ON));
 			lJsonArray.put(lResponseJson);
 		}
 		return lJsonArray;
@@ -107,15 +107,15 @@ public class IncidentServiceImpl implements IIncidentService {
 
 	public String getQueryWithFilter(final String pFilterString, final String pStartDate, final String pEndDate,
 			List<String> lQueryParam, String pQueryName) {
-		final String AND_CONNECTOR = StringUtils.addLeftAndRightPadding("and", 1, 1, " ");
+		final String AND_CONNECTOR = StringUtils.addLeftAndRightPadding(LiteralConstants.AND, 1, 1, " ");
 		final StringBuilder lQuery = new StringBuilder(100);
 		try {
 			lQuery.append(QueryHelper.getQueryByName(pQueryName));
 			if (StringUtils.isNotBlank(pStartDate) && StringUtils.isNotBlank(pEndDate)) {
 				lQueryParam.add(pStartDate);
 				lQueryParam.add(pEndDate);
-				if (!lQuery.toString().contains("where")) {
-					lQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
+				if (!lQuery.toString().contains(LiteralConstants.WHERE)) {
+					lQuery.append(StringUtils.addLeftAndRightPadding(LiteralConstants.WHERE, 1, 1, " "));
 				} else {
 					lQuery.append(AND_CONNECTOR);
 				}
@@ -125,8 +125,8 @@ public class IncidentServiceImpl implements IIncidentService {
 			if (StringUtils.isNotBlank(pFilterString)) {
 				final JSONArray lFilterArray = new JSONArray(pFilterString);
 				if (lFilterArray.length() != 0) {
-					if (!lQuery.toString().contains("where")) {
-						lQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
+					if (!lQuery.toString().contains(LiteralConstants.WHERE)) {
+						lQuery.append(StringUtils.addLeftAndRightPadding(LiteralConstants.WHERE, 1, 1, " "));
 					} else {
 						lQuery.append(AND_CONNECTOR);
 					}
@@ -178,7 +178,7 @@ public class IncidentServiceImpl implements IIncidentService {
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequest = new JSONObject(pRequest);
-			final String lInvoiceNumber = lRequest.optString("invoice_number");
+			final String lInvoiceNumber = lRequest.optString(LiteralConstants.INVOICE_NUMBER);
 			final String lContractNumber = lRequest.optString(CONTRACT_NUMBER);
 			final List<String> lQueryParam = new ArrayList<>();
 			if (StringUtils.isEmpty(lContractNumber) || StringUtils.isEmpty(lInvoiceNumber)) {
@@ -197,8 +197,8 @@ public class IncidentServiceImpl implements IIncidentService {
 				lResponse.put("isCracGenerated", isCracGenerated);
 				lResponse.put("isPrcGenerated", isPrcGenerated);
 				if (isCracGenerated) {
-					BigDecimal lReceivedQty = new BigDecimal((String) lDataList.get(0).get("receivedQty"));
-					BigDecimal lRejectedQty = new BigDecimal((String) lDataList.get(0).get("rejectedQty"));
+					BigDecimal lReceivedQty = new BigDecimal((String) lDataList.get(0).get(LiteralConstants.RECEIVED_QTY));
+					BigDecimal lRejectedQty = new BigDecimal((String) lDataList.get(0).get(LiteralConstants.REJECTED_QTY));
 					isTotalQtyRejected = lReceivedQty.compareTo(lRejectedQty) == 0;
 				}
 				lResponse.put("isTotalQtyRejected", isTotalQtyRejected);

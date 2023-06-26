@@ -123,18 +123,18 @@ public class GenerateServiceLogs extends HttpServlet {
 					Date lLastBillingCycleEndDate = lDateFormat.parse(lLastBillingCycleEndDateAsString);
 					ServiceBillingCycle lServiceBillingCycle = new ServiceBillingCycle();
 					Date lContractEndDate = StringUtils
-							.getDateFromString(lBillingMap.get("contract_end_date").toString(), WorkflowConstants.DATE_FORMAT_1);
+							.getDateFromString(lBillingMap.get(LiteralConstants.CONTRACT_END_DATE).toString(), WorkflowConstants.DATE_FORMAT_1);
 					lServiceBillingCycle.setContract_number(String.valueOf(lBillingMap.get(WorkflowConstants.DB_CONTRACT_NUMBER)));
 					lServiceBillingCycle.setOrder_item_id(String.valueOf(lBillingMap.get(WorkflowConstants.ORDER_ITEM_ID)));
 					lServiceBillingCycle.setConsignee_arx_id(String.valueOf(lBillingMap.get(WorkflowConstants.CONSIGNEE_ARX_ID)));
-					lServiceBillingCycle.setConsignee_post_id(String.valueOf(lBillingMap.get("consignee_post_id")));
+					lServiceBillingCycle.setConsignee_post_id(String.valueOf(lBillingMap.get(WorkflowConstants.CONSIGNEE_POST_ID)));
 					lServiceBillingCycle.setBilling_cycle_number(
-							Integer.parseInt(lBillingMap.get("billing_cycle_number").toString()) + 1);
+							Integer.parseInt(lBillingMap.get(LiteralConstants.BILLING_CYCLE_NUMBER).toString()) + 1);
 					Date lBillingCycleStartDate = DateUtility.addOrSubtractDays(lLastBillingCycleEndDate, 2);
 					Date lBillingCycleEndDate = DateUtility
 							.getEndDateByDuration(lLastBillingCycleEndDate,
-									new Duration(String.valueOf(lBillingMap.get("billing_frequency_unit")),
-											Integer.parseInt(lBillingMap.get("billing_frequency_value").toString())),
+									new Duration(String.valueOf(lBillingMap.get(LiteralConstants.BILLING_FREQUENCY_UNIT)),
+											Integer.parseInt(lBillingMap.get(LiteralConstants.BILLING_FREQUENCY_VALUE).toString())),
 									true);
 					boolean isNextCreated = false;
 					boolean isNextNeedToCreate = true;
@@ -155,9 +155,9 @@ public class GenerateServiceLogs extends HttpServlet {
 					lServiceBillingCycle.setBilling_cycle_end_date(lBillingCycleEndDate);
 
 					lServiceBillingCycle.setBilling_frequency_value(
-							Integer.parseInt(lBillingMap.get("billing_frequency_value").toString()));
+							Integer.parseInt(lBillingMap.get(LiteralConstants.BILLING_FREQUENCY_VALUE).toString()));
 					lServiceBillingCycle
-							.setBilling_frequency_unit(String.valueOf(lBillingMap.get("billing_frequency_unit")));
+							.setBilling_frequency_unit(String.valueOf(lBillingMap.get(LiteralConstants.BILLING_FREQUENCY_UNIT)));
 					lServiceBillingCycle.setBilling_status(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_UNBILLED);
 					lServiceBillingCycle.setBilling_cycle_seller_data("[]");
 					lServiceBillingCycle.setBilling_cycle_approved_data("[]");
@@ -263,23 +263,23 @@ public class GenerateServiceLogs extends HttpServlet {
 							.toString();
 					Date lLastAggregateCycleEndDate = lDateFormat.parse(lLastAggregateCycleEndDateAsString);
 					Date lContractEndDate = StringUtils
-							.getDateFromString(lAggregateMap.get("contract_end_date").toString(), WorkflowConstants.DATE_FORMAT_1);
+							.getDateFromString(lAggregateMap.get(LiteralConstants.CONTRACT_END_DATE).toString(), WorkflowConstants.DATE_FORMAT_1);
 					ServiceAggregateCycle lServiceAggregateCycle = new ServiceAggregateCycle();
 					String lContractNumber = String.valueOf(lAggregateMap.get(WorkflowConstants.DB_CONTRACT_NUMBER));
 					lServiceAggregateCycle.setContract_number(lContractNumber);
 					lServiceAggregateCycle.setOrder_item_id(String.valueOf(lAggregateMap.get(WorkflowConstants.ORDER_ITEM_ID)));
 					lServiceAggregateCycle.setConsignee_arx_id(String.valueOf(lAggregateMap.get(WorkflowConstants.CONSIGNEE_ARX_ID)));
-					lServiceAggregateCycle.setConsignee_post_id(String.valueOf(lAggregateMap.get("consignee_post_id")));
+					lServiceAggregateCycle.setConsignee_post_id(String.valueOf(lAggregateMap.get(WorkflowConstants.CONSIGNEE_POST_ID)));
 					lServiceAggregateCycle.setAggregate_cycle_number(
 							Integer.parseInt(lAggregateMap.get("aggregate_cycle_number").toString()) + 1);
 					lServiceAggregateCycle.setAggregate_frequency_value(
-							Integer.parseInt(lAggregateMap.get("aggregate_frequency_value").toString()));
+							Integer.parseInt(lAggregateMap.get(LiteralConstants.AGGREGATE_FREQUENCY_VALUE).toString()));
 					lServiceAggregateCycle
-							.setAggregate_frequency_unit(String.valueOf(lAggregateMap.get("aggregate_frequency_unit")));
+							.setAggregate_frequency_unit(String.valueOf(lAggregateMap.get(LiteralConstants.AGGREGATE_FREQUENCY_UNIT)));
 					Date lAggregateCycleStartDate = DateUtility.addOrSubtractDays(lLastAggregateCycleEndDate, 2);
 					Date lAggregateCycleEndDate = DateUtility.getEndDateByDuration(lLastAggregateCycleEndDate,
-							new Duration(String.valueOf(lAggregateMap.get("aggregate_frequency_unit")),
-									Integer.parseInt(lAggregateMap.get("aggregate_frequency_value").toString())),
+							new Duration(String.valueOf(lAggregateMap.get(LiteralConstants.AGGREGATE_FREQUENCY_UNIT)),
+									Integer.parseInt(lAggregateMap.get(LiteralConstants.AGGREGATE_FREQUENCY_VALUE).toString())),
 							true);
 					boolean isNextCreated = false;
 					boolean isNextNeedToCreate = true;

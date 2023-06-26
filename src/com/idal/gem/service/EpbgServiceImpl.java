@@ -39,6 +39,7 @@ import org.json.JSONObject;
 
 import com.idal.gem.constants.ErrorMessageConstants;
 import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.ChallanMaster;
 import com.idal.gem.entities.LedgerMaster;
@@ -81,7 +82,7 @@ import sun.misc.BASE64Decoder;
  */
 public class EpbgServiceImpl implements IEpbgService {
 	private static final Logger LOGGER = LogManager.getLogger(EpbgServiceImpl.class.getName());
-	private static final String FMT_SECRET_KEY = ConfigReader.getProperty("FMT_SECRET_KEY");
+	private static final String FMT_SECRET_KEY = ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY);
 	/**
 	 * contract number literal
 	 */
@@ -113,7 +114,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			if (challanNumber < 0)
 				throw new SystemException("1207", "");
 
-			lResponse.put("challan_number", challanNumber);
+			lResponse.put(LiteralConstants.CHALLAN_NUMBER, challanNumber);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 		} catch (Exception e) {
 			LOGGER.fatal("", e);
@@ -195,9 +196,9 @@ public class EpbgServiceImpl implements IEpbgService {
 			}
 			JSONObject lRequest = new JSONObject();
 			Date lCurrentDate = new Date();
-			String lRequestDateAsString = StringUtils.getDateAsString(lCurrentDate, "yyyy-MM-dd");
-			lRequest.put("client_authtoken", ConfigReader.getProperty("EPBG_CLIENT_AUTH_TOKEN"));
-			lRequest.put("client_passkey", ConfigReader.getProperty("EPBG_CLIENT_PASS_KEY"));
+			String lRequestDateAsString = StringUtils.getDateAsString(lCurrentDate, WorkflowConstants.DATE_FORMAT_1);
+			lRequest.put(LiteralConstants.CLIENT_AUTHTOKEN, ConfigReader.getProperty(LiteralConstants.EPBG_CLIENT_AUTH_TOKEN));
+			lRequest.put(LiteralConstants.CLIENT_PASSKEY, ConfigReader.getProperty(LiteralConstants.EPBG_CLIENT_PASS_KEY));
 			lRequest.put("epbg_amount", lTotalAmount.toString());
 			lRequest.put("epbg_requestdate", lRequestDateAsString);
 			lRequest.put("epbg_seller_id", lOrganizationId);
@@ -212,22 +213,22 @@ public class EpbgServiceImpl implements IEpbgService {
 					WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
 			LOGGER.debug("lStringResponse : " + lStringResponse);
 			JSONObject lResponseJson = new JSONObject(lStringResponse);
-			if (lResponseJson.has("response_status")
-					&& lResponseJson.getString("response_status").equalsIgnoreCase(WorkflowConstants.SUCCESS)
-					&& lResponseJson.has("response_code")
-					&& lResponseJson.get("response_code").equals(Response.Status.OK.getStatusCode())
-					&& lResponseJson.has("response_body")) {
-				JSONObject lResponseBodyJson = lResponseJson.getJSONObject("response_body");
+			if (lResponseJson.has(LiteralConstants.RESPONSE_STATUS)
+					&& lResponseJson.getString(LiteralConstants.RESPONSE_STATUS).equalsIgnoreCase(WorkflowConstants.SUCCESS)
+					&& lResponseJson.has(LiteralConstants.RESPONSE_CODE)
+					&& lResponseJson.get(LiteralConstants.RESPONSE_CODE).equals(Response.Status.OK.getStatusCode())
+					&& lResponseJson.has(LiteralConstants.RESPONSE_BODY)) {
+				JSONObject lResponseBodyJson = lResponseJson.getJSONObject(LiteralConstants.RESPONSE_BODY);
 				String lChallanPdfString = "";
 				String lEpbgTransactionId = "";
 				String lEpbgTransactionStatus = "";
 				String lEpbgExpiredDateAsString = "";
-				if (lResponseBodyJson.has("challan_pdf"))
-					lChallanPdfString = lResponseBodyJson.getString("challan_pdf");
-				if (lResponseBodyJson.has("epbg_transaction_id"))
-					lEpbgTransactionId = lResponseBodyJson.getString("epbg_transaction_id");
-				if (lResponseBodyJson.has("epbg_transaction_status"))
-					lEpbgTransactionStatus = lResponseBodyJson.getString("epbg_transaction_status");
+				if (lResponseBodyJson.has(LiteralConstants.CALLAAN_PDF))
+					lChallanPdfString = lResponseBodyJson.getString(LiteralConstants.CALLAAN_PDF);
+				if (lResponseBodyJson.has(LiteralConstants.EPBG_TRANSACTION_ID))
+					lEpbgTransactionId = lResponseBodyJson.getString(LiteralConstants.EPBG_TRANSACTION_ID);
+				if (lResponseBodyJson.has(WorkflowConstants.EPBG_TRANSACTION_STATUS))
+					lEpbgTransactionStatus = lResponseBodyJson.getString(WorkflowConstants.EPBG_TRANSACTION_STATUS);
 				if (lResponseBodyJson.has("epbg_validity_date"))
 					lEpbgExpiredDateAsString = lResponseBodyJson.getString("epbg_validity_date");
 				if (StringUtils.isNotBlank(lChallanPdfString) && StringUtils.isNotBlank(lEpbgTransactionId)
@@ -235,11 +236,11 @@ public class EpbgServiceImpl implements IEpbgService {
 						&& StringUtils.isNotBlank(lEpbgExpiredDateAsString)) {
 					BASE64Decoder base64Decoder = new BASE64Decoder();
 					byte[] lBytes = base64Decoder.decodeBuffer(lChallanPdfString);
-					String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+					String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 					Calendar calendar = new GregorianCalendar();
 					calendar.setTime(lCurrentDate);
 					String year = String.valueOf(calendar.get(Calendar.YEAR));
-					String lFilePathNas = ConfigReader.getProperty("NAS_EPBG_PDF_STORAGE_PATH");
+					String lFilePathNas = ConfigReader.getProperty(LiteralConstants.NAS_EPBG_PDF_STORAGE_PATH);
 					String filePath = basePath + year + lFilePathNas;
 					StringBuilder lFilePath = new StringBuilder(filePath);
 					lFilePath.append(StringUtils.getDirectoryStructureByDate(lCurrentDate));
@@ -261,44 +262,44 @@ public class EpbgServiceImpl implements IEpbgService {
 					lSellerEpbgMaster.setEpbgTotalLimit(lTotalAmount);
 					lSellerEpbgMaster.setEpbgStatus(lEpbgTransactionStatus);
 					lSellerEpbgMaster.setEpbgInitiatedDate(lCurrentDate);
-					lSellerEpbgMaster.setIsActive("Yes");
-					Date lEpbgExpiredDate = StringUtils.getDateFromString(lEpbgExpiredDateAsString, "yyyy-MM-dd");
+					lSellerEpbgMaster.setIsActive(WorkflowConstants.GEM_YES);
+					Date lEpbgExpiredDate = StringUtils.getDateFromString(lEpbgExpiredDateAsString, WorkflowConstants.DATE_FORMAT_1);
 					lSellerEpbgMaster.setEpbgExpiredDate(lEpbgExpiredDate);
 					lSellerEpbgMaster.setEpbgDocumentPath(lFilePath.toString());
 					lSellerEpbgMaster.setRequestData(lRequest.toString());
 					lSellerEpbgMaster.setResponseData(lStringResponse);
 					this.createSellerEpbgMaster(lSellerEpbgMaster);
 					// insert a row in ot_seller_epbg_master table end
-					lResponse.put("epbg_status", "epbgDocumentCreated");
-					lResponse.put("epbg_document_path", lFilePath.toString());
+					lResponse.put(LiteralConstants.EPBG_STATUS, "epbgDocumentCreated");
+					lResponse.put(LiteralConstants.EPBG_DOCUMENT_PATH, lFilePath.toString());
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg document created.");
 				} else {
-					lResponse.put("epbg_status", "epbgNotCreated");
+					lResponse.put(LiteralConstants.EPBG_STATUS, LiteralConstants.EPBG_NOT_CREATED);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg is not created.");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.EPBG_IS_NOT_CREATED);
 				}
-			} else if (lResponseJson.has("response_status")
-					&& lResponseJson.getString("response_status").equalsIgnoreCase(WorkflowConstants.FAILED)
-					&& lResponseJson.has("response_code")
-					&& !lResponseJson.get("response_code").equals(Response.Status.OK.getStatusCode())
-					&& lResponseJson.has("response_body")) {
-				JSONObject lResponseBodyJson = lResponseJson.getJSONObject("response_body");
-				String lMessage = lResponseBodyJson.getString("message");
-				lResponse.put("epbg_status", "epbgNotCreated");
+			} else if (lResponseJson.has(LiteralConstants.RESPONSE_STATUS)
+					&& lResponseJson.getString(LiteralConstants.RESPONSE_STATUS).equalsIgnoreCase(WorkflowConstants.FAILED)
+					&& lResponseJson.has(LiteralConstants.RESPONSE_CODE)
+					&& !lResponseJson.get(LiteralConstants.RESPONSE_CODE).equals(Response.Status.OK.getStatusCode())
+					&& lResponseJson.has(LiteralConstants.RESPONSE_BODY)) {
+				JSONObject lResponseBodyJson = lResponseJson.getJSONObject(LiteralConstants.RESPONSE_BODY);
+				String lMessage = lResponseBodyJson.getString(LiteralConstants.MESSAGE);
+				lResponse.put(LiteralConstants.EPBG_STATUS, LiteralConstants.EPBG_NOT_CREATED);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lMessage);
 			} else {
-				lResponse.put("epbg_status", "epbgNotCreated");
+				lResponse.put(LiteralConstants.EPBG_STATUS, LiteralConstants.EPBG_NOT_CREATED);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg is not created.");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.EPBG_IS_NOT_CREATED);
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in requestEpbg : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put("epbg_status", "epbgNotCreated");
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg is not created.");
+				lResponse.put(LiteralConstants.EPBG_STATUS, LiteralConstants.EPBG_NOT_CREATED);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.EPBG_IS_NOT_CREATED);
 			} catch (JSONException e1) {
 				LOGGER.fatal("Exception in requestEpbg :: ", e1);
 				throw new SystemException("1209", "");
@@ -388,7 +389,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				List<HashMap<String, Object>> lChallanDataList = lmDataAccessObject
 						.fetchValues(lChallanQuery.toString(), lChallanQueryParamList);
 				if (StringUtils.isNotEmpty(lChallanDataList)) {
-					lResponse.put("epbg_status", "epbgChallanPaymentPending");
+					lResponse.put(LiteralConstants.EPBG_STATUS, "epbgChallanPaymentPending");
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg challan payment pending.");
 				} else {
@@ -406,14 +407,14 @@ public class EpbgServiceImpl implements IEpbgService {
 							.fetchValues(lSellerEpbgQuery.toString(), lQueryParamList);
 					if (StringUtils.isNotEmpty(lDataList)) {
 						HashMap<String, Object> lDataMap = lDataList.get(0);
-						String lEpbgStatus = lDataMap.get("epbg_status") != null
-								? lDataMap.get("epbg_status").toString()
+						String lEpbgStatus = lDataMap.get(LiteralConstants.EPBG_STATUS) != null
+								? lDataMap.get(LiteralConstants.EPBG_STATUS).toString()
 								: null;
 						if (StringUtils.isNotBlank(lEpbgStatus)) {
 							if (lEpbgStatus.equalsIgnoreCase(WorkflowConstants.EPBG_INITIATED)
 									|| lEpbgStatus.equalsIgnoreCase(WorkflowConstants.EPBG_PENDING)
 									|| lEpbgStatus.equalsIgnoreCase(WorkflowConstants.EPBG_PARTIAL_MATCH)) {
-								lResponse.put("epbg_status", "epbgPending");
+								lResponse.put(LiteralConstants.EPBG_STATUS, "epbgPending");
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg is pending.");
 							} else if (lEpbgStatus.equalsIgnoreCase(WorkflowConstants.EPBG_SUCCESS)) {
@@ -436,24 +437,24 @@ public class EpbgServiceImpl implements IEpbgService {
 										BigDecimal lEpbgTotalLimit = new BigDecimal(
 												lRollupDataMap.get("epbg_total_limit").toString());
 										BigDecimal lEpbgExaustedLimit = new BigDecimal(
-												lRollupDataMap.get("epbg_exausted_limit").toString());
+												lRollupDataMap.get(LiteralConstants.EPBG_EXAUSTED_LIMIT).toString());
 										BigDecimal lEpbgExaustedPercentage = (lEpbgExaustedLimit
 												.divide(lEpbgTotalLimit, MathContext.DECIMAL32)
 												.setScale(2, BigDecimal.ROUND_HALF_EVEN)).multiply(lHundred)
 												.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-										String lCurrentChallanNumber = lRollupDataMap.get("current_challan_number")
+										String lCurrentChallanNumber = lRollupDataMap.get(LiteralConstants.CURRENT_CHALLAN_NUMBER)
 												.toString();
 										String lState = lOrder.getSeller().getState();
 										JSONObject lTransactionChargeDetails = lIOrderService
 												.getTaxPercentage(pContractNumber, lState, true);
 										BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
 												WorkflowConstants.GEM_ZERO);
-										if (!lTransactionChargeDetails.getBoolean("is_new_payment_structure")) {
+										if (!lTransactionChargeDetails.getBoolean(LiteralConstants.IS_NEW_PAYMENT_STRUCTURE_1)) {
 											lBigDecimalTransactionCharge = new BigDecimal(lTransactionChargeDetails
-													.get("TOTAL_TRANSACTION_CHARGE").toString());
+													.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString());
 										} else {
 											lBigDecimalTransactionCharge = new BigDecimal(
-													lTransactionChargeDetails.get("net_payable_amount").toString());
+													lTransactionChargeDetails.get(LiteralConstants.NET_PAYABLE_AMOUNT).toString());
 										}
 										BigDecimal lExaustedWithTransactionCharge = lEpbgExaustedLimit
 												.add(lBigDecimalTransactionCharge)
@@ -466,27 +467,27 @@ public class EpbgServiceImpl implements IEpbgService {
 												ConfigReader.getProperty("EPBG_PERCENTAGE"));
 
 										if (lCalculatedPercentage.compareTo(lEpbgMaxPercentage) > 0) {
-											lResponse.put("epbg_status", "epbgExceeded");
+											lResponse.put(LiteralConstants.EPBG_STATUS, "epbgExceeded");
 											lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 											lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg is exceeded");
 										} else if (lCalculatedPercentage.compareTo(lEpbgMaxPercentage) < 0
 												|| lCalculatedPercentage.compareTo(lEpbgMaxPercentage) == 0) {
 											if (lEpbgExaustedPercentage.compareTo(lDefinedPercentage) > 0
 													|| lEpbgExaustedPercentage.compareTo(lDefinedPercentage) == 0) {
-												lResponse.put("epbg_status", "epbgExausted");
+												lResponse.put(LiteralConstants.EPBG_STATUS, "epbgExausted");
 												lResponse.put(WorkflowConstants.RESPONSE_CODE,
 														WorkflowConstants.SUCCESS);
 												lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg is exausted");
 												// TODO need a different message from Sunny for UI
 											} else if (lCalculatedPercentage.compareTo(lDefinedPercentage) > 0
 													|| lCalculatedPercentage.compareTo(lDefinedPercentage) == 0) {
-												lResponse.put("epbg_status", "epbgExausting");
+												lResponse.put(LiteralConstants.EPBG_STATUS, "epbgExausting");
 												lResponse.put(WorkflowConstants.RESPONSE_CODE,
 														WorkflowConstants.SUCCESS);
 												lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg is exausting");
 												// generate challan for this case
 											} else if (lCalculatedPercentage.compareTo(lDefinedPercentage) < 0) {
-												lResponse.put("epbg_status", "acceptOrderWithInEpbg");
+												lResponse.put(LiteralConstants.EPBG_STATUS, "acceptOrderWithInEpbg");
 												lResponse.put(WorkflowConstants.RESPONSE_CODE,
 														WorkflowConstants.SUCCESS);
 												lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
@@ -494,27 +495,27 @@ public class EpbgServiceImpl implements IEpbgService {
 											}
 										}
 									} else {
-										lResponse.put("epbg_status", "epbgSystemFailure");
+										lResponse.put(LiteralConstants.EPBG_STATUS, LiteralConstants.EPBG_SYSTEM_FAILURE);
 										lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-										lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg system failure.");
+										lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.EPBG_SYSTEM_FAILURE_1);
 									}
 								} else {
-									lResponse.put("epbg_status", "epbgExpired");
+									lResponse.put(LiteralConstants.EPBG_STATUS, "epbgExpired");
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg expired.");
 								}
 							} else if (lEpbgStatus.equalsIgnoreCase(WorkflowConstants.EPBG_FAIL)) {
-								lResponse.put("epbg_status", "epbgCreationFailed");
+								lResponse.put(LiteralConstants.EPBG_STATUS, "epbgCreationFailed");
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg creation failed.");
 							} else {
-								lResponse.put("epbg_status", "epbgSystemFailure");
+								lResponse.put(LiteralConstants.EPBG_STATUS, LiteralConstants.EPBG_SYSTEM_FAILURE);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg system failure.");
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.EPBG_SYSTEM_FAILURE_1);
 							}
 						}
 					} else {
-						lResponse.put("epbg_status", "epbgInvalid");
+						lResponse.put(LiteralConstants.EPBG_STATUS, "epbgInvalid");
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg not available.");
 					}
@@ -524,8 +525,8 @@ public class EpbgServiceImpl implements IEpbgService {
 			LOGGER.fatal("", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put("epbg_status", "epbgSystemFailure");
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg system failure.");
+				lResponse.put(LiteralConstants.EPBG_STATUS, LiteralConstants.EPBG_SYSTEM_FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.EPBG_SYSTEM_FAILURE_1);
 			} catch (JSONException jsonException) {
 				LOGGER.fatal("", jsonException);
 				throw new SystemException("1210", "");
@@ -563,10 +564,10 @@ public class EpbgServiceImpl implements IEpbgService {
 					throw new SystemException("1211", "");
 				}
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data added successfully");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.DATA_ADDED_SUCCESSFULLY);
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 			}
 		} catch (Exception exception) {
 			LOGGER.fatal("Exception while saving the ladger rollup data :: ", exception);
@@ -607,7 +608,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data updated successfully");
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 			}
 		} catch (Exception exception) {
 			LOGGER.fatal("Exception while updating the ladger rollup data :: ", exception);
@@ -655,11 +656,11 @@ public class EpbgServiceImpl implements IEpbgService {
 				throw new SystemException("1213", "");
 			}
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data added successfully");
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.DATA_ADDED_SUCCESSFULLY);
 		} catch (Exception exception) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 			} catch (JSONException jsonException) {
 				LOGGER.fatal("Exception while parsing failure response in json object : ", jsonException);
 				throw new SystemException("1213", "");
@@ -696,13 +697,13 @@ public class EpbgServiceImpl implements IEpbgService {
 				throw new SystemException("1214", "");
 			}
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data added successfully");
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.DATA_ADDED_SUCCESSFULLY);
 
 		} catch (Exception exception) {
 			LOGGER.fatal("", exception);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 			} catch (JSONException jsonException) {
 				LOGGER.fatal("Exception while parsing failure response in json object :: ", jsonException);
 				throw new SystemException("1214", "");
@@ -734,9 +735,9 @@ public class EpbgServiceImpl implements IEpbgService {
 			if (StringUtils.isNotEmpty(lRollupDataList)) {
 				HashMap<String, Object> lRollupDataMap = lRollupDataList.get(0);
 				BigDecimal lEpbgTotalLimit = new BigDecimal(lRollupDataMap.get("epbg_total_limit").toString());
-				BigDecimal lEpbgNetDebitAmount = new BigDecimal(lRollupDataMap.get("net_debit_amount").toString());
-				BigDecimal lEpbgExaustedLimit = new BigDecimal(lRollupDataMap.get("epbg_exausted_limit").toString());
-				int lCurrentChallanNumber = Integer.parseInt(lRollupDataMap.get("current_challan_number").toString());
+				BigDecimal lEpbgNetDebitAmount = new BigDecimal(lRollupDataMap.get(LiteralConstants.NET_DEBIT_AMOUNT).toString());
+				BigDecimal lEpbgExaustedLimit = new BigDecimal(lRollupDataMap.get(LiteralConstants.EPBG_EXAUSTED_LIMIT).toString());
+				int lCurrentChallanNumber = Integer.parseInt(lRollupDataMap.get(LiteralConstants.CURRENT_CHALLAN_NUMBER).toString());
 				LOGGER.debug("lOrganizationId : " + lOrganizationId + " : lEpbgTotalLimit : " + lEpbgTotalLimit
 						+ " : lEpbgNetDebitAmount : " + lEpbgNetDebitAmount + " : lEpbgExaustedLimit : "
 						+ lEpbgExaustedLimit + " : lCurrentChallanNumber : " + lCurrentChallanNumber
@@ -753,66 +754,66 @@ public class EpbgServiceImpl implements IEpbgService {
 				lLedgerMaster.setSellerData(lTransactionChargeDetails.toString());
 				lLedgerMaster.setChallanNumber(lCurrentChallanNumber);
 				lLedgerMaster.setIsTdsApplicable(
-						lTransactionChargeDetails.optBoolean("is_tds_applicable", false) ? "1" : "0");
+						lTransactionChargeDetails.optBoolean(LiteralConstants.IS_TDS_APPLICABLE_1, false) ? "1" : "0");
 				BigDecimal lBigDecimalTransactionCharge = new BigDecimal(WorkflowConstants.GEM_ZERO);
-				if (!lTransactionChargeDetails.getBoolean("is_new_payment_structure")) {
+				if (!lTransactionChargeDetails.getBoolean(LiteralConstants.IS_NEW_PAYMENT_STRUCTURE_1)) {
 					lBigDecimalTransactionCharge = new BigDecimal(
-							lTransactionChargeDetails.get("TOTAL_TRANSACTION_CHARGE").toString());
+							lTransactionChargeDetails.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString());
 					lLedgerMaster.setTransactionCharge(lBigDecimalTransactionCharge);
 					lLedgerMaster.setTransactionChargeWithoutTax(
-							new BigDecimal(lTransactionChargeDetails.get("TRANSACTION_CHARGE").toString()));
+							new BigDecimal(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_CHARGE).toString()));
 					lLedgerMaster.setTransactionChargeCGST(
-							new BigDecimal(lTransactionChargeDetails.get("TRANSACTION_CGST").toString()));
+							new BigDecimal(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_CGST).toString()));
 					lLedgerMaster.setTransactionChargeSGST(
-							new BigDecimal(lTransactionChargeDetails.get("TRANSACTION_SGST").toString()));
+							new BigDecimal(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_SGST).toString()));
 					lLedgerMaster.setTransactionChargeIGST(
-							new BigDecimal(lTransactionChargeDetails.get("TRANSACTION_IGST").toString()));
+							new BigDecimal(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_IGST).toString()));
 					lLedgerMaster.setTransactionChargeCESS(
-							new BigDecimal(lTransactionChargeDetails.get("TRANSACTION_CESS").toString()));
+							new BigDecimal(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_CESS).toString()));
 					lLedgerMaster.setTransactionPercentageCharge(
-							new BigDecimal(lTransactionChargeDetails.get("PERCENTAGE_CHARGE").toString()));
+							new BigDecimal(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_CHARGE).toString()));
 					lLedgerMaster.setTransactionPercentageCGST(
-							new BigDecimal(lTransactionChargeDetails.get("PERCENTAGE_CSGT").toString()));
+							new BigDecimal(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_CSGT).toString()));
 					lLedgerMaster.setTransactionPercentageSGST(
-							new BigDecimal(lTransactionChargeDetails.get("PERCENTAGE_SGST").toString()));
+							new BigDecimal(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_SGST).toString()));
 					lLedgerMaster.setTransactionPercentageIGST(
-							new BigDecimal(lTransactionChargeDetails.get("PERCENTAGE_IGST").toString()));
+							new BigDecimal(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_IGST).toString()));
 					lLedgerMaster.setTransactionPercentageCESS(
-							new BigDecimal(lTransactionChargeDetails.get("PERCENTAGE_CESS").toString()));
+							new BigDecimal(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_CESS).toString()));
 					lLedgerMaster.setIsNewPaymentStructure("N");
 					lLedgerMaster.setIsTcApplicable("Y");
 					lLedgerMaster.setIsAmcApplicable("N");
 				} else {
 					lBigDecimalTransactionCharge = new BigDecimal(
-							lTransactionChargeDetails.get("net_payable_amount").toString());
+							lTransactionChargeDetails.get(LiteralConstants.NET_PAYABLE_AMOUNT).toString());
 					lLedgerMaster.setTransactionCharge(lBigDecimalTransactionCharge);
-					JSONObject lNetTcDetails = lTransactionChargeDetails.getJSONObject("net_transaction_details");
+					JSONObject lNetTcDetails = lTransactionChargeDetails.getJSONObject(LiteralConstants.NET_TRANSACTION_DETAILS);
 					lLedgerMaster.setTransactionChargeWithoutTax(
-							new BigDecimal(lNetTcDetails.get("TRANSACTION_CHARGE").toString()));
+							new BigDecimal(lNetTcDetails.get(LiteralConstants.TRANSACTION_CHARGE).toString()));
 					lLedgerMaster
-							.setTransactionChargeCGST(new BigDecimal(lNetTcDetails.get("TRANSACTION_CGST").toString()));
+							.setTransactionChargeCGST(new BigDecimal(lNetTcDetails.get(LiteralConstants.TRANSACTION_CGST).toString()));
 					lLedgerMaster
-							.setTransactionChargeSGST(new BigDecimal(lNetTcDetails.get("TRANSACTION_SGST").toString()));
+							.setTransactionChargeSGST(new BigDecimal(lNetTcDetails.get(LiteralConstants.TRANSACTION_SGST).toString()));
 					lLedgerMaster
-							.setTransactionChargeIGST(new BigDecimal(lNetTcDetails.get("TRANSACTION_IGST").toString()));
+							.setTransactionChargeIGST(new BigDecimal(lNetTcDetails.get(LiteralConstants.TRANSACTION_IGST).toString()));
 					lLedgerMaster
-							.setTransactionChargeCESS(new BigDecimal(lNetTcDetails.get("TRANSACTION_CESS").toString()));
+							.setTransactionChargeCESS(new BigDecimal(lNetTcDetails.get(LiteralConstants.TRANSACTION_CESS).toString()));
 					lLedgerMaster.setTransactionPercentageCharge(
-							new BigDecimal(lNetTcDetails.get("PERCENTAGE_CHARGE").toString()));
+							new BigDecimal(lNetTcDetails.get(LiteralConstants.PERCENTAGE_CHARGE).toString()));
 					lLedgerMaster.setTransactionPercentageCGST(
-							new BigDecimal(lNetTcDetails.get("PERCENTAGE_CSGT").toString()));
+							new BigDecimal(lNetTcDetails.get(LiteralConstants.PERCENTAGE_CSGT).toString()));
 					lLedgerMaster.setTransactionPercentageSGST(
-							new BigDecimal(lNetTcDetails.get("PERCENTAGE_SGST").toString()));
+							new BigDecimal(lNetTcDetails.get(LiteralConstants.PERCENTAGE_SGST).toString()));
 					lLedgerMaster.setTransactionPercentageIGST(
-							new BigDecimal(lNetTcDetails.get("PERCENTAGE_IGST").toString()));
+							new BigDecimal(lNetTcDetails.get(LiteralConstants.PERCENTAGE_IGST).toString()));
 					lLedgerMaster.setTransactionPercentageCESS(
-							new BigDecimal(lNetTcDetails.get("PERCENTAGE_CESS").toString()));
+							new BigDecimal(lNetTcDetails.get(LiteralConstants.PERCENTAGE_CESS).toString()));
 					lLedgerMaster.setIsNewPaymentStructure("Y");
-					if (lTransactionChargeDetails.getBoolean("is_tc_applicable"))
+					if (lTransactionChargeDetails.getBoolean(LiteralConstants.IS_TC_APPLICABLE_1))
 						lLedgerMaster.setIsTcApplicable("Y");
 					else
 						lLedgerMaster.setIsTcApplicable("N");
-					if (lTransactionChargeDetails.getBoolean("is_amc_applicable"))
+					if (lTransactionChargeDetails.getBoolean(LiteralConstants.IS_AMC_APPLICABLE_1))
 						lLedgerMaster.setIsAmcApplicable("Y");
 					else
 						lLedgerMaster.setIsAmcApplicable("N");
@@ -821,11 +822,11 @@ public class EpbgServiceImpl implements IEpbgService {
 				this.createLedgerEntry(lLedgerMaster);
 
 				BigDecimal lTdsTransactionCharge;
-				if (lTransactionChargeDetails.has("net_transaction_details")) {
+				if (lTransactionChargeDetails.has(LiteralConstants.NET_TRANSACTION_DETAILS)) {
 					lTdsTransactionCharge = (BigDecimal) lTransactionChargeDetails
-							.optJSONObject("net_transaction_details").get("TRANSACTION_CHARGE");
+							.optJSONObject(LiteralConstants.NET_TRANSACTION_DETAILS).get(LiteralConstants.TRANSACTION_CHARGE);
 				} else {
-					lTdsTransactionCharge = (BigDecimal) lTransactionChargeDetails.get("TRANSACTION_CHARGE");
+					lTdsTransactionCharge = (BigDecimal) lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_CHARGE);
 				}
 
 				IRevenueService lIRevenueService = new RevenueServiceImpl();
@@ -850,7 +851,7 @@ public class EpbgServiceImpl implements IEpbgService {
 
 				boolean isEpbgChallanGenerated = false;
 				// generate the challan
-				if (lTransactionChargeDetails.getBoolean("is_amc_applicable")) {
+				if (lTransactionChargeDetails.getBoolean(LiteralConstants.IS_AMC_APPLICABLE_1)) {
 					ChallanMaster lDbChallanMaster = this.getChallan(String.valueOf(lCurrentChallanNumber));
 					lDbChallanMaster.setIsAmcApplicable("Y");
 					JSONObject lUpdateChallanJson = this.updateChallan(lDbChallanMaster);
@@ -863,7 +864,7 @@ public class EpbgServiceImpl implements IEpbgService {
 						lSellerAmcDetails.setOrgId(lOrganizationId);
 						lSellerAmcDetails.setPanNumber(lPanNumber);
 						lSellerAmcDetails.setPaymentId(String.valueOf(lCurrentChallanNumber));
-						lSellerAmcDetails.setTransactionStatus("Success");
+						lSellerAmcDetails.setTransactionStatus(LiteralConstants.SUCCESS);
 						lSellerAmcDetails.setAmcFinancialYear(lFinancialYear);
 						lSellerAmcDetails.setIsActive("Y");
 						JSONObject lAmcJson = lIRevenueService.createSellerAmcDetails(lSellerAmcDetails);
@@ -875,7 +876,7 @@ public class EpbgServiceImpl implements IEpbgService {
 								lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 								lSelectQueryParam.add(lDbChallanMaster.getPanNumber());
 								lSelectQueryParam.add("Y");
-								lSelectQueryParam.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
+								lSelectQueryParam.add(ConfigReader.getProperty(LiteralConstants.FY_TRANSACTION_CUT_CHARGE_LIMIT));
 								lSelectQueryParam.add(lOrder.getContract().getNumber());
 
 								IOrderServiceHelper orderServiceHelper = new OrderServiceHelperImpl();
@@ -891,7 +892,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					}
 				}
 
-				lResponse.put("current_challan_number", lCurrentChallanNumber + "");
+				lResponse.put(LiteralConstants.CURRENT_CHALLAN_NUMBER, lCurrentChallanNumber + "");
 				lResponse.put("is_challan_generated", isEpbgChallanGenerated);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
@@ -933,21 +934,21 @@ public class EpbgServiceImpl implements IEpbgService {
 			if (StringUtils.isNotEmpty(resultSet)) {
 				for (HashMap<String, Object> resultRow : resultSet) {
 					ChallanMaster challanMaster = new ChallanMaster();
-					challanMaster.setOrganizationId(resultRow.get("organization_id").toString());
-					challanMaster.setChallanNumber(Integer.parseInt(resultRow.get("challan_number").toString()));
-					challanMaster.setChallanStatus(resultRow.get("challan_status").toString());
+					challanMaster.setOrganizationId(resultRow.get(LiteralConstants.ORGANIZATION_ID).toString());
+					challanMaster.setChallanNumber(Integer.parseInt(resultRow.get(LiteralConstants.CHALLAN_NUMBER).toString()));
+					challanMaster.setChallanStatus(resultRow.get(LiteralConstants.CHALLAN_STATUS).toString());
 					challanMaster.setChallanAmountWithoutTax(
-							new BigDecimal(resultRow.get("challan_amount_without_tax").toString()));
-					challanMaster.setChallanAmount(new BigDecimal(resultRow.get("challan_amount").toString()));
-					challanMaster.setWfStage(resultRow.get("wfStage").toString());
-					challanMaster.setWfStatus(resultRow.get("wfStatus").toString());
+							new BigDecimal(resultRow.get(LiteralConstants.CHALLAN_AMOUNT_WITHOUT_TAX).toString()));
+					challanMaster.setChallanAmount(new BigDecimal(resultRow.get(LiteralConstants.CHALLAN_AMOUNT).toString()));
+					challanMaster.setWfStage(resultRow.get(LiteralConstants.WFSTAGE).toString());
+					challanMaster.setWfStatus(resultRow.get(LiteralConstants.WFSTATUS).toString());
 
 					lChallanDetailJsonArray
 							.put(new JSONObject(StringUtils.convertEntityToJson(challanMaster, ChallanMaster.class)));
 				}
 			}
 			lDataJson.put("challan_details", lChallanDetailJsonArray);
-			lResponse.put("data", lDataJson);
+			lResponse.put(LiteralConstants.DATA, lDataJson);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 		} catch (Exception exception) {
@@ -983,15 +984,15 @@ public class EpbgServiceImpl implements IEpbgService {
 			if (StringUtils.isNotEmpty(resultSetLedgerDetails)) {
 				for (HashMap<String, Object> resultRowLedgerDetails : resultSetLedgerDetails) {
 					JSONObject lLedgerMasterJson = new JSONObject();
-					lLedgerMasterJson.put("organizationId", resultRowLedgerDetails.get("organization_id").toString());
-					lLedgerMasterJson.put("contractNumber", resultRowLedgerDetails.get("contract_number").toString());
-					lLedgerMasterJson.put("contractAmount", resultRowLedgerDetails.get("contract_amount").toString());
+					lLedgerMasterJson.put(LiteralConstants.ORGANIZATION_ID_1, resultRowLedgerDetails.get(LiteralConstants.ORGANIZATION_ID).toString());
+					lLedgerMasterJson.put(WorkflowConstants.CONTRACT_NUMBER, resultRowLedgerDetails.get(LiteralConstants.CONTRACT_NUMBER).toString());
+					lLedgerMasterJson.put("contractAmount", resultRowLedgerDetails.get(LiteralConstants.CONTRACT_AMOUNT).toString());
 					lLedgerMasterJson.put("transactionCharge",
-							resultRowLedgerDetails.get("transaction_charge").toString() != null
-									? resultRowLedgerDetails.get("transaction_charge").toString()
+							resultRowLedgerDetails.get(LiteralConstants.TRANSACTION_CHARGE_1).toString() != null
+									? resultRowLedgerDetails.get(LiteralConstants.TRANSACTION_CHARGE_1).toString()
 									: "");
-					lLedgerMasterJson.put("challanNumber", resultRowLedgerDetails.get("challan_number").toString());
-					lLedgerMasterJson.put("challanStatus", resultRowLedgerDetails.get("challan_status").toString());
+					lLedgerMasterJson.put(LiteralConstants.CHALLAN_NUMBER_1, resultRowLedgerDetails.get(LiteralConstants.CHALLAN_NUMBER).toString());
+					lLedgerMasterJson.put("challanStatus", resultRowLedgerDetails.get(LiteralConstants.CHALLAN_STATUS).toString());
 					lLedgerDetailJsonArray.put(lLedgerMasterJson);
 				}
 			}
@@ -1006,7 +1007,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			List<String> queryParamsEpbgDetails = new ArrayList<>();
 			queryParamsEpbgDetails.add(pOrganizationId);
 			queryParamsEpbgDetails.add(WorkflowConstants.EPBG_SUCCESS);
-			queryParamsEpbgDetails.add("Yes");
+			queryParamsEpbgDetails.add(WorkflowConstants.GEM_YES);
 
 			List<HashMap<String, Object>> resultSet = lmDataAccessObject.fetchValues(lEpbgQuery.toString(),
 					queryParamsEpbgDetails);
@@ -1021,8 +1022,8 @@ public class EpbgServiceImpl implements IEpbgService {
 			}
 
 			lDataJson.put("ledger_details", lLedgerDetailJsonArray);
-			lDataJson.put("epbg_details", lEpbgDetailJson);
-			lResponse.put("data", lDataJson);
+			lDataJson.put(LiteralConstants.EPBG_DETAILS, lEpbgDetailJson);
+			lResponse.put(LiteralConstants.DATA, lDataJson);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 		} catch (Exception exception) {
@@ -1044,17 +1045,17 @@ public class EpbgServiceImpl implements IEpbgService {
 		FileInputStream input = null;
 		if (StringUtils.isNotBlank(pOrganizationId)) {
 			try {
-				String pdfStorePath = ConfigReader.getProperty("NAS_EPBG_PDF_STORAGE_PATH");
-				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				String pdfStorePath = ConfigReader.getProperty(LiteralConstants.NAS_EPBG_PDF_STORAGE_PATH);
+				String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 				String lEpbgQuery = "select DATE_FORMAT(epbg_initiated_date,'%d-%b-%Y') as epbg_initiated_date from ot_seller_epbg_master where organization_id = ? and epbg_status != ? and is_active = ?";
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<String>();
 				lQueryParam.add(pOrganizationId);
 				lQueryParam.add(WorkflowConstants.EPBG_SUCCESS);
-				lQueryParam.add("Yes");
+				lQueryParam.add(WorkflowConstants.GEM_YES);
 				List<HashMap<String, Object>> lEpbgQueryResult = lAccessObject.fetchValues(lEpbgQuery, lQueryParam);
 				String lEpbgInitiatedDate = lEpbgQueryResult.get(0).get("epbg_initiated_date").toString();
-				SimpleDateFormat lEpbgDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
+				SimpleDateFormat lEpbgDateFormat = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 				Date lDateEpbgDate = lEpbgDateFormat.parse(lEpbgInitiatedDate);
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lDateEpbgDate);
@@ -1079,14 +1080,14 @@ public class EpbgServiceImpl implements IEpbgService {
 				LOGGER.fatal("SystemException in getEpbgPdf :: ", syex);
 				return null;
 			} catch (Exception ex) {
-				LOGGER.fatal("Exception in getEpbgPdf :: ", ex);
+				LOGGER.fatal(LiteralConstants.EXCEPTION_IN_GET_EPBG_PDF, ex);
 				return null;
 			} finally {
 				if (input != null) {
 					try {
 						input.close();
 					} catch (IOException e) {
-						LOGGER.fatal("Exception in getEpbgPdf :: ", e);
+						LOGGER.fatal(LiteralConstants.EXCEPTION_IN_GET_EPBG_PDF, e);
 					}
 				}
 			}
@@ -1104,13 +1105,13 @@ public class EpbgServiceImpl implements IEpbgService {
 		OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 		JSONObject lResponse = new JSONObject();
 		String url = ConfigReader.getProperty("bidEpbgInitateURL");
-		String clintAuthToken = ConfigReader.getProperty("EPBG_CLIENT_AUTH_TOKEN");
-		String clintPassKey = ConfigReader.getProperty("EPBG_CLIENT_PASS_KEY");
+		String clintAuthToken = ConfigReader.getProperty(LiteralConstants.EPBG_CLIENT_AUTH_TOKEN);
+		String clintPassKey = ConfigReader.getProperty(LiteralConstants.EPBG_CLIENT_PASS_KEY);
 		Date lCurrentDate = new Date();
 		FileOutputStream lFileOutputStream = null;
 		try {
 			String lContractNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pContractNumber), 
-					ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
+					ConfigReader.getProperty(LiteralConstants.CONTRACT_DOWNLOAD_SECRET_KEY));
 			Order lOrder = orderServiceImpl.getOrder(lContractNumber);
 			if (lOrder != null
 					&& (lOrder.getIsBidEpbgEnable().equalsIgnoreCase(WorkflowConstants.BID_EPBG_VERIFIED_STATUS)
@@ -1137,7 +1138,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			if (lOrder != null) {
 				JSONObject tenderDetails = new JSONObject(lOrder.getTender_details().toString());
 				if (tenderDetails != null) {
-					JSONObject epdgDetails = tenderDetails.getJSONObject("epbg_details");
+					JSONObject epdgDetails = tenderDetails.getJSONObject(LiteralConstants.EPBG_DETAILS);
 					if (epdgDetails != null) {
 						String epbgRequired = epdgDetails.getString("epbg_required");
 						if (epbgRequired.equals("1")) {
@@ -1159,10 +1160,10 @@ public class EpbgServiceImpl implements IEpbgService {
 							BigDecimal orderTotalAmount = lOrder.getTotal().getValue();
 							String contractStartDate = StringUtils.getDateAsString(lOrder.getCreateOn());
 
-							requestData.put("client_authtoken", clintAuthToken);
-							requestData.put("client_passkey", clintPassKey);
-							requestData.put("contract_number", lContractNumber);
-							requestData.put("contract_amount", orderTotalAmount);
+							requestData.put(LiteralConstants.CLIENT_AUTHTOKEN, clintAuthToken);
+							requestData.put(LiteralConstants.CLIENT_PASSKEY, clintPassKey);
+							requestData.put(LiteralConstants.CONTRACT_NUMBER, lContractNumber);
+							requestData.put(LiteralConstants.CONTRACT_AMOUNT, orderTotalAmount);
 							requestData.put("contract_statdate", contractStartDate);
 							requestData.put("seller_info", sellerInfo.toString());
 							requestData.put("buyer_info", buyerInfo.toString());
@@ -1177,23 +1178,23 @@ public class EpbgServiceImpl implements IEpbgService {
 								LoggerUtility.printDebugLog(LOGGER, "Request For Bid EPBG to bidplus response :: %s", response);
 								JSONObject responseObject = new JSONObject(response);
 								if (responseObject != null) {
-									if (responseObject.has("response_status") && responseObject.get("response_status")
+									if (responseObject.has(LiteralConstants.RESPONSE_STATUS) && responseObject.get(LiteralConstants.RESPONSE_STATUS)
 											.equals(WorkflowConstants.SUCCESS_1)) {
-										if (responseObject.has("response_body")
-												&& responseObject.getJSONObject("response_body") != null) {
-											JSONObject responseBody = responseObject.getJSONObject("response_body");
+										if (responseObject.has(LiteralConstants.RESPONSE_BODY)
+												&& responseObject.getJSONObject(LiteralConstants.RESPONSE_BODY) != null) {
+											JSONObject responseBody = responseObject.getJSONObject(LiteralConstants.RESPONSE_BODY);
 
-											if (responseBody.has("challan_pdf")
-													&& responseBody.get("challan_pdf") != null
-													&& responseBody.has("epbg_requestnumber")
-													&& responseBody.has("epbg_request_status")) {
+											if (responseBody.has(LiteralConstants.CALLAAN_PDF)
+													&& responseBody.get(LiteralConstants.CALLAAN_PDF) != null
+													&& responseBody.has(LiteralConstants.EPBG_REQUEST_NUMBER)
+													&& responseBody.has(LiteralConstants.EPBG_REQUEST_STATUS)) {
 
-												String transactionNumber = responseBody.getString("epbg_requestnumber");
-												String challan_pdf = responseBody.getString("challan_pdf");
-												String epbgstatus = responseBody.getString("epbg_request_status");
+												String transactionNumber = responseBody.getString(LiteralConstants.EPBG_REQUEST_NUMBER);
+												String challan_pdf = responseBody.getString(LiteralConstants.CALLAAN_PDF);
+												String epbgstatus = responseBody.getString(LiteralConstants.EPBG_REQUEST_STATUS);
 												BASE64Decoder base64Decoder = new BASE64Decoder();
 												byte[] lBytes = base64Decoder.decodeBuffer(challan_pdf);
-												String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+												String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 												String filePath = ConfigReader.getProperty("nasbidEpbgRequestDocPath");
 												Calendar calendar = new GregorianCalendar();
 												calendar.setTime(lCurrentDate);
@@ -1286,7 +1287,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			LOGGER.fatal("SystemException while get Order", systemException);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "System Exception");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.SYSTEM_EXCETION);
 			} catch (JSONException exception) {
 
 			}
@@ -1334,29 +1335,29 @@ public class EpbgServiceImpl implements IEpbgService {
 		JSONObject lResponse = new JSONObject();
 		LMDataAccessObject dataAccessObject = new LMDataAccessObject();
 		String url = ConfigReader.getProperty("BidEpbgSubmitIssueringBankDetails");
-		String clintAuthToken = ConfigReader.getProperty("EPBG_CLIENT_AUTH_TOKEN");
-		String clintPassKey = ConfigReader.getProperty("EPBG_CLIENT_PASS_KEY");
+		String clintAuthToken = ConfigReader.getProperty(LiteralConstants.EPBG_CLIENT_AUTH_TOKEN);
+		String clintPassKey = ConfigReader.getProperty(LiteralConstants.EPBG_CLIENT_PASS_KEY);
 		try {
-			if (pInputobject.has("epbg_number") && pInputobject.has("contract_number")
-					&& pInputobject.has("arx_seller_id") && pInputobject.has("issuer_bank_name")
-					&& pInputobject.has("issuer_bank_branch") && pInputobject.has("issuer_bank_IFSC")
-					&& pInputobject.has("issuer_bank_manager_name") && pInputobject.has("issuer_bank_manager_email")
-					&& pInputobject.has("epbg_document_path") && pInputobject.has("sfmc_documnet_path")) {
+			if (pInputobject.has("epbg_number") && pInputobject.has(LiteralConstants.CONTRACT_NUMBER)
+					&& pInputobject.has(LiteralConstants.ARX_SELLER_ID) && pInputobject.has(LiteralConstants.ISSUER_BANK_NAME)
+					&& pInputobject.has(LiteralConstants.ISSUER_BANK_BRANCH) && pInputobject.has(LiteralConstants.ISSUER_BANK_IFSC)
+					&& pInputobject.has(LiteralConstants.ISSUER_BANK_MANAGER_NAME) && pInputobject.has(LiteralConstants.ISSUER_BANK_MANAGER_EMAIL)
+					&& pInputobject.has(LiteralConstants.EPBG_DOCUMENT_PATH) && pInputobject.has(LiteralConstants.SFMC_DOCUMENT_PATH)) {
 				String epbgNumber = pInputobject.getString("epbg_number");
-				String contractNumber = pInputobject.getString("contract_number");
-				String arxSellerId = pInputobject.getString("arx_seller_id");
-				String issuerBankName = pInputobject.getString("issuer_bank_name");
-				String issuerBankBranch = pInputobject.getString("issuer_bank_branch");
-				String issuerBank_IFSC = pInputobject.getString("issuer_bank_IFSC");
-				String issuerBankManagerName = pInputobject.getString("issuer_bank_manager_name");
-				String issuerBankManagerEmail = pInputobject.getString("issuer_bank_manager_email");
+				String contractNumber = pInputobject.getString(LiteralConstants.CONTRACT_NUMBER);
+				String arxSellerId = pInputobject.getString(LiteralConstants.ARX_SELLER_ID);
+				String issuerBankName = pInputobject.getString(LiteralConstants.ISSUER_BANK_NAME);
+				String issuerBankBranch = pInputobject.getString(LiteralConstants.ISSUER_BANK_BRANCH);
+				String issuerBank_IFSC = pInputobject.getString(LiteralConstants.ISSUER_BANK_IFSC);
+				String issuerBankManagerName = pInputobject.getString(LiteralConstants.ISSUER_BANK_MANAGER_NAME);
+				String issuerBankManagerEmail = pInputobject.getString(LiteralConstants.ISSUER_BANK_MANAGER_EMAIL);
 
-				String epbgDocumentPath = pInputobject.getString("epbg_document_path");
-				String sfmcDocumnetPath = pInputobject.getString("sfmc_documnet_path");
+				String epbgDocumentPath = pInputobject.getString(LiteralConstants.EPBG_DOCUMENT_PATH);
+				String sfmcDocumnetPath = pInputobject.getString(LiteralConstants.SFMC_DOCUMENT_PATH);
 
 				JSONObject dataToSend = new JSONObject();
-				dataToSend.put("client_authtoken", clintAuthToken);
-				dataToSend.put("client_passkey", clintPassKey);
+				dataToSend.put(LiteralConstants.CLIENT_AUTHTOKEN, clintAuthToken);
+				dataToSend.put(LiteralConstants.CLIENT_PASSKEY, clintPassKey);
 				dataToSend.put("bankname", issuerBankName);
 				dataToSend.put("bankbranch", issuerBankBranch);
 				dataToSend.put("bankifsccode", issuerBank_IFSC);
@@ -1364,17 +1365,17 @@ public class EpbgServiceImpl implements IEpbgService {
 				dataToSend.put("bankemail", issuerBankManagerEmail);
 				dataToSend.put("bgfilelink", epbgDocumentPath);
 				dataToSend.put("bgsfmsfilelink", sfmcDocumnetPath);
-				dataToSend.put("contract_number", contractNumber);
+				dataToSend.put(LiteralConstants.CONTRACT_NUMBER, contractNumber);
 
 				String responseString = WebServiceUtil.getResponse(url, dataToSend.toString(),
 						WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
 				if (responseString != null) {
 					JSONObject responseStringObject = new JSONObject(responseString);
 					if (responseStringObject != null) {
-						if (responseStringObject.has("response_status") && responseStringObject.get("response_status")
+						if (responseStringObject.has(LiteralConstants.RESPONSE_STATUS) && responseStringObject.get(LiteralConstants.RESPONSE_STATUS)
 								.equals(WorkflowConstants.SUCCESS_1)) {
-							if (responseStringObject.has("response_body")) {
-								JSONObject responseBody = responseStringObject.getJSONObject("response_body");
+							if (responseStringObject.has(LiteralConstants.RESPONSE_BODY)) {
+								JSONObject responseBody = responseStringObject.getJSONObject(LiteralConstants.RESPONSE_BODY);
 								{
 									if (responseBody.has("issung_refnumber") && responseBody.has("issung_refstatus")) {
 										String query = "insert into bt_issuer_bank(contract_number,issung_ref_number,issung_ref_status, arx_seller_id, issuer_bank_name, issuer_bank_branch, issuer_bank_IFSC,"
@@ -1398,7 +1399,7 @@ public class EpbgServiceImpl implements IEpbgService {
 										if (rowInserted == 1) {
 											String queryUpdateEpbgDetails = "update `order` set is_bidEpbg_issuer_Detail_filled = ? where contract_number = ?";
 											List updateQueryParams = new ArrayList<>();
-											updateQueryParams.add("Yes");
+											updateQueryParams.add(WorkflowConstants.GEM_YES);
 											updateQueryParams.add(contractNumber);
 
 											int updateRow = dataAccessObject.executeUpdate(queryUpdateEpbgDetails,
@@ -1412,17 +1413,17 @@ public class EpbgServiceImpl implements IEpbgService {
 											}
 										} else {
 											lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-											lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Fail to add data");
+											lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.FAIL_TO_ADD_DATA);
 										}
 									} else {
 										lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-										lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Fail to add data");
+										lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.FAIL_TO_ADD_DATA);
 									}
 								}
 
 							} else {
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Fail to add data");
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.FAIL_TO_ADD_DATA);
 							}
 						}
 					}
@@ -1432,14 +1433,14 @@ public class EpbgServiceImpl implements IEpbgService {
 		} catch (JSONException jsonException) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "System Exception");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.SYSTEM_EXCETION);
 			} catch (JSONException jsonExceptionn) {
 			}
 			LOGGER.fatal("json exception while insert issuer bank details :: ", jsonException);
 		} catch (Exception e) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "System Exception");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.SYSTEM_EXCETION);
 			} catch (JSONException jsonExceptionn) {
 			}
 			LOGGER.fatal("Exception while inserting data into issuer bank table :: ", e);
@@ -1475,18 +1476,18 @@ public class EpbgServiceImpl implements IEpbgService {
 					}
 				}
 				JSONObject issuerBankData = new JSONObject();
-				issuerBankData.put("contract_number", resultRow.get("contract_number").toString());
-				issuerBankData.put("issuer_bank_name", resultRow.get("issuer_bank_name").toString());
-				issuerBankData.put("issuer_bank_branch", resultRow.get("issuer_bank_branch").toString());
-				issuerBankData.put("issuer_bank_IFSC", resultRow.get("issuer_bank_IFSC").toString());
-				issuerBankData.put("issuer_bank_manager_name", resultRow.get("issuer_bank_manager_name").toString());
-				issuerBankData.put("issuer_bank_manager_email", resultRow.get("issuer_bank_manager_email").toString());
-				issuerBankData.put("epbg_document_path", resultRow.get("epbg_document_path").toString());
-				issuerBankData.put("sfmc_document_path", resultRow.get("sfmc_documnet_path").toString());
+				issuerBankData.put(LiteralConstants.CONTRACT_NUMBER, resultRow.get(LiteralConstants.CONTRACT_NUMBER).toString());
+				issuerBankData.put(LiteralConstants.ISSUER_BANK_NAME, resultRow.get(LiteralConstants.ISSUER_BANK_NAME).toString());
+				issuerBankData.put(LiteralConstants.ISSUER_BANK_BRANCH, resultRow.get(LiteralConstants.ISSUER_BANK_BRANCH).toString());
+				issuerBankData.put(LiteralConstants.ISSUER_BANK_IFSC, resultRow.get(LiteralConstants.ISSUER_BANK_IFSC).toString());
+				issuerBankData.put(LiteralConstants.ISSUER_BANK_MANAGER_NAME, resultRow.get(LiteralConstants.ISSUER_BANK_MANAGER_NAME).toString());
+				issuerBankData.put(LiteralConstants.ISSUER_BANK_MANAGER_EMAIL, resultRow.get(LiteralConstants.ISSUER_BANK_MANAGER_EMAIL).toString());
+				issuerBankData.put(LiteralConstants.EPBG_DOCUMENT_PATH, resultRow.get(LiteralConstants.EPBG_DOCUMENT_PATH).toString());
+				issuerBankData.put("sfmc_document_path", resultRow.get(LiteralConstants.SFMC_DOCUMENT_PATH).toString());
 
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Get data successfully ");
-				lResponse.put("data", issuerBankData);
+				lResponse.put(LiteralConstants.DATA, issuerBankData);
 				System.out.println("");
 			} catch (Exception exception) {
 				LOGGER.fatal("Invalid input, invalid contract number from issuer bank contract number");
@@ -1515,8 +1516,8 @@ public class EpbgServiceImpl implements IEpbgService {
 					queryParamsIntimaiton);
 			if (resultOfBidIntimation != null) {
 				HashMap<String, Object> resultRow = resultOfBidIntimation.get(0);
-				String contract_number = resultRow.get("contract_number").toString();
-				String epbg_request_doc_path = resultRow.get("epbg_request_document_path").toString();
+				String contract_number = resultRow.get(LiteralConstants.CONTRACT_NUMBER).toString();
+				String epbg_request_doc_path = resultRow.get(LiteralConstants.EPBG_REQUEST_DOCUMENT_PATH).toString();
 				if (epbg_request_doc_path != null) {
 					File pdfFile = new File(epbg_request_doc_path);
 					boolean isFileExists = pdfFile.exists();
@@ -1535,7 +1536,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			LOGGER.fatal("SystemException in getEpbgPdf :: ", syex);
 			return null;
 		} catch (Exception ex) {
-			LOGGER.fatal("Exception in getEpbgPdf :: ", ex);
+			LOGGER.fatal(LiteralConstants.EXCEPTION_IN_GET_EPBG_PDF, ex);
 			return null;
 		} finally {
 			try {
@@ -1557,17 +1558,17 @@ public class EpbgServiceImpl implements IEpbgService {
 		if (StringUtils.isNotBlank(pOrganizationId)) {
 			try {
 				String lPdfStorePath = ConfigReader.getProperty("EPBG_PDF_STORAGE_PATH");
-				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				String lFilePath = ConfigReader.getProperty("NAS_EPBG_PDF_STORAGE_PATH");
+				String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
+				String lFilePath = ConfigReader.getProperty(LiteralConstants.NAS_EPBG_PDF_STORAGE_PATH);
 				String lEpbgQuery = "select DATE_FORMAT(epbg_initiated_date,'%d-%b-%Y') as epbg_initiated_date from ot_seller_epbg_master where organization_id = ? and epbg_status != ? and is_active = ?";
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(pOrganizationId);
 				lQueryParam.add(WorkflowConstants.EPBG_SUCCESS);
-				lQueryParam.add("Yes");
+				lQueryParam.add(WorkflowConstants.GEM_YES);
 				List<HashMap<String, Object>> lEpbgQueryResult = lAccessObject.fetchValues(lEpbgQuery, lQueryParam);
 				String lEpbgInitiatedDate = lEpbgQueryResult.get(0).get("epbg_initiated_date").toString();
-				SimpleDateFormat lEpbgDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
+				SimpleDateFormat lEpbgDateFormat = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 				Date lDateEpbgDate = lEpbgDateFormat.parse(lEpbgInitiatedDate);
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lDateEpbgDate);
@@ -1603,15 +1604,15 @@ public class EpbgServiceImpl implements IEpbgService {
 				boolean isFileExistsNas = lPdfFileNas.exists();
 				if (isFileExists) {
 					lResponse = Response.ok((Object) lPdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+					lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfFile);
 					return lResponse.build();
 				} else if (isFileExistsNas) {
 					lResponse = Response.ok((Object) lPdfFileNas);
-					lResponse.header("Content-Disposition", "attachment; " + lPdfFileNas);
+					lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfFileNas);
 					return lResponse.build();
 				}
 			} catch (Exception e) {
-				LOGGER.fatal("Exception in getEpbgPdf :: ", e);
+				LOGGER.fatal(LiteralConstants.EXCEPTION_IN_GET_EPBG_PDF, e);
 				lResponse = Response.serverError();
 				return lResponse.build();
 			}
@@ -1629,7 +1630,7 @@ public class EpbgServiceImpl implements IEpbgService {
 		if (StringUtils.isNotBlank(lContractNumber)) {
 			try {
 				String pContractNumber=AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lContractNumber), 
-						ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
+						ConfigReader.getProperty(LiteralConstants.CONTRACT_DOWNLOAD_SECRET_KEY));
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				String epbgDocumentQuery = "select epbg_request_document_path from bid_epbg_transaction where contract_number = ?";
 				List<String> epbgDocumentQueryParam = new ArrayList<>();
@@ -1638,13 +1639,13 @@ public class EpbgServiceImpl implements IEpbgService {
 						epbgDocumentQueryParam);
 				if (StringUtils.isNotEmpty(epbgDocumentDataList)) {
 					HashMap<String, Object> epbgDocumentData = epbgDocumentDataList.get(0);
-					String lEpbgRequestDocPath = epbgDocumentData.get("epbg_request_document_path").toString();
+					String lEpbgRequestDocPath = epbgDocumentData.get(LiteralConstants.EPBG_REQUEST_DOCUMENT_PATH).toString();
 					if (StringUtils.isNotBlank(lEpbgRequestDocPath)) {
 						File lPdfFile = new File(lEpbgRequestDocPath);
 						boolean isFileExists = lPdfFile.exists();
 						if (isFileExists) {
 							lResponse = Response.ok((Object) lPdfFile);
-							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+							lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfFile);
 							return lResponse.build();
 						}
 					}
@@ -1660,13 +1661,13 @@ public class EpbgServiceImpl implements IEpbgService {
 							.fetchValues(epbgDocumentQuery, lepbgDocumentQueryParam);
 					if (StringUtils.isNotEmpty(lEpbgDocumentDataList)) {
 						HashMap<String, Object> epbgDocumentData = lEpbgDocumentDataList.get(0);
-						String lEpbgRequestDocPath = epbgDocumentData.get("epbg_request_document_path").toString();
+						String lEpbgRequestDocPath = epbgDocumentData.get(LiteralConstants.EPBG_REQUEST_DOCUMENT_PATH).toString();
 						if (StringUtils.isNotBlank(lEpbgRequestDocPath)) {
 							File lPdfFile = new File(lEpbgRequestDocPath);
 							boolean isFileExists = lPdfFile.exists();
 							if (isFileExists) {
 								lResponse = Response.ok((Object) lPdfFile);
-								lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+								lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfFile);
 								return lResponse.build();
 							}
 						}
@@ -1691,7 +1692,7 @@ public class EpbgServiceImpl implements IEpbgService {
 		try {
 			String lEpbgChallanTemplatePath = ConfigReader.getProperty("EPBG_CHALLAN_TEMPLATE_PATH");
 			String lPdfstorepath = ConfigReader.getProperty("NAS_EPBG_CHALLAN_STORAGE_PATH");
-			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 			Calendar calendar = new GregorianCalendar();
 			calendar.setTime(pDate);
 			String year = String.valueOf(calendar.get(Calendar.YEAR));
@@ -1705,14 +1706,14 @@ public class EpbgServiceImpl implements IEpbgService {
 					pChallanNumber + ".pdf");
 
 			if (isPdfGenerated) {
-				JSONObject lInvoiceTemplateJson = ((JSONObject) rootMap.get("invoiceTemplate"));
+				JSONObject lInvoiceTemplateJson = ((JSONObject) rootMap.get(WorkflowConstants.INVOICE_TEMPLATE));
 				ChallanMaster lDBChallanMaster = this.fetchChallanFromDB(pChallanNumber);
 				lDBChallanMaster.setChallanStatus("challanGenerated");
-				lDBChallanMaster.setChallanAmount(new BigDecimal(lInvoiceTemplateJson.getString("totalAmount")));
+				lDBChallanMaster.setChallanAmount(new BigDecimal(lInvoiceTemplateJson.getString(LiteralConstants.TOTAL_AMOUNT)));
 				lDBChallanMaster.setChallanAmountWithoutTax(
 						new BigDecimal(lInvoiceTemplateJson.getString("totalAmountWithoutTax")));
 				lDBChallanMaster.setEpbgChallanDocumentPath(lEpbgChallanStoragePath + pChallanNumber + ".pdf");
-				lDBChallanMaster.setGemChallanNumber(lInvoiceTemplateJson.getString("challanNumber"));
+				lDBChallanMaster.setGemChallanNumber(lInvoiceTemplateJson.getString(LiteralConstants.CHALLAN_NUMBER_1));
 				lDBChallanMaster.setGeneratedDate(pDate);
 				Date lPaymentDueDate = DateUtility.addOrSubtractDays(pDate,
 						Integer.parseInt(ConfigReader.getProperty("EPBG_CHALLAN_PAYMENT_DUE_DAYS")));
@@ -1727,8 +1728,8 @@ public class EpbgServiceImpl implements IEpbgService {
 				}
 				if (isEpbgChallanGenerated && isNextChallanNeedToCreate) {
 					JSONObject lMailDetailJson = new JSONObject();
-					lMailDetailJson.put("challan_number", pChallanNumber);
-					lMailDetailJson.put("payment_due_date", lPaymentDueDate);
+					lMailDetailJson.put(LiteralConstants.CHALLAN_NUMBER, pChallanNumber);
+					lMailDetailJson.put(LiteralConstants.PAYMENT_DUE_DATE, lPaymentDueDate);
 					MailNotificationUtility.epbgChallanGenerationMailToSeller(lMailDetailJson);
 				}
 			}
@@ -1750,21 +1751,21 @@ public class EpbgServiceImpl implements IEpbgService {
 		try {
 			JSONObject lChallanTemplateJson = new JSONObject();
 			// add gem logo path in invoiceTemplateJson
-			lChallanTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+			lChallanTemplateJson.put(WorkflowConstants.GEM_IMAGE_LOGO_PATH, ConfigReader.getProperty(WorkflowConstants.GEM_LOGO_PATH));
 			// add akam logo path in invoiceTemplateJson
-			lChallanTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
+			lChallanTemplateJson.put(WorkflowConstants.AKAM_LOGO_PATH, ConfigReader.getProperty(WorkflowConstants.AKAM_LOGO_PATH_1));
 			if (isNextChallanNeedToCreate) {
 				int lEpbgChallanNumber = this.getEpbgChallanNumber();
 				Calendar now = Calendar.getInstance();
 				int year = now.get(Calendar.YEAR);
 				String yearInString = String.valueOf(year);
 				String lGemChallanNumber = "GEM-" + yearInString + "-" + lEpbgChallanNumber;
-				lChallanTemplateJson.put("challanNumber", lGemChallanNumber);
+				lChallanTemplateJson.put(LiteralConstants.CHALLAN_NUMBER_1, lGemChallanNumber);
 			} else {
-				lChallanTemplateJson.put("challanNumber", pGemChallanNumber);
+				lChallanTemplateJson.put(LiteralConstants.CHALLAN_NUMBER_1, pGemChallanNumber);
 			}
 			lChallanTemplateJson.put("challanDate", StringUtils.getDateAsString(
-					StringUtils.getDateFromString(pDate.toString(), "EEE MMM dd HH:mm:ss zzz yyyy"), "dd-MMM-yyyy"));
+					StringUtils.getDateFromString(pDate.toString(), "EEE MMM dd HH:mm:ss zzz yyyy"), WorkflowConstants.DATE_PATTERN));
 			StringBuilder lChallanQuery = new StringBuilder();
 			lChallanQuery.append("select otcm.challan_number, otlm.contract_number, otlm.contract_amount, ");
 			lChallanQuery.append(
@@ -1788,81 +1789,81 @@ public class EpbgServiceImpl implements IEpbgService {
 			if (StringUtils.isNotEmpty(lChallanDataList)) {
 				int lCount = 1;
 				for (HashMap<String, Object> lData : lChallanDataList) {
-					lContractNumber = lData.get("contract_number").toString();
-					BigDecimal lContractAmount = new BigDecimal(lData.get("contract_amount").toString());
-					String lIsNewPaymentStructure = lData.get("is_new_payment_structure").toString();
-					String lIsTcApplicable = lData.get("is_tc_applicable").toString();
-					String lIsAmcApplicable = lData.get("is_amc_applicable").toString();
+					lContractNumber = lData.get(LiteralConstants.CONTRACT_NUMBER).toString();
+					BigDecimal lContractAmount = new BigDecimal(lData.get(LiteralConstants.CONTRACT_AMOUNT).toString());
+					String lIsNewPaymentStructure = lData.get(LiteralConstants.IS_NEW_PAYMENT_STRUCTURE_1).toString();
+					String lIsTcApplicable = lData.get(LiteralConstants.IS_TC_APPLICABLE_1).toString();
+					String lIsAmcApplicable = lData.get(LiteralConstants.IS_AMC_APPLICABLE_1).toString();
 					String lSellerData = lData.get("seller_data").toString();
-					BigDecimal lTdsAmount = lData.get("tds_amount") != null
-							? new BigDecimal(lData.get("tds_amount").toString())
+					BigDecimal lTdsAmount = lData.get(LiteralConstants.TDS_AMOUNT_1) != null
+							? new BigDecimal(lData.get(LiteralConstants.TDS_AMOUNT_1).toString())
 							: new BigDecimal(WorkflowConstants.GEM_ZERO);
 					if (lIsNewPaymentStructure.equalsIgnoreCase("Y")) {
 						JSONObject lSellerDataJson = new JSONObject(lSellerData);
 						if (lIsTcApplicable.equalsIgnoreCase("Y")) {
-							JSONObject lOrderTcDetails = lSellerDataJson.getJSONObject("order_transaction_details");
+							JSONObject lOrderTcDetails = lSellerDataJson.getJSONObject(LiteralConstants.ORDER_TRANSACTION_DETAILS);
 							JSONObject lLedgerDetailJson = new JSONObject();
-							lLedgerDetailJson.put("serial_number", lCount);
-							lLedgerDetailJson.put("description", "Transaction charges for Order No " + lContractNumber);
-							lLedgerDetailJson.put("quantity", 1);
-							lLedgerDetailJson.put("transactionChargeWithoutTax",
-									new BigDecimal(lOrderTcDetails.get("TRANSACTION_CHARGE").toString()).toString());
-							lLedgerDetailJson.put("percentageGST", 18);
-							lLedgerDetailJson.put("GST",
-									new BigDecimal(lOrderTcDetails.get("TRANSACTION_CGST").toString())
-											.add(new BigDecimal(lOrderTcDetails.get("TRANSACTION_SGST").toString()))
-											.add(new BigDecimal(lOrderTcDetails.get("TRANSACTION_IGST").toString()))
+							lLedgerDetailJson.put(LiteralConstants.SERIAL_NUMBER, lCount);
+							lLedgerDetailJson.put(WorkflowConstants.DESCRIPTION, "Transaction charges for Order No " + lContractNumber);
+							lLedgerDetailJson.put(WorkflowConstants.QUANTITY, 1);
+							lLedgerDetailJson.put(LiteralConstants.TRANSACTION_CHARGE_WITHOUT_TAX,
+									new BigDecimal(lOrderTcDetails.get(LiteralConstants.TRANSACTION_CHARGE).toString()).toString());
+							lLedgerDetailJson.put(LiteralConstants.PERCENTAGE_GST, 18);
+							lLedgerDetailJson.put(LiteralConstants.GST,
+									new BigDecimal(lOrderTcDetails.get(LiteralConstants.TRANSACTION_CGST).toString())
+											.add(new BigDecimal(lOrderTcDetails.get(LiteralConstants.TRANSACTION_SGST).toString()))
+											.add(new BigDecimal(lOrderTcDetails.get(LiteralConstants.TRANSACTION_IGST).toString()))
 											.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 							if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
-								lLedgerDetailJson.put("transaction_charge",
-										new BigDecimal(lOrderTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString())
+								lLedgerDetailJson.put(LiteralConstants.TRANSACTION_CHARGE_1,
+										new BigDecimal(lOrderTcDetails.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString())
 												.subtract(lTdsAmount).toString());
 								lTotalAmount = lTotalAmount.subtract(lTdsAmount).setScale(2,
 										BigDecimal.ROUND_HALF_EVEN);
 							} else {
-								lLedgerDetailJson.put("transaction_charge",
-										new BigDecimal(lOrderTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString())
+								lLedgerDetailJson.put(LiteralConstants.TRANSACTION_CHARGE_1,
+										new BigDecimal(lOrderTcDetails.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString())
 												.toString());
 							}
-							lLedgerDetailJson.put("tdsAmount", lTdsAmount);
+							lLedgerDetailJson.put(LiteralConstants.TDS_AMOUNT_2, lTdsAmount);
 							lLedgerDetailList.add(lLedgerDetailJson);
 							lCount++;
 							lTotalAmount = lTotalAmount
-									.add(new BigDecimal(lOrderTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString()))
+									.add(new BigDecimal(lOrderTcDetails.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString()))
 									.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 							lTotalAmountWithoutTax = lTotalAmountWithoutTax
-									.add(new BigDecimal(lOrderTcDetails.get("TRANSACTION_CHARGE").toString()))
+									.add(new BigDecimal(lOrderTcDetails.get(LiteralConstants.TRANSACTION_CHARGE).toString()))
 									.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						}
 						if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
 							IOrderService iOrderService = new OrderServiceImpl();
 							Order lOrder = iOrderService.getOrder(lContractNumber);
 							JSONObject lSellerAmcDetails = lSellerDataJson
-									.getJSONObject("seller_amc_transaction_details");
+									.getJSONObject(LiteralConstants.SELLER_AMC_TRANSACTION_DETAILS);
 							JSONObject lLedgerDetailJson = new JSONObject();
-							lLedgerDetailJson.put("serial_number", lCount);
-							lLedgerDetailJson.put("description", "Annual Milestone charges for FY "
+							lLedgerDetailJson.put(LiteralConstants.SERIAL_NUMBER, lCount);
+							lLedgerDetailJson.put(WorkflowConstants.DESCRIPTION, "Annual Milestone charges for FY "
 									+ DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()));
-							lLedgerDetailJson.put("quantity", 1);
-							lLedgerDetailJson.put("transactionChargeWithoutTax",
-									new BigDecimal(lSellerAmcDetails.get("TRANSACTION_CHARGE").toString()).toString());
-							lLedgerDetailJson.put("percentageGST", 18);
-							lLedgerDetailJson.put("GST",
-									new BigDecimal(lSellerAmcDetails.get("TRANSACTION_CGST").toString())
-											.add(new BigDecimal(lSellerAmcDetails.get("TRANSACTION_SGST").toString()))
-											.add(new BigDecimal(lSellerAmcDetails.get("TRANSACTION_IGST").toString()))
+							lLedgerDetailJson.put(WorkflowConstants.QUANTITY, 1);
+							lLedgerDetailJson.put(LiteralConstants.TRANSACTION_CHARGE_WITHOUT_TAX,
+									new BigDecimal(lSellerAmcDetails.get(LiteralConstants.TRANSACTION_CHARGE).toString()).toString());
+							lLedgerDetailJson.put(LiteralConstants.PERCENTAGE_GST, 18);
+							lLedgerDetailJson.put(LiteralConstants.GST,
+									new BigDecimal(lSellerAmcDetails.get(LiteralConstants.TRANSACTION_CGST).toString())
+											.add(new BigDecimal(lSellerAmcDetails.get(LiteralConstants.TRANSACTION_SGST).toString()))
+											.add(new BigDecimal(lSellerAmcDetails.get(LiteralConstants.TRANSACTION_IGST).toString()))
 											.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
-							lLedgerDetailJson.put("transaction_charge",
-									new BigDecimal(lSellerAmcDetails.get("TOTAL_TRANSACTION_CHARGE").toString())
+							lLedgerDetailJson.put(LiteralConstants.TRANSACTION_CHARGE_1,
+									new BigDecimal(lSellerAmcDetails.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString())
 											.toString());
-							lLedgerDetailJson.put("tdsAmount", "0.00");
+							lLedgerDetailJson.put(LiteralConstants.TDS_AMOUNT_2, "0.00");
 							lLedgerDetailList.add(lLedgerDetailJson);
 							lCount++;
 							lTotalAmount = lTotalAmount
-									.add(new BigDecimal(lSellerAmcDetails.get("TOTAL_TRANSACTION_CHARGE").toString()))
+									.add(new BigDecimal(lSellerAmcDetails.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString()))
 									.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 							lTotalAmountWithoutTax = lTotalAmountWithoutTax
-									.add(new BigDecimal(lSellerAmcDetails.get("TRANSACTION_CHARGE").toString()))
+									.add(new BigDecimal(lSellerAmcDetails.get(LiteralConstants.TRANSACTION_CHARGE).toString()))
 									.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						}
 					} else {
@@ -1873,14 +1874,14 @@ public class EpbgServiceImpl implements IEpbgService {
 						BigDecimal lTransactionCharge = lTransactionChargeWithoutTax.add(lGstCharge).setScale(2,
 								BigDecimal.ROUND_HALF_EVEN);
 						JSONObject lLedgerDetailJson = new JSONObject();
-						lLedgerDetailJson.put("serial_number", lCount);
-						lLedgerDetailJson.put("description", "Transaction charges for Order No " + lContractNumber);
-						lLedgerDetailJson.put("quantity", 1);
-						lLedgerDetailJson.put("transactionChargeWithoutTax", lTransactionChargeWithoutTax.toString());
-						lLedgerDetailJson.put("percentageGST", 18);
-						lLedgerDetailJson.put("GST", lGstCharge.toString());
-						lLedgerDetailJson.put("transaction_charge", lTransactionCharge.toString());
-						lLedgerDetailJson.put("tdsAmount", lTdsAmount);
+						lLedgerDetailJson.put(LiteralConstants.SERIAL_NUMBER, lCount);
+						lLedgerDetailJson.put(WorkflowConstants.DESCRIPTION, "Transaction charges for Order No " + lContractNumber);
+						lLedgerDetailJson.put(WorkflowConstants.QUANTITY, 1);
+						lLedgerDetailJson.put(LiteralConstants.TRANSACTION_CHARGE_WITHOUT_TAX, lTransactionChargeWithoutTax.toString());
+						lLedgerDetailJson.put(LiteralConstants.PERCENTAGE_GST, 18);
+						lLedgerDetailJson.put(LiteralConstants.GST, lGstCharge.toString());
+						lLedgerDetailJson.put(LiteralConstants.TRANSACTION_CHARGE_1, lTransactionCharge.toString());
+						lLedgerDetailJson.put(LiteralConstants.TDS_AMOUNT_2, lTdsAmount);
 						lTotalAmount = lTotalAmount.add(lTransactionCharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						lTotalAmountWithoutTax = lTotalAmountWithoutTax.add(lTransactionChargeWithoutTax).setScale(2,
 								BigDecimal.ROUND_HALF_EVEN);
@@ -1889,23 +1890,23 @@ public class EpbgServiceImpl implements IEpbgService {
 					}
 				}
 			}
-			lChallanTemplateJson.put("totalAmount", lTotalAmount.toString());
+			lChallanTemplateJson.put(LiteralConstants.TOTAL_AMOUNT, lTotalAmount.toString());
 			lChallanTemplateJson.put("totalAmountWithoutTax", lTotalAmountWithoutTax.toString());
 			JSONObject billingAddress = new JSONObject();
 			IOrderService lIOrderService = new OrderServiceImpl();
 			Order lOrder = lIOrderService.getOrder(lContractNumber);
-			billingAddress.put("address", lOrder.getSeller().getAddress());
-			billingAddress.put("city", lOrder.getSeller().getCity());
-			billingAddress.put("zip", lOrder.getSeller().getZip());
-			billingAddress.put("state", lOrder.getSeller().getState());
-			billingAddress.put("country", lOrder.getSeller().getCountry());
-			billingAddress.put("mobile", lOrder.getSeller().getMobile());
-			billingAddress.put("email", lOrder.getSeller().getEmail());
-			billingAddress.put("gstin", lOrder.getSeller().getGSTIN());
-			billingAddress.put("name", lOrder.getSeller().getOrganizationName());
-			lChallanTemplateJson.put("billingAddress", billingAddress);
-			dataMap.put("invoiceTemplate", lChallanTemplateJson);
-			dataMap.put("itemList", lLedgerDetailList);
+			billingAddress.put(LiteralConstants.ADDRESS, lOrder.getSeller().getAddress());
+			billingAddress.put(LiteralConstants.CITY, lOrder.getSeller().getCity());
+			billingAddress.put(LiteralConstants.ZIP, lOrder.getSeller().getZip());
+			billingAddress.put(WorkflowConstants.STATE, lOrder.getSeller().getState());
+			billingAddress.put(WorkflowConstants.COUNTRY, lOrder.getSeller().getCountry());
+			billingAddress.put(WorkflowConstants.MOBILE, lOrder.getSeller().getMobile());
+			billingAddress.put(WorkflowConstants.EMAIL, lOrder.getSeller().getEmail());
+			billingAddress.put(WorkflowConstants.GSTIN_LOWERCASE, lOrder.getSeller().getGSTIN());
+			billingAddress.put(LiteralConstants.NAME, lOrder.getSeller().getOrganizationName());
+			lChallanTemplateJson.put(WorkflowConstants.BILLING_ADDRESS, billingAddress);
+			dataMap.put(WorkflowConstants.INVOICE_TEMPLATE, lChallanTemplateJson);
+			dataMap.put(WorkflowConstants.ITEM_LIST, lLedgerDetailList);
 			dataMap.put("lastContractNumber", lContractNumber);
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getDataForChallanTemplate : ", e);
@@ -1928,13 +1929,13 @@ public class EpbgServiceImpl implements IEpbgService {
 						.fetchValues(epbgChallanDocumentQuery, epbgChallanDocumentQueryParam);
 				if (StringUtils.isNotEmpty(epbgChallanDocumentDataList)) {
 					HashMap<String, Object> epbgChallanDocumentData = epbgChallanDocumentDataList.get(0);
-					String lEpbgChallanDocPath = epbgChallanDocumentData.get("epbg_challan_document_path").toString();
+					String lEpbgChallanDocPath = epbgChallanDocumentData.get(LiteralConstants.EPBG_CHALLAN_DOCUMENT_PATH).toString();
 					if (StringUtils.isNotBlank(lEpbgChallanDocPath)) {
 						File lPdfFile = new File(lEpbgChallanDocPath);
 						boolean isFileExists = lPdfFile.exists();
 						if (isFileExists) {
 							lResponse = Response.ok((Object) lPdfFile);
-							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+							lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfFile);
 							return lResponse.build();
 						}
 					}
@@ -1960,8 +1961,8 @@ public class EpbgServiceImpl implements IEpbgService {
 		lInputParamList.add("GEM_EPBG_CHALLAN_NUMBER");
 		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lSelectChallanNumberForUpdateQuery,
 				lInputParamList);
-		if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null && lDataList.get(0).get("value") != null) {
-			lChallanNumber = Integer.parseInt(lDataList.get(0).get("value").toString());
+		if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null && lDataList.get(0).get(WorkflowConstants.VALUE) != null) {
+			lChallanNumber = Integer.parseInt(lDataList.get(0).get(WorkflowConstants.VALUE).toString());
 			LoggerUtility.printDebugLog(LOGGER, "lChallanNumber : %s", lChallanNumber);
 			String lUpdateChallanNumberQuery = "update configproperties set `value` = ? where `key` = ? limit 1";
 			List<String> lInputParamChallanNumberList = new ArrayList<>();
@@ -1991,18 +1992,18 @@ public class EpbgServiceImpl implements IEpbgService {
 				List<HashMap<String, Object>> lLedgerRollupDataList = lmDataAccessObject.fetchValues(lLedgerRollupQuery,
 						lLedgerRollupQueryParams);
 				if (StringUtils.isNotEmpty(lLedgerRollupDataList) && lLedgerRollupDataList.get(0) != null
-						&& lLedgerRollupDataList.get(0).get("organization_id") != null
-						&& lLedgerRollupDataList.get(0).get("pan_number") != null) {
-					String lOrganizationId = lLedgerRollupDataList.get(0).get("organization_id").toString();
-					String lPanNumber = lLedgerRollupDataList.get(0).get("pan_number").toString();
+						&& lLedgerRollupDataList.get(0).get(LiteralConstants.ORGANIZATION_ID) != null
+						&& lLedgerRollupDataList.get(0).get(LiteralConstants.PAN_NUMBER) != null) {
+					String lOrganizationId = lLedgerRollupDataList.get(0).get(LiteralConstants.ORGANIZATION_ID).toString();
+					String lPanNumber = lLedgerRollupDataList.get(0).get(LiteralConstants.PAN_NUMBER).toString();
 					ChallanMaster challanMaster = new ChallanMaster();
 					challanMaster.setOrganizationId(lOrganizationId);
 					challanMaster.setPanNumber(lPanNumber);
 					JSONObject lCreateChallanResponse = this.createChallan(challanMaster);
 					int lNewChallanNumber = 0;
-					if (lCreateChallanResponse != null && lCreateChallanResponse.has("challan_number")
-							&& lCreateChallanResponse.getInt("challan_number") > 0) {
-						lNewChallanNumber = lCreateChallanResponse.getInt("challan_number");
+					if (lCreateChallanResponse != null && lCreateChallanResponse.has(LiteralConstants.CHALLAN_NUMBER)
+							&& lCreateChallanResponse.getInt(LiteralConstants.CHALLAN_NUMBER) > 0) {
+						lNewChallanNumber = lCreateChallanResponse.getInt(LiteralConstants.CHALLAN_NUMBER);
 						String lChallanQuery = "update ot_ledger_rollup set current_challan_number = ? where pan_number = ?  limit 1";
 						List<String> lChallanQueryParams = new ArrayList<>();
 						lChallanQueryParams.add(lNewChallanNumber + "");
@@ -2065,55 +2066,55 @@ public class EpbgServiceImpl implements IEpbgService {
 				Map<String, LedgerMaster> lMapLedgerMaster = new HashMap<>();
 				lChallanMaster = new ChallanMaster();
 				for (HashMap<String, Object> lDataMap : lDataList) {
-					String lChallanNumber = lDataMap.get("challan_number").toString();
+					String lChallanNumber = lDataMap.get(LiteralConstants.CHALLAN_NUMBER).toString();
 					if (lMapChallanMaster.get(lChallanNumber) == null) {
 						lChallanMaster.setChallanNumber(Integer.parseInt(lChallanNumber));
-						if (lDataMap.get("organization_id") != null)
-							lChallanMaster.setOrganizationId(lDataMap.get("organization_id").toString());
-						if (lDataMap.get("pan_number") != null)
-							lChallanMaster.setPanNumber(lDataMap.get("pan_number").toString());
-						if (lDataMap.get("challan_status") != null)
-							lChallanMaster.setChallanStatus(lDataMap.get("challan_status").toString());
-						if (lDataMap.get("epbg_challan_document_path") != null)
+						if (lDataMap.get(LiteralConstants.ORGANIZATION_ID) != null)
+							lChallanMaster.setOrganizationId(lDataMap.get(LiteralConstants.ORGANIZATION_ID).toString());
+						if (lDataMap.get(LiteralConstants.PAN_NUMBER) != null)
+							lChallanMaster.setPanNumber(lDataMap.get(LiteralConstants.PAN_NUMBER).toString());
+						if (lDataMap.get(LiteralConstants.CHALLAN_STATUS) != null)
+							lChallanMaster.setChallanStatus(lDataMap.get(LiteralConstants.CHALLAN_STATUS).toString());
+						if (lDataMap.get(LiteralConstants.EPBG_CHALLAN_DOCUMENT_PATH) != null)
 							lChallanMaster
-									.setEpbgChallanDocumentPath(lDataMap.get("epbg_challan_document_path").toString());
-						if (lDataMap.get("gem_challan_number") != null)
-							lChallanMaster.setGemChallanNumber(lDataMap.get("gem_challan_number").toString());
+									.setEpbgChallanDocumentPath(lDataMap.get(LiteralConstants.EPBG_CHALLAN_DOCUMENT_PATH).toString());
+						if (lDataMap.get(LiteralConstants.GEM_CHALLAN_NUMBER) != null)
+							lChallanMaster.setGemChallanNumber(lDataMap.get(LiteralConstants.GEM_CHALLAN_NUMBER).toString());
 						if (lDataMap.get("generated_date") != null)
 							lChallanMaster.setGeneratedDate((Date) lDataMap.get("generated_date"));
-						if (lDataMap.get("payment_due_date") != null)
-							lChallanMaster.setPaymentDueDate((Date) lDataMap.get("payment_due_date"));
-						if (lDataMap.get("payment_id") != null)
-							lChallanMaster.setPaymentId(lDataMap.get("payment_id").toString());
-						if (lDataMap.get("challan_amount") != null)
-							lChallanMaster.setChallanAmount(new BigDecimal(lDataMap.get("challan_amount").toString()));
-						if (lDataMap.get("challan_amount_without_tax") != null)
+						if (lDataMap.get(LiteralConstants.PAYMENT_DUE_DATE) != null)
+							lChallanMaster.setPaymentDueDate((Date) lDataMap.get(LiteralConstants.PAYMENT_DUE_DATE));
+						if (lDataMap.get(LiteralConstants.PAYMENT_ID) != null)
+							lChallanMaster.setPaymentId(lDataMap.get(LiteralConstants.PAYMENT_ID).toString());
+						if (lDataMap.get(LiteralConstants.CHALLAN_AMOUNT) != null)
+							lChallanMaster.setChallanAmount(new BigDecimal(lDataMap.get(LiteralConstants.CHALLAN_AMOUNT).toString()));
+						if (lDataMap.get(LiteralConstants.CHALLAN_AMOUNT_WITHOUT_TAX) != null)
 							lChallanMaster.setChallanAmountWithoutTax(
-									new BigDecimal(lDataMap.get("challan_amount_without_tax").toString()));
-						if (lDataMap.get("wfStage") != null)
-							lChallanMaster.setWfStage(lDataMap.get("wfStage").toString());
-						if (lDataMap.get("wfStatus") != null)
-							lChallanMaster.setWfStatus(lDataMap.get("wfStatus").toString());
-						if (lDataMap.get("wfAction") != null)
-							lChallanMaster.setWfAction(lDataMap.get("wfAction").toString());
-						if (lDataMap.get("stageCaption") != null)
-							lChallanMaster.setStageCaption(lDataMap.get("stageCaption").toString());
-						if (lDataMap.get("statusCaption") != null)
-							lChallanMaster.setStatusCaption(lDataMap.get("statusCaption").toString());
-						if (lDataMap.get("project") != null)
-							lChallanMaster.setProject(lDataMap.get("project").toString());
-						if (lDataMap.get("comments") != null)
-							lChallanMaster.setComments(lDataMap.get("comments").toString());
-						if (lDataMap.get("createOn") != null)
-							lChallanMaster.setCreateOn((Date) lDataMap.get("createOn"));
-						if (lDataMap.get("lastUpdatedOn") != null)
-							lChallanMaster.setLastUpdatedOn((Date) lDataMap.get("lastUpdatedOn"));
-						if (lDataMap.get("makerId") != null)
-							lChallanMaster.setMakerId(lDataMap.get("makerId").toString());
-						if (lDataMap.get("checkerId") != null)
-							lChallanMaster.setCheckerId(lDataMap.get("checkerId").toString());
-						if (lDataMap.get("is_amc_applicable") != null)
-							lChallanMaster.setIsAmcApplicable(lDataMap.get("is_amc_applicable").toString());
+									new BigDecimal(lDataMap.get(LiteralConstants.CHALLAN_AMOUNT_WITHOUT_TAX).toString()));
+						if (lDataMap.get(LiteralConstants.WFSTAGE) != null)
+							lChallanMaster.setWfStage(lDataMap.get(LiteralConstants.WFSTAGE).toString());
+						if (lDataMap.get(LiteralConstants.WFSTATUS) != null)
+							lChallanMaster.setWfStatus(lDataMap.get(LiteralConstants.WFSTATUS).toString());
+						if (lDataMap.get(LiteralConstants.WFACTION) != null)
+							lChallanMaster.setWfAction(lDataMap.get(LiteralConstants.WFACTION).toString());
+						if (lDataMap.get(LiteralConstants.STAGE_CAPTION) != null)
+							lChallanMaster.setStageCaption(lDataMap.get(LiteralConstants.STAGE_CAPTION).toString());
+						if (lDataMap.get(LiteralConstants.STATUS_CAPTION) != null)
+							lChallanMaster.setStatusCaption(lDataMap.get(LiteralConstants.STATUS_CAPTION).toString());
+						if (lDataMap.get(WorkflowConstants.WF_PROJECT_1) != null)
+							lChallanMaster.setProject(lDataMap.get(WorkflowConstants.WF_PROJECT_1).toString());
+						if (lDataMap.get(LiteralConstants.COMMENTS) != null)
+							lChallanMaster.setComments(lDataMap.get(LiteralConstants.COMMENTS).toString());
+						if (lDataMap.get(LiteralConstants.CREATED_ON) != null)
+							lChallanMaster.setCreateOn((Date) lDataMap.get(LiteralConstants.CREATED_ON));
+						if (lDataMap.get(LiteralConstants.LAST_UPDATED_ON) != null)
+							lChallanMaster.setLastUpdatedOn((Date) lDataMap.get(LiteralConstants.LAST_UPDATED_ON));
+						if (lDataMap.get(LiteralConstants.MAKER_ID) != null)
+							lChallanMaster.setMakerId(lDataMap.get(LiteralConstants.MAKER_ID).toString());
+						if (lDataMap.get(LiteralConstants.CHECKER_ID) != null)
+							lChallanMaster.setCheckerId(lDataMap.get(LiteralConstants.CHECKER_ID).toString());
+						if (lDataMap.get(LiteralConstants.IS_AMC_APPLICABLE_1) != null)
+							lChallanMaster.setIsAmcApplicable(lDataMap.get(LiteralConstants.IS_AMC_APPLICABLE_1).toString());
 					} else
 						lChallanMaster = lMapChallanMaster.get(lChallanNumber);
 
@@ -2121,10 +2122,10 @@ public class EpbgServiceImpl implements IEpbgService {
 					String lLedgerId = lDataMap.get("ledger_id").toString();
 					if (lMapLedgerMaster.get(lLedgerId) == null) {
 						lLedgerMaster.setLedgerId(Integer.parseInt(lLedgerId));
-						if (lDataMap.get("contract_number") != null)
-							lLedgerMaster.setContractNumber(lDataMap.get("contract_number").toString());
-						if (lDataMap.get("contract_amount") != null)
-							lLedgerMaster.setContractAmount(new BigDecimal(lDataMap.get("contract_amount").toString()));
+						if (lDataMap.get(LiteralConstants.CONTRACT_NUMBER) != null)
+							lLedgerMaster.setContractNumber(lDataMap.get(LiteralConstants.CONTRACT_NUMBER).toString());
+						if (lDataMap.get(LiteralConstants.CONTRACT_AMOUNT) != null)
+							lLedgerMaster.setContractAmount(new BigDecimal(lDataMap.get(LiteralConstants.CONTRACT_AMOUNT).toString()));
 
 						lChallanMaster.addLedgerMaster(lLedgerMaster);
 					}
@@ -2147,14 +2148,14 @@ public class EpbgServiceImpl implements IEpbgService {
 		try {
 			JSONObject lValidatedJson = this.validateInitiateChallanPaymentJson(pInputDetails);
 			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
-				JSONObject lRequestedJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
+				JSONObject lRequestedJson = lValidatedJson.getJSONObject(LiteralConstants.META).getJSONObject(LiteralConstants.REQUEST);
 				JSONObject lRequestData = new JSONObject();
-				String lChallanNumber = lRequestedJson.getString("challan_number");
-				String lAddress = lRequestedJson.getString("address");
-				String lTanNumber = lRequestedJson.getString("tanNo");
+				String lChallanNumber = lRequestedJson.getString(LiteralConstants.CHALLAN_NUMBER);
+				String lAddress = lRequestedJson.getString(LiteralConstants.ADDRESS);
+				String lTanNumber = lRequestedJson.getString(LiteralConstants.TAN_NO);
 				JSONObject lAddressJson = new JSONObject(lAddress);
 				ChallanMaster lChallanMaster = this.fetchChallanFromDB(lChallanNumber);
-				String lState = lAddressJson.optString("state", "");
+				String lState = lAddressJson.optString(WorkflowConstants.STATE, "");
 				JSONObject lTransactionChargeDetails = this.getTaxPercentageByChallan(lChallanNumber, lState);
 
 				String lClientId = ConfigReader.getProperty("EPBG_PAYMENT_GATEWAY_CLIENT_ID");
@@ -2173,14 +2174,14 @@ public class EpbgServiceImpl implements IEpbgService {
 				String lPaymentId = lCurrentTimeInMillSeconds.toString();
 
 				BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
-						lTransactionChargeDetails.get("TOTAL_TRANSACTION_CHARGE").toString());
+						lTransactionChargeDetails.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString());
 				String lTransactionCharge = lBigDecimalTransactionCharge.toString();
 				String lBuyerId = lChallanMaster.getOrganizationId();
 
 				String lAuthenticationData = "";
 
-				if (ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED") != null
-						&& ConfigReader.getProperty("PAYMENT_NEW_CHECKSUM_ENABLED").equalsIgnoreCase("No")) {
+				if (ConfigReader.getProperty(LiteralConstants.PAYMENT_NEW_CHECKSUM_ENABLED) != null
+						&& ConfigReader.getProperty(LiteralConstants.PAYMENT_NEW_CHECKSUM_ENABLED).equalsIgnoreCase(WorkflowConstants.GEM_No)) {
 					// Old authenticationtoken
 					lAuthenticationData = lPaymentId + ":" + lClientId + ":" + lRequestDate + ":" + lBillNumber + ":"
 							+ lTransactionCharge + ":" + lClientToken + ":" + lRedirectURL;
@@ -2192,38 +2193,38 @@ public class EpbgServiceImpl implements IEpbgService {
 				}
 				String lAuthenticationToken = EncryptionUtility.generateMD5(lAuthenticationData);
 
-				lRequestData.put("client_id", lClientId);
-				lRequestData.put("payment_id", lPaymentId);
-				lRequestData.put("redirect_url", lRedirectURL);
-				lRequestData.put("request_date", lRequestDate);
-				lRequestData.put("authentication", lAuthenticationToken);
-				lRequestData.put("category", "Fulfilment-Challan-Transaction");
+				lRequestData.put(LiteralConstants.CLIENT_ID_1, lClientId);
+				lRequestData.put(LiteralConstants.PAYMENT_ID, lPaymentId);
+				lRequestData.put(LiteralConstants.REDIRECT_URL, lRedirectURL);
+				lRequestData.put(LiteralConstants.REQUEST_DATE_1, lRequestDate);
+				lRequestData.put(LiteralConstants.AUTHENTICATION, lAuthenticationToken);
+				lRequestData.put(LiteralConstants.CATEGORY, "Fulfilment-Challan-Transaction");
 
 				JSONObject lPayload = new JSONObject();
-				lPayload.put("bill_number", lBillNumber);
-				lPayload.put("bank_ifsc_code", lBankIfscCode);
-				lPayload.put("bank_acc_number", lBankAccountNumber);
-				lPayload.put("bank_acc_name", lBankAccountHolderName);
-				lPayload.put("amount", lTransactionCharge);
-				lPayload.put("order_id", lChallanNumber);
-				lPayload.put("buyer_id", lBuyerId);
+				lPayload.put(LiteralConstants.BILL_NUMBER, lBillNumber);
+				lPayload.put(LiteralConstants.BANK_IFSC_CODE, lBankIfscCode);
+				lPayload.put(LiteralConstants.BANK_ACC_NUMBER, lBankAccountNumber);
+				lPayload.put(LiteralConstants.BANK_ACC_NAME, lBankAccountHolderName);
+				lPayload.put(LiteralConstants.AMOUNT, lTransactionCharge);
+				lPayload.put(LiteralConstants.ORDER_ID, lChallanNumber);
+				lPayload.put(LiteralConstants.BUYER_ID, lBuyerId);
 				// CCAvenue
-				lPayload.put("billing_name", lAddressJson.optString("name", ""));
-				lPayload.put("billing_address",
-						lAddressJson.optString("flatDoorBlock", "") + lAddressJson.optString("building", "")
-								+ lAddressJson.optString("roadStreetPost", "")
-								+ lAddressJson.optString("areaLocality", ""));
-				lPayload.put("billing_city", lAddressJson.optString("townCityDistrict", ""));
-				lPayload.put("billing_state", lAddressJson.optString("state", ""));
-				lPayload.put("billing_zip", lAddressJson.optString("pinCode", ""));
-				lPayload.put("billing_country", lAddressJson.optString("country", ""));
-				lPayload.put("billing_tel", lAddressJson.optString("mobileNo", ""));
-				lPayload.put("billing_email", lAddressJson.optString("emailId", ""));
+				lPayload.put(LiteralConstants.BILLING_NAME, lAddressJson.optString(LiteralConstants.NAME, ""));
+				lPayload.put(WorkflowConstants.BILLING_ADDRESS_1,
+						lAddressJson.optString(WorkflowConstants.FLAT_DOOR_BLOCK, "") + lAddressJson.optString(WorkflowConstants.BUILDING, "")
+								+ lAddressJson.optString(WorkflowConstants.ROAD_STREET_POST, "")
+								+ lAddressJson.optString(WorkflowConstants.AREA_LOCALITY, ""));
+				lPayload.put(LiteralConstants.BILLING_CITY, lAddressJson.optString(WorkflowConstants.TOWN_CITY_DISTRICT, ""));
+				lPayload.put(LiteralConstants.BILLING_STATE, lAddressJson.optString(WorkflowConstants.STATE, ""));
+				lPayload.put(LiteralConstants.BILLING_ZIP, lAddressJson.optString(WorkflowConstants.PINCODE_1, ""));
+				lPayload.put(LiteralConstants.BILLING_COUNTRY, lAddressJson.optString(WorkflowConstants.COUNTRY, ""));
+				lPayload.put(LiteralConstants.BILLING_TEL, lAddressJson.optString(WorkflowConstants.MOBILE_NO, ""));
+				lPayload.put(LiteralConstants.BILLING_EMAIL, lAddressJson.optString(WorkflowConstants.EMAILID, ""));
 				// CCAvenue
 				lPayload.put("request_type","OF");
 				//TODO pass proper sellername
-				lPayload.put("seller_name",lAddressJson.optString("name", ""));
-				lRequestData.put("payload", lPayload);
+				lPayload.put(LiteralConstants.SELLER_NAME,lAddressJson.optString(LiteralConstants.NAME, ""));
+				lRequestData.put(WorkflowConstants.PAYLOAD, lPayload);
 				lTransactionManager.begin();
 				LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 				String lInsertPaymentTransactionQuery = QueryHelper.getQueryByName("insert_ot_payment_transaction");
@@ -2234,17 +2235,17 @@ public class EpbgServiceImpl implements IEpbgService {
 				lPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateRequest));
 				lPaymentTransactionParamList.add(lBigDecimalTransactionCharge);
 				lPaymentTransactionParamList.add(lBuyerId);
-				lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_CGST").toString());
-				lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_SGST").toString());
-				lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_IGST").toString());
-				lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_CESS").toString());
-				lPaymentTransactionParamList.add(lTransactionChargeDetails.get("TRANSACTION_CHARGE").toString());
-				lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_CHARGE").toString());
-				lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_CSGT").toString());
-				lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_SGST").toString());
-				lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_IGST").toString());
-				lPaymentTransactionParamList.add(lTransactionChargeDetails.get("PERCENTAGE_CESS").toString());
-				lPaymentTransactionParamList.add("Pending");
+				lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_CGST).toString());
+				lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_SGST).toString());
+				lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_IGST).toString());
+				lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_CESS).toString());
+				lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.TRANSACTION_CHARGE).toString());
+				lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_CHARGE).toString());
+				lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_CSGT).toString());
+				lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_SGST).toString());
+				lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_IGST).toString());
+				lPaymentTransactionParamList.add(lTransactionChargeDetails.get(LiteralConstants.PERCENTAGE_CESS).toString());
+				lPaymentTransactionParamList.add(LiteralConstants.PENDING);
 				lPaymentTransactionParamList.add(lRequestData.toString());
 				lPaymentTransactionParamList.add(lAddressJson.toString());
 				lPaymentTransactionParamList.add(lTanNumber);
@@ -2260,7 +2261,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					this.updateChallanPaymentStatusByChallan(lChallanMaster);
 
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("data", lRequestData);
+					lResponse.put(LiteralConstants.DATA, lRequestData);
 					lResponse.put("payment_gateway_url", lPaymentGatewayURL);
 					lTransactionManager.commit();
 				}
@@ -2295,17 +2296,17 @@ public class EpbgServiceImpl implements IEpbgService {
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lRequestJson = new JSONObject(pInputDetails);
-			if (lRequestJson != null && lRequestJson.has("auth_token")) {
-				if (StringUtils.isNotBlank(lRequestJson.getString("auth_token")) && lRequestJson.getString("auth_token")
-						.equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
-					if (lRequestJson.has("challan_number")
-							&& StringUtils.isNotBlank(lRequestJson.getString("challan_number"))) {
-						if (lRequestJson.has("address") && StringUtils.isNotBlank(lRequestJson.getString("address"))) {
+			if (lRequestJson != null && lRequestJson.has(LiteralConstants.AUTH_TOKEN)) {
+				if (StringUtils.isNotBlank(lRequestJson.getString(LiteralConstants.AUTH_TOKEN)) && lRequestJson.getString(LiteralConstants.AUTH_TOKEN)
+						.equalsIgnoreCase(ConfigReader.getProperty(LiteralConstants.FMT_AUTH_TOKEN))) {
+					if (lRequestJson.has(LiteralConstants.CHALLAN_NUMBER)
+							&& StringUtils.isNotBlank(lRequestJson.getString(LiteralConstants.CHALLAN_NUMBER))) {
+						if (lRequestJson.has(LiteralConstants.ADDRESS) && StringUtils.isNotBlank(lRequestJson.getString(LiteralConstants.ADDRESS))) {
 							JSONObject lDataJsonArray = new JSONObject();
 							JSONObject lMetaJson = new JSONObject();
-							lMetaJson.put("request", lRequestJson);
-							lResponse.put("data", lDataJsonArray);
-							lResponse.put("meta", lMetaJson);
+							lMetaJson.put(LiteralConstants.REQUEST, lRequestJson);
+							lResponse.put(LiteralConstants.DATA, lDataJsonArray);
+							lResponse.put(LiteralConstants.META, lMetaJson);
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 						} else {
@@ -2318,11 +2319,11 @@ public class EpbgServiceImpl implements IEpbgService {
 					}
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid auth_token");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.INVALID_AUTH_TOKEN_MSG);
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "auth_token not found");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.AUTH_TOKEN_NOT_FOUND);
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in validateInitiateChallanPaymentJson : ", e);
@@ -2353,7 +2354,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			String lRuleType = "INTERSTATE";
 			String sellerState = pState;
 			if (sellerState != null
-					&& (sellerState.equalsIgnoreCase("Delhi") || sellerState.equalsIgnoreCase("New Delhi")))
+					&& (sellerState.equalsIgnoreCase(LiteralConstants.DELHI) || sellerState.equalsIgnoreCase(LiteralConstants.NEW_DELHI)))
 				lRuleType = "INTRASTATE";
 
 			String lPercentageQuery = "SELECT RULE_ID,MIN_AMOUNT,MAX_AMOUNT,TRANSACTION_CHARGES_PERCENTAGE,CGST,SGST,IGST,CESS,OFFERING_TYPE FROM ORDER_PAYMENT_TRANSACTION_CHARGES_RULE WHERE OFFERING_TYPE = ? AND ? >=  MIN_AMOUNT AND ? <= MAX_AMOUNT AND RULE_TYPE = ? AND IS_NEW_RULE = ?";
@@ -2369,11 +2370,11 @@ public class EpbgServiceImpl implements IEpbgService {
 					lQueryParam);
 
 			BigDecimal lPercentageCharge = new BigDecimal(
-					lPercentageQueryResult.get(0).get("TRANSACTION_CHARGES_PERCENTAGE").toString());
-			BigDecimal lPercentageCGST = new BigDecimal(lPercentageQueryResult.get(0).get("CGST").toString());
-			BigDecimal lPercentageSGST = new BigDecimal(lPercentageQueryResult.get(0).get("SGST").toString());
-			BigDecimal lPercentageIGST = new BigDecimal(lPercentageQueryResult.get(0).get("IGST").toString());
-			BigDecimal lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString());
+					lPercentageQueryResult.get(0).get(LiteralConstants.TRANSACTION_CHARGES_PERCENTAGE).toString());
+			BigDecimal lPercentageCGST = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.CGST_1).toString());
+			BigDecimal lPercentageSGST = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.SGST_1).toString());
+			BigDecimal lPercentageIGST = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.IGST_1).toString());
+			BigDecimal lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.CESS_1).toString());
 
 			BigDecimal lTransactionCharge = lAmount;
 
@@ -2384,18 +2385,18 @@ public class EpbgServiceImpl implements IEpbgService {
 
 			BigDecimal lNetTransactionCharge = lChallanMaster.getChallanAmount();
 
-			lPercentage.put("PERCENTAGE_CHARGE", lPercentageCharge);
-			lPercentage.put("PERCENTAGE_CSGT", lPercentageCGST);
-			lPercentage.put("PERCENTAGE_SGST", lPercentageSGST);
-			lPercentage.put("PERCENTAGE_IGST", lPercentageIGST);
-			lPercentage.put("PERCENTAGE_CESS", lPercentageCESS);
+			lPercentage.put(LiteralConstants.PERCENTAGE_CHARGE, lPercentageCharge);
+			lPercentage.put(LiteralConstants.PERCENTAGE_CSGT, lPercentageCGST);
+			lPercentage.put(LiteralConstants.PERCENTAGE_SGST, lPercentageSGST);
+			lPercentage.put(LiteralConstants.PERCENTAGE_IGST, lPercentageIGST);
+			lPercentage.put(LiteralConstants.PERCENTAGE_CESS, lPercentageCESS);
 
-			lPercentage.put("TRANSACTION_CHARGE", lTransactionCharge);
-			lPercentage.put("TOTAL_TRANSACTION_CHARGE", lNetTransactionCharge);
-			lPercentage.put("TRANSACTION_CGST", lCGST);
-			lPercentage.put("TRANSACTION_SGST", lSGST);
-			lPercentage.put("TRANSACTION_IGST", lIGST);
-			lPercentage.put("TRANSACTION_CESS", lCESS);
+			lPercentage.put(LiteralConstants.TRANSACTION_CHARGE, lTransactionCharge);
+			lPercentage.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lNetTransactionCharge);
+			lPercentage.put(LiteralConstants.TRANSACTION_CGST, lCGST);
+			lPercentage.put(LiteralConstants.TRANSACTION_SGST, lSGST);
+			lPercentage.put(LiteralConstants.TRANSACTION_IGST, lIGST);
+			lPercentage.put(LiteralConstants.TRANSACTION_CESS, lCESS);
 		} else if (lChallanMaster.getWfStage().equals(WorkflowConstants.GEM_CHALLAN_STAGE_CHALLAN_GENERATED)
 				&& lChallanMaster.getWfStatus()
 						.equals(WorkflowConstants.GEM_CHALLAN_STATUS_WAITING_FOR_PAYMENT_CONFIRMATION)) {
@@ -2410,44 +2411,44 @@ public class EpbgServiceImpl implements IEpbgService {
 					lQueryParam);
 
 			BigDecimal lPercentageCharge = new BigDecimal(
-					lPercentageQueryResult.get(0).get("PERCENTAGE_CHARGE").toString());
+					lPercentageQueryResult.get(0).get(LiteralConstants.PERCENTAGE_CHARGE).toString());
 			BigDecimal lPercentageCGST = new BigDecimal(
-					lPercentageQueryResult.get(0).get("PERCENTAGE_CGST").toString());
+					lPercentageQueryResult.get(0).get(LiteralConstants.PERCENTAGE_CGST_1).toString());
 			BigDecimal lPercentageSGST = new BigDecimal(
-					lPercentageQueryResult.get(0).get("PERCENTAGE_SGST").toString());
+					lPercentageQueryResult.get(0).get(LiteralConstants.PERCENTAGE_SGST).toString());
 			BigDecimal lPercentageIGST = new BigDecimal(
-					lPercentageQueryResult.get(0).get("PERCENTAGE_IGST").toString());
+					lPercentageQueryResult.get(0).get(LiteralConstants.PERCENTAGE_IGST).toString());
 			BigDecimal lPercentageCESS = new BigDecimal(
-					lPercentageQueryResult.get(0).get("PERCENTAGE_CESS").toString());
+					lPercentageQueryResult.get(0).get(LiteralConstants.PERCENTAGE_CESS).toString());
 			BigDecimal lTransactionCharge = new BigDecimal(
-					lPercentageQueryResult.get(0).get("AMOUNT_WITHOUT_TAX").toString());
-			BigDecimal lCGST = new BigDecimal(lPercentageQueryResult.get(0).get("CGST").toString()).setScale(2,
+					lPercentageQueryResult.get(0).get(LiteralConstants.AMOUNT_WITHOUT_TAX_2).toString());
+			BigDecimal lCGST = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.CGST_1).toString()).setScale(2,
 					BigDecimal.ROUND_HALF_EVEN);
-			BigDecimal lSGST = new BigDecimal(lPercentageQueryResult.get(0).get("SGST").toString()).setScale(2,
+			BigDecimal lSGST = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.SGST_1).toString()).setScale(2,
 					BigDecimal.ROUND_HALF_EVEN);
-			BigDecimal lIGST = new BigDecimal(lPercentageQueryResult.get(0).get("IGST").toString()).setScale(2,
+			BigDecimal lIGST = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.IGST_1).toString()).setScale(2,
 					BigDecimal.ROUND_HALF_EVEN);
-			BigDecimal lCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString()).setScale(2,
+			BigDecimal lCESS = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.CESS_1).toString()).setScale(2,
 					BigDecimal.ROUND_HALF_EVEN);
-			BigDecimal lNetTransactionCharge = new BigDecimal(lPercentageQueryResult.get(0).get("AMOUNT").toString())
+			BigDecimal lNetTransactionCharge = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.AMOUNT_UPPERCASE).toString())
 					.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			String lBankTransactionId = "";
-			if (lPercentageQueryResult.get(0).get("BANK_TRANSACTION_ID") != null)
-				lBankTransactionId = lPercentageQueryResult.get(0).get("BANK_TRANSACTION_ID").toString();
+			if (lPercentageQueryResult.get(0).get(LiteralConstants.BANK_TRANSACTION_ID) != null)
+				lBankTransactionId = lPercentageQueryResult.get(0).get(LiteralConstants.BANK_TRANSACTION_ID).toString();
 
-			lPercentage.put("BANK_TRANSACTION_ID", lBankTransactionId);
-			lPercentage.put("PERCENTAGE_CHARGE", lPercentageCharge);
-			lPercentage.put("PERCENTAGE_CSGT", lPercentageCGST);
-			lPercentage.put("PERCENTAGE_SGST", lPercentageSGST);
-			lPercentage.put("PERCENTAGE_IGST", lPercentageIGST);
-			lPercentage.put("PERCENTAGE_CESS", lPercentageCESS);
+			lPercentage.put(LiteralConstants.BANK_TRANSACTION_ID, lBankTransactionId);
+			lPercentage.put(LiteralConstants.PERCENTAGE_CHARGE, lPercentageCharge);
+			lPercentage.put(LiteralConstants.PERCENTAGE_CSGT, lPercentageCGST);
+			lPercentage.put(LiteralConstants.PERCENTAGE_SGST, lPercentageSGST);
+			lPercentage.put(LiteralConstants.PERCENTAGE_IGST, lPercentageIGST);
+			lPercentage.put(LiteralConstants.PERCENTAGE_CESS, lPercentageCESS);
 
-			lPercentage.put("TRANSACTION_CHARGE", lTransactionCharge);
-			lPercentage.put("TOTAL_TRANSACTION_CHARGE", lNetTransactionCharge);
-			lPercentage.put("TRANSACTION_CGST", lCGST);
-			lPercentage.put("TRANSACTION_SGST", lSGST);
-			lPercentage.put("TRANSACTION_IGST", lIGST);
-			lPercentage.put("TRANSACTION_CESS", lCESS);
+			lPercentage.put(LiteralConstants.TRANSACTION_CHARGE, lTransactionCharge);
+			lPercentage.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lNetTransactionCharge);
+			lPercentage.put(LiteralConstants.TRANSACTION_CGST, lCGST);
+			lPercentage.put(LiteralConstants.TRANSACTION_SGST, lSGST);
+			lPercentage.put(LiteralConstants.TRANSACTION_IGST, lIGST);
+			lPercentage.put(LiteralConstants.TRANSACTION_CESS, lCESS);
 		}
 
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getTaxPercentageByChallan : lPercentage : %s", lPercentage);
@@ -2502,16 +2503,16 @@ public class EpbgServiceImpl implements IEpbgService {
 			String lResponseCode = "";
 			String lResponseStatus = "";
 			String lResponseMessage = "";
-			String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
-			if (lJsonResponseData.has("response_code")) {
-				lResponseCode = lJsonResponseData.getString("response_code");
-				if (lJsonResponseData.has("response_status"))
-					lResponseStatus = lJsonResponseData.getString("response_status");
-				if (lJsonResponseData.has("response_message"))
-					lResponseMessage = lJsonResponseData.getString("response_message");
+			String lClientToken = ConfigReader.getProperty(LiteralConstants.PAYMENT_GATEWAY_CLIENT_TOKEN);
+			if (lJsonResponseData.has(LiteralConstants.RESPONSE_CODE)) {
+				lResponseCode = lJsonResponseData.getString(LiteralConstants.RESPONSE_CODE);
+				if (lJsonResponseData.has(LiteralConstants.RESPONSE_STATUS))
+					lResponseStatus = lJsonResponseData.getString(LiteralConstants.RESPONSE_STATUS);
+				if (lJsonResponseData.has(LiteralConstants.RESPONSE_MESSAGE))
+					lResponseMessage = lJsonResponseData.getString(LiteralConstants.RESPONSE_MESSAGE);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put("data", "Error while processing payment. Kindly try again.");
-			} else if (lJsonResponseData.has("payload")) {
+				lResponse.put(LiteralConstants.DATA, "Error while processing payment. Kindly try again.");
+			} else if (lJsonResponseData.has(WorkflowConstants.PAYLOAD)) {
 				String lStrTransactionDate = "";
 				Date lDateTransactionDate = null;
 				String lBankReferenceId = "";
@@ -2522,9 +2523,9 @@ public class EpbgServiceImpl implements IEpbgService {
 				String lChallanNumber = "";
 				String lResponseAuthenticationToken = "";
 				String lGemReceiptNumber = "";
-				if (lJsonResponseData.has("trans_date")) {
+				if (lJsonResponseData.has(LiteralConstants.TRANS_DATE)) {
 					try {
-						lStrTransactionDate = lJsonResponseData.getString("trans_date");
+						lStrTransactionDate = lJsonResponseData.getString(LiteralConstants.TRANS_DATE);
 						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 						lDateTransactionDate = lTransactionDateFormat.parse(lStrTransactionDate);
 					} catch (Exception e) {
@@ -2532,21 +2533,21 @@ public class EpbgServiceImpl implements IEpbgService {
 						lDateTransactionDate = new Date();
 					}
 				}
-				if (lJsonResponseData.has("authentication"))
-					lResponseAuthenticationToken = lJsonResponseData.getString("authentication");
-				JSONObject lPayloadData = lJsonResponseData.getJSONObject("payload");
-				if (lPayloadData.has("bank_reference_id"))
-					lBankReferenceId = lPayloadData.getString("bank_reference_id");
-				if (lPayloadData.has("amount_paid"))
-					lAmountPaid = lPayloadData.getString("amount_paid");
-				if (lPayloadData.has("bill_number"))
-					lBillNumber = lPayloadData.getString("bill_number");
-				if (lPayloadData.has("payment_status"))
-					lPaymentStatus = lPayloadData.getString("payment_status");
-				if (lPayloadData.has("paymentgateway_name"))
-					lPaymentGatewayName = lPayloadData.getString("paymentgateway_name");
-				if (lPayloadData.has("order_id"))
-					lChallanNumber = lPayloadData.getString("order_id");
+				if (lJsonResponseData.has(LiteralConstants.AUTHENTICATION))
+					lResponseAuthenticationToken = lJsonResponseData.getString(LiteralConstants.AUTHENTICATION);
+				JSONObject lPayloadData = lJsonResponseData.getJSONObject(WorkflowConstants.PAYLOAD);
+				if (lPayloadData.has(LiteralConstants.BANK_REFERENCE_ID))
+					lBankReferenceId = lPayloadData.getString(LiteralConstants.BANK_REFERENCE_ID);
+				if (lPayloadData.has(LiteralConstants.AMOUNT_PAID))
+					lAmountPaid = lPayloadData.getString(LiteralConstants.AMOUNT_PAID);
+				if (lPayloadData.has(LiteralConstants.BILL_NUMBER))
+					lBillNumber = lPayloadData.getString(LiteralConstants.BILL_NUMBER);
+				if (lPayloadData.has(LiteralConstants.PAYMENT_STATUS))
+					lPaymentStatus = lPayloadData.getString(LiteralConstants.PAYMENT_STATUS);
+				if (lPayloadData.has(LiteralConstants.PAYMENT_GATEWAY_NAME))
+					lPaymentGatewayName = lPayloadData.getString(LiteralConstants.PAYMENT_GATEWAY_NAME);
+				if (lPayloadData.has(LiteralConstants.ORDER_ID))
+					lChallanNumber = lPayloadData.getString(LiteralConstants.ORDER_ID);
 
 				StringBuilder lAuthenticationTokenData = new StringBuilder();
 				lAuthenticationTokenData.append(lBankReferenceId);
@@ -2565,7 +2566,7 @@ public class EpbgServiceImpl implements IEpbgService {
 							"Error while processing payment. Kindly try again.");
 				}
 
-				if (lPaymentStatus.equalsIgnoreCase("Success")) {
+				if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.SUCCESS)) {
 					IOrderService lOrderService = new OrderServiceImpl();
 					int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 					Calendar now = Calendar.getInstance();
@@ -2588,40 +2589,40 @@ public class EpbgServiceImpl implements IEpbgService {
 				if (lQueryStatus != 1)
 					throw new SystemException("1000", "Unable to update payment transaction");
 
-				if (lPaymentStatus.equalsIgnoreCase("Success")) {
+				if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.SUCCESS)) {
 					ChallanMaster lChallanMaster = this.fetchChallanFromDB(lChallanNumber);
-					lChallanMaster.setWfAction("paymentSuccessful");
+					lChallanMaster.setWfAction(WfActionConstants.paymentSuccessful);
 					lChallanMaster.setPaymentId(lBillNumber);
 					lChallanMaster.setTransactionCharge(new BigDecimal(lAmountPaid));
 					lChallanMaster.setChallanStatus(WorkflowConstants.GEM_CHALLAN_STATUS_CHALLAN_PAID);
 					this.updateChallanPaymentStatusByChallan(lChallanMaster);
 					this.insertChallanEinvoiceData(lChallanMaster);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, "PENDING");
-				} else if (lPaymentStatus.equalsIgnoreCase("Failure") || lPaymentStatus.equalsIgnoreCase("Aborted")
-						|| lPaymentStatus.equalsIgnoreCase("Cancelled") || lPaymentStatus.equalsIgnoreCase("Invalid")
+				} else if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.PENDING) || lPaymentStatus.equalsIgnoreCase("Awaited")) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.PENDING);
+				} else if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.FAILURE) || lPaymentStatus.equalsIgnoreCase("Aborted")
+						|| lPaymentStatus.equalsIgnoreCase(LiteralConstants.CANCELLED) || lPaymentStatus.equalsIgnoreCase("Invalid")
 						|| lPaymentStatus.equalsIgnoreCase("Unsuccessful")
 						|| lPaymentStatus.equalsIgnoreCase("Fraud")) {
 					ChallanMaster lChallanMaster = this.fetchChallanFromDB(lChallanNumber);
-					lChallanMaster.setWfAction("paymentFailed");
+					lChallanMaster.setWfAction(WfActionConstants.paymentFailed);
 					this.updateChallanPaymentStatusByChallan(lChallanMaster);
-					if (lPayloadData.has("payment_remarks"))
-						lResponseMessage = lPayloadData.getString("payment_remarks");
+					if (lPayloadData.has(LiteralConstants.PAYMENT_REMARKS))
+						lResponseMessage = lPayloadData.getString(LiteralConstants.PAYMENT_REMARKS);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				}
 
-				lResponse.put("data", lPayloadData);
+				lResponse.put(LiteralConstants.DATA, lPayloadData);
 				lTransactionManager.commit();
 
 				JSONObject lMailDetailJson = new JSONObject();
-				lMailDetailJson.put("challan_number", lChallanNumber);
-				lMailDetailJson.put("reference_number", lBankReferenceId);
-				lMailDetailJson.put("gem_reference_number", lBillNumber);
-				lMailDetailJson.put("payment_date", lStrTransactionDate);
-				lMailDetailJson.put("amount_in_inr", lAmountPaid);
+				lMailDetailJson.put(LiteralConstants.CHALLAN_NUMBER, lChallanNumber);
+				lMailDetailJson.put(WorkflowConstants.REFERENCE_NUMBER, lBankReferenceId);
+				lMailDetailJson.put(LiteralConstants.GEM_REFERENCE_NUMBER, lBillNumber);
+				lMailDetailJson.put(LiteralConstants.PAYMENT_DATE, lStrTransactionDate);
+				lMailDetailJson.put(WorkflowConstants.AMOUNT_IN_INR, lAmountPaid);
 				MailNotificationUtility.epbgChallanPaymentStatusNotification(lMailDetailJson, lPaymentStatus,
-						"EPBG-Challan-Payment");
+						WorkflowConstants.EPBG_CHALLAN_PAYMENT);
 
 			}
 		} catch (SystemException e) {
@@ -2663,7 +2664,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			response = updateChallan(pChallanMaster);
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			response.put(WorkflowConstants.RESPONSE_MESSAGE, "Challan modified successfully");
-			response.put("challanNumber", pChallanMaster.getChallanNumber());
+			response.put(LiteralConstants.CHALLAN_NUMBER_1, pChallanMaster.getChallanNumber());
 		} catch (Exception e) {
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			response.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
@@ -2744,7 +2745,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			}
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Challan saved successfully");
-			lResponse.put("challanNumber", pChallanMaster.getChallanNumber());
+			lResponse.put(LiteralConstants.CHALLAN_NUMBER_1, pChallanMaster.getChallanNumber());
 		} catch (SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
@@ -2771,9 +2772,9 @@ public class EpbgServiceImpl implements IEpbgService {
 			try {
 				IEpbgService lIEpbgService = new EpbgServiceImpl();
 				ChallanMaster lDbChallanMaster = lIEpbgService.getChallan(pChallanNumber);
-				String lPdfStoragePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
-				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
-				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				String lPdfStoragePath = ConfigReader.getProperty(LiteralConstants.PAYMENT_CHARGE_INOVICE_STORAGE_PATH);
+				String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH);
+				String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 				String lPaymentId = lDbChallanMaster.getPaymentId();
 
 				String lPercentageQuery = "select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM OT_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
@@ -2785,8 +2786,8 @@ public class EpbgServiceImpl implements IEpbgService {
 				List<HashMap<String, Object>> lPercentageQueryResult = lmDataAccessObject.fetchValues(lPercentageQuery,
 						lQueryParam);
 
-				String lTransactionDate = lPercentageQueryResult.get(0).get("TRANSACTION_DATE").toString();
-				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
+				String lTransactionDate = lPercentageQueryResult.get(0).get(LiteralConstants.TRANSACTION_DATE_1).toString();
+				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 				Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lDateTransactionDate);
@@ -2803,22 +2804,22 @@ public class EpbgServiceImpl implements IEpbgService {
 				boolean isFileNasExists = lPdfNasFile.exists();
 				if (isFileExists) {
 					lResponse = Response.ok((Object) lPdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+					lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfFile);
 					return lResponse.build();
 				} else if (isFileNasExists) {
 					lResponse = Response.ok((Object) lPdfNasFile);
-					lResponse.header("Content-Disposition", "attachment; " + lPdfNasFile);
+					lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfNasFile);
 					return lResponse.build();
 				} else {
 					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
 							.getBean("GenerateEpbgPaymentReceipt");
-					lDbChallanMaster.setWfAction("paymentSuccessful");
+					lDbChallanMaster.setWfAction(WfActionConstants.paymentSuccessful);
 					lWorkflowEvent.execute(lDbChallanMaster);
 					lPdfFile = new File(lPdfNasFilePath);
 					isFileExists = lPdfFile.exists();
 					if (isFileExists) {
 						lResponse = Response.ok((Object) lPdfFile);
-						lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+						lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfFile);
 						return lResponse.build();
 					} else
 						return null;
@@ -2846,33 +2847,33 @@ public class EpbgServiceImpl implements IEpbgService {
 			List<String> queryParams = new ArrayList<String>();
 			queryParams.add(pOrder.getAmendment().getAmended_purchase_number());
 			List<HashMap<String, Object>> resultList = dataAccessObject.fetchValues(query, queryParams);
-			String clintAuthtoken = ConfigReader.getProperty("EPBG_CLIENT_AUTH_TOKEN");
-			String epbgClintPath = ConfigReader.getProperty("EPBG_CLIENT_PASS_KEY");
+			String clintAuthtoken = ConfigReader.getProperty(LiteralConstants.EPBG_CLIENT_AUTH_TOKEN);
+			String epbgClintPath = ConfigReader.getProperty(LiteralConstants.EPBG_CLIENT_PASS_KEY);
 			String url = ConfigReader.getProperty("BidEpbgStatusURL");
 			HashMap<String, Object> lResultRow = resultList.get(0);
 			try {
-				String lEpbgTransactionStatus = lResultRow.get("epbg_transaction_status").toString();
+				String lEpbgTransactionStatus = lResultRow.get(WorkflowConstants.EPBG_TRANSACTION_STATUS).toString();
 				if ((lEpbgTransactionStatus.equals(WorkflowConstants.BID_EPBG_INITIATED_STATUS))
 						|| (lEpbgTransactionStatus.equals(WorkflowConstants.BID_EPBG_PENDING_STATUS))
 						|| lEpbgTransactionStatus.equals(WorkflowConstants.BID_EPBG_FAILED_STATUS)) {
 					JSONObject inputData = new JSONObject();
-					String lTransactionNumber = lResultRow.get("transaction_id").toString();
-					String lContractNumber = lResultRow.get("contract_number").toString();
-					inputData.put("client_authtoken", clintAuthtoken);
-					inputData.put("client_passkey", epbgClintPath);
-					inputData.put("epbg_requestnumber", lTransactionNumber);
+					String lTransactionNumber = lResultRow.get(LiteralConstants.TRANSACTION_ID).toString();
+					String lContractNumber = lResultRow.get(LiteralConstants.CONTRACT_NUMBER).toString();
+					inputData.put(LiteralConstants.CLIENT_AUTHTOKEN, clintAuthtoken);
+					inputData.put(LiteralConstants.CLIENT_PASSKEY, epbgClintPath);
+					inputData.put(LiteralConstants.EPBG_REQUEST_NUMBER, lTransactionNumber);
 					inputData.put("epbg_contract_number", lContractNumber);
 					String lResponseString = WebServiceUtil.getResponse(url, inputData.toString(),
 							WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
 					JSONObject lResponseObject = new JSONObject(lResponseString);
-					if (lResponseObject != null && lResponseObject.has("response_status")) {
-						String responseStatus = lResponseObject.getString("response_status");
+					if (lResponseObject != null && lResponseObject.has(LiteralConstants.RESPONSE_STATUS)) {
+						String responseStatus = lResponseObject.getString(LiteralConstants.RESPONSE_STATUS);
 						if (responseStatus.equalsIgnoreCase(WorkflowConstants.SUCCESS_1)) {
-							if (lResponseObject.has("response_body")) {
-								JSONObject responseBody = lResponseObject.getJSONObject("response_body");
-								if (responseBody != null && responseBody.has("epbg_request_status")
-										&& responseBody.has("message")) {
-									String lStatus = responseBody.getString("epbg_request_status");
+							if (lResponseObject.has(LiteralConstants.RESPONSE_BODY)) {
+								JSONObject responseBody = lResponseObject.getJSONObject(LiteralConstants.RESPONSE_BODY);
+								if (responseBody != null && responseBody.has(LiteralConstants.EPBG_REQUEST_STATUS)
+										&& responseBody.has(LiteralConstants.MESSAGE)) {
+									String lStatus = responseBody.getString(LiteralConstants.EPBG_REQUEST_STATUS);
 									if (lStatus.equals(WorkflowConstants.BID_EPBG_PARTIAL_VERIFIED_STATUS)
 											|| lStatus.equals(WorkflowConstants.BID_EPBG_VERIFIED_STATUS)) {
 										pOrder.setIsBidEpbgEnable(lStatus);
@@ -2903,7 +2904,7 @@ public class EpbgServiceImpl implements IEpbgService {
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequest = new JSONObject(pRequestData);
-			final String lOrganizationId = lRequest.optString("organization_id");
+			final String lOrganizationId = lRequest.optString(LiteralConstants.ORGANIZATION_ID);
 			if (StringUtils.isNotBlank(lOrganizationId)) {
 				final String lSelectOrderQuery = QueryHelper.getQueryByName("select_epbg_tds_fy");
 				final List<String> lInputParam = new ArrayList<>();
@@ -2914,13 +2915,13 @@ public class EpbgServiceImpl implements IEpbgService {
 				if (lSelectQueryResult != null) {
 					final List<String> lTdsFyList = new ArrayList<>();
 					for (final HashMap<String, Object> lMap : lSelectQueryResult) {
-						lTdsFyList.add(lMap.get("tds_fy").toString());
+						lTdsFyList.add(lMap.get(LiteralConstants.TDS_FY).toString());
 					}
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("tds_fy", lTdsFyList);
+					lResponse.put(LiteralConstants.TDS_FY, lTdsFyList);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("tds_fy",	Collections.singletonList(DateUtility.getFinancialYearFromDateWithoutDate(new Date())));
+					lResponse.put(LiteralConstants.TDS_FY,	Collections.singletonList(DateUtility.getFinancialYearFromDateWithoutDate(new Date())));
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -2947,9 +2948,9 @@ public class EpbgServiceImpl implements IEpbgService {
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequest = new JSONObject(pRequestData);
-			final String lFinancialYear = lRequest.optString("financial_year");
+			final String lFinancialYear = lRequest.optString(LiteralConstants.FINANCIAL_YEAR);
 			final String lQuater = lRequest.optString("quater");
-			final String lOrganizationId = lRequest.optString("organization_id");
+			final String lOrganizationId = lRequest.optString(LiteralConstants.ORGANIZATION_ID);
 			if (StringUtils.isNotBlank(lFinancialYear) && StringUtils.isNotBlank(lQuater)
 					&& StringUtils.isNotBlank(lOrganizationId)) {
 				final String[] lQuaterArray = lQuater.split("-");
@@ -2970,20 +2971,20 @@ public class EpbgServiceImpl implements IEpbgService {
 					String lChallanNumber;
 					for (final HashMap<String, Object> lResultRow : lDataList) {
 						lDataJson = new JSONObject();
-						lDataJson.put("challan_number", lResultRow.get("challan_number"));
-						lDataJson.put("gem_challan_number", lResultRow.get("gem_challan_number"));
-						lDataJson.put("invoice_number",
-								lResultRow.get("invoice_number") != null ? lResultRow.get("invoice_number").toString()
+						lDataJson.put(LiteralConstants.CHALLAN_NUMBER, lResultRow.get(LiteralConstants.CHALLAN_NUMBER));
+						lDataJson.put(LiteralConstants.GEM_CHALLAN_NUMBER, lResultRow.get(LiteralConstants.GEM_CHALLAN_NUMBER));
+						lDataJson.put(LiteralConstants.INVOICE_NUMBER,
+								lResultRow.get(LiteralConstants.INVOICE_NUMBER) != null ? lResultRow.get(LiteralConstants.INVOICE_NUMBER).toString()
 										: "");
 						lDataJson.put("upload_status",
 								lResultRow.get("tds_certificate_document_path") != null ? "uploaded" : "not_uploaded");
 						lChallanNumber = EncryptionUtility.doBase64Encode(
-								AESUtility.doEncrypt(lResultRow.get("challan_number").toString(), FMT_SECRET_KEY));
+								AESUtility.doEncrypt(lResultRow.get(LiteralConstants.CHALLAN_NUMBER).toString(), FMT_SECRET_KEY));
 						lDataJson.put("encr_challan_number", lChallanNumber);
 						lData.put(lDataJson);
 					}
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("data", lData);
+					lResponse.put(LiteralConstants.DATA, lData);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
@@ -3028,7 +3029,7 @@ public class EpbgServiceImpl implements IEpbgService {
 						final boolean isFileExists = lPdfFile.exists();
 						if (isFileExists) {
 							lResponse = Response.ok((Object) lPdfFile);
-							lResponse.header(LiteralConstants.CONTENT_DISPOSITION, "attachment; " + lPdfFile);
+							lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfFile);
 							return lResponse.build();
 						}
 					}
@@ -3059,7 +3060,7 @@ public class EpbgServiceImpl implements IEpbgService {
 		lQueryParams.add(pChallanMaster.getChallanNumber());
 		lQueryParams.add(new Date());
 		lQueryParams.add(lSellerDetails);
-		lQueryParams.add("NEW");		
+		lQueryParams.add(WorkflowConstants.NEW);		
 		int lResult = lmDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
 		if(lResult == 0) {
 			throw new Exception("Unable to insert Transaction E-invoice details : " + pChallanMaster);
@@ -3082,16 +3083,16 @@ public class EpbgServiceImpl implements IEpbgService {
 		try {
 			final JSONObject lRequest = new JSONObject(pRequestData);
 			final int lStart = lRequest.optInt(LiteralConstants.START);
-			final int lNoOfRecords = lRequest.optInt("noOfRecords");
+			final int lNoOfRecords = lRequest.optInt(LiteralConstants.NO_OF_RECORDS);
 			if (lNoOfRecords == 0 || lStart == 0 ) {
 				throw new SystemException("Invalid/Missing query parameters");
 			}
 			final List<String> lQueryParam = new ArrayList<>();
 			final StringBuilder lFilterQuery = new StringBuilder();
-			final String lFilterString = lRequest.optString("filters");
+			final String lFilterString = lRequest.optString(LiteralConstants.FILTERS);
 			final JSONArray lFilterArray = new JSONArray(lFilterString);
 			if (StringUtils.isNotBlank(lFilterString)) {
-				lFilterQuery.append(StringUtils.addLeftAndRightPadding("where", 1, 1, " "));
+				lFilterQuery.append(StringUtils.addLeftAndRightPadding(LiteralConstants.WHERE, 1, 1, " "));
 				lFilterQuery.append(QueryHelper.getFilterMap(lFilterArray, lQueryParam));
 			}
 				
@@ -3141,7 +3142,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			String lTransactionDate;
 			String lBankTransactionId;
 			String lInvoiceNumber;
-			JSONObject lSellerAddress = new JSONObject(lResultRow.get("seller_address").toString());
+			JSONObject lSellerAddress = new JSONObject(lResultRow.get(LiteralConstants.SELLER_ADDRESS).toString());
 			String lName;
 			String lState;
 			String lGSTIN;
@@ -3149,46 +3150,46 @@ public class EpbgServiceImpl implements IEpbgService {
 			String lAckNo;
 			String lAckDate;
 			String lTdsAmount;
-			String lFulfilmentBaseUrl = ConfigReader.getProperty("FulfilmentBaseURL");
+			String lFulfilmentBaseUrl = ConfigReader.getProperty(WorkflowConstants.FULFILMENT_BASE_URL);
 			lResponseJson = JSONUtility.getEmptyJSONObject();
-			lChallanNumber = lResultRow.get("challan_number").toString();
-			lGemChallanNumber = lResultRow.get("gem_challan_number").toString();
-			lResponseJson.put("challan_number", lGemChallanNumber);
-			lPaymentId = lResultRow.get("payment_id").toString();
-			lResponseJson.put("transaction_id", lPaymentId);
-			lAmount = lResultRow.get("amount").toString();
-			lResponseJson.put("amount", lAmount);
-			lAmountWithoutTax = lResultRow.get("amount_without_tax").toString();
-			lResponseJson.put("amount_without_tax", lAmountWithoutTax);
-			lPercentageCharge = lResultRow.get("percentage_charge").toString();
-			lResponseJson.put("percentage_charge", lPercentageCharge);
-			lCGST = lResultRow.get("cgst").toString();
-			lResponseJson.put("cgst", lCGST);
-			lSGST = lResultRow.get("sgst").toString();
-			lResponseJson.put("sgst", lSGST);
-			lIGST = lResultRow.get("igst").toString();
-			lResponseJson.put("igst", lIGST);
-			lRequestDate = lResultRow.get("request_date").toString();
-			lResponseJson.put("request_date", lRequestDate);
-			lTransactionDate = lResultRow.get("transaction_date").toString();
-			lResponseJson.put("transaction_date", lTransactionDate);
-			if (lResultRow.get("bank_transaction_id") != null) {
-				lBankTransactionId = lResultRow.get("bank_transaction_id").toString();
+			lChallanNumber = lResultRow.get(LiteralConstants.CHALLAN_NUMBER).toString();
+			lGemChallanNumber = lResultRow.get(LiteralConstants.GEM_CHALLAN_NUMBER).toString();
+			lResponseJson.put(LiteralConstants.CHALLAN_NUMBER, lGemChallanNumber);
+			lPaymentId = lResultRow.get(LiteralConstants.PAYMENT_ID).toString();
+			lResponseJson.put(LiteralConstants.TRANSACTION_ID, lPaymentId);
+			lAmount = lResultRow.get(LiteralConstants.AMOUNT).toString();
+			lResponseJson.put(LiteralConstants.AMOUNT, lAmount);
+			lAmountWithoutTax = lResultRow.get(LiteralConstants.AMOUNT_WITHOUT_TAX).toString();
+			lResponseJson.put(LiteralConstants.AMOUNT_WITHOUT_TAX, lAmountWithoutTax);
+			lPercentageCharge = lResultRow.get(LiteralConstants.PERCENTAGE_CHARGE_1).toString();
+			lResponseJson.put(LiteralConstants.PERCENTAGE_CHARGE_1, lPercentageCharge);
+			lCGST = lResultRow.get(LiteralConstants.CGST).toString();
+			lResponseJson.put(LiteralConstants.CGST, lCGST);
+			lSGST = lResultRow.get(LiteralConstants.SGST).toString();
+			lResponseJson.put(LiteralConstants.SGST, lSGST);
+			lIGST = lResultRow.get(LiteralConstants.IGST).toString();
+			lResponseJson.put(LiteralConstants.IGST, lIGST);
+			lRequestDate = lResultRow.get(LiteralConstants.REQUEST_DATE_1).toString();
+			lResponseJson.put(LiteralConstants.REQUEST_DATE_1, lRequestDate);
+			lTransactionDate = lResultRow.get(LiteralConstants.TRANSACTION_DATE).toString();
+			lResponseJson.put(LiteralConstants.TRANSACTION_DATE, lTransactionDate);
+			if (lResultRow.get(LiteralConstants.BANK_TRANSACTION_ID_LOWERCASE) != null) {
+				lBankTransactionId = lResultRow.get(LiteralConstants.BANK_TRANSACTION_ID_LOWERCASE).toString();
 				lResponseJson.put("SBI_transaction_id", lBankTransactionId);
 			}
-			if (lResultRow.get("invoice_number") != null) {
-				lInvoiceNumber = lResultRow.get("invoice_number").toString();
-				lResponseJson.put("invoice_number", lInvoiceNumber);
+			if (lResultRow.get(LiteralConstants.INVOICE_NUMBER) != null) {
+				lInvoiceNumber = lResultRow.get(LiteralConstants.INVOICE_NUMBER).toString();
+				lResponseJson.put(LiteralConstants.INVOICE_NUMBER, lInvoiceNumber);
 			}
-			lName = lSellerAddress.getString("name");
-			lResponseJson.put("name", lName);
-			lState = lSellerAddress.getString("state");
-			lResponseJson.put("state", lState);
-			lGSTIN = lSellerAddress.getString("gstin");
-			lResponseJson.put("gstin", lGSTIN);
-			if (lResultRow.get("tds_amount") != null) {
-				lTdsAmount = lResultRow.get("tds_amount").toString();
-				lResponseJson.put("tds_amount", lTdsAmount);
+			lName = lSellerAddress.getString(LiteralConstants.NAME);
+			lResponseJson.put(LiteralConstants.NAME, lName);
+			lState = lSellerAddress.getString(WorkflowConstants.STATE);
+			lResponseJson.put(WorkflowConstants.STATE, lState);
+			lGSTIN = lSellerAddress.getString(WorkflowConstants.GSTIN_LOWERCASE);
+			lResponseJson.put(WorkflowConstants.GSTIN_LOWERCASE, lGSTIN);
+			if (lResultRow.get(LiteralConstants.TDS_AMOUNT_1) != null) {
+				lTdsAmount = lResultRow.get(LiteralConstants.TDS_AMOUNT_1).toString();
+				lResponseJson.put(LiteralConstants.TDS_AMOUNT_1, lTdsAmount);
 			}
 			String lEpbgChallanUrl = lFulfilmentBaseUrl + "fds?epbgChallanNumber=" + lChallanNumber;
 			lResponseJson.put("epbg_challan_url", lEpbgChallanUrl);
@@ -3198,20 +3199,20 @@ public class EpbgServiceImpl implements IEpbgService {
 			if (lResultRow.get("tds_certificate_document_path") != null) {
 				String lEpbgTdsCertificateUrl = lFulfilmentBaseUrl + "fds?EpbgTDSCertificate="
 						+ EncryptionUtility.doBase64Encode(
-								AESUtility.doEncrypt(lChallanNumber, ConfigReader.getProperty("FMT_SECRET_KEY")));
+								AESUtility.doEncrypt(lChallanNumber, ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY)));
 				lResponseJson.put("epbg_tds_certificate_url", lEpbgTdsCertificateUrl);
 			}
-			if (lResultRow.get("IRA_No") != null) {
-				lIraNo = lResultRow.get("IRA_No").toString();
-				lResponseJson.put("IRA_No", lIraNo);
+			if (lResultRow.get(LiteralConstants.IRA_NO) != null) {
+				lIraNo = lResultRow.get(LiteralConstants.IRA_NO).toString();
+				lResponseJson.put(LiteralConstants.IRA_NO, lIraNo);
 			}
-			if (lResultRow.get("ACK_NO") != null) {
-				lAckNo = lResultRow.get("ACK_NO").toString();
-				lResponseJson.put("ACK_NO", lAckNo);
+			if (lResultRow.get(LiteralConstants.ACK_NO) != null) {
+				lAckNo = lResultRow.get(LiteralConstants.ACK_NO).toString();
+				lResponseJson.put(LiteralConstants.ACK_NO, lAckNo);
 			}
-			if (lResultRow.get("ACK_DATE") != null) {
-				lAckDate = lResultRow.get("ACK_DATE").toString();
-				lResponseJson.put("ACK_DATE", lAckDate);
+			if (lResultRow.get(LiteralConstants.ACK_DATE) != null) {
+				lAckDate = lResultRow.get(LiteralConstants.ACK_DATE).toString();
+				lResponseJson.put(LiteralConstants.ACK_DATE, lAckDate);
 			}
 			lJsonArray.put(lResponseJson);
 		}

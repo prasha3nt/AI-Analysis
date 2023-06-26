@@ -81,7 +81,7 @@ public class VerifyEsignStatus extends HttpServlet{
 				for (final HashMap<String, Object> lResultRow : lDataList) {
 					lTransactionId = lResultRow.get(LiteralConstants.TRANSACTION_ID).toString();
 					lRequestId = lResultRow.get(LiteralConstants.REQUEST_ID).toString();
-					lTryCount = Integer.valueOf(lResultRow.get("try_count").toString());
+					lTryCount = Integer.valueOf(lResultRow.get(LiteralConstants.TRY_COUNT).toString());
 					lRequest.put(LiteralConstants.TRANSACTIONID, lTransactionId);
 					lResponse = lEsignService.getEsignedStatus(lRequest.toString());
 					lResponseCode = lResponse.optString(WorkflowConstants.RESPONSE_CODE, "");
@@ -90,7 +90,7 @@ public class VerifyEsignStatus extends HttpServlet{
 						Map<String, String> lQueryParams = StringUtils.getQueryMap(lRedirectionUrl);
 						lRequest = new JSONObject(lQueryParams);
 						// e-sign changes
-						lRequest.put("try_count", lTryCount + 1);
+						lRequest.put(LiteralConstants.TRY_COUNT, lTryCount + 1);
 						lResponse = lEsignService.getEsignedResponse(lRequest.toString());
 						LoggerUtility.printDebugLog(LOGGER, "lResponse: %s", lResponse);
 					} else if (LiteralConstants.ABANDON.equalsIgnoreCase(lResponseCode) || lTryCount >= 5) {

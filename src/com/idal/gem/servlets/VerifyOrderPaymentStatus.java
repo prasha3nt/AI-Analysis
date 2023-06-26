@@ -29,6 +29,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
@@ -84,12 +85,12 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 		final String lPaymentStatusCutOff = ConfigReader.getProperty("VERIFY_PAYMENT_STATUS_CUTOFF").split("T")[0];
 		final String lStrQuery = "select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ? ) AND (PAYMENT_STATUS <> ? OR PAYMENT_STATUS IS NULL) AND REQUEST_DATE < ?";
 		final List<String> lQueryParam = new ArrayList<>();
-		lQueryParam.add("Success");
+		lQueryParam.add(LiteralConstants.SUCCESS);
 		lQueryParam.add("Paid");
 		lQueryParam.add(lPaymentStatusCutOff);
-		final String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
-		final String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
-		final String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
+		final String lClientId = ConfigReader.getProperty(LiteralConstants.PAYMENT_GATEWAY_CLIENT_ID);
+		final String lUrlPaymentStatus = ConfigReader.getProperty(LiteralConstants.PAYMENT_GATEWAY_STATUSAPI_URL);
+		final String lClientToken = ConfigReader.getProperty(LiteralConstants.PAYMENT_GATEWAY_CLIENT_TOKEN);
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
@@ -126,49 +127,49 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 		String lBillNumber = "";
 		String lStrTransactionDate = "";
 		BigDecimal lTransactionCharge = null;
-		SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-yyyy");
+		SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat(LiteralConstants.DATE_PATTERN);
 		String lOrderId = "";
 		String lRequestDate = "";
 		JSONObject lJsonData = null;
 		String lPaymentResponse = "";
 		try {
-			if (pRow.get("BANK_TRANSACTION_ID") != null) {
-				lBankTransactionId = pRow.get("BANK_TRANSACTION_ID").toString();
+			if (pRow.get(LiteralConstants.BANK_TRANSACTION_ID) != null) {
+				lBankTransactionId = pRow.get(LiteralConstants.BANK_TRANSACTION_ID).toString();
 			}
 
-			if (pRow.get("PAYMENT_ID") != null) {
-				lPaymentId = pRow.get("PAYMENT_ID").toString();
+			if (pRow.get(WorkflowConstants.PAYMNET_ID) != null) {
+				lPaymentId = pRow.get(WorkflowConstants.PAYMNET_ID).toString();
 			}
 
-			if (pRow.get("BILL_NUMBER") != null) {
-				lBillNumber = pRow.get("BILL_NUMBER").toString();
+			if (pRow.get(LiteralConstants.BILL_NUMBER_UPPERCASE) != null) {
+				lBillNumber = pRow.get(LiteralConstants.BILL_NUMBER_UPPERCASE).toString();
 			}
 
-			lTransactionCharge = new BigDecimal(pRow.get("AMOUNT").toString());
+			lTransactionCharge = new BigDecimal(pRow.get(LiteralConstants.AMOUNT_UPPERCASE).toString());
 
-			if (pRow.get("TRANSACTION_DATE") != null) {
-				Date lDateTransactionDate = (Date) pRow.get("TRANSACTION_DATE");
+			if (pRow.get(LiteralConstants.TRANSACTION_DATE_1) != null) {
+				Date lDateTransactionDate = (Date) pRow.get(LiteralConstants.TRANSACTION_DATE_1);
 				lStrTransactionDate = lTransactionDateFormat.format(lDateTransactionDate);
 			}
 
-			lOrderId = pRow.get("CONTRACT_NUMBER").toString();
+			lOrderId = pRow.get(WorkflowConstants.DB_CONTACT_NUMBER_1).toString();
 			lRequestDate = String.valueOf(new Date().getTime());
 			String lAuthenticationToken = this.getAuthenticationToken(lPaymentId, lClientId, lBankTransactionId,
 					lOrderId, lStrTransactionDate, lRequestDate, lBillNumber, lTransactionCharge, lClientToken);
 
 			lJsonData = new JSONObject();
 
-			lJsonData.put("client_id", lClientId);
-			lJsonData.put("bank_transaction_id", lBankTransactionId);
-			lJsonData.put("order_id", lOrderId);
-			lJsonData.put("transaction_date", lStrTransactionDate);
+			lJsonData.put(LiteralConstants.CLIENT_ID_1, lClientId);
+			lJsonData.put(LiteralConstants.BANK_TRANSACTION_ID_LOWERCASE, lBankTransactionId);
+			lJsonData.put(LiteralConstants.ORDER_ID, lOrderId);
+			lJsonData.put(LiteralConstants.TRANSACTION_DATE, lStrTransactionDate);
 
-			lJsonData.put("payment_id", lPaymentId);
-			lJsonData.put("request_date", lRequestDate);
-			lJsonData.put("bill_number", lBillNumber);
-			lJsonData.put("amount", lTransactionCharge.toPlainString());
-			lJsonData.put("authentication", lAuthenticationToken);
-			lJsonData.put("transaction_type", "status");
+			lJsonData.put(LiteralConstants.PAYMENT_ID, lPaymentId);
+			lJsonData.put(LiteralConstants.REQUEST_DATE_1, lRequestDate);
+			lJsonData.put(LiteralConstants.BILL_NUMBER, lBillNumber);
+			lJsonData.put(LiteralConstants.AMOUNT, lTransactionCharge.toPlainString());
+			lJsonData.put(LiteralConstants.AUTHENTICATION, lAuthenticationToken);
+			lJsonData.put(LiteralConstants.TRANSACTION_TYPE, LiteralConstants.STATUS);
 			LoggerUtility.printDebugLog(LOGGER, "Payment Status request %s", lJsonData.toString());
 			lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lJsonData.toString(),
 					WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
@@ -223,7 +224,7 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 			final String lBankReferenceId = paymentData.getString("order_bank_ref_no");
 			final String lOrderId = paymentData.getString("order_no");
 			final String lAmount = paymentData.getString("order_amt");
-			final String lResponseAuthenticationToken = paymentData.getString("authentication");
+			final String lResponseAuthenticationToken = paymentData.getString(LiteralConstants.AUTHENTICATION);
 			final String lSellerPTransId = paymentData.getString("seller_p_trans_id");
 			final String lBillNumber = paymentData.getString("order_bill_number");
 

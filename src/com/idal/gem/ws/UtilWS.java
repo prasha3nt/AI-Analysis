@@ -261,7 +261,7 @@ public class UtilWS {
 			JSONObject inputJson = new JSONObject(pInputDetails);
 			if (inputJson != null && inputJson.has(WorkflowConstants.AUTH_TOKEN)
 					&& StringUtils.isNotBlank(inputJson.getString(WorkflowConstants.AUTH_TOKEN))
-					&& inputJson.getString(WorkflowConstants.AUTH_TOKEN).equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
+					&& inputJson.getString(WorkflowConstants.AUTH_TOKEN).equalsIgnoreCase(ConfigReader.getProperty(LiteralConstants.FMT_AUTH_TOKEN))) {
 				IUtlityWS iUtlityWS = new UtilityWsImpl();
 				lResponse = iUtlityWS.updateApprovedFlagByStartup(inputJson);
 			} else {
@@ -430,13 +430,13 @@ public class UtilWS {
 	@GET
 	@Path("/getEncryptedValue/{id}")
 	public String getEncryptedValue(@PathParam("id") String id) throws Exception {
-		return EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(id, ConfigReader.getProperty("FMT_SECRET_KEY")));
+		return EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(id, ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY)));
 	}
 	
 	@GET
 	@Path("/getDecryptedValue/{id}")
 	public String getDecryptedValue(@PathParam("id") String pEncryptedVaue) throws Exception {
-		String decString = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pEncryptedVaue),ConfigReader.getProperty("FMT_SECRET_KEY")); 
+		String decString = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pEncryptedVaue),ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY)); 
 		return decString;
 	}
 	

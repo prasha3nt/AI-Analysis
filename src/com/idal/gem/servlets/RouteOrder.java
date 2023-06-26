@@ -25,6 +25,8 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
@@ -76,7 +78,7 @@ public class RouteOrder extends HttpServlet {
 		LoggerUtility.printDebugLog(LOGGER, "Starting Route Order Servlet");
 		String lStrQuery = "SELECT contract_number,wfStage,wfStatus,project FROM `order`  WHERE wfStatus = ? and createOn <= now() - INTERVAL 5 MINUTE order by createOn LIMIT 500";
 		List<String> lQueryParam = new ArrayList<>();
-		lQueryParam.add("OrderPlaced");
+		lQueryParam.add(WfStageConstants.ORDER_PLACED);
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
@@ -91,7 +93,7 @@ public class RouteOrder extends HttpServlet {
 				LoggerUtility.printDebugLog(LOGGER, "No of orders to be Routed : %d", lDataList.size());
 				for (int i = 0; i < lDataList.size(); i++) {
 					try {
-						lContractNumber = lDataList.get(i).get("contract_number").toString();
+						lContractNumber = lDataList.get(i).get(LiteralConstants.CONTRACT_NUMBER).toString();
 						lOrder = orderServiceImpl.getOrder(lContractNumber);
 						if(null != lOrder) {
 							orderServiceImpl.updateAndRouteOrder(lOrder);							

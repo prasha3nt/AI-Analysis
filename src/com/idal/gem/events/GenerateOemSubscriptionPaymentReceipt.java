@@ -26,6 +26,8 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
@@ -61,20 +63,20 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 		try {
 			final OemSubscriptionDetails lOemSubscriptionDetails = (OemSubscriptionDetails) pWfEntity;
 			final String wfAction = lOemSubscriptionDetails.getWfAction();
-			if (wfAction != null && "paymentSuccessful".equalsIgnoreCase(wfAction)) {
+			if (wfAction != null && WfActionConstants.paymentSuccessful.equalsIgnoreCase(wfAction)) {
 				final String lPaymentId = lOemSubscriptionDetails.getPaymentId();
 				final String lPercentageQuery = QueryHelper.getQueryByName("get_oem_payment_recipt_details");
 				final LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				final List<HashMap<String, Object>> lQueryResult = lAccessObject.fetchValues(lPercentageQuery, Collections.singletonList(lPaymentId));
 
-				final String lTransactionDate = lQueryResult.get(0).get("TRANSACTION_DATE").toString();
-				final String lGemReceiptNumber = lQueryResult.get(0).get("INVOICE_NUMBER").toString();
-				final SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
+				final String lTransactionDate = lQueryResult.get(0).get(LiteralConstants.TRANSACTION_DATE_1).toString();
+				final String lGemReceiptNumber = lQueryResult.get(0).get(LiteralConstants.INVOICE_NUMBER_2).toString();
+				final SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 				final Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
 
-				final String lTemplatePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_TEMPLATE_PATH");				
-				final String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
-				final String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				final String lTemplatePath = ConfigReader.getProperty(LiteralConstants.PAYMENT_CHARGE_INVOICE_TEMPLATE_PATH);				
+				final String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH);
+				final String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 				final Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lDateTransactionDate);
 				final String year = String.valueOf(calendar.get(Calendar.YEAR));
@@ -82,21 +84,21 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				lInvoiceStorePath.append(year).append(lPdfstorepath).append(StringUtils.getDirectoryStructureByDate(lDateTransactionDate));
 
 				final BigDecimal lHundread = new BigDecimal(100);
-				final BigDecimal lPercentageCharge = new BigDecimal(lQueryResult.get(0).get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
-				final BigDecimal lPercentageCGST = new BigDecimal(lQueryResult.get(0).get("PERCENTAGE_CGST").toString()).multiply(lHundread).setScale(2);
-				final BigDecimal lPercentageSGST = new BigDecimal(lQueryResult.get(0).get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2);
-				final BigDecimal lPercentageIGST = new BigDecimal(lQueryResult.get(0).get("PERCENTAGE_IGST").toString()).multiply(lHundread).setScale(2);
-				final BigDecimal lPercentageCESS = new BigDecimal(lQueryResult.get(0).get("PERCENTAGE_CESS").toString()).multiply(lHundread).setScale(2);
-				final BigDecimal lTransactionCharge = new BigDecimal(lQueryResult.get(0).get("AMOUNT_WITHOUT_TAX").toString());
-				final BigDecimal lCGST = new BigDecimal(lQueryResult.get(0).get("CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				final BigDecimal lSGST = new BigDecimal(lQueryResult.get(0).get("SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				final BigDecimal lIGST = new BigDecimal(lQueryResult.get(0).get("IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				final BigDecimal lCESS = new BigDecimal(lQueryResult.get(0).get("CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				final BigDecimal lNetTransactionCharge = new BigDecimal(lQueryResult.get(0).get("AMOUNT").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				final BigDecimal lTdsAmount = new BigDecimal(lQueryResult.get(0).get("tds_amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				final BigDecimal lPercentageCharge = new BigDecimal(lQueryResult.get(0).get(LiteralConstants.PERCENTAGE_CHARGE).toString()).multiply(lHundread).setScale(2);
+				final BigDecimal lPercentageCGST = new BigDecimal(lQueryResult.get(0).get(LiteralConstants.PERCENTAGE_CGST_1).toString()).multiply(lHundread).setScale(2);
+				final BigDecimal lPercentageSGST = new BigDecimal(lQueryResult.get(0).get(LiteralConstants.PERCENTAGE_SGST).toString()).multiply(lHundread).setScale(2);
+				final BigDecimal lPercentageIGST = new BigDecimal(lQueryResult.get(0).get(LiteralConstants.PERCENTAGE_IGST).toString()).multiply(lHundread).setScale(2);
+				final BigDecimal lPercentageCESS = new BigDecimal(lQueryResult.get(0).get(LiteralConstants.PERCENTAGE_CESS).toString()).multiply(lHundread).setScale(2);
+				final BigDecimal lTransactionCharge = new BigDecimal(lQueryResult.get(0).get(LiteralConstants.AMOUNT_WITHOUT_TAX_2).toString());
+				final BigDecimal lCGST = new BigDecimal(lQueryResult.get(0).get(LiteralConstants.CGST_1).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				final BigDecimal lSGST = new BigDecimal(lQueryResult.get(0).get(LiteralConstants.SGST_1).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				final BigDecimal lIGST = new BigDecimal(lQueryResult.get(0).get(LiteralConstants.IGST_1).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				final BigDecimal lCESS = new BigDecimal(lQueryResult.get(0).get(LiteralConstants.CESS_1).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				final BigDecimal lNetTransactionCharge = new BigDecimal(lQueryResult.get(0).get(LiteralConstants.AMOUNT_UPPERCASE).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				final BigDecimal lTdsAmount = new BigDecimal(lQueryResult.get(0).get(LiteralConstants.TDS_AMOUNT_1).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lGrandTotal = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST);
 
-				final String lStrSellerAddress = lQueryResult.get(0).get("SELLER_ADDRESS").toString();
+				final String lStrSellerAddress = lQueryResult.get(0).get(LiteralConstants.SELLER_ADDRESS_1).toString();
 				final JSONObject billingAddress = generateBillingAddressJSON(lStrSellerAddress);
 				
 				final JSONObject invoiceTemplateJson = new JSONObject();
@@ -108,27 +110,27 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				 String lAckDate = "";
 				 String lQrCode = "";
 				 String lIsEinvoiceApplicable = "N";
-				 if(lQueryResult.get(0).get("IRN_NO") !=null) {
-				  lIrnNumber = lQueryResult.get(0).get("IRN_NO").toString();
+				 if(lQueryResult.get(0).get(LiteralConstants.IRN_NO) !=null) {
+				  lIrnNumber = lQueryResult.get(0).get(LiteralConstants.IRN_NO).toString();
 				  lIsEinvoiceApplicable = "Y";
 				 }
-				 if(lQueryResult.get(0).get("ACK_NO") !=null)
-					 lAckNumber = lQueryResult.get(0).get("ACK_NO").toString();
-				 if(lQueryResult.get(0).get("ACK_DATE") !=null)
-					 lAckDate = lQueryResult.get(0).get("ACK_DATE").toString();
-				 if(lQueryResult.get(0).get("SIGNED_QR_CODE") !=null) {
-					 lQrCode = lQueryResult.get(0).get("SIGNED_QR_CODE").toString();
+				 if(lQueryResult.get(0).get(LiteralConstants.ACK_NO) !=null)
+					 lAckNumber = lQueryResult.get(0).get(LiteralConstants.ACK_NO).toString();
+				 if(lQueryResult.get(0).get(LiteralConstants.ACK_DATE) !=null)
+					 lAckDate = lQueryResult.get(0).get(LiteralConstants.ACK_DATE).toString();
+				 if(lQueryResult.get(0).get(LiteralConstants.SIGNED_QR_CODE) !=null) {
+					 lQrCode = lQueryResult.get(0).get(LiteralConstants.SIGNED_QR_CODE).toString();
 					 String lQRCodeFilePathString = null;
-						String lPdfQrstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
+						String lPdfQrstorepath = ConfigReader.getProperty(LiteralConstants.NAS_QR_CODE_STORAGE_PATH);
 						int lYear = Calendar.getInstance().get(Calendar.YEAR);
 						String lQRCodeFileStoragePath = basePath+lYear+lPdfQrstorepath;
 						String lQRCodeFileName = lPaymentId;
-						String lQRCodeFileType = "png";
+						String lQRCodeFileType = LiteralConstants.FILE_TYPE_PNG;
 						StringBuilder lQRCodeFilePath = new StringBuilder();
 						lQRCodeFilePath.append(lQRCodeFileStoragePath);
 						lQRCodeFilePath.append(lYear);
 						lQRCodeFilePath.append(File.separator);
-						lQRCodeFilePath.append("einvoice");
+						lQRCodeFilePath.append(LiteralConstants.EINVOICE);
 						lQRCodeFilePath.append(File.separator);						
 						lQRCodeFilePath.append(lQRCodeFileName);
 						lQRCodeFilePath.append(File.separator);
@@ -144,47 +146,47 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 
 					// QRCode end
 					// add QRCode in invoiceTemplate JSON
-						invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
+						invoiceTemplateJson.put(LiteralConstants.QR_CODE_PATH, lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
 				 }
 								
-				invoiceTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
-				invoiceTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
-				invoiceTemplateJson.put("invoiceNumber", lGemReceiptNumber);
-				invoiceTemplateJson.put("contractNumber", "");
-				invoiceTemplateJson.put("challanNumber", "");
-				invoiceTemplateJson.put("oemSubscriptionDetailsId", lOemSubscriptionDetails.getOemSubscriptionDetailsId());
-				invoiceTemplateJson.put("orderTotalValue", lOemSubscriptionDetails.getSubscriptionAmount().toString());
-				invoiceTemplateJson.put("invoiceDate", lTransactionDate);
-				invoiceTemplateJson.put("billingAddress", billingAddress);
-				invoiceTemplateJson.put("amountWithoutTax", lTransactionCharge);
-				invoiceTemplateJson.put("percentageCharge", lPercentageCharge);
-				invoiceTemplateJson.put("percentageCGST", lPercentageCGST);
-				invoiceTemplateJson.put("percentageIGST", lPercentageIGST);
-				invoiceTemplateJson.put("percentageSGST", lPercentageSGST);
-				invoiceTemplateJson.put("percentageCESS", lPercentageCESS);
-				invoiceTemplateJson.put("CGST", lCGST);
-				invoiceTemplateJson.put("IGST", lIGST);
-				invoiceTemplateJson.put("SGST", lSGST);
-				invoiceTemplateJson.put("CESS", lCESS);
-				invoiceTemplateJson.put("totalAmount", lNetTransactionCharge);
-				invoiceTemplateJson.put("isNewPaymentStructure", "N");
-				invoiceTemplateJson.put("isTcApplicable", "Y");
-				invoiceTemplateJson.put("isAmcApplicable", "N");
-				invoiceTemplateJson.put("isTdsApplicable", lTdsAmount.compareTo(BigDecimal.ZERO) == 0 ? "N" : "Y");
-				invoiceTemplateJson.put("tdsAmount", lTdsAmount);
-				invoiceTemplateJson.put("totalTc", lNetTransactionCharge);
-				invoiceTemplateJson.put("amc_fy", DateUtility.getFinancialYearWithoutDate());
-				invoiceTemplateJson.put("isEinvoiceApplicable", lIsEinvoiceApplicable);
-				invoiceTemplateJson.put("ackNo", lAckNumber);
-				invoiceTemplateJson.put("irnNo", lIrnNumber);
-				invoiceTemplateJson.put("ackDate", lAckDate);
-				invoiceTemplateJson.put("grandTotal", lGrandTotal);
-				invoiceTemplateJson.put("is_oem_invoice", Boolean.TRUE.toString());
+				invoiceTemplateJson.put(WorkflowConstants.GEM_IMAGE_LOGO_PATH, ConfigReader.getProperty(WorkflowConstants.GEM_LOGO_PATH));
+				invoiceTemplateJson.put(WorkflowConstants.AKAM_LOGO_PATH, ConfigReader.getProperty(WorkflowConstants.AKAM_LOGO_PATH_1));
+				invoiceTemplateJson.put(LiteralConstants.INVOICE_NUMBER_1, lGemReceiptNumber);
+				invoiceTemplateJson.put(WorkflowConstants.CONTRACT_NUMBER, "");
+				invoiceTemplateJson.put(LiteralConstants.CHALLAN_NUMBER_1, "");
+				invoiceTemplateJson.put(LiteralConstants.OEM_SUBSCRIPTION_DETAILS_ID, lOemSubscriptionDetails.getOemSubscriptionDetailsId());
+				invoiceTemplateJson.put(LiteralConstants.ORDER_TOTAL_VALUE, lOemSubscriptionDetails.getSubscriptionAmount().toString());
+				invoiceTemplateJson.put(WorkflowConstants.INVOICE_DATE, lTransactionDate);
+				invoiceTemplateJson.put(WorkflowConstants.BILLING_ADDRESS, billingAddress);
+				invoiceTemplateJson.put(LiteralConstants.AMOUNT_WITHOUT_TAX_1, lTransactionCharge);
+				invoiceTemplateJson.put(LiteralConstants.PERCENTAGE_CHARGE_2, lPercentageCharge);
+				invoiceTemplateJson.put(LiteralConstants.PERCENTAGE_CGST, lPercentageCGST);
+				invoiceTemplateJson.put(LiteralConstants.PERCENTAGE_IGST_1, lPercentageIGST);
+				invoiceTemplateJson.put(LiteralConstants.PERCENTAGE_SGST_1, lPercentageSGST);
+				invoiceTemplateJson.put(LiteralConstants.PERCENTAGE_CESS_1, lPercentageCESS);
+				invoiceTemplateJson.put(LiteralConstants.CGST_1, lCGST);
+				invoiceTemplateJson.put(LiteralConstants.IGST_1, lIGST);
+				invoiceTemplateJson.put(LiteralConstants.SGST_1, lSGST);
+				invoiceTemplateJson.put(LiteralConstants.CESS_1, lCESS);
+				invoiceTemplateJson.put(LiteralConstants.TOTAL_AMOUNT, lNetTransactionCharge);
+				invoiceTemplateJson.put(LiteralConstants.IS_NEW_PAYMENT_STRUCTURE, "N");
+				invoiceTemplateJson.put(LiteralConstants.IS_TC_APPLICABLE, "Y");
+				invoiceTemplateJson.put(LiteralConstants.IS_AMC_APPLICABLE, "N");
+				invoiceTemplateJson.put(LiteralConstants.IS_TDS_APPLICABLE, lTdsAmount.compareTo(BigDecimal.ZERO) == 0 ? "N" : "Y");
+				invoiceTemplateJson.put(LiteralConstants.TDS_AMOUNT_2, lTdsAmount);
+				invoiceTemplateJson.put(LiteralConstants.TOTAL_TC, lNetTransactionCharge);
+				invoiceTemplateJson.put(LiteralConstants.AMC_FY, DateUtility.getFinancialYearWithoutDate());
+				invoiceTemplateJson.put(LiteralConstants.IS_EINVOICE_APPLICABLE, lIsEinvoiceApplicable);
+				invoiceTemplateJson.put(LiteralConstants.ACK_NO_1, lAckNumber);
+				invoiceTemplateJson.put(LiteralConstants.IRN_NO_1, lIrnNumber);
+				invoiceTemplateJson.put(LiteralConstants.ACK_DATE_1, lAckDate);
+				invoiceTemplateJson.put(LiteralConstants.GRAND_TOTAL, lGrandTotal);
+				invoiceTemplateJson.put(LiteralConstants.IS_OEM_INVOICE, Boolean.TRUE.toString());
 				
 				final Map<String, Object> rootMap = new HashMap<>();
-				rootMap.put("invoiceTemplate", invoiceTemplateJson);
+				rootMap.put(WorkflowConstants.INVOICE_TEMPLATE, invoiceTemplateJson);
 
-				final String lTemplateContent = FileUtility.applyTemplate(lTemplatePath, "PAYMENT_CHARGES_INVOICE", rootMap);
+				final String lTemplateContent = FileUtility.applyTemplate(lTemplatePath, LiteralConstants.PAYMENT_CHARGES_INVOICE, rootMap);
 				FileUtility.generatePDF(lTemplateContent, lInvoiceStorePath.toString(), lPaymentId + ".pdf");
 			}
 		} catch (JSONException | CConvertException | ParseException e) {
@@ -200,33 +202,33 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 		final JSONObject lSellerAddress = new JSONObject(pStrSellerAddress);
 		final StringBuilder lAddress = new StringBuilder(100);
 		
-		String flatDoorBlock = lSellerAddress.optString("flatDoorBlock", WorkflowConstants.EMPTY_STRING);
+		String flatDoorBlock = lSellerAddress.optString(WorkflowConstants.FLAT_DOOR_BLOCK, WorkflowConstants.EMPTY_STRING);
 		if(org.apache.commons.lang.StringUtils.isNotBlank(flatDoorBlock)) {
 			lAddress.append(flatDoorBlock).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
 		}
-		String building = lSellerAddress.optString("building", WorkflowConstants.EMPTY_STRING);
+		String building = lSellerAddress.optString(WorkflowConstants.BUILDING, WorkflowConstants.EMPTY_STRING);
 		if(org.apache.commons.lang.StringUtils.isNotBlank(building)) {
 			lAddress.append(building).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
 		}
-		String roadStreetPost = lSellerAddress.optString("roadStreetPost", WorkflowConstants.EMPTY_STRING);
+		String roadStreetPost = lSellerAddress.optString(WorkflowConstants.ROAD_STREET_POST, WorkflowConstants.EMPTY_STRING);
 		if(org.apache.commons.lang.StringUtils.isNotBlank(roadStreetPost)) {
 			lAddress.append(roadStreetPost).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
 		}
-		String areaLocality = lSellerAddress.optString("areaLocality", WorkflowConstants.EMPTY_STRING);
+		String areaLocality = lSellerAddress.optString(WorkflowConstants.AREA_LOCALITY, WorkflowConstants.EMPTY_STRING);
 		if(org.apache.commons.lang.StringUtils.isNotBlank(areaLocality)) {
 			lAddress.append(areaLocality).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
 		}
 		
 		final JSONObject billingAddress = new JSONObject();
-		billingAddress.put("address", lAddress.toString());
-		billingAddress.put("city", lSellerAddress.optString("townCityDistrict", " "));
-		billingAddress.put("zip", lSellerAddress.optString("pinCode", " "));
-		billingAddress.put("state", lSellerAddress.optString("state", " "));
-		billingAddress.put("country", lSellerAddress.optString("country", " "));
-		billingAddress.put("mobile", lSellerAddress.optString("mobileNo", " "));
-		billingAddress.put("email", lSellerAddress.optString("emailId", " "));
-		billingAddress.put("gstin", lSellerAddress.optString("gstin", "-"));
-		billingAddress.put("name", lSellerAddress.optString("name", "-"));
+		billingAddress.put(LiteralConstants.ADDRESS, lAddress.toString());
+		billingAddress.put(LiteralConstants.CITY, lSellerAddress.optString(WorkflowConstants.TOWN_CITY_DISTRICT, " "));
+		billingAddress.put(LiteralConstants.ZIP, lSellerAddress.optString(WorkflowConstants.PINCODE_1, " "));
+		billingAddress.put(WorkflowConstants.STATE, lSellerAddress.optString(WorkflowConstants.STATE, " "));
+		billingAddress.put(WorkflowConstants.COUNTRY, lSellerAddress.optString(WorkflowConstants.COUNTRY, " "));
+		billingAddress.put(WorkflowConstants.MOBILE, lSellerAddress.optString(WorkflowConstants.MOBILE_NO, " "));
+		billingAddress.put(WorkflowConstants.EMAIL, lSellerAddress.optString(WorkflowConstants.EMAILID, " "));
+		billingAddress.put(WorkflowConstants.GSTIN_LOWERCASE, lSellerAddress.optString(WorkflowConstants.GSTIN_LOWERCASE, "-"));
+		billingAddress.put(LiteralConstants.NAME, lSellerAddress.optString(LiteralConstants.NAME, "-"));
 		return billingAddress;
 	}
 }

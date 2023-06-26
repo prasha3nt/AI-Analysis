@@ -27,9 +27,11 @@ import org.jboss.resteasy.plugins.providers.multipart.MultipartFormDataInput;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.interfaces.IExcelService;
 import com.idal.gem.service.ExcelServiceImpl;
 import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 
 /**
  * 
@@ -62,9 +64,9 @@ public class ExcelService {
 				&& StringUtils.isNotBlank(pOrderItemId)) {
 			JSONObject lConsumableDetailJson = new JSONObject();
 			try {
-				lConsumableDetailJson.put("contract_number", pContractNumber);
-				lConsumableDetailJson.put("consignee_arx_id", pConsigneeArxId);
-				lConsumableDetailJson.put("order_item_id", pOrderItemId);
+				lConsumableDetailJson.put(LiteralConstants.CONTRACT_NUMBER, pContractNumber);
+				lConsumableDetailJson.put(LiteralConstants.CONSIGNEE_ARX_ID, pConsigneeArxId);
+				lConsumableDetailJson.put(WorkflowConstants.ORDER_ITEM_ID, pOrderItemId);
 			} catch (JSONException e) {
 				logger.fatal("Exception in downloadConsumableExcelSheet : ", e);
 			}
@@ -72,7 +74,7 @@ public class ExcelService {
 			File lFile = iExcelService.downloadConsumableExcelSheet(lConsumableDetailJson);
 			if (lFile != null) {
 				lResponse = Response.ok((Object) lFile);
-				lResponse.header("Content-Disposition", "attachment; filename=consumable-excel-sheet.xlsx");
+				lResponse.header(LiteralConstants.CONTENT_DISPOSITION, "attachment; filename=consumable-excel-sheet.xlsx");
 			} else {
 				lResponse.status(Response.Status.INTERNAL_SERVER_ERROR);
 			}

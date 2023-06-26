@@ -119,7 +119,7 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 					if (logger.isDebugEnabled())
 						logger.debug("lStrResponse : " + lStrResponse);
 					JSONObject lJsonObject = new JSONObject(lStrResponse);
-					if (url.contains(ConfigReader.getProperty("paymentSystemInvoicePushURL"))) {
+					if (url.contains(ConfigReader.getProperty(LiteralConstants.PAYMENT_SYSTEM_INVOICE_PUSH_URL))) {
 						if (lJsonObject.has(WorkflowConstants.RESPONSE_CODE)
 								&& StringUtils.isNotBlank(lJsonObject.getString(WorkflowConstants.RESPONSE_CODE))) {
 							String lResponseCode = lJsonObject.getString(WorkflowConstants.RESPONSE_CODE);
@@ -139,13 +139,13 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 									lDataAccessObject);
 						}
 					} else {
-						if (lJsonObject.has("meta")) {
+						if (lJsonObject.has(LiteralConstants.META)) {
 							if (logger.isDebugEnabled())
 								logger.debug("infi response meta : " + number);
-							JSONObject lJsonMeta = lJsonObject.getJSONObject("meta");
-							if (lJsonMeta.has("result")) {
+							JSONObject lJsonMeta = lJsonObject.getJSONObject(LiteralConstants.META);
+							if (lJsonMeta.has(LiteralConstants.RESULT)) {
 								logger.debug("infi response result : " + number);
-								lStrStatus = lJsonMeta.getString("result");
+								lStrStatus = lJsonMeta.getString(LiteralConstants.RESULT);
 								if (lStrStatus.equalsIgnoreCase(WorkflowConstants.EPBG_SUCCESS) || (lJsonMeta.has(WorkflowConstants.RESPONSE_MESSAGE) && (lJsonMeta
 										.getString(WorkflowConstants.RESPONSE_MESSAGE).equalsIgnoreCase("Shipment is already created")
 										|| lJsonMeta.getString(WorkflowConstants.RESPONSE_MESSAGE)
@@ -271,11 +271,11 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 		String tableName = "";
 		String columnName = "";
 		try {
-			if (pInputJSON.has(WorkflowConstants.ACTION) && pInputJSON.has("number") && pInputJSON.has("url") && pInputJSON.has(WorkflowConstants.INPUT)
+			if (pInputJSON.has(WorkflowConstants.ACTION) && pInputJSON.has(WorkflowConstants.NUMBER) && pInputJSON.has(LiteralConstants.URL) && pInputJSON.has(WorkflowConstants.INPUT)
 					&& pInputJSON.has(WorkflowConstants.NOTIFICATION_TYPE) && pInputJSON.has(WorkflowConstants.NOTIFICATION_STATUS)) {
-				String number = pInputJSON.getString("number");
+				String number = pInputJSON.getString(WorkflowConstants.NUMBER);
 				String action = pInputJSON.getString(WorkflowConstants.ACTION);
-				String url = pInputJSON.getString("url");
+				String url = pInputJSON.getString(LiteralConstants.URL);
 				String input = pInputJSON.getString(WorkflowConstants.INPUT);
 				String notificationType = pInputJSON.getString(WorkflowConstants.NOTIFICATION_TYPE);
 				String notificationStatus = pInputJSON.getString(WorkflowConstants.NOTIFICATION_STATUS);
@@ -357,8 +357,8 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 				countQuery.append(tableName);
 				countQuery.append(" as recordCount ");
 				if (!filterArray.getJSONObject(0).getString(WorkflowConstants.COLUMN_VALUE).equals("")) {
-					lQuery.append("where ");
-					countQuery.append("where ");
+					lQuery.append(LiteralConstants.WHERE_CLAUSE);
+					countQuery.append(LiteralConstants.WHERE_CLAUSE);
 					if (filterArray != null) {
 						for (int i = 0; i < filterArray.length(); i++) {
 							JSONObject filterObject = filterArray.getJSONObject(i);
@@ -384,22 +384,22 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 									lQuery.append(" ");
 									lQuery.append(filterObject.getString(WorkflowConstants.COLUMN_VALUE));
 									lQuery.append(" ");
-									lQuery.append(filterObject.getString("connector"));
+									lQuery.append(filterObject.getString(WorkflowConstants.CONNECTOR));
 									lQuery.append(" ");
 								}
 							}
 						}
 					}
 				}
-				if (pagination != null && pagination.has("start")) {
-					startNumber = pagination.getInt("start");
+				if (pagination != null && pagination.has(LiteralConstants.START)) {
+					startNumber = pagination.getInt(LiteralConstants.START);
 					endNumber = 50;
 					lQuery.append("limit ");
 					lQuery.append(startNumber);
 					lQuery.append(", ");
 					lQuery.append(endNumber);
 				} else {
-					throw new JSONException("Invalid input");
+					throw new JSONException(WorkflowConstants.INVALID_INPUT);
 				}
 				LMDataAccessObject accessObject = new LMDataAccessObject();
 				try {
@@ -459,17 +459,17 @@ public class NotificationMasterRequestHandler extends HttpServlet {
 										+ notificationMap.get(WorkflowConstants.DB_CONTRACT_NUMBER) + LiteralConstants.TD_CLOSING_TAG);
 							sb.append(
 									"<td class='max-width-url' data-toggle=\"modal\" data-target=\"#myModal\" onclick = \"document.getElementById('"
-											+ "modelBodyContent" + "').innerHTML ='" + notificationMap.get("url")
-											+ "'\">" + notificationMap.get("url") + LiteralConstants.TD_CLOSING_TAG);
+											+ "modelBodyContent" + "').innerHTML ='" + notificationMap.get(LiteralConstants.URL)
+											+ "'\">" + notificationMap.get(LiteralConstants.URL) + LiteralConstants.TD_CLOSING_TAG);
 							sb.append(
 									"<td class='max-width-input' data-toggle=\"modal\" data-target=\"#myModal\" onclick = \"document.getElementById('"
 											+ "modelBodyContent" + "').innerHTML ='"
 											+ notificationMap.get(WorkflowConstants.INPUT).toString() + "'\">"
 											+ notificationMap.get(WorkflowConstants.INPUT) + LiteralConstants.TD_CLOSING_TAG);
-							sb.append("<td class='max-width-input'>" + notificationMap.get("output") + LiteralConstants.TD_CLOSING_TAG);
-							sb.append("<td>" + notificationMap.get("status") + LiteralConstants.TD_CLOSING_TAG);
+							sb.append("<td class='max-width-input'>" + notificationMap.get(WorkflowConstants.OUTPUT) + LiteralConstants.TD_CLOSING_TAG);
+							sb.append("<td>" + notificationMap.get(LiteralConstants.STATUS) + LiteralConstants.TD_CLOSING_TAG);
 							sb.append("<td>" + notificationMap.get(WorkflowConstants.ACTION) + LiteralConstants.TD_CLOSING_TAG);
-							sb.append("<td>" + notificationMap.get("try_count") + LiteralConstants.TD_CLOSING_TAG);
+							sb.append("<td>" + notificationMap.get(LiteralConstants.TRY_COUNT) + LiteralConstants.TD_CLOSING_TAG);
 							sb.append(
 									"<td><a href='#' title='Edit' data-toggle=\"modal\" data-target=\"#editModel\" onclick=\"editNotification()\"><i class='fa fa-edit'></i></a>");
 							if (notificationStatus.equalsIgnoreCase("fail")) {

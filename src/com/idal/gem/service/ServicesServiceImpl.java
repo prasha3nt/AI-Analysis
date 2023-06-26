@@ -37,6 +37,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Amount;
 import com.idal.gem.entities.Freight;
 import com.idal.gem.entities.MinWage;
@@ -95,7 +96,7 @@ public class ServicesServiceImpl implements IServicesService {
 			if (StringUtils.isNotEmpty(lAggregateData)) {
 				lServiceBillingCycle = new ServiceBillingCycle();
 				for (HashMap<String, Object> lDataMap : lAggregateData) {
-					String lBillingCycleId = lDataMap.get("billing_cycle_id").toString();
+					String lBillingCycleId = lDataMap.get(WorkflowConstants.BILLING_CYCLE_ID).toString();
 					if (lServiceBillingCycleMap.get(lBillingCycleId) == null) {
 						lServiceBillingCycle.setBilling_cycle_id(Integer.parseInt(lDataMap.get("").toString()));
 						lServiceBillingCycle.setBilling_cycle_number(Integer.parseInt(lDataMap.get("").toString()));
@@ -113,16 +114,16 @@ public class ServicesServiceImpl implements IServicesService {
 					}
 
 					ServiceAggregateCycle lServiceAggregateCycle = new ServiceAggregateCycle();
-					String lAggregateCycleId = lDataMap.get("aggregate_cycle_id").toString();
+					String lAggregateCycleId = lDataMap.get(WorkflowConstants.AGGREGATE_CYCLE_ID).toString();
 					if (lServiceAggregateCycleMap.get(lAggregateCycleId) == null) {
 						lServiceAggregateCycle.setAggregate_cycle_id(Integer.parseInt(lDataMap.get("").toString()));
-						lServiceAggregateCycle.setContract_number("contract_number");
-						lServiceAggregateCycle.setOrder_item_id("order_item_id");
-						lServiceAggregateCycle.setConsignee_arx_id("consignee_arx_id");
+						lServiceAggregateCycle.setContract_number(LiteralConstants.CONTRACT_NUMBER);
+						lServiceAggregateCycle.setOrder_item_id(WorkflowConstants.ORDER_ITEM_ID);
+						lServiceAggregateCycle.setConsignee_arx_id(LiteralConstants.CONSIGNEE_ARX_ID);
 						lServiceAggregateCycle.setAggregate_cycle_number(Integer.parseInt("aggregate_cycle_number"));
-						lServiceAggregateCycle.setAggregate_frequency_value(Integer.parseInt("aggregate_frequency_value"));
-						lServiceAggregateCycle.setAggregate_frequency_unit("aggregate_frequency_unit");
-						lServiceAggregateCycle.setBilling_cycle_id(Integer.parseInt("billing_cycle_id"));
+						lServiceAggregateCycle.setAggregate_frequency_value(Integer.parseInt(LiteralConstants.AGGREGATE_FREQUENCY_VALUE));
+						lServiceAggregateCycle.setAggregate_frequency_unit(LiteralConstants.AGGREGATE_FREQUENCY_UNIT);
+						lServiceAggregateCycle.setBilling_cycle_id(Integer.parseInt(WorkflowConstants.BILLING_CYCLE_ID));
 						lServiceAggregateCycle.setAggregate_cycle_start_date(null);
 						
 						lServiceBillingCycle.addAggregateCycle(lServiceAggregateCycle);
@@ -132,35 +133,35 @@ public class ServicesServiceImpl implements IServicesService {
 					}
 
 					ServiceLog lServiceLog = new ServiceLog();
-					String lServiceLogId =  lDataMap.get("service_log_id").toString();
+					String lServiceLogId =  lDataMap.get(LiteralConstants.SERVICE_LOG_ID).toString();
 					if (lServiceLogCycleMap.get(lServiceLogId) == null) {
-						lServiceLog.setService_log_id(Integer.parseInt(lDataMap.get("service_log_id").toString()));
-						lServiceLog.setContract_number("contract_number");
-						lServiceLog.setShipment_number("shipment_number");
-						lServiceLog.setInvoice_number("invoice_number");
-						lServiceLog.setOrder_item_id("order_item_id");
-						lServiceLog.setConsignee_arx_id("consignee_arx_id");
-						lServiceLog.setStart_date(null);//"start_date");
-						lServiceLog.setEnd_date(null);//"end_date");
-						lServiceLog.setSeller_entered_data(null);//"seller_entered_data");
-						lServiceLog.setConsignee_approved_data(null);//"consignee_approved_data");
+						lServiceLog.setService_log_id(Integer.parseInt(lDataMap.get(LiteralConstants.SERVICE_LOG_ID).toString()));
+						lServiceLog.setContract_number(LiteralConstants.CONTRACT_NUMBER);
+						lServiceLog.setShipment_number(WorkflowConstants.SHIPMENT_NUMBER);
+						lServiceLog.setInvoice_number(LiteralConstants.INVOICE_NUMBER);
+						lServiceLog.setOrder_item_id(WorkflowConstants.ORDER_ITEM_ID);
+						lServiceLog.setConsignee_arx_id(LiteralConstants.CONSIGNEE_ARX_ID);
+						lServiceLog.setStart_date(null);//LiteralConstants.START_DATE);
+						lServiceLog.setEnd_date(null);//LiteralConstants.END_DATE);
+						lServiceLog.setSeller_entered_data(null);//LiteralConstants.SELLER_ENTERED_DATA);
+						lServiceLog.setConsignee_approved_data(null);//LiteralConstants.CONSIGNEE_APPROVED_DATA);
 						lServiceLog.setSubmittedDate(null);//"submittedDate");
 						lServiceLog.setApprovedDate(null);//"approvedDate");
 						lServiceLog.setLogTotalValue("logTotalValue");
 						lServiceLog.setLogTotalCurrency("logTotalCurrency");
-						lServiceLog.setLogging_frequency_value(0);//"logging_frequency_value");
-						lServiceLog.setLogging_frequency_unit(null);//"logging_frequency_unit");
-						lServiceLog.setAggregate_cycle_id(0);//"aggregate_cycle_id");
+						lServiceLog.setLogging_frequency_value(0);//LiteralConstants.LOGGING_FREQUENCY_VALUE);
+						lServiceLog.setLogging_frequency_unit(null);//LiteralConstants.LOGGING_FREQUENCY_UNIT);
+						lServiceLog.setAggregate_cycle_id(0);//WorkflowConstants.AGGREGATE_CYCLE_ID);
 						lServiceLog.setConsumable_unit_id("consumable_unit_id");
-						lServiceLog.setSlot_id("slot_id");
-						lServiceLog.setIs_delivered("is_delivered");
+						lServiceLog.setSlot_id(WorkflowConstants.SLOT_ID_1);
+						lServiceLog.setIs_delivered(LiteralConstants.IS_DELIVERED);
 						lServiceLog.setSeller_comments("seller_comments");
 						lServiceLog.setConsignee_comments("consignee_comments");
 						lServiceLog.setSla_required("sla_required");
-						lServiceLog.setSla_clause_id("sla_clause_id");
-						lServiceLog.setSla_instance(0);//"sla_instance");
+						lServiceLog.setSla_clause_id(LiteralConstants.SLA_CLAUSE_ID);
+						lServiceLog.setSla_instance(0);//LiteralConstants.SLA_INSTANCE);
 						lServiceLog.setSla_amount(null);//"sla_amount");
-						lServiceLog.setCrac_deduction_amount(null);//"crac_deduction_amount");
+						lServiceLog.setCrac_deduction_amount(null);//LiteralConstants.CRAC_DEDUCTION_AMOUNT);
 
 						lServiceLog.addLogCycleData(lServiceLog);
 					}
@@ -191,9 +192,9 @@ public class ServicesServiceImpl implements IServicesService {
 				lTotalValueQuery.append("inner join shipment s on si.shipment_number = s.shipment_number ");
 				lTotalValueQuery.append("where s.contract_number = ? and s.consignee_arx_id = ? and si.order_item_id = ? ");
 				List<String> lTotalValueParamList = new ArrayList<>();
-				lTotalValueParamList.add(lInputJson.getString("contract_number"));
-				lTotalValueParamList.add(lInputJson.getString("consignee_arx_id"));
-				lTotalValueParamList.add(lInputJson.getString("order_item_id"));
+				lTotalValueParamList.add(lInputJson.getString(LiteralConstants.CONTRACT_NUMBER));
+				lTotalValueParamList.add(lInputJson.getString(LiteralConstants.CONSIGNEE_ARX_ID));
+				lTotalValueParamList.add(lInputJson.getString(WorkflowConstants.ORDER_ITEM_ID));
 				List<HashMap<String, Object>> lTotalValueDataList = lmDataAccessObject.fetchValues(lTotalValueQuery.toString(), lTotalValueParamList);
 
 				StringBuilder lInvoiceDataQuery = new StringBuilder();
@@ -204,27 +205,27 @@ public class ServicesServiceImpl implements IServicesService {
 				lInvoiceDataQuery.append("inner join orderitem oi on o.contract_number = oi.contract_number ");
 				lInvoiceDataQuery.append("where o.contract_number = ? and sbc.billing_cycle_id = ? and oi.id = ? and sbc.is_active = 'Y'");
 				List<String> lInvoiceParamList = new ArrayList<>();
-				lInvoiceParamList.add(lInputJson.getString("contract_number"));
-				lInvoiceParamList.add(lInputJson.getString("billing_cycle_id"));
-				lInvoiceParamList.add(lInputJson.getString("order_item_id"));
+				lInvoiceParamList.add(lInputJson.getString(LiteralConstants.CONTRACT_NUMBER));
+				lInvoiceParamList.add(lInputJson.getString(WorkflowConstants.BILLING_CYCLE_ID));
+				lInvoiceParamList.add(lInputJson.getString(WorkflowConstants.ORDER_ITEM_ID));
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lInvoiceDataQuery.toString(), lInvoiceParamList);
 				if(StringUtils.isNotEmpty(lTotalValueDataList) && StringUtils.isNotEmpty(lDataList)) {
 					HashMap<String, Object> lTotalValueDataMap = lTotalValueDataList.get(0);
 					HashMap<String, Object> lDataMap = lDataList.get(0);
-					BigDecimal lTotalValue = new BigDecimal(lTotalValueDataMap.get("totalValue").toString());
-					Date lContractStartDate = StringUtils.getDateFromString(lDataMap.get("contract_start_date").toString(), "yyyy-MM-dd");
-					Date lContractEndDate = StringUtils.getDateFromString(lDataMap.get("contract_end_date").toString(), "yyyy-MM-dd");
-					Date lBillingCycleStartDate = StringUtils.getDateFromString(lDataMap.get("billing_cycle_start_date").toString(), "yyyy-MM-dd");
-					Date lBillingCycleEndDate = StringUtils.getDateFromString(lDataMap.get("billing_cycle_end_date").toString(), "yyyy-MM-dd");
+					BigDecimal lTotalValue = new BigDecimal(lTotalValueDataMap.get(LiteralConstants.TOTAL_VALUE).toString());
+					Date lContractStartDate = StringUtils.getDateFromString(lDataMap.get(LiteralConstants.CONTRACT_START_DATE).toString(), WorkflowConstants.DATE_FORMAT_1);
+					Date lContractEndDate = StringUtils.getDateFromString(lDataMap.get(LiteralConstants.CONTRACT_END_DATE).toString(), WorkflowConstants.DATE_FORMAT_1);
+					Date lBillingCycleStartDate = StringUtils.getDateFromString(lDataMap.get(LiteralConstants.BILLING_CYCLE_START_DATE).toString(), WorkflowConstants.DATE_FORMAT_1);
+					Date lBillingCycleEndDate = StringUtils.getDateFromString(lDataMap.get(WorkflowConstants.BILLING_CYCLE_END_DATE).toString(), WorkflowConstants.DATE_FORMAT_1);
 					long lContractPeriod = DateUtility.getDifferenceDays(lContractStartDate, lContractEndDate) + 1;
 					long lBillingPeriod = DateUtility.getDifferenceDays(lBillingCycleStartDate, lBillingCycleEndDate) + 1;
 					BigDecimal lProRataAmount = this.getProRataAmount(lTotalValue, lContractPeriod, lBillingPeriod);
 					BigDecimal lServiceExtraUsageCappingPercentage = new BigDecimal(WorkflowConstants.GEM_ZERO);
 					BigDecimal lExtraUsageCapping = lProRataAmount.multiply(lServiceExtraUsageCappingPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					boolean isMinWageRequired = false;
-					if (lDataMap.get("product_category_id") != null
-							&& StringUtils.isNotBlank(lDataMap.get("product_category_id").toString())) {
-						String lProductCategoryId = lDataMap.get("product_category_id").toString();
+					if (lDataMap.get(LiteralConstants.PRODUCT_CATEGORY_ID) != null
+							&& StringUtils.isNotBlank(lDataMap.get(LiteralConstants.PRODUCT_CATEGORY_ID).toString())) {
+						String lProductCategoryId = lDataMap.get(LiteralConstants.PRODUCT_CATEGORY_ID).toString();
 						String lMinWageRequiredProductCategories = ConfigReader.getProperty("MIN_WAGE_REQUIRED_PRODUCT_CATEGORIES");
 						if (StringUtils.isNotBlank(lMinWageRequiredProductCategories)) {
 							List<String> lMinWageProductCategoryList = StringUtils.getListByStringAndRegex(lMinWageRequiredProductCategories, ",");
@@ -245,7 +246,7 @@ public class ServicesServiceImpl implements IServicesService {
 					// Non service deduction start
 					String lNonServiceDeductionTotalAmount = WorkflowConstants.GEM_ZERO;
 					BigDecimal lTempNonServiceDeductionTotalAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
-					if (StringUtils.isNotBlank(lInputJson.getString("billing_cycle_id"))) {
+					if (StringUtils.isNotBlank(lInputJson.getString(WorkflowConstants.BILLING_CYCLE_ID))) {
 						StringBuilder lExtraUsageQuery = new StringBuilder();
 						lExtraUsageQuery.append("select sum(sl.crac_deduction_amount) as crac_deduction_amount ");
 						lExtraUsageQuery.append("from service_log sl ");
@@ -253,14 +254,14 @@ public class ServicesServiceImpl implements IServicesService {
 						lExtraUsageQuery.append("inner join service_billing_cycle sbc on sbc.billing_cycle_id = sac.billing_cycle_id ");
 						lExtraUsageQuery.append("where sbc.billing_cycle_id = ? and sbc.is_active = 'Y' and sac.is_active = 'Y' ");
 						List<String> lExtraUsaageInputParam = new ArrayList<>();
-						lExtraUsaageInputParam.add(lInputJson.getString("billing_cycle_id"));
+						lExtraUsaageInputParam.add(lInputJson.getString(WorkflowConstants.BILLING_CYCLE_ID));
 						List<HashMap<String, Object>> lExtraUsageDataMap = lmDataAccessObject
 								.fetchValues(lExtraUsageQuery.toString(), lExtraUsaageInputParam);
 						if (StringUtils.isNotEmpty(lExtraUsageDataMap)) {
 							HashMap<String, Object> lExtraUsageData = lExtraUsageDataMap.get(0);
-							if (lExtraUsageData != null && lExtraUsageData.get("crac_deduction_amount") != null) {
+							if (lExtraUsageData != null && lExtraUsageData.get(LiteralConstants.CRAC_DEDUCTION_AMOUNT) != null) {
 								lTempNonServiceDeductionTotalAmount = new BigDecimal(
-										lExtraUsageData.get("crac_deduction_amount").toString());
+										lExtraUsageData.get(LiteralConstants.CRAC_DEDUCTION_AMOUNT).toString());
 							}
 						}
 						StringBuilder lExtraUsageAggregateQuery = new StringBuilder();
@@ -271,15 +272,15 @@ public class ServicesServiceImpl implements IServicesService {
 								"inner join service_billing_cycle sbc on sbc.billing_cycle_id = sac.billing_cycle_id ");
 						lExtraUsageAggregateQuery.append("where sbc.billing_cycle_id = ? and sbc.is_active = 'Y' and sac.is_active ='Y' ");
 						List<String> lAggregateUsaageInputParam = new ArrayList<>();
-						lAggregateUsaageInputParam.add(lInputJson.getString("billing_cycle_id"));
+						lAggregateUsaageInputParam.add(lInputJson.getString(WorkflowConstants.BILLING_CYCLE_ID));
 						List<HashMap<String, Object>> lAggregateUsageDataMap = lmDataAccessObject
 								.fetchValues(lExtraUsageAggregateQuery.toString(), lAggregateUsaageInputParam);
 						if (StringUtils.isNotEmpty(lAggregateUsageDataMap)) {
 							HashMap<String, Object> lAggregateUsageData = lAggregateUsageDataMap.get(0);
 							if (lAggregateUsageData != null
-									&& lAggregateUsageData.get("crac_deduction_amount") != null) {
+									&& lAggregateUsageData.get(LiteralConstants.CRAC_DEDUCTION_AMOUNT) != null) {
 								lTempNonServiceDeductionTotalAmount = lTempNonServiceDeductionTotalAmount.add(
-										new BigDecimal(lAggregateUsageData.get("crac_deduction_amount").toString()));
+										new BigDecimal(lAggregateUsageData.get(LiteralConstants.CRAC_DEDUCTION_AMOUNT).toString()));
 							}
 						}
 					}
@@ -287,10 +288,10 @@ public class ServicesServiceImpl implements IServicesService {
 					// Non service deduction end
 
 					lResponse.put("pro_rata_amount", lProRataAmount !=null ? lProRataAmount.toString() : null);
-					lResponse.put("isMinWageRequired", isMinWageRequired);
+					lResponse.put(LiteralConstants.IS_MIN_WAGE_REQUIRED, isMinWageRequired);
 					lResponse.put("extra_usage_capping", lExtraUsageCapping !=null ? lExtraUsageCapping.toString() : null);
 					lResponse.put("extra_usage_total_amount", lExtraUsageTotalAmount);
-					lResponse.put("crac_deduction_total_amount", lNonServiceDeductionTotalAmount);
+					lResponse.put(LiteralConstants.CRAC_DEDUCTION_TOTAL_AMOUNT, lNonServiceDeductionTotalAmount);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				}
 			} catch (Exception e) {
@@ -300,7 +301,7 @@ public class ServicesServiceImpl implements IServicesService {
 			}
 		} else {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 		}
 		if (logger.isDebugEnabled())
 			logger.debug("Leaving getServiceInvoiceData : " + lResponse);
@@ -314,25 +315,25 @@ public class ServicesServiceImpl implements IServicesService {
 			try {
 				JSONObject lRequestJSON = new JSONObject(pOrderDetails);
 				if(lRequestJSON != null) {
-					if(lRequestJSON.has("contract_number") && !lRequestJSON.isNull("contract_number"))
+					if(lRequestJSON.has(LiteralConstants.CONTRACT_NUMBER) && !lRequestJSON.isNull(LiteralConstants.CONTRACT_NUMBER))
 						isValid = true;
 					else {
 						isValid = false;
 						return isValid;
 					}
-					if(lRequestJSON.has("billing_cycle_id") && !lRequestJSON.isNull("billing_cycle_id"))
+					if(lRequestJSON.has(WorkflowConstants.BILLING_CYCLE_ID) && !lRequestJSON.isNull(WorkflowConstants.BILLING_CYCLE_ID))
 						isValid = true;
 					else {
 						isValid = false;
 						return isValid;
 					}
-					if(lRequestJSON.has("consignee_arx_id") && !lRequestJSON.isNull("consignee_arx_id"))
+					if(lRequestJSON.has(LiteralConstants.CONSIGNEE_ARX_ID) && !lRequestJSON.isNull(LiteralConstants.CONSIGNEE_ARX_ID))
 						isValid = true;
 					else {
 						isValid = false;
 						return isValid;
 					}
-					if(lRequestJSON.has("order_item_id") && !lRequestJSON.isNull("order_item_id"))
+					if(lRequestJSON.has(WorkflowConstants.ORDER_ITEM_ID) && !lRequestJSON.isNull(WorkflowConstants.ORDER_ITEM_ID))
 						isValid = true;
 					else {
 						isValid = false;
@@ -373,27 +374,27 @@ public class ServicesServiceImpl implements IServicesService {
 				lBillingQuery.append("crac_deduction_amount_value, crac_deduction_amount_currency, sla_deduction_amount_value, sla_deduction_amount_currency ");
 				lBillingQuery.append("from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y' ");
 				List<String> lQueryParam = new ArrayList<>();
-				lQueryParam.add(lInputJson.getString("billing_cycle_id"));
+				lQueryParam.add(lInputJson.getString(WorkflowConstants.BILLING_CYCLE_ID));
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lBillingQuery.toString(), lQueryParam);
 				if (StringUtils.isNotEmpty(lDataList)) {
 					HashMap<String, Object> lDataMap = lDataList.get(0);
 					if (lDataMap != null) {
-						lResponse.put("billing_cycle_id", lDataMap.get("billing_cycle_id").toString());
-						lResponse.put("contract_number", lDataMap.get("contract_number").toString());
-						lResponse.put("order_item_id", lDataMap.get("order_item_id").toString());
-						lResponse.put("consignee_arx_id", lDataMap.get("consignee_arx_id").toString());
-						lResponse.put("billing_cycle_number", lDataMap.get("billing_cycle_number").toString());
-						lResponse.put("billing_cycle_start_date", StringUtils.getDateAsString((Date)lDataMap.get("billing_cycle_start_date")));
-						lResponse.put("billing_cycle_end_date", StringUtils.getDateAsString((Date)lDataMap.get("billing_cycle_end_date")));
-						lResponse.put("billing_frequency_value", lDataMap.get("billing_frequency_value").toString());
-						lResponse.put("billing_frequency_unit", lDataMap.get("billing_frequency_unit").toString());
-						lResponse.put("pro_rata_amount_value", lDataMap.get("pro_rata_amount_value").toString());
-						lResponse.put("pro_rata_amount_currency", lDataMap.get("pro_rata_amount_currency").toString());
-						lResponse.put("crac_deduction_amount_value", lDataMap.get("crac_deduction_amount_value").toString());
-						lResponse.put("crac_deduction_amount_currency", lDataMap.get("crac_deduction_amount_currency").toString());
-						lResponse.put("sla_deduction_amount_value", lDataMap.get("sla_deduction_amount_value").toString());
-						lResponse.put("sla_deduction_amount_currency", lDataMap.get("sla_deduction_amount_currency").toString());
-						lResponse.put("total_quantity", this.getTotalQuantityByBillingCycle(lDataMap.get("billing_cycle_id").toString()));
+						lResponse.put(WorkflowConstants.BILLING_CYCLE_ID, lDataMap.get(WorkflowConstants.BILLING_CYCLE_ID).toString());
+						lResponse.put(LiteralConstants.CONTRACT_NUMBER, lDataMap.get(LiteralConstants.CONTRACT_NUMBER).toString());
+						lResponse.put(WorkflowConstants.ORDER_ITEM_ID, lDataMap.get(WorkflowConstants.ORDER_ITEM_ID).toString());
+						lResponse.put(LiteralConstants.CONSIGNEE_ARX_ID, lDataMap.get(LiteralConstants.CONSIGNEE_ARX_ID).toString());
+						lResponse.put(LiteralConstants.BILLING_CYCLE_NUMBER, lDataMap.get(LiteralConstants.BILLING_CYCLE_NUMBER).toString());
+						lResponse.put(LiteralConstants.BILLING_CYCLE_START_DATE, StringUtils.getDateAsString((Date)lDataMap.get(LiteralConstants.BILLING_CYCLE_START_DATE)));
+						lResponse.put(WorkflowConstants.BILLING_CYCLE_END_DATE, StringUtils.getDateAsString((Date)lDataMap.get(WorkflowConstants.BILLING_CYCLE_END_DATE)));
+						lResponse.put(LiteralConstants.BILLING_FREQUENCY_VALUE, lDataMap.get(LiteralConstants.BILLING_FREQUENCY_VALUE).toString());
+						lResponse.put(LiteralConstants.BILLING_FREQUENCY_UNIT, lDataMap.get(LiteralConstants.BILLING_FREQUENCY_UNIT).toString());
+						lResponse.put(LiteralConstants.PRO_RATA_AMOUNT_VALUE, lDataMap.get(LiteralConstants.PRO_RATA_AMOUNT_VALUE).toString());
+						lResponse.put(LiteralConstants.PRO_RATA_AMOUNT_CURRENCY, lDataMap.get(LiteralConstants.PRO_RATA_AMOUNT_CURRENCY).toString());
+						lResponse.put(LiteralConstants.CRAC_DEDUCTION_AMOUNT_VALUE, lDataMap.get(LiteralConstants.CRAC_DEDUCTION_AMOUNT_VALUE).toString());
+						lResponse.put(LiteralConstants.CRAC_DEDUCTION_AMOUNT_CURRENCY, lDataMap.get(LiteralConstants.CRAC_DEDUCTION_AMOUNT_CURRENCY).toString());
+						lResponse.put(LiteralConstants.SLA_DEDUCTION_AMOUNT_VALUE, lDataMap.get(LiteralConstants.SLA_DEDUCTION_AMOUNT_VALUE).toString());
+						lResponse.put(LiteralConstants.SLA_DEDUCTION_AMOUNT_CURRENCY, lDataMap.get(LiteralConstants.SLA_DEDUCTION_AMOUNT_CURRENCY).toString());
+						lResponse.put("total_quantity", this.getTotalQuantityByBillingCycle(lDataMap.get(WorkflowConstants.BILLING_CYCLE_ID).toString()));
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					}
 				}
@@ -404,7 +405,7 @@ public class ServicesServiceImpl implements IServicesService {
 			}
 		} else {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input");
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.INVALID_INPUT);
 		}
 
 		if (logger.isDebugEnabled())
@@ -419,7 +420,7 @@ public class ServicesServiceImpl implements IServicesService {
 			try {
 				JSONObject lRequestJSON = new JSONObject(pBillingDetails);
 				if(lRequestJSON != null) {
-					if(lRequestJSON.has("billing_cycle_id") && !lRequestJSON.isNull("billing_cycle_id"))
+					if(lRequestJSON.has(WorkflowConstants.BILLING_CYCLE_ID) && !lRequestJSON.isNull(WorkflowConstants.BILLING_CYCLE_ID))
 						isValid = true;
 					else {
 						isValid = false;
@@ -449,8 +450,8 @@ public class ServicesServiceImpl implements IServicesService {
 				List<HashMap<String, Object>> lServiceInvoiceQueryResult = lmDataAccessObject.fetchValues(lServiceInvoiceQuery, lQueryParam);
 				if (StringUtils.isNotEmpty(lServiceInvoiceQueryResult)) {
 					HashMap<String, Object> lDataMap = lServiceInvoiceQueryResult.get(0);
-					if (lDataMap != null && lDataMap.get("service_invoice_path") != null) {
-						String lServiceInvoicePath = lDataMap.get("service_invoice_path").toString();
+					if (lDataMap != null && lDataMap.get(LiteralConstants.SERVICE_INVOICE_PATH) != null) {
+						String lServiceInvoicePath = lDataMap.get(LiteralConstants.SERVICE_INVOICE_PATH).toString();
 						File pdfFile = new File(lServiceInvoicePath);
 						boolean isFileExists = pdfFile.exists();
 						if (isFileExists) {
@@ -514,11 +515,11 @@ public class ServicesServiceImpl implements IServicesService {
 			final File lFile = new File(pServiceBillingCycle.getSeller_invoice_document_path());
 			if(!lFile.exists()) {
                 logger.fatal("ServicesServiceImpl :: generateServiceInvoice:: File not present at :: Contract_number() :: " +
-                		pServiceBillingCycle.getContract_number()+ " :: Seller_invoice_document_path :: " + pServiceBillingCycle.getSeller_invoice_document_path());
-                lResponse.put("is_file_present", false);
+                		pServiceBillingCycle.getContract_number()+ LiteralConstants.SELLER_INVOICE_DOCUMENT_PATH_MSG + pServiceBillingCycle.getSeller_invoice_document_path());
+                lResponse.put(LiteralConstants.IS_FILE_PRESENT, false);
                 return lResponse;
             }
-			lResponse.put("is_file_present", true);
+			lResponse.put(LiteralConstants.IS_FILE_PRESENT, true);
 			
 			String queryToUpdateBilling = QueryHelper.getQueryByName("update_service_billing_cycle_by_billing_cycle_id");
 			boolean validate = validateServiceInvoiceData(pServiceBillingCycle);			
@@ -577,21 +578,21 @@ public class ServicesServiceImpl implements IServicesService {
 				lQueryParams.add("Invoice Generated");//StatusCaption
 				pServiceBillingCycle.setEncryptedBillingCycleId(EncryptionUtility
 						.doBase64Encode(AESUtility.doEncrypt(String.valueOf(pServiceBillingCycle.getBilling_cycle_id()),
-								ConfigReader.getProperty("FMT_SECRET_KEY"))));
-				String lInvoicePdfUrl = ConfigReader.getProperty("FulfilmentBaseURL")+"fds?billing_cycle_id="+pServiceBillingCycle.getEncryptedBillingCycleId();
+								ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY))));
+				String lInvoicePdfUrl = ConfigReader.getProperty(WorkflowConstants.FULFILMENT_BASE_URL)+"fds?billing_cycle_id="+pServiceBillingCycle.getEncryptedBillingCycleId();
 				pServiceBillingCycle.setInvoice_pdf_url(lInvoicePdfUrl);
 				lQueryParams.add(lInvoicePdfUrl);
 				String lGstin = "";
 				JSONObject lBillingAddress = null; 
 				if (StringUtils.isNotBlank(pServiceBillingCycle.getBilling_address())) {
 					lBillingAddress = new JSONObject(pServiceBillingCycle.getBilling_address());
-					if (lBillingAddress != null && lBillingAddress.has("Gstin")
-							&& !lBillingAddress.getString("Gstin").equalsIgnoreCase("null")
-							&& !lBillingAddress.getString("Gstin").equalsIgnoreCase("")) {
-						lGstin = lBillingAddress.getString("Gstin");
+					if (lBillingAddress != null && lBillingAddress.has(WorkflowConstants.GSTIN_1)
+							&& !lBillingAddress.getString(WorkflowConstants.GSTIN_1).equalsIgnoreCase(LiteralConstants.NULL)
+							&& !lBillingAddress.getString(WorkflowConstants.GSTIN_1).equalsIgnoreCase("")) {
+						lGstin = lBillingAddress.getString(WorkflowConstants.GSTIN_1);
 					} else if (lOrder.getSeller().getGSTIN() != null
 							&& !lOrder.getSeller().getGSTIN().equalsIgnoreCase("")
-							&& !lOrder.getSeller().getGSTIN().equalsIgnoreCase("null")) {
+							&& !lOrder.getSeller().getGSTIN().equalsIgnoreCase(LiteralConstants.NULL)) {
 						lGstin = lOrder.getSeller().getGSTIN();
 					}
 				}
@@ -606,25 +607,25 @@ public class ServicesServiceImpl implements IServicesService {
 				String[] lPlaceOfSupplyStateArray =  pServiceBillingCycle.getPlaceOfSupplyState().split("/");
 				String lPlaceOfSupplyStateName = lPlaceOfSupplyStateArray[0].trim();
 				String lPlaceOfSupplyStateCode = lPlaceOfSupplyStateArray[1].trim();
-				lAdditionalDetails.put("place_of_supply", pServiceBillingCycle.getPlaceOfSupply());
-				lAdditionalDetails.put("place_of_supply_state", pServiceBillingCycle.getPlaceOfSupplyState());
+				lAdditionalDetails.put(LiteralConstants.PLACE_OF_SUPPLY, pServiceBillingCycle.getPlaceOfSupply());
+				lAdditionalDetails.put(LiteralConstants.PLACE_OF_SUUPLY_STATE, pServiceBillingCycle.getPlaceOfSupplyState());
 				lAdditionalDetails.put("place_of_supply_state_name",lPlaceOfSupplyStateName);
-				lAdditionalDetails.put("place_of_supply_state_code",lPlaceOfSupplyStateCode);
-				lAdditionalDetails.put("pos_gstin",pServiceBillingCycle.getPosGstin());
-				lAdditionalDetails.put("supply_type",pServiceBillingCycle.getSupplyType());
-				lAdditionalDetails.put("taxable_amount",pServiceBillingCycle.getPro_rata().getTaxableAmount());
-				lAdditionalDetails.put("taxable_rate",pServiceBillingCycle.getPro_rata().getTaxRate());
-				lAdditionalDetails.put("cess_rate",pServiceBillingCycle.getPro_rata().getCessRate());
-				lAdditionalDetails.put("cess_per_quantum",pServiceBillingCycle.getPro_rata().getCessPerQuantum());
-				lAdditionalDetails.put("rounding_off",pServiceBillingCycle.getPro_rata().getRoundingOff());
-				lAdditionalDetails.put("sac_code",pServiceBillingCycle.getPro_rata().getSacCode());
-				lAdditionalDetails.put("is_esign_done", "N");
-				lAdditionalDetails.put("cess_amount", pServiceBillingCycle.getPro_rata().getCessAmount());
+				lAdditionalDetails.put(LiteralConstants.PLACE_OF_SUPPLY_STATE_CODE,lPlaceOfSupplyStateCode);
+				lAdditionalDetails.put(LiteralConstants.POS_GSTIN,pServiceBillingCycle.getPosGstin());
+				lAdditionalDetails.put(LiteralConstants.SUPPLY_TYPE,pServiceBillingCycle.getSupplyType());
+				lAdditionalDetails.put(WorkflowConstants.TAXABLE_AMOUNT,pServiceBillingCycle.getPro_rata().getTaxableAmount());
+				lAdditionalDetails.put(LiteralConstants.TAXABLE_RATE,pServiceBillingCycle.getPro_rata().getTaxRate());
+				lAdditionalDetails.put(WorkflowConstants.CESS_RATE,pServiceBillingCycle.getPro_rata().getCessRate());
+				lAdditionalDetails.put(WorkflowConstants.CESS_PER_QUANTUM,pServiceBillingCycle.getPro_rata().getCessPerQuantum());
+				lAdditionalDetails.put(WorkflowConstants.ROUNDING_OFF,pServiceBillingCycle.getPro_rata().getRoundingOff());
+				lAdditionalDetails.put(WorkflowConstants.SAC_CODE,pServiceBillingCycle.getPro_rata().getSacCode());
+				lAdditionalDetails.put(LiteralConstants.IS_ESIGN_DONE, "N");
+				lAdditionalDetails.put(WorkflowConstants.CESS_AMOUNT, pServiceBillingCycle.getPro_rata().getCessAmount());
 				if (StringUtils.isNotBlank(pServiceBillingCycle.getDeclarationType()))
-					lAdditionalDetails.put("declaration_type", pServiceBillingCycle.getDeclarationType());
+					lAdditionalDetails.put(WorkflowConstants.DECLARATION_TYPE, pServiceBillingCycle.getDeclarationType());
 				if (StringUtils.isNotBlank(pServiceBillingCycle.geteInvoiceData())) {
 					JSONObject eInvoiceData = new JSONObject(pServiceBillingCycle.geteInvoiceData());
-					lAdditionalDetails.put("einvoice_data", eInvoiceData);
+					lAdditionalDetails.put(WorkflowConstants.EINVOICE_DATA, eInvoiceData);
 				}
 				lQueryParams.add(lAdditionalDetails.toString());
 				lQueryParams.add(pServiceBillingCycle.getSeller_invoice_document_path());
@@ -642,7 +643,7 @@ public class ServicesServiceImpl implements IServicesService {
 					transactionManager.commit();
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invoice Successfully created");
-					lResponse.put("BillingCycleId", pServiceBillingCycle.getBilling_cycle_id());
+					lResponse.put(LiteralConstants.BILLING_CYCLE_ID, pServiceBillingCycle.getBilling_cycle_id());
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILED);
@@ -651,24 +652,24 @@ public class ServicesServiceImpl implements IServicesService {
 		} catch (SystemException systemException) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILED);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invoice Not created");
-				lResponse.put("BillingCycleId", pServiceBillingCycle.getBilling_cycle_id());
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.INVOICE_NOT_CREATED);
+				lResponse.put(LiteralConstants.BILLING_CYCLE_ID, pServiceBillingCycle.getBilling_cycle_id());
 			} catch (JSONException jsonException) {
 
 			}
 		} catch (JSONException josnException) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILED);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invoice Not created");
-				lResponse.put("BillingCycleId", pServiceBillingCycle.getBilling_cycle_id());
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.INVOICE_NOT_CREATED);
+				lResponse.put(LiteralConstants.BILLING_CYCLE_ID, pServiceBillingCycle.getBilling_cycle_id());
 			} catch (JSONException jsonException) {
 
 			}
 		} catch (Exception exception) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILED);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invoice Not created");
-				lResponse.put("BillingCycleId", pServiceBillingCycle.getBilling_cycle_id());
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.INVOICE_NOT_CREATED);
+				lResponse.put(LiteralConstants.BILLING_CYCLE_ID, pServiceBillingCycle.getBilling_cycle_id());
 			} catch (JSONException jsonException) {
 
 			}
@@ -694,11 +695,11 @@ public class ServicesServiceImpl implements IServicesService {
 			final File lFile = new File(pServiceBillingCycle.getSeller_invoice_document_path());
 			if(!lFile.exists()) {
                 logger.fatal("ServicesServiceImpl :: serviceInvoicePreview:: File not present at :: Contract_number() :: " +
-                		pServiceBillingCycle.getContract_number()+ " :: Seller_invoice_document_path :: " + pServiceBillingCycle.getSeller_invoice_document_path());
-                lResponse.put("is_file_present", false);
+                		pServiceBillingCycle.getContract_number()+ LiteralConstants.SELLER_INVOICE_DOCUMENT_PATH_MSG + pServiceBillingCycle.getSeller_invoice_document_path());
+                lResponse.put(LiteralConstants.IS_FILE_PRESENT, false);
                 return lResponse;
             }
-			lResponse.put("is_file_present", true);
+			lResponse.put(LiteralConstants.IS_FILE_PRESENT, true);
 			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 			Order lOrder = orderServiceImpl.getOrder(pServiceBillingCycle.getContract_number());
 			GenerateServiceInvoice generateServiceInvoice = new GenerateServiceInvoice();
@@ -717,16 +718,16 @@ public class ServicesServiceImpl implements IServicesService {
 					.replace("<span><a href='${invoiceTemplate.sellerTaxInvoiceUrl}'>Click here to download service provider invoice</a></span><br/><br/><br/>","")
 					.replace("<img src=${invoiceTemplate.akamLogoPath} alt='Azadi Ka Amrit Mahotsav'>", "");
 			String lServiceInvoiceHtml = generateServiceInvoice.applyTemplate(finalString, dataMap);
-			byte contentInByte[] = lServiceInvoiceHtml.getBytes("UTF8");
+			byte contentInByte[] = lServiceInvoiceHtml.getBytes(LiteralConstants.UTF8);
 			lServiceInvoiceHtml = new String(new com.sun.jersey.core.util.Base64().encode(contentInByte));
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-			lResponse.put("invoice_html", lServiceInvoiceHtml);
+			lResponse.put(LiteralConstants.INVOICE_HTML, lServiceInvoiceHtml);
 		} catch (SystemException systemException) {
 			logger.fatal("Exception in getting order :: ", systemException);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Exception while preview");
-				lResponse.put("billingCycleId", pServiceBillingCycle.getBilling_cycle_id());
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.EXCEPTION_WHILE_PREVIEW);
+				lResponse.put(LiteralConstants.BILLING_CYCLE_ID_1, pServiceBillingCycle.getBilling_cycle_id());
 			} catch (JSONException jsonException) {
 
 			}
@@ -734,8 +735,8 @@ public class ServicesServiceImpl implements IServicesService {
 			logger.fatal("Exception while file system  :: ", ioException);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Exception while preview");
-				lResponse.put("billingCycleId", pServiceBillingCycle.getBilling_cycle_id());
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.EXCEPTION_WHILE_PREVIEW);
+				lResponse.put(LiteralConstants.BILLING_CYCLE_ID_1, pServiceBillingCycle.getBilling_cycle_id());
 			} catch (JSONException jsonException) {
 
 			}
@@ -743,8 +744,8 @@ public class ServicesServiceImpl implements IServicesService {
 			logger.fatal("Exception while put data in response json :: ", jsonException);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Exception while preview");
-				lResponse.put("billingCycleId", pServiceBillingCycle.getBilling_cycle_id());
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.EXCEPTION_WHILE_PREVIEW);
+				lResponse.put(LiteralConstants.BILLING_CYCLE_ID_1, pServiceBillingCycle.getBilling_cycle_id());
 			} catch (JSONException jsonExcepti) {
 
 			}
@@ -788,29 +789,29 @@ public class ServicesServiceImpl implements IServicesService {
 					.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 			while (lResultSet.next()) {
 				serviceBillingCycle = new ServiceBillingCycle();
-				serviceBillingCycle.setBilling_cycle_id(lResultSet.getInt("billing_cycle_id"));
-				serviceBillingCycle.setContract_number(lResultSet.getString("contract_number"));
-				serviceBillingCycle.setOrder_item_id(lResultSet.getString("order_item_id"));
-				serviceBillingCycle.setConsignee_arx_id(lResultSet.getString("consignee_arx_id"));
-				serviceBillingCycle.setConsignee_post_id(lResultSet.getString("consignee_post_id"));
-				serviceBillingCycle.setBilling_cycle_number(lResultSet.getInt("billing_cycle_number"));
-				serviceBillingCycle.setBilling_cycle_start_date(lResultSet.getTimestamp("billing_cycle_start_date"));
-				serviceBillingCycle.setBilling_cycle_end_date(lResultSet.getTimestamp("billing_cycle_end_date"));
-				serviceBillingCycle.setBilling_frequency_value(lResultSet.getInt("billing_frequency_value"));
-				serviceBillingCycle.setBilling_frequency_unit(lResultSet.getString("billing_frequency_unit"));
+				serviceBillingCycle.setBilling_cycle_id(lResultSet.getInt(WorkflowConstants.BILLING_CYCLE_ID));
+				serviceBillingCycle.setContract_number(lResultSet.getString(LiteralConstants.CONTRACT_NUMBER));
+				serviceBillingCycle.setOrder_item_id(lResultSet.getString(WorkflowConstants.ORDER_ITEM_ID));
+				serviceBillingCycle.setConsignee_arx_id(lResultSet.getString(LiteralConstants.CONSIGNEE_ARX_ID));
+				serviceBillingCycle.setConsignee_post_id(lResultSet.getString(WorkflowConstants.CONSIGNEE_POST_ID));
+				serviceBillingCycle.setBilling_cycle_number(lResultSet.getInt(LiteralConstants.BILLING_CYCLE_NUMBER));
+				serviceBillingCycle.setBilling_cycle_start_date(lResultSet.getTimestamp(LiteralConstants.BILLING_CYCLE_START_DATE));
+				serviceBillingCycle.setBilling_cycle_end_date(lResultSet.getTimestamp(WorkflowConstants.BILLING_CYCLE_END_DATE));
+				serviceBillingCycle.setBilling_frequency_value(lResultSet.getInt(LiteralConstants.BILLING_FREQUENCY_VALUE));
+				serviceBillingCycle.setBilling_frequency_unit(lResultSet.getString(LiteralConstants.BILLING_FREQUENCY_UNIT));
 				serviceBillingCycle.setBilling_status(lResultSet.getString("billing_status"));
 				serviceBillingCycle.setBilling_cycle_seller_data(lResultSet.getString("billing_cycle_seller_data"));
 				serviceBillingCycle.setBilling_cycle_approved_data(lResultSet.getString("billing_cycle_approved_data"));
-				if (StringUtils.isNotBlank(lResultSet.getString("wf_stage")) 
-						&& (lResultSet.getString("wf_stage").equalsIgnoreCase(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_INVOICE_GENERATED)
-						|| lResultSet.getString("wf_stage").equalsIgnoreCase(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_CRAC_GENERATED)
-						|| lResultSet.getString("wf_stage").equalsIgnoreCase(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_INVOICE_PAID))) {
+				if (StringUtils.isNotBlank(lResultSet.getString(LiteralConstants.WF_STAGE)) 
+						&& (lResultSet.getString(LiteralConstants.WF_STAGE).equalsIgnoreCase(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_INVOICE_GENERATED)
+						|| lResultSet.getString(LiteralConstants.WF_STAGE).equalsIgnoreCase(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_CRAC_GENERATED)
+						|| lResultSet.getString(LiteralConstants.WF_STAGE).equalsIgnoreCase(WorkflowConstants.SERVICE_BILLING_CYCLE_STAUTS_INVOICE_PAID))) {
 					serviceBillingCycle.setParent_shipment_id(lResultSet.getString("parent_shipment_id"));
-					serviceBillingCycle.setSeller_invoice_number(lResultSet.getString("seller_invoice_number"));
+					serviceBillingCycle.setSeller_invoice_number(lResultSet.getString(WorkflowConstants.SELLER_INVOICE_NUMBER));
 					serviceBillingCycle.setGemInvoiceNumber(lResultSet.getString("gem_invoice_number"));
-					serviceBillingCycle.setInvoice_date(lResultSet.getTimestamp("invoice_date"));
-					serviceBillingCycle.setAccount_details(lResultSet.getString("account_details"));
-					serviceBillingCycle.setBilling_address(lResultSet.getString("billing_address"));
+					serviceBillingCycle.setInvoice_date(lResultSet.getTimestamp(LiteralConstants.INVOICE_DATE));
+					serviceBillingCycle.setAccount_details(lResultSet.getString(WorkflowConstants.ACCOUNT_DETAILS_1));
+					serviceBillingCycle.setBilling_address(lResultSet.getString(WorkflowConstants.BILLING_ADDRESS_1));
 					serviceBillingCycle.setShipment_at(lResultSet.getTimestamp("shipment_at"));
 					serviceBillingCycle.setShipping_address(lResultSet.getString("shipping_address"));
 					serviceBillingCycle.setFreight(new Freight());
@@ -820,59 +821,59 @@ public class ServicesServiceImpl implements IServicesService {
 					serviceBillingCycle.getFreight().setValue(new BigDecimal(lResultSet.getString("freight_charges_value")));
 					serviceBillingCycle.getFreight().setTotalValue(new BigDecimal(lResultSet.getString("freight_charges_value")));
 					serviceBillingCycle.getFreight().setCurrency(lResultSet.getString("freight_charges_currency"));
-					String lProRataAdditionalDetailsStr = lResultSet.getString("additional_details");
+					String lProRataAdditionalDetailsStr = lResultSet.getString(LiteralConstants.ADDITIONAL_DETAILS);
 					if (StringUtils.isNotBlank(lProRataAdditionalDetailsStr)) {
 						JSONObject lAdditionalDetails = new JSONObject(lProRataAdditionalDetailsStr);
-						serviceBillingCycle.setPro_rata(new ProRata(new BigDecimal(lResultSet.getString("pro_rata_amount_value")),
-							new BigDecimal(lResultSet.getString("pro_rata_amount_value")),
-							new BigDecimal(lResultSet.getString("pro_rata_GST_value")),
-							new BigDecimal(lResultSet.getString("pro_rata_CESS_value")),
-							new BigDecimal(lResultSet.getString("pro_rata_CGST_value")),
-							new BigDecimal(lResultSet.getString("pro_rata_SGST_value")),
+						serviceBillingCycle.setPro_rata(new ProRata(new BigDecimal(lResultSet.getString(LiteralConstants.PRO_RATA_AMOUNT_VALUE)),
+							new BigDecimal(lResultSet.getString(LiteralConstants.PRO_RATA_AMOUNT_VALUE)),
+							new BigDecimal(lResultSet.getString(LiteralConstants.PRO_RATA_GST_VALUE)),
+							new BigDecimal(lResultSet.getString(LiteralConstants.PRO_RATA_CESS_VALUE)),
+							new BigDecimal(lResultSet.getString(LiteralConstants.PRO_RATA_CGST_VALUE)),
+							new BigDecimal(lResultSet.getString(LiteralConstants.PRO_RATA_SGST_VALUE)),
 							new BigDecimal(WorkflowConstants.GEM_ZERO),
-							new BigDecimal(lResultSet.getString("pro_rata_IGST_value")),							
-							lResultSet.getString("pro_rata_amount_currency"),
-							new BigDecimal(lAdditionalDetails.getString("taxable_amount") != null ? lAdditionalDetails.getString("taxable_amount"):""),
-							new BigDecimal(lAdditionalDetails.getString("taxable_rate") != null ? lAdditionalDetails.getString("taxable_rate"):""),
-							new BigDecimal(lAdditionalDetails.getString("cess_rate") != null ? lAdditionalDetails.getString("cess_rate"):""),							
-							new BigDecimal(lAdditionalDetails.getString("cess_per_quantum") != null ? lAdditionalDetails.getString("cess_per_quantum"):""),
-							new BigDecimal(lAdditionalDetails.getString("rounding_off") != null ? lAdditionalDetails.getString("rounding_off"):""),
-							lAdditionalDetails.optString("sac_code", ""),
-							new BigDecimal(lAdditionalDetails.optString("cess_amount",""))));
-						if (StringUtils.isNotBlank(lAdditionalDetails.optString("declaration_type"))) {
-							serviceBillingCycle.setDeclarationType(lAdditionalDetails.optString("declaration_type"));
+							new BigDecimal(lResultSet.getString(LiteralConstants.PRO_RATA_IGST_VALUE)),							
+							lResultSet.getString(LiteralConstants.PRO_RATA_AMOUNT_CURRENCY),
+							new BigDecimal(lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT) != null ? lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT):""),
+							new BigDecimal(lAdditionalDetails.getString(LiteralConstants.TAXABLE_RATE) != null ? lAdditionalDetails.getString(LiteralConstants.TAXABLE_RATE):""),
+							new BigDecimal(lAdditionalDetails.getString(WorkflowConstants.CESS_RATE) != null ? lAdditionalDetails.getString(WorkflowConstants.CESS_RATE):""),							
+							new BigDecimal(lAdditionalDetails.getString(WorkflowConstants.CESS_PER_QUANTUM) != null ? lAdditionalDetails.getString(WorkflowConstants.CESS_PER_QUANTUM):""),
+							new BigDecimal(lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF) != null ? lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF):""),
+							lAdditionalDetails.optString(WorkflowConstants.SAC_CODE, ""),
+							new BigDecimal(lAdditionalDetails.optString(WorkflowConstants.CESS_AMOUNT,""))));
+						if (StringUtils.isNotBlank(lAdditionalDetails.optString(WorkflowConstants.DECLARATION_TYPE))) {
+							serviceBillingCycle.setDeclarationType(lAdditionalDetails.optString(WorkflowConstants.DECLARATION_TYPE));
 						}
-						if (lAdditionalDetails.optJSONObject("einvoice_data") != null) {
-							serviceBillingCycle.seteInvoiceData(lAdditionalDetails.optJSONObject("einvoice_data").toString());
+						if (lAdditionalDetails.optJSONObject(WorkflowConstants.EINVOICE_DATA) != null) {
+							serviceBillingCycle.seteInvoiceData(lAdditionalDetails.optJSONObject(WorkflowConstants.EINVOICE_DATA).toString());
 						}
-						serviceBillingCycle.setPlaceOfSupply(lAdditionalDetails.optString("place_of_supply",""));
-						if(lAdditionalDetails.has("place_of_supply_state")) {
-							serviceBillingCycle.setPlaceOfSupplyState(lAdditionalDetails.optString("place_of_supply_state",""));							
+						serviceBillingCycle.setPlaceOfSupply(lAdditionalDetails.optString(LiteralConstants.PLACE_OF_SUPPLY,""));
+						if(lAdditionalDetails.has(LiteralConstants.PLACE_OF_SUUPLY_STATE)) {
+							serviceBillingCycle.setPlaceOfSupplyState(lAdditionalDetails.optString(LiteralConstants.PLACE_OF_SUUPLY_STATE,""));							
 						} else {
-							String lPlaceOfSupplyStateCode = lAdditionalDetails.optString("place_of_supply_state_code","");
+							String lPlaceOfSupplyStateCode = lAdditionalDetails.optString(LiteralConstants.PLACE_OF_SUPPLY_STATE_CODE,"");
 							String lPlaceOfSupplyStateName = lAdditionalDetails.optString("place_of_supply_state_name","");
 							serviceBillingCycle.setPlaceOfSupplyState(lPlaceOfSupplyStateName + "/" + lPlaceOfSupplyStateCode);														
 						}
-						serviceBillingCycle.setPosGstin(lAdditionalDetails.optString("pos_gstin",""));
-						serviceBillingCycle.setSupplyType(lAdditionalDetails.optString("supply_type",""));
+						serviceBillingCycle.setPosGstin(lAdditionalDetails.optString(LiteralConstants.POS_GSTIN,""));
+						serviceBillingCycle.setSupplyType(lAdditionalDetails.optString(LiteralConstants.SUPPLY_TYPE,""));
 						
 					} else {
-						serviceBillingCycle.setPro_rata(new ProRata(new BigDecimal(lResultSet.getString("pro_rata_amount_value")),
-							new BigDecimal(lResultSet.getString("pro_rata_amount_value")),
-							new BigDecimal(lResultSet.getString("pro_rata_GST_value")),
-							new BigDecimal(lResultSet.getString("pro_rata_CESS_value")),
-							new BigDecimal(lResultSet.getString("pro_rata_CGST_value")),
-							new BigDecimal(lResultSet.getString("pro_rata_SGST_value")),
+						serviceBillingCycle.setPro_rata(new ProRata(new BigDecimal(lResultSet.getString(LiteralConstants.PRO_RATA_AMOUNT_VALUE)),
+							new BigDecimal(lResultSet.getString(LiteralConstants.PRO_RATA_AMOUNT_VALUE)),
+							new BigDecimal(lResultSet.getString(LiteralConstants.PRO_RATA_GST_VALUE)),
+							new BigDecimal(lResultSet.getString(LiteralConstants.PRO_RATA_CESS_VALUE)),
+							new BigDecimal(lResultSet.getString(LiteralConstants.PRO_RATA_CGST_VALUE)),
+							new BigDecimal(lResultSet.getString(LiteralConstants.PRO_RATA_SGST_VALUE)),
 							new BigDecimal(WorkflowConstants.GEM_ZERO),
-							new BigDecimal(lResultSet.getString("pro_rata_IGST_value")),
-							lResultSet.getString("pro_rata_amount_currency")));
+							new BigDecimal(lResultSet.getString(LiteralConstants.PRO_RATA_IGST_VALUE)),
+							lResultSet.getString(LiteralConstants.PRO_RATA_AMOUNT_CURRENCY)));
 					}
 					serviceBillingCycle.setCrac_deduction_amount(new Amount());
-					serviceBillingCycle.getCrac_deduction_amount().setValue(new BigDecimal(lResultSet.getString("crac_deduction_amount_value")));
-					serviceBillingCycle.getCrac_deduction_amount().setCurrency(lResultSet.getString("crac_deduction_amount_currency"));
+					serviceBillingCycle.getCrac_deduction_amount().setValue(new BigDecimal(lResultSet.getString(LiteralConstants.CRAC_DEDUCTION_AMOUNT_VALUE)));
+					serviceBillingCycle.getCrac_deduction_amount().setCurrency(lResultSet.getString(LiteralConstants.CRAC_DEDUCTION_AMOUNT_CURRENCY));
 					serviceBillingCycle.setSla_deduction_amount(new Amount());
-					serviceBillingCycle.getSla_deduction_amount().setValue(new BigDecimal(lResultSet.getString("sla_deduction_amount_value")));
-					serviceBillingCycle.getSla_deduction_amount().setCurrency(lResultSet.getString("sla_deduction_amount_currency"));
+					serviceBillingCycle.getSla_deduction_amount().setValue(new BigDecimal(lResultSet.getString(LiteralConstants.SLA_DEDUCTION_AMOUNT_VALUE)));
+					serviceBillingCycle.getSla_deduction_amount().setCurrency(lResultSet.getString(LiteralConstants.SLA_DEDUCTION_AMOUNT_CURRENCY));
 					if (StringUtils.isNotBlank(lResultSet.getString("bill_amount_value")) && StringUtils.isNotBlank(lResultSet.getString("bill_amount_currency"))) {
 						serviceBillingCycle.setBill_amount(new Amount());
 						serviceBillingCycle.getBill_amount().setValue(new BigDecimal(lResultSet.getString("bill_amount_value")));
@@ -882,19 +883,19 @@ public class ServicesServiceImpl implements IServicesService {
 					serviceBillingCycle.getOtherCharges().setValue(new BigDecimal(lResultSet.getString("other_charges_value")));
 					serviceBillingCycle.getOtherCharges().setCurrency(lResultSet.getString("other_charges_currency"));
 					serviceBillingCycle.setOtherChargesRemarks(lResultSet.getString("other_charges_remark"));
-					serviceBillingCycle.setServiceInvoicePath(lResultSet.getString("service_invoice_path"));
+					serviceBillingCycle.setServiceInvoicePath(lResultSet.getString(LiteralConstants.SERVICE_INVOICE_PATH));
 					serviceBillingCycle.setInvoice_pdf_url(lResultSet.getString("invoice_pdf_url"));
-					serviceBillingCycle.setGstin(lResultSet.getString("gstin"));
-					serviceBillingCycle.setService_code(lResultSet.getString("service_code"));
+					serviceBillingCycle.setGstin(lResultSet.getString(WorkflowConstants.GSTIN_LOWERCASE));
+					serviceBillingCycle.setService_code(lResultSet.getString(LiteralConstants.SERVICE_CODE));
 					//isMinWageRequired related changes start
-					boolean isMinWageRequired = lResultSet.getBoolean("isMinWageRequired");
+					boolean isMinWageRequired = lResultSet.getBoolean(LiteralConstants.IS_MIN_WAGE_REQUIRED);
 					serviceBillingCycle.setMinWageRequired(isMinWageRequired);
 					if (isMinWageRequired) {
 						String lMinWageStr = lResultSet.getString("min_wage");
 						if (StringUtils.isNotBlank(lMinWageStr)) {
 							JSONObject lMinWageJson = new JSONObject(lMinWageStr);
 							serviceBillingCycle.setMinWage(
-									new MinWage(new BigDecimal(lMinWageJson.getString("total_min_wage_per_day")),
+									new MinWage(new BigDecimal(lMinWageJson.getString(LiteralConstants.TOTAL_MIN_WAGE_PER_DAY)),
 											new BigDecimal(lMinWageJson.getString("esi")),
 											new BigDecimal(lMinWageJson.getString("epf")),
 											new BigDecimal(lMinWageJson.getString("eldi")),
@@ -902,12 +903,12 @@ public class ServicesServiceImpl implements IServicesService {
 											new BigDecimal(lMinWageJson.getString("other_allowance")),
 											lMinWageJson.getString("other_allowance_remarks"),
 											new BigDecimal(lMinWageJson.getString("total_amount")),
-											lMinWageJson.getString("currency")));
+											lMinWageJson.getString(WorkflowConstants.CURRENCY)));
 						}
 					}
 					//isMinWageRequired related changes end
 				}
-				serviceBillingCycle.setWfStage(lResultSet.getString("wf_stage"));
+				serviceBillingCycle.setWfStage(lResultSet.getString(LiteralConstants.WF_STAGE));
 				serviceBillingCycle.setWfStatus(lResultSet.getString("wf_status"));
 				serviceBillingCycle.setStageCaption(lResultSet.getString("stage_caption"));
 				serviceBillingCycle.setStatusCaption(lResultSet.getString("status_caption"));
@@ -916,7 +917,7 @@ public class ServicesServiceImpl implements IServicesService {
 					serviceBillingCycle.setDisplayEncryptedBillingCycleId(Boolean.TRUE);
 					serviceBillingCycle.setEncryptedBillingCycleId(EncryptionUtility.doBase64Encode(
 							AESUtility.doEncrypt(String.valueOf(serviceBillingCycle.getBilling_cycle_id()),
-									ConfigReader.getProperty("FMT_SECRET_KEY"))));
+									ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY))));
 				} else {
 					serviceBillingCycle.setDisplayEncryptedBillingCycleId(Boolean.FALSE);
 				}
@@ -958,7 +959,7 @@ public class ServicesServiceImpl implements IServicesService {
 						.fetchValues(lServiceInvoiceQuery, lQueryParam);
 				if (StringUtils.isNotEmpty(lServiceInvoiceQueryResult) && lServiceInvoiceQueryResult.get(0) != null) {
 					HashMap<String, Object> lDataMap = lServiceInvoiceQueryResult.get(0);
-					Date lInvoiceDate = (Date) lDataMap.get("invoice_date");
+					Date lInvoiceDate = (Date) lDataMap.get(LiteralConstants.INVOICE_DATE);
 					LocalDate lInvoiceEncryptionCutOffDate = StringUtils
 							.getDateFromString(ConfigReader.getProperty("INVOICE_ENCRYPTION_CUTOFF")).toInstant()
 							.atZone(ZoneId.systemDefault()).toLocalDate();
@@ -971,7 +972,7 @@ public class ServicesServiceImpl implements IServicesService {
 					return lResponse.build();
 				} else {
 					pBillingCycleId = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pBillingCycleId),
-							ConfigReader.getProperty("FMT_SECRET_KEY"));
+							ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 					lQueryParam.clear();
 					lQueryParam.add(pBillingCycleId);
 					lServiceInvoiceQueryResult = lmDataAccessObject.fetchValues(lServiceInvoiceQuery, lQueryParam);
@@ -995,8 +996,8 @@ public class ServicesServiceImpl implements IServicesService {
 			String pBillingCycleId) throws SystemException {
 		ResponseBuilder lResponse;
 		HashMap<String, Object> lDataMap = pServiceInvoiceQueryResult.get(0);
-		Date lInvoiceDate = (Date) lDataMap.get("invoice_date");
-		String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+		Date lInvoiceDate = (Date) lDataMap.get(LiteralConstants.INVOICE_DATE);
+		String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 		Calendar calendar = new GregorianCalendar();
 		calendar.setTime(lInvoiceDate);
 		String year = String.valueOf(calendar.get(Calendar.YEAR));
@@ -1005,13 +1006,13 @@ public class ServicesServiceImpl implements IServicesService {
 		String pdfFilePath = ConfigReader.getProperty("ServiceInvoiceFilePath")
 				+ StringUtils.getDirectoryStructureByDate(lInvoiceDate) + pBillingCycleId + ".pdf";
 		filePath = filePath + StringUtils.getDirectoryStructureByDate(lInvoiceDate) + pBillingCycleId + ".pdf";
-		if (lDataMap.get("service_invoice_path") != null) {
-			String lServiceInvoicePath = lDataMap.get("service_invoice_path").toString();
+		if (lDataMap.get(LiteralConstants.SERVICE_INVOICE_PATH) != null) {
+			String lServiceInvoicePath = lDataMap.get(LiteralConstants.SERVICE_INVOICE_PATH).toString();
 			File lPdfFile = new File(lServiceInvoicePath);
 			boolean isFileExists = lPdfFile.exists();
 			if (isFileExists) {
 				lResponse = Response.ok((Object) lPdfFile);
-				lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+				lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfFile);
 				return lResponse;
 			} else {
 				ServiceBillingCycle lServiceBillingCycle = getBillingCycle(pBillingCycleId);
@@ -1024,7 +1025,7 @@ public class ServicesServiceImpl implements IServicesService {
 					isFileExists = lPdfFile.exists();
 					if (isFileExists) {
 						lResponse = Response.ok((Object) lPdfFile);
-						lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+						lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfFile);
 						return lResponse;
 					}
 				}
@@ -1042,11 +1043,11 @@ public class ServicesServiceImpl implements IServicesService {
 				boolean isFileExistsNfs = lPdfFileNfs.exists();
 				if (isFileExists) {
 					lResponse = Response.ok((Object) lPdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+					lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfFile);
 					return lResponse;
 				}else if (isFileExistsNfs) {
 					lResponse = Response.ok((Object) lPdfFileNfs);
-					lResponse.header("Content-Disposition", "attachment; " + lPdfFileNfs);
+					lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfFileNfs);
 					return lResponse;
 				}
 			}
@@ -1081,11 +1082,11 @@ public class ServicesServiceImpl implements IServicesService {
 					lQueryParam);
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for (HashMap<String, Object> lDataMap : lDataList) {
-					String lConsigneeApprovedData = lDataMap.get("consignee_approved_data").toString();
+					String lConsigneeApprovedData = lDataMap.get(LiteralConstants.CONSIGNEE_APPROVED_DATA).toString();
 					JSONObject lConsigneeApprovedDataJson = new JSONObject(lConsigneeApprovedData);
-					if (lConsigneeApprovedDataJson.has("quantity")
-							&& lConsigneeApprovedDataJson.getInt("quantity") != 0) {
-						lTotalQuantity += lConsigneeApprovedDataJson.getInt("quantity");
+					if (lConsigneeApprovedDataJson.has(WorkflowConstants.QUANTITY)
+							&& lConsigneeApprovedDataJson.getInt(WorkflowConstants.QUANTITY) != 0) {
+						lTotalQuantity += lConsigneeApprovedDataJson.getInt(WorkflowConstants.QUANTITY);
 					}
 				}
 			}
@@ -1184,10 +1185,10 @@ public class ServicesServiceImpl implements IServicesService {
 			if (StringUtils.isNotEmpty(lAmountDataMap)) {
 				HashMap<String, Object> lAmountData = lAmountDataMap.get(0);
 				if (lAmountData != null) {
-					if (lAmountData.get("sla_total_amount") != null)
-						sla_total_amount = lAmountData.get("sla_total_amount").toString();
-					if (lAmountData.get("crac_deduction_total_amount") != null)
-						lCracTotalAmount = new BigDecimal(lAmountData.get("crac_deduction_total_amount").toString());
+					if (lAmountData.get(LiteralConstants.SLA_TOTAL_AMOUNT) != null)
+						sla_total_amount = lAmountData.get(LiteralConstants.SLA_TOTAL_AMOUNT).toString();
+					if (lAmountData.get(LiteralConstants.CRAC_DEDUCTION_TOTAL_AMOUNT) != null)
+						lCracTotalAmount = new BigDecimal(lAmountData.get(LiteralConstants.CRAC_DEDUCTION_TOTAL_AMOUNT).toString());
 				}
 			}
 			StringBuilder lAggregateAmountQuery = new StringBuilder();
@@ -1204,16 +1205,16 @@ public class ServicesServiceImpl implements IServicesService {
 				String laggregateCracDeductionAmount = null;
 				HashMap<String, Object> lAggregateAmountData = lAggregateAmountDataMap.get(0);
 				if (lAggregateAmountData != null) {
-					if (lAggregateAmountData.get("crac_deduction_total_amount") != null)
-						laggregateCracDeductionAmount = lAggregateAmountData.get("crac_deduction_total_amount")
+					if (lAggregateAmountData.get(LiteralConstants.CRAC_DEDUCTION_TOTAL_AMOUNT) != null)
+						laggregateCracDeductionAmount = lAggregateAmountData.get(LiteralConstants.CRAC_DEDUCTION_TOTAL_AMOUNT)
 								.toString();
 				}
 				if (laggregateCracDeductionAmount != null)
 					lCracTotalAmount = lCracTotalAmount.add(new BigDecimal(laggregateCracDeductionAmount));
 
 			}
-			deductionAmountJson.put("sla_total_amount", sla_total_amount);
-			deductionAmountJson.put("crac_deduction_total_amount", lCracTotalAmount.toString());
+			deductionAmountJson.put(LiteralConstants.SLA_TOTAL_AMOUNT, sla_total_amount);
+			deductionAmountJson.put(LiteralConstants.CRAC_DEDUCTION_TOTAL_AMOUNT, lCracTotalAmount.toString());
 
 		} catch (Exception ex) {
 
@@ -1231,7 +1232,7 @@ public class ServicesServiceImpl implements IServicesService {
 		try {
 			String lAggregateCycleNumber = AESUtility.doDecrypt(
 					EncryptionUtility.doBase64Decode(pServiceAggregateCycleNumber),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+					ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 			String llogsheetDocumentQuery = "select service_logsheet_path from service_aggregate_cycle where aggregate_cycle_id= ? and is_active ='Y' ";
 			List<String> lLogsheetDocumentQueryParam = new ArrayList<>();
 			lLogsheetDocumentQueryParam.add(lAggregateCycleNumber);
@@ -1246,7 +1247,7 @@ public class ServicesServiceImpl implements IServicesService {
 						boolean isFileExists = lPdfFile.exists();
 						if (isFileExists) {
 							lResponse = Response.ok((Object) lPdfFile);
-							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+							lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfFile);
 							return lResponse.build();
 						}
 					}
@@ -1289,8 +1290,8 @@ public class ServicesServiceImpl implements IServicesService {
 			if (systemExceptionObj.getListException() != null) {
 				JSONObject lExceptionResponse = new JSONObject();
 				lExceptionResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lExceptionResponse.put("errorCodes", SystemException.getListException(systemExceptionObj));
-				lExceptionResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Incorrect / incomplete input provided");
+				lExceptionResponse.put(LiteralConstants.ERROR_CODES, SystemException.getListException(systemExceptionObj));
+				lExceptionResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.INCORRECT_OR_INCOMPLETE_INPUT_PROVIDED);
 				return lExceptionResponse;
 			}
 			String queryUpdateAggregateCycle = "update service_aggregate_cycle set `service_logsheet_path` = ?, service_logsheet_name = ? where aggregate_cycle_id = ? and is_active = 'Y'";
@@ -1333,7 +1334,7 @@ public class ServicesServiceImpl implements IServicesService {
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
 			String lBillingCycleNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pBillingCycleNumber),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+					ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 			String lInvoiceDocumentQuery = QueryHelper
 					.getQueryByName("select_seller_invoice_document_path_by_billing_cycle_id");
 			List<String> lInvoiceDocumentQueryParam = new ArrayList<>();
@@ -1342,14 +1343,14 @@ public class ServicesServiceImpl implements IServicesService {
 					.fetchValues(lInvoiceDocumentQuery, lInvoiceDocumentQueryParam);
 			if (StringUtils.isNotEmpty(lInvoiceDocumentDataList)) {
 				HashMap<String, Object> lInvoiceDocumentData = lInvoiceDocumentDataList.get(0);
-				if (lInvoiceDocumentData.get("seller_invoice_document_path") != null) {
-					String lInvoiceRequestDocPath = lInvoiceDocumentData.get("seller_invoice_document_path").toString();
+				if (lInvoiceDocumentData.get(LiteralConstants.SELLER_INVOICE_DOCUMENT_PATH) != null) {
+					String lInvoiceRequestDocPath = lInvoiceDocumentData.get(LiteralConstants.SELLER_INVOICE_DOCUMENT_PATH).toString();
 					if (StringUtils.isNotBlank(lInvoiceRequestDocPath)) {
 						File lPdfFile = new File(lInvoiceRequestDocPath);
 						boolean isFileExists = lPdfFile.exists();
 						if (isFileExists) {
 							lResponse = Response.ok((Object) lPdfFile);
-							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+							lResponse.header(LiteralConstants.CONTENT_DISPOSITION, LiteralConstants.ATTACHMENT_STRING + lPdfFile);
 							return lResponse.build();
 						}
 					}

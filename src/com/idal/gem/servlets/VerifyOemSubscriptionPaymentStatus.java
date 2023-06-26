@@ -32,6 +32,8 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.interfaces.IOemService;
 import com.idal.gem.service.OemServiceImpl;
@@ -95,12 +97,12 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 		lOemSubscriptionQuery.append("AND (PAYMENT_STATUS <> ? OR PAYMENT_STATUS IS NULL) AND REQUEST_DATE <= now() - INTERVAL 10 MINUTE");
 		List<String> lOemSubscriptionQueryParam = new ArrayList<String>();
 		lOemSubscriptionQueryParam.add(WorkflowConstants.PENDING_1);
-		lOemSubscriptionQueryParam.add("Success");
+		lOemSubscriptionQueryParam.add(LiteralConstants.SUCCESS);
 		lOemSubscriptionQueryParam.add("New");
 		lOemSubscriptionQueryParam.add("Paid");
 		String lClientId = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_ID");
 		String lClientToken = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_TOKEN");
-		String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
+		String lUrlPaymentStatus = ConfigReader.getProperty(LiteralConstants.PAYMENT_GATEWAY_STATUSAPI_URL);
 		LocalDate lPaymentStatusCutOff = StringUtils
 				.getDateFromString(ConfigReader.getProperty("VERIFY_PAYMENT_STATUS_CUTOFF")).toInstant()
 				.atZone(ZoneId.systemDefault()).toLocalDate();
@@ -119,31 +121,31 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 						String lBillNumber = "";
 						String lStrTransactionDate = "";
 
-						if (lDataList.get(i).get("BANK_TRANSACTION_ID") != null)
-							lBankTransactionId = lDataList.get(i).get("BANK_TRANSACTION_ID").toString();
+						if (lDataList.get(i).get(LiteralConstants.BANK_TRANSACTION_ID) != null)
+							lBankTransactionId = lDataList.get(i).get(LiteralConstants.BANK_TRANSACTION_ID).toString();
 
-						if (lDataList.get(i).get("PAYMENT_ID") != null)
-							lPaymentId = lDataList.get(i).get("PAYMENT_ID").toString();
+						if (lDataList.get(i).get(WorkflowConstants.PAYMNET_ID) != null)
+							lPaymentId = lDataList.get(i).get(WorkflowConstants.PAYMNET_ID).toString();
 
-						if (lDataList.get(i).get("BILL_NUMBER") != null)
-							lBillNumber = lDataList.get(i).get("BILL_NUMBER").toString();
+						if (lDataList.get(i).get(LiteralConstants.BILL_NUMBER_UPPERCASE) != null)
+							lBillNumber = lDataList.get(i).get(LiteralConstants.BILL_NUMBER_UPPERCASE).toString();
 
-						BigDecimal lTransactionCharge = new BigDecimal(lDataList.get(i).get("AMOUNT").toString());
+						BigDecimal lTransactionCharge = new BigDecimal(lDataList.get(i).get(LiteralConstants.AMOUNT_UPPERCASE).toString());
 
-						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-yyyy");
+						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat(LiteralConstants.DATE_PATTERN);
 
 						try {
-							if (lDataList.get(i).get("TRANSACTION_DATE") != null) {
-								Date lDateTransactionDate = (Date) lDataList.get(i).get("TRANSACTION_DATE");
+							if (lDataList.get(i).get(LiteralConstants.TRANSACTION_DATE_1) != null) {
+								Date lDateTransactionDate = (Date) lDataList.get(i).get(LiteralConstants.TRANSACTION_DATE_1);
 								lStrTransactionDate = lTransactionDateFormat.format(lDateTransactionDate);
 							}
 						} catch (Exception e) {
 
 						}
 						String lOrderId = lDataList.get(i).get("OEM_SUBSCRIPTION_DETAILS_ID").toString();
-						String lPaymentStatus = lDataList.get(i).get("TRANSACTION_STATUS").toString();
+						String lPaymentStatus = lDataList.get(i).get(LiteralConstants.TRANSACTION_STATUS).toString();
 						LocalDate lTransactionRequestDate = StringUtils
-								.getDateFromString(lDataList.get(i).get("REQUEST_DATE").toString(), "yyyy-MM-dd HH:mm:ss").toInstant()
+								.getDateFromString(lDataList.get(i).get(LiteralConstants.REQUEST_DATE).toString(), LiteralConstants.DATETIME_FORMAT).toInstant()
 								.atZone(ZoneId.systemDefault()).toLocalDate();
 
 						if (lPaymentStatus.equalsIgnoreCase(WorkflowConstants.PENDING_1) || lPaymentStatus.equalsIgnoreCase("New")) {
@@ -179,20 +181,20 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 
 						JSONObject lJsonData = new JSONObject();
 
-						lJsonData.put("client_id", lClientId);
-						lJsonData.put("bank_transaction_id", lBankTransactionId);
-						lJsonData.put("order_id", lOrderId);
-						lJsonData.put("transaction_date", lStrTransactionDate);
+						lJsonData.put(LiteralConstants.CLIENT_ID_1, lClientId);
+						lJsonData.put(LiteralConstants.BANK_TRANSACTION_ID_LOWERCASE, lBankTransactionId);
+						lJsonData.put(LiteralConstants.ORDER_ID, lOrderId);
+						lJsonData.put(LiteralConstants.TRANSACTION_DATE, lStrTransactionDate);
 
-						lJsonData.put("payment_id", lPaymentId);
-						lJsonData.put("request_date", lRequestDate);
-						lJsonData.put("bill_number", lBillNumber);
-						lJsonData.put("amount", lTransactionCharge.toPlainString());
-						lJsonData.put("authentication", lAuthenticationToken);
+						lJsonData.put(LiteralConstants.PAYMENT_ID, lPaymentId);
+						lJsonData.put(LiteralConstants.REQUEST_DATE_1, lRequestDate);
+						lJsonData.put(LiteralConstants.BILL_NUMBER, lBillNumber);
+						lJsonData.put(LiteralConstants.AMOUNT, lTransactionCharge.toPlainString());
+						lJsonData.put(LiteralConstants.AUTHENTICATION, lAuthenticationToken);
 						if (lPaymentStatus.equalsIgnoreCase(WorkflowConstants.PENDING_1) || lPaymentStatus.equalsIgnoreCase("New")) {
-							lJsonData.put("transaction_type", "double_verification");
+							lJsonData.put(LiteralConstants.TRANSACTION_TYPE, "double_verification");
 						} else {
-							lJsonData.put("transaction_type", "status");
+							lJsonData.put(LiteralConstants.TRANSACTION_TYPE, LiteralConstants.STATUS);
 						}
 
 						if (logger.isDebugEnabled())
@@ -238,34 +240,34 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 			JSONObject lJsonResponse = new JSONObject(pResponse);
 			String lGemReceiptNumber = "";
 			lTransactionManager.begin();
-			if (lJsonResponse.has("response_code") && lJsonResponse.has("response_status")) {
-				if (lJsonResponse.getString("response_code").equalsIgnoreCase("401")
-						&& lJsonResponse.getString("response_status").equalsIgnoreCase("Error")) {
-					this.updatePaymentDoubleVerificationStatus("", pRequest, lJsonResponse, "Failure", pPaymentId,
+			if (lJsonResponse.has(LiteralConstants.RESPONSE_CODE) && lJsonResponse.has(LiteralConstants.RESPONSE_STATUS)) {
+				if (lJsonResponse.getString(LiteralConstants.RESPONSE_CODE).equalsIgnoreCase("401")
+						&& lJsonResponse.getString(LiteralConstants.RESPONSE_STATUS).equalsIgnoreCase("Error")) {
+					this.updatePaymentDoubleVerificationStatus("", pRequest, lJsonResponse, LiteralConstants.FAILURE, pPaymentId,
 							lGemReceiptNumber);
 					IOemService lIOemService = new OemServiceImpl();
 					OemSubscriptionDetails lOemSubscriptionDetails = lIOemService.getOemSubscriptionDetailsById(pOrderid);
-					lOemSubscriptionDetails.setWfAction("paymentFailed");
+					lOemSubscriptionDetails.setWfAction(WfActionConstants.paymentFailed);
 					lIOemService.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
 				}
 			} else {
 				String lBankReferenceId = lJsonResponse.getString("order_bank_ref_no");
 				String lOrderId = lJsonResponse.getString("order_no");
 				String lAmount = lJsonResponse.getString("order_amt");
-				String lOrderStatus = lJsonResponse.getString("order_status");
+				String lOrderStatus = lJsonResponse.getString(WorkflowConstants.ORDER_STATUS);
 				String lBillNumber = lJsonResponse.getString(WorkflowConstants.ORDER_BILL_NUMBER);
 
 				JSONObject lMailDetailJson = new JSONObject();
 				lMailDetailJson.put("oem_subscription_details_id", lOrderId);
-				lMailDetailJson.put("reference_number", lBankReferenceId);
-				lMailDetailJson.put("gem_reference_number", lBillNumber);
-				lMailDetailJson.put("payment_date", pRequest.getString("transaction_date"));
-				lMailDetailJson.put("amount_in_inr", lAmount);
+				lMailDetailJson.put(WorkflowConstants.REFERENCE_NUMBER, lBankReferenceId);
+				lMailDetailJson.put(LiteralConstants.GEM_REFERENCE_NUMBER, lBillNumber);
+				lMailDetailJson.put(LiteralConstants.PAYMENT_DATE, pRequest.getString(LiteralConstants.TRANSACTION_DATE));
+				lMailDetailJson.put(WorkflowConstants.AMOUNT_IN_INR, lAmount);
 
 				if (this.checkAuthenticationToken(lJsonResponse)) {
 					IOemService lIOemService = new OemServiceImpl();
 					OemSubscriptionDetails lOemSubscriptionDetails = lIOemService.getOemSubscriptionDetailsById(lOrderId);
-					if (lOrderStatus.equalsIgnoreCase("Success")) {
+					if (lOrderStatus.equalsIgnoreCase(LiteralConstants.SUCCESS)) {
 						int lReceiptNumber = lIOemService.getOemSubscriptionInvoiceNumber();
 						Calendar now = Calendar.getInstance();
 						int year = now.get(Calendar.YEAR);
@@ -276,17 +278,17 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 
 						lOemSubscriptionDetails.setPaymentId(pPaymentId);
 						lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmount));
-						lOemSubscriptionDetails.setWfAction("paymentSuccessful");
+						lOemSubscriptionDetails.setWfAction(WfActionConstants.paymentSuccessful);
 						lIOemService.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
 						lIOemService.insertOemEinvoiceData(lOemSubscriptionDetails);
 
 						MailNotificationUtility.oemSubscriptionPaymentStatusNotification(lMailDetailJson, lOrderStatus,
 								"OEM-Subscription-Payment");
-					} else if (lOrderStatus.equalsIgnoreCase("Failure")) {
+					} else if (lOrderStatus.equalsIgnoreCase(LiteralConstants.FAILURE)) {
 						this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
 								lOrderStatus, pPaymentId, lGemReceiptNumber);
 
-						lOemSubscriptionDetails.setWfAction("paymentFailed");
+						lOemSubscriptionDetails.setWfAction(WfActionConstants.paymentFailed);
 						lIOemService.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
 						MailNotificationUtility.oemSubscriptionPaymentStatusNotification(lMailDetailJson, lOrderStatus,
 								"OEM-Subscription-Payment");
@@ -366,7 +368,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 			String lBankReferenceId = paymentData.getString("order_bank_ref_no");
 			String lOrderId = paymentData.getString("order_no");
 			String lAmount = paymentData.getString("order_amt");
-			String lResponseAuthenticationToken = paymentData.getString("authentication");
+			String lResponseAuthenticationToken = paymentData.getString(LiteralConstants.AUTHENTICATION);
 			String seller_p_trans_id = paymentData.getString("seller_p_trans_id");
 			String lBillNumber = paymentData.getString(WorkflowConstants.ORDER_BILL_NUMBER);
 

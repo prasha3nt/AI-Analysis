@@ -25,6 +25,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.google.common.base.CaseFormat;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IIndiaPostService;
 import com.idal.gem.tools.QueryHelper;
@@ -726,7 +727,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		} finally {
 			lmDataAccess.setConnection(null);
 			if (LOG.isDebugEnabled()) {
-				LOG.debug("Update status : " + updateStatus);
+				LOG.debug(LiteralConstants.UPDATE_STATUS + updateStatus);
 			}
 		}
 	}
@@ -747,7 +748,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		} finally {
 			lmDataAccess.setConnection(null);
 			if (LOG.isDebugEnabled()) {
-				LOG.debug("Update status : " + updateStatus);
+				LOG.debug(LiteralConstants.UPDATE_STATUS + updateStatus);
 			}
 		}
 	}
@@ -1011,7 +1012,7 @@ public class IndiaPostServiceImpl implements IIndiaPostService {
 		} finally {
 			lmDataAccess.setConnection(null);
 			if (LOG.isDebugEnabled()) {
-				LOG.debug("Update status : " + updateStatus);
+				LOG.debug(LiteralConstants.UPDATE_STATUS + updateStatus);
 			}
 		}
 	}

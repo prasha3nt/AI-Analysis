@@ -19,6 +19,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
+
 /**
  * 
  * @author amit1.k
@@ -103,7 +105,7 @@ public class SystemException extends Exception {
 			for (int i = 0; i < systemException.getListException().size(); i++) {
 				JSONObject responseObj = new JSONObject();
 				responseObj.put("errorCode", systemException.getListException().get(i).getErrorCode());
-				responseObj.put("message", systemException.getListException().get(i).getMessage());
+				responseObj.put(LiteralConstants.MESSAGE, systemException.getListException().get(i).getMessage());
 				response.put(responseObj);
 			}
 		} catch (JSONException e) {

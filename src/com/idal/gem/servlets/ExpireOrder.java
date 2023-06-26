@@ -25,6 +25,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
@@ -79,7 +80,7 @@ public class ExpireOrder extends HttpServlet {
 		String lOrderExpireDurationAfterSpecificDate = ConfigReader.getProperty("orderExpirePeriodAfterSpecificDate");
 		String lCancelOrderDate = ConfigReader.getProperty("cancelOrderDate");
 		String lOrderExpireDucationForTransactionChargeEnableOrders = ConfigReader.getProperty("orderExpirePeriodForTransactionChargeEnableOrders");
-		String lTransactionCutChargeLimit = ConfigReader.getProperty("transactionCutChargeLimit");
+		String lTransactionCutChargeLimit = ConfigReader.getProperty(LiteralConstants.TRANSACTION_CUT_CHARGE_LIMIT);
 		final String selectFromOrder = "select contract_number,wfStage,wfStatus,project from `order` ";
 		StringBuilder lStrQuery = new StringBuilder();
 		lStrQuery.append(selectFromOrder);
@@ -99,7 +100,7 @@ public class ExpireOrder extends HttpServlet {
 		lStrQuery.append(lOrderExpireDucationForTransactionChargeEnableOrders);
 		List<String> lQueryParam = new ArrayList<String>();
 		lQueryParam.add(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED);
-		lQueryParam.add("WaitingForSellerConfirmation");
+		lQueryParam.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION);
 		lQueryParam.add(WorkflowConstants.BID_ORDER);
 		lQueryParam.add(WorkflowConstants.DA_ORDER);
 		lQueryParam.add(WorkflowConstants.RA_ORDER);
@@ -108,7 +109,7 @@ public class ExpireOrder extends HttpServlet {
 		lQueryParam.add(lCancelOrderDate);
 
 		lQueryParam.add(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED);
-		lQueryParam.add("WaitingForSellerConfirmation");
+		lQueryParam.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION);
 		lQueryParam.add(WorkflowConstants.BID_ORDER);
 		lQueryParam.add(WorkflowConstants.DA_ORDER);
 		lQueryParam.add(WorkflowConstants.RA_ORDER);
@@ -117,7 +118,7 @@ public class ExpireOrder extends HttpServlet {
 		lQueryParam.add(lCancelOrderDate);
 
 		lQueryParam.add(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED);
-		lQueryParam.add("WaitingForSellerPayment");
+		lQueryParam.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
 		lQueryParam.add(WorkflowConstants.BID_ORDER);
 		lQueryParam.add(WorkflowConstants.DA_ORDER);
 		lQueryParam.add(WorkflowConstants.RA_ORDER);
@@ -137,7 +138,7 @@ public class ExpireOrder extends HttpServlet {
 					logger.debug("No Of Expired Orders : " + lDataList.size());
 				for (int i = 0; i < lDataList.size(); i++) {
 					lOrder = new Order();
-					lOrder.setNumber(lDataList.get(i).get("contract_number").toString());
+					lOrder.setNumber(lDataList.get(i).get(LiteralConstants.CONTRACT_NUMBER).toString());
 					lOrder.setRejectionDate(new Date());
 					lOrder.setRejectionReason("Auto cancelled by system after " + lOrderExpireDurationAfterSpecificDate + " of non-acceptance");
 					orderServiceImpl.cancelOrder(lOrder);

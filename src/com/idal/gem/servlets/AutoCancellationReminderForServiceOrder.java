@@ -15,6 +15,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.QueryHelper;
@@ -66,7 +67,7 @@ public class AutoCancellationReminderForServiceOrder extends HttpServlet {
 					.fetchValues(lCancellationRequestInitiatedQuery.toString(), queryParams);
 			if (CollectionUtils.isNotEmpty(orderList)) {
 				for (HashMap<String, Object> data : orderList) {
-					String orderNumber = data.get("contract_number").toString();
+					String orderNumber = data.get(LiteralConstants.CONTRACT_NUMBER).toString();
 					if (!StringUtils.isEmpty(orderNumber))
 						MailNotificationUtility.reminderEmailAfter24HrsFromCancellationRequestInitiated(orderNumber);
 				}

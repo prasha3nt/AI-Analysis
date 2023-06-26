@@ -21,6 +21,7 @@ import org.apache.logging.log4j.Logger;
 
 import com.google.gson.Gson;
 import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.entities.WorkflowConfig;
 import com.idal.gem.entities.WorkflowEvent;
@@ -85,7 +86,7 @@ public class WorkflowService {
 			rs = pstmt.executeQuery();
 			while (rs.next()) {
 				String lKey = rs.getString("key");
-				String lValue = rs.getString("value");
+				String lValue = rs.getString(WorkflowConstants.VALUE);
 				logger.debug(lKey + " == " + lValue);
 				lDBProperty.put(lKey, lValue);
 			}
@@ -168,8 +169,8 @@ public class WorkflowService {
 			// New Case
 			if (pWFEntity.getWfStage().equals("") && pWFEntity.getWfStatus().equals("")) {
 				if (pWFEntity.getProject().equals(WorkflowConstants.GEM_ORDER_PROCESS)) {
-					pWFEntity.setWfStage("OrderPlaced");
-					pWFEntity.setWfStatus("OrderPlaced");
+					pWFEntity.setWfStage(WfStageConstants.ORDER_PLACED);
+					pWFEntity.setWfStatus(WfStageConstants.ORDER_PLACED);
 				} else if (pWFEntity.getProject().equals(WorkflowConstants.GEM_SHIPMENT_PROCESS)) {
 					pWFEntity.setWfStage("ShipmentDispatched");
 					pWFEntity.setWfStatus("ShipmentDispatched");
@@ -307,7 +308,7 @@ public class WorkflowService {
 			lResultSet = lPreparedStatement.executeQuery();
 			while (lResultSet.next()) {
 				String lQueryId = lResultSet.getString("query_id");
-				String lAuthToken = lResultSet.getString("auth_token");
+				String lAuthToken = lResultSet.getString(LiteralConstants.AUTH_TOKEN);
 				String lQuery = lResultSet.getString("query");
 				String lQueryParams = lResultSet.getString("query_params") != null ? lResultSet.getString("query_params") : "";
 				String lExtraParams = lResultSet.getString("extra_params") != null ? lResultSet.getString("extra_params") : "";

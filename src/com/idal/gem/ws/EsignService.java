@@ -301,7 +301,7 @@ public class EsignService {
 			if (StringUtils.isNotBlank(pSignInput)) {
 				final IEsignService lIEserviceService = new EsignServiceImpl();
 
-				if (pApitype.equals("request")) {
+				if (pApitype.equals(LiteralConstants.REQUEST)) {
 					lResponse = lIEserviceService.digitalSignRequestRedirection(pSignInput);
 				} else if (pApitype.equals("response")) {
 					lResponse = lIEserviceService.digitalSignResponseRedirection(pSignInput);

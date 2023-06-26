@@ -26,6 +26,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
@@ -69,25 +70,25 @@ public class OrderNotification extends HttpServlet {
 		try {
 			String lQuery = QueryHelper.getQueryByName("select_ordernotification");
 			List<String> lQueryParams = new ArrayList<>();
-			lQueryParams.add("Success");
+			lQueryParams.add(LiteralConstants.SUCCESS);
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lmDataAccessObject.setConnection(lConnection);
 			List<HashMap<String, Object>> lQueryResult = lmDataAccessObject.fetchValues(lQuery, lQueryParams);
 			for (int i = 0; i < lQueryResult.size(); i++) {
 				String lContractNumber = "";
-				if (lQueryResult.get(i).get("contract_number") != null)
-					lContractNumber = lQueryResult.get(i).get("contract_number").toString();
+				if (lQueryResult.get(i).get(LiteralConstants.CONTRACT_NUMBER) != null)
+					lContractNumber = lQueryResult.get(i).get(LiteralConstants.CONTRACT_NUMBER).toString();
 				String lUrl = "";
-				if (lQueryResult.get(i).get("url") != null)
-					lUrl = lQueryResult.get(i).get("url").toString();
+				if (lQueryResult.get(i).get(LiteralConstants.URL) != null)
+					lUrl = lQueryResult.get(i).get(LiteralConstants.URL).toString();
 				String lInput = "";
-				if (lQueryResult.get(i).get("input") != null)
-					lInput = lQueryResult.get(i).get("input").toString();
+				if (lQueryResult.get(i).get(WorkflowConstants.INPUT) != null)
+					lInput = lQueryResult.get(i).get(WorkflowConstants.INPUT).toString();
 				String lAction = "";
-				if (lQueryResult.get(i).get("action") != null)
-					lAction = lQueryResult.get(i).get("action").toString();
+				if (lQueryResult.get(i).get(WorkflowConstants.ACTION) != null)
+					lAction = lQueryResult.get(i).get(WorkflowConstants.ACTION).toString();
 				int lTryCount = 0;
-				lTryCount = Integer.parseInt(lQueryResult.get(i).get("try_count").toString());
+				lTryCount = Integer.parseInt(lQueryResult.get(i).get(LiteralConstants.TRY_COUNT).toString());
 				ClientResponse lResponse = WebServiceUtil.getClientResponse(lUrl, lInput, MediaType.APPLICATION_JSON);
 				String lStrResponse = "";
 				try {
@@ -113,10 +114,10 @@ public class OrderNotification extends HttpServlet {
 									lmDataAccessObject);
 						}
 					} else {
-						if (lJsonObject.has("meta")) {
-							JSONObject lJsonMeta = lJsonObject.getJSONObject("meta");
-							if (lJsonMeta.has("result")) {
-								String lResult = lJsonMeta.getString("result");
+						if (lJsonObject.has(LiteralConstants.META)) {
+							JSONObject lJsonMeta = lJsonObject.getJSONObject(LiteralConstants.META);
+							if (lJsonMeta.has(LiteralConstants.RESULT)) {
+								String lResult = lJsonMeta.getString(LiteralConstants.RESULT);
 								if (lResult.equalsIgnoreCase("success")) {
 									this.moveOrderNotificationToHistory(lmDataAccessObject, lContractNumber, lUrl,
 											lInput, lStrResponse, lResult, lAction);

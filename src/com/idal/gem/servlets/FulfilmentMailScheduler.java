@@ -25,6 +25,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.WorkflowConstants;
@@ -79,20 +80,20 @@ public class FulfilmentMailScheduler extends HttpServlet {
 					{
 						HashMap<String, Object> rowdata = pendingMainData.get(i);
 						
-						if(rowdata.containsKey("url") && rowdata.containsKey("input") && rowdata.containsKey("contract_number") && rowdata.containsKey("correlationId"))
+						if(rowdata.containsKey(LiteralConstants.URL) && rowdata.containsKey(WorkflowConstants.INPUT) && rowdata.containsKey(LiteralConstants.CONTRACT_NUMBER) && rowdata.containsKey("correlationId"))
 						{
-							String url = rowdata.get("url").toString();
-							String input = rowdata.get("input").toString();
-							String contract_number = rowdata.get("contract_number").toString();
+							String url = rowdata.get(LiteralConstants.URL).toString();
+							String input = rowdata.get(WorkflowConstants.INPUT).toString();
+							String contract_number = rowdata.get(LiteralConstants.CONTRACT_NUMBER).toString();
 							String correlationId = rowdata.get("correlationId").toString();
 							
 							String lStrResponse = WebServiceUtil.getResponse(url, input, WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
 							JSONObject responseJson = new JSONObject(lStrResponse);
 							
 							String lStatus = "";
-							if(responseJson.has("status"))
+							if(responseJson.has(LiteralConstants.STATUS))
 							{
-								lStatus = responseJson.getString("status");
+								lStatus = responseJson.getString(LiteralConstants.STATUS);
 							}
 							else
 							{

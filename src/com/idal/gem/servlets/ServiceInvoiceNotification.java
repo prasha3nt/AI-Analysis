@@ -22,6 +22,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
@@ -54,10 +55,10 @@ public class ServiceInvoiceNotification extends HttpServlet {
 			List<HashMap<String, Object>> lResult = dataAccessObject.fetchValues(quertToGetNotificationData, lQueryParams);
 			if (lResult != null) {
 				for (HashMap<String, Object> lResultRow : lResult) {
-					String billingCycleId = lResultRow.get("billing_cycle_id").toString();
-					String url = lResultRow.get("url").toString();
-					String input = lResultRow.get("input").toString();
-					String action = lResultRow.get("action").toString();
+					String billingCycleId = lResultRow.get(WorkflowConstants.BILLING_CYCLE_ID).toString();
+					String url = lResultRow.get(LiteralConstants.URL).toString();
+					String input = lResultRow.get(WorkflowConstants.INPUT).toString();
+					String action = lResultRow.get(WorkflowConstants.ACTION).toString();
 					String apiResult = null;
 					try {
 						String lStrStatus = null;
@@ -66,7 +67,7 @@ public class ServiceInvoiceNotification extends HttpServlet {
 						apiResult = lResponse.getEntity(String.class);
 						logger.debug("apiResult : " + apiResult);
 						JSONObject lJsonObject = new JSONObject(apiResult);
-						if (url.contains(ConfigReader.getProperty("paymentSystemInvoicePushURL"))) {
+						if (url.contains(ConfigReader.getProperty(LiteralConstants.PAYMENT_SYSTEM_INVOICE_PUSH_URL))) {
 							if (lJsonObject.has(WorkflowConstants.RESPONSE_CODE)
 									&& StringUtils.isNotBlank(lJsonObject.getString(WorkflowConstants.RESPONSE_CODE))) {
 								String responseCode = lJsonObject.getString(WorkflowConstants.RESPONSE_CODE);
@@ -88,9 +89,9 @@ public class ServiceInvoiceNotification extends HttpServlet {
 							if (logger.isDebugEnabled()) {
 								logger.debug("Response For BillingCycleId : " + billingCycleId);
 							}
-							JSONObject lJsonMeta = lJsonObject.getJSONObject("meta");
+							JSONObject lJsonMeta = lJsonObject.getJSONObject(LiteralConstants.META);
 							if (lJsonMeta != null) {
-								lStrStatus = lJsonMeta.getString("result");
+								lStrStatus = lJsonMeta.getString(LiteralConstants.RESULT);
 								if (lStrStatus.equalsIgnoreCase("success")) {
 									moveInvoiceToHistory(billingCycleId, url, input, apiResult, WorkflowConstants.SUCCESS_1, action,
 											dataAccessObject);
