@@ -2871,6 +2871,7 @@ public class OrderServiceImpl implements IOrderService {
 									.isSellerAmcPending(lOrder.getPanNumber(),
 											DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()))
 									.get("result") ? "YES" : "NO");
+					lOrder.setAdditionalDetails(lResultSet.getString("additional_details"));
 					lOrder.setBuyerCancellationrequestDate((lResultSet.getTimestamp("cancellation_request_by_buyer_date")));
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
