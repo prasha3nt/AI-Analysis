@@ -2614,6 +2614,9 @@ public class OrderServiceImpl implements IOrderService {
 							lShipment.getCracAmount()
 									.setValue(new BigDecimal(lTotalAfterDeductionAmount.getDouble("value")));
 							lShipment.getCracAmount().setCurrency(lTotalAfterDeductionAmount.getString("currency"));
+							//GEMFMT-2702 start
+							lShipment.setClaimRefNo(lServiceAcceptedData.optString("claimRefNo"));
+							//GEMFMT-2702 ends
 						} else if (lServiceAcceptedData.has("rejected_reason")) {
 							lShipment.setRejectedReason(lServiceAcceptedData.getString("rejected_reason"));
 							if (lServiceAcceptedData.getBoolean("is_rejected"))
@@ -6061,6 +6064,10 @@ public class OrderServiceImpl implements IOrderService {
 	public JSONObject getTaxPercentage(String pContractNumber, String pState, boolean isTdsApplicable) throws Exception {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getTaxPercentage for contract_number : %s :: isTdsApplicable %s", pContractNumber, isTdsApplicable);
 		Order lOrder = this.fetchOrderfromDB(pContractNumber);
+		if (StringUtils.isNotBlank(lOrder.getSeller().getOrderTransactionEbgEnabled())
+				&& lOrder.getSeller().getOrderTransactionEbgEnabled().equalsIgnoreCase("Yes")) {
+			isTdsApplicable = true;
+		}
 		JSONObject lPercentage = new JSONObject();
 		BigDecimal lOrderValue = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		BigDecimal lAmount = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -6359,8 +6366,12 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionAmount,
 					lOrder.getPanNumber(), false, null, lFinancialYear, false);
 			lPercentage.put("is_tds_applicable", lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1"));
-			lPercentage.put("TDS_AMOUNT",
-					lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+			/* START changes for GEMFMT-2705 */
+			if(!lPercentage.has("TDS_AMOUNT")) {
+				lPercentage.put("TDS_AMOUNT",
+						lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+			}
+			/* END changes for GEMFMT-2705 */
 			lPercentage.put("is_threshold_transaction", lSellerTdsLedgerMaster.getIsThresholdTransaction());
 
 			if (lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1")
@@ -6370,17 +6381,22 @@ public class OrderServiceImpl implements IOrderService {
 						.subtract(lSellerTdsLedgerMaster.getTdsAmount()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lPercentage.put("net_payable_amount", lNetPayableAmount);
 				JSONObject lNetTransactionDetails = lPercentage.optJSONObject("net_transaction_details");
+				// START changes for GEMFMT-2705
 				if (lNetTransactionDetails != null) {
-					lNetTransactionDetails.put("TDS_AMOUNT",
-							lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					if (!lNetTransactionDetails.has("TDS_AMOUNT")) {
+						lNetTransactionDetails.put("TDS_AMOUNT",
+								lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					}
 					lNetTransactionDetails.put("TOTAL_TRANSACTION_CHARGE", lNetPayableAmount);
 					lPercentage.put("net_transaction_details", lNetTransactionDetails);
 				}
 
 				JSONObject lOrderTransactionDetails = lPercentage.optJSONObject("order_transaction_details");
 				if (lOrderTransactionDetails != null) {
-					lOrderTransactionDetails.put("TDS_AMOUNT",
-							lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					if (!lOrderTransactionDetails.has("TDS_AMOUNT")) {
+						lOrderTransactionDetails.put("TDS_AMOUNT",
+								lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					}
 					lPercentage.put("order_transaction_details", lOrderTransactionDetails);
 				}
 			}
