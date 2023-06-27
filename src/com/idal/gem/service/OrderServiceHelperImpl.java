@@ -10,6 +10,7 @@ package com.idal.gem.service;
 
 import java.io.File;
 import java.math.BigDecimal;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -50,6 +51,7 @@ import com.idal.gem.entities.ShipmentItem;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
+import com.idal.gem.interfaces.IShipmentService;
 import com.idal.gem.servlets.VerifyOrderPaymentTransactionStatus;
 import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
@@ -58,6 +60,7 @@ import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.QueryHelper;
+import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
 import com.idal.gem.tools.WorkflowConstants;
@@ -1130,5 +1133,167 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 		return lBillingAddressStates;
 	}
-	/* END changes for E-Invoice functionality - GEMFMT-2301 */
+	/* END changes for E-Invoice functionality - GEMFMT-2301 */	
+	@Override
+	public JSONObject servicePaymentStatus(String pOrderPaymentDetails) throws SystemException, JSONException {
+		JSONObject lResponse = new JSONObject();
+		JSONObject lPaymentData = new JSONObject(pOrderPaymentDetails);
+		SystemException exceptionList = new SystemException("100", "");
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in servicePaymentStatus Payment :: payment details :: " + pOrderPaymentDetails);
+		}
+		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
+		Connection lConnection = lServiceUtil.getConnection();
+		TransactionManager lTransactionManager = new TransactionManager();
+		lTransactionManager.begin();
+		IShipmentService shipmentService = new ShipmentServiceImpl();
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		try {
+			lmDataAccessObject.setConnection(lConnection);
+			String lShipmentNumber = "";
+			String lContractNumber = "-1";
+
+			if(!lPaymentData.has("is_order_level_settlement")) {
+				SystemException exception = new SystemException("1501", new Throwable());
+				exceptionList.addException(exception);
+			}else if(!lPaymentData.has("is_fulfilment_required")) {
+				SystemException exception = new SystemException("1502", new Throwable());
+				exceptionList.addException(exception);
+			}else if(!lPaymentData.has("contract_number")) {
+				SystemException exception = new SystemException("406", new Throwable());
+				exceptionList.addException(exception);
+			}
+			else {
+				if(lPaymentData.getBoolean("is_order_level_settlement") == false) {
+					if (!lPaymentData.has("shipment_number")) {
+						SystemException exception = new SystemException("388", new Throwable());
+						exceptionList.addException(exception);
+					}
+					else {
+						if(lPaymentData.getBoolean("is_fulfilment_required")== false){						
+						lShipmentNumber = lPaymentData.getString("shipment_number");
+						Shipment lDbShipment = shipmentService.getShipmentByNumber(lShipmentNumber);
+						if (lDbShipment != null) {
+							lContractNumber = lDbShipment.getOrder_number();
+							if (lDbShipment.getWfStage().equals("ShipmentPaid")) {
+								lResponse.put("ShipmentNumber", lShipmentNumber);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, "Fail");
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Shipment Already Paid");
+								return lResponse;
+							}
+							if (!lPaymentData.getString("contract_number").equals(lContractNumber)) {
+								SystemException exception = new SystemException("407", new Throwable());
+								exceptionList.addException(exception);
+							}
+					}
+				  }
+			    }
+			  }else {
+				  String pContractNumber = lPaymentData.getString("contract_number");
+				  IOrderService lOrderService = new OrderServiceImpl();
+				  Order lDbOrder = lOrderService.getOrder(pContractNumber);
+				 if(lDbOrder.getWfStage().contentEquals("OrderPaid")){
+					 lResponse.put("orderNumber", pContractNumber);
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "Fail");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order is already Paid");
+						return lResponse;
+				  }				  
+			  }
+			}		
+			if (exceptionList.getListException() != null) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put("errors", SystemException.getListException(exceptionList));
+				return lResponse;
+			}
+			JSONObject lPaymentAmount = new JSONObject();
+			if(lPaymentData.has("paid_amount"))
+				lPaymentAmount = lPaymentData.getJSONObject("paid_amount");
+			 String lPaymentDate = lPaymentData.optString("payment_date");
+			// Validation Finish
+			 String plContractNumber = lPaymentData.getString("contract_number");
+			 IOrderService lOrderService = new OrderServiceImpl();
+			  Order lDbOrder = lOrderService.getOrder(plContractNumber);	
+			if(lPaymentData.getBoolean("is_order_level_settlement") == true && lPaymentData.getBoolean("is_fulfilment_required")== false) {
+				JSONObject lAdditionalDetails = null;
+				if(lDbOrder.getAdditionalDetails() !=null) {
+				 lAdditionalDetails = new JSONObject(lDbOrder.getAdditionalDetails());
+				}else {
+					lAdditionalDetails = new JSONObject();
+				}
+				lAdditionalDetails.put("payment_data", lPaymentData);
+				lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
+				List<Consignee> lConsigneeList = lDbOrder.getConsignees();			
+				boolean isOrderPaid = true;
+				for(Consignee lConsignee : lConsigneeList)
+				{
+					List<Shipment> lShipmentList = lConsignee.getShipment();
+					for(Shipment lShipment : lShipmentList)
+					{
+							if(!lShipment.getWfStage().equals("ShipmentPaid") )
+							{
+								isOrderPaid = false;
+							}
+					}
+				}
+				if(isOrderPaid)
+				{
+					lDbOrder.setWfAction("orderPaid");
+				}else {
+					lDbOrder.setWfAction("orderCompleted");
+				}				
+				lResponse = lOrderService.updateAndRoute(lDbOrder);
+				MailNotificationUtility.sendOrderLevelSettelmentEmail(lDbOrder,lPaymentDate,lPaymentAmount.optString("value"));
+			}else if(lPaymentData.getBoolean("is_order_level_settlement") == true && lPaymentData.getBoolean("is_fulfilment_required")== true) {
+				JSONObject lAdditionalDetails = null;
+				if(lDbOrder.getAdditionalDetails() !=null) {
+				 lAdditionalDetails = new JSONObject(lDbOrder.getAdditionalDetails());
+				}else {
+					lAdditionalDetails = new JSONObject();
+				}
+				lAdditionalDetails.put("payment_data", lPaymentData);
+				lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
+				lDbOrder.setWfAction("orderPaid");		
+				lResponse = lOrderService.updateAndRoute(lDbOrder);
+				MailNotificationUtility.sendOrderLevelSettelmentEmail(lDbOrder,lPaymentDate,lPaymentAmount.optString("value"));
+			}else if(lPaymentData.getBoolean("is_order_level_settlement") == false && lPaymentData.getBoolean("is_fulfilment_required")== false){
+				Shipment lDbShipment = shipmentService.getShipmentByNumber(lShipmentNumber);
+				JSONObject lShipmentAdditionalDetails = null;
+				if(lDbShipment.getAdditionalDetails() !=null) {
+					lShipmentAdditionalDetails = new JSONObject(lDbShipment.getAdditionalDetails());
+					}else {
+						lShipmentAdditionalDetails = new JSONObject();
+					}
+				lShipmentAdditionalDetails.put("payment_data", lPaymentData);
+				lDbShipment.setAdditionalDetails(lShipmentAdditionalDetails.toString());
+				lDbShipment.setWfAction("ShipmentPaid");
+				lResponse = shipmentService.updateAndRoute(lDbShipment);
+				MailNotificationUtility.sendInvoiceLevelSettelmentEmail(lDbOrder,lPaymentDate,lPaymentAmount.optString("value"), lDbShipment.getGemInvoiceNo());
+			}
+			lTransactionManager.commit();
+		} catch (Exception e) {
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			LOGGER.fatal("Exception in servicePaymentStatus payment :: ", e);
+		} finally {
+			try {
+				lTransactionManager.rollback();
+			} catch (Exception e) {
+				LOGGER.fatal("Failed to rollback transaction in servicePaymentStatus payment method", e);
+			}
+			if (lConnection != null) {
+				try {
+					lConnection.close();
+					lmDataAccessObject.setConnection(null);
+					lConnection = null;
+				} catch (SQLException e) {
+					LOGGER.fatal("Unable to close connection " + e.getMessage());
+				}
+			}
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving shipment payment  :: lResponse :: " + lResponse);
+		}
+		return lResponse;
+	 }
+
 }

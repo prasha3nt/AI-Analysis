@@ -1771,5 +1771,35 @@ public class OrderService {
         return lResponse.toString();
     }
     /* END changes for E-Invoice functionality - GEMFMT-2301 */
+    @POST
+	@Path("/servicePaymentStatus")
+	public String servicePaymentStatus(String pServicePaymentDetails) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in servicePaymentStatus :: pServicePaymenttDetails :: %s", pServicePaymentDetails);			
+		JSONObject lResponse = new JSONObject();
+		if (pServicePaymentDetails != null) {
+			try {
+				IOrderServiceHelper lOrderServiceHelper =  new OrderServiceHelperImpl();
+				lResponse = lOrderServiceHelper.servicePaymentStatus(pServicePaymentDetails);
+			} catch (SystemException syex) {
+				LOGGER.fatal("SystemException in servicePaymentStatus :: ", syex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+				} catch (JSONException e) {
+					LOGGER.fatal("JSONException in servicePaymentStatus ",e);
+				}
+			} catch (Exception ex) {
+				LOGGER.fatal("Exception in Invoice Payment :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					LOGGER.fatal("JSONException in servicePaymentStatus ",e);
+				}
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving servicePaymentStatus :: lResponse :: %s", lResponse);
+		return lResponse.toString();
+	}
 	
 }

@@ -36,4 +36,6 @@ public class MailEventConstants {
 	//GEMFMT-1708
 	public static final String CAB_ORDER_PLACED_EMAIL_EVENT_ID = "1406";
 	public static final String UBER_AMC_LIMIT_REACHED_EVENT_ID = "1488";
+	public static final String ORDER_LEVEL_SETTELMENT_EVENT_ID = "1532";
+	public static final String INVOICE_LEVEL_SETTELMENT_EVENT_ID = "1533";
 }
