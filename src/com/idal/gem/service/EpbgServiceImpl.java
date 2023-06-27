@@ -2050,20 +2050,23 @@ public class EpbgServiceImpl implements IEpbgService {
 					"otcm.payment_id, otcm.challan_amount, otcm.challan_amount_without_tax, otcm.wfStage, otcm.wfStatus, otcm.wfAction, ");
 			lChallanQuery.append("otcm.stageCaption, otcm.statusCaption, otcm.project, otcm.comments, otcm.createOn, ");
 			lChallanQuery.append(
-					"otcm.lastUpdatedOn, otcm.makerId, otcm.checkerId, otcm.is_amc_applicable, otlm.ledger_id, otlm.contract_number, otlm.contract_amount ");
+					"otcm.lastUpdatedOn, otcm.makerId, otcm.checkerId, otcm.is_amc_applicable, otlm.ledger_id, otlm.contract_number, otlm.contract_amount, otstlm.tds_amount ");
 			lChallanQuery.append("from ot_challan_master otcm ");
 			lChallanQuery.append("inner join ot_ledger_master otlm ");
 			lChallanQuery.append("on otcm.challan_number = otlm.challan_number ");
+			lChallanQuery.append("left join ot_seller_tds_ledger_master otstlm on otlm.challan_number = otstlm.payment_id");
 			lChallanQuery.append("where otcm.challan_number = ?");
 			List<String> lChallanQueryParam = new ArrayList<>();
 			lChallanQueryParam.add(pChallanNumber);
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lChallanQuery.toString(),
 					lChallanQueryParam);
+			BigDecimal lCumulativeTdsAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
 			if (StringUtils.isNotEmpty(lDataList)) {
 				Map<String, ChallanMaster> lMapChallanMaster = new HashMap<>();
 				Map<String, LedgerMaster> lMapLedgerMaster = new HashMap<>();
 				lChallanMaster = new ChallanMaster();
+				LedgerMaster lLedgerMaster = null;
 				for (HashMap<String, Object> lDataMap : lDataList) {
 					String lChallanNumber = lDataMap.get("challan_number").toString();
 					if (lMapChallanMaster.get(lChallanNumber) == null) {
@@ -2114,10 +2117,15 @@ public class EpbgServiceImpl implements IEpbgService {
 							lChallanMaster.setCheckerId(lDataMap.get("checkerId").toString());
 						if (lDataMap.get("is_amc_applicable") != null)
 							lChallanMaster.setIsAmcApplicable(lDataMap.get("is_amc_applicable").toString());
-					} else
+						if (lDataMap.get("tds_amount") != null) {
+							BigDecimal lTdsAmount = new BigDecimal(lDataMap.get("tds_amount").toString());
+							lCumulativeTdsAmount = lCumulativeTdsAmount.add(lTdsAmount);
+						}
+					} else {
 						lChallanMaster = lMapChallanMaster.get(lChallanNumber);
+					}
 
-					LedgerMaster lLedgerMaster = new LedgerMaster();
+					lLedgerMaster = new LedgerMaster();
 					String lLedgerId = lDataMap.get("ledger_id").toString();
 					if (lMapLedgerMaster.get(lLedgerId) == null) {
 						lLedgerMaster.setLedgerId(Integer.parseInt(lLedgerId));
@@ -2129,6 +2137,10 @@ public class EpbgServiceImpl implements IEpbgService {
 						lChallanMaster.addLedgerMaster(lLedgerMaster);
 					}
 				}
+			}
+			
+			if (lChallanMaster != null) {
+				lChallanMaster.setTdsAmount(lCumulativeTdsAmount);
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in fetchChallanFromDB : ", e);
@@ -2347,6 +2359,7 @@ public class EpbgServiceImpl implements IEpbgService {
 		ChallanMaster lChallanMaster = this.fetchChallanFromDB(pChallanNumber);
 		JSONObject lPercentage = new JSONObject();
 		BigDecimal lAmount = lChallanMaster.getChallanAmountWithoutTax();
+		BigDecimal lTdsAmount = lChallanMaster.getTdsAmount();
 		if (lChallanMaster.getWfStage().equals(WorkflowConstants.GEM_CHALLAN_STAGE_CHALLAN_GENERATED) && lChallanMaster
 				.getWfStatus().equals(WorkflowConstants.GEM_CHALLAN_STATUS_WAITING_FOR_SELLER_PAYMENT)) {
 			String lOfferingType = WorkflowConstants.ORDER_OFFERING_TYPE_GOODS;
@@ -2449,7 +2462,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			lPercentage.put("TRANSACTION_IGST", lIGST);
 			lPercentage.put("TRANSACTION_CESS", lCESS);
 		}
-
+		lPercentage.put("TDS_AMOUNT", lTdsAmount);
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getTaxPercentageByChallan : lPercentage : %s", lPercentage);
 
 		return lPercentage;
