@@ -2054,7 +2054,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			lChallanQuery.append("from ot_challan_master otcm ");
 			lChallanQuery.append("inner join ot_ledger_master otlm ");
 			lChallanQuery.append("on otcm.challan_number = otlm.challan_number ");
-			lChallanQuery.append("left join ot_seller_tds_ledger_master otstlm on otlm.challan_number = otstlm.payment_id");
+			lChallanQuery.append("left join ot_seller_tds_ledger_master otstlm on otlm.challan_number = otstlm.payment_id ");
 			lChallanQuery.append("where otcm.challan_number = ?");
 			List<String> lChallanQueryParam = new ArrayList<>();
 			lChallanQueryParam.add(pChallanNumber);
