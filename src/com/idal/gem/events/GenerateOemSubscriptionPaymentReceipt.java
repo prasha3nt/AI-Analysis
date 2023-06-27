@@ -66,9 +66,9 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				final String lPercentageQuery = QueryHelper.getQueryByName("get_oem_payment_recipt_details");
 				final LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				final List<HashMap<String, Object>> lQueryResult = lAccessObject.fetchValues(lPercentageQuery, Collections.singletonList(lPaymentId));
-
-				final String lTransactionDate = lQueryResult.get(0).get("TRANSACTION_DATE").toString();
-				final String lGemReceiptNumber = lQueryResult.get(0).get("INVOICE_NUMBER").toString();
+				final HashMap<String, Object> lResultRow = lQueryResult.get(0);
+				final String lTransactionDate = lResultRow.get("TRANSACTION_DATE").toString();
+				final String lGemReceiptNumber = lResultRow.get("INVOICE_NUMBER").toString();
 				final SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
 				final Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
 
@@ -82,21 +82,22 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				lInvoiceStorePath.append(year).append(lPdfstorepath).append(StringUtils.getDirectoryStructureByDate(lDateTransactionDate));
 
 				final BigDecimal lHundread = new BigDecimal(100);
-				final BigDecimal lPercentageCharge = new BigDecimal(lQueryResult.get(0).get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
-				final BigDecimal lPercentageCGST = new BigDecimal(lQueryResult.get(0).get("PERCENTAGE_CGST").toString()).multiply(lHundread).setScale(2);
-				final BigDecimal lPercentageSGST = new BigDecimal(lQueryResult.get(0).get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2);
-				final BigDecimal lPercentageIGST = new BigDecimal(lQueryResult.get(0).get("PERCENTAGE_IGST").toString()).multiply(lHundread).setScale(2);
-				final BigDecimal lPercentageCESS = new BigDecimal(lQueryResult.get(0).get("PERCENTAGE_CESS").toString()).multiply(lHundread).setScale(2);
-				final BigDecimal lTransactionCharge = new BigDecimal(lQueryResult.get(0).get("AMOUNT_WITHOUT_TAX").toString());
-				final BigDecimal lCGST = new BigDecimal(lQueryResult.get(0).get("CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				final BigDecimal lSGST = new BigDecimal(lQueryResult.get(0).get("SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				final BigDecimal lIGST = new BigDecimal(lQueryResult.get(0).get("IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				final BigDecimal lCESS = new BigDecimal(lQueryResult.get(0).get("CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				final BigDecimal lNetTransactionCharge = new BigDecimal(lQueryResult.get(0).get("AMOUNT").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				final BigDecimal lTdsAmount = new BigDecimal(lQueryResult.get(0).get("tds_amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				final BigDecimal lPercentageCharge = new BigDecimal(lResultRow.get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
+				final BigDecimal lPercentageCGST = new BigDecimal(lResultRow.get("PERCENTAGE_CGST").toString()).multiply(lHundread).setScale(2);
+				final BigDecimal lPercentageSGST = new BigDecimal(lResultRow.get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2);
+				final BigDecimal lPercentageIGST = new BigDecimal(lResultRow.get("PERCENTAGE_IGST").toString()).multiply(lHundread).setScale(2);
+				final BigDecimal lPercentageCESS = new BigDecimal(lResultRow.get("PERCENTAGE_CESS").toString()).multiply(lHundread).setScale(2);
+				final BigDecimal lTransactionCharge = new BigDecimal(lResultRow.get("AMOUNT_WITHOUT_TAX").toString());
+				final BigDecimal lCGST = new BigDecimal(lResultRow.get("CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				final BigDecimal lSGST = new BigDecimal(lResultRow.get("SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				final BigDecimal lIGST = new BigDecimal(lResultRow.get("IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				final BigDecimal lCESS = new BigDecimal(lResultRow.get("CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				final BigDecimal lNetTransactionCharge = new BigDecimal(lResultRow.get("AMOUNT").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				final BigDecimal lTdsAmount = new BigDecimal(lResultRow.get("tds_amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lGrandTotal = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST);
-
-				final String lStrSellerAddress = lQueryResult.get(0).get("SELLER_ADDRESS").toString();
+				String lTanNumber = lResultRow.get("tan_number") != null ? lResultRow.get("tan_number").toString() : "";
+				
+				final String lStrSellerAddress = lResultRow.get("SELLER_ADDRESS").toString();
 				final JSONObject billingAddress = generateBillingAddressJSON(lStrSellerAddress);
 				
 				final JSONObject invoiceTemplateJson = new JSONObject();
@@ -108,16 +109,16 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				 String lAckDate = "";
 				 String lQrCode = "";
 				 String lIsEinvoiceApplicable = "N";
-				 if(lQueryResult.get(0).get("IRN_NO") !=null) {
-				  lIrnNumber = lQueryResult.get(0).get("IRN_NO").toString();
+				 if(lResultRow.get("IRN_NO") !=null) {
+				  lIrnNumber = lResultRow.get("IRN_NO").toString();
 				  lIsEinvoiceApplicable = "Y";
 				 }
-				 if(lQueryResult.get(0).get("ACK_NO") !=null)
-					 lAckNumber = lQueryResult.get(0).get("ACK_NO").toString();
-				 if(lQueryResult.get(0).get("ACK_DATE") !=null)
-					 lAckDate = lQueryResult.get(0).get("ACK_DATE").toString();
-				 if(lQueryResult.get(0).get("SIGNED_QR_CODE") !=null) {
-					 lQrCode = lQueryResult.get(0).get("SIGNED_QR_CODE").toString();
+				 if(lResultRow.get("ACK_NO") !=null)
+					 lAckNumber = lResultRow.get("ACK_NO").toString();
+				 if(lResultRow.get("ACK_DATE") !=null)
+					 lAckDate = lResultRow.get("ACK_DATE").toString();
+				 if(lResultRow.get("SIGNED_QR_CODE") !=null) {
+					 lQrCode = lResultRow.get("SIGNED_QR_CODE").toString();
 					 String lQRCodeFilePathString = null;
 						String lPdfQrstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
 						int lYear = Calendar.getInstance().get(Calendar.YEAR);
@@ -180,6 +181,7 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("ackDate", lAckDate);
 				invoiceTemplateJson.put("grandTotal", lGrandTotal);
 				invoiceTemplateJson.put("is_oem_invoice", Boolean.TRUE.toString());
+				invoiceTemplateJson.put("tan_number", lTanNumber);
 				
 				final Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
