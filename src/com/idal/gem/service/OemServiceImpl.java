@@ -128,23 +128,26 @@ public class OemServiceImpl implements IOemService {
 					lIsTdsCertificateUploaded = !(StringUtils.isNotEmpty(lResultList) && lResultList.get(0) != null);
 					lResponse = this.fetchOemDetailsByArxSellerId(lArxSellerId, lmDataAccessObject);
 					//START Changes for GEMFMT-2118
-					if(!lIsTdsCertificateUploaded)
-					{
+					if (!lIsTdsCertificateUploaded) {
 						final LocalDate currentDate = LocalDate.now();
-						final String lSubsciptionStartDateStr = lResponse.getJSONObject(LiteralConstants.DATA).optString(LiteralConstants.SUBSCRIPTION_START_DATE);
-						if(lSubsciptionStartDateStr != null && !lSubsciptionStartDateStr.isEmpty()) {
+						final String lSubsciptionStartDateStr = lResponse.getJSONObject(LiteralConstants.DATA)
+								.optString(LiteralConstants.SUBSCRIPTION_START_DATE);
+						if (lSubsciptionStartDateStr != null && !lSubsciptionStartDateStr.isEmpty()) {
 							final int indexOfT = lSubsciptionStartDateStr.indexOf("T");
-							final LocalDate lSubsciptionStartDate = LocalDate.parse(lSubsciptionStartDateStr.substring(0, indexOfT));
+							final LocalDate lSubsciptionStartDate = LocalDate
+									.parse(lSubsciptionStartDateStr.substring(0, indexOfT));
 							final int lQuarter = lSubsciptionStartDate.get(IsoFields.QUARTER_OF_YEAR);
-							final Month lMonth = Month.of((lQuarter+1)*3);
+							final Month lMonth = Month.of((lQuarter + 1) * 3);
 							final Month lFirstMonthOfQtr = lMonth.firstMonthOfQuarter();
-							final LocalDate lTdsAlertStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(44);
-							lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(59);
-							
-							if(currentDate.isAfter(lTdsAlertStartDate)) {
+							final LocalDate lTdsAlertStartDate = LocalDate
+									.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(44);
+							lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1)
+									.plusDays(59);
+
+							if (currentDate.isAfter(lTdsAlertStartDate)) {
 								lUploadTdsAlert = true;
 							}
-							if(currentDate.isAfter(lOemSuspensionStartDate)) {
+							if (currentDate.isAfter(lOemSuspensionStartDate)) {
 								lOemSuspensionAlert = true;
 							}
 						}
@@ -643,7 +646,7 @@ public class OemServiceImpl implements IOemService {
 				JSONObject lRequestData = new JSONObject();
 				JSONObject lAddressJson = lRequestedJson.getJSONObject("address");
 				JSONObject lTransactionChargeDetails = this.getTaxPercentageBySubscription(pInputDetails);
-				String lTanNumber = lTransactionChargeDetails.optString("tanNo", null);
+				String lTanNumber = lRequestedJson.optString("tanNo", null);
 				String lClientId = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_ID");
 				String lClientToken = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_TOKEN");
 				String lBankIfscCode = ConfigReader.getProperty("GEM_BANK_ACCOUNT_IFSC");
