@@ -97,7 +97,7 @@ public class WorkflowConstants {
 	public static final String PAYMENT_TYPE_OTHER = "OTHER";
 
 	public static final String CONTENT_TYPE_APPLICATION_JSON = "application/json";
-	public static final String SELLER_PARENT_ID = WorkflowConstants.SELLER_PARENT_ID;
+	public static final String SELLER_PARENT_ID = "SellerOrg";
 	public static final String TYPE_OF_SELLER_ADDRESS_REGISTERED = "Registered";
 	public static final String TYPE_OF_SELLER_ADDRESS_BILLING = "Billing";
 
@@ -593,7 +593,7 @@ public class WorkflowConstants {
 	public static final String VENDOR_GSTIN_STATUS = "vendor_gstin_status";
 	public static final String INVOICE = "invoice";
 	public static final String FMT_SECRET_KEY = "FMT_SECRET_KEY";
-	public static final String INVOICE_TYPE = WorkflowConstants.INVOICE_TYPE;
+	public static final String INVOICE_TYPE = "invoice_type";
 	public static final String GST_UQ_CODE = "gst_uq_code";
 	public static final String JMS_EXCEPTION = "JMS Exception in MessageListenerMDB ";
 	public static final String IS_CACHED = "isCached";

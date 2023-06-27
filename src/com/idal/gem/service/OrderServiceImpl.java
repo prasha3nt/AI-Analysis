@@ -9197,7 +9197,7 @@ public class OrderServiceImpl implements IOrderService {
 					} else {
 						lDeliverySlot.setDisplaySlot(false);
 					}
-					lDeliverySlot.setIsActive(lResultRow.get(LiteralConstants.IS_ACTIVE).toString());
+					lDeliverySlot.setIsActive(lResultRow.get(WorkflowConstants.IS_ACTIVE).toString());
 					lDeliverySlotMap.put(lResultRow.get("id").toString(), lDeliverySlot);
 				}
 			}
