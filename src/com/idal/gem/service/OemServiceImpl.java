@@ -44,6 +44,7 @@ import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOemService;
 import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.tools.AESUtility;
+import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.EncryptionUtility;
@@ -1717,6 +1718,8 @@ public class OemServiceImpl implements IOemService {
 			String lSubscriptionEndDate;
 			String lInvoiceDownloadUrl;
 			String lTdsAmount;
+			String lCompId;
+			String lTanNumber;
 						
 			String lFulfilmentBaseUrl = ConfigReader.getProperty("FulfilmentBaseURL");		
 			
@@ -1790,6 +1793,26 @@ public class OemServiceImpl implements IOemService {
 			if (lResultRow.get("tds_amount") != null) {
 				lTdsAmount = lResultRow.get("tds_amount").toString();
 				lResponseJson.put("tds_amount", lTdsAmount);
+			}
+			if (lResultRow.get("tan_number") != null) {
+				lTdsAmount = lResultRow.get("tan_number").toString();
+				lResponseJson.put("tan_number", lTdsAmount);
+			}
+			JSONObject lArxResponse = ArxUtility.getUserDetailsByArxUserId(lArxSellerId);
+			if (JSONUtility.isSuccessResponse(lArxResponse)) {
+				JSONObject lArxData = lArxResponse.optJSONObject("arx_data");
+				if (lArxData != null) {
+					JSONArray lJsonEntityDetailsArray = lArxData.optJSONArray("entityDetails");
+					if (lJsonEntityDetailsArray != null) {
+						for (int i = 0; i < lJsonEntityDetailsArray.length(); i++) {
+							JSONObject lEntityJson = lJsonEntityDetailsArray.optJSONObject(i);
+							if ("SellerOrg".equals(lEntityJson.optString("parentId"))) {
+								lCompId = lEntityJson.optString("entity");
+								lResponseJson.put("comp_id", lCompId);
+							}
+						}
+					}
+				}
 			}
 			
 			lJsonArray.put(lResponseJson);
