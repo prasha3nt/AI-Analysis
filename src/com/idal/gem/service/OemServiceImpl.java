@@ -144,11 +144,11 @@ public class OemServiceImpl implements IOemService {
 							lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1)
 									.plusDays(59);
 
-							if (currentDate.isAfter(lTdsAlertStartDate)) {
-								lUploadTdsAlert = true;
-							}
 							if (currentDate.isAfter(lOemSuspensionStartDate)) {
 								lOemSuspensionAlert = true;
+							}
+							else if (currentDate.isAfter(lTdsAlertStartDate)) {
+								lUploadTdsAlert = true;
 							}
 						}
 					}
@@ -160,6 +160,7 @@ public class OemServiceImpl implements IOemService {
 				lResponse = lValidatedJson;
 			}
 			lResponse.put("prevoius_tds_certificate_uploaded", lIsTdsCertificateUploaded);
+			lResponse.getJSONObject(LiteralConstants.DATA).put("isOemDataFetched", true);
 			lResponse.getJSONObject(LiteralConstants.DATA).put("upload_tds_alert", lUploadTdsAlert);
 			lResponse.getJSONObject(LiteralConstants.DATA).put("oem_suspension_alert", lOemSuspensionAlert);
 			if(lOemSuspensionStartDate != null)
