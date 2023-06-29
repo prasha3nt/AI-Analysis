@@ -1194,8 +1194,8 @@ public class OemServiceImpl implements IOemService {
 					lOemSubscriptionDetails.setPaymentId(lBillNumber);
 					lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmountPaid));
 					this.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
-					//Changes for GEMFMT-2118 START
 					this.insertOemEinvoiceData(lOemSubscriptionDetails);
+					//Changes for GEMFMT-2118 START
 					final String lSelectInvoiceNum = QueryHelper.getQueryByName("tds_applicable_on_invoice_check");
 					final List<String> lInputParam = new ArrayList<>();
 					lInputParam.add(lOrderId);
