@@ -32,12 +32,14 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.interfaces.IOemService;
 import com.idal.gem.service.OemServiceImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
@@ -279,7 +281,18 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 						lOemSubscriptionDetails.setWfAction("paymentSuccessful");
 						lIOemService.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
 						lIOemService.insertOemEinvoiceData(lOemSubscriptionDetails);
-
+						/*START changes for GEMFMT-2118 */
+						final boolean lIsTdsApplicableOnInvoice;
+						final String lSelectInvoiceNum = QueryHelper.getQueryByName("tds_applicable_on_invoice_check");
+						final List<String> lInputParam = new ArrayList<>();
+						lInputParam.add(lOrderId);
+						lInputParam.add(LiteralConstants.SUCCESS);
+						final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+						final List<HashMap<String, Object>> lResultList = lmDataAccessObject.fetchValues(lSelectInvoiceNum,
+								lInputParam);
+						lIsTdsApplicableOnInvoice = (StringUtils.isNotEmpty(lResultList) && lResultList.get(0) != null);
+						lMailDetailJson.put("is_tds_applicable_on_invoice", lIsTdsApplicableOnInvoice);
+						/*END changes for GEMFMT-2118 */
 						MailNotificationUtility.oemSubscriptionPaymentStatusNotification(lMailDetailJson, lOrderStatus,
 								"OEM-Subscription-Payment");
 					} else if (lOrderStatus.equalsIgnoreCase("Failure")) {
