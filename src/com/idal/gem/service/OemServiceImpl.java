@@ -44,6 +44,7 @@ import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOemService;
 import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.tools.AESUtility;
+import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.EncryptionUtility;
@@ -144,11 +145,11 @@ public class OemServiceImpl implements IOemService {
 							lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1)
 									.plusDays(59);
 
-							if (currentDate.isAfter(lTdsAlertStartDate)) {
-								lUploadTdsAlert = true;
-							}
 							if (currentDate.isAfter(lOemSuspensionStartDate)) {
 								lOemSuspensionAlert = true;
+							}
+							else if (currentDate.isAfter(lTdsAlertStartDate)) {
+								lUploadTdsAlert = true;
 							}
 						}
 					}
@@ -160,6 +161,7 @@ public class OemServiceImpl implements IOemService {
 				lResponse = lValidatedJson;
 			}
 			lResponse.put("prevoius_tds_certificate_uploaded", lIsTdsCertificateUploaded);
+			lResponse.getJSONObject(LiteralConstants.DATA).put("isOemDataFetched", true);
 			lResponse.getJSONObject(LiteralConstants.DATA).put("upload_tds_alert", lUploadTdsAlert);
 			lResponse.getJSONObject(LiteralConstants.DATA).put("oem_suspension_alert", lOemSuspensionAlert);
 			if(lOemSuspensionStartDate != null)
@@ -1192,8 +1194,8 @@ public class OemServiceImpl implements IOemService {
 					lOemSubscriptionDetails.setPaymentId(lBillNumber);
 					lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmountPaid));
 					this.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
-					//Changes for GEMFMT-2118 START
 					this.insertOemEinvoiceData(lOemSubscriptionDetails);
+					//Changes for GEMFMT-2118 START
 					final String lSelectInvoiceNum = QueryHelper.getQueryByName("tds_applicable_on_invoice_check");
 					final List<String> lInputParam = new ArrayList<>();
 					lInputParam.add(lOrderId);
@@ -1716,6 +1718,8 @@ public class OemServiceImpl implements IOemService {
 			String lSubscriptionEndDate;
 			String lInvoiceDownloadUrl;
 			String lTdsAmount;
+			String lCompId;
+			String lTanNumber;
 						
 			String lFulfilmentBaseUrl = ConfigReader.getProperty("FulfilmentBaseURL");		
 			
@@ -1789,6 +1793,26 @@ public class OemServiceImpl implements IOemService {
 			if (lResultRow.get("tds_amount") != null) {
 				lTdsAmount = lResultRow.get("tds_amount").toString();
 				lResponseJson.put("tds_amount", lTdsAmount);
+			}
+			if (lResultRow.get("tan_number") != null) {
+				lTanNumber = lResultRow.get("tan_number").toString();
+				lResponseJson.put("tan_number", lTanNumber);
+			}
+			JSONObject lArxResponse = ArxUtility.getUserDetailsByArxUserId(lArxSellerId);
+			if (JSONUtility.isSuccessResponse(lArxResponse)) {
+				JSONObject lArxData = lArxResponse.optJSONObject("arx_data");
+				if (lArxData != null) {
+					JSONArray lJsonEntityDetailsArray = lArxData.optJSONArray("entityDetails");
+					if (lJsonEntityDetailsArray != null) {
+						for (int i = 0; i < lJsonEntityDetailsArray.length(); i++) {
+							JSONObject lEntityJson = lJsonEntityDetailsArray.optJSONObject(i);
+							if ("SellerOrg".equals(lEntityJson.optString("parentId"))) {
+								lCompId = lEntityJson.optString("entity");
+								lResponseJson.put("comp_id", lCompId);
+							}
+						}
+					}
+				}
 			}
 			
 			lJsonArray.put(lResponseJson);
