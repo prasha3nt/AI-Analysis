@@ -2061,7 +2061,6 @@ public class EpbgServiceImpl implements IEpbgService {
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lChallanQuery.toString(),
 					lChallanQueryParam);
-			BigDecimal lCumulativeTdsAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
 			if (StringUtils.isNotEmpty(lDataList)) {
 				Map<String, ChallanMaster> lMapChallanMaster = new HashMap<>();
 				Map<String, LedgerMaster> lMapLedgerMaster = new HashMap<>();
@@ -2117,10 +2116,6 @@ public class EpbgServiceImpl implements IEpbgService {
 							lChallanMaster.setCheckerId(lDataMap.get("checkerId").toString());
 						if (lDataMap.get("is_amc_applicable") != null)
 							lChallanMaster.setIsAmcApplicable(lDataMap.get("is_amc_applicable").toString());
-						if (lDataMap.get("tds_amount") != null) {
-							BigDecimal lTdsAmount = new BigDecimal(lDataMap.get("tds_amount").toString());
-							lCumulativeTdsAmount = lCumulativeTdsAmount.add(lTdsAmount);
-						}
 					} else {
 						lChallanMaster = lMapChallanMaster.get(lChallanNumber);
 					}
@@ -2140,7 +2135,9 @@ public class EpbgServiceImpl implements IEpbgService {
 			}
 			
 			if (lChallanMaster != null) {
-				lChallanMaster.setTdsAmount(lCumulativeTdsAmount);
+				BigDecimal lTdsPercentage = new BigDecimal(ConfigReader.getProperty("TDS_PERCENTAGE"));
+				BigDecimal lTdsAmount = lChallanMaster.getChallanAmountWithoutTax().multiply(lTdsPercentage);
+				lChallanMaster.setTdsAmount(lTdsAmount);
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in fetchChallanFromDB : ", e);
