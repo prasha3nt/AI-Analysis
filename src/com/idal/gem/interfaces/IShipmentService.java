@@ -110,5 +110,7 @@ public interface IShipmentService {
 	public JSONObject getPendingCracOrders(String pRequest) throws ParseException;
 	// GEMFMT-2432 ends
 
+	public JSONObject pushEbillStatus(String pRequest) throws JSONException;
+
 
 }
