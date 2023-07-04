@@ -5236,14 +5236,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 						String lShipmentNumber = pGemInvoiceNo.replace("GEM-", "").trim();
 						Shipment lDBShipment = this.getShipmentByNumber(lShipmentNumber);
 						if (lDBShipment != null) {
-							JSONObject lAdditionalDetails = null;
-							if (StringUtils.isEmpty(lDBShipment.getAdditionalDetails())) {
-								lAdditionalDetails = new JSONObject();
-								lAdditionalDetails.put("pfms_status", pPaymentStatus);
-							} else {
-								lAdditionalDetails = new JSONObject(lDBShipment.getAdditionalDetails());
-								lAdditionalDetails.put("pfms_status", pPaymentStatus);
-							}
+							JSONObject lAdditionalDetails = StringUtils.isEmpty(lDBShipment.getAdditionalDetails()) ?
+									 new JSONObject(): new JSONObject(lDBShipment.getAdditionalDetails());
+									 lAdditionalDetails.put("pfms_status", pPaymentStatus);
 							lDBShipment.setAdditionalDetails(lAdditionalDetails.toString());
 							lResponse = this.updateShipment(lDBShipment);
 						} else {
