@@ -261,7 +261,10 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 				lMailDetailJson.put("oem_subscription_details_id", lOrderId);
 				lMailDetailJson.put("reference_number", lBankReferenceId);
 				lMailDetailJson.put("gem_reference_number", lBillNumber);
-				lMailDetailJson.put("payment_date", pRequest.getString("transaction_date"));
+				lMailDetailJson.put("payment_date",
+						StringUtils.isNotBlank(pRequest.getString("transaction_date"))
+								? pRequest.getString("transaction_date")
+								: StringUtils.getDateAsString(new Date()));
 				lMailDetailJson.put("amount_in_inr", lAmount);
 
 				if (this.checkAuthenticationToken(lJsonResponse)) {
