@@ -940,4 +940,25 @@ public class ShipmentService {
 		return lResponse.toString();
 	}
 	//GEMFMT-2432 ends
+	
+	@POST
+	@Path("/pushEbillStatus")
+	public String pushEbillStatus(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in pushEbillStatus with value %s", pRequest);
+		JSONObject lResponse = new JSONObject();
+		try {
+			IShipmentService lShipmentService = new ShipmentServiceImpl();
+			lResponse = lShipmentService.pushEbillStatus(pRequest);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in pushEbillStatus : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in pushEbillStatus : ", e1);
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving pushEbillStatus with response %s", lResponse.toString());
+		return lResponse.toString();
+	}
 }
