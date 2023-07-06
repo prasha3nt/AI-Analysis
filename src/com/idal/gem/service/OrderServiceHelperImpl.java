@@ -1820,4 +1820,34 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		LoggerUtility.printDebugLog(LOGGER, "Exit in orderTransactionStatus lResponse : %s", lResponse);
 		return lResponse;
 	}
+
+	@Override
+	public JSONObject initiatedPartialCancellation(String pRequest) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in initiatedPartialCancellation : %s", pRequest);
+
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lJsonObject = new JSONObject(pRequest);
+			        
+			        String lAuthToken = ConfigReader.getProperty("FMT_PAYMENT_AUTH_TOKEN");
+					String lContract_number = lJsonObject.getString("contract_number");
+					String lcancellation_reason = lJsonObject.getString("cancellation_reason");
+					String lIncident_id = lJsonObject.getString("incident_id");
+					String lIs_partial_cancellation = lJsonObject.getString("is_partial_cancellation");
+					
+					if (StringUtils.isNotBlank(lContract_number) && StringUtils.isNotBlank(lcancellation_reason)) {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						
+					} else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+								"contract number or cancellation reason not found");
+					}
+		} catch (Exception e) {
+			LOGGER.fatal("Excpetion in initiatedPartialCancellation : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+		return lResponse;
+	}
 }

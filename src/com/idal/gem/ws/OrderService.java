@@ -1680,4 +1680,26 @@ public String orderTransactionStatus(String pContractNumber) {
 	return lResponse.toString();
 }
 
+@POST
+@Path("/initiatedPartialCancellation")
+public String initiatedPartialCancellation(String pRequest) {
+	LoggerUtility.printDebugLog(LOGGER, "Entering in initiatedPartialCancellation :: pRequest :: %s", pRequest);			
+	JSONObject lResponse = new JSONObject();
+	if (pRequest != null) {
+		try {
+			IOrderServiceHelper lOrderServiceHelper =  new OrderServiceHelperImpl();
+			lResponse = lOrderServiceHelper.initiatedPartialCancellation(pRequest);
+		} catch (Exception ex) {
+			LOGGER.fatal("Exception in initiatedPartialCancellation :: ", ex);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+			} catch (JSONException e) {
+				LOGGER.fatal("JSONException in initiatedPartialCancellation ",e);
+			}
+		}
+	}
+	LoggerUtility.printDebugLog(LOGGER, "leaving orderTransactionStatus :: lResponse :: %s", lResponse);
+	return lResponse.toString();
+}
 }

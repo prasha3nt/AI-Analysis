@@ -2623,6 +2623,13 @@ public class OrderServiceImpl implements IOrderService {
 								lShipment.setInvoiceStatus("Rejected");
 						}
 					}
+					/*START GEMFMT-2720*/
+					if(!lShipment.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMSHIPMENT_STAGE_SHIPMENTDELIVERED)
+							&& !lShipment.getParentShipmentNumber().equals("-1") && lOrder.isPartialOrderEligible()){
+						lOrder.setPartialOrderEligible(false);
+					}
+					
+					/*END GEMFMT-2720*/
 				} else {
 					lShipment = lShipments.get(shipmentNumber);
 				}
