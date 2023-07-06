@@ -962,7 +962,7 @@
 	</query>
 	<query name="tds_document_upload_check_for_oem">
 	<![CDATA[
-		SELECT a.invoice_number FROM oem_payment_transaction a JOIN oem_subscription_details b WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND a.tds_certificate_document_path IS NULL AND a.BUYER_ID = ? AND a.TRANSACTION_STATUS = ? AND a.tds_amount <> 0 AND b.isActive=? LIMIT 1;
+		SELECT a.invoice_number FROM oem_payment_transaction a JOIN oem_subscription_details b WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND a.tds_certificate_document_path IS NULL AND a.BUYER_ID = ? AND a.TRANSACTION_STATUS = ? AND a.tds_amount <> 0 AND a.tan_number IS NOT NULL AND b.isActive=? LIMIT 1;
 	]]>
 	</query>
 	<query name="insert_oem_einvoice">
