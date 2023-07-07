@@ -7202,8 +7202,7 @@ public class OrderServiceImpl implements IOrderService {
 							return lResponse;
 						}
 					}
-				}
-				if (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == -1) {
+				} if (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == -1) {
 					// ------------------Case1
 					if (lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
 							&& (lDbOrder.getWfStatus()
@@ -9577,5 +9576,107 @@ public class OrderServiceImpl implements IOrderService {
 			LOGGER.debug("leaving UpdateAndRouteOrder :: response :: " + response);
 		}
 		return response;
+	}
+	
+	@Override
+	public JSONObject initiatedPartialCancellation(String pRequest) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in initiatedPartialCancellation : %s", pRequest);
+
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lJsonObject = new JSONObject(pRequest);
+
+			String lAuthToken = ConfigReader.getProperty("FMT_PAYMENT_AUTH_TOKEN");
+			String lContract_number = lJsonObject.getString("contract_number");
+			String lcancellation_reason = lJsonObject.getString("cancellation_reason");
+			String lIncident_id = lJsonObject.getString("incident_id");
+			String lIs_partial_cancellation = lJsonObject.getString("is_partial_cancellation");
+
+			if (StringUtils.isNotBlank(lContract_number) && StringUtils.isNotBlank(lcancellation_reason)) {
+				Order lDbOrder = getOrder(lContract_number);
+				if (lDbOrder == null) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order not found invalid order number");
+				} else {
+					lDbOrder.setWfAction(WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE);
+					updateAndRoute(lDbOrder);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				}
+				
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "contract number or cancellation reason not found");
+			}
+		} catch (Exception e) {
+			LOGGER.fatal("Excpetion in initiatedPartialCancellation : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+		return lResponse;
+	}
+
+	@Override
+	public JSONObject responcePartialCancellationByBuyer(String pRequest) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in responcePartialCancellationByBuyer : %s", pRequest);
+
+		JSONObject lResponse = new JSONObject();
+		try {
+			Order lDbOrder = null;
+			JSONObject lJsonObject = new JSONObject(pRequest);
+			if (lJsonObject.has(WorkflowConstants.DB_CONTRACT_NUMBER)
+					&& !lJsonObject.isNull(WorkflowConstants.DB_CONTRACT_NUMBER)) {
+				String lContract_number = lJsonObject.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
+				lDbOrder = getOrder(lContract_number);
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order number not found");
+				return lResponse;
+			}
+
+			if (lDbOrder == null) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order not found invalid order number");
+			} else {
+				if (lJsonObject.has("rejection_remarks")
+						&& lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS)
+						&& lDbOrder.getWfStatus()
+								.equalsIgnoreCase(WorkflowConstants.WFSTATUS_WAITING_FOR_PARTIAL_CLOSURE)) {
+					String lRejection_remarks = lJsonObject.getString("rejection_remarks");
+					if (lJsonObject.has("cancellation_response") && !lJsonObject.isNull("cancellation_response")
+							&& lRejection_remarks != null && StringUtils.isNotBlank(lRejection_remarks)) {
+						String lCancellation_response = lJsonObject.getString("cancellation_response");
+						JSONObject lAdditionalDetails = StringUtils.isEmpty(lDbOrder.getAdditionalDetails())
+								? new JSONObject()
+								: new JSONObject(lDbOrder.getAdditionalDetails());
+						lAdditionalDetails.put("buyer_rejection_remarks", lRejection_remarks);
+						if (lCancellation_response.equalsIgnoreCase("rejected")) {
+							lDbOrder.setWfAction(WorkflowConstants.WFACTION_FULFILMENT_IN_PROGRESS);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Request successfully Rejected By Buyer");
+						} else if (lCancellation_response.equalsIgnoreCase("accepted")) {
+							lDbOrder.setWfAction(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Request successfully Accepted By Buyer");
+						}
+						lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
+						updateAndRoute(lDbOrder);
+						lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					} else {
+						lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid paylod");
+					}
+				} else {
+					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+							"Buyer is not allowed to cancel the order in this stage.");
+				}
+			}
+		} catch (Exception e) {
+			LOGGER.fatal("Excpetion in responcePartialCancellationByBuyer : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+		return lResponse;
 	}
 }
