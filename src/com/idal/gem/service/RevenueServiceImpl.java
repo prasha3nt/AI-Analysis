@@ -998,10 +998,17 @@ public class RevenueServiceImpl implements IRevenueService {
 	}
 	
 	@Override
-	public Map<String,BigDecimal> cumulativeTransactionAndTdsCharges(final String pPanNumber, final String pFinancialYear) throws SystemException {
+	public Map<String,BigDecimal> cumulativeTransactionAndTdsCharges(final String pPanNumber, final String pFinancialYear, final boolean pIsBidEpbgEnable) throws SystemException {
 		final Map<String,BigDecimal> lResult = new HashMap<>();
+		final String lQuery;
 		try {
-			final String lQuery = QueryHelper.getQueryByName("select_tc_tds_cumulation");
+			/* START: Changes for GEMFMT-2732 */
+			if(pIsBidEpbgEnable) {
+				lQuery = QueryHelper.getQueryByName("select_epbg_tc_tds_cumulation");
+			} else {
+				lQuery = QueryHelper.getQueryByName("select_tc_tds_cumulation");
+			}
+			/* END: Changes for GEMFMT-2732 */
 			final List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(pPanNumber);
 			String[] lFinancialYearDate = pFinancialYear.split("#");

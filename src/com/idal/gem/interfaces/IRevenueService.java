@@ -57,7 +57,7 @@ public interface IRevenueService {
 
 	public boolean isTdsUploadPending(String pOrganizationId) throws Exception;
 	
-	public Map<String, BigDecimal> cumulativeTransactionAndTdsCharges(String pPanNumber, String pFinancialYear)
+	public Map<String, BigDecimal> cumulativeTransactionAndTdsCharges(String pPanNumber, String pFinancialYear, boolean pIsBidEpbgEnable)
 			throws SystemException;
 
 	public boolean isCabOrderAutoAcceptedTc(Order pOrder);
