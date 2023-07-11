@@ -776,7 +776,7 @@
 	</query>
 	<query name="select_tc_tds_cumulation">
 	<![CDATA[
-		SELECT SUM(a.AMOUNT_WITHOUT_TAX) as tc_amount, SUM(a.tds_amount) as tds_amount FROM order_payment_transaction a inner join `order` b on b.contract_number = a.contract_number 
+		SELECT SUM(a.base_tc_amount) as tc_amount, SUM(a.tds_amount) as tds_amount FROM ot_seller_tds_ledger_master a inner join `order` b on b.contract_number = a.reference_number 
 		WHERE b.pan_number = ? AND b.createOn >= ? and b.createOn <= ? and a.TRANSACTION_STATUS = ?
 	]]>
 	</query>
@@ -1170,12 +1170,6 @@
 	<query name="select_orders_pending_payment">
 	<![CDATA[
 		SELECT contract_number , wfStatus FROM `order` WHERE createOn >= ? AND  createOn < ? AND wfStatus = ?;
-	]]>
-	</query>
-	<query name="select_epbg_tc_tds_cumulation">
-	<![CDATA[
-		SELECT SUM(a.base_tc_amount) as tc_amount, SUM(a.tds_amount) as tds_amount FROM ot_seller_tds_ledger_master a inner join `order` b on b.contract_number = a.reference_number 
-		WHERE b.pan_number = ? AND b.createOn >= ? and b.createOn <= ? and a.TRANSACTION_STATUS = ?
 	]]>
 	</query>
 	</queries>

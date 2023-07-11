@@ -6410,14 +6410,9 @@ public class OrderServiceImpl implements IOrderService {
 			lPercentage.put("is_tds_applicable", false);
 		}
 		String lFinancialYearWithDate = DateUtility.getFinancialYearFromDateWithDate(lOrder.getCreateOn());
-		/* START changes for GEMFMT-2732 */
-		boolean lIsBidEpbgEnable = false;
-		if(!lOrder.getIsBidEpbgEnable().equalsIgnoreCase("No")) {
-			lIsBidEpbgEnable = true;
-		} 
 		Map<String, BigDecimal> lTdsAndTransactionChargeCumulation = lIRevenueService
-				.cumulativeTransactionAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYearWithDate, lIsBidEpbgEnable);
-		/* END changes for GEMFMT-2732 */
+				.cumulativeTransactionAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYearWithDate);
+
 		lPercentage.put("cumulative_tds_amount",
 				lTdsAndTransactionChargeCumulation.get("tds_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
 		lPercentage.put("cumulative_tc_amount",
