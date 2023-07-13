@@ -6111,7 +6111,7 @@ public class OrderServiceImpl implements IOrderService {
 		return lResponse;
 	}
 
-	public JSONObject updateOrderPaymentStatus(JSONObject lJsonResponseData) {
+	public JSONObject updateOrderPaymentStatus(String pOrderPaymentDetails) {
 		JSONObject lResponse = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
@@ -6119,8 +6119,8 @@ public class OrderServiceImpl implements IOrderService {
 		boolean isTransactionRolledBack = false;
 		try {
 			lTransactionManager.begin();
-			if (LOGGER.isDebugEnabled())
-				LOGGER.debug("OrderTransactionResponse-" + lJsonResponseData.toString());
+			JSONObject lJsonResponseData = new JSONObject(pOrderPaymentDetails);
+			LoggerUtility.printDebugLog(LOGGER, "OrderTransactionResponse- %s", lJsonResponseData.toString());
 			String lResponseCode = "";
 			String lResponseStatus = "";
 			String lResponseMessage = "";

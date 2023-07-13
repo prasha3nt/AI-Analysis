@@ -1801,5 +1801,49 @@ public class OrderService {
 		LoggerUtility.printDebugLog(LOGGER, "leaving servicePaymentStatus :: lResponse :: %s", lResponse);
 		return lResponse.toString();
 	}
+    
+    @POST
+	@Path("/getOrderJson")
+	public String getOrderJson(String pOrderDetails) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getOrderJson with value: %s", pOrderDetails);
+		JSONObject lResponse = new JSONObject();
+        try {
+            IOrderService lOrderService = new OrderServiceImpl();
+            lResponse = lOrderService.getOrderJson(pOrderDetails);
+        } catch (Exception e) {
+            LOGGER.fatal("Exception in OrderService:fetchStateCode : ", e);
+            try {
+                lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+                lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+            } catch (JSONException e1) {
+                LOGGER.fatal("JSONException in OrderService:fetchStateCode : ", e1);
+            }
+        }
+        LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService:fetchStateCode with response : %s", lResponse.toString());
+        return lResponse.toString();
+	}
+    
+    @POST
+	@Path("/updateOrderPaymentStatus")
+	public String updateOrderPaymentStatus(String pOrderPaymentDetails) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateOrderPaymentStatus with value: %s", pOrderPaymentDetails);
+		JSONObject lResponse = new JSONObject();
+		try {
+			IOrderService lOrderService = new OrderServiceImpl();
+			lResponse = lOrderService.updateOrderPaymentStatus(pOrderPaymentDetails);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in OrderService:fetchStateCode : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in OrderService:fetchStateCode : ", e1);
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving OrderService:updateOrderPaymentStatus with response : %s",
+				lResponse.toString());
+		return lResponse.toString();
+	}
+    
 	
 }
