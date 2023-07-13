@@ -494,6 +494,14 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 										WorkflowConstants.SUCCESS);
 							}
+							else if(lEntityEnvJson != null && lEntityEnvJson.has("registration_type") && 
+									StringUtils.isNotBlank(lEntityEnvJson.getString("registration_type"))
+									&& (lEntityEnvJson.getString("registration_type").equalsIgnoreCase("weaver") || lEntityEnvJson.getString("registration_type").equalsIgnoreCase("artisan"))) {
+								lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+										WorkflowConstants.SUCCESS);
+							}	
 							else if((lEntityEnvJson != null && lEntityEnvJson.has("is_msme_verified") && StringUtils.isNotBlank(lEntityEnvJson.getString("is_msme_verified"))
 									&& lEntityEnvJson.getString("is_msme_verified").equalsIgnoreCase("Yes")) && (lEntityEnvJson.has("msme_verification_details"))) {
 								String lStringMsmeVerificationDetails=lEntityEnvJson.getString("msme_verification_details");
@@ -516,18 +524,14 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 								}
-							}
-							else if(lEntityEnvJson != null && lEntityEnvJson.has("registration_type") && 
-									StringUtils.isNotBlank(lEntityEnvJson.getString("registration_type"))
-									&& (lEntityEnvJson.getString("registration_type").equalsIgnoreCase("weaver") || lEntityEnvJson.getString("registration_type").equalsIgnoreCase("artisan"))) {
-								lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
+							} else {
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										WorkflowConstants.SUCCESS);
-							}							
-							else if (lEntityEnvJson.has("ASSESSMENT_DETAIL")
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+							}
+							if (lEntityEnvJson.has("ASSESSMENT_DETAIL")
 									&& lEntityEnvJson.get("ASSESSMENT_DETAIL") != null
-									&& StringUtils.isNotBlank(lEntityEnvJson.getString("ASSESSMENT_DETAIL"))) {
+									&& StringUtils.isNotBlank(lEntityEnvJson.getString("ASSESSMENT_DETAIL")) 
+									&& !lResponse.has("threshold_limit")) {
 								JSONArray lAssessmentDetailJsonArray = new JSONArray(
 										lEntityEnvJson.getString("ASSESSMENT_DETAIL"));
 								for (int j = 0; j < lAssessmentDetailJsonArray.length(); j++) {
@@ -553,15 +557,9 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 													lAssessmentDetailJson.getString("salesGrossReceiptsOFBusiness"));
 											lResponse.put("seller_turnover", lSellerTurnOver.toString());
 											lResponse.put("assessment_year", lAssessmentYear);
-											lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-											lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-													WorkflowConstants.SUCCESS);
 										}
 									}
 								}
-							} else {
-								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 							}
 							break;
 						} else {
