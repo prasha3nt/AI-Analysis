@@ -1371,7 +1371,7 @@ public class OrderServiceImpl implements IOrderService {
 		String columnName = "";
         String operator = "";
         String columnValue = "";
-		List < Order > lOrderList;
+        List < Order > lOrderList = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		OrderServiceHelperImpl orderServiceHelperImpl = new OrderServiceHelperImpl();
 		if (pOrderDetails != null) {
@@ -1500,11 +1500,13 @@ public class OrderServiceImpl implements IOrderService {
 		               // List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lbuyerCountQuery.toString());
 		            	List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lbuyerCountQuery.toString());
 		                totalNoOfRecords = noOfContractRecord.size();
+		                if (totalNoOfRecords > 0) {
 		                int noOfRecord = inputObj.getInt("start") + 10;
 		                if (noOfRecord > totalNoOfRecords)
 		                    noOfRecord = totalNoOfRecords;
 		                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord); 
 		                recordString = subCont.toString().replace("[", "(").replace("]", ")");
+		                }
 		            } catch (IndexOutOfBoundsException e) {
 		                LOGGER.fatal("IndexOutOfBoundException in getOrder ::", e);
 		            } catch (IllegalArgumentException e) {
@@ -1523,12 +1525,13 @@ public class OrderServiceImpl implements IOrderService {
 		            try {
 		                List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lOrderCountQuery.toString());
 		                totalNoOfRecords = noOfContractRecord.size();
+		                if (totalNoOfRecords > 0) {
 		                int noOfRecord = inputObj.getInt("start") + 10;
 		                if (noOfRecord > totalNoOfRecords)
 		                    noOfRecord = totalNoOfRecords;
 		                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord);
 		                recordString = subCont.toString().replace("[", "(").replace("]", ")");
-		               
+		                }
 		            } catch (IndexOutOfBoundsException e) {
 		                LOGGER.fatal("IndexOutOfBoundException in getOrder ::", e);
 		            } catch (IllegalArgumentException e) {
@@ -1546,10 +1549,10 @@ public class OrderServiceImpl implements IOrderService {
 		        }
 		        orderQuery.append("contract_number IN ");
 		        orderQuery.append(recordString);
-		        orderQuery.append(" GROUP BY confirmed_at");
-		        orderQuery.append(" ORDER BY confirmed_at ");
-		        orderQuery.append(orderByDesc);
-		        lOrderList = fetchOrdersfromDB(start, noOfRec, orderQuery.toString());
+		        if (totalNoOfRecords > 0) {
+					StringBuilder lSortQuery = new StringBuilder(" ORDER BY confirmed_at ").append(orderByDesc);
+					lOrderList = fetchOrdersfromDB(start, noOfRec, orderQuery.toString(), lSortQuery);
+				}
 		        if (lOrderList != null) {
 		            Type listType = new TypeToken < List < Order >> () {}.getType();
 		            GsonBuilder gsonBuilder = new GsonBuilder();
@@ -2851,12 +2854,10 @@ public class OrderServiceImpl implements IOrderService {
 		return lOrder;
 	}
 
-	private List<Order> fetchOrdersfromDB(String pStartNumber, String pNoOfRecords, String pOrderQuery)
+	private List<Order> fetchOrdersfromDB(String pStartNumber, String pNoOfRecords, String pOrderQuery, StringBuilder pSortQuery)
 			throws SystemException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in fetchOrdersfromDB :: startNumber :: " + pStartNumber + " :: noOfRecords ::"
-					+ pNoOfRecords);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in fetchOrdersfromDB :: startNumber : %s :: noOfRecords : %s", pStartNumber, pNoOfRecords);
+		
 		Connection lConnection = null;
 		PreparedStatement lPreparedStatement = null;
 		ResultSet lResultSet = null;
@@ -2867,19 +2868,17 @@ public class OrderServiceImpl implements IOrderService {
 		try {
 			lStrBuilderQuery.append("select  A.*,B.*,C.*,D.*,A.additional_details as order_additional_details,A.start_date as order_start_date, A.end_date as order_end_date,A.totalValue as orderTotalValue,A.offering_type as orderOfferingType,B.offering_type as itemOfferingType,"
 							+ "A.version as order_version,B.version as order_item_version,A.totalCurrency as orderTotalCurrency,B.totalValue as itemTotalValue,B.totalCurrency as itemTotalCurrency,"
-							+ "B.quantity as itemQuantity,(select count(*) as total_no_consignee from consignee where contract_number=A.contract_number) as total_no_consignee,A.order_source as order_source"
+							+ "B.quantity as itemQuantity,(select count(*) as total_no_consignee from consignee where contract_number=A.contract_number) as total_no_consignee"
 							+ " from (" + pOrderQuery + " ) A ");
 			lStrBuilderQuery.append("INNER JOIN orderItem B ON A.contract_number = B.contract_number ");
 			lStrBuilderQuery.append("INNER JOIN buyer C ON A.contract_number = C.contract_number ");
 			lStrBuilderQuery.append("INNER JOIN seller D ON A.contract_number = D.contract_number ");
-//			lStrBuilderQuery.append("INNER JOIN (select contract_number ,count(*) as total_no_consignee from consignee group by contract_number) E ON E.contract_number = A.contract_number");
-//			lStrBuilderQuery.append(" ORDER BY A.confirmed_at DESC");
-			if(LOGGER.isDebugEnabled())
-				LOGGER.debug("GetOrders Final Query" + lStrBuilderQuery.toString());
+			lStrBuilderQuery.append(pSortQuery);
+			
+			LoggerUtility.printDebugLog(LOGGER, "Entering in fetchOrdersfromDB :: GetOrders Final Query : %s", lStrBuilderQuery.toString());
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lPreparedStatement = lConnection.prepareStatement(lStrBuilderQuery.toString());
 			
-			//stmt.setInt(1, pOrderId);
 			lResultSet = lPreparedStatement.executeQuery();
 			while (lResultSet.next()) {
 				Order lOrder = new Order();
@@ -5747,7 +5746,12 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionAmount,
 					lOrder.getPanNumber(), false, null, lFinancialYear, false);
 			lPercentage.put("is_tds_applicable", lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1"));
-			lPercentage.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+			/* START changes for GEMFMT-2705 */
+			if(!lPercentage.has("TDS_AMOUNT")) {
+				lPercentage.put("TDS_AMOUNT",
+						lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+			}
+			/* END changes for GEMFMT-2705 */
 			lPercentage.put("is_threshold_transaction", lSellerTdsLedgerMaster.getIsThresholdTransaction());
 			
 			if (lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1")
@@ -5757,15 +5761,22 @@ public class OrderServiceImpl implements IOrderService {
 						.subtract(lSellerTdsLedgerMaster.getTdsAmount()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lPercentage.put("net_payable_amount", lNetPayableAmount);
 				JSONObject lNetTransactionDetails = lPercentage.optJSONObject("net_transaction_details");
+				// START changes for GEMFMT-2705
 				if (lNetTransactionDetails != null) {
-					lNetTransactionDetails.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					if (!lNetTransactionDetails.has("TDS_AMOUNT")) {
+						lNetTransactionDetails.put("TDS_AMOUNT",
+								lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					}
 					lNetTransactionDetails.put("TOTAL_TRANSACTION_CHARGE", lNetPayableAmount);
 					lPercentage.put("net_transaction_details", lNetTransactionDetails);
 				}
 
 				JSONObject lOrderTransactionDetails = lPercentage.optJSONObject("order_transaction_details");
 				if (lOrderTransactionDetails != null) {
-					lOrderTransactionDetails.put("TDS_AMOUNT", lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					if (!lOrderTransactionDetails.has("TDS_AMOUNT")) {
+						lOrderTransactionDetails.put("TDS_AMOUNT",
+								lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					}
 					lPercentage.put("order_transaction_details", lOrderTransactionDetails);
 				}
 			}
