@@ -1390,29 +1390,62 @@ public class OrderServiceImpl implements IOrderService {
 		JSONObject response = new JSONObject();
 		JSONObject inputObj = null;
 		JSONArray filterObj = null;
+		String recordString = "";
 		StringBuilder orderQuery = new StringBuilder("select * from `order` ");
 		StringBuilder lOrderCountQuery = new StringBuilder("select * from `order` ");
+		StringBuilder lbuyerCountQuery = new StringBuilder("select a.* from `order` ");
+		boolean lSearchOrderFlag = false;
+		int totalNoOfRecords = 0;
+		String columnName = "";
+        String operator = "";
+        String columnValue = "";
+		List < Order > lOrderList;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		OrderServiceHelperImpl orderServiceHelperImpl = new OrderServiceHelperImpl();
 		if (pOrderDetails != null) {
 			try {
 				String start = "0";
 				String noOfRec = "10";
+		        String orderByDesc = "DESC";
+		        List < String > subCont = new ArrayList < String > ();
 				String sellerId = "-1";
 				String organizationId = "-1";
 				String lOrganizationId = "-1";
+		        String buyerdepartmentName = " ";
 				inputObj = new JSONObject(pOrderDetails);
 				filterObj = inputObj.getJSONArray("filters");
+		        for (int i = 0; i < filterObj.length(); i++) {
+		            JSONObject jsonObj = filterObj.getJSONObject(i);
+		             columnName = jsonObj.getString("columnname");
+		             operator = jsonObj.getString("operator");
+		             columnValue = jsonObj.getString("columnvalue");
+		            if (columnName.equals("buyer_departmentName") && StringUtils.isNotBlank(columnValue)) {
+		                lSearchOrderFlag = true;
+		                lbuyerCountQuery.append("a INNER JOIN buyer b on a.contract_number = b.contract_number ");
+		            }
+		            if (columnName.equals("title") && StringUtils.isNotBlank(columnValue)) {
+		                lSearchOrderFlag = true;
+		                lbuyerCountQuery.append("a INNER JOIN orderitem b on a.contract_number = b.contract_number ");
+		            }
+		            if (columnName.equals("confirmed_at") && StringUtils.isNotBlank(columnValue)) {
+		                orderByDesc = "ASC";
+		            }
+		        }
 				if (filterObj.length() > 0) {
 					orderQuery.append("where ");
 					lOrderCountQuery.append("where ");
+		            lbuyerCountQuery.append("where ");
 				}
+		        if (lSearchOrderFlag) {
 				for (int i = 0; i < filterObj.length(); i++) {
 					JSONObject jsonObj = filterObj.getJSONObject(i);
-					String columnName = jsonObj.getString("columnname");
-					String operator = jsonObj.getString("operator");
-					String columnValue = jsonObj.getString("columnvalue");
+		                columnName = jsonObj.getString("columnname");
+		                operator = jsonObj.getString("operator");
+		                columnValue = jsonObj.getString("columnvalue");
 					if(columnName.equals("organization_id") && StringUtils.isNotBlank(columnValue))
 						lOrganizationId = columnValue;
+		                if (columnName.equals("offering_type") && StringUtils.isNotBlank(columnValue))
+		                    columnName = "a.".concat(columnName);
 					String dataType = "String";
 					if (jsonObj.has("dataType") && dataType.equalsIgnoreCase("String")) {
 						columnValue = "'" + columnValue + "'";
@@ -1422,11 +1455,52 @@ public class OrderServiceImpl implements IOrderService {
 					String connector = "";
 					if (jsonObj.has("connector") && jsonObj.getString("connector") != null)
 						connector = jsonObj.getString("connector");
-					orderQuery.append(" " + columnName + " " + operator + " " + columnValue + " " + connector);
-					lOrderCountQuery.append(" " + columnName + " " + operator + " " + columnValue + " " + connector);
+		                lbuyerCountQuery.append(" ");
+		                lbuyerCountQuery.append(columnName);
+		                lbuyerCountQuery.append(" ");
+		                lbuyerCountQuery.append(operator);
+		                lbuyerCountQuery.append(" ");
+		                lbuyerCountQuery.append(columnValue);
+		                lbuyerCountQuery.append(" ");
+		                lbuyerCountQuery.append(connector);
+		            }
+		            lbuyerCountQuery.append(" and a.wfStage != 'ContractChangeRequested'");
+		            lbuyerCountQuery.append(" ORDER by confirmed_at ");
+		            lbuyerCountQuery.append(orderByDesc);
+		        } else {
+		            for (int i = 0; i < filterObj.length(); i++) {
+		                JSONObject jsonObj = filterObj.getJSONObject(i);
+		                 columnName = jsonObj.getString("columnname");
+		                 operator = jsonObj.getString("operator");
+		                 columnValue = jsonObj.getString("columnvalue");
+		                if (columnName.equals("organization_id") && StringUtils.isNotBlank(columnValue))
+		                    lOrganizationId = columnValue;
+		                String dataType = "String";
+		                if (jsonObj.has("dataType") && dataType.equalsIgnoreCase("String")) {
+		                    columnValue = "'" + columnValue + "'";
+		                } else {
+		                    columnValue = "'" + columnValue + "'";
+		                }
+		                if (columnName.equals("buying_mode") && columnValue.equals("'%RA%'")) {
+		                    operator = "IN";
+		                    columnValue = "('RA','softbid')";
+		                }
+		                String connector = "";
+		                if (jsonObj.has("connector") && jsonObj.getString("connector") != null)
+		                    connector = jsonObj.getString("connector");
+		                lOrderCountQuery.append(" ");
+		                lOrderCountQuery.append(columnName);
+		                lOrderCountQuery.append(" ");
+		                lOrderCountQuery.append(operator);
+		                lOrderCountQuery.append(" ");
+		                lOrderCountQuery.append(columnValue);
+		                lOrderCountQuery.append(" ");
+		                lOrderCountQuery.append(connector);
 				}
 				lOrderCountQuery.append(" and wfStage != 'ContractChangeRequested'");
-				orderQuery.append(" and wfStage != 'ContractChangeRequested'");
+		            lOrderCountQuery.append(" ORDER by confirmed_at ");
+		            lOrderCountQuery.append(orderByDesc);
+		        }
 				if (inputObj.has("start")) {
 					start = String.valueOf(inputObj.getInt("start"));
 				}
@@ -1442,11 +1516,62 @@ public class OrderServiceImpl implements IOrderService {
 				}
 				if (LOGGER.isDebugEnabled())
 					LOGGER.debug("OrderCountQuery =" + lOrderCountQuery.toString());
-				int totalNoOfRecords = lmDataAccessObject.getNoOfRecords(lOrderCountQuery.toString());
-				List<Order> lOrderList = fetchOrdersfromDB(start, noOfRec, orderQuery.toString());
+		        if (lSearchOrderFlag) {
+		            try {
+		               // List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lbuyerCountQuery.toString());
+		            	List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lbuyerCountQuery.toString());
+		                totalNoOfRecords = noOfContractRecord.size();
+		                int noOfRecord = inputObj.getInt("start") + 10;
+		                if (noOfRecord > totalNoOfRecords)
+		                    noOfRecord = totalNoOfRecords;
+		                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord); 
+		                recordString = subCont.toString().replace("[", "(").replace("]", ")");
+		            } catch (IndexOutOfBoundsException e) {
+		                LOGGER.fatal("IndexOutOfBoundException in getOrder ::", e);
+		            } catch (IllegalArgumentException e) {
+		                LOGGER.fatal("Exception in getOrder ::", e);
+		            } finally {
+		                try {
+		                    if (lmDataAccessObject.getConnection() != null) {
+		                        lmDataAccessObject.getConnection().close();
+		                        lmDataAccessObject.setConnection(null);
+		                    }
+		                } catch (Exception e) {
+		                    LOGGER.fatal("JSONException in closing connnection ::", e);
+		                }
+		            }
+		        } else {
+		            try {
+		                List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lOrderCountQuery.toString());
+		                totalNoOfRecords = noOfContractRecord.size();
+		                int noOfRecord = inputObj.getInt("start") + 10;
+		                if (noOfRecord > totalNoOfRecords)
+		                    noOfRecord = totalNoOfRecords;
+		                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord);
+		                recordString = subCont.toString().replace("[", "(").replace("]", ")");
+		            } catch (IndexOutOfBoundsException e) {
+		                LOGGER.fatal("IndexOutOfBoundException in getOrder ::", e);
+		            } catch (IllegalArgumentException e) {
+		                LOGGER.fatal("Exception in getOrder ::", e);
+		            } finally {
+		                try {
+		                    if (lmDataAccessObject.getConnection() != null) {
+		                        lmDataAccessObject.getConnection().close();
+		                        lmDataAccessObject.setConnection(null);
+		                    }
+		                } catch (Exception e) {
+		                    LOGGER.fatal("JSONException in closing connnection ::", e);
+		                }
+		            }
+		        }
+		        orderQuery.append("contract_number IN ");
+		        orderQuery.append(recordString);
+		        orderQuery.append(" GROUP BY confirmed_at");
+		        orderQuery.append(" ORDER BY confirmed_at ");
+		        orderQuery.append(orderByDesc);
+		        lOrderList = fetchOrdersfromDB(start, noOfRec, orderQuery.toString());
 				if (lOrderList != null) {
-					Type listType = new TypeToken<List<Order>>() {
-					}.getType();
+		            Type listType = new TypeToken < List < Order >> () {}.getType();
 					GsonBuilder gsonBuilder = new GsonBuilder();
 					gsonBuilder.registerTypeAdapter(Amount.class, amountSerializer);
 					Gson lgson = gsonBuilder.setDateFormat(WorkflowConstants.DATE_FORMAT).create();
@@ -2762,8 +2887,8 @@ public class OrderServiceImpl implements IOrderService {
 		try {
 			lStrBuilderQuery.append("select  A.*,B.*,C.*,D.*,A.additional_details as order_additional_details,A.start_date as order_start_date, A.end_date as order_end_date,A.totalValue as orderTotalValue,A.offering_type as orderOfferingType,B.offering_type as itemOfferingType,"
 					+ "A.version as order_version,B.version as order_item_version,A.totalCurrency as orderTotalCurrency,B.totalValue as itemTotalValue,B.totalCurrency as itemTotalCurrency,"
-					+ "B.quantity as itemQuantity,(select count(*) as total_no_consignee from consignee where contract_number=A.contract_number) as total_no_consignee"
-					+ " from ("+pOrderQuery+" ORDER by confirmed_at DESC LIMIT "+pStartNumber+","+pNoOfRecords+") A ");
+							+ "B.quantity as itemQuantity,(select count(*) as total_no_consignee from consignee where contract_number=A.contract_number) as total_no_consignee,A.order_source as order_source"
+							+ " from (" + pOrderQuery + " ) A ");
 			lStrBuilderQuery.append("INNER JOIN orderItem B ON A.contract_number = B.contract_number ");
 			lStrBuilderQuery.append("INNER JOIN buyer C ON A.contract_number = C.contract_number ");
 			lStrBuilderQuery.append("INNER JOIN seller D ON A.contract_number = D.contract_number ");
