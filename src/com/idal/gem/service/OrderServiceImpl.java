@@ -1420,7 +1420,7 @@ public class OrderServiceImpl implements IOrderService {
 		String columnName = "";
         String operator = "";
         String columnValue = "";
-		List < Order > lOrderList;
+		List < Order > lOrderList = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		OrderServiceHelperImpl orderServiceHelperImpl = new OrderServiceHelperImpl();
 		if (pOrderDetails != null) {
@@ -1549,11 +1549,13 @@ public class OrderServiceImpl implements IOrderService {
 		               // List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lbuyerCountQuery.toString());
 		            	List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lbuyerCountQuery.toString());
 		                totalNoOfRecords = noOfContractRecord.size();
-		                int noOfRecord = inputObj.getInt("start") + 10;
-		                if (noOfRecord > totalNoOfRecords)
-		                    noOfRecord = totalNoOfRecords;
-		                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord); 
-		                recordString = subCont.toString().replace("[", "(").replace("]", ")");
+						if (totalNoOfRecords > 0) {
+							int noOfRecord = inputObj.getInt("start") + 10;
+							if (noOfRecord > totalNoOfRecords)
+								noOfRecord = totalNoOfRecords;
+							subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord);
+							recordString = subCont.toString().replace("[", "(").replace("]", ")");
+						}
 		            } catch (IndexOutOfBoundsException e) {
 		                LOGGER.fatal("IndexOutOfBoundException in getOrder ::", e);
 		            } catch (IllegalArgumentException e) {
@@ -1572,11 +1574,13 @@ public class OrderServiceImpl implements IOrderService {
 		            try {
 		                List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lOrderCountQuery.toString());
 		                totalNoOfRecords = noOfContractRecord.size();
-		                int noOfRecord = inputObj.getInt("start") + 10;
-		                if (noOfRecord > totalNoOfRecords)
-		                    noOfRecord = totalNoOfRecords;
-		                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord);
-		                recordString = subCont.toString().replace("[", "(").replace("]", ")");
+						if (totalNoOfRecords > 0) {
+							int noOfRecord = inputObj.getInt("start") + 10;
+							if (noOfRecord > totalNoOfRecords)
+								noOfRecord = totalNoOfRecords;
+							subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord);
+							recordString = subCont.toString().replace("[", "(").replace("]", ")");
+						}
 		               
 		            } catch (IndexOutOfBoundsException e) {
 		                LOGGER.fatal("IndexOutOfBoundException in getOrder ::", e);
@@ -1596,8 +1600,10 @@ public class OrderServiceImpl implements IOrderService {
 		        orderQuery.append("contract_number IN ");
 		        orderQuery.append(recordString);
 		        
-		        StringBuilder lSortQuery = new StringBuilder(" ORDER BY confirmed_at ").append(orderByDesc);
-		        lOrderList = fetchOrdersfromDB(start, noOfRec, orderQuery.toString(), lSortQuery);
+				if (totalNoOfRecords > 0) {
+					StringBuilder lSortQuery = new StringBuilder(" ORDER BY confirmed_at ").append(orderByDesc);
+					lOrderList = fetchOrdersfromDB(start, noOfRec, orderQuery.toString(), lSortQuery);
+				}
 		        if (lOrderList != null) {
 		            Type listType = new TypeToken < List < Order >> () {}.getType();
 		            GsonBuilder gsonBuilder = new GsonBuilder();
