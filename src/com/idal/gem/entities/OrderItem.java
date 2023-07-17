@@ -134,7 +134,12 @@ public class OrderItem extends Entity {
 	@SerializedName("is_spot_hiring_item")
 	private boolean isSpotHiringItem = false;
 	//uber
-	
+	//GEMFMT-2689 starts
+	@SerializedName("excess_settlement_details")
+	private JsonElement excessSettlementDetails;
+	private boolean isExcessSettlementEnable = false;
+	private Amount remainingSettlementAmount;
+	//GEMFMT-2689 ends
 	
 	public TenderGstData getTenderGstData() {
 		return tenderGstData;
@@ -803,7 +808,32 @@ public class OrderItem extends Entity {
 	public void setSpotHiringItem(boolean isSpotHiringItem) {
 		this.isSpotHiringItem = isSpotHiringItem;
 	}
+	//GEMFMT-2689 starts
+	public JsonElement getExcessSettlementDetails() {
+		return excessSettlementDetails;
+	}
 
+	public void setExcessSettlementDetails(JsonElement excessSettlementDetails) {
+		this.excessSettlementDetails = excessSettlementDetails;
+	}
+	
+	public boolean isExcessSettlementEnable() {
+		return isExcessSettlementEnable;
+	}
+
+	public void setExcessSettlementEnable(boolean isExcessSettlementEnable) {
+		this.isExcessSettlementEnable = isExcessSettlementEnable;
+	}
+	
+	public Amount getRemainingSettlementAmount() {
+		return remainingSettlementAmount;
+	}
+
+	public void setRemainingSettlementAmount(Amount remainingSettlementAmount) {
+		this.remainingSettlementAmount = remainingSettlementAmount;
+	}
+	//GEMFMT-2689 ends
+	
 	@Override
 	public String toString() {
 		return "OrderItem [contractNumber=" + contractNumber + ", id=" + id + ", giftWrap=" + giftWrap
@@ -836,7 +866,10 @@ public class OrderItem extends Entity {
 				+ totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" + isPvcEnable
 				+ ", railwayExtraParams=" + railwayExtraParams + ", svcEnable=" + svcEnable + ", isSvcEnable="
 				+ isSvcEnable + ", invoicingParam=" + invoicingParam + ", displayAddon=" + displayAddon
-				+ ", tenderGstData=" + tenderGstData + ", bidAddonDisplay="+ bidAddonDisplay +"]";
+				+ ", tenderGstData=" + tenderGstData + ", bidAddonDisplay=" + bidAddonDisplay
+				+ ", excessSettlementDetails=" + excessSettlementDetails + ", isExcessSettlementEnable="
+				+ isExcessSettlementEnable + ", remainingSettlementAmount="
+						+ remainingSettlementAmount + "]";
 	}
 
 //	@Override

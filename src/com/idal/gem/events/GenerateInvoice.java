@@ -958,6 +958,16 @@ public class GenerateInvoice implements IWorkflowEvent {
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_SAC_CODE, "");
 					}
+					//GEMFMT-2689 starts
+					if (lAdditionalDetails != null && lAdditionalDetails.has("excess_settlement_details")
+							&& !lAdditionalDetails.getString("excess_settlement_details").equalsIgnoreCase("null")
+							&& !lAdditionalDetails.getString("excess_settlement_details").equalsIgnoreCase("")) {
+						JSONObject lExcessSettleDetails = new JSONObject(lAdditionalDetails.optString("excess_settlement_details"));
+						itemJson.put("additional_charges", lExcessSettleDetails.optString("additional_charges"));
+					} else {
+						itemJson.put("additional_charges", "");
+					}
+					//GEMFMT-2689 ends
 				} else {
 					itemJson.put(WorkflowConstants.ITEM_UQC_CODE, "");
 					itemJson.put(WorkflowConstants.ITEM_TAXABLE_AMOUNT, "");

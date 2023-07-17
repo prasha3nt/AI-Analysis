@@ -744,7 +744,11 @@ public class OrderServiceImpl implements IOrderService {
 				
 				//uber changes
 				lAdditionalDetailsJson.put("is_spot_hiring_item", item.isSpotHiringItem());
-				
+				//GEMFMT-2689 starts
+				if(item.getExcessSettlementDetails()!= null && !item.getExcessSettlementDetails().isJsonNull()) {
+					lAdditionalDetailsJson.put("excess_settlement_details", new JSONObject(item.getExcessSettlementDetails().toString()));
+				}
+				//GEMFMT-2689 ends
 				itemRowDataAsArgument.add(lAdditionalDetailsJson.toString());
 				itemRowDataAsArgument.add("{}");
 				itemDataAsArgumentList.add(itemRowDataAsArgument);
@@ -2402,7 +2406,22 @@ public class OrderServiceImpl implements IOrderService {
 						//uber changes 
 						if(lAdditionalDetailsJson.has("is_spot_hiring_item"))
 							lOrderItem.setSpotHiringItem(lAdditionalDetailsJson.getBoolean("is_spot_hiring_item"));
-						
+						//GEMFMT-2689 starts
+						if (lAdditionalDetailsJson.has("excess_settlement_details")
+								&& !lAdditionalDetailsJson.isNull("excess_settlement_details")
+								&& lAdditionalDetailsJson.optJSONObject("excess_settlement_details") != null) {
+							lOrderItem.setExcessSettlementEnable(
+									lAdditionalDetailsJson.optJSONObject("excess_settlement_details")
+											.optBoolean("excess_settlement_enabled"));
+							BigDecimal lSettlementPercent = BigDecimal.valueOf(lAdditionalDetailsJson.optJSONObject("excess_settlement_details").optDouble("excess_settlement_percentage"));
+							BigDecimal lTotalValue = lOrderItem.getTotal().getValue();
+							BigDecimal lMaxSettlementAmount = (lTotalValue.multiply(lSettlementPercent)).divide(new BigDecimal(100));
+							Amount lRemainingSettlementAmount = new Amount();
+							lRemainingSettlementAmount.setValue(lMaxSettlementAmount);
+							lRemainingSettlementAmount.setCurrency("INR");
+							lOrderItem.setRemainingSettlementAmount(lRemainingSettlementAmount);
+						}
+						//GEMFMT-2689 ends
 					} else {
 						lOrderItem.setSkuId("");
 						lOrderItem.setUom("");
@@ -2871,6 +2890,18 @@ public class OrderServiceImpl implements IOrderService {
 						if (additionalDetails.has("addon_price"))
 							lShipmentItem.setAddonPrice(
 									new JsonParser().parse(additionalDetails.optString("addon_price", "")));
+						//GEMFMT-2689 starts
+						if (additionalDetails.optJSONObject("excess_settlement_details") != null
+								&& StringUtils.isNotBlank(additionalDetails.optJSONObject("excess_settlement_details")
+										.optString("additional_charges"))) {
+							BigDecimal lAdditionalCharge = new BigDecimal(additionalDetails.optJSONObject("excess_settlement_details")
+										.optString("additional_charges"));
+							Amount lRemainingSettlementAmount = new Amount();
+							lRemainingSettlementAmount.setValue(lItem.getRemainingSettlementAmount().getValue().subtract(lAdditionalCharge));
+							lRemainingSettlementAmount.setCurrency("INR");
+							lItem.setRemainingSettlementAmount(lRemainingSettlementAmount);
+						}
+						//GEMFMT-2689 ends
 					}
 					if (StringUtils.isNotBlank(lResultSet.getString("shipment_item_service_accepted_data"))) {
 						JSONObject lServiceShipmentItemAcceptedData = new JSONObject(
