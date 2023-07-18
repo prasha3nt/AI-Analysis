@@ -221,7 +221,7 @@ public class EncryptionUtility {
 			logger.debug("Enter method getSha256HashFromFilePath :: %s" + filePath);
 		}
 		StringBuilder builderInvoice = new StringBuilder();
-		String hexDecimalString = null;
+		String lHexDecimalString = "";
 		try (BufferedReader bufferInvoice = new BufferedReader(new FileReader(filePath))) {
 
 			String str;
@@ -230,11 +230,11 @@ public class EncryptionUtility {
 				builderInvoice.append(str);
 			}
 
-			hexDecimalString = doBase64Encode(generateSHA256(builderInvoice.toString()));
+			lHexDecimalString = doBase64Encode(generateSHA256(builderInvoice.toString()));
 
 		} catch (IOException e) {
 			logger.fatal("Exception while getSha256HashFromFilePath::: ", e);
 		}
-		return hexDecimalString;
+		return lHexDecimalString;
 	}
 }
