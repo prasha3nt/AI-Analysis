@@ -6547,18 +6547,17 @@ public class OrderServiceImpl implements IOrderService {
 					LocalDate lTanCutOffDate = StringUtils
 							.getDateFromString(ConfigReader.getProperty("TAN_CUTOFF_DATE")).toInstant()
 							.atZone(ZoneId.systemDefault()).toLocalDate();
-					if (lRequestDate.isEqual(lTdsCutOffData) || lRequestDate.isAfter(lTdsCutOffData)) {
-						if (!((lRequestDate.isEqual(lTanCutOffDate) || lRequestDate.isAfter(lTanCutOffDate))
-								&& lIsTdsApplicable.equalsIgnoreCase("0") && lTanNumber.isEmpty())) {
-							if (pOrder.getWfAction().equals("paymentSuccessful")) {
-								lIRevenueService.sellerTdsTransactionStatusHandler(
-										lDBOrder.getSeller().getOrganizationId(), pOrder.getNumber(), "Success",
-										pOrder.getPaymentId(), lDBOrder.getPanNumber(), lFinancialYear);
-							} else if (pOrder.getWfAction().equals("paymentFailed")) {
-								lIRevenueService.sellerTdsTransactionStatusHandler(
-										lDBOrder.getSeller().getOrganizationId(), pOrder.getNumber(), "Failure",
-										pOrder.getPaymentId(), lDBOrder.getPanNumber(), lFinancialYear);
-							}
+					if ((lRequestDate.isEqual(lTdsCutOffData) || lRequestDate.isAfter(lTdsCutOffData))
+							&& !((lRequestDate.isEqual(lTanCutOffDate) || lRequestDate.isAfter(lTanCutOffDate))
+									&& (lTanNumber == null || lTanNumber.isEmpty()) && lIsTdsApplicable.equalsIgnoreCase("0") )) {
+						if (pOrder.getWfAction().equals("paymentSuccessful")) {
+							lIRevenueService.sellerTdsTransactionStatusHandler(lDBOrder.getSeller().getOrganizationId(),
+									pOrder.getNumber(), "Success", pOrder.getPaymentId(), lDBOrder.getPanNumber(),
+									lFinancialYear);
+						} else if (pOrder.getWfAction().equals("paymentFailed")) {
+							lIRevenueService.sellerTdsTransactionStatusHandler(lDBOrder.getSeller().getOrganizationId(),
+									pOrder.getNumber(), "Failure", pOrder.getPaymentId(), lDBOrder.getPanNumber(),
+									lFinancialYear);
 						}
 
 					}
@@ -8951,7 +8950,7 @@ public class OrderServiceImpl implements IOrderService {
 										lIRevenueService.updateSellerAmcDetails(lSellerAmcDetails);
 									}
 								}
-								String lQuery = "select REQUEST_DATE from order_payment_transaction where payment_id = ?";
+								String lQuery = "select REQUEST_DATE, is_tds_applicable, tan_number from order_payment_transaction where payment_id = ?";
 								List<String> lQueryParam = new ArrayList<>();
 								lQueryParam.add(lPaymentId);
 								List<HashMap<String, Object>> lDataList = lMDataAccessObject.fetchValues(lQuery,
@@ -8963,13 +8962,21 @@ public class OrderServiceImpl implements IOrderService {
 									LocalDate lTdsCutOffData = StringUtils
 											.getDateFromString(ConfigReader.getProperty("TDS_CUT_OFF_DATE")).toInstant()
 											.atZone(ZoneId.systemDefault()).toLocalDate();
-									if (lRequestDate.isEqual(lTdsCutOffData) || lRequestDate.isAfter(lTdsCutOffData)) {
+									String lIsTdsApplicable = lDataList.get(0).get("is_tds_applicable").toString();
+									String lTanNumber = lDataList.get(0).get("tan_number") == null ? "": lDataList.get(0).get("tan_number").toString();
+									LocalDate lTanCutOffDate = StringUtils
+											.getDateFromString(ConfigReader.getProperty("TAN_CUTOFF_DATE")).toInstant()
+											.atZone(ZoneId.systemDefault()).toLocalDate();
+									if ((lRequestDate.isEqual(lTdsCutOffData) || lRequestDate.isAfter(lTdsCutOffData))
+											&& !((lRequestDate.isEqual(lTanCutOffDate) || lRequestDate.isAfter(lTanCutOffDate))
+													&& (lTanNumber == null || lTanNumber.isEmpty()) && lIsTdsApplicable.equalsIgnoreCase("0") )) {
 										lIRevenueService.sellerTdsTransactionStatusHandler(
 												lOrder.getSeller().getOrganizationId(), lOrder.getNumber(), "Failure",
 												lPaymentId, lOrder.getPanNumber(),
 												DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()));
-									}
 
+									}
+									
 								} else {
 									throw new SystemException("1224",
 											"Unable to find record for payment id " + lOrder.getPaymentId());
