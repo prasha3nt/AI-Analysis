@@ -1399,7 +1399,7 @@ public class OrderServiceImpl implements IOrderService {
 		String columnName = "";
         String operator = "";
         String columnValue = "";
-		List < Order > lOrderList;
+        List < Order > lOrderList = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		OrderServiceHelperImpl orderServiceHelperImpl = new OrderServiceHelperImpl();
 		if (pOrderDetails != null) {
@@ -1521,11 +1521,13 @@ public class OrderServiceImpl implements IOrderService {
 		               // List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lbuyerCountQuery.toString());
 		            	List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lbuyerCountQuery.toString());
 		                totalNoOfRecords = noOfContractRecord.size();
-		                int noOfRecord = inputObj.getInt("start") + 10;
-		                if (noOfRecord > totalNoOfRecords)
-		                    noOfRecord = totalNoOfRecords;
-		                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord); 
-		                recordString = subCont.toString().replace("[", "(").replace("]", ")");
+		                if (totalNoOfRecords > 0) {
+			                int noOfRecord = inputObj.getInt("start") + 10;
+			                if (noOfRecord > totalNoOfRecords)
+			                    noOfRecord = totalNoOfRecords;
+			                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord); 
+			                recordString = subCont.toString().replace("[", "(").replace("]", ")");
+		                }
 		            } catch (IndexOutOfBoundsException e) {
 		                LOGGER.fatal("IndexOutOfBoundException in getOrder ::", e);
 		            } catch (IllegalArgumentException e) {
@@ -1544,11 +1546,13 @@ public class OrderServiceImpl implements IOrderService {
 		            try {
 		                List < String > noOfContractRecord = orderServiceHelperImpl.getNoOfContractRecord(lOrderCountQuery.toString());
 		                totalNoOfRecords = noOfContractRecord.size();
-		                int noOfRecord = inputObj.getInt("start") + 10;
-		                if (noOfRecord > totalNoOfRecords)
-		                    noOfRecord = totalNoOfRecords;
-		                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord);
-		                recordString = subCont.toString().replace("[", "(").replace("]", ")");
+		                if (totalNoOfRecords > 0) {
+			                int noOfRecord = inputObj.getInt("start") + 10;
+			                if (noOfRecord > totalNoOfRecords)
+			                    noOfRecord = totalNoOfRecords;
+			                subCont = noOfContractRecord.subList(inputObj.getInt("start"), noOfRecord);
+			                recordString = subCont.toString().replace("[", "(").replace("]", ")");
+		                }
 		            } catch (IndexOutOfBoundsException e) {
 		                LOGGER.fatal("IndexOutOfBoundException in getOrder ::", e);
 		            } catch (IllegalArgumentException e) {
@@ -1566,10 +1570,10 @@ public class OrderServiceImpl implements IOrderService {
 		        }
 		        orderQuery.append("contract_number IN ");
 		        orderQuery.append(recordString);
-		        orderQuery.append(" GROUP BY confirmed_at");
-		        orderQuery.append(" ORDER BY confirmed_at ");
-		        orderQuery.append(orderByDesc);
-		        lOrderList = fetchOrdersfromDB(start, noOfRec, orderQuery.toString());
+		        if (totalNoOfRecords > 0) {
+					StringBuilder lSortQuery = new StringBuilder(" ORDER BY confirmed_at ").append(orderByDesc);
+					lOrderList = fetchOrdersfromDB(start, noOfRec, orderQuery.toString(), lSortQuery);
+				}
 				if (lOrderList != null) {
 		            Type listType = new TypeToken < List < Order >> () {}.getType();
 					GsonBuilder gsonBuilder = new GsonBuilder();
@@ -2871,12 +2875,10 @@ public class OrderServiceImpl implements IOrderService {
 		return lOrder;
 	}
 
-	private List<Order> fetchOrdersfromDB(String pStartNumber, String pNoOfRecords, String pOrderQuery)
+	private List<Order> fetchOrdersfromDB(String pStartNumber, String pNoOfRecords, String pOrderQuery, StringBuilder pSortQuery)
 			throws SystemException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in fetchOrdersfromDB :: startNumber :: " + pStartNumber + " :: noOfRecords ::"
-					+ pNoOfRecords);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in fetchOrdersfromDB :: startNumber : %s :: noOfRecords : %s", pStartNumber, pNoOfRecords);
+		
 		Connection lConnection = null;
 		PreparedStatement lPreparedStatement = null;
 		ResultSet lResultSet = null;
@@ -2892,14 +2894,12 @@ public class OrderServiceImpl implements IOrderService {
 			lStrBuilderQuery.append("INNER JOIN orderItem B ON A.contract_number = B.contract_number ");
 			lStrBuilderQuery.append("INNER JOIN buyer C ON A.contract_number = C.contract_number ");
 			lStrBuilderQuery.append("INNER JOIN seller D ON A.contract_number = D.contract_number ");
-//			lStrBuilderQuery.append("INNER JOIN (select contract_number ,count(*) as total_no_consignee from consignee group by contract_number) E ON E.contract_number = A.contract_number");
-//			lStrBuilderQuery.append(" ORDER BY A.confirmed_at DESC");
-			if(LOGGER.isDebugEnabled())
-				LOGGER.debug("GetOrders Final Query" + lStrBuilderQuery.toString());
+			lStrBuilderQuery.append(pSortQuery);
+			
+			LoggerUtility.printDebugLog(LOGGER, "Entering in fetchOrdersfromDB :: GetOrders Final Query : %s", lStrBuilderQuery.toString());
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lPreparedStatement = lConnection.prepareStatement(lStrBuilderQuery.toString());
 			
-			//stmt.setInt(1, pOrderId);
 			lResultSet = lPreparedStatement.executeQuery();
 			while (lResultSet.next()) {
 				Order lOrder = new Order();
@@ -3173,16 +3173,13 @@ public class OrderServiceImpl implements IOrderService {
 							}
 							lOrderItem.setSearch_data(new JsonParser().parse(lSearchDataJson.toString()));
 						}
-						if(lResultSet.getString("billing_cycle") != null)
-						{
+					if (lResultSet.getString("billing_cycle") != null) {
 							lOrderItem.setBilling_cycle(lResultSet.getString("billing_cycle"));
 						}
-						if(lResultSet.getDate("service_start_date") != null)
-						{
+					if (lResultSet.getDate("service_start_date") != null) {
 							lOrderItem.setService_start_date(lResultSet.getDate("service_start_date"));
 						}
-						if(lResultSet.getDate("service_end_date") != null)
-						{
+					if (lResultSet.getDate("service_end_date") != null) {
 							lOrderItem.setService_end_date(lResultSet.getDate("service_end_date"));
 						}
 						// Add version at order item level
