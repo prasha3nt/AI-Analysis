@@ -86,7 +86,6 @@ public class ShipmentDispatched implements IWorkflowEvent {
 		}
 
 		Shipment lShipment = (Shipment) pEntity;
-		System.out.println("lShipment::::"+ lShipment);
 		try {
 			LMDataAccessObject accessObject = new LMDataAccessObject();
 			JSONObject dataToSend = new JSONObject();
@@ -114,7 +113,6 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				payload.put("vendor_gstin_status", "");
 			}
 			payload.put("invoice", invoice);
-			payload.put("gem_invoice_hash", getInvoicePath(lShipment));
 			dataToSend.put("payload", payload);
 			dataToSend.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
 
@@ -837,87 +835,5 @@ public class ShipmentDispatched implements IWorkflowEvent {
 		queryParam.add("0");
 
 		return pLMDataAccessObject.executeUpdate(pQueryNofityDispatched, queryParam);
-	}
-	
-	private static String getSha256Hash(String path) throws NoSuchAlgorithmException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getSha256Hash :: " + path);
-		}
-
-		StringBuilder builder = new StringBuilder();
-		StringBuilder hexString = null;
-		try (BufferedReader buffer = new BufferedReader(new FileReader(path))) {
-
-			String str;
-			while ((str = buffer.readLine()) != null) {
-
-				builder.append(str);
-			}
-			MessageDigest md = MessageDigest.getInstance("SHA-256");
-			byte[] hash = md.digest(builder.toString().getBytes(StandardCharsets.UTF_8));
-			BigInteger number = new BigInteger(1, hash);
-
-			hexString = new StringBuilder(number.toString(16));
-
-			while (hexString.length() < 64) {
-				hexString.insert(0, '0');
-			}
-
-		} catch (IOException e) {
-			logger.fatal("Exception while edit invoice ::getSha256Hash:::  ", e);
-		}
-		return hexString.toString();
-	}
-	
-	private static String getInvoicePath(Shipment lShipment) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in getInvoicePath :: lShipment Details :: " + lShipment);
-		}
-		String hash = "";
-		try {
-			String lShipmentNumber = lShipment.getNumber();
-			String lNasPdfStorePath = ConfigReader.getProperty("naspdfstorepath");
-			String lNasFileStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			String lPdfStorePath = ConfigReader.getProperty("pdfstorepath");
-			Date lInvoiceDate = lShipment.getInvoiceDate();
-			Calendar calendar = new GregorianCalendar();
-			calendar.setTime(lInvoiceDate);
-
-			String lYear = String.valueOf(calendar.get(Calendar.YEAR));
-			String lMonth = String.valueOf(calendar.get(Calendar.MONTH) + 1);
-			String lDay = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
-
-			String lNasPdfFilePath = lNasFileStoreBasePath + lYear + lNasPdfStorePath + lYear + File.separator + lMonth
-					+ File.separator + lDay + File.separator + lShipmentNumber + ".pdf";
-
-			File lNasPdfFile = new File(lNasPdfFilePath);
-			if (lNasPdfFile.exists() && lNasPdfFile.length() != 0) {
-				hash = getSha256Hash(lNasPdfFilePath);
-				return hash;
-			} else {
-				String lPdfFilePath = lPdfStorePath + lYear + File.separator + lMonth + File.separator + lDay
-						+ File.separator + lShipmentNumber + ".pdf";
-				File lPdfFile = new File(lPdfFilePath);
-				if (lPdfFile.exists() && lPdfFile.length() != 0) {
-					hash = getSha256Hash(lPdfFilePath);
-					return hash;
-				} else {
-					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
-							.getBean("GenerateInvoice");
-					lWorkflowEvent.execute(lShipment);
-					lPdfFile = new File(lNasPdfFilePath);
-					if (lPdfFile.exists()) {
-						hash = getSha256Hash(lNasPdfFilePath);
-						return hash;
-					} else {
-						return "";
-					}
-
-				}
-			}
-		} catch (Exception e) {
-			logger.fatal("Exception while edit invoice ::getInvoicePath:::  ", e);
-		}
-		return hash;
 	}
 }
