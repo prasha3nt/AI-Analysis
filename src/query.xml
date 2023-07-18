@@ -592,7 +592,7 @@
 	</query>
 	<query name="select_additional_details_by_shipment_number">
 	<![CDATA[
-		select additional_details from shipment where shipment_number = ?
+		select additional_details,invoiceDate from shipment where shipment_number = ?
 	]]>
 	</query>
 	<query name="select_shipment_by_shipment_number">
@@ -602,17 +602,17 @@
 	</query>
 	<query name="update_esign_flag_by_shipment_number_shipmentnotification">
 	<![CDATA[
-		update shipmentnotification set is_esign_done = ? where shipment_number = ?
+		update shipmentnotification set is_esign_done = ? , input = ?  where shipment_number = ? and url = ? and action = ?
 	]]>
 	</query>
 	<query name="select_additional_details_by_billing_cycle_number">
 	<![CDATA[
-		select additional_details from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y'
+		select additional_details,invoice_date from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y'
 	]]>
 	</query>
 	<query name="update_esign_flag_by_billing_cycle_number_service_invoice_notification">
 	<![CDATA[
-		update service_invoice_notification set is_esign_done = ? where billing_cycle_id = ?
+		update service_invoice_notification set is_esign_done = ?, input = ? where billing_cycle_id = ? and url= ? and action = ?
 	]]>
 	</query>
 	<query name="select_service_billing_data_by_billing_cycle_id">
@@ -1170,6 +1170,16 @@
 	<query name="select_orders_pending_payment">
 	<![CDATA[
 		SELECT contract_number , wfStatus FROM `order` WHERE createOn >= ? AND  createOn < ? AND wfStatus = ?;
+	]]>
+	</query>
+	<query name="select_shipmentnotification_by_shipmentnumber">
+	<![CDATA[
+		select shipment_number, `url`, `input`, `action` from shipmentnotification where `shipment_number` = ? and `is_esign_done` = ?
+	]]>
+	</query>
+	<query name="select_service_invoice_notification_by_billing_cycle_id">
+	<![CDATA[
+		select billing_cycle_id, url, input , action from service_invoice_notification  where billing_cycle_id = ? and `is_esign_done` = ? 
 	]]>
 	</query>
 	</queries>

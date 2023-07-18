@@ -8,14 +8,24 @@
  */
 package com.idal.gem.service;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
+import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.sql.SQLException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 
@@ -506,12 +516,15 @@ public class EsignServiceImpl implements IEsignService {
 			final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lShipmentQuery,
 					Collections.singletonList(pShipmentNumber));
 			final List<String> lListParamShipment = new ArrayList<>();
+			
 			for (final HashMap<String, Object> lResultRow : lDataList) {
 				if (lResultRow.get(LiteralConstants.ADDITIONAL_DETAILS) != null) {
 					additionalDetails = lResultRow.get(LiteralConstants.ADDITIONAL_DETAILS).toString();
 				} else {
 					additionalDetails = "";
 				}
+				String invoiceDate=lResultRow.get("invoiceDate").toString();
+				String invoiceHashvalue=this.getInvoicePath(pShipmentNumber, invoiceDate);
 				final JSONObject additionalDetailJson = JSONUtility.convertStringToJson(additionalDetails);
 				additionalDetailJson.put(LiteralConstants.IS_ESIGN_DONE, this.getSignatureMethod(pRefreance));
 				additionalDetails = additionalDetailJson.toString();
@@ -532,17 +545,45 @@ public class EsignServiceImpl implements IEsignService {
 					throw new SystemException("317", "Error while updating shipment");
 				}
 				
-				final String lQueryUpdateShipmentNotitfication = QueryHelper
-						.getQueryByName("update_esign_flag_by_shipment_number_shipmentnotification");
+				final String lQuery = QueryHelper
+						.getQueryByName("select_shipmentnotification_by_shipmentnumber");
+				final List<String> lQueryParams = new ArrayList<>();
+				lQueryParams.add(pShipmentNumber);
+				lQueryParams.add("0");
+				final List<HashMap<String, Object>> lShipmentNotificationList = lDataAccessObj.fetchValues(lQuery,
+						lQueryParams);
 				
-				lListParamShipment.clear();
-				lListParamShipment.add("1");
-				lListParamShipment.add(pShipmentNumber);
-				
-				lStatus = lDataAccessObj.executeUpdate(lQueryUpdateShipmentNotitfication, lListParamShipment);
-				if (lStatus == 0) {
-					throw new SystemException("328", "Error while updating shipment notification");
+				for (final HashMap<String, Object> lResultShipment : lShipmentNotificationList) {
+					String input;
+					
+					if (lResultShipment.get("input") != null) {
+						input = lResultShipment.get("input").toString();
+					} else {
+						input = "";
+					}
+					
+					final JSONObject inputJson = JSONUtility.convertStringToJson(input);
+					inputJson.put("gem_invoice_hash", invoiceHashvalue);
+					input = inputJson.toString();
+					String url = lResultShipment.get("url").toString();
+					String action = lResultShipment.get("action").toString();
+					final String lQueryUpdateShipmentNotitfication = QueryHelper
+							.getQueryByName("update_esign_flag_by_shipment_number_shipmentnotification");
+					
+					lListParamShipment.clear();
+					lListParamShipment.add("1");
+					lListParamShipment.add(input);
+					lListParamShipment.add(pShipmentNumber);
+					lListParamShipment.add(url);
+					lListParamShipment.add(action);
+					
+					lStatus = lDataAccessObj.executeUpdate(lQueryUpdateShipmentNotitfication, lListParamShipment);
+					if (lStatus == 0) {
+						throw new SystemException("328", "Error while updating shipment notification");
+					}
 				}
+				
+				
 			}
 		} catch (SystemException | JSONException | SQLException e) {
 			throw new SystemException(String.format("Exception in updateEsignFlag:: %s", e.getMessage()));
@@ -619,6 +660,14 @@ public class EsignServiceImpl implements IEsignService {
 					.getQueryByName("select_additional_details_by_billing_cycle_number");
 			final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lServiceBillingCycleQuery,
 					Collections.singletonList(pBillingCycleNumber));
+			String invoiceDate="";
+			String invoiceHashvalue="";
+			if(lDataList!=null && lDataList.get(0).get("invoice_date")!=null) {
+				invoiceDate=lDataList.get(0).get("invoice_date").toString();
+			}
+			if(!StringUtils.isEmpty(invoiceDate)) {
+				invoiceHashvalue=this.getInvoicePath(pBillingCycleNumber, invoiceDate);	
+			}
 			final List<String> lListParamShipment = new ArrayList<>();
 			for (final HashMap<String, Object> lResultRow : lDataList) {
 				if (lResultRow.get(LiteralConstants.ADDITIONAL_DETAILS) != null) {
@@ -626,6 +675,7 @@ public class EsignServiceImpl implements IEsignService {
 				} else {
 					additionalDetails = "";
 				}
+				
 				final JSONObject additionalDetailJson = JSONUtility.convertStringToJson(additionalDetails);
 				additionalDetailJson.put(LiteralConstants.IS_ESIGN_DONE, this.getSignatureMethod(pRefreance));
 				additionalDetails = additionalDetailJson.toString();
@@ -645,18 +695,43 @@ public class EsignServiceImpl implements IEsignService {
 			if (lStatus == 0) {
 				throw new SystemException("317", "Error while updating service billing cycle");
 			}
-
+			
+			final String lQuery = QueryHelper
+					.getQueryByName("select_service_invoice_notification_by_billing_cycle_id");
+			final List<String> lQueryParams = new ArrayList<>();
+			lQueryParams.add(pBillingCycleNumber);
+			lQueryParams.add("0");
+			final List<HashMap<String, Object>> lShipmentNotificationList = lDataAccessObj.fetchValues(lQuery,
+					lQueryParams);
+			for (final HashMap<String, Object> lResultShipment : lShipmentNotificationList) {
+				String input;
+				
+				if (lResultShipment.get("input") != null) {
+					input = lResultShipment.get("input").toString();
+				} else {
+					input = "";
+				}
+				
+				final JSONObject inputJson = JSONUtility.convertStringToJson(input);
+				inputJson.put("gem_invoice_hash", invoiceHashvalue);
+				input = inputJson.toString();
+				String url = lResultShipment.get("url").toString();
+				String action = lResultShipment.get("action").toString();
+			
 			final String lQueryUpdateShipmentNotitfication = QueryHelper
 					.getQueryByName("update_esign_flag_by_billing_cycle_number_service_invoice_notification");
 
 			lListParamShipment.clear();
 			lListParamShipment.add("1");
+			lListParamShipment.add(input);
 			lListParamShipment.add(pBillingCycleNumber);
-
+			lListParamShipment.add(url);
+			lListParamShipment.add(action);
 			lStatus = lDataAccessObj.executeUpdate(lQueryUpdateShipmentNotitfication, lListParamShipment);
 			if (lStatus == 0) {
 				throw new SystemException("328", "Error while updating service invoice notification");
 			}
+		}	
 		} catch (SQLException | SystemException | JSONException e) {
 			throw new SystemException(e.getMessage());
 		}
@@ -972,4 +1047,74 @@ public class EsignServiceImpl implements IEsignService {
 		return lResponse;
 	}
 	/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
+	
+	private static String getInvoicePath(String shipmentNumber, String invoiceDate) {
+
+		LoggerUtility.printDebugLog(LOGGER, "Enter method getInvoicePath :: %s", shipmentNumber);
+		String hash = "";
+		try {
+			String lNasPdfStorePath = ConfigReader.getProperty("naspdfstorepath");
+			String lNasFileStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			String lPdfStorePath = ConfigReader.getProperty("pdfstorepath");
+			Date lInvoiceDate = new SimpleDateFormat("yyyy-MM-dd").parse(invoiceDate);
+			Calendar calendar = new GregorianCalendar();
+			calendar.setTime(lInvoiceDate);
+
+			String lYear = String.valueOf(calendar.get(Calendar.YEAR));
+			String lMonth = String.valueOf(calendar.get(Calendar.MONTH) + 1);
+			String lDay = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
+
+			String lNasPdfFilePath = lNasFileStoreBasePath + lYear + lNasPdfStorePath + lYear + File.separator + lMonth
+					+ File.separator + lDay + File.separator + shipmentNumber + ".pdf";
+
+			File lNasPdfFile = new File(lNasPdfFilePath);
+			if (lNasPdfFile.exists() && lNasPdfFile.length() != 0) {
+				hash = getSha256Hash(lNasPdfFilePath);
+				return hash;
+			} else {
+				String lPdfFilePath = lPdfStorePath + lYear + File.separator + lMonth + File.separator + lDay
+						+ File.separator + shipmentNumber + ".pdf";
+				File lPdfFile = new File(lPdfFilePath);
+				if (lPdfFile.exists() && lPdfFile.length() != 0) {
+					hash = getSha256Hash(lPdfFilePath);
+					return hash;
+				} else {
+					return "";
+				}
+
+			}
+		} catch (Exception e) {
+			LOGGER.fatal("Exception while getInvoicePath::: ", e);
+		}
+		return hash;
+
+	}
+	
+	private static String getSha256Hash(String path) throws NoSuchAlgorithmException {
+
+		LoggerUtility.printDebugLog(LOGGER, "Enter method getSha256Hash :: %s", path);
+		StringBuilder builder = new StringBuilder();
+		StringBuilder hexString = null;
+		try (BufferedReader buffer = new BufferedReader(new FileReader(path))) {
+
+			String str;
+			while ((str = buffer.readLine()) != null) {
+
+				builder.append(str);
+			}
+			MessageDigest md = MessageDigest.getInstance("SHA-256");
+			byte[] hash = md.digest(builder.toString().getBytes(StandardCharsets.UTF_8));
+			BigInteger number = new BigInteger(1, hash);
+
+			hexString = new StringBuilder(number.toString(16));
+
+			while (hexString.length() < 64) {
+				hexString.insert(0, '0');
+			}
+
+		} catch (IOException e) {
+			LOGGER.fatal("Exception while getSha256Hash::: ", e);
+		}
+		return hexString.toString();
+	}
 }
