@@ -198,7 +198,7 @@ public class EsignServiceImpl implements IEsignService {
 
 		final JSONArray lDocumentList = new JSONArray();
 		for (final HashMap<String, Object> lResultRow : pDataList) {
-			String lInvoiceDate = lResultRow.get("invoiceDate").toString();
+			final String lInvoiceDate = lResultRow.get("invoiceDate").toString();
 			final JSONObject lInvoiceDocument = this.getInvoiceDocumentJSONObj(lInvoiceDate, pShipmentNumber,
 					lNasStoreBasePath, pNasPdfStorePath, pPdfStorePath, lFileStoreBasePath, lUnsignedPdfStorePath,
 					pResponse);
@@ -516,18 +516,18 @@ public class EsignServiceImpl implements IEsignService {
 			final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lShipmentQuery,
 					Collections.singletonList(pShipmentNumber));
 			final List<String> lListParamShipment = new ArrayList<>();
-			String invoiceHashvalue = "";
-			String invoiceDate = "";
+			String lInvoiceHashvalue = "";
+			String lInvoiceDate = "";
 			for (final HashMap<String, Object> lResultRow : lDataList) {
 				if (lResultRow.get(LiteralConstants.ADDITIONAL_DETAILS) != null) {
 					additionalDetails = lResultRow.get(LiteralConstants.ADDITIONAL_DETAILS).toString();
 				} else {
 					additionalDetails = "";
 				}
-				invoiceDate=lResultRow.get("invoiceDate").toString();
-				
-				if(!StringUtils.isEmpty(invoiceDate)) {
-				invoiceHashvalue=this.getInvoicePath(pShipmentNumber, invoiceDate);	
+				lInvoiceDate = lResultRow.get("invoiceDate").toString();
+
+				if (!StringUtils.isEmpty(lInvoiceDate)) {
+					lInvoiceHashvalue = this.getInvoicePath(pShipmentNumber, lInvoiceDate);
 				}
 				
 				final JSONObject additionalDetailJson = JSONUtility.convertStringToJson(additionalDetails);
@@ -570,7 +570,7 @@ public class EsignServiceImpl implements IEsignService {
 						"{}";		
 					
 					inputJson = JSONUtility.convertStringToJson(input);
-					inputJson.put("gem_invoice_hash", invoiceHashvalue);
+					inputJson.put("gem_invoice_hash", lInvoiceHashvalue);
 					input = inputJson.toString();
 					url = lResultShipment.get("url").toString();
 					action = lResultShipment.get("action").toString();
@@ -667,13 +667,13 @@ public class EsignServiceImpl implements IEsignService {
 					.getQueryByName("select_additional_details_by_billing_cycle_number");
 			final List<HashMap<String, Object>> lDataList = lDataAccessObj.fetchValues(lServiceBillingCycleQuery,
 					Collections.singletonList(pBillingCycleNumber));
-			String invoiceDate="";
-			String invoiceHashvalue="";
+			String lInvoiceDate="";
+			String lInvoiceHashvalue="";
 			if(lDataList!=null && lDataList.get(0).get("invoice_date")!=null) {
-				invoiceDate=lDataList.get(0).get("invoice_date").toString();
+				lInvoiceDate=lDataList.get(0).get("invoice_date").toString();
 			}
-			if(!StringUtils.isEmpty(invoiceDate)) {
-				invoiceHashvalue=this.getInvoicePath(pBillingCycleNumber, invoiceDate);	
+			if(!StringUtils.isEmpty(lInvoiceDate)) {
+				lInvoiceHashvalue=this.getInvoicePath(pBillingCycleNumber, lInvoiceDate);	
 			}
 			final List<String> lListParamShipment = new ArrayList<>();
 			for (final HashMap<String, Object> lResultRow : lDataList) {
@@ -724,7 +724,7 @@ public class EsignServiceImpl implements IEsignService {
 					"{}";
 				
 				inputJson = JSONUtility.convertStringToJson(input);
-				inputJson.put("gem_invoice_hash", invoiceHashvalue);
+				inputJson.put("gem_invoice_hash", lInvoiceHashvalue);
 				input = inputJson.toString();
 				url = lResultShipment.get("url").toString();
 				action = lResultShipment.get("action").toString();
@@ -1056,7 +1056,7 @@ public class EsignServiceImpl implements IEsignService {
 	}
 	/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 	
-	private static String getInvoicePath(String shipmentNumber, String invoiceDate) {
+	private String getInvoicePath(String shipmentNumber, String invoiceDate) {
 
 		LoggerUtility.printDebugLog(LOGGER, "Enter method getInvoicePath :: %s", shipmentNumber);
 		String hash = "";
