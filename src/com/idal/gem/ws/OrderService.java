@@ -1845,5 +1845,43 @@ public class OrderService {
 		return lResponse.toString();
 	}
     
-	
+	@POST
+	@Path("/transactionChargesPendingOrders")
+	public String ordersPaymentPending(String pRequest) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in transactionChargesPendingOrders :: transactionChargesPendingOrders :: %s", pRequest);			
+		JSONObject lResponse = new JSONObject();
+		if(pRequest != null) {
+			try {
+				IOrderServiceHelper lOrderServiceHelper =  new OrderServiceHelperImpl();
+				lResponse = lOrderServiceHelper.transactionChargesPendingOrders(pRequest);
+			} catch (Exception ex) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving transactionChargesPendingOrders :: lResponse :: %s", lResponse);
+		return lResponse.toString();
+	}
+@POST
+@Path("/orderTransactionStatus")
+public String orderTransactionStatus(String pContractNumber) {
+	LoggerUtility.printDebugLog(LOGGER, "Entering in orderTransactionStatus :: pContractNumber :: %s", pContractNumber);			
+	JSONObject lResponse = new JSONObject();
+	if (pContractNumber != null) {
+		try {
+			IOrderServiceHelper lOrderServiceHelper =  new OrderServiceHelperImpl();
+			lResponse = lOrderServiceHelper.orderTransactionStatus(pContractNumber);
+		} catch (Exception ex) {
+			LOGGER.fatal("Exception in orderTransactionStatus :: ", ex);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+			} catch (JSONException e) {
+				LOGGER.fatal("JSONException in orderTransactionStatus ",e);
+			}
+		}
+	}
+	LoggerUtility.printDebugLog(LOGGER, "leaving orderTransactionStatus :: lResponse :: %s", lResponse);
+	return lResponse.toString();
+}
 }

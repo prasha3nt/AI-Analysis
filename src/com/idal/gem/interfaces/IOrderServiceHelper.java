@@ -59,4 +59,8 @@ public interface IOrderServiceHelper {
 	public JSONObject fetchStateCode(String pOrderDetails);
 	/* END changes for E-Invoice functionality - GEMFMT-2301 */
 	public JSONObject servicePaymentStatus(String pOrderPaymentDetails) throws SystemException, JSONException;
+	
+	public JSONObject orderTransactionStatus(String pContractNumber) throws JSONException;
+	
+	public JSONObject transactionChargesPendingOrders(String pRequest) throws JSONException;
 }

@@ -1326,5 +1326,93 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 		return lResponse;
 	 }
+	@Override
+	public JSONObject transactionChargesPendingOrders(String pRequest) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in transactionChargesPendingOrders :: transactionChargesPendingOrders :: %s", pRequest);
+		JSONObject lResponse = new JSONObject();
+		JSONObject lRequest = new JSONObject(pRequest);
+		String lDate = lRequest.optString(LiteralConstants.ORDER_CREATION_DATE);
+		Boolean lIsDateValid = false;
+		StringBuilder lStartTime = new StringBuilder();
+		StringBuilder lEndTime = new StringBuilder();
+		try {
+			lIsDateValid = DateUtility.isValidDate(lDate, WorkflowConstants.DATE_FORMAT_1);
+			if(lIsDateValid) {
+				lStartTime.append(lDate);
+				lStartTime.append(" 00:00:00");
+				lEndTime.append(lDate);
+				lEndTime.append(" 23:59:59");
+				String lOrdersPendingPayemntQuery = QueryHelper.getQueryByName("select_orders_pending_payment");
+				List<String> lInputParamas = new ArrayList<>();
+				lInputParamas.add(lStartTime.toString());
+				lInputParamas.add(lEndTime.toString());
+				
+				lInputParamas.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOrdersPendingPayemntQuery,
+						lInputParamas);
+				List<String> lResult = new ArrayList<>();
+			if(lDataList != null && !lDataList.isEmpty()) {
+				JSONObject lDataJson = new JSONObject();
+				for(HashMap<String, Object> lResultRow: lDataList) {
+					lDataJson.put(LiteralConstants.CONTRACT_NUMBER, lResultRow.get(LiteralConstants.CONTRACT_NUMBER));
+					lDataJson.put(LiteralConstants.STATUS, lResultRow.get(LiteralConstants.WFSTATUS));
+					lResult.add(lDataJson.toString());
+					}
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(LiteralConstants.DATA ,lResult);
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.ERR_NO_DATA_AVAILABLE);
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.MISSING_OR_INVALID_DATE);
+			}
+		} catch (Exception ex) {
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving transactionChargesPendingOrders :: lResponse :: %s", lResponse);
+		return lResponse;
+	}
+	@Override
+	public JSONObject orderTransactionStatus(String pContractNumber) throws JSONException {		
+		LoggerUtility.printDebugLog(LOGGER, "Entering in orderTransactionStatus pContractNumber : %s", pContractNumber);
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lRequest = new JSONObject(pContractNumber);
+			String lContractNumber = lRequest.optString(LiteralConstants.CONTRACT_NUMBER);
+			if (StringUtils.isNotBlank(lContractNumber)) {
+				String lSelectOrderQuery = QueryHelper.getQueryByName("select_order_payment_transaction_by_contract_number");
+				List<String> lInputParam = new ArrayList<>();
+				lInputParam.add(lContractNumber);
+				lInputParam.add(LiteralConstants.SUCCESS);
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
+				if (StringUtils.isNotEmpty(lSelectQueryResult) && lSelectQueryResult.get(0) != null) {
+					lResponse.put(LiteralConstants.IS_TRANSACTION_STATUS, true);
+					lResponse.put(LiteralConstants.CONTRACT_NUMBER, lContractNumber);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				}else {
+					lResponse.put(LiteralConstants.IS_TRANSACTION_STATUS, false);
+					lResponse.put(LiteralConstants.CONTRACT_NUMBER, lContractNumber);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid/Missing contract number");
+			}
 
+		} catch (Exception e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in orderTransactionStatus ::  " + e1);
+			}
+	 }
+		LoggerUtility.printDebugLog(LOGGER, "Exit in orderTransactionStatus lResponse : %s", lResponse);
+		return lResponse;
+	}
 }
