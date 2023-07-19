@@ -3159,6 +3159,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			String lAckNo;
 			String lAckDate;
 			String lTdsAmount;
+			String lTanNumber;
 			String lFulfilmentBaseUrl = ConfigReader.getProperty("FulfilmentBaseURL");
 			lResponseJson = JSONUtility.getEmptyJSONObject();
 			lChallanNumber = lResultRow.get("challan_number").toString();
@@ -3222,6 +3223,10 @@ public class EpbgServiceImpl implements IEpbgService {
 			if (lResultRow.get("ACK_DATE") != null) {
 				lAckDate = lResultRow.get("ACK_DATE").toString();
 				lResponseJson.put("ACK_DATE", lAckDate);
+			}
+			if (lResultRow.get("tan_number") != null) {
+				lTanNumber = lResultRow.get("tan_number").toString();
+				lResponseJson.put("tan_number", lTanNumber);
 			}
 			lJsonArray.put(lResponseJson);
 		}
