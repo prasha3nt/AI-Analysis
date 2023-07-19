@@ -3155,7 +3155,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			String lName;
 			String lState;
 			String lGSTIN;
-			String lIraNo;
+			String lIrnNo;
 			String lAckNo;
 			String lAckDate;
 			String lTdsAmount;
@@ -3212,9 +3212,9 @@ public class EpbgServiceImpl implements IEpbgService {
 								AESUtility.doEncrypt(lChallanNumber, ConfigReader.getProperty("FMT_SECRET_KEY")));
 				lResponseJson.put("epbg_tds_certificate_url", lEpbgTdsCertificateUrl);
 			}
-			if (lResultRow.get("IRA_No") != null) {
-				lIraNo = lResultRow.get("IRA_No").toString();
-				lResponseJson.put("IRA_No", lIraNo);
+			if (lResultRow.get("IRN_NO") != null) {
+				lIrnNo = lResultRow.get("IRA_No").toString();
+				lResponseJson.put("IRN_NO", lIrnNo);
 			}
 			if (lResultRow.get("ACK_NO") != null) {
 				lAckNo = lResultRow.get("ACK_NO").toString();
