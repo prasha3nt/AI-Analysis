@@ -552,7 +552,7 @@ public class EsignServiceImpl implements IEsignService {
 					throw new SystemException("317", "Error while updating shipment");
 				}
 
-				String lInput, lUrl, lAction;
+				String lInput, lUrl, lAction,lPayload;
 				JSONObject inputJson = null;
 				final String lQuery = QueryHelper.getQueryByName("select_shipmentnotification_by_shipmentnumber");
 				lListParamShipment.clear();
@@ -568,7 +568,13 @@ public class EsignServiceImpl implements IEsignService {
 					lInput = lResultShipment.get("input") != null ? lResultShipment.get("input").toString() : "{}";
 
 					inputJson = JSONUtility.convertStringToJson(lInput);
-					inputJson.put("gem_invoice_hash", lInvoiceHashvalue);
+					if(inputJson.has("payload")) {
+						lPayload= inputJson.getString("payload");
+						inputJson = JSONUtility.convertStringToJson(lPayload);
+						inputJson.put("gem_invoice_hash", lInvoiceHashvalue);
+					}else {
+						inputJson.put("payload", new JSONObject().put("gem_invoice_hash", lInvoiceHashvalue));
+					}
 					lInput = inputJson.toString();
 					lUrl = lResultShipment.get("url").toString();
 					lAction = lResultShipment.get("action").toString();
@@ -700,7 +706,7 @@ public class EsignServiceImpl implements IEsignService {
 				throw new SystemException("317", "Error while updating service billing cycle");
 			}
 
-			String lInput, lUrl, lAction;
+			String lInput, lUrl, lAction, lPayload;
 			JSONObject inputJson = null;
 			final String lQueryUpdateShipmentNotitfication = QueryHelper
 					.getQueryByName("update_esign_flag_by_billing_cycle_number_service_invoice_notification");
@@ -717,7 +723,13 @@ public class EsignServiceImpl implements IEsignService {
 				lInput = lResultShipment.get("input") != null ? lResultShipment.get("input").toString() : "{}";
 
 				inputJson = JSONUtility.convertStringToJson(lInput);
-				inputJson.put("gem_invoice_hash", lInvoiceHashvalue);
+				if(inputJson.has("payload")) {
+					lPayload= inputJson.getString("payload");
+					inputJson = JSONUtility.convertStringToJson(lPayload);
+					inputJson.put("gem_invoice_hash", lInvoiceHashvalue);
+				}else {
+					inputJson.put("payload", new JSONObject().put("gem_invoice_hash", lInvoiceHashvalue));
+				}
 				lInput = inputJson.toString();
 				lUrl = lResultShipment.get("url").toString();
 				lAction = lResultShipment.get("action").toString();
