@@ -3213,7 +3213,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				lResponseJson.put("epbg_tds_certificate_url", lEpbgTdsCertificateUrl);
 			}
 			if (lResultRow.get("IRN_NO") != null) {
-				lIrnNo = lResultRow.get("IRA_No").toString();
+				lIrnNo = lResultRow.get("IRN_NO").toString();
 				lResponseJson.put("IRN_NO", lIrnNo);
 			}
 			if (lResultRow.get("ACK_NO") != null) {
