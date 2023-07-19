@@ -6098,8 +6098,7 @@ public class OrderServiceImpl implements IOrderService {
 		BigDecimal lTdsTransactionAmount = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 		LocalDate lOrderCreationDate = null != lOrder.getCreateOn() ? lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
-		LocalDate lNewTransactionChargeRuleCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("NEW_TRANSACTION_CHARGE_CUTOFF"))
-				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+		
 		IRevenueService lIRevenueService = new RevenueServiceImpl();
 		if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 						|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
@@ -6231,11 +6230,10 @@ public class OrderServiceImpl implements IOrderService {
 					throw new SystemException("1001", lMessage);
 				}
 				BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				if (lTotalInCurrentFy.compareTo(lAmcLimit) == 1 || lTotalInCurrentFy.compareTo(lAmcLimit) == 0) {
+				if (lTotalInCurrentFy.compareTo(lAmcLimit) >= 0) {
 					isAmcRequired = true;
 				}
-				if (lTotalInCurrentFy.compareTo(lAmcAndTcTotalLimit) == 1
-						|| lTotalInCurrentFy.compareTo(lAmcAndTcTotalLimit) == 0) {
+				if (lTotalInCurrentFy.compareTo(lAmcAndTcTotalLimit) >= 0) {
 					isTcRequired = true;
 					lAmount = lTotalInCurrentFy.subtract(lAmcLimit).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				}
@@ -6255,20 +6253,9 @@ public class OrderServiceImpl implements IOrderService {
 				JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
 				LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("start_date"))
 						.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-				if (lPublishDate.isAfter(lNewTransactionChargeRuleCutOffDate)
-						|| lPublishDate.equals(lNewTransactionChargeRuleCutOffDate)) {
-					lRequestMap.put("financial_year", "2022-2023");
-				} else {
-					lRequestMap.put("financial_year", "2020-2021");
-				}
-
+				lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lPublishDate));
 			} else {
-				if (null != lOrderCreationDate && (lOrderCreationDate.isAfter(lNewTransactionChargeRuleCutOffDate)
-						|| lOrderCreationDate.equals(lNewTransactionChargeRuleCutOffDate))) {
-					lRequestMap.put("financial_year", "2022-2023");
-				} else {
-					lRequestMap.put("financial_year", "2020-2021");
-				}
+				lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
 			}
 			lRequestMap.put("isAmcRequired", isAmcRequired);
 			lRequestMap.put("amcAmount", lAmcLimit.setScale(2, BigDecimal.ROUND_HALF_EVEN));
@@ -6439,6 +6426,22 @@ public class OrderServiceImpl implements IOrderService {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getTaxPercentage : lPercentage : %s", lPercentage.toString());
 
 		return lPercentage;
+	}
+
+	private String getFYForTcRule(LocalDate pDateToBeCompared) {
+		LocalDate lNewTransactionChargeRuleCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("NEW_TRANSACTION_CHARGE_CUTOFF"))
+				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+		LocalDate lRevenuePloicyV4CutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("REVENUE_POLICY_V1.4_CUTOFF"))
+				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+		String lFinancialYear = "2020-2021";
+		if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lRevenuePloicyV4CutOffDate)
+				|| pDateToBeCompared.equals(lRevenuePloicyV4CutOffDate))) {
+			lFinancialYear = "2023-2024";
+		} else if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lNewTransactionChargeRuleCutOffDate)
+				|| pDateToBeCompared.equals(lNewTransactionChargeRuleCutOffDate))) {
+			lFinancialYear = "2022-2023";
+		} 
+		return lFinancialYear;
 	}
 
 	public JSONObject updateOrderPaymentStatus(Order pOrder) throws SystemException, JSONException {
