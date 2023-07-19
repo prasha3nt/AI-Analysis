@@ -960,8 +960,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 					}
 					//GEMFMT-2689 starts
 					if (lAdditionalDetails != null && lAdditionalDetails.has("excess_settlement_details")
-							&& !lAdditionalDetails.getString("excess_settlement_details").equalsIgnoreCase("null")
-							&& !lAdditionalDetails.getString("excess_settlement_details").equalsIgnoreCase("")) {
+							&& lAdditionalDetails.optString("excess_settlement_details") != null) {
 						JSONObject lExcessSettleDetails = new JSONObject(lAdditionalDetails.optString("excess_settlement_details"));
 						itemJson.put("additional_charges", lExcessSettleDetails.optString("additional_charges"));
 					} else {
