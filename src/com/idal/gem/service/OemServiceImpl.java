@@ -1809,12 +1809,17 @@ public class OemServiceImpl implements IOemService {
 							if ("SellerOrg".equals(lEntityJson.optString("parentId"))) {
 								lCompId = lEntityJson.optString("entity");
 								lResponseJson.put("comp_id", lCompId);
+								if ( lEntityJson.has("entityEnv") && !JSONUtility.isValueBlank(lEntityJson, "entityEnv") ) {
+									JSONObject lEntityEnv = lEntityJson.getJSONObject("entityEnv");
+									if(lEntityEnv.has("gem_seller_id")) {
+										lResponseJson.put("gem_seller_id", lEntityEnv.optString("gem_seller_id"));
+									}
+								}
 							}
 						}
 					}
 				}
 			}
-			
 			lJsonArray.put(lResponseJson);
 		}
 		return lJsonArray;
