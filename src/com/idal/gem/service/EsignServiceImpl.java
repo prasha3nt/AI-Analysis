@@ -554,6 +554,7 @@ public class EsignServiceImpl implements IEsignService {
 
 				String lInput, lUrl, lAction,lPayload;
 				JSONObject inputJson = null;
+				JSONObject finalInputJson = null;
 				final String lQuery = QueryHelper.getQueryByName("select_shipmentnotification_by_shipmentnumber");
 				lListParamShipment.clear();
 				lListParamShipment.add(pShipmentNumber);
@@ -572,10 +573,11 @@ public class EsignServiceImpl implements IEsignService {
 						lPayload= inputJson.getString("payload");
 						inputJson = JSONUtility.convertStringToJson(lPayload);
 						inputJson.put("gem_invoice_hash", lInvoiceHashvalue);
+						finalInputJson=new JSONObject().put("payload", inputJson);
 					}else {
-						inputJson.put("payload", new JSONObject().put("gem_invoice_hash", lInvoiceHashvalue));
+						finalInputJson=new JSONObject().put("payload", new JSONObject().put("gem_invoice_hash", lInvoiceHashvalue));
 					}
-					lInput = inputJson.toString();
+					lInput = finalInputJson.toString();
 					lUrl = lResultShipment.get("url").toString();
 					lAction = lResultShipment.get("action").toString();
 					final String lQueryUpdateShipmentNotitfication = QueryHelper
@@ -708,6 +710,7 @@ public class EsignServiceImpl implements IEsignService {
 
 			String lInput, lUrl, lAction, lPayload;
 			JSONObject inputJson = null;
+			JSONObject finalInputJson = null;
 			final String lQueryUpdateShipmentNotitfication = QueryHelper
 					.getQueryByName("update_esign_flag_by_billing_cycle_number_service_invoice_notification");
 			final String lQuery = QueryHelper.getQueryByName("select_service_invoice_notification_by_billing_cycle_id");
@@ -727,10 +730,11 @@ public class EsignServiceImpl implements IEsignService {
 					lPayload= inputJson.getString("payload");
 					inputJson = JSONUtility.convertStringToJson(lPayload);
 					inputJson.put("gem_invoice_hash", lInvoiceHashvalue);
+					finalInputJson=new JSONObject().put("payload", inputJson);
 				}else {
-					inputJson.put("payload", new JSONObject().put("gem_invoice_hash", lInvoiceHashvalue));
+					finalInputJson=new JSONObject().put("payload", new JSONObject().put("gem_invoice_hash", lInvoiceHashvalue));
 				}
-				lInput = inputJson.toString();
+				lInput = finalInputJson.toString();
 				lUrl = lResultShipment.get("url").toString();
 				lAction = lResultShipment.get("action").toString();
 
