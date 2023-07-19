@@ -1720,18 +1720,19 @@ public class OemServiceImpl implements IOemService {
 			String lTdsAmount;
 			String lCompId;
 			String lTanNumber;
-						
-			String lFulfilmentBaseUrl = ConfigReader.getProperty("FulfilmentBaseURL");		
-			
-			String lEncryptedOemId = EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(lSubscriptionID, ConfigReader.getProperty("FMT_SECRET_KEY")));
-			
-			if (lResultRow.get("PAYMENT_ID").toString() != null) {
+
+			String lFulfilmentBaseUrl = ConfigReader.getProperty("FulfilmentBaseURL");
+
+			String lEncryptedOemId = EncryptionUtility
+					.doBase64Encode(AESUtility.doEncrypt(lSubscriptionID, ConfigReader.getProperty("FMT_SECRET_KEY")));
+
+			if (lResultRow.get("PAYMENT_ID") != null) {
 				lPaymentId = lResultRow.get("PAYMENT_ID").toString();
 				lResponseJson.put("PAYMENT_ID", lPaymentId);
 			}
 			lRequestDate = lResultRow.get("REQUEST_DATE").toString();
 			lResponseJson.put("REQUEST_DATE", lRequestDate);
-			if (lResultRow.get("BANK_TRANSACTION_ID").toString() != null) {
+			if (lResultRow.get("BANK_TRANSACTION_ID") != null) {
 				lBankTransactionId = lResultRow.get("BANK_TRANSACTION_ID").toString();
 				lResponseJson.put("BANK_TRANSACTION_ID", lBankTransactionId);
 			}
@@ -1739,19 +1740,19 @@ public class OemServiceImpl implements IOemService {
 			lResponseJson.put("AMOUNT", lAmount);
 			lTransactionDate = lResultRow.get("TRANSACTION_DATE").toString();
 			lResponseJson.put("TRANSACTION_DATE", lTransactionDate);
-			if (lResultRow.get("CGST").toString() != null) {
+			if (lResultRow.get("CGST") != null) {
 				lCgst = lResultRow.get("CGST").toString();
 				lResponseJson.put("CGST", lCgst);
 			}
-			if (lResultRow.get("SGST").toString() != null) {
+			if (lResultRow.get("SGST") != null) {
 				lSgst = lResultRow.get("SGST").toString();
 				lResponseJson.put("SGST", lSgst);
 			}
-			if (lResultRow.get("IGST").toString() != null) {
+			if (lResultRow.get("IGST") != null) {
 				lIgst = lResultRow.get("IGST").toString();
 				lResponseJson.put("IGST", lIgst);
 			}
-			if (lResultRow.get("invoice_number").toString() != null) {
+			if (lResultRow.get("invoice_number") != null) {
 				lInvoiceNumber = lResultRow.get("invoice_number").toString();
 				lResponseJson.put("invoice_number", lInvoiceNumber);
 			}
@@ -1763,33 +1764,33 @@ public class OemServiceImpl implements IOemService {
 			lResponseJson.put("name", lOemName);
 			lArxSellerId = lResultRow.get("arx_seller_id").toString();
 			lResponseJson.put("arx_seller_id", lArxSellerId);
-			if (lResultRow.get("IRN_NO").toString() != null) {
+			if (lResultRow.get("IRN_NO") != null) {
 				lIrnNo = lResultRow.get("IRN_NO").toString();
 				lResponseJson.put("IRN_NO", lIrnNo);
 			}
-			if (lResultRow.get("ACK_NO").toString() != null) {
+			if (lResultRow.get("ACK_NO") != null) {
 				lAckNo = lResultRow.get("ACK_NO").toString();
 				lResponseJson.put("ACK_NO", lAckNo);
 			}
-			if (lResultRow.get("ACK_DATE").toString() != null) {
+			if (lResultRow.get("ACK_DATE") != null) {
 				lAckDate = lResultRow.get("ACK_DATE").toString();
 				lResponseJson.put("ACK_DATE", lAckDate);
 			}
-			if (lResultRow.get("subscription_start_date").toString() != null) {
+			if (lResultRow.get("subscription_start_date") != null) {
 				lSubscriptionStartDate = lResultRow.get("subscription_start_date").toString();
 				lResponseJson.put("subscription_start_date", lSubscriptionStartDate);
 			}
-			if (lResultRow.get("subscription_end_date").toString() != null) {
+			if (lResultRow.get("subscription_end_date") != null) {
 				lSubscriptionEndDate = lResultRow.get("subscription_end_date").toString();
 				lResponseJson.put("subscription_end_date", lSubscriptionEndDate);
 			}
-			lInvoiceDownloadUrl = lFulfilmentBaseUrl + "fds?OEMSubscriptionNumber="+lEncryptedOemId;
+			lInvoiceDownloadUrl = lFulfilmentBaseUrl + "fds?OEMSubscriptionNumber=" + lEncryptedOemId;
 			lResponseJson.put("oem_invoice_download_url", lInvoiceDownloadUrl);
-			
+
 			if (lResultRow.get("tds_certificate_document_path") != null) {
 				lTdsCertificateDocumentUrl = lFulfilmentBaseUrl + "fds?OemTDSCertificate=" + lEncryptedOemId;
 				lResponseJson.put("tds_certificate_download_url", lTdsCertificateDocumentUrl);
-			}			
+			}
 			if (lResultRow.get("tds_amount") != null) {
 				lTdsAmount = lResultRow.get("tds_amount").toString();
 				lResponseJson.put("tds_amount", lTdsAmount);
@@ -1809,9 +1810,10 @@ public class OemServiceImpl implements IOemService {
 							if ("SellerOrg".equals(lEntityJson.optString("parentId"))) {
 								lCompId = lEntityJson.optString("entity");
 								lResponseJson.put("comp_id", lCompId);
-								if ( lEntityJson.has("entityEnv") && !JSONUtility.isValueBlank(lEntityJson, "entityEnv") ) {
+								if (lEntityJson.has("entityEnv")
+										&& !JSONUtility.isValueBlank(lEntityJson, "entityEnv")) {
 									JSONObject lEntityEnv = lEntityJson.getJSONObject("entityEnv");
-									if(lEntityEnv.has("gem_seller_id")) {
+									if (lEntityEnv.has("gem_seller_id")) {
 										lResponseJson.put("gem_seller_id", lEntityEnv.optString("gem_seller_id"));
 									}
 								}
