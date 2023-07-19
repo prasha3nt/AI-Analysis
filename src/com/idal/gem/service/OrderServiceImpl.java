@@ -6309,7 +6309,6 @@ public class OrderServiceImpl implements IOrderService {
 			List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
 					lQueryParam);
 			String lBankTransactionId = "";
-			boolean isNewPaymentStructure = false;
 			if (lPercentageQueryResult.get(0).get("BANK_TRANSACTION_ID") != null) {
 				lBankTransactionId = lPercentageQueryResult.get(0).get("BANK_TRANSACTION_ID").toString();
 			}
