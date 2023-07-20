@@ -3155,10 +3155,11 @@ public class EpbgServiceImpl implements IEpbgService {
 			String lName;
 			String lState;
 			String lGSTIN;
-			String lIraNo;
+			String lIrnNo;
 			String lAckNo;
 			String lAckDate;
 			String lTdsAmount;
+			String lTanNumber;
 			String lFulfilmentBaseUrl = ConfigReader.getProperty("FulfilmentBaseURL");
 			lResponseJson = JSONUtility.getEmptyJSONObject();
 			lChallanNumber = lResultRow.get("challan_number").toString();
@@ -3211,9 +3212,9 @@ public class EpbgServiceImpl implements IEpbgService {
 								AESUtility.doEncrypt(lChallanNumber, ConfigReader.getProperty("FMT_SECRET_KEY")));
 				lResponseJson.put("epbg_tds_certificate_url", lEpbgTdsCertificateUrl);
 			}
-			if (lResultRow.get("IRA_No") != null) {
-				lIraNo = lResultRow.get("IRA_No").toString();
-				lResponseJson.put("IRA_No", lIraNo);
+			if (lResultRow.get("IRN_NO") != null) {
+				lIrnNo = lResultRow.get("IRN_NO").toString();
+				lResponseJson.put("IRN_NO", lIrnNo);
 			}
 			if (lResultRow.get("ACK_NO") != null) {
 				lAckNo = lResultRow.get("ACK_NO").toString();
@@ -3222,6 +3223,10 @@ public class EpbgServiceImpl implements IEpbgService {
 			if (lResultRow.get("ACK_DATE") != null) {
 				lAckDate = lResultRow.get("ACK_DATE").toString();
 				lResponseJson.put("ACK_DATE", lAckDate);
+			}
+			if (lResultRow.get("tan_number") != null) {
+				lTanNumber = lResultRow.get("tan_number").toString();
+				lResponseJson.put("tan_number", lTanNumber);
 			}
 			lJsonArray.put(lResponseJson);
 		}

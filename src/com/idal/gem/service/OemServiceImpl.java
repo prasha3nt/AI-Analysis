@@ -141,7 +141,7 @@ public class OemServiceImpl implements IOemService {
 							final Month lMonth = Month.of((lQuarter + 1) * 3);
 							final Month lFirstMonthOfQtr = lMonth.firstMonthOfQuarter();
 							final LocalDate lTdsAlertStartDate = LocalDate
-									.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(44);
+									.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(14); // Changes to 14 from 44 for testing purposes.
 							lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1)
 									.plusDays(59);
 
