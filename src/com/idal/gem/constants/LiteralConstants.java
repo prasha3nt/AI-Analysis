@@ -101,6 +101,13 @@ public class LiteralConstants {
 	public static final String ORDER_PAID_AMOUNT= "order_paid_amount";
 	public static final String INVOICE_PAID_AMOUNT= "invoice_paid_amount";
 	public static final String FINANCIAL_YEAR = "financial_year";
+	public static final String CANCELLATION_REASON = "cancellation_reason";
+	public static final String INCIDENT_ID = "incident_id";
+	public static final String IS_PARTIAL_CANCELLATION = "is_partial_cancellation";
+	public static final String MH_API_URL = "MH_API_URL";
+	public static final String MH_INTERFACE_NAME = "interfaceName";
+	public static final String MH_INTERFACE_VALUE = "MH_MKP_SELR_PRTIL_ORDR_CLOSR";
+	public static final String PAYLOAD = "payload";
 	
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
