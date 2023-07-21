@@ -552,9 +552,9 @@ public class EsignServiceImpl implements IEsignService {
 					throw new SystemException("317", "Error while updating shipment");
 				}
 
-				String lInput, lUrl, lAction,lPayload;
-				JSONObject inputJson = null;
-				JSONObject finalInputJson = null;
+				String lInput, lUrl, lAction;
+				JSONObject lPayloadJson = null;
+				JSONObject lInputJson = null;
 				final String lQuery = QueryHelper.getQueryByName("select_shipmentnotification_by_shipmentnumber");
 				lListParamShipment.clear();
 				lListParamShipment.add(pShipmentNumber);
@@ -568,16 +568,12 @@ public class EsignServiceImpl implements IEsignService {
 				for (final HashMap<String, Object> lResultShipment : lShipmentNotificationList) {
 					lInput = lResultShipment.get("input") != null ? lResultShipment.get("input").toString() : "{}";
 
-					inputJson = JSONUtility.convertStringToJson(lInput);
-					if(inputJson.has("payload")) {
-						lPayload= inputJson.getString("payload");
-						inputJson = JSONUtility.convertStringToJson(lPayload);
-						inputJson.put("gem_invoice_hash", lInvoiceHashvalue);
-						finalInputJson=new JSONObject().put("payload", inputJson);
-					}else {
-						finalInputJson=new JSONObject().put("payload", new JSONObject().put("gem_invoice_hash", lInvoiceHashvalue));
+					lInputJson = JSONUtility.convertStringToJson(lInput);
+					if(lInputJson.has("payload")) {
+						lPayloadJson = lInputJson.getJSONObject("payload");
+						lPayloadJson.put("gem_invoice_hash", lInvoiceHashvalue);
+						lInputJson.put("payload", lPayloadJson);
 					}
-					lInput = finalInputJson.toString();
 					lUrl = lResultShipment.get("url").toString();
 					lAction = lResultShipment.get("action").toString();
 					final String lQueryUpdateShipmentNotitfication = QueryHelper
@@ -585,7 +581,7 @@ public class EsignServiceImpl implements IEsignService {
 
 					lListParamShipment.clear();
 					lListParamShipment.add("1");
-					lListParamShipment.add(lInput);
+					lListParamShipment.add(lInputJson.toString());
 					lListParamShipment.add(pShipmentNumber);
 					lListParamShipment.add(lUrl);
 					lListParamShipment.add(lAction);
