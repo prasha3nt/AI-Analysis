@@ -121,6 +121,8 @@ public class Order extends WFEntity {
 	private Date cancellationAcceptanceDate;
 	private boolean isSvcEnabled;
 	//GEMFMT-2627
+	private boolean isPartialOrderEligible =true;
+
 	@SerializedName("delivery_instructions")
 	private String deliveryInstructions;
 
@@ -847,6 +849,14 @@ public class Order extends WFEntity {
 	}
 	//GEMFMT-2627 ends
 	
+	public boolean isPartialOrderEligible() {
+		return isPartialOrderEligible;
+	}
+
+	public void setPartialOrderEligible(boolean isPartialOrderEligible) {
+		this.isPartialOrderEligible = isPartialOrderEligible;
+	}
+	
 	@Override
 	public String toString() {
 		return "Order [number=" + number + ", confirmed_at=" + confirmed_at + ", status=" + status + ", email=" + email
@@ -885,6 +895,7 @@ public class Order extends WFEntity {
 				+ buyerFlag + ", reason=" + reason + ", freightIntesive=" + freightIntesive + ", otherDetails="
 				+ otherDetails + ", isUberInvoice=" + isUberInvoice + ", isSvcEnabled=" + isSvcEnabled
 				+ ", cancellationAcceptanceDate=" + cancellationAcceptanceDate + ", deliveryInstructions="
-				+ deliveryInstructions + "]";
+				+ deliveryInstructions + ", isPartialOrderEligible="
+						+ isPartialOrderEligible + "]";
 	}
 }

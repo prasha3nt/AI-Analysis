@@ -8,9 +8,21 @@
  */
 package com.idal.gem.events;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileReader;
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +54,7 @@ import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.QueryHelper;
+import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
@@ -741,7 +754,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lJsonInfiRequest.put(WorkflowConstants.VENDOR_GSTIN_STATUS, lShipment.getVendorGstinStatus());
 			else
 				lJsonInfiRequest.put("vendor_gstin_status", "");
-			
+			String lShippedAt = null;
 			JSONObject lJsonDispatchDetail = new JSONObject();
 			lJsonDispatchDetail.put(LiteralConstants.DISPATCH_MODE, "NA");
 			lJsonDispatchDetail.put("shipped_at", "NA");
@@ -825,5 +838,4 @@ public class ShipmentDispatched implements IWorkflowEvent {
 
 		return pLMDataAccessObject.executeUpdate(pQueryNofityDispatched, queryParam);
 	}
-	
 }

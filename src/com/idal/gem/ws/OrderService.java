@@ -714,7 +714,7 @@ public class OrderService {
 			JSONObject inputJSON = null;
 			if (pOrderNuber != null) {
 				inputJSON = new JSONObject(pOrderNuber);
-				if (inputJSON.has(WorkflowConstants.DB_CONTRACT_NUMBER) && inputJSON.has("rejection_reason")) {
+				if (inputJSON.has("contract_number") && (inputJSON.has("rejection_reason") || inputJSON.has("rejection_remarks"))) {
 					String lnewContractEndDate = "";
 					String contractNumber = inputJSON.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 					String rejectionReason = inputJSON.getString("rejection_reason");
@@ -1674,4 +1674,49 @@ public String orderTransactionStatus(String pContractNumber) {
 	return lResponse.toString();
 }
 
+@POST
+@Path("/initiatedPartialCancellation")
+	public String initiatedPartialCancellation(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in initiatedPartialCancellation :: pRequest :: %s", pRequest);
+		JSONObject lResponse = new JSONObject();
+		if (pRequest != null) {
+			try {
+				IOrderService lOrderService = new OrderServiceImpl();
+				lResponse = lOrderService.initiatedPartialCancellation(pRequest);
+			} catch (Exception ex) {
+				LOGGER.fatal("Exception in initiatedPartialCancellation :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					LOGGER.fatal("JSONException in initiatedPartialCancellation ", e);
+				}
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving orderTransactionStatus :: lResponse :: %s", lResponse);
+		return lResponse.toString();
+	}
+
+@POST
+@Path("/responseForPartialCancellation")
+	public String responcePartialCancellationByBuyer(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in responcePartialCancellationByBuyer :: pRequest :: %s", pRequest);
+		JSONObject lResponse = new JSONObject();
+		if (pRequest != null) {
+			try {
+				IOrderService lOrderService = new OrderServiceImpl();
+				lResponse = lOrderService.responcePartialCancellationByBuyer(pRequest);
+			} catch (Exception ex) {
+				LOGGER.fatal("Exception in responcePartialCancellationByBuyer :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					LOGGER.fatal("JSONException in responcePartialCancellationByBuyer ", e);
+				}
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving orderTransactionStatus :: lResponse :: %s", lResponse);
+		return lResponse.toString();
+	}
 }

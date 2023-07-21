@@ -45,6 +45,7 @@ import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOemService;
 import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.tools.AESUtility;
+import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.EncryptionUtility;
@@ -129,24 +130,27 @@ public class OemServiceImpl implements IOemService {
 					lIsTdsCertificateUploaded = !(StringUtils.isNotEmpty(lResultList) && lResultList.get(0) != null);
 					lResponse = this.fetchOemDetailsByArxSellerId(lArxSellerId, lmDataAccessObject);
 					//START Changes for GEMFMT-2118
-					if(!lIsTdsCertificateUploaded)
-					{
+					if (!lIsTdsCertificateUploaded) {
 						final LocalDate currentDate = LocalDate.now();
-						final String lSubsciptionStartDateStr = lResponse.getJSONObject(LiteralConstants.DATA).optString(LiteralConstants.SUBSCRIPTION_START_DATE);
-						if(lSubsciptionStartDateStr != null && !lSubsciptionStartDateStr.isEmpty()) {
+						final String lSubsciptionStartDateStr = lResponse.getJSONObject(LiteralConstants.DATA)
+								.optString(LiteralConstants.SUBSCRIPTION_START_DATE);
+						if (lSubsciptionStartDateStr != null && !lSubsciptionStartDateStr.isEmpty()) {
 							final int indexOfT = lSubsciptionStartDateStr.indexOf("T");
-							final LocalDate lSubsciptionStartDate = LocalDate.parse(lSubsciptionStartDateStr.substring(0, indexOfT));
+							final LocalDate lSubsciptionStartDate = LocalDate
+									.parse(lSubsciptionStartDateStr.substring(0, indexOfT));
 							final int lQuarter = lSubsciptionStartDate.get(IsoFields.QUARTER_OF_YEAR);
-							final Month lMonth = Month.of((lQuarter+1)*3);
+							final Month lMonth = Month.of((lQuarter + 1) * 3);
 							final Month lFirstMonthOfQtr = lMonth.firstMonthOfQuarter();
-							final LocalDate lTdsAlertStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(44);
-							lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(59);
-							
-							if(currentDate.isAfter(lTdsAlertStartDate)) {
-								lUploadTdsAlert = true;
-							}
-							if(currentDate.isAfter(lOemSuspensionStartDate)) {
+							final LocalDate lTdsAlertStartDate = LocalDate
+									.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(14); // Changes to 14 from 44 for testing purposes.
+							lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1)
+									.plusDays(59);
+
+							if (currentDate.isAfter(lOemSuspensionStartDate)) {
 								lOemSuspensionAlert = true;
+							}
+							else if (currentDate.isAfter(lTdsAlertStartDate)) {
+								lUploadTdsAlert = true;
 							}
 						}
 					}
@@ -158,6 +162,7 @@ public class OemServiceImpl implements IOemService {
 				lResponse = lValidatedJson;
 			}
 			lResponse.put("prevoius_tds_certificate_uploaded", lIsTdsCertificateUploaded);
+			lResponse.getJSONObject(LiteralConstants.DATA).put("isOemDataFetched", true);
 			lResponse.getJSONObject(LiteralConstants.DATA).put("upload_tds_alert", lUploadTdsAlert);
 			lResponse.getJSONObject(LiteralConstants.DATA).put("oem_suspension_alert", lOemSuspensionAlert);
 			if(lOemSuspensionStartDate != null)
@@ -644,7 +649,8 @@ public class OemServiceImpl implements IOemService {
 				JSONObject lRequestData = new JSONObject();
 				JSONObject lAddressJson = lRequestedJson.getJSONObject(LiteralConstants.ADDRESS);
 				JSONObject lTransactionChargeDetails = this.getTaxPercentageBySubscription(pInputDetails);
-				String lTanNumber = lTransactionChargeDetails.optString(LiteralConstants.TAN_NO, null);
+
+				String lTanNumber = lRequestedJson.optString("tanNo", null);
 				String lClientId = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_ID");
 				String lClientToken = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_TOKEN");
 				String lBankIfscCode = ConfigReader.getProperty("GEM_BANK_ACCOUNT_IFSC");
@@ -1190,8 +1196,8 @@ public class OemServiceImpl implements IOemService {
 					lOemSubscriptionDetails.setPaymentId(lBillNumber);
 					lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmountPaid));
 					this.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
-					//Changes for GEMFMT-2118 START
 					this.insertOemEinvoiceData(lOemSubscriptionDetails);
+					//Changes for GEMFMT-2118 START
 					final String lSelectInvoiceNum = QueryHelper.getQueryByName("tds_applicable_on_invoice_check");
 					final List<String> lInputParam = new ArrayList<>();
 					lInputParam.add(lOrderId);
@@ -1714,7 +1720,8 @@ public class OemServiceImpl implements IOemService {
 			String lSubscriptionEndDate;
 			String lInvoiceDownloadUrl;
 			String lTdsAmount;
-						
+			String lCompId;
+			String lTanNumber;			
 			String lFulfilmentBaseUrl = ConfigReader.getProperty(WorkflowConstants.FULFILMENT_BASE_URL);		
 			
 			String lEncryptedOemId = EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(lSubscriptionID, ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY)));
@@ -1777,9 +1784,9 @@ public class OemServiceImpl implements IOemService {
 				lSubscriptionEndDate = lResultRow.get(LiteralConstants.SUBSCRIPTION_END_DATE).toString();
 				lResponseJson.put(LiteralConstants.SUBSCRIPTION_END_DATE, lSubscriptionEndDate);
 			}
-			lInvoiceDownloadUrl = lFulfilmentBaseUrl + "fds?OEMSubscriptionNumber="+lEncryptedOemId;
+			lInvoiceDownloadUrl = lFulfilmentBaseUrl + "fds?OEMSubscriptionNumber=" + lEncryptedOemId;
 			lResponseJson.put("oem_invoice_download_url", lInvoiceDownloadUrl);
-			
+
 			if (lResultRow.get("tds_certificate_document_path") != null) {
 				lTdsCertificateDocumentUrl = lFulfilmentBaseUrl + "fds?OemTDSCertificate=" + lEncryptedOemId;
 				lResponseJson.put("tds_certificate_download_url", lTdsCertificateDocumentUrl);
@@ -1788,7 +1795,33 @@ public class OemServiceImpl implements IOemService {
 				lTdsAmount = lResultRow.get(LiteralConstants.TDS_AMOUNT_1).toString();
 				lResponseJson.put(LiteralConstants.TDS_AMOUNT_1, lTdsAmount);
 			}
-			
+			if (lResultRow.get("tan_number") != null) {
+				lTanNumber = lResultRow.get("tan_number").toString();
+				lResponseJson.put("tan_number", lTanNumber);
+			}
+			JSONObject lArxResponse = ArxUtility.getUserDetailsByArxUserId(lArxSellerId);
+			if (JSONUtility.isSuccessResponse(lArxResponse)) {
+				JSONObject lArxData = lArxResponse.optJSONObject("arx_data");
+				if (lArxData != null) {
+					JSONArray lJsonEntityDetailsArray = lArxData.optJSONArray("entityDetails");
+					if (lJsonEntityDetailsArray != null) {
+						for (int i = 0; i < lJsonEntityDetailsArray.length(); i++) {
+							JSONObject lEntityJson = lJsonEntityDetailsArray.optJSONObject(i);
+							if ("SellerOrg".equals(lEntityJson.optString("parentId"))) {
+								lCompId = lEntityJson.optString("entity");
+								lResponseJson.put("comp_id", lCompId);
+								if (lEntityJson.has("entityEnv")
+										&& !JSONUtility.isValueBlank(lEntityJson, "entityEnv")) {
+									JSONObject lEntityEnv = lEntityJson.getJSONObject("entityEnv");
+									if (lEntityEnv.has("gem_seller_id")) {
+										lResponseJson.put("gem_seller_id", lEntityEnv.optString("gem_seller_id"));
+									}
+								}
+							}
+						}
+					}
+				}
+			}
 			lJsonArray.put(lResponseJson);
 		}
 		return lJsonArray;

@@ -663,6 +663,8 @@ public class WorkflowConstants {
 	public static final String INVALID_INPUT = "Invalid input";
 	public static final String SERVICE_START_DATE = "service_start_date";
 	public static final String INVALID_INPUT_PARAMETER = "Invalid input parameter";
+	public static final String WFACTION_REQUEST_FOR_PARTIAL_CLOSURE = "requestForPartialClosureBySeller";
+	public static final String WFSTATUS_WAITING_FOR_PARTIAL_CLOSURE= "WaitingForPartialClosure";
 	private WorkflowConstants() {
 
 	}

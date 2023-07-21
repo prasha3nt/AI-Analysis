@@ -36,7 +36,8 @@ public class ChallanMaster extends WFEntity {
 	private String isAmcApplicable = "N";
 	private List<LedgerMaster> ledgerMasters = new ArrayList<>();
 	private String panNumber;
-
+	private BigDecimal tdsAmount;
+	
 	public int getChallanNumber() {
 		return challanNumber;
 	}
@@ -151,6 +152,14 @@ public class ChallanMaster extends WFEntity {
 
 	public void setPanNumber(String panNumber) {
 		this.panNumber = panNumber;
+	}
+
+	public BigDecimal getTdsAmount() {
+		return tdsAmount;
+	}
+
+	public void setTdsAmount(BigDecimal tdsAmount) {
+		this.tdsAmount = tdsAmount;
 	}
 
 	@Override

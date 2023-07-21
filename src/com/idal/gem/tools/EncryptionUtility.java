@@ -8,7 +8,12 @@
  */
 package com.idal.gem.tools;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
@@ -209,5 +214,28 @@ public class EncryptionUtility {
 	public static String paymentCheckSumLogic(String pCheckSumInputString) throws Exception {
 		String sha256Hash = generateSHA256(pCheckSumInputString);
 		return sha256Hash;
+	}
+	
+	public static String getSha256HashFromFilePath(String filePath) throws Exception {
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Enter method getSha256HashFromFilePath :: %s" + filePath);
+		}
+		StringBuilder builderInvoice = new StringBuilder();
+		String lHexDecimalString = "";
+		try (BufferedReader bufferInvoice = new BufferedReader(new FileReader(filePath))) {
+
+			String str;
+			while ((str = bufferInvoice.readLine()) != null) {
+
+				builderInvoice.append(str);
+			}
+
+			lHexDecimalString = doBase64Encode(generateSHA256(builderInvoice.toString()));
+
+		} catch (IOException e) {
+			logger.fatal("Exception while getSha256HashFromFilePath::: ", e);
+		}
+		return lHexDecimalString;
 	}
 }

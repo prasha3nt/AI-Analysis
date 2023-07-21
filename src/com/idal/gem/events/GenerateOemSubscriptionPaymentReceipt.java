@@ -68,7 +68,7 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				final String lPercentageQuery = QueryHelper.getQueryByName("get_oem_payment_recipt_details");
 				final LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				final List<HashMap<String, Object>> lQueryResult = lAccessObject.fetchValues(lPercentageQuery, Collections.singletonList(lPaymentId));
-
+                final HashMap<String, Object> lResultRow = lQueryResult.get(0);
 				final String lTransactionDate = lQueryResult.get(0).get(LiteralConstants.TRANSACTION_DATE_1).toString();
 				final String lGemReceiptNumber = lQueryResult.get(0).get(LiteralConstants.INVOICE_NUMBER_2).toString();
 				final SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
@@ -97,7 +97,7 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				final BigDecimal lNetTransactionCharge = new BigDecimal(lQueryResult.get(0).get(LiteralConstants.AMOUNT_UPPERCASE).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				final BigDecimal lTdsAmount = new BigDecimal(lQueryResult.get(0).get(LiteralConstants.TDS_AMOUNT_1).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lGrandTotal = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST);
-
+                String lTanNumber = lResultRow.get("tan_number") != null ? lResultRow.get("tan_number").toString() : "";
 				final String lStrSellerAddress = lQueryResult.get(0).get(LiteralConstants.SELLER_ADDRESS_1).toString();
 				final JSONObject billingAddress = generateBillingAddressJSON(lStrSellerAddress);
 				
@@ -110,16 +110,16 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				 String lAckDate = "";
 				 String lQrCode = "";
 				 String lIsEinvoiceApplicable = "N";
-				 if(lQueryResult.get(0).get(LiteralConstants.IRN_NO) !=null) {
-				  lIrnNumber = lQueryResult.get(0).get(LiteralConstants.IRN_NO).toString();
+				 if(lResultRow.get("IRN_NO") !=null) {
+				  lIrnNumber = lResultRow.get("IRN_NO").toString();
 				  lIsEinvoiceApplicable = "Y";
 				 }
-				 if(lQueryResult.get(0).get(LiteralConstants.ACK_NO) !=null)
-					 lAckNumber = lQueryResult.get(0).get(LiteralConstants.ACK_NO).toString();
-				 if(lQueryResult.get(0).get(LiteralConstants.ACK_DATE) !=null)
-					 lAckDate = lQueryResult.get(0).get(LiteralConstants.ACK_DATE).toString();
-				 if(lQueryResult.get(0).get(LiteralConstants.SIGNED_QR_CODE) !=null) {
-					 lQrCode = lQueryResult.get(0).get(LiteralConstants.SIGNED_QR_CODE).toString();
+				 if(lResultRow.get("ACK_NO") !=null)
+					 lAckNumber = lResultRow.get("ACK_NO").toString();
+				 if(lResultRow.get("ACK_DATE") !=null)
+					 lAckDate = lResultRow.get("ACK_DATE").toString();
+				 if(lResultRow.get("SIGNED_QR_CODE") !=null) {
+					 lQrCode = lResultRow.get("SIGNED_QR_CODE").toString();
 					 String lQRCodeFilePathString = null;
 						String lPdfQrstorepath = ConfigReader.getProperty(LiteralConstants.NAS_QR_CODE_STORAGE_PATH);
 						int lYear = Calendar.getInstance().get(Calendar.YEAR);
@@ -182,7 +182,7 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put(LiteralConstants.ACK_DATE_1, lAckDate);
 				invoiceTemplateJson.put(LiteralConstants.GRAND_TOTAL, lGrandTotal);
 				invoiceTemplateJson.put(LiteralConstants.IS_OEM_INVOICE, Boolean.TRUE.toString());
-				
+				invoiceTemplateJson.put("tan_number", lTanNumber);
 				final Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put(WorkflowConstants.INVOICE_TEMPLATE, invoiceTemplateJson);
 

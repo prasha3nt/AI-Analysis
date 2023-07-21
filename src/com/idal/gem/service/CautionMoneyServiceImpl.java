@@ -493,6 +493,16 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 										WorkflowConstants.SUCCESS);
+								break;
+							}
+							else if(lEntityEnvJson != null && lEntityEnvJson.has("registration_type") && 
+									StringUtils.isNotBlank(lEntityEnvJson.getString("registration_type"))
+									&& (lEntityEnvJson.getString("registration_type").equalsIgnoreCase("weaver") || lEntityEnvJson.getString("registration_type").equalsIgnoreCase("artisan"))) {
+								lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+										WorkflowConstants.SUCCESS);
+								break;
 							}
 							else if((lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.IS_NAME_VERIFIED) && StringUtils.isNotBlank(lEntityEnvJson.getString(LiteralConstants.IS_NAME_VERIFIED))
 									&& lEntityEnvJson.getString(LiteralConstants.IS_NAME_VERIFIED).equalsIgnoreCase(WorkflowConstants.GEM_YES)) && (lEntityEnvJson.has(LiteralConstants.MSME_VERIFICATION_DETAILS))) {
@@ -505,6 +515,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 											WorkflowConstants.SUCCESS);
+											break;
 								}else if(lMsmeVerificationDetailsJson!=null && lMsmeVerificationDetailsJson.has(LiteralConstants.SOCIAL_CATEGORY) && 
 										StringUtils.isNotBlank(lMsmeVerificationDetailsJson.getString(LiteralConstants.SOCIAL_CATEGORY)) && 
 										(lMsmeVerificationDetailsJson.getString(LiteralConstants.SOCIAL_CATEGORY).equalsIgnoreCase("SC") || lMsmeVerificationDetailsJson.getString(LiteralConstants.SOCIAL_CATEGORY).equalsIgnoreCase("ST"))) {
@@ -512,19 +523,12 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 											WorkflowConstants.SUCCESS);
+									break;
 								}
 							}
-							else if(lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.REGISTRATION_TYPE) && 
-									StringUtils.isNotBlank(lEntityEnvJson.getString(LiteralConstants.REGISTRATION_TYPE))
-									&& (lEntityEnvJson.getString(LiteralConstants.REGISTRATION_TYPE).equalsIgnoreCase("weaver") || lEntityEnvJson.getString(LiteralConstants.REGISTRATION_TYPE).equalsIgnoreCase("artisan"))) {
-								lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
-								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										WorkflowConstants.SUCCESS);
-							}
-							else if (lEntityEnvJson.has(LiteralConstants.ASSESSMENT_DETAIL)
-									&& lEntityEnvJson.get(LiteralConstants.ASSESSMENT_DETAIL) != null
-									&& StringUtils.isNotBlank(lEntityEnvJson.getString(LiteralConstants.ASSESSMENT_DETAIL))) {
+							if (lEntityEnvJson.has("ASSESSMENT_DETAIL")
+									&& lEntityEnvJson.get("ASSESSMENT_DETAIL") != null
+									&& StringUtils.isNotBlank(lEntityEnvJson.getString("ASSESSMENT_DETAIL"))) {
 								JSONArray lAssessmentDetailJsonArray = new JSONArray(
 										lEntityEnvJson.getString(LiteralConstants.ASSESSMENT_DETAIL));
 								for (int j = 0; j < lAssessmentDetailJsonArray.length(); j++) {
@@ -551,16 +555,14 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 											lResponse.put(LiteralConstants.SELLER_TURNOVER, lSellerTurnOver.toString());
 											lResponse.put("assessment_year", lAssessmentYear);
 											lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-											lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-													WorkflowConstants.SUCCESS);
+											lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 										}
 									}
 								}
 							} else {
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "ASSESSMENT_DETAIL is not available");
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
 							}
-							
 							break;
 						} else {
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);

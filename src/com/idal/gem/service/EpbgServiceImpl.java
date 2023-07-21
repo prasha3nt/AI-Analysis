@@ -2051,10 +2051,11 @@ public class EpbgServiceImpl implements IEpbgService {
 					"otcm.payment_id, otcm.challan_amount, otcm.challan_amount_without_tax, otcm.wfStage, otcm.wfStatus, otcm.wfAction, ");
 			lChallanQuery.append("otcm.stageCaption, otcm.statusCaption, otcm.project, otcm.comments, otcm.createOn, ");
 			lChallanQuery.append(
-					"otcm.lastUpdatedOn, otcm.makerId, otcm.checkerId, otcm.is_amc_applicable, otlm.ledger_id, otlm.contract_number, otlm.contract_amount ");
+					"otcm.lastUpdatedOn, otcm.makerId, otcm.checkerId, otcm.is_amc_applicable, otlm.ledger_id, otlm.contract_number, otlm.contract_amount, otstlm.tds_amount ");
 			lChallanQuery.append("from ot_challan_master otcm ");
 			lChallanQuery.append("inner join ot_ledger_master otlm ");
 			lChallanQuery.append("on otcm.challan_number = otlm.challan_number ");
+			lChallanQuery.append("left join ot_seller_tds_ledger_master otstlm on otlm.challan_number = otstlm.payment_id ");
 			lChallanQuery.append("where otcm.challan_number = ?");
 			List<String> lChallanQueryParam = new ArrayList<>();
 			lChallanQueryParam.add(pChallanNumber);
@@ -2065,6 +2066,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				Map<String, ChallanMaster> lMapChallanMaster = new HashMap<>();
 				Map<String, LedgerMaster> lMapLedgerMaster = new HashMap<>();
 				lChallanMaster = new ChallanMaster();
+				LedgerMaster lLedgerMaster = null;
 				for (HashMap<String, Object> lDataMap : lDataList) {
 					String lChallanNumber = lDataMap.get(LiteralConstants.CHALLAN_NUMBER).toString();
 					if (lMapChallanMaster.get(lChallanNumber) == null) {
@@ -2115,10 +2117,11 @@ public class EpbgServiceImpl implements IEpbgService {
 							lChallanMaster.setCheckerId(lDataMap.get(LiteralConstants.CHECKER_ID).toString());
 						if (lDataMap.get(LiteralConstants.IS_AMC_APPLICABLE_1) != null)
 							lChallanMaster.setIsAmcApplicable(lDataMap.get(LiteralConstants.IS_AMC_APPLICABLE_1).toString());
-					} else
+					} else {
 						lChallanMaster = lMapChallanMaster.get(lChallanNumber);
+					}
 
-					LedgerMaster lLedgerMaster = new LedgerMaster();
+					lLedgerMaster = new LedgerMaster();
 					String lLedgerId = lDataMap.get("ledger_id").toString();
 					if (lMapLedgerMaster.get(lLedgerId) == null) {
 						lLedgerMaster.setLedgerId(Integer.parseInt(lLedgerId));
@@ -2130,6 +2133,12 @@ public class EpbgServiceImpl implements IEpbgService {
 						lChallanMaster.addLedgerMaster(lLedgerMaster);
 					}
 				}
+			}
+			
+			if (lChallanMaster != null) {
+				BigDecimal lTdsPercentage = new BigDecimal(ConfigReader.getProperty("TDS_PERCENTAGE"));
+				BigDecimal lTdsAmount = lChallanMaster.getChallanAmountWithoutTax().multiply(lTdsPercentage);
+				lChallanMaster.setTdsAmount(lTdsAmount);
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in fetchChallanFromDB : ", e);
@@ -2348,6 +2357,7 @@ public class EpbgServiceImpl implements IEpbgService {
 		ChallanMaster lChallanMaster = this.fetchChallanFromDB(pChallanNumber);
 		JSONObject lPercentage = new JSONObject();
 		BigDecimal lAmount = lChallanMaster.getChallanAmountWithoutTax();
+		BigDecimal lTdsAmount = lChallanMaster.getTdsAmount();
 		if (lChallanMaster.getWfStage().equals(WorkflowConstants.GEM_CHALLAN_STAGE_CHALLAN_GENERATED) && lChallanMaster
 				.getWfStatus().equals(WorkflowConstants.GEM_CHALLAN_STATUS_WAITING_FOR_SELLER_PAYMENT)) {
 			String lOfferingType = WorkflowConstants.ORDER_OFFERING_TYPE_GOODS;
@@ -2450,7 +2460,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			lPercentage.put(LiteralConstants.TRANSACTION_IGST, lIGST);
 			lPercentage.put(LiteralConstants.TRANSACTION_CESS, lCESS);
 		}
-
+		lPercentage.put("TDS_AMOUNT", lTdsAmount);
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getTaxPercentageByChallan : lPercentage : %s", lPercentage);
 
 		return lPercentage;
@@ -3150,6 +3160,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			String lAckNo;
 			String lAckDate;
 			String lTdsAmount;
+            String lTanNumber;
 			String lFulfilmentBaseUrl = ConfigReader.getProperty(WorkflowConstants.FULFILMENT_BASE_URL);
 			lResponseJson = JSONUtility.getEmptyJSONObject();
 			lChallanNumber = lResultRow.get(LiteralConstants.CHALLAN_NUMBER).toString();
@@ -3213,6 +3224,10 @@ public class EpbgServiceImpl implements IEpbgService {
 			if (lResultRow.get(LiteralConstants.ACK_DATE) != null) {
 				lAckDate = lResultRow.get(LiteralConstants.ACK_DATE).toString();
 				lResponseJson.put(LiteralConstants.ACK_DATE, lAckDate);
+			}
+			if (lResultRow.get("tan_number") != null) {
+				lTanNumber = lResultRow.get("tan_number").toString();
+				lResponseJson.put("tan_number", lTanNumber);
 			}
 			lJsonArray.put(lResponseJson);
 		}

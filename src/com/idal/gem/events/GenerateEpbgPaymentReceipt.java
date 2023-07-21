@@ -63,7 +63,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 			String wfAction = lChallanMaster.getWfAction();
 			if (StringUtils.isNotBlank(wfAction) && wfAction.equalsIgnoreCase(WfActionConstants.paymentSuccessful)) {
 				String lPaymentId = lChallanMaster.getPaymentId();
-				String lPercentageQuery = "select a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.cess,a.amount_without_tax,a.percentage_charge,a.percentage_cgst,a.percentage_sgst,a.percentage_igst,a.percentage_cess,date_format(a.transaction_date,'%d-%b-%Y') as transaction_date,a.invoice_number,a.seller_address, sum(b.tds_amount) as tds_amount,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE`  from ot_payment_transaction a left join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id where a.payment_id = ?";
+				String lPercentageQuery = "select a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.cess,a.amount_without_tax,a.percentage_charge,a.percentage_cgst,a.percentage_sgst,a.percentage_igst,a.percentage_cess,date_format(a.transaction_date,'%d-%b-%Y') as transaction_date,a.invoice_number,a.seller_address,a.tan_number, sum(b.tds_amount) as tds_amount,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE`  from ot_payment_transaction a left join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id where a.payment_id = ?";
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(lPaymentId);
@@ -72,7 +72,8 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				String lGemChallanNumberQuery = "select gem_challan_number from ot_challan_master where challan_number = ?";
 				List<String> lGemChallanNumberQueryParam = new ArrayList<>();
 				lGemChallanNumberQueryParam.add(lChallanNumber);
-				List<HashMap<String, Object>> lGemChallanNumberDataList = lAccessObject.fetchValues(lGemChallanNumberQuery, lGemChallanNumberQueryParam);
+				List<HashMap<String, Object>> lGemChallanNumberDataList = lAccessObject
+						.fetchValues(lGemChallanNumberQuery, lGemChallanNumberQueryParam);
 				String lGemChallanNumber = "";
 				if (StringUtils.isNotEmpty(lGemChallanNumberDataList))
 					lGemChallanNumber = lGemChallanNumberDataList.get(0).get(LiteralConstants.GEM_CHALLAN_NUMBER).toString();
@@ -135,8 +136,9 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lDateTransactionDate);
 				String year = String.valueOf(calendar.get(Calendar.YEAR));
-				String lInvoiceStoragePath = basePath+year+lPdfstorepath;
-				lInvoiceStoragePath = lInvoiceStoragePath + StringUtils.getDirectoryStructureByDate(lDateTransactionDate);
+				String lInvoiceStoragePath = basePath + year + lPdfstorepath;
+				lInvoiceStoragePath = lInvoiceStoragePath
+						+ StringUtils.getDirectoryStructureByDate(lDateTransactionDate);
 				BigDecimal lHundread = new BigDecimal(100);
 				BigDecimal lPercentageCharge = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.PERCENTAGE_CHARGE_1).toString()).multiply(lHundread).setScale(2);
 				BigDecimal lPercentageCGST = new BigDecimal(lPercentageQueryResult.get(0).get("percentage_cgst").toString()).multiply(lHundread).setScale(2);
@@ -152,10 +154,10 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				BigDecimal lTdsAmount = lPercentageQueryResult.get(0).get(LiteralConstants.TDS_AMOUNT_1) == null ? new BigDecimal(WorkflowConstants.GEM_ZERO): new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.TDS_AMOUNT_1).toString());
 				lTdsAmount = lTdsAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lGrandTotal = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST);
-				
+
 				JSONObject billingAddress = new JSONObject();
 				JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
-				
+
 				StringBuilder address = new StringBuilder();
 				String flatDoorBlock = lJsonSellerAddress.optString(WorkflowConstants.FLAT_DOOR_BLOCK, WorkflowConstants.EMPTY_STRING);
 				if(org.apache.commons.lang.StringUtils.isNotBlank(flatDoorBlock)) {
@@ -216,6 +218,10 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put(LiteralConstants.ACK_DATE_1, lAckDate);
 				invoiceTemplateJson.put(LiteralConstants.GRAND_TOTAL, lGrandTotal);	
 				invoiceTemplateJson.put(LiteralConstants.IS_OEM_INVOICE, Boolean.FALSE.toString());
+				invoiceTemplateJson.put("tan_number",
+						lPercentageQueryResult.get(0).get("tan_number") != null
+								? lPercentageQueryResult.get(0).get("tan_number").toString()
+								: "");
 				Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put(WorkflowConstants.INVOICE_TEMPLATE, invoiceTemplateJson);
 

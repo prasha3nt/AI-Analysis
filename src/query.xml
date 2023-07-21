@@ -592,7 +592,7 @@
 	</query>
 	<query name="select_additional_details_by_shipment_number">
 	<![CDATA[
-		select additional_details from shipment where shipment_number = ?
+		select additional_details,invoiceDate from shipment where shipment_number = ?
 	]]>
 	</query>
 	<query name="select_shipment_by_shipment_number">
@@ -602,17 +602,17 @@
 	</query>
 	<query name="update_esign_flag_by_shipment_number_shipmentnotification">
 	<![CDATA[
-		update shipmentnotification set is_esign_done = ? where shipment_number = ?
+		update shipmentnotification set is_esign_done = ? , input = ?  where shipment_number = ? and url = ? and action = ?
 	]]>
 	</query>
 	<query name="select_additional_details_by_billing_cycle_number">
 	<![CDATA[
-		select additional_details from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y'
+		select additional_details,invoice_date from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y'
 	]]>
 	</query>
 	<query name="update_esign_flag_by_billing_cycle_number_service_invoice_notification">
 	<![CDATA[
-		update service_invoice_notification set is_esign_done = ? where billing_cycle_id = ?
+		update service_invoice_notification set is_esign_done = ?, input = ? where billing_cycle_id = ? and url= ? and action = ?
 	]]>
 	</query>
 	<query name="select_service_billing_data_by_billing_cycle_id">
@@ -776,7 +776,7 @@
 	</query>
 	<query name="select_tc_tds_cumulation">
 	<![CDATA[
-		SELECT SUM(a.AMOUNT_WITHOUT_TAX) as tc_amount, SUM(a.tds_amount) as tds_amount FROM order_payment_transaction a inner join `order` b on b.contract_number = a.contract_number 
+		SELECT SUM(a.base_tc_amount) as tc_amount, SUM(a.tds_amount) as tds_amount FROM ot_seller_tds_ledger_master a inner join `order` b on b.contract_number = a.reference_number 
 		WHERE b.pan_number = ? AND b.createOn >= ? and b.createOn <= ? and a.TRANSACTION_STATUS = ?
 	]]>
 	</query>
@@ -947,7 +947,7 @@
 	</query>
 	<query name="get_oem_payment_recipt_details">
 	<![CDATA[
-		select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE, PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS, tds_amount, DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE` FROM OEM_PAYMENT_TRANSACTION a LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id  where a.PAYMENT_ID = ?
+		select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE, PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS, tds_amount, DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE`, tan_number FROM OEM_PAYMENT_TRANSACTION a LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id  where a.PAYMENT_ID = ?
 	]]>
 	</query>
 	<query name="select_consignee_details_by_arx_id">
@@ -962,7 +962,7 @@
 	</query>
 	<query name="tds_document_upload_check_for_oem">
 	<![CDATA[
-		SELECT a.invoice_number FROM oem_payment_transaction a JOIN oem_subscription_details b WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND a.tds_certificate_document_path IS NULL AND a.BUYER_ID = ? AND a.TRANSACTION_STATUS = ? AND a.tds_amount <> 0 AND b.isActive=? LIMIT 1;
+		SELECT a.invoice_number FROM oem_payment_transaction a JOIN oem_subscription_details b WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND a.tds_certificate_document_path IS NULL AND a.BUYER_ID = ? AND a.TRANSACTION_STATUS = ? AND a.tds_amount <> 0 AND a.tan_number IS NOT NULL AND b.isActive=? LIMIT 1;
 	]]>
 	</query>
 	<query name="insert_oem_einvoice">
@@ -1003,7 +1003,7 @@
 	<!-- GEMFMT-1793 -->
 	<query name="select_epbg_details_for_admin">
 	<![CDATA[
-		SELECT a.payment_id, a.challan_number, d.gem_challan_number, a.amount, a.amount_without_tax, a.percentage_charge, a.cgst, a.sgst, a.igst, a.request_date, a.transaction_date, a.bank_transaction_id, a.invoice_number, a.seller_address, SUM(b.tds_amount) AS tds_amount, b.tds_certificate_document_path, c.ACK_NO, c.ACK_DATE, c.IRN_NO FROM ot_payment_transaction a LEFT JOIN ot_seller_tds_ledger_master b ON a.challan_number=b.payment_id LEFT JOIN transaction_einvoice c ON a.payment_id = c.PAYMENT_ID LEFT JOIN ot_challan_master d ON a.challan_number = d.challan_number
+		SELECT a.payment_id, a.challan_number, d.gem_challan_number, a.amount, a.amount_without_tax, a.percentage_charge, a.cgst, a.sgst, a.igst, a.request_date, a.transaction_date, a.bank_transaction_id, a.invoice_number, a.seller_address, a.tan_number, SUM(b.tds_amount) AS tds_amount, b.tds_certificate_document_path, c.ACK_NO, c.ACK_DATE, c.IRN_NO FROM ot_payment_transaction a LEFT JOIN ot_seller_tds_ledger_master b ON a.challan_number=b.payment_id LEFT JOIN transaction_einvoice c ON a.payment_id = c.PAYMENT_ID LEFT JOIN ot_challan_master d ON a.challan_number = d.challan_number
 	]]>
 	</query>
 	<query name="select_active_bulletin_notification_for_mobile_app">
@@ -1017,7 +1017,7 @@
 	<!-- START GEMFMT-1945 -->
 	<query name="oem_subscription_payment_details">
 	<![CDATA[
-	SELECT A.PAYMENT_ID,A.oem_subscription_details_id,A.REQUEST_DATE,A.BANK_TRANSACTION_ID,A.AMOUNT,A.TRANSACTION_DATE, A.CGST, A.SGST, A.IGST, A.invoice_number,A.SELLER_ADDRESS,A.TRANSACTION_STATUS,A.tds_amount,A.tds_certificate_document_path,B.subscription_start_date,B.subscription_end_date,B.arx_seller_id,C.IRN_NO,C.ACK_NO,C.ACK_DATE FROM oem_payment_transaction A 
+	SELECT A.PAYMENT_ID,A.oem_subscription_details_id,A.REQUEST_DATE,A.BANK_TRANSACTION_ID,A.AMOUNT,A.TRANSACTION_DATE, A.CGST, A.SGST, A.IGST, A.invoice_number,A.SELLER_ADDRESS,A.TRANSACTION_STATUS,A.tds_amount,A.tds_certificate_document_path,A.tan_number,B.subscription_start_date,B.subscription_end_date,B.arx_seller_id,C.IRN_NO,C.ACK_NO,C.ACK_DATE FROM oem_payment_transaction A 
         LEFT JOIN oem_subscription_details B 
         ON A.PAYMENT_ID = B.payment_id 
         LEFT JOIN 
@@ -1170,6 +1170,16 @@
 	<query name="select_orders_pending_payment">
 	<![CDATA[
 		SELECT contract_number , wfStatus FROM `order` WHERE createOn >= ? AND  createOn < ? AND wfStatus = ?;
+	]]>
+	</query>
+	<query name="select_shipmentnotification_by_shipmentnumber">
+	<![CDATA[
+		select shipment_number, `url`, `input`, `action` from shipmentnotification where `shipment_number` = ? and `is_esign_done` = ?
+	]]>
+	</query>
+	<query name="select_service_invoice_notification_by_billing_cycle_id">
+	<![CDATA[
+		select billing_cycle_id, url, input , action from service_invoice_notification  where billing_cycle_id = ? and `is_esign_done` = ? 
 	]]>
 	</query>
 	</queries>

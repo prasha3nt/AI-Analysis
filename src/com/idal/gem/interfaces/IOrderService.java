@@ -141,5 +141,9 @@ public interface IOrderService {
 	public JSONObject getContractPreview(String pOrderNumber);
 	
 	public JSONObject updateAndRouteOrder(Order pOrder) throws SystemException, JSONException;
-	
+
+	public JSONObject initiatedPartialCancellation(String pRequest) throws JSONException;
+
+	public JSONObject responcePartialCancellationByBuyer(String pRequest) throws JSONException;
+
 }

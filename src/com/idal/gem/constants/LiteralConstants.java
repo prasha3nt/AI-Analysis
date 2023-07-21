@@ -775,5 +775,4 @@ public class LiteralConstants {
 	private LiteralConstants() {
 
 	}
-
 }
