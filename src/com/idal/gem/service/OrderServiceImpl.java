@@ -7245,6 +7245,42 @@ public class OrderServiceImpl implements IOrderService {
 										jsonException);
 							}
 						}
+					} else if (pAmendmentDetailsJSON.has("is_partial_cancellation")
+							&& !pAmendmentDetailsJSON.isNull("is_partial_cancellation")) {
+						boolean lIsPartialCancellation = pAmendmentDetailsJSON.getBoolean("is_partial_cancellation");
+						if (lIsPartialCancellation) {
+							if (!(lDbOrder.getWfAction()
+									.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_CANCELLED))
+									&& !(lDbOrder.getWfAction()
+											.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_REJECTED))
+									&& !(lDbOrder.getWfAction()
+											.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_COMPLETED))) {
+
+								if (lDbOrder.getWfAction()
+										.equalsIgnoreCase(WorkflowConstants.WFACTION_FULFILMENT_IN_PROGRESS)) {
+									if (!StringUtils.isEmpty(pRejectionReason))
+										lDbOrder.setRejectionReason(pRejectionReason);
+									lDbOrder.setWfAction(
+											WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER);
+									updateAndRoute(lDbOrder);
+									lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.PENDING);
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											"Partial cancellation request received sucessfully");
+								} else {
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											"Buyer is not allowed to cancel the order in this stage.");
+								}
+
+							} else {
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+										"Order already completed or cancelled");
+							}
+							return lResponse;
+						}
 					} else if (lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED) && (lDbOrder
 							.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION))) {
 						if (lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS)) {
@@ -8085,6 +8121,8 @@ public class OrderServiceImpl implements IOrderService {
 						lDbOrder.setWfAction(
 								WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_PCM);
 						lDbOrder.getContract().setEnd_date(lDbOrder.getNewContractEndDate());
+					} else if(lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.WFSTATUS_WAITING_FOR_PARTIAL_CLOSURE)){
+						lDbOrder.setWfAction(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
 					} else {
 						lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
 					}
@@ -8161,7 +8199,9 @@ public class OrderServiceImpl implements IOrderService {
 									.compareTo(lDbOrder.getContract().getStart_date()) > 0
 							&& lDbOrder.getNewContractEndDate() == null) {
 						lDbOrder.setWfAction(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE);
-					} else {
+					} else if(lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.WFSTATUS_WAITING_FOR_PARTIAL_CLOSURE)){
+						lDbOrder.setWfAction(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
+					}else {
 						lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
 					}
 					lDbOrder.setRejectionDate(new Date());
@@ -9620,10 +9660,17 @@ public class OrderServiceImpl implements IOrderService {
 			String lContract_number = lJsonObject.getString(LiteralConstants.CONTRACT_NUMBER);
 			String lcancellation_reason = lJsonObject.getString(LiteralConstants.CANCELLATION_REASON);
 			String lIncident_id = lJsonObject.getString(LiteralConstants.INCIDENT_ID);
-			String lIs_partial_cancellation = lJsonObject.getString(LiteralConstants.IS_PARTIAL_CANCELLATION);
+			Boolean lIsSellerRevokedFlag = lJsonObject.getBoolean(LiteralConstants.IS_SELLER_REVOKED_BEFORE_BUYER_ACTION);
 			
 			LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
-			if (StringUtils.isNotBlank(lContract_number) && StringUtils.isNotBlank(lcancellation_reason)) {
+			if (!lIsSellerRevokedFlag) {
+				if(!StringUtils.isNotBlank(lcancellation_reason)) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Cancellation Reason not found");
+					return lResponse;
+				}
+			}
+			 if (StringUtils.isNotBlank(lContract_number)) {
 				Order lDbOrder = getOrder(lContract_number);
 				if (lDbOrder == null) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -9638,7 +9685,7 @@ public class OrderServiceImpl implements IOrderService {
 					lJsonRequest.put(LiteralConstants.CONTRACT_NUMBER, lContract_number);
 					lJsonRequest.put(LiteralConstants.CANCELLATION_REASON, lcancellation_reason);
 					lJsonRequest.put(LiteralConstants.INCIDENT_ID, lIncident_id);
-					lJsonRequest.put(LiteralConstants.IS_PARTIAL_CANCELLATION, lIs_partial_cancellation);
+					lJsonRequest.put(LiteralConstants.IS_SELLER_REVOKED_BEFORE_BUYER_ACTION, lIsSellerRevokedFlag);
 					lMHRequest.put(LiteralConstants.PAYLOAD, lJsonRequest);
 					
 					String lInsertPartialOrderTracking = QueryHelper.getQueryByName("insert_partial_order_tracking");
@@ -9672,8 +9719,8 @@ public class OrderServiceImpl implements IOrderService {
 								lPartialOrderTrackingParamList.add(LiteralConstants.SUCCESS);
 								lPartialOrderTrackingParamList.add(timestamp);
 								lPartialOrderTrackingParamList.add(lContract_number);
-								lDbOrder.setWfAction(WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE);
-								//updateAndRoute(lDbOrder);
+								lDbOrder.setWfAction(WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_SELLER);
+								updateAndRoute(lDbOrder);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Request send to buyer Sucessfully");
 							}else {
@@ -9700,7 +9747,7 @@ public class OrderServiceImpl implements IOrderService {
 				
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "contract number or cancellation reason not found");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "contract number not found");
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Excpetion in initiatedPartialCancellation : ", e);

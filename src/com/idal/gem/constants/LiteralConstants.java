@@ -103,7 +103,7 @@ public class LiteralConstants {
 	public static final String FINANCIAL_YEAR = "financial_year";
 	public static final String CANCELLATION_REASON = "cancellation_reason";
 	public static final String INCIDENT_ID = "incident_id";
-	public static final String IS_PARTIAL_CANCELLATION = "is_partial_cancellation";
+	public static final String IS_SELLER_REVOKED_BEFORE_BUYER_ACTION = "is_seller_revoked_before_buyer_action";
 	public static final String MH_API_URL = "MH_API_URL";
 	public static final String MH_INTERFACE_NAME = "interfaceName";
 	public static final String MH_INTERFACE_VALUE = "MH_MKP_SELR_PRTIL_ORDR_CLOSR";
