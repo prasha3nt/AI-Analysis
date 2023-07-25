@@ -1801,6 +1801,9 @@ public class OemServiceImpl implements IOemService {
 				lTanNumber = lResultRow.get("tan_number").toString();
 				lResponseJson.put("tan_number", lTanNumber);
 			}
+			if (!lSubscriptionID.isEmpty()) {
+				lResponseJson.put("business_cockpit_subscription_no", lSubscriptionID);
+			}
 			JSONObject lArxResponse = ArxUtility.getUserDetailsByArxUserId(lArxSellerId);
 			if (JSONUtility.isSuccessResponse(lArxResponse)) {
 				JSONObject lArxData = lArxResponse.optJSONObject("arx_data");
