@@ -2637,7 +2637,7 @@ public class OrderServiceImpl implements IOrderService {
 						}
 					}
 					/*START GEMFMT-2720*/
-					if(!lShipment.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMSHIPMENT_STAGE_SHIPMENTDELIVERED)
+					if(!lShipment.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMSHIPMENT_STAGE_SHIPMENTACCEPTED)
 							&& !lShipment.getParentShipmentNumber().equals("-1") && lOrder.isPartialOrderEligible()){
 						lOrder.setPartialOrderEligible(false);
 					}
@@ -7260,6 +7260,7 @@ public class OrderServiceImpl implements IOrderService {
 										.equalsIgnoreCase(WorkflowConstants.WFACTION_FULFILMENT_IN_PROGRESS)) {
 									if (!StringUtils.isEmpty(pRejectionReason))
 										lDbOrder.setRejectionReason(pRejectionReason);
+									lDbOrder.setBuyerCancellationrequestDate(new Date());
 									lDbOrder.setWfAction(
 											WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER);
 									updateAndRoute(lDbOrder);
@@ -9663,14 +9664,8 @@ public class OrderServiceImpl implements IOrderService {
 			Boolean lIsSellerRevokedFlag = lJsonObject.getBoolean(LiteralConstants.IS_SELLER_REVOKED_BEFORE_BUYER_ACTION);
 			
 			LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
-			if (!lIsSellerRevokedFlag) {
-				if(!StringUtils.isNotBlank(lcancellation_reason)) {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Cancellation Reason not found");
-					return lResponse;
-				}
-			}
-			 if (StringUtils.isNotBlank(lContract_number)) {
+			
+			 if ((lIsSellerRevokedFlag || StringUtils.isNotBlank(lcancellation_reason)) && StringUtils.isNotBlank(lContract_number)) {
 				Order lDbOrder = getOrder(lContract_number);
 				if (lDbOrder == null) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -9719,12 +9714,15 @@ public class OrderServiceImpl implements IOrderService {
 								lPartialOrderTrackingParamList.add(LiteralConstants.SUCCESS);
 								lPartialOrderTrackingParamList.add(timestamp);
 								lPartialOrderTrackingParamList.add(lContract_number);
+								if(lIsSellerRevokedFlag)
+									lDbOrder.setWfAction(WorkflowConstants.WFACTION_FULFILMENT_IN_PROGRESS);
+								else
 								lDbOrder.setWfAction(WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_SELLER);
 								updateAndRoute(lDbOrder);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Request send to buyer Sucessfully");
 							}else {
-								lPartialOrderTrackingParamList.add(clientResponse.toString());
+								lPartialOrderTrackingParamList.add(responseJson.toString());
 								lPartialOrderTrackingParamList.add(LiteralConstants.FAILURE);
 								lPartialOrderTrackingParamList.add(timestamp);
 								lPartialOrderTrackingParamList.add(lContract_number);
@@ -9747,7 +9745,7 @@ public class OrderServiceImpl implements IOrderService {
 				
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "contract number not found");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Cancellation Reason not found");
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Excpetion in initiatedPartialCancellation : ", e);
