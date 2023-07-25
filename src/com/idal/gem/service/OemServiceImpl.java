@@ -112,6 +112,8 @@ public class OemServiceImpl implements IOemService {
 			boolean lUploadTdsAlert = false;
 			boolean lOemSuspensionAlert = false;
 			LocalDate lOemSuspensionStartDate = null;
+			final int lTdsAlertCutOff = Integer.parseInt(ConfigReader.getProperty("TDS_ALERT_CUTOFF"));
+			final int lTdsSuspensionCutOff = Integer.parseInt(ConfigReader.getProperty("TDS_SUSPENSION_CUTOFF"));
 			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
 				// GEMFMT-1943
 				JSONObject lRequestJson = lValidatedJson.getJSONObject("meta").getJSONObject("request");
@@ -141,9 +143,9 @@ public class OemServiceImpl implements IOemService {
 							final Month lMonth = Month.of((lQuarter + 1) * 3);
 							final Month lFirstMonthOfQtr = lMonth.firstMonthOfQuarter();
 							final LocalDate lTdsAlertStartDate = LocalDate
-									.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(14); // Changes to 14 from 44 for testing purposes.
+									.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(lTdsAlertCutOff); // Changes to 14 from 44 for testing purposes.
 							lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1)
-									.plusDays(59);
+									.plusDays(lTdsSuspensionCutOff);
 
 							if (currentDate.isAfter(lOemSuspensionStartDate)) {
 								lOemSuspensionAlert = true;
