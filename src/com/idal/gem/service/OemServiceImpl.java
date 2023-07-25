@@ -147,10 +147,10 @@ public class OemServiceImpl implements IOemService {
 							lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1)
 									.plusDays(lTdsSuspensionCutOff);
 
-							if (currentDate.isAfter(lOemSuspensionStartDate)) {
+							if (currentDate.compareTo(lOemSuspensionStartDate) >= 0) {
 								lOemSuspensionAlert = true;
 							}
-							else if (currentDate.isAfter(lTdsAlertStartDate)) {
+							else if (currentDate.compareTo(lTdsAlertStartDate) >= 0) {
 								lUploadTdsAlert = true;
 							}
 						}
