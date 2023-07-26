@@ -571,7 +571,11 @@ public class EsignServiceImpl implements IEsignService {
 					lInputJson = JSONUtility.convertStringToJson(lInput);
 					if(lInputJson.has("payload")) {
 						lPayloadJson = lInputJson.getJSONObject("payload");
-						lPayloadJson.put("gem_invoice_hash", lInvoiceHashvalue);
+						if(lPayloadJson.has("invoice")) {
+							JSONObject lInvoiceJson = lPayloadJson.getJSONObject("invoice");
+							lInvoiceJson.put("gem_invoice_hash", lInvoiceHashvalue);
+							lPayloadJson.put("invoice", lInvoiceJson);
+						}
 						lInputJson.put("payload", lPayloadJson);
 					}
 					lUrl = lResultShipment.get("url").toString();
