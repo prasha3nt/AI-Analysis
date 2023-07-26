@@ -5,6 +5,7 @@ import java.io.DataOutputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -15,6 +16,7 @@ import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.service.OrderServiceImpl;
+import com.idal.gem.tools.ConfigReader;
 
 
 class MyThread extends Thread{
@@ -34,9 +36,10 @@ public class TestJava<R> {
 	public static Integer i1;
 	//comment by risha
 	public static void main(String args[]) throws SystemException, JSONException {
-		JSONObject obj = new JSONObject();
-		obj.put("abcd", "1");
-		System.out.println();
+		String str = ConfigReader.getProperty("TDS_ALERT_CUTOFF");
+		String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+		System.out.println(str);
+		System.out.println(basePath);
 	}
 	public static void generateInvoice(){
 		IOrderService impl = new OrderServiceImpl();
