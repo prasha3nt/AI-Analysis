@@ -95,8 +95,6 @@ public interface IShipmentService {
 	// GEMFMT-1787
 	public JSONObject isMaxInvoiceAmountReached(String pInputJson) throws JSONException, SystemException;
 
-	public Response getSVCDocument(String pShipmentItemId);
-
 	// GEMFMT-2432 starts
 	public JSONObject getUninvoicedShipmentDetails(String pOrganizationId) throws JSONException;
 

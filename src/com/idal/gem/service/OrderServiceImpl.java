@@ -78,7 +78,6 @@ import com.idal.gem.entities.OrderDeliverySlotDetails;
 import com.idal.gem.entities.OrderItem;
 import com.idal.gem.entities.OtherDetails;
 import com.idal.gem.entities.PaymentPlan;
-import com.idal.gem.entities.Payments;
 import com.idal.gem.entities.Percent;
 import com.idal.gem.entities.ProRata;
 import com.idal.gem.entities.Seller;
@@ -433,20 +432,7 @@ public class OrderServiceImpl implements IOrderService {
 				lAdditionalDetails.put("gstInvoiceOwner", pOrder.getOtherDetails().getGstInvoiceOwner());				
 			}
 			/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
-			//START changes for GEMFMT-1517
-			if(pOrder.getPayments() != null && !pOrder.getPayments().isEmpty()) {
-//				JSONArray lPaymentsArray = new JSONArray(pOrder.getPayments());
-//				JSONObject lPaymentsJson = lPaymentsArray.getJSONObject(0);
-				String lPaymentMethod = null;
-					for (Payments lPayments : pOrder.getPayments()) {
-						if (lPayments != null && StringUtils.isNotBlank(lPayments.getPaymentMethod())) {
-							lPaymentMethod = lPayments.getPaymentMethod();
-							break;
-						}
-					}
-				lAdditionalDetails.put("payment_method", lPaymentMethod);
-			}
-			//END changes for GEMFMT-1517
+
 			//GEMFMT-2627 starts
 			String lDeliveryInstructions = LiteralConstants.NA;
 			if(StringUtils.isNotBlank(pOrder.getDeliveryInstructions())) {
@@ -2017,16 +2003,6 @@ public class OrderServiceImpl implements IOrderService {
 							lOrder.setOtherDetails(lOtherDetails);
 						}
 						/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
-						/*START changes for GEMFMT-1517 */
-						if(lOrderAdditionalDetails.has("payment_method")) {
-//							lOrder.setPayment_method(lOrderAdditionalDetails.getString("payment_method"));
-							String lAllowedPaymentMethods = ConfigReader.getProperty("payment_method");
-							String lPaymentMethod = lOrderAdditionalDetails.getString("payment_method");
-							if(lAllowedPaymentMethods.contains(lPaymentMethod)) {
-								lOrder.setSvcEnabled(true);
-							}
-						}
-						/*END changes for GEMFMT-1517 */
 					}
 					//spliting changes start
 					
@@ -3072,7 +3048,7 @@ public class OrderServiceImpl implements IOrderService {
 		try {
 			lStrBuilderQuery.append("select  A.*,B.*,C.*,D.*,A.additional_details as order_additional_details,A.start_date as order_start_date, A.end_date as order_end_date,A.totalValue as orderTotalValue,A.offering_type as orderOfferingType,B.offering_type as itemOfferingType,"
 							+ "A.version as order_version,B.version as order_item_version,A.totalCurrency as orderTotalCurrency,B.totalValue as itemTotalValue,B.totalCurrency as itemTotalCurrency,"
-							+ "B.quantity as itemQuantity,(select count(*) as total_no_consignee from consignee where contract_number=A.contract_number) as total_no_consignee"
+							+ "B.quantity as itemQuantity,(select count(*) as total_no_consignee from consignee where contract_number=A.contract_number) as total_no_consignee,A.order_source as order_source"
 							+ " from (" + pOrderQuery + " ) A ");
 			lStrBuilderQuery.append("INNER JOIN orderItem B ON A.contract_number = B.contract_number ");
 			lStrBuilderQuery.append("INNER JOIN buyer C ON A.contract_number = C.contract_number ");
@@ -3182,6 +3158,11 @@ public class OrderServiceImpl implements IOrderService {
 									.isSellerAmcPending(lOrder.getPanNumber(),
 											DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()))
 									.get("result") ? "YES" : "NO");
+					if (lResultSet.getString("order_source") != null
+							&& !lResultSet.getString("order_source").equals("")) {
+						lOrder.setAud(lResultSet.getString("order_source"));
+					}
+					lOrder.setAdditionalDetails(lResultSet.getString("additional_details"));
 					lOrder.setBuyerCancellationrequestDate((lResultSet.getTimestamp("cancellation_request_by_buyer_date")));
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
@@ -8992,7 +8973,6 @@ public class OrderServiceImpl implements IOrderService {
 					lDeliverySlot.setSlotId(lResultRow.get("slot_id").toString());
 					lDeliverySlot.setQuantity(new BigDecimal(lResultRow.get("quantity").toString()));
 					lDeliverySlot.setPendingQty(new BigDecimal(lResultRow.get("quantity").toString()));
-					lDeliverySlot.setMinDeliveryDate(Timestamp.valueOf(lResultRow.get("min_delivery_date").toString()));
 					lMinDeliveryDate = Timestamp.valueOf(lResultRow.get("min_delivery_date").toString());
 					lDeliverySlot.setMinDeliveryDate(lMinDeliveryDate);
 					lMaxDeliveryDate = Timestamp.valueOf(lResultRow.get("max_delivery_date").toString());

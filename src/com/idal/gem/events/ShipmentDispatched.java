@@ -358,31 +358,6 @@ public class ShipmentDispatched implements IWorkflowEvent {
 						lJsonItem.put("cess_in_quantum", lAdditionalDetails.optString("cess_in_quantum"));
 						lJsonItem.put("rounding_off", lAdditionalDetails.optString("rounding_off"));
 						lJsonItem.put("cess_amount", lAdditionalDetails.optString("cess_amount"));
-						//GEMFMT-1517
-						IShipmentService lIShipmentService = new ShipmentServiceImpl();
-						Shipment lDbParentShipment = lIShipmentService.getShipmentByNumber(lShipment.getNumber());
-						List<ShipmentItem> lDbShipmentItems = lDbParentShipment.getShipment_items();
-						for (ShipmentItem lDbShipmentItem : lDbShipmentItems) {
-							if (lShipmentItem.getOrder_item_id().equalsIgnoreCase(lDbShipmentItem.getOrder_item_id())) {
-								lShipmentItem.setEncryptedShipmentItemId(EncryptionUtility
-										.doBase64Encode(AESUtility.doEncrypt(lDbShipmentItem.getItemId(),
-												ConfigReader.getProperty("FMT_SECRET_KEY"))));
-								break;
-							}
-						}
-						if(lAdditionalDetails.has("svc_details") && lAdditionalDetails.get("svc_details") != null) {
-							JSONObject svcDetails = lAdditionalDetails.optJSONObject("svc_details");
-							String lSellerSVCFilePath = ConfigReader.getProperty("FulfilmentBaseURL")
-									+ ConfigReader.getProperty("FMT_SVC_DOC_URL")
-									+ lShipmentItem.getEncryptedShipmentItemId();
-							svcDetails.put("svc_doc_url", lSellerSVCFilePath);
-							JSONObject svcUnitPrice = new JSONObject();
-							svcUnitPrice.put("value", lShipmentItem.getUnitPrice().getValue());
-							svcUnitPrice.put("currency", lShipmentItem.getUnitPrice().getCurrency());
-							svcDetails.put("svc_unit_price", svcUnitPrice);
-							lJsonItem.put("svc_details", svcDetails);
-						}
-						//GEMFMT-1517
 					}
 					if (StringUtils.isNotBlank(lShipmentItem.getPvcDocumentPath())) {
 						IShipmentService lIShipmentService = new ShipmentServiceImpl();

@@ -343,16 +343,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 				} else {
 					itemJson.put(WorkflowConstants.DESCRIPTION, lOrderItem.getTitle());
 				}
-				/* END changes for  GEMFMT-1517 */
-				if (StringUtils.isNotBlank(lShipmentItem.getAdditionalDetails())) {
-					lAdditionalDetails = new JSONObject(lShipmentItem.getAdditionalDetails());
-					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.SVC_DETAILS)
-							&& !lAdditionalDetails.getString(WorkflowConstants.SVC_DETAILS).equalsIgnoreCase("null")
-								&& !lAdditionalDetails.getString(WorkflowConstants.SVC_DETAILS).equalsIgnoreCase("")) {
-						itemPricePerUnit = lShipmentItem.getUnitPrice().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					}
-				}
-				/* END changes for  GEMFMT-1517 */
+
 				BigDecimal itemCGST = lShipmentItem.getCGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal itemSGST_IGST_UTGST = lShipmentItem.getSGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal itemSGST = lShipmentItem.getB_sgst().setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -458,15 +449,6 @@ public class GenerateInvoice implements IWorkflowEvent {
 					} else {
 						itemJson.put(WorkflowConstants.ROUNDING_OFF_1, "");
 					}
-					/* START changes for GEMFMT-1517 */
-					if (lAdditionalDetails != null && lAdditionalDetails.has(WorkflowConstants.SVC_DETAILS)
-							&& !lAdditionalDetails.getString(WorkflowConstants.SVC_DETAILS).equalsIgnoreCase("null")
-							&& !lAdditionalDetails.getString(WorkflowConstants.SVC_DETAILS).equalsIgnoreCase("")) {
-						itemJson.put("isSvcEnabled", true + "");
-					} else {
-						itemJson.put("isSvcEnabled", false);
-					}
-					/* END changes for GEMFMT-1517 */
 
 				} else {
 					itemJson.put(WorkflowConstants.ITEM_UQC_CODE, "");
