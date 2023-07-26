@@ -147,10 +147,10 @@ public class OemServiceImpl implements IOemService {
 							lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1)
 									.plusDays(lTdsSuspensionCutOff);
 
-							if (currentDate.isAfter(lOemSuspensionStartDate)) {
+							if (currentDate.compareTo(lOemSuspensionStartDate) >= 0) {
 								lOemSuspensionAlert = true;
 							}
-							else if (currentDate.isAfter(lTdsAlertStartDate)) {
+							else if (currentDate.compareTo(lTdsAlertStartDate) >= 0) {
 								lUploadTdsAlert = true;
 							}
 						}
@@ -1800,6 +1800,9 @@ public class OemServiceImpl implements IOemService {
 			if (lResultRow.get("tan_number") != null) {
 				lTanNumber = lResultRow.get("tan_number").toString();
 				lResponseJson.put("tan_number", lTanNumber);
+			}
+			if (!lSubscriptionID.isEmpty()) {
+				lResponseJson.put("business_cockpit_subscription_no", lSubscriptionID);
 			}
 			JSONObject lArxResponse = ArxUtility.getUserDetailsByArxUserId(lArxSellerId);
 			if (JSONUtility.isSuccessResponse(lArxResponse)) {

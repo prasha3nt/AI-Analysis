@@ -2076,3 +2076,8 @@ ADD COLUMN uber TEXT NULL DEFAULT NULL;
 ALTER TABLE `invoice_details_state_list` 
 ADD COLUMN `registration_state_name` VARCHAR(100) AFTER `state_name`;
 ----------------------------GEMOMSUP-6104----------------------------------
+
+----------------------------GEMFMT-2118----------------------------------
+INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('TDS_ALERT_CUTOFF', '45', 'Y', 'Y');
+INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('TDS_SUSPENSION_CUTOFF', '60', 'Y', 'Y');
+----------------------------GEMFMT-2118----------------------------------
