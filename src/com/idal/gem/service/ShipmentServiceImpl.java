@@ -728,8 +728,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 						if (lShippedItem.getOrder_item_id().equalsIgnoreCase(lOrderitem.getItemId())
 								&& !lOrderitem.isPvcEnable()
 								&& (lShippedItem.getUnitPrice().getValue()
-										.compareTo(lOrderitem.getUnitPrice().getValue()) != 0)
-								&& !lShippedItem.getAdditionalDetails().contains("svc_details")) {
+										.compareTo(lOrderitem.getUnitPrice().getValue()) != 0)) {
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "You can't change value of unit price");
 							return lResponse;
@@ -802,9 +801,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 							.equals(pShipment.getShipment_items().get(i).getOrder_item_id())
 							&& lDbListParentShipmentItem.get(j).getExpected_delivery_date().getTime() == pShipment
 									.getShipment_items().get(i).getExpected_delivery_date().getTime()) {
-						/* START changes for GEMFMT-1517 */
-						if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath()) || pShipment.getShipment_items().get(i).getAdditionalDetails().contains(WorkflowConstants.SVC_DETAILS)) {
-						/* END changes for GEMFMT-1517 */
+						if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath())) {
 							shipmentItemTotalValue = pShipment.getShipment_items().get(i).getUnitPrice().getValue()
 									.multiply(pShipment.getShipment_items().get(i).getQuantity());
 						} else {
@@ -823,9 +820,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 						shipmentTotalPrice = shipmentTotalPrice.add(shipmentItemTotalValue);
 						isValidOrderItem = true;
-						/* START changes for GEMFMT-1517 */
-						if (!StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath()) && !pShipment.getShipment_items().get(i).getAdditionalDetails().contains(WorkflowConstants.SVC_DETAILS)) {
-						/* END changes for GEMFMT-1517 */
+						if (!StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath())) {
 							pShipment.getShipment_items().get(i).setUnitPrice(new Amount());
 							pShipment.getShipment_items().get(i).getUnitPrice()
 									.setValue(lDbListParentShipmentItem.get(j).getUnitPrice().getValue());
@@ -4719,55 +4714,6 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 
-	@Override
-	public Response getSVCDocument(String pShipmentItemId) {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in getSVCDocument : " + pShipmentItemId);
-		}
-		ResponseBuilder lResponse;
-		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		String lSVCRequestDocPath = null;
-		try {
-			Path path = Paths.get(pShipmentItemId);
-			if(Files.exists(path)) {
-				lSVCRequestDocPath = pShipmentItemId;
-			} else {
-				String lShipmentItemNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pShipmentItemId),
-						ConfigReader.getProperty("FMT_SECRET_KEY"));
-				String lAdditionalDetailsQuery = QueryHelper.getQueryByName("select_additional_details_by_shipment_item_id");
-				List<String> lAdditionalDetailsQueryParam = new ArrayList<>();
-				lAdditionalDetailsQueryParam.add(lShipmentItemNumber);
-				List<HashMap<String, Object>> lAdditionalDetailsDataList = lmDataAccessObject.fetchValues(lAdditionalDetailsQuery,
-						lAdditionalDetailsQueryParam);
-				if (StringUtils.isNotEmpty(lAdditionalDetailsDataList)) {
-					HashMap<String, Object> lAdditionalDetailsData = lAdditionalDetailsDataList.get(0);
-					if (lAdditionalDetailsData.get("additional_details") != null) {
-						JSONObject lAdditionDetailsJson = new JSONObject(lAdditionalDetailsData.get("additional_details").toString());
-						if(lAdditionDetailsJson.has("svcDetails") && lAdditionDetailsJson.get("svcDetails") != null && !JSONUtility.isValueBlank(lAdditionDetailsJson, "svcDetails")) {
-							JSONObject lSVCDetailsJson = new JSONObject(lAdditionDetailsJson.get("svcDetails").toString());
-							if (lSVCDetailsJson.has("svc_doc_url"))
-								lSVCRequestDocPath = lSVCDetailsJson.getString("svc_doc_url");
-						}
-					}
-				}
-			}
-			if (StringUtils.isNotBlank(lSVCRequestDocPath)) {
-				File lPdfFile = new File(lSVCRequestDocPath);
-				boolean isFileExists = lPdfFile.exists();
-				if (isFileExists) {
-					lResponse = Response.ok((Object) lPdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-					return lResponse.build();
-				}
-			}
-		} catch (Exception e) {
-			LOGGER.fatal("Exception in getSVCDocument :: ", e);
-			lResponse = Response.serverError();
-			return lResponse.build();
-		}
-		lResponse = Response.status(404);
-		return lResponse.build();
-	}
 	//GEMFMT-2432 starts
 	@Override
 	public JSONObject getUninvoicedShipmentDetails(String pInputJson) throws JSONException {

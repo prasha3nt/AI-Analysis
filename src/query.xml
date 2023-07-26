@@ -10,8 +10,8 @@
 		payAuthorityId,paymentFlag,acceptanceDate,expireDate,extensionDate,rejectedDate,rejectedReason,wfStage,wfStatus,wfAction,stageCaption,
 		statusCaption,project,createOn,lastUpdatedOn,makerId,checkerId,offering_type,start_date,end_date,tender_details,version,is_bid_epbg_enable,
 		is_bidEpbg_issuer_Detail_filled,amended_purchase_number, original_contract_url, service_start_date, is_treds_eligible,amendment_type,
-		is_slab_wise_tc_applicable,additional_details,railway_extra_params,order_source) 
-		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		is_slab_wise_tc_applicable,additional_details) 
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>	
 	
@@ -27,8 +27,8 @@
 		rejectedQty,receivedQty,HSNCode,PDPUrl,frieght_intensive,offering_type,offer_params,search_data,billing_cycle,
 		service_start_date,service_end_date, rate_sheet,technical_params,is_fulfilment_required,logging_frequency_value,logging_frequency_unit,
 		aggregation_frequency_value,aggregation_frequency_unit,billing_frequency_value,billing_frequency_unit,log_level,log_params,consumable_unit_fields,
-		version,product_category_id,is_decimal_qty_enabled,additional_details,railway_extra_params)
-		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+		version,product_category_id,is_decimal_qty_enabled,additional_details)
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
 	]]>
 	</query>	
 	 
@@ -43,7 +43,7 @@
 	
 	<query name="insert_consignee">
 	<![CDATA[
-		INSERT INTO `consignee`(`consignee_arx_id`,`consignee_post_id`,`contract_number`,`consignee_name`,`consignee_email`,`consignee_nick_name`,`consignee_address`,`consignee_area`,`consignee_city`,`consignee_state`,`consignee_zip`,`consignee_country`,`consignee_landmark`,`consignee_landline`,`consignee_mobile`,`consignee_gstin`,`railway_extra_params`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		INSERT INTO `consignee`(`consignee_arx_id`,`consignee_post_id`,`contract_number`,`consignee_name`,`consignee_email`,`consignee_nick_name`,`consignee_address`,`consignee_area`,`consignee_city`,`consignee_state`,`consignee_zip`,`consignee_country`,`consignee_landmark`,`consignee_landline`,`consignee_mobile`,`consignee_gstin`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	
 	</query>
@@ -61,7 +61,7 @@
 	
 	<query name="insert_shipment">
 	<![CDATA[
-		INSERT INTO `shipment`(`consignee_post_id`,`consignee_arx_id`,`contract_number`,`parentShipmentNumber`,`gemInvoiceNo`,`sellerInvoiceNo`,`invoiceDate`,`dispatchMode`,`tracking_code`,`receivedDateTime`,`totalvalue`,`totalCurrency`,`invoiceFileName`,`wfStage`,`wfStatus`,`wfAction`,`project`,`stageCaption`,`statusCaption`,`railway_extra_params`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		INSERT INTO `shipment`(`consignee_post_id`,`consignee_arx_id`,`contract_number`,`parentShipmentNumber`,`gemInvoiceNo`,`sellerInvoiceNo`,`invoiceDate`,`dispatchMode`,`tracking_code`,`receivedDateTime`,`totalvalue`,`totalCurrency`,`invoiceFileName`,`wfStage`,`wfStatus`,`wfAction`,`project`,`stageCaption`,`statusCaption`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	
@@ -73,7 +73,7 @@
 	  
 	<query name="insert_shipmentItem">
 	<![CDATA[
-		INSERT INTO `shipmentitem`(`order_item_id`,`shipment_number`,`quantity`,`unitPriceValue`,`unitPriceCurrency`,`totalValue`,`totalCurrency`,`HSNCode`,`expected_delivery_date`, `offering_type`, freight_intensive, service_params, rate_sheet_item_id,additional_details,railway_extra_params) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		INSERT INTO `shipmentitem`(`order_item_id`,`shipment_number`,`quantity`,`unitPriceValue`,`unitPriceCurrency`,`totalValue`,`totalCurrency`,`HSNCode`,`expected_delivery_date`, `offering_type`, freight_intensive, service_params, rate_sheet_item_id,additional_details) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	
@@ -96,7 +96,7 @@
 		G.dispatchedQty as shipmentItemDispatchedQty,G.acceptedQty as shipmentItemAcceptedQty,G.rejectedQty as shipmentItemRejectedQty,G.receivedQty as shipmentReceivedQty,
 		F.additional_details as shipment_additional_details,G.additional_details as shipmentitem_additional_details,
 		F.service_accepted_data as shipment_service_accepted_data,G.service_accepted_data as shipment_item_service_accepted_data,
-		A.additional_details as order_additional_details, B.additional_details AS orderitem_additional_details,A.order_source as order_source,B.railway_extra_params as orderitem_railway_extra_params, D.is_cpse as seller_cpse, C.is_cpse as buyer_cpse  
+		A.additional_details as order_additional_details, B.additional_details AS orderitem_additional_details, D.is_cpse as seller_cpse, C.is_cpse as buyer_cpse  
 		from `order` A 
 		INNER JOIN orderItem B ON A.contract_number = B.contract_number 
 		INNER JOIN buyer C ON A.contract_number = C.contract_number 
@@ -829,11 +829,6 @@
 	<query name = "insert_input_details_for_cab_invoicing">
 	<![CDATA[
 		INSERT INTO cab_invoicing (statement_id, organization_id, input) VALUES (?,?,?)
-	]]>
-	</query>
-	<query name = "insert_order_item_posr">
-	<![CDATA[
-			INSERT INTO `rail_po_sr_mapping` VALUES (NULL, ?, ?, NULL, now(), now());
 	]]>
 	</query>
 	<query name = "select_tds_fy_ot_seller_tds_ledger_master">

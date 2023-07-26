@@ -105,7 +105,7 @@ public class IncidentServiceImpl implements IIncidentService {
 		return lResponse;
 	}
 
-	public String getQueryWithFilter(final String pFilterString, final String pStartDate, final String pEndDate,
+	private String getQueryWithFilter(final String pFilterString, final String pStartDate, final String pEndDate,
 			List<String> lQueryParam, String pQueryName) {
 		final String AND_CONNECTOR = StringUtils.addLeftAndRightPadding("and", 1, 1, " ");
 		final StringBuilder lQuery = new StringBuilder(100);

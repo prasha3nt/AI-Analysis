@@ -809,23 +809,6 @@ public class ShipmentService {
 		return lResponse.toString();
 	}
 	//GEMFMT-1787 ends
-
-	//GEMFMT-1517 start
-	@GET
-	@Produces({ "application/pdf" })
-	@Path("sellerSVCDocument/{shipmentitemnumber}")
-	public Response getSVCDocument(@PathParam("shipmentitemnumber") String shipmentItemNumber) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getSVCDocument : %s", shipmentItemNumber);
-		try {
-			IShipmentService lShipmentService = new ShipmentServiceImpl();
-			return lShipmentService.getSVCDocument(shipmentItemNumber);
-		} catch (Exception e) {
-			LOGGER.fatal("Exception in getSVCDocument : ", e);
-			ResponseBuilder lResponse = Response.serverError();
-			return lResponse.build();
-		}
-	}
-	//GEMFMT-1517 end
 	
 	//GEMFMT-2432 Starts
 	@POST

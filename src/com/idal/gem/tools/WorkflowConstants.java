@@ -525,7 +525,6 @@ public class WorkflowConstants {
 	public static final String ITEM_CESS_AMOUNT = "itemCessAmount";
 	public static final String ROUNDING_OFF = "rounding_off";
 	public static final String ROUNDING_OFF_1 = "roundingOff";
-	public static final String SVC_DETAILS = "svc_details";
 	public static final String GST_INVOICE_OWNER = "gstInvoiceOwner";
 	public static final String INVOICE_TEMPLATE = "invoiceTemplate";
 	public static final String ITEM_LIST = "itemList";
