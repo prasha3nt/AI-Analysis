@@ -120,6 +120,7 @@ public class Shipment extends WFEntity {
 	/* START Changes for Integration with India Post - GEMFMT-1804 */
 	private String indiaPostBookingDetails;
 	/* END Changes for Integration with India Post - GEMFMT-1804 */
+	private String editInvoice;
 	
 	public Date getVerification_date() {
 		return verification_date;
@@ -781,6 +782,14 @@ public class Shipment extends WFEntity {
 		this.indiaPostBookingDetails = indiaPostBookingDetails;
 	}
 	/* END Changes for Integration with India Post - GEMFMT-1804 */
+	
+	public String getEditInvoice() {
+		return editInvoice;
+	}
+
+	public void setEditInvoice(String editInvoice) {
+		this.editInvoice = editInvoice;
+	}
 	
 	@Override
 	public String toString() {

@@ -124,9 +124,9 @@ public class OrderItem extends Entity {
 	private JSONArray bidAddonDisplay;
 	//GEMFMT-2279 END
 	//uber
-		@SerializedName("is_spot_hiring_item")
-		private boolean isSpotHiringItem = false;
-		//uber
+	@SerializedName("is_spot_hiring_item")
+	private boolean isSpotHiringItem = false;
+	//uber
 
 	public String getContractNumber() {
 		return contractNumber;
@@ -799,7 +799,6 @@ public class OrderItem extends Entity {
 				+ invoicingQuantityParams + ", paymentPlans=" + paymentPlans + ", isIctVariant=" + isIctVariant
 				+ ", totalBaseCost=" + totalBaseCost + ", addonPrice=" + addonPrice + ", totalBaseCostMax="
 				+ totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" + isPvcEnable + ", displayAddon="
-				+ displayAddon + ", tenderGstData=" + tenderGstData + ", bidAddonDisplay=" + bidAddonDisplay
-				+ ", isSpotHiringItem=" + isSpotHiringItem + "]";
+				+ displayAddon + ", tenderGstData=" + tenderGstData + ", bidAddonDisplay=" + bidAddonDisplay + ", isSpotHiringItem=" + isSpotHiringItem + "]";
 	}
 }

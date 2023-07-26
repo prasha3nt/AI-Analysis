@@ -138,6 +138,7 @@ public class OrderNotification extends HttpServlet {
 				} catch (Exception e) {
 					this.updateOrderNotification(lTryCount, lStrResponse, lContractNumber, lAction, lmDataAccessObject);
 					logger.fatal("Exception in OrderNotification : ", e);
+					logger.fatal("Exception in OrderNotification JSON : "+lContractNumber +",   Response ::"+lStrResponse );
 				}
 			}
 		} catch (Exception exception) {

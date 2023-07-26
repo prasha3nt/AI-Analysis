@@ -290,7 +290,7 @@ public class EsignServiceImpl implements IEsignService {
 	}
 
 	private String generateResponseUrl(final String pRequestId, final String pTransactionId, final String pCount,
-			final String pIsOldService, final String pSignatureMethod, final boolean pIsSystemTriggered) {
+			final String pIsOldService, final String pSignatureMethod, final boolean pIsSystemTriggered) throws Exception {
 		final StringBuilder lResponseURL = new StringBuilder(100);
 		/* START changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 		if(!pIsSystemTriggered) {
@@ -390,7 +390,7 @@ public class EsignServiceImpl implements IEsignService {
 					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), lSignStatus, Integer.toString(lTryCount));
 					/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.ESIGN_TRANSACTION_PENDING);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponse.optString(LiteralConstants.ERRORMESSAGE));
 				} else if(LiteralConstants.THREE.equalsIgnoreCase(lStatus)){
 					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), LiteralConstants.CANCELLED, Integer.toString(lTryCount));
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -662,7 +662,7 @@ public class EsignServiceImpl implements IEsignService {
 		}
 	}
 
-	private String generateResponseUrlOrderAcceptance(final String pTransactionId, final String pRequestId, final String pSignatureMethod) {
+	private String generateResponseUrlOrderAcceptance(final String pTransactionId, final String pRequestId, final String pSignatureMethod) throws Exception {
 		final StringBuilder lResponseURL = new StringBuilder(100);
 		lResponseURL.append(ConfigReader.getProperty("ESIGN_RESPONSE_ORDER_ACCEPTANCE_BASE_URL"))
 				.append(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(pTransactionId, FMT_SECRET_KEY)))
@@ -774,7 +774,7 @@ public class EsignServiceImpl implements IEsignService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
 			}
-		} catch (SystemException | JSONException e) {
+		} catch (Exception e) {
 			LOGGER.fatal("Exception in getEsignedResponseOrderAcceptance : ", e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -851,13 +851,14 @@ public class EsignServiceImpl implements IEsignService {
 			final String lEsignRequestURL = ConfigReader.getProperty("ESIGN_PDF_VALIDATION_URL");
 	        final JSONObject lSellerTaxInvoiceObj = this.getSellerTaxInvoiceJSONObj(lFilepath,
 					lFileStoreBasePath, lNasStoreBasePath, lUnsignedPdfStorePath, lResponse);
+	        
 			String lFileName = lSellerTaxInvoiceObj.getString(LiteralConstants.FILE_NAME);
 			String lFilePath = lSellerTaxInvoiceObj.getString(LiteralConstants.RELATIVE_PATH);
 			String lExceptionMsg = null;
 
+			final JSONArray lJsonArray = new JSONArray();
+			lJsonArray.put(lSellerTaxInvoiceObj);
 	        final JSONObject lClientRequest = new JSONObject();
-	        final JSONArray lJsonArray = new JSONArray();
-	        lJsonArray.put(lSellerTaxInvoiceObj);
 	        lClientRequest.put(LiteralConstants.AUTHTOKEN, ESIGN_AUTH_TOKEN);
 	        lClientRequest.put("documentList", lJsonArray);
 	        
@@ -886,10 +887,14 @@ public class EsignServiceImpl implements IEsignService {
 				lResponse.put(LiteralConstants.STATUS, false);
 			}
 			this.insertPdfValidationRecord(lFileName, lFilePath, lIsValid, lIsDeleted, lExceptionMsg);
+			lResponse.put("isFileCopied", true);
 			
 		} catch(SystemException | SQLException | JSONException | FileNotFoundException e) {
 			LOGGER.fatal("Exception in validatePdf : ", e);
 			try {
+				if(lResponse.has("src") && lResponse.has("dest")) {
+					lResponse.put("isFileCopied", false);
+				}
 				lResponse.put(LiteralConstants.STATUS, false);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {

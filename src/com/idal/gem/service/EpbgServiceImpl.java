@@ -1052,12 +1052,11 @@ public class EpbgServiceImpl implements IEpbgService {
 		return pFileOutputStream;
 	}
 
-	//------------------------------------- Bid EPBG Transaction ----------------------------------------------
+	// ------------------------------------- Bid EPBG Transaction
+	// ----------------------------------------------
 	public JSONObject bidEpbgIntimitation(String pContractNumber) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in bidEpbgIntimitation with contract_number  ::%s",
+		LoggerUtility.printDebugLog(LOGGER, "Entering in bidEpbgIntimitation with contract_number  :: %s",
 				pContractNumber);
-		String contractNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pContractNumber),
-				ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
 		TransactionManager transactionManager = new TransactionManager();
 
 		OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
@@ -1068,7 +1067,9 @@ public class EpbgServiceImpl implements IEpbgService {
 		Date lCurrentDate = new Date();
 		FileOutputStream lFileOutputStream = null;
 		try {
-			Order lOrder = orderServiceImpl.getOrder(contractNumber);
+			String lContractNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pContractNumber), 
+					ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
+			Order lOrder = orderServiceImpl.getOrder(lContractNumber);
 			if (lOrder != null
 					&& (lOrder.getIsBidEpbgEnable().equalsIgnoreCase(WorkflowConstants.BID_EPBG_VERIFIED_STATUS)
 							|| lOrder.getIsBidEpbgEnable()
@@ -1081,7 +1082,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			String validateQuery = "select contract_number from `bid_epbg_transaction` where contract_number = ?";
 			List<Object> validateQueryParams = new ArrayList<>();
-			validateQueryParams.add(contractNumber);
+			validateQueryParams.add(lContractNumber);
 			List<HashMap<String, Object>> totalOrderNumber = lmDataAccessObject.fetchValues(validateQuery,
 					validateQueryParams);
 			if (totalOrderNumber != null) {
@@ -1118,7 +1119,7 @@ public class EpbgServiceImpl implements IEpbgService {
 
 							requestData.put("client_authtoken", clintAuthToken);
 							requestData.put("client_passkey", clintPassKey);
-							requestData.put("contract_number", contractNumber);
+							requestData.put("contract_number", lContractNumber);
 							requestData.put("contract_amount", orderTotalAmount);
 							requestData.put("contract_statdate", contractStartDate);
 							requestData.put("seller_info", sellerInfo.toString());
@@ -1185,7 +1186,7 @@ public class EpbgServiceImpl implements IEpbgService {
 
 												List<Object> queryParams = new ArrayList<>();
 												queryParams.add(transactionNumber);
-												queryParams.add(contractNumber);
+												queryParams.add(lContractNumber);
 												queryParams.add(bidNumber);
 												queryParams.add(orderTotalAmount);
 												queryParams.add(epbgPercentage);
@@ -1761,9 +1762,17 @@ public class EpbgServiceImpl implements IEpbgService {
 											.add(new BigDecimal(lOrderTcDetails.get("TRANSACTION_SGST").toString()))
 											.add(new BigDecimal(lOrderTcDetails.get("TRANSACTION_IGST").toString()))
 											.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
-							lLedgerDetailJson.put("transaction_charge",
-									new BigDecimal(lOrderTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString())
-											.toString());
+							if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
+								lLedgerDetailJson.put("transaction_charge",
+										new BigDecimal(lOrderTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString())
+												.subtract(lTdsAmount).toString());
+								lTotalAmount = lTotalAmount.subtract(lTdsAmount).setScale(2,
+										BigDecimal.ROUND_HALF_EVEN);
+							} else {
+								lLedgerDetailJson.put("transaction_charge",
+										new BigDecimal(lOrderTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString())
+												.toString());
+							}
 							lLedgerDetailJson.put("tdsAmount", lTdsAmount);
 							lLedgerDetailList.add(lLedgerDetailJson);
 							lCount++;
@@ -1795,7 +1804,7 @@ public class EpbgServiceImpl implements IEpbgService {
 							lLedgerDetailJson.put("transaction_charge",
 									new BigDecimal(lSellerAmcDetails.get("TOTAL_TRANSACTION_CHARGE").toString())
 											.toString());
-							lLedgerDetailJson.put("tdsAmount", lTdsAmount);
+							lLedgerDetailJson.put("tdsAmount", "0,00");
 							lLedgerDetailList.add(lLedgerDetailJson);
 							lCount++;
 							lTotalAmount = lTotalAmount
@@ -2984,6 +2993,10 @@ public class EpbgServiceImpl implements IEpbgService {
 			LOGGER.fatal("Exception in getEpbgTdsCertificate :: ", e);
 			lResponse = Response.serverError();
 			return lResponse.build();
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in getEpbgTdsCertificate :: ", e);
+			lResponse = Response.serverError();
+			return lResponse.build();
 		}
 		lResponse = Response.status(404);
 		return lResponse.build();
@@ -3023,22 +3036,24 @@ public class EpbgServiceImpl implements IEpbgService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.DATA_NOT_FOUND_MSG);
 			}
-		} catch (SystemException | JSONException e) {
-			LOGGER.fatal("Exception in epbgDetailsForAdmin : error: ", e);
+		}catch(Exception e) {
+			LOGGER.fatal("Exception in epbgDetailsForAdmin : error: " , e);
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error while fetching the details");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error while fetching the details"); 
 			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in epbgDetailsForAdmin ::  ", e1);
+				LOGGER.fatal("JSONException in epbgDetailsForAdmin ::  " , e1);
 			}
 		}
+		
 		LoggerUtility.printDebugLog(LOGGER, "Leaving class EpbgServiceImpl mrthod epbgDetailsForAdmin pRequestData : %s", lResponse);
 		return lResponse;
 	}
-
-	private JSONArray constructEpbgResponse(final List<HashMap<String, Object>> lDataList) throws JSONException {
+   
+	private JSONArray constructEpbgResponse(final List<HashMap<String, Object>> lDataList) throws Exception {
 		final JSONArray lJsonArray = new JSONArray();
 		JSONObject lResponseJson;
+
 		for (final HashMap<String, Object> lResultRow : lDataList) {
 			String lChallanNumber;
 			String lGemChallanNumber;
@@ -3129,5 +3144,4 @@ public class EpbgServiceImpl implements IEpbgService {
 		}
 		return lJsonArray;
 	}
-	
 }	

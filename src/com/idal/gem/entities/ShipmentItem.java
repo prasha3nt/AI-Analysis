@@ -677,6 +677,7 @@ public class ShipmentItem extends Entity {
 				+ ", shipmentItemId=" + shipmentItemId + ", addonPrice=" + addonPrice + ", maxTotalBaseCost="
 				+ maxTotalBaseCost + ", maxAddonPrice=" + maxAddonPrice + ", directFreightIntensive="
 				+ directFreightIntensive + ", pvcDocumentPath=" + pvcDocumentPath + ", pvcDocumentName="
-				+ pvcDocumentName + ", uber=" + uber + ", isOfflineItem=" + isOfflineItem + "]";
+				+ pvcDocumentName + ", encryptedShipmentItemId=" + encryptedShipmentItemId + ", isOfflineItem="
+				+ isOfflineItem + ", uber=" + uber + "]";
 	}
 }

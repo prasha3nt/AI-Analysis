@@ -69,8 +69,7 @@ public class OrderAccepted implements IWorkflowEvent {
 		} else if (pEntity.getWfAction() != null && (pEntity.getWfAction()
 				.equalsIgnoreCase(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_PCM))) {
 			this.cancellationRequestedAcceptedBySeller(pEntity);
-		}
-		else {
+		} else {
 			this.orderAccepted(pEntity);
 		}
 	}

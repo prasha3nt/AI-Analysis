@@ -84,9 +84,9 @@ public class StringUtils {
 						jsonAmount.addProperty("value", pAmount.getValue().toString());
 					else
 						jsonAmount.addProperty("value", "0.0");
-					if (pAmount != null)
-					jsonAmount.addProperty("currency", pAmount.getCurrency());
-
+					if (pAmount != null) {
+						jsonAmount.addProperty("currency", pAmount.getCurrency());
+					}
 					return jsonAmount;
 				}
 			};

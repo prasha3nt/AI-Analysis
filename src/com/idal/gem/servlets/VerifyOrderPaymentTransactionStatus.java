@@ -368,59 +368,6 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		return lResponse;
 	}
 
-	private int checkCronStatus() {
-		int totalNoOfRecords = 0;
-		try {
-			String lCountQuery = QueryHelper.getQueryByName("select_cron_status_count");
-			List<String> lInputParamas = new ArrayList<>();
-			lInputParamas.add(LiteralConstants.VERIFYORDERPAYMENTTRANSACTIONSTATUS);
-			lInputParamas.add("1");
-			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lCountQuery, lInputParamas);
-			if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
-				totalNoOfRecords = Integer.valueOf(lDataList.get(0).get("totalNoOfRecords").toString());
-			}
-		} catch (SystemException e) {
-			LOGGER.fatal(String.format("Error in checkCronStatus %s", e));
-		}
-
-		return totalNoOfRecords;
-	}
-
-	private int insertCronStatusData() {
-		int recordInserted = 0;
-		try {
-			String lCountQuery = QueryHelper.getQueryByName("insert_cron_status");
-			List<String> lInputParamas = new ArrayList<>();
-			lInputParamas.add(LiteralConstants.VERIFYORDERPAYMENTTRANSACTIONSTATUS);
-			lInputParamas.add("Running");
-			lInputParamas.add("1");
-			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			recordInserted = lmDataAccessObject.executeUpdate(lCountQuery, lInputParamas);
-		} catch (SystemException | SQLException e) {
-			LOGGER.fatal(String.format("Error in insertCronStatusData %s", e));
-		}
-
-		return recordInserted;
-	}
-
-	private int updateCronStatus() {
-		int recordInserted = 0;
-		try {
-			String lCountQuery = QueryHelper.getQueryByName("update_cron_status");
-			List<String> lInputParamas = new ArrayList<>();
-			lInputParamas.add("Completed");
-			lInputParamas.add("0");
-			lInputParamas.add(LiteralConstants.VERIFYORDERPAYMENTTRANSACTIONSTATUS);
-			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			recordInserted = lmDataAccessObject.executeUpdate(lCountQuery, lInputParamas);
-		} catch (SystemException | SQLException e) {
-			LOGGER.fatal(String.format("Error in updateCronStatus %s", e));
-		}
-
-		return recordInserted;
-	}
-	
 	private void updateOrderPaymentTransactionStatus(final List<HashMap<String, Object>> pQueryResult,
 			LMDataAccessObject pDataAccessObject) throws SystemException, SQLException {
 		final List<String> lPaymendIds = new ArrayList<>();

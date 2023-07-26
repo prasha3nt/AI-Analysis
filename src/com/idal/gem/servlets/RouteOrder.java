@@ -21,6 +21,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -68,14 +69,13 @@ public class RouteOrder extends HttpServlet {
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		RouteOrders(request, response);
+		routeOrders(request, response);
 	}
 
-	public void RouteOrders(HttpServletRequest request, HttpServletResponse response) {
+	public void routeOrders(HttpServletRequest request, HttpServletResponse response) {
 		LoggerUtility.printDebugLog(LOGGER, "Starting Route Order Servlet");
-		StringBuilder lStrQuery = new StringBuilder();
-		lStrQuery.append("SELECT contract_number,wfStage,wfStatus,project FROM `order`  WHERE wfStatus = ? and createOn <= now() - INTERVAL 5 MINUTE LIMIT 500");
-		List<String> lQueryParam = new ArrayList<String>();
+		String lStrQuery = "SELECT contract_number,wfStage,wfStatus,project FROM `order`  WHERE wfStatus = ? and createOn <= now() - INTERVAL 5 MINUTE order by createOn LIMIT 500";
+		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add("OrderPlaced");
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -86,7 +86,7 @@ public class RouteOrder extends HttpServlet {
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery.toString(), lQueryParam);
 			IOrderService orderServiceImpl = new OrderServiceImpl();
 			Order lOrder = null;			
-			if (lDataList != null && lDataList.size() > 0) {
+			if (CollectionUtils.isNotEmpty(lDataList)) {
 				String lContractNumber = null;
 				LoggerUtility.printDebugLog(LOGGER, "No of orders to be Routed : %d", lDataList.size());
 				for (int i = 0; i < lDataList.size(); i++) {
@@ -94,7 +94,7 @@ public class RouteOrder extends HttpServlet {
 						lContractNumber = lDataList.get(i).get("contract_number").toString();
 						lOrder = orderServiceImpl.getOrder(lContractNumber);
 						if(null != lOrder) {
-							orderServiceImpl.UpdateAndRouteOrder(lOrder);							
+							orderServiceImpl.updateAndRouteOrder(lOrder);							
 						}else {
 							throw new SystemException("UpdateAndRouteOrder scheduler : Received order value as null from getOrder " + lContractNumber);
 						}
