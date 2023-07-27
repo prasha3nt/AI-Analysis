@@ -146,6 +146,7 @@ public class EpbgService {
 	@Path("/epbgpdf/{organizationId}")
 	public Response getEpbgPdf(@PathParam("organizationId") String pOrganizationId) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgPdf with value : %s", pOrganizationId);
+
 		try {
 			IEpbgService iEpbgService = new EpbgServiceImpl();
 			return iEpbgService.getEpbgPdf(pOrganizationId);
@@ -222,7 +223,6 @@ public class EpbgService {
 		}
 
 		LoggerUtility.printDebugLog(LOGGER, "Leaving initiateChallanPayment : lResponse :  %s", lResponse);
-
 		return lResponse.toString();
 	}
 
@@ -246,7 +246,9 @@ public class EpbgService {
 				}
 			}
 		}
+
 		LoggerUtility.printDebugLog(LOGGER,"Leaving updateChallanPaymentStatusByJsonResponse : lResponse : %s", lResponse);
+
 		return lResponse.toString();
 	}
 
@@ -309,5 +311,4 @@ public class EpbgService {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving class EpbgService method epbgDetailsForAdmin with response : %s", lResponse);
 		return lResponse.toString();
 	}
-	
 }

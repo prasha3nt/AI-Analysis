@@ -183,7 +183,7 @@ public class GenerateOemEinvoice extends HttpServlet {
 					lGstinInfo.put("ItemList", eInvoiceItemArray);
 					lGstinInfo.put("ValDtls", lValueDetails);
 					lGstinInfo.put("DocDtls", lDocDetails);
-					lMhInvoiceObject.put("gstn_info", lGstinInfo);
+					lMhInvoiceObject.put("gstn_info", lGstinInfo);					
 					
 					/* START changes for E-Invoice functionality - GEMFMT-2264 */
 					if(lIsBuyerGstinMissing) {
@@ -191,7 +191,7 @@ public class GenerateOemEinvoice extends HttpServlet {
 						continue;
 					}
 					/* END changes for E-Invoice functionality - GEMFMT-2264 */
-										
+					
 					String responseCode = WorkflowConstants.SUCCESS;
 					String responseMessage = null;
 					IUtlityWS iUtlityWS = new UtilityWsImpl();

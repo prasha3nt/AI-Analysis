@@ -55,7 +55,11 @@ public class VerifyOrderPaymentTransactionStatusInProgress extends HttpServlet {
 
 	private void verifyPaymentStatusInProgress() {
 		LoggerUtility.printDebugLog(LOGGER, "Starting verify order  transaction status in progress");
-		String lStrQuery = "select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ?) AND MODIFIEDON <= now() - INTERVAL 2 HOUR";
+		StringBuilder lQuery = new StringBuilder();
+		String lTimeFrame = ConfigReader.getProperty("PAYMENT_AUTO_CANCEL_TIME_FRAME");
+		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ?) AND MODIFIEDON <= now() - INTERVAL 30 MINUTE and REQUEST_DATE >= date(NOW() - INTERVAL ");
+		lQuery.append(lTimeFrame);
+		lQuery.append(")");
 		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add("InProgress");
 		String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
@@ -66,7 +70,7 @@ public class VerifyOrderPaymentTransactionStatusInProgress extends HttpServlet {
 		try {
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lmDataAccessObject.setConnection(lConnection);
-			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery, lQueryParam);
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery.toString(), lQueryParam);
 			VerifyOrderPaymentTransactionStatus lVerifyOrderPaymentStatus = new VerifyOrderPaymentTransactionStatus();
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for (HashMap<String, Object> lRow : lDataList) {

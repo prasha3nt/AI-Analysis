@@ -32,12 +32,14 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.interfaces.IOemService;
 import com.idal.gem.service.OemServiceImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
@@ -130,7 +132,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 
 						BigDecimal lTransactionCharge = new BigDecimal(lDataList.get(i).get("AMOUNT").toString());
 
-						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-YYYY");
+						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-yyyy");
 
 						try {
 							if (lDataList.get(i).get("TRANSACTION_DATE") != null) {
@@ -249,6 +251,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 					lIOemService.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
 				}
 			} else {
+				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-yyyy");
 				String lBankReferenceId = lJsonResponse.getString("order_bank_ref_no");
 				String lOrderId = lJsonResponse.getString("order_no");
 				String lAmount = lJsonResponse.getString("order_amt");
@@ -259,7 +262,10 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 				lMailDetailJson.put("oem_subscription_details_id", lOrderId);
 				lMailDetailJson.put("reference_number", lBankReferenceId);
 				lMailDetailJson.put("gem_reference_number", lBillNumber);
-				lMailDetailJson.put("payment_date", pRequest.getString("transaction_date"));
+				lMailDetailJson.put("payment_date",
+						StringUtils.isNotBlank(pRequest.getString("transaction_date"))
+								? pRequest.getString("transaction_date")
+								: lTransactionDateFormat.format(new Date()));
 				lMailDetailJson.put("amount_in_inr", lAmount);
 
 				if (this.checkAuthenticationToken(lJsonResponse)) {
@@ -279,7 +285,18 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 						lOemSubscriptionDetails.setWfAction("paymentSuccessful");
 						lIOemService.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
 						lIOemService.insertOemEinvoiceData(lOemSubscriptionDetails);
-
+						/* START changes for GEMFMT-2118 */
+						final boolean lIsTdsApplicableOnInvoice;
+						final String lSelectInvoiceNum = QueryHelper.getQueryByName("tds_applicable_on_invoice_check");
+						final List<String> lInputParam = new ArrayList<>();
+						lInputParam.add(lOrderId);
+						lInputParam.add(LiteralConstants.SUCCESS);
+						final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+						final List<HashMap<String, Object>> lResultList = lmDataAccessObject
+								.fetchValues(lSelectInvoiceNum, lInputParam);
+						lIsTdsApplicableOnInvoice = (StringUtils.isNotEmpty(lResultList) && lResultList.get(0) != null);
+						lMailDetailJson.put("is_tds_applicable_on_invoice", lIsTdsApplicableOnInvoice);
+						/* END changes for GEMFMT-2118 */
 						MailNotificationUtility.oemSubscriptionPaymentStatusNotification(lMailDetailJson, lOrderStatus,
 								"OEM-Subscription-Payment");
 					} else if (lOrderStatus.equalsIgnoreCase("Failure")) {
@@ -296,8 +313,8 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 							lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmount));
 							lOemSubscriptionDetails.setWfAction("paymentPending");
 							lIOemService.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
-							MailNotificationUtility.oemSubscriptionPaymentStatusNotification(lMailDetailJson, lOrderStatus,
-									"OEM-Subscription-Payments");
+							MailNotificationUtility.oemSubscriptionPaymentStatusNotification(lMailDetailJson,
+									lOrderStatus, "OEM-Subscription-Payments");
 						}
 						this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
 								lOrderStatus, pPaymentId, lGemReceiptNumber);

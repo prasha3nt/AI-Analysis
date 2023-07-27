@@ -33,6 +33,7 @@ import org.json.JSONObject;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.database.DatabaseRequest;
 import com.idal.gem.entities.ChallanMaster;
 import com.idal.gem.entities.Duration;
@@ -437,7 +438,9 @@ public class UtilityWsImpl implements IUtlityWS {
 							String lBuyerId = lDbOrder.getBuyer().getArxUserId();
 							JSONObject lSellerAddressJson = lRequest.getJSONObject("seller_address");
 							String lState = lSellerAddressJson.optString("state", "");
-							JSONObject lTransactionChargeDetails = iOrderService.getTaxPercentage(lContractNumber, lState);
+							String lTanNumber = lRequest.optString("tan_no");
+							boolean isTdsApplicable = StringUtils.isNotBlank(lTanNumber);
+							JSONObject lTransactionChargeDetails = iOrderService.getTaxPercentage(lContractNumber, lState, isTdsApplicable);
 							BigDecimal lBigDecimalTransactionCharge = new BigDecimal(lTransactionChargeDetails.get("TOTAL_TRANSACTION_CHARGE").toString());
 							int lReceiptNumber = iOrderService.getOrderPaymentReceiptNumber();
 							Calendar now = Calendar.getInstance();
@@ -1277,9 +1280,9 @@ public class UtilityWsImpl implements IUtlityWS {
 			if (StringUtils.isNotBlank(pInputDetails)) {
 				JSONObject lReuqestJson = new JSONObject(pInputDetails);
 				if (lReuqestJson.has("queryId") && StringUtils.isNotBlank(lReuqestJson.getString("queryId"))) {
-					if (lReuqestJson.has("authToken") && StringUtils.isNotBlank(lReuqestJson.getString("authToken"))) {
+					if (lReuqestJson.has(LiteralConstants.AUTHTOKEN) && StringUtils.isNotBlank(lReuqestJson.getString(LiteralConstants.AUTHTOKEN))) {
 						String lQueryId = lReuqestJson.getString("queryId");
-						String lAuthToken = lReuqestJson.getString("authToken");
+						String lAuthToken = lReuqestJson.getString(LiteralConstants.AUTHTOKEN);
 						String lQueryDetails = ConfigReader.getQueryDetailsProperty(lQueryId + "##" + lAuthToken);
 						if (StringUtils.isNotBlank(lQueryDetails)) {
 							String[] lQueryDetailsArray = lQueryDetails.split("##");

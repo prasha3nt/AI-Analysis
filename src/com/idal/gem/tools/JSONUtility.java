@@ -32,10 +32,11 @@ public class JSONUtility {
 		/* Private Constructor will prevent the instantiation of this class directly */
 	}
 
-	public static JSONObject getSellerEnteredDataFromLogParams(String pLogParams, String pLogLevel, int pQuantity, Date pDate) throws JSONException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getSellerEnteredDataFromLogParams : pLogParams : " + pLogParams
-					+ " : pLogLevel : " + pLogLevel + " : pQuantity : " + pQuantity + " : pDate : " + pDate);
+	public static JSONObject getSellerEnteredDataFromLogParams(String pLogParams, String pLogLevel, int pQuantity,
+			Date pDate) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER,
+				"Entering in getSellerEnteredDataFromLogParams : pLogParams : %s : pLogLevel : %s : pQuantity : %s : pDate : %s",
+				pLogParams, pLogLevel, pQuantity, pDate);
 
 		JSONObject lResponseJsonObject = null;
 		if (StringUtils.isNotBlank(pLogParams) && StringUtils.isNotBlank(pLogLevel)) {
@@ -51,19 +52,17 @@ public class JSONUtility {
 			}
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving getSellerEnteredDataFromLogParams : lResponseJsonObject : " + lResponseJsonObject);
-
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getSellerEnteredDataFromLogParams : lResponseJsonObject : %s",
+				lResponseJsonObject);
 		return lResponseJsonObject;
 	}
 
 	@SuppressWarnings("unchecked")
 	private static JSONObject getKeyAndDataTypeWiseJson(JSONObject pJsonObject, JSONObject lResponseJsonObject, String pLogLevel, int pQuantity, Date pDate)
 			throws JSONException {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getKeyAndDataTypeWiseJson : pJsonObject : " + pJsonObject
-					+ ", lResponseJsonObject : " + lResponseJsonObject + " : pLogLevel : " + pLogLevel
-					+ " : pQuantity : " + pQuantity + " : pDate : " + pDate);
+		LoggerUtility.printDebugLog(LOGGER,
+				"Entering in getKeyAndDataTypeWiseJson : pJsonObject : %s : lResponseJsonObject : %s : pLogLevel : %s : pQuantity : %s : pDate : %s",
+				pJsonObject, lResponseJsonObject, pLogLevel, pQuantity, pDate);
 
 		if (pJsonObject != null && StringUtils.isNotBlank(pLogLevel)) {
 			Iterator<String> lKeys = pJsonObject.keys();
@@ -92,15 +91,14 @@ public class JSONUtility {
 			}
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving getKeyAndDataTypeWiseJson : lResponseJsonObject : " + lResponseJsonObject);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getKeyAndDataTypeWiseJson : lResponseJsonObject : %s", lResponseJsonObject);
 
 		return lResponseJsonObject;
 	}
 
 	private static String getValueByDataType(Object pDataType, Date pDate) {
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Entering in getValueByDataType : pDataType : " + pDataType + " : pDate : " + pDate);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getValueByDataType : pDataType : %s :pDate : %s", pDataType,
+				pDate);
 
 		String lReturnString = null;
 		if (pDataType != null) {
@@ -120,9 +118,7 @@ public class JSONUtility {
 				lReturnString = StringUtils.getDateAsString(new Date(), "HH:mm:ss");
 		}
 
-		if (LOGGER.isDebugEnabled())
-			LOGGER.debug("Leaving getValueByDataType : lReturnString : " + lReturnString);
-
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getValueByDataType : lReturnString : %s", lReturnString);
 		return lReturnString;
 	}
 
@@ -167,7 +163,7 @@ public class JSONUtility {
 	public static JSONObject getEmptyJSONObject() {
 		return new JSONObject();
 	}
-		
+	
 	public static JSONObject convertStringToJson(String pInput) throws JSONException {
 		return new JSONObject(pInput);
 	}
@@ -183,5 +179,4 @@ public class JSONUtility {
 		
 		return lJsonResult;
 	}
-	
 }

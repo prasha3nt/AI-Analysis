@@ -8,14 +8,6 @@
  */
 package com.idal.gem.ws;
 
-import java.io.File;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.GregorianCalendar;
-
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -89,7 +81,6 @@ public class ShipmentService {
 	@Path("/shipmentDispatch")
 	public String shipmentDispatch(String pShipmentDetails) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in shipmentDispatch :: pShipmentDetails :: %s", pShipmentDetails);			
-
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentDetails != null) {
 			try {
@@ -122,7 +113,7 @@ public class ShipmentService {
 	@POST
 	@Path("/shipmentDelivered")
 	public String shipmentDelivered(String pShipmentDetails) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in shipmentDelivered :: pShipmentDetails :: %s", pShipmentDetails);			
+		LoggerUtility.printDebugLog(LOGGER, "Entering in shipmentDelivered :: pShipmentDetails ::%s ", pShipmentDetails);			
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentDetails != null) {
 			try {
@@ -269,91 +260,11 @@ public class ShipmentService {
 	@GET
 	@Produces("application/pdf")
 	@Path("{shipmentnumber}")
-	public Response generateInvoicePDF(@PathParam("shipmentnumber") String shipmentNumber) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getInvoice PDF for %s", shipmentNumber);
-		ResponseBuilder lResponse;
-		if (shipmentNumber != null) {
-			try {
-				IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
-				Shipment lDBShipment = shipmentServiceImpl.getShipmentByNumber(shipmentNumber);
-				if (lDBShipment == null) {
-					shipmentNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(shipmentNumber),
-							ConfigReader.getProperty("FMT_SECRET_KEY"));
-					lDBShipment = shipmentServiceImpl.getShipmentByNumber(shipmentNumber);
-				} 
-				else {
-					LocalDate lInvoiceEncryptionCutOffDate = StringUtils
-							.getDateFromString(ConfigReader.getProperty("INVOICE_ENCRYPTION_CUTOFF")).toInstant()
-							.atZone(ZoneId.systemDefault()).toLocalDate();
-					if (lDBShipment.getInvoiceDate() != null
-							&& lDBShipment.getInvoiceDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
-									.compareTo(lInvoiceEncryptionCutOffDate) >= 0) {
-						LoggerUtility.printDebugLog(LOGGER, "Not Authorized to access the file");
-						lResponse = Response.status(404);
-						return lResponse.build();
-					}
-				}
-				if(lDBShipment !=null) {
-				String lNasPdfStorePath = ConfigReader.getProperty("naspdfstorepath");
-				String lNasFileStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			//	int lYear = Calendar.getInstance().get(Calendar.YEAR);
-				String lPdfStorePath = ConfigReader.getProperty("pdfstorepath");
-				Date lInvoiceDate = lDBShipment.getInvoiceDate();
-				Calendar calendar = new GregorianCalendar();
-				calendar.setTime(lInvoiceDate);
-
-				String lYear = String.valueOf(calendar.get(Calendar.YEAR));
-				String lMonth = String.valueOf(calendar.get(Calendar.MONTH) + 1);
-				String lDay = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
-				
-				String lNasPdfFilePath = lNasFileStoreBasePath + lYear + lNasPdfStorePath + lYear + File.separator + lMonth + File.separator + lDay
-						+ File.separator + shipmentNumber + ".pdf";
-				
-				File lNasPdfFile = new File(lNasPdfFilePath);
-				if(lNasPdfFile.exists() && lNasPdfFile.length() != 0) {
-					lResponse = Response.ok((Object) lNasPdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + lNasPdfFile);
-					return lResponse.build();					
-				} else {
-					String lPdfFilePath = lPdfStorePath + lYear + File.separator + lMonth + File.separator + lDay + File.separator + shipmentNumber + ".pdf";
-					File lPdfFile = new File(lPdfFilePath);
-					if(lPdfFile.exists() && lPdfFile.length() != 0) {
-						lResponse = Response.ok((Object) lPdfFile);
-						lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-						return lResponse.build();						
-					} else {
-						IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
-								.getBean("GenerateInvoice");
-						lWorkflowEvent.execute(lDBShipment);
-						lPdfFile = new File(lNasPdfFilePath);
-						if(lPdfFile.exists()) {
-							lResponse = Response.ok((Object) lPdfFile);
-							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-							return lResponse.build();
-						} else {
-							return null;
-						}
-						
-					}
-				}
-			}
-				else {
-					lResponse = Response.status(404);
-					return lResponse.build();
-				}
-				
-			} catch (SystemException syex) {
-				LOGGER.fatal("SystemException in createInvoicePDF :: ", syex);
-				lResponse = Response.serverError();
-				return lResponse.build();
-			} catch (Exception ex) {
-				LOGGER.fatal("Exception in createInvoicePDF :: ", ex);
-				lResponse = Response.serverError();
-				return lResponse.build();
-			}
-		}
-		lResponse = Response.status(404);
-		return lResponse.build();
+	public Response generateInvoicePDF(@PathParam("shipmentnumber") String pShipmentNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getInvoice PDF for %s", pShipmentNumber);
+		IShipmentService lIShipmentService = new ShipmentServiceImpl();
+		Response lResponse = lIShipmentService.generateInvoicePdf(pShipmentNumber); 
+		return lResponse;
 	}
 	
 	@POST
@@ -507,7 +418,6 @@ public class ShipmentService {
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getSellerTaxInvoice : ", e);
 			ResponseBuilder lResponse = Response.serverError();
-
 			return lResponse.build();
 		}
 	}
@@ -517,68 +427,9 @@ public class ShipmentService {
 	@Path("/dispatchslip/{shipmentnumber}")
 	public Response generateDispatchSlipPdf(@PathParam("shipmentnumber") String pShipmentNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in generateDispatchSlipPdf : %s", pShipmentNumber);
-		ResponseBuilder lResponse;
-		if (StringUtils.isNotBlank(pShipmentNumber)) {
-			try {
-				IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
-				String lEncodedString = EncryptionUtility.doBase64Decode(pShipmentNumber);
-				String lShipmentNumber = AESUtility.doDecrypt(lEncodedString, ConfigReader.getProperty("FMT_SECRET_KEY"));
-				Shipment lDBShipment = shipmentServiceImpl.getShipmentByNumber(lShipmentNumber);
-				String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
-				String lPdfstorepath = ConfigReader.getProperty("NAS_DISPATCH_SLIP_FILE_PATH");
-				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-			//	int lYearBase = Calendar.getInstance().get(Calendar.YEAR);				
-				Date lInvoiceDate = lDBShipment.getInvoiceDate();
-				Calendar lCalendar = new GregorianCalendar();
-				lCalendar.setTime(lInvoiceDate);
-				String lYear = String.valueOf(lCalendar.get(Calendar.YEAR));
-				String lNasDispatchSlipFilePath = basePath+lYear+lPdfstorepath;
-				String lMonth = String.valueOf(lCalendar.get(Calendar.MONTH) + 1);
-				String lDay = String.valueOf(lCalendar.get(Calendar.DAY_OF_MONTH));
-				String lPdfFilePath = lDispatchSlipFilePath + lYear + File.separator + lMonth + File.separator + lDay
-						+ File.separator + lShipmentNumber + ".pdf";
-				File lPdfFile = new File(lPdfFilePath);
-				boolean isFileExists = lPdfFile.exists();
-				String lNasPdfFilePath = lNasDispatchSlipFilePath + lYear + File.separator + lMonth + File.separator + lDay
-						+ File.separator + lShipmentNumber + ".pdf";
-				File lNasPdfFile = new File(lNasPdfFilePath);
-				boolean isNasFileExists = lNasPdfFile.exists();
-				if (isFileExists && lPdfFile.length() != 0) {
-					lResponse = Response.ok((Object) lPdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-					return lResponse.build();
-				} else if (isNasFileExists && lNasPdfFile.length() != 0) {
-					lResponse = Response.ok((Object) lNasPdfFile);
-					lResponse.header("Content-Disposition", "attachment; " + lNasPdfFile);
-					return lResponse.build();
-				}
-				else {
-					IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
-							.getBean("GenerateDispatchSlip");
-					lWorkflowEvent.execute(lDBShipment);
-					lPdfFile = new File(lNasPdfFilePath);
-					isFileExists = lPdfFile.exists();
-					if (isFileExists) {
-						lResponse = Response.ok((Object) lPdfFile);
-						lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
-						return lResponse.build();
-					}else {
-						lResponse = Response.status(404);
-						return lResponse.build();
-					}
-				}
-			} catch (SystemException syex) {
-				LOGGER.fatal("SystemException in generateDispatchSlipPdf : ", syex);
-				lResponse = Response.serverError();
-				return lResponse.build();
-			} catch (Exception ex) {
-				LOGGER.fatal("Exception in generateDispatchSlipPdf : ", ex);
-				lResponse = Response.serverError();
-				return lResponse.build();
-			}
-		}
-		lResponse = Response.status(404);
-		return lResponse.build();
+		IShipmentService lIShipmentService = new ShipmentServiceImpl();
+		Response lResponse = lIShipmentService.generateDispatchSlipPdf(pShipmentNumber);
+		return lResponse;
 	}
 
 	@GET
@@ -599,9 +450,11 @@ public class ShipmentService {
 	@POST
 	@Path("/updateSupplementaryInvoiceDetails")
 	public String updateSupplementaryInvoiceDetails(String pShipmentItemDetails) throws SystemException, JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateSupplementaryInvoiceDetails :: pShipmentItemDetails :: %s", pShipmentItemDetails);
 		JSONObject inputJson = new JSONObject(pShipmentItemDetails);
 		IShipmentService shipmentServiceImpl = new ShipmentServiceImpl();
 		JSONObject lResponse = shipmentServiceImpl.updateSupplementaryInvoiceDetails(inputJson);
+		LoggerUtility.printDebugLog(LOGGER, "leaving updateSupplementaryInvoiceDetails :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
 
@@ -641,8 +494,7 @@ public class ShipmentService {
 	@POST
 	@Path("/generateServiceShipmentPreview")
 	public String generateServiceShipmentPreview(String pShipment) {
-		LoggerUtility.printDebugLog(LOGGER, 
-					"Entering in getnerateServiceInvoicePreview in service class with shipment number %s", pShipment);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getnerateServiceInvoicePreview in service class with shipment number %s", pShipment);
 		JSONObject lResponse = new JSONObject();
 		try {
 			IShipmentService shipmentService = new ShipmentServiceImpl();
@@ -687,7 +539,7 @@ public class ShipmentService {
 	@POST
 	@Path("/serviceShipmentAccepted")
 	public String serviceShipmentAccepted(String pShipmentDetails) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in serviceShipmentAccepted :: pShipmentDetails :: %s", pShipmentDetails);
+		LoggerUtility.printDebugLog(LOGGER,"Entering in serviceShipmentAccepted :: pShipmentDetails :: %s", pShipmentDetails);
 		JSONObject lResponse = new JSONObject();
 		if (pShipmentDetails != null) {
 			try {
@@ -712,6 +564,7 @@ public class ShipmentService {
 				}
 			}
 		}
+		
 		LoggerUtility.printDebugLog(LOGGER, "leaving serviceShipmentAccepted :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
@@ -877,146 +730,73 @@ public class ShipmentService {
 			return lResponse.build();
 		}
 	}
-	
-
+		
 	@POST
 	@Path("/checkShahayOrderInvoiceStatus")
-	public String checkShahayOrderInvoiceStatus(String pOrderDetails) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in checkShahayOrderInvoiceStatus :: pOrderDetails :: %s", pOrderDetails);			
-		JSONObject lResponse = new JSONObject();
-		if (pOrderDetails != null) {
-			try {
-				String contractNumber = null;
-				String pAuthToken = null;
-				JSONObject lJsonObject = new JSONObject(pOrderDetails);				
-				if(lJsonObject.has("authToken")){
-					pAuthToken = lJsonObject.getString("authToken");	
-					String lAuthToken = ConfigReader.getProperty("FMT_PAYMENT_AUTH_TOKEN");
-					if(lAuthToken.compareTo(pAuthToken) == 0) {
-						if(lJsonObject.has("payload")) {
-							JSONObject lContractJson = lJsonObject.getJSONObject("payload");
-					if(lContractJson.has("contract_number")) {
-						contractNumber = lContractJson.getString("contract_number");
-					IShipmentService iShipmentService = new ShipmentServiceImpl();
-					lResponse = iShipmentService.checkShahayOrderInvoiceStatus(contractNumber);
-					}				
-					else {
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
-						return lResponse.toString();
-					}
-				   }else {
-					   lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
-						return lResponse.toString();
-				   }
-				  }	
-					else {
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid auth token");
-						return lResponse.toString();
-					}
-				}
-				else {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "auth token is not present");
-					return lResponse.toString();
-				}
-
-			} 
-			catch (JSONException e) {
-				LOGGER.fatal("JSONException in ShipmentService checkShahayOrderInvoiceStatus " + e.getMessage());
-				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
-				} catch (JSONException ex) {
-					LOGGER.fatal("JSONException in ShipmentService checkShahayOrderInvoiceStatus " + e.getMessage());
-				}
-			}
-			catch (Exception ex) {
-				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
-				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in ShipmentService checkShahayOrderInvoiceStatus " + e.getMessage());
-				}
-				LOGGER.fatal("Exception in ShipmentService checkShahayOrderInvoiceStatus:: ", ex);
-			}
-		}
-		LoggerUtility.printDebugLog(LOGGER, "leaving ShipmentService checkShahayOrderInvoiceStatus :: response :: %s" ,lResponse);
+	public String checkShahayOrderInvoiceStatus(String pOrderDetails) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in checkShahayOrderInvoiceStatus :: pOrderDetails :: %s", pOrderDetails);
+		IShipmentService iShipmentService = new ShipmentServiceImpl();
+		JSONObject lResponse = iShipmentService.checkShahayOrderInvoiceStatus(pOrderDetails);
+		LoggerUtility.printDebugLog(LOGGER, "leaving ShipmentService checkShahayOrderInvoiceStatus :: response :: %s",
+				lResponse);
 		return lResponse.toString();
-	
+
 	}
-	
+
 	//GEMFMT-2148
 	@POST
 	@Path("/isMaxBaseTotalCostReached")
 	public String isMaxBaseTotalCostReached(String pInputJson) throws JSONException, SystemException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxBaseTotalCostReached :: pInputJson :: %s", pInputJson);			
-		String lStatus = WorkflowConstants.FAILURE;
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxBaseTotalCostReached :: pInputJson :: %s", pInputJson);
 		JSONObject lResponse = new JSONObject();
 		try {
-			if (pInputJson != null && !pInputJson.isEmpty()) {
-				JSONObject lInputJson = new JSONObject(pInputJson);
-				if (!lInputJson.isNull("Order_number") && !lInputJson.isNull("MaxTotalBaseCost")
-						&& !lInputJson.isNull("TotalBaseCost") && !lInputJson.isNull("Consignee_arx_id")
-						&& !lInputJson.isNull("Order_item_id")) {
-					String lOrderNumber = lInputJson.optString("Order_number");
-					BigDecimal lMaxTotalBaseCost = new BigDecimal(lInputJson.getString("MaxTotalBaseCost"));
-					BigDecimal lTotalBaseCost = new BigDecimal(lInputJson.getString("TotalBaseCost"));
-					String lConsigneeArxId = lInputJson.optString("Consignee_arx_id");
-					String lOrderItemId = lInputJson.optString("Order_item_id");
-					if (StringUtils.isNotBlank(lOrderNumber) && StringUtils.isNotBlank(lConsigneeArxId)
-							&& StringUtils.isNotBlank(lOrderItemId)) {
-						lStatus = WorkflowConstants.SUCCESS;
-						IShipmentService iShipmentService = new ShipmentServiceImpl();
-						lResponse = iShipmentService.isMaxBaseTotalCostReached(lOrderNumber, lMaxTotalBaseCost,
-								lTotalBaseCost, lConsigneeArxId, lOrderItemId);
-					}
-				}
-			}
-			if (lStatus.equals(WorkflowConstants.FAILURE)) {
+			if (StringUtils.isNotBlank(pInputJson)) {
+				IShipmentService iShipmentService = new ShipmentServiceImpl();
+				lResponse = iShipmentService.isMaxBaseTotalCostReached(pInputJson);
+			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 			}
-		}catch(Exception ex) {
+
+		} catch (Exception ex) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 			} catch (JSONException e) {
 				LOGGER.fatal("JSONException in ShipmentService isMaxBaseTotalCostReached " + e.getMessage());
 			}
 			LOGGER.fatal("Exception in ShipmentService isMaxBaseTotalCostReached:: ", ex);
 		}
-		
+
 		return lResponse.toString();
 	}
 	
 	//GEMFMT-1787 starts
-		@POST
-		@Path("/isMaxInvoiceAmountReached")
-		public String isMaxInvoiceAmountReached(String pInputJson) throws JSONException, SystemException {
-			LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxInvoiceAmountReached : %s", pInputJson);
-			JSONObject lResponse = new JSONObject();
-			try {
-				if (StringUtils.isNotBlank(pInputJson)) {
-					IShipmentService lShipmentService = new ShipmentServiceImpl();
-					lResponse = lShipmentService.isMaxInvoiceAmountReached(pInputJson);
-				} else {
-					lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
-				}
-			} catch (Exception ex) {
-				try {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
-				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in ShipmentService isMaxInvoiceAmountReached :: ", e);
-				}
-				LOGGER.fatal("Exception in ShipmentService isMaxInvoiceAmountReached:: ", ex);
+	@POST
+	@Path("/isMaxInvoiceAmountReached")
+	public String isMaxInvoiceAmountReached(String pInputJson) throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxInvoiceAmountReached : %s", pInputJson);
+		JSONObject lResponse = new JSONObject();
+		try {
+			if (StringUtils.isNotBlank(pInputJson)) {
+				IShipmentService lShipmentService = new ShipmentServiceImpl();
+				lResponse = lShipmentService.isMaxInvoiceAmountReached(pInputJson);
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 			}
-			LoggerUtility.printDebugLog(LOGGER, "Leaving isMaxInvoiceAmountReached lResponse : %s", lResponse);
-			return lResponse.toString();
+		} catch (Exception ex) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+			} catch (JSONException e) {
+				LOGGER.fatal("JSONException in ShipmentService isMaxInvoiceAmountReached :: ", e);
+			}
+			LOGGER.fatal("Exception in ShipmentService isMaxInvoiceAmountReached:: ", ex);
 		}
-		//GEMFMT-1787 ends
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isMaxInvoiceAmountReached lResponse : %s", lResponse);
+		return lResponse.toString();
+	}
+	//GEMFMT-1787 ends
+	
 }

@@ -132,7 +132,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 
 						BigDecimal lTransactionCharge = new BigDecimal(lDataList.get(i).get("AMOUNT").toString());
 
-						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-YYYY");
+						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-yyyy");
 
 						try {
 							if (lDataList.get(i).get("TRANSACTION_DATE") != null) {

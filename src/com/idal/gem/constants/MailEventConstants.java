@@ -22,6 +22,7 @@ public class MailEventConstants {
 	public static final String CM_ACCOUNT_CREATION_EMAIL_EVENT_ID = "1349";
 	public static final String DP_REFIXATION_EMAIL_EVENT_ID = "1370";
 	public static final String DP_PERFORMANCE_CUM_EXTENSION_EMAIL_EVENT_ID = "1371";
+	public static final String CAB_ORDER_PLACED_EMAIL_EVENT_ID = "1406";
 	//GEMFMT-1720 starts
 	public static final String BUYER_ACCEPTS_AMENDMENT_DP_REFIXATION_EMAIL_EVENT_ID = "1444";
 	public static final String BUYER_REJECTS_AMENDMENT_DP_REFIXATION_EMAIL_EVENT_ID = "1445";
@@ -34,7 +35,6 @@ public class MailEventConstants {
 	public static final String ESIGN_INVOICE_VERIFICATION_SUCCESS_EMAIL_EVENT_ID = "1482";
 	public static final String ESIGN_INVOICE_VERIFICATION_FALIURE_EMAIL_EVENT_ID = "1483";
 	//GEMFMT-1708
-	public static final String CAB_ORDER_PLACED_EMAIL_EVENT_ID = "1406";
 	public static final String UBER_AMC_LIMIT_REACHED_EVENT_ID = "1488";
 	public static final String ORDER_LEVEL_SETTELMENT_EVENT_ID = "1532";
 	public static final String INVOICE_LEVEL_SETTELMENT_EVENT_ID = "1533";
