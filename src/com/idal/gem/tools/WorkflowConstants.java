@@ -570,6 +570,8 @@ public class WorkflowConstants {
 	public static final String WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_SELLER = "requestForPartialClosureBySeller";
 	public static final String WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER = "requestForPartialClosureByBuyer";
 	public static final String WFSTATUS_WAITING_FOR_PARTIAL_CLOSURE= "WaitingForPartialClosure";
+	public static final String WFACTION_PARTIAL_REQUEST_ACCEPTED_BY_SELLER = "partialRequestAcceptedBySeller";
+	public static final String WFACTION_PARTIAL_REQUEST_REJECTED_BY_SELLER = "partialRequestRejectedBySeller";
 	private WorkflowConstants() {
 
 	}

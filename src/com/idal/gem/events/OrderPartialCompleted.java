@@ -58,6 +58,9 @@ public class OrderPartialCompleted implements IWorkflowEvent {
 		if (pEntity.getWfAction()
 				.equalsIgnoreCase(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED)) {
 			this.orderPartialCompleted(pEntity);
+		}else if(pEntity.getWfAction()
+				.equalsIgnoreCase(WorkflowConstants.WFACTION_PARTIAL_REQUEST_ACCEPTED_BY_SELLER)) {
+			this.orderPartialCompletedForProduct(pEntity);
 		}
 	}
 
@@ -85,6 +88,46 @@ public class OrderPartialCompleted implements IWorkflowEvent {
 			queryParams.add("");
 			queryParams.add("NEW");
 			queryParams.add(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
+
+			int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams);
+			if (rowInsert < 0) {
+				logger.fatal("No row is inserted for this notification ", queryInsertOrderNotification, queryParams);
+			}
+		} catch (JSONException jsonException) {
+			logger.fatal("Exception while preparejson to send in notification", jsonException);
+		} catch (SystemException systemException) {
+			logger.fatal("Exception while getting property from data base :: ", systemException);
+		} catch (Exception exception) {
+			logger.fatal("Exception while putting data in to ordernotification table : ", exception);
+		}
+	}
+	
+	private void orderPartialCompletedForProduct(WFEntity pEntity) {
+		Order orderFormEntity = (Order) pEntity;
+		String contractNumber = orderFormEntity.getContract().getNumber();
+		String reason = orderFormEntity.getSellerResponseOnCancellationRequest();
+		JSONObject inputJSON = new JSONObject();
+		try {
+			JSONObject payload = new JSONObject();
+			payload.put("contract_number", contractNumber);
+			payload.put("reason", reason);
+			payload.put("order_status", "partially_fulfilled");
+			inputJSON.put("payload", payload);
+
+			inputJSON.put("payload", payload);
+			inputJSON.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
+
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			String url = ConfigReader.getProperty("infi_url_seller_response_on_order_cancellation");
+
+			String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+			List<String> queryParams = new ArrayList<String>();
+			queryParams.add(inputJSON.getJSONObject("payload").getString("contract_number"));
+			queryParams.add(url);
+			queryParams.add(inputJSON.toString());
+			queryParams.add("");
+			queryParams.add("NEW");
+			queryParams.add("SellerResponseOnOrderPartialClouser");
 
 			int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams);
 			if (rowInsert < 0) {

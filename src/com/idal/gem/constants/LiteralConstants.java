@@ -108,6 +108,16 @@ public class LiteralConstants {
 	public static final String MH_INTERFACE_NAME = "interfaceName";
 	public static final String MH_INTERFACE_VALUE = "MH_MKP_SELR_PRTIL_ORDR_CLOSR";
 	public static final String PAYLOAD = "payload";
+	public static final String IS_PARTIAL_CANCELLATION = "is_partial_cancellation";
+	public static final String PARTIAL_CANCELLATION_SUCCESS_MSG ="Partial cancellation request received sucessfully";
+	public static final String ORDER_CANCELLATION_FAILURE_MSG = "Buyer is not allowed to cancel the order in this stage.";
+	public static final String ORDER_CANCELLATION_FAILURE_MSG_1 = "Order already completed or cancelled";
+	public static final String ORDER_NOT_FOUND = "Order number not found";
+	public static final String REJECTION_REMARK = "rejection_remarks";
+	public static final String REJECTED =  "rejected";
+	public static final String EPBG_AND_TRANSACTION_CHARGES_IS_NOT_APPLICABLE = "epbgAndTransactionChargesIsNotApplicable";
+	public static final String ORDER_CANCELLATIONREQUEST_MSG = "order cancellation request accepted by seller";
+	public static final String ORDER_CANCELLATION_REQUEST_NOT_ACCEPTED_MSG = "order cancellation request not accepted by seller";
 	
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
