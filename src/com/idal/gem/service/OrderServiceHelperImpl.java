@@ -14,6 +14,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -22,6 +23,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -54,6 +56,7 @@ import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IShipmentService;
+import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.servlets.VerifyOrderPaymentTransactionStatus;
 import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
@@ -934,7 +937,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				LOGGER.debug("Rollback the orders from WFSC to WFSP/WFEC : noOfRowUpdated : " + noOfRowUpdated[0]);
 		}
 	}
-	
+
 	@Override
 	public JSONObject getFyTdsDetails(String pRequestData) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getFyTdsDetails pRequestData : %s", pRequestData);
@@ -979,7 +982,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving in getFyTdsDetails lResponse : %s", lResponse);
 		return lResponse;
 	}
-	
 
 	@Override
 	public JSONObject isSellerAmcPending(String pRequestData) {
@@ -1164,7 +1166,80 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 		return lBillingAddressStates;
 	}
-	/* END changes for E-Invoice functionality - GEMFMT-2301 */	
+	/* END changes for E-Invoice functionality - GEMFMT-2301 */
+
+	@Override
+	public Response generatePaymentReceiptPDF(String contractNumber) {
+		ResponseBuilder lResponse;
+		if (contractNumber != null) {
+			try {
+				IOrderService lIOrderService = new OrderServiceImpl();
+				Order lOrder = lIOrderService.getOrderOrNull(contractNumber);
+				if (lOrder != null) {
+					String pdfstorepath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+					String lPaymentId = lOrder.getPaymentId();
+					String lPercentageQuery = "select DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM ORDER_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
+					LMDataAccessObject lAccessObject = new LMDataAccessObject();
+					List<String> lQueryParam = new ArrayList<String>();
+					lQueryParam.add(lPaymentId);
+					List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
+							lQueryParam);
+					if (lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
+						String lTransactionDate = lPercentageQueryResult.get(0).get("TRANSACTION_DATE").toString();
+						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
+						Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
+						Calendar calendar = new GregorianCalendar();
+						calendar.setTime(lDateTransactionDate);
+						String year = String.valueOf(calendar.get(Calendar.YEAR));
+						String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
+						String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
+						String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+						String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+						String lInvoiceStoragePath = basePath + year + lPdfstorepath;
+						String pdfFilePath = pdfstorepath + File.separator + year + File.separator + month
+								+ File.separator + day + File.separator + lPaymentId + ".pdf";
+						String nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
+								+ File.separator + day + File.separator + lPaymentId + ".pdf";
+						File pdfFile = new File(pdfFilePath);
+						boolean fileExists = pdfFile.exists();
+						File pdfFileNas = new File(nasPdfFilePath);
+						boolean fileExistsNas = pdfFileNas.exists();
+						if (fileExists) {
+							lResponse = Response.ok((Object) pdfFile);
+							lResponse.header("Content-Disposition", "attachment; " + pdfFile);
+						} else if (fileExistsNas) {
+							lResponse = Response.ok((Object) pdfFileNas);
+							lResponse.header("Content-Disposition", "attachment; " + pdfFileNas);
+						} else {
+							IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
+									.getBean("GeneratePaymentReceipt");
+							lWorkflowEvent.execute(lOrder);
+							pdfFile = new File(nasPdfFilePath);
+							fileExists = pdfFile.exists();
+							if (fileExists) {
+								lResponse = Response.ok((Object) pdfFile);
+								lResponse.header("Content-Disposition", "attachment; " + pdfFile);
+							} else {
+								lResponse = Response.serverError();
+							}
+						}
+						return lResponse.build();
+					}
+				}
+			} catch (SystemException syex) {
+				LOGGER.fatal("SystemException in getPaymentReceipt :: ", syex);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			} catch (Exception ex) {
+				LOGGER.fatal("Exception in getPaymentReceipt :: ", ex);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			}
+		}
+		lResponse = Response.serverError();
+		return lResponse.build();
+	}
+	
 	@Override
 	public JSONObject servicePaymentStatus(String pOrderPaymentDetails) throws SystemException, JSONException {
 		JSONObject lResponse = new JSONObject();

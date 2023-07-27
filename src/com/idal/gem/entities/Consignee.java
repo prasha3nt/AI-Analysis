@@ -102,20 +102,25 @@ public class Consignee implements Serializable {
 	public void setGstin(String gstin) {
 		this.gstin = gstin;
 	}
+
 	/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 	public String getOrganizationName() {
 		return organizationName;
 	}
+
 	public void setOrganizationName(String organizationName) {
 		this.organizationName = organizationName;
 	}
+
 	public String getDepartmentName() {
 		return departmentName;
 	}
+
 	public void setDepartmentName(String departmentName) {
 		this.departmentName = departmentName;
 	}
 	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+
 	@Override
 	public String toString() {
 		return "Consignee [arx_user_id=" + arx_user_id + ", post_id=" + post_id + ", shipping_address="
@@ -123,4 +128,5 @@ public class Consignee implements Serializable {
 				+ shipments + ", parentShipment=" + parentShipment + ", gstin=" + gstin + ", organizationName="
 				+ organizationName + ", departmentName=" + departmentName + "]";
 	}
+	
 }

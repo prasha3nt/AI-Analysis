@@ -59,11 +59,11 @@ public interface IRevenueService {
 	
 	public Map<String, BigDecimal> cumulativeTransactionAndTdsCharges(String pPanNumber, String pFinancialYear)
 			throws SystemException;
-	
+
+	public boolean isCabOrderAutoAcceptedTc(Order pOrder);
+
 	public JSONObject insertTransactionEinvoiceData(Order pOrder, LMDataAccessObject pLMDataAccessObject)
 			throws JSONException, SystemException;
 	
 	public boolean isPendingTransactionPresent(String pContractNumber) throws SystemException;
-	
-	public boolean isCabOrderAutoAcceptedTc(Order pOrder);
 }

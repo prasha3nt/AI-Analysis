@@ -77,6 +77,7 @@ public class LiteralConstants {
 	public static final String INITIATOR = "initiator";
 	public static final String MANUAL = "manual";
 	/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
+	//esign start
 	public static final String ESIGN_CANCEL_ERROR_MSG = "Cancelled by the user";
 	public static final String CANCELLED = "Cancelled";
 	public static final String ABANDON = "Abandon";
@@ -99,6 +100,7 @@ public class LiteralConstants {
 	public static final String PAYMENT_DATE= "payment_date";
 	public static final String ORDER_PAID_AMOUNT= "order_paid_amount";
 	public static final String INVOICE_PAID_AMOUNT= "invoice_paid_amount";
+	public static final String FINANCIAL_YEAR = "financial_year";
 	
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");

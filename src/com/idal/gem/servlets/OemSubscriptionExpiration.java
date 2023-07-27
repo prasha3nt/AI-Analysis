@@ -69,7 +69,7 @@ public class OemSubscriptionExpiration extends HttpServlet {
 		lQueryParam.add("Y");
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
-			lmDataAccessObject.executeUpdate(lOemExpirationQuery.toString(), lQueryParam);
+			lmDataAccessObject.executeUpdate(lOemExpirationQuery, lQueryParam);
 		} catch (Exception e) {
 			logger.fatal("Exception in OemSubscriptionExpiration : ", e);
 		}

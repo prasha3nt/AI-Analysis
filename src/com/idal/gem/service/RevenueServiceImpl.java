@@ -145,6 +145,7 @@ public class RevenueServiceImpl implements IRevenueService {
 
 			final LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 			final int lResult = lMDataAccessObject.executeUpdate(lSellerAmcLedgerQuery, lQueryParams);
+			
 			if(lResult == 0) {
 				throw new SystemException("101","Exception while creating amc details");
 			}
@@ -436,10 +437,9 @@ public class RevenueServiceImpl implements IRevenueService {
 		BigDecimal lTotalTransactionCharge = BigDecimal.ZERO;
 		final JSONArray lTransactionChargeDetails = new JSONArray();
 
-		BigDecimal lMinAmount;
-		BigDecimal lMaxAmount;
-		BigDecimal lDifference;
-		lMinAmount = lMaxAmount = lDifference = BigDecimal.ZERO;
+		BigDecimal lMinAmount = BigDecimal.ZERO;
+		BigDecimal lMaxAmount = BigDecimal.ZERO;
+		BigDecimal lDifference = BigDecimal.ZERO;
 		String lTransactionCharge = "";
 		for(final HashMap<String, Object> lResultRow: pTransactionChargeRules) {
 			lMinAmount = new BigDecimal(lResultRow.get("MIN_AMOUNT").toString());
@@ -550,7 +550,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			LOGGER.debug("Leaving sendAmcAndTcNotificationToSeller : ");
 		}
 	}
-
+	
 	@Override
 	public SellerTdsLedgerMaster sellerTdsLedgerMaster(final String pOrgId, final String pReferenceNumber, final BigDecimal pBaseAmount,
 			final String pPanNumber, final boolean pPerformInsertion, final String pPaymentId, final String pFinancialYear, final boolean pIsEpbgTransaction) throws SystemException {
@@ -886,7 +886,7 @@ public class RevenueServiceImpl implements IRevenueService {
 						final List<HashMap<String, Object>> lDetailsDataList = lMDataAccessObject
 								.fetchValues(lSelectTdsDetailsForUpdate, lQueryParams);
 						if (StringUtils.isNotEmpty(lDetailsDataList)) {
-							for (final HashMap<String, Object> lDetailsResultRow : lDetailsDataList) {
+							for (final Map<String, Object> lDetailsResultRow : lDetailsDataList) {
 								final SellerTdsDetails lSellerTdsDetails = getSellerTdsDetails(lDetailsResultRow).build();
 								if(String.valueOf(LiteralConstants.ONE).equalsIgnoreCase(lSellerTdsLedgerMaster.getIsTdsApplicable())) {
 									final BigDecimal lLastAccumulation = lSellerTdsDetails.getLastAccumulatedTransactionCharge();
@@ -1023,6 +1023,20 @@ public class RevenueServiceImpl implements IRevenueService {
 	}
 
 	@Override
+	public boolean isCabOrderAutoAcceptedTc(final Order pOrder) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isCabOrderAutoAcceptedTc : pOrder : %s", pOrder);
+		boolean cabOrderAutoAcceptedCategories = false;
+			for (final OrderItem lOrderItem : pOrder.getOrder_items()) {
+					if (lOrderItem.isSpotHiringItem()){
+						cabOrderAutoAcceptedCategories = true;
+						break;
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isCabOrderAutoAcceptedTc : %s", cabOrderAutoAcceptedCategories);
+		return cabOrderAutoAcceptedCategories;
+	}
+
+	@Override
 	public JSONObject insertTransactionEinvoiceData(final Order pOrder, final LMDataAccessObject pLMDataAccessObject)
 			throws JSONException, SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in insertTransactionEinvoiceData : pOrder : %s", pOrder);
@@ -1079,19 +1093,4 @@ public class RevenueServiceImpl implements IRevenueService {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving isPendingTransactionPresent : lResult : %s", String.valueOf(lResult));
 		return lResult;
 	}
-	
-	@Override
-	public boolean isCabOrderAutoAcceptedTc(final Order pOrder) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in isCabOrderAutoAcceptedTc : pOrder : %s", pOrder);
-		boolean cabOrderAutoAcceptedCategories = false;
-			for (final OrderItem lOrderItem : pOrder.getOrder_items()) {
-					if (lOrderItem.isSpotHiringItem()){
-						cabOrderAutoAcceptedCategories = true;
-						break;
-			}
-		}
-		LoggerUtility.printDebugLog(LOGGER, "Leaving isCabOrderAutoAcceptedTc : %s", cabOrderAutoAcceptedCategories);
-		return cabOrderAutoAcceptedCategories;
-	}
-	
 }

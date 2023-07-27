@@ -493,7 +493,7 @@
 	</query>
 	<query name="insert_order_payment_transaction">
 	<![CDATA[
-		insert into order_payment_transaction(payment_id,bill_number,contract_number,request_date,amount,buyer_id,cgst,sgst,igst,cess,amount_without_tax,percentage_charge,percentage_cgst,percentage_sgst,percentage_igst,percentage_cess,is_new_payment_structure,is_tc_applicable,is_amc_applicable,tc_details,TRANSACTION_STATUS,REQUEST_DATA,SELLER_ADDRESS,is_tds_applicable, tds_amount, check_status_time) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		insert into order_payment_transaction(payment_id,bill_number,contract_number,request_date,amount,buyer_id,cgst,sgst,igst,cess,amount_without_tax,percentage_charge,percentage_cgst,percentage_sgst,percentage_igst,percentage_cess,is_new_payment_structure,is_tc_applicable,is_amc_applicable,tc_details,TRANSACTION_STATUS,REQUEST_DATA,SELLER_ADDRESS,is_tds_applicable, tds_amount, check_status_time, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	<query name="select_order_payment_transaction">
@@ -733,6 +733,11 @@
 		select tds_certificate_document_path from ot_seller_tds_ledger_master where reference_number = ?
 	]]>
 	</query>
+	<query name="select_tds_certificate_document_path_by_oem_subscription_details_id">
+	<![CDATA[
+		select tds_certificate_document_path from oem_payment_transaction where oem_subscription_details_id = ?
+	]]>
+	</query>
 	<query name="update_delivery_slots">
 	<![CDATA[
 		UPDATE `order_delivery_slot_details` SET `min_delivery_date` = ?,`max_delivery_date`=? WHERE `slot_id` = ? AND `consignee_post_id`=? AND `contract_number` = ?
@@ -745,7 +750,7 @@
 	</query>
 	<query name="select_tc_tds_cumulation">
 	<![CDATA[
-		SELECT SUM(a.AMOUNT_WITHOUT_TAX) as tc_amount, SUM(a.tds_amount) as tds_amount FROM order_payment_transaction a inner join `order` b on b.contract_number = a.contract_number 
+		SELECT SUM(a.base_tc_amount) as tc_amount, SUM(a.tds_amount) as tds_amount FROM ot_seller_tds_ledger_master a inner join `order` b on b.contract_number = a.reference_number 
 		WHERE b.pan_number = ? AND b.createOn >= ? and b.createOn <= ? and a.TRANSACTION_STATUS = ?
 	]]>
 	</query>
@@ -771,19 +776,28 @@
 	</query>
 	<query name = "select_tds_fy_ot_seller_tds_ledger_master">
 	<![CDATA[
-			select distinct tds_fy from ot_seller_tds_ledger_master where tds_certificate_document_path is null and organization_id= ? and transaction_status= ? and is_tds_applicable= ? and is_active= ? order BY tds_fy desc;
+		select distinct tds_fy from ot_seller_tds_ledger_master where tds_certificate_document_path is null and organization_id= ? and transaction_status= ? and is_tds_applicable= ? and is_active= ? order BY tds_fy desc;
 	]]>
 	</query>
-	<query name = "select_oem_subscription_details_by_arx_id">
+	
+	<!--GEMFMT-1878-->
+	<query name = "select_tds_fy_oem_seller_dashboard_tds">
 	<![CDATA[
-		select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID
-		  where TRANSACTION_STATUS= ? and arx_seller_id= ? order by a.createOn desc limit 5;
+		select distinct financial_year from oem_payment_transaction where tds_certificate_document_path is null and BUYER_ID= ? and TRANSACTION_STATUS= ? and REQUEST_DATE>= ? and financial_year is not null order BY financial_year;
 	]]>
 	</query>
+	
+	<query name = "select_invoice_number_and_subscription_type_for_oem_tds">
+	<![CDATA[
+		SELECT a.invoice_number,b.subscription_type,a.tds_certificate_document_path, a.oem_subscription_details_id FROM oem_payment_transaction a JOIN oem_subscription_details b 
+		WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND a.BUYER_ID=? AND a.TRANSACTION_STATUS=? AND a.REQUEST_DATE>=? AND a.financial_year=?;		
+	]]>
+	</query>
+	
 	<!-- START Changes for Integration with India Post - GEMFMT-1804 -->
 	<query name="insert_india_post_booking">
 	<![CDATA[
-		INSERT INTO `india_post_booking` (`contract_number`, `shipment_number`, `gemInvoiceNo`, `request_id`, `article_id`, `organization_id`, `booking_type`, `booking_data`, `bookingCreationDate`, `lastUpdatedOn`) VALUES (?,?,?,?,?,?,?,?,?,?);
+		INSERT INTO `india_post_booking` (`contract_number`, `shipment_number`, `gemInvoiceNo`, `request_id`, `article_id`, `organization_id`, `booking_type` , `booking_data`, `bookingCreationDate`, `lastUpdatedOn`) VALUES (?,?,?,?,?,?,?,?,?,?);
 	]]>
 	</query>
 	
@@ -826,37 +840,15 @@
 	<!-- END GEMFMT-2049 -->
 	
 	<!-- END Changes for Integration with India Post - GEMFMT-1804 -->
-	<query name="seller_buyer_order_organization_data_incident">
+		<!-- start Changes for Integration with E-invoice - GEMFMT-1805 -->
+	<query name="insert_einvoice">
 	<![CDATA[
-		SELECT A.contract_number,A.buyer_arx_user_id,A.buyer_post_id,A.buyer_parent_id,A.buyer_organizationName,B.arx_seller_id,B.organization_id as seller_organization_id,B.status,B.totalValue,B.offering_type ,C.organization_name as seller_organizationName, B.createOn FROM `buyer` A
-		 INNER JOIN `ORDER` B on A.contract_number = B.contract_number INNER JOIN `seller` C on B.contract_number = C.contract_number 
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
 	]]>
 	</query>
-	<query name="seller_buyer_order_organization_data_incident_count">
+	<query name="insert_epbg_einvoice">
 	<![CDATA[
-		SELECT count(1) as no_of_records FROM `buyer` A INNER JOIN `ORDER` B on A.contract_number = B.contract_number INNER JOIN `seller` C on B.contract_number = C.contract_number 
-	]]>
-	</query>
-	<query name="seller_buyer_order_organization_data_incident_by_organization_id">
-	<![CDATA[
-		SELECT A.contract_number,A.buyer_arx_user_id,A.buyer_post_id,A.buyer_parent_id,A.buyer_organizationName,B.arx_seller_id,B.organization_id as seller_organization_id,B.status,B.totalValue,B.offering_type,C.organization_name as seller_organizationName, B.createOn FROM  `buyer` A
-		 INNER JOIN  `ORDER` B  on  A.contract_number = B.contract_number  INNER JOIN `seller` C  on  B.contract_number = C.contract_number  where  B.organization_id= ? 
-	]]>
-	</query>
-	<query name="seller_buyer_order_organization_data_incident_by_organization_id_count">
-	<![CDATA[
-		SELECT count(1) as no_of_records FROM  `buyer` A INNER JOIN  `ORDER` B  on  A.contract_number = B.contract_number  INNER JOIN `seller` C  on  B.contract_number = C.contract_number  where  B.organization_id= ? 
-	]]>
-	</query>
-	<query name="seller_buyer_order_organization_data_incident_by_buyer_parent_id">
-	<![CDATA[
-		SELECT A.contract_number,A.buyer_arx_user_id,A.buyer_post_id,A.buyer_parent_id,A.buyer_organizationName,B.arx_seller_id,B.organization_id as seller_organization_id,B.status,B.totalValue,B.offering_type,C.organization_name as seller_organizationName, B.createOn FROM `buyer` A
-		 INNER JOIN `ORDER` B on A.contract_number = B.contract_number INNER JOIN `seller` C on B.contract_number = C.contract_number where A.buyer_parent_id = ? AND NOT (A.crac_70_status= ? and b.wfstatus = ?) 
-	]]>
-	</query>
-	<query name="seller_buyer_order_organization_data_incident_by_buyer_parent_id_count">
-	<![CDATA[
-		SELECT count(1) as no_of_records FROM `buyer` A INNER JOIN `ORDER` B on A.contract_number = B.contract_number INNER JOIN `seller` C on B.contract_number = C.contract_number where A.buyer_parent_id = ? AND NOT (A.crac_70_status= ? and b.wfstatus = ?) 
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,CHALLAN_NUMBER,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
 	]]>
 	</query>
 	<query name="insert_into_esign_transaction_log">
@@ -869,14 +861,31 @@
 		update esign_transaction_log set input_esign_response = ?, output_esign_response = ?, `status` = ?, try_count = ? where transaction_id = ? and request_id = ?
 	]]>
 	</query>
-		<query name="insert_einvoice">
+	<!-- GEMFMT-1924 -->
+	<query name="get_epbg_tds_details">
 	<![CDATA[
-		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
+		select distinct a.challan_number, a.gem_challan_number, c.invoice_number, b.tds_certificate_document_path from ot_challan_master a inner join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number inner join ot_payment_transaction c on c.PAYMENT_ID = a.PAYMENT_ID 
+		where b.tds_fy = ? and b.organization_id = ? and month(b.createdOn) between ? and ? and b.is_tds_applicable = ? and b.is_active = ?
 	]]>
 	</query>
-	<query name="insert_epbg_einvoice">
+	<query name="select_epbg_tds_fy">
 	<![CDATA[
-		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,CHALLAN_NUMBER,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
+		SELECT DISTINCT a.tds_fy FROM ot_seller_tds_ledger_master a inner JOIN ot_challan_master b on a.payment_id = b.challan_number where a.tds_certificate_document_path is null AND a.organization_id= ? AND a.is_active= ? order BY a.tds_fy
+	]]>
+	</query>
+	<query name="select_epbg_tds_certificate_document_path_by_payment_id">
+	<![CDATA[
+		select tds_certificate_document_path from ot_seller_tds_ledger_master where payment_id = ?
+	]]>
+	</query>
+	<query name="get_order_amendment_details_by_ordernumber">
+	<![CDATA[
+		select * from order_amendment_details  where contract_number = ? 
+	]]>
+	</query>
+	<query name="get_oem_payment_recipt_details">
+	<![CDATA[
+		select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE, PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS, tds_amount, DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE`, tan_number FROM OEM_PAYMENT_TRANSACTION a LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id  where a.PAYMENT_ID = ?
 	]]>
 	</query>
 	<query name="select_consignee_details_by_arx_id">
@@ -884,19 +893,19 @@
 		SELECT contract_number FROM consignee where consignee_arx_id = ?;
 	]]>
 	</query>
+	<query name="get_oem_subscription_details">
+	<![CDATA[
+		SELECT a.subscription_type,a.subscription_categories,a.subscription_amount,a.subscription_start_date,a.subscription_end_date,a.isActive,a.payment_id,a.transaction_charges,a.wfStage,a.wfStatus,b.REQUEST_DATE,b.tds_certificate_document_path FROM oem_subscription_details a INNER JOIN  oem_payment_transaction b on a.payment_id = b.payment_id where a.arx_seller_id=? AND a.isActive=? ORDER BY a.subscription_end_date;
+	]]>
+	</query>
+	<query name="tds_document_upload_check_for_oem">
+	<![CDATA[
+		SELECT a.invoice_number FROM oem_payment_transaction a JOIN oem_subscription_details b WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND a.tds_certificate_document_path IS NULL AND a.BUYER_ID = ? AND a.TRANSACTION_STATUS = ? AND a.tds_amount <> 0 AND a.tan_number IS NOT NULL AND b.isActive=? LIMIT 1;
+	]]>
+	</query>
 	<query name="insert_oem_einvoice">
 	<![CDATA[
 		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,OEM_SUBSCRIPTION_ID,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
-	]]>
-	</query>
-	<query name="get_oem_payment_recipt_details">
-	<![CDATA[
-		select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE, PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS, DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE` FROM OEM_PAYMENT_TRANSACTION a LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id  where a.PAYMENT_ID = ?
-	]]>
-	</query>
-	<query name="get_order_amendment_details_by_ordernumber">
-	<![CDATA[
-		select * from order_amendment_details  where contract_number = ? 
 	]]>
 	</query>
 	<query name="select_contract_number_challan_number_for_amc">
@@ -922,17 +931,25 @@
 	]]>
 	</query>
 	<!-- END GEMFMT-2084 -->
-	<query name="get_epbg_tds_details">
+	<!-- END GEMFMT-2049 -->
+	<!-- GEMFMT-1793 -->
+	<query name="select_epbg_details_for_admin">
 	<![CDATA[
-		select distinct a.challan_number, a.gem_challan_number, c.invoice_number, b.tds_certificate_document_path from ot_challan_master a inner join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number inner join ot_payment_transaction c on c.PAYMENT_ID = a.PAYMENT_ID 
-		where b.tds_fy = ? and b.organization_id = ? and month(b.createdOn) between ? and ? and b.is_tds_applicable = ? and b.is_active = ?
+		SELECT a.payment_id, a.challan_number, d.gem_challan_number, a.amount, a.amount_without_tax, a.percentage_charge, a.cgst, a.sgst, a.igst, a.request_date, a.transaction_date, a.bank_transaction_id, a.invoice_number, a.seller_address, a.tan_number, SUM(b.tds_amount) AS tds_amount, b.tds_certificate_document_path, c.ACK_NO, c.ACK_DATE, c.IRN_NO FROM ot_payment_transaction a LEFT JOIN ot_seller_tds_ledger_master b ON a.challan_number=b.payment_id LEFT JOIN transaction_einvoice c ON a.payment_id = c.PAYMENT_ID LEFT JOIN ot_challan_master d ON a.challan_number = d.challan_number
 	]]>
 	</query>
-	<query name="select_epbg_tds_certificate_document_path_by_payment_id">
+	<!-- START GEMFMT-1945 -->
+	<query name="oem_subscription_payment_details">
 	<![CDATA[
-		select tds_certificate_document_path from ot_seller_tds_ledger_master where payment_id = ?
+	SELECT A.PAYMENT_ID,A.oem_subscription_details_id,A.REQUEST_DATE,A.BANK_TRANSACTION_ID,A.AMOUNT,A.TRANSACTION_DATE, A.CGST, A.SGST, A.IGST, A.invoice_number,A.SELLER_ADDRESS,A.TRANSACTION_STATUS,A.tds_amount,A.tds_certificate_document_path,A.tan_number,B.subscription_start_date,B.subscription_end_date,B.arx_seller_id,C.IRN_NO,C.ACK_NO,C.ACK_DATE FROM oem_payment_transaction A 
+        LEFT JOIN oem_subscription_details B 
+        ON A.PAYMENT_ID = B.payment_id 
+        LEFT JOIN 
+        transaction_einvoice C 
+        ON B.payment_id = C.PAYMENT_ID
 	]]>
 	</query>
+	<!-- END GEMFMT-1945 -->
 	<query name="select_active_bulletin_notification_for_mobile_app">
 	<![CDATA[
 		SELECT BULLETIN_MSG FROM CT_BULLETIN_MB WHERE BULLETIN_ENABLED_IND ='Y' AND (BULLETIN_FROMDATE IS NULL OR DATE(BULLETIN_FROMDATE) <= DATE(NOW())) AND (BULLETIN_TODATE IS NULL OR DATE(BULLETIN_TODATE) >= DATE(NOW()))
@@ -962,22 +979,14 @@
 	]]>
 	</query>
 	<!-- GEMFMT-1793 -->
-	<query name="select_epbg_details_for_admin">
-	<![CDATA[
-		SELECT a.payment_id, a.challan_number, d.gem_challan_number, a.amount, a.amount_without_tax, a.percentage_charge, a.cgst, a.sgst, a.igst, a.request_date, a.transaction_date, a.bank_transaction_id, a.invoice_number, a.seller_address, SUM(b.tds_amount) AS tds_amount, b.tds_certificate_document_path, c.ACK_NO, c.ACK_DATE, c.IRN_NO FROM ot_payment_transaction a LEFT JOIN ot_seller_tds_ledger_master b ON a.challan_number=b.payment_id LEFT JOIN transaction_einvoice c ON a.payment_id = c.PAYMENT_ID LEFT JOIN ot_challan_master d ON a.challan_number = d.challan_number
-	]]>
-	</query>
+	
 	<query name="select_prc_crac_details_by_invoice_number">
 	<![CDATA[
 		select s.sellerInvoiceNo, s.prc_id, s.crac_id, sum(si.receivedQty) as receivedQty, sum(si.rejectedQty) as rejectedQty from shipment s 
 		inner join shipmentitem si on si.shipment_number = s.shipment_number where s.sellerInvoiceNo = ? and s.contract_number = ? group by s.crac_id;
 	]]>
 	</query>
-	<query name="select_epbg_tds_fy">
-	<![CDATA[
-		SELECT DISTINCT a.tds_fy FROM ot_seller_tds_ledger_master a inner JOIN ot_challan_master b on a.payment_id = b.challan_number where a.tds_certificate_document_path is null AND a.organization_id= ? AND a.is_active= ? order BY a.tds_fy
-	]]>
-	</query>
+	
 	<query name="select_payment_details_check_payment_status">
 	<![CDATA[
 		select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS, check_status_time FROM ORDER_PAYMENT_TRANSACTION WHERE PAYMENT_ID = ?
@@ -1002,13 +1011,36 @@
 	<!--GEMFMT-1787 -->
 	<query name="select_shipment_by_contract_number">
 	<![CDATA[
-	  SELECT shipment_number, totalvalue, service_accepted_data FROM shipment WHERE contract_number = ? AND consignee_arx_id = ?;
+		SELECT shipment_number, totalvalue, service_accepted_data FROM shipment WHERE contract_number = ? AND consignee_arx_id = ?;
+	]]>
+	</query>
+	<query name = "select_oem_subscription_details_by_arx_id">
+	<![CDATA[
+			select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID
+			  where TRANSACTION_STATUS= ? and arx_seller_id= ? order by a.createOn desc limit 5;
 	]]>
 	</query>
 	<query name="select_additional_details_by_contract_number_by_order_item_id">
 	<![CDATA[
 		select s.additional_details, s.shipment_number from shipment s inner join shipmentitem si on si.shipment_number = s.shipment_number where s.contract_number = ?
 		 and s.consignee_arx_id = ? and s.parentShipmentNumber != '-1' and si.order_item_id in (
+	]]>
+	</query>
+	<query name="insert_ot_payment_transaction">
+	<![CDATA[
+		insert into ot_payment_transaction(payment_id, bill_number, challan_number, request_date, amount, buyer_id, cgst, sgst, igst, cess, amount_without_tax, percentage_charge, percentage_cgst, percentage_sgst, percentage_igst, percentage_cess, transaction_status, 
+		request_data, seller_address, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="insert_oem_payment_transaction">
+	<![CDATA[
+		insert into oem_payment_transaction(payment_id, bill_number, oem_subscription_details_id, request_date, amount, buyer_id, cgst, sgst, igst, cess, amount_without_tax, percentage_charge, percentage_cgst, percentage_sgst, percentage_igst, percentage_cess, transaction_status,  
+		request_data, seller_address, tds_amount, financial_year, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="tds_applicable_on_invoice_check">
+	<![CDATA[
+		SELECT invoice_number FROM oem_payment_transaction WHERE oem_subscription_details_id = ? AND TRANSACTION_STATUS = ? AND tds_amount <> 0 LIMIT 1; 
 	]]>
 	</query>
 	<query name="select_order_payment_transaction_by_contract_number">
