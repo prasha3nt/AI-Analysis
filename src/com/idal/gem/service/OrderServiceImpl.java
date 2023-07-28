@@ -6851,29 +6851,47 @@ public class OrderServiceImpl implements IOrderService {
 							}
 						}
 					} else if (pAmendmentDetailsJSON.has(LiteralConstants.IS_PARTIAL_CANCELLATION)
-							&& !pAmendmentDetailsJSON.isNull(LiteralConstants.IS_PARTIAL_CANCELLATION)) {
-						boolean lIsPartialCancellation = pAmendmentDetailsJSON.getBoolean(LiteralConstants.IS_PARTIAL_CANCELLATION);
-						if (lIsPartialCancellation) {
-							if (lDbOrder.getWfAction()
-							.equalsIgnoreCase(WorkflowConstants.WFACTION_FULFILMENT_IN_PROGRESS)) {
-									if (!StringUtils.isEmpty(pRejectionReason))
-										lDbOrder.setRejectionReason(pRejectionReason);
-									lDbOrder.setBuyerCancellationrequestDate(new Date());
-									lDbOrder.setWfAction(
-											WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER);
-									updateAndRoute(lDbOrder);
-									lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.PENDING);
-									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-											LiteralConstants.PARTIAL_CANCELLATION_SUCCESS_MSG);
-								} else {
-									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-											LiteralConstants.ORDER_CANCELLATION_FAILURE_MSG);
+							&& !pAmendmentDetailsJSON.isNull(LiteralConstants.IS_PARTIAL_CANCELLATION) && pAmendmentDetailsJSON
+									.getBoolean(LiteralConstants.IS_PARTIAL_CANCELLATION)) {
+						if (pAmendmentDetailsJSON.has(LiteralConstants.IS_BUYER_REVOKED_BEFORE_SELLER_ACTION)
+								&& !pAmendmentDetailsJSON.isNull(LiteralConstants.IS_BUYER_REVOKED_BEFORE_SELLER_ACTION)
+								&& pAmendmentDetailsJSON
+										.getBoolean(LiteralConstants.IS_BUYER_REVOKED_BEFORE_SELLER_ACTION)) {
+							if (lDbOrder.getWfAction().equalsIgnoreCase(
+									WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER)) {
+								lDbOrder.setWfAction(WorkflowConstants.WFACTION_PARTIAL_REQUEST_REJECTED_BY_SELLER);
+								if (!StringUtils.isEmpty(pRejectionReason)) {
+									lDbOrder.setRejectionReason(pRejectionReason);
 								}
-
-							return lResponse;
+								updateAndRoute(lDbOrder);
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.PENDING);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+										LiteralConstants.PARTIAL_CANCELLATION_SUCCESS_MSG);
+							} else {
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+										LiteralConstants.ORDER_CANCELLATION_FAILURE_MSG);
+							}
+						} else if (lDbOrder.getWfAction()
+								.equalsIgnoreCase(WorkflowConstants.WFACTION_FULFILMENT_IN_PROGRESS)
+								&& lDbOrder.isPartialOrderEligible()) {
+							if (!StringUtils.isEmpty(pRejectionReason))
+								lDbOrder.setRejectionReason(pRejectionReason);
+							lDbOrder.setBuyerCancellationrequestDate(new Date());
+							lDbOrder.setWfAction(WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER);
+							updateAndRoute(lDbOrder);
+							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.PENDING);
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+									LiteralConstants.PARTIAL_CANCELLATION_SUCCESS_MSG);
+						} else {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+									LiteralConstants.ORDER_CANCELLATION_FAILURE_MSG);
 						}
+						return lResponse;
+
 					} else if (lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED) && (lDbOrder
 							.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION))) {
 						if (lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS)) {
