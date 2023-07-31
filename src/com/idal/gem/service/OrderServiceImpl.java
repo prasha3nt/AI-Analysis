@@ -6873,8 +6873,8 @@ public class OrderServiceImpl implements IOrderService {
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 										LiteralConstants.ORDER_CANCELLATION_FAILURE_MSG);
 							}
-						} else if (lDbOrder.getWfAction()
-								.equalsIgnoreCase(WorkflowConstants.WFACTION_FULFILMENT_IN_PROGRESS)
+						} else if (lDbOrder.getWfStage()
+								.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS)
 								&& lDbOrder.isPartialOrderEligible()) {
 							if (!StringUtils.isEmpty(pRejectionReason))
 								lDbOrder.setRejectionReason(pRejectionReason);
