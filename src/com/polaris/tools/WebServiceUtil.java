@@ -21,6 +21,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.tools.WorkflowConstants;
 import com.sun.jersey.api.client.Client;
 import com.sun.jersey.api.client.ClientResponse;
@@ -89,9 +90,9 @@ public class WebServiceUtil {
 			JSONObject lJsonObject = new JSONObject();
 			JSONObject lJsonMetaObject = new JSONObject();
 			try {
-				lJsonMetaObject.put("result", "failure");
-				lJsonMetaObject.put("message", "MalformedURLException" + e.getMessage());
-				lJsonObject.put("meta",lJsonMetaObject);
+				lJsonMetaObject.put(WorkflowConstants.RESULT, "failure");
+				lJsonMetaObject.put(WorkflowConstants.RESPONSE_MESSAGE, "MalformedURLException" + e.getMessage());
+				lJsonObject.put(LiteralConstants.META,lJsonMetaObject);
 			} catch (JSONException e1) {
 				
 			}
@@ -100,9 +101,9 @@ public class WebServiceUtil {
 			JSONObject lJsonObject = new JSONObject();
 			JSONObject lJsonMetaObject = new JSONObject();
 			try {
-				lJsonMetaObject.put("result", "FAILURE");
-				lJsonMetaObject.put("message", "IOException" + e.getMessage());
-				lJsonObject.put("meta",lJsonMetaObject);
+				lJsonMetaObject.put(WorkflowConstants.RESULT, "FAILURE");
+				lJsonMetaObject.put(WorkflowConstants.RESPONSE_MESSAGE, "IOException" + e.getMessage());
+				lJsonObject.put(LiteralConstants.META,lJsonMetaObject);
 			} catch (JSONException e1) {
 				
 			}
@@ -111,9 +112,9 @@ public class WebServiceUtil {
 			JSONObject lJsonObject = new JSONObject();
 			JSONObject lJsonMetaObject = new JSONObject();
 			try {
-				lJsonMetaObject.put("result", "FAILURE");
-				lJsonMetaObject.put("message", "Exception" + e.getMessage());
-				lJsonObject.put("meta",lJsonMetaObject);
+				lJsonMetaObject.put(WorkflowConstants.RESULT, "FAILURE");
+				lJsonMetaObject.put(WorkflowConstants.RESPONSE_MESSAGE, "Exception" + e.getMessage());
+				lJsonObject.put(LiteralConstants.META,lJsonMetaObject);
 			} catch (JSONException e1) {
 				
 			}
@@ -121,4 +122,7 @@ public class WebServiceUtil {
 		return lStrResponse.toString();
 	}
 
+	private WebServiceUtil() {
+		
+	}
 }

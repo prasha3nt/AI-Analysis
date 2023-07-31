@@ -38,4 +38,8 @@ public class MessageUtility {
        }
        return namingContext;
 	}
+
+	private MessageUtility() {
+
+	}
 }

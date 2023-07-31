@@ -40,6 +40,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Amount;
 import com.idal.gem.entities.ConsumableUnitData;
 import com.idal.gem.entities.Entity;
@@ -84,11 +85,11 @@ public class StringUtils {
 				public JsonElement serialize(Amount pAmount, Type typeOfSrc, JsonSerializationContext context) {
 					JsonObject jsonAmount = new JsonObject();
 					if (pAmount != null && pAmount.getValue() != null)
-						jsonAmount.addProperty("value", pAmount.getValue().toString());
+						jsonAmount.addProperty(WorkflowConstants.VALUE, pAmount.getValue().toString());
 					else
-						jsonAmount.addProperty("value", "0.0");
+						jsonAmount.addProperty(WorkflowConstants.VALUE, "0.0");
 					if (pAmount != null)
-					jsonAmount.addProperty("currency", pAmount.getCurrency());
+						jsonAmount.addProperty(WorkflowConstants.CURRENCY, pAmount.getCurrency());
 
 					return jsonAmount;
 				}
@@ -178,7 +179,7 @@ public class StringUtils {
 
 	public static String getDateAsString(Date pDate) {
 		if (pDate != null) {
-			String pattern = "yyyy-MM-dd'T'HH:mm:ss";
+			String pattern = WorkflowConstants.DATE_FORMAT;
 			SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
 			String lStrDate = simpleDateFormat.format(pDate);
 			return lStrDate;
@@ -199,7 +200,7 @@ public class StringUtils {
 	public static Date getDateFromString(String strDate) {
 		Date lDate = null;
 		if (strDate != null) {
-			String pattern = "yyyy-MM-dd'T'HH:mm:ss";
+			String pattern = WorkflowConstants.DATE_FORMAT;
 			SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
 			try {
 				lDate = simpleDateFormat.parse(strDate);
@@ -284,20 +285,20 @@ public class StringUtils {
 		response.append("<table>");
 		response.append("<tr>");
 		response.append("<td>Contact Number</td>");
-		response.append("<td>" + contract_number + "</td>");
-		response.append("</tr>");
+		response.append("<td>" + contract_number + LiteralConstants.TD_CLOSING_TAG);
+		response.append(LiteralConstants.TR_CLOSING_TAG);
 		response.append("<tr>");
 		response.append("<td>Response Code</td>");
-		response.append("<td>" + responseCode + "</td>");
-		response.append("</tr>");
+		response.append("<td>" + responseCode + LiteralConstants.TD_CLOSING_TAG);
+		response.append(LiteralConstants.TR_CLOSING_TAG);
 		response.append("<tr>");
 		response.append("<td>Output</td>");
-		response.append("<td>" + output + "</td>");
-		response.append("</tr>");
+		response.append("<td>" + output + LiteralConstants.TD_CLOSING_TAG);
+		response.append(LiteralConstants.TR_CLOSING_TAG);
 		response.append("<tr>");
 		response.append("<td>Creation Date</td>");
-		response.append("<td>" + creationDate + "</td>");
-		response.append("</tr>");
+		response.append("<td>" + creationDate + LiteralConstants.TD_CLOSING_TAG);
+		response.append(LiteralConstants.TR_CLOSING_TAG);
 		response.append("</table>");
 		response.append(input);
 		response.append("<p><b>Thanks and Regards</b></p>");
@@ -361,6 +362,8 @@ public class StringUtils {
 			case "GREEN":
 				lNumberString = "2";
 				break;
+			default:
+				//Do Nothing
 			}
 		}
 		return lNumberString;
@@ -379,6 +382,8 @@ public class StringUtils {
 			case "2":
 				lColorString = "GREEN";
 				break;
+			default:
+				//Do Nothing
 			}
 		}
 		return lColorString;
@@ -489,4 +494,8 @@ public class StringUtils {
 		return input;
 	}
 	/* END changes for E-Invoice functionality - GEMFMT-2301 */
+
+	private StringUtils() {
+
+	}
 }

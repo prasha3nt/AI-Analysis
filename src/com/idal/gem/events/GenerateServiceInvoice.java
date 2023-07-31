@@ -35,6 +35,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.MinWage;
 import com.idal.gem.entities.Order;
@@ -73,7 +74,7 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 		}
 
 		String fileName = String.valueOf(pServiceBillingcycle.getBilling_cycle_id()) + ".pdf";
-		String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+		String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 		Calendar calendar = new GregorianCalendar();
 		calendar.setTime(pServiceBillingcycle.getInvoice_date());
 		String year = String.valueOf(calendar.get(Calendar.YEAR));
@@ -201,9 +202,9 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 			else
 				lBillingAddress.put("Gstin", "");
 
-			templateData.put("billingAddress", lBillingAddress);
+			templateData.put(WorkflowConstants.BILLING_ADDRESS, lBillingAddress);
 			templateData.put("gemInvoiceNumber", pServiceBillingCycle.getGemInvoiceNumber());
-			templateData.put("contract_number", pOrder.getContract().getNumber());
+			templateData.put(WorkflowConstants.DB_CONTRACT_NUMBER, pOrder.getContract().getNumber());
 			templateData.put("contract_generate_date", simpleDateFormat.format(pOrder.getCreateOn()));
 			templateData.put("contract_start_date", simpleDateFormat.format(pOrder.getContract().getStart_date()));
 			templateData.put("contract_end_date", simpleDateFormat.format(pOrder.getContract().getEnd_date()));
@@ -216,9 +217,9 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 					+ pServiceBillingCycle.getEncryptedBillingCycleId();
 			templateData.put("sellerTaxInvoiceUrl", sellerTaxInvoiceUrl);
 			templateData.put("seller_invoice_document_path", pServiceBillingCycle.getSeller_invoice_document_path());
-			templateData.put("buyer", pOrder.getBuyer());
+			templateData.put(WorkflowConstants.BUYER_LOWERCASE, pOrder.getBuyer());
 			templateData.put("seller", pOrder.getSeller());
-			templateData.put("consignee", lConsignee);
+			templateData.put(WorkflowConstants.CONSIGNEE, lConsignee);
 			templateData.put("seller_invoice_number", pServiceBillingCycle.getSeller_invoice_number());
 			templateData.put("invoice_date", simpleDateFormat.format(pServiceBillingCycle.getInvoice_date()));
 			templateData.put("title", lOrderItem.getTitle());
@@ -259,7 +260,7 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 				templateData.put("pro_rata_sac_code_value", "");
 			}
 
-			if (lOrderItem.getUom() != null && !lOrderItem.getUom().equalsIgnoreCase("null")) {
+			if (lOrderItem.getUom() != null && !lOrderItem.getUom().equalsIgnoreCase(LiteralConstants.NULL)) {
 				templateData.put("itemUom", lOrderItem.getUom());
 			} else {
 				templateData.put("itemUom", "");
@@ -268,7 +269,7 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 					.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 			String lServiceCode = "-";
 			if (pServiceBillingCycle.getPro_rata().getSacCode() != null
-					&& !pServiceBillingCycle.getPro_rata().getSacCode().equalsIgnoreCase("null")) {
+					&& !pServiceBillingCycle.getPro_rata().getSacCode().equalsIgnoreCase(LiteralConstants.NULL)) {
 				templateData.put("service_code", pServiceBillingCycle.getPro_rata().getSacCode());
 			} else {
 				templateData.put("service_code", "-");
@@ -293,7 +294,7 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 			String lSellerRegMobileNo = "";
 			if (StringUtils.isNotBlank(pServiceBillingCycle.getSellerRegMobileNo()))
 				lSellerRegMobileNo = pServiceBillingCycle.getSellerRegMobileNo();
-			templateData.put("sellerRegMobileNo", lSellerRegMobileNo);
+			templateData.put(WorkflowConstants.SELLER_REG_MOBILE_NO, lSellerRegMobileNo);
 			templateData.put("crac_deduction_amount", pServiceBillingCycle.getCrac_deduction_amount().getValue()
 					.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 			// total_amount_due start

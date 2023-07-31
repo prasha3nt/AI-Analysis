@@ -25,6 +25,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.events.GeneratePaymentReceipt;
 import com.idal.gem.interfaces.IOrderService;
@@ -85,14 +87,14 @@ public class GenerateEinvoice extends HttpServlet {
 					"SELECT e.`PAYMENT_ID`,e.contract_number,e.SELLER_DETAILS,AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d/%m/%Y') AS TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,e.payment_id FROM transaction_einvoice e INNER JOIN ORDER_PAYMENT_TRANSACTION opt ON e.`PAYMENT_ID` = opt.`PAYMENT_ID`  where e.status = ? LIMIT 100");
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<String>();
-			lQueryParam.add("NEW");
+			lQueryParam.add(WorkflowConstants.NEW);
 			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lPercentageQuery.toString(),
 					lQueryParam);
 			if (lDataList != null && !lDataList.isEmpty()) {
 				for (int i = 0; i < lDataList.size(); i++) {
 					try {
 					IOrderService lIOrderService = new OrderServiceImpl();
-					Order lOrder = lIOrderService.getOrder(lDataList.get(i).get("contract_number").toString());
+					Order lOrder = lIOrderService.getOrder(lDataList.get(i).get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
 					String InterfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
 					String gemGstin = ConfigReader.getProperty("MH_GSTIN");
 					String invoiveTransactionDetails = ConfigReader.getProperty("invoice_transaction_details");
@@ -301,7 +303,7 @@ public class GenerateEinvoice extends HttpServlet {
 						  {
 							  GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
 								logger.debug("Order Number :: ", lOrder);
-								lOrder.setWfAction("paymentSuccessful");
+								lOrder.setWfAction(WfActionConstants.paymentSuccessful);
 								generatePaymentReceipt.execute(lOrder);
 								String amcFY="";
 								if(lIsAmcApplicable.equalsIgnoreCase("Y")) {
@@ -309,7 +311,7 @@ public class GenerateEinvoice extends HttpServlet {
 								}
 								JSONObject lInputParms= new JSONObject();
 								lInputParms.put("irn", lIrn);
-								lInputParms.put("order_number", lDataList.get(i).get("contract_number").toString());
+								lInputParms.put("order_number", lDataList.get(i).get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
 								lInputParms.put("amcFY", amcFY);
 								lInputParms.put("isTcApplicable", lIsTcApplicable);
 								lInputParms.put("isAmcApplicable", lIsAmcApplicable);
@@ -380,7 +382,7 @@ public class GenerateEinvoice extends HttpServlet {
 		if(result != 0) {
 			GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
 			logger.debug("Order Number :: ", pOrder);
-			pOrder.setWfAction("paymentSuccessful");
+			pOrder.setWfAction(WfActionConstants.paymentSuccessful);
 			generatePaymentReceipt.execute(pOrder);
 		}
 	}

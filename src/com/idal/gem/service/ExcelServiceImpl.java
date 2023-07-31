@@ -40,11 +40,13 @@ import org.json.JSONObject;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ConsumableUnitData;
 import com.idal.gem.interfaces.IExcelService;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 import com.idal.gem.tools.WriteExcel;
 import com.idal.gem.ws.OrderService;
 import com.polaris.tools.LMDataAccessObject;
@@ -61,7 +63,7 @@ public class ExcelServiceImpl implements IExcelService {
 	private static final Logger logger = LogManager.getLogger(ExcelServiceImpl.class.getName());
 
 	private boolean isValidateConsumableDetailJson(JSONObject pConsumableDetailJson) {
-		if (pConsumableDetailJson != null && pConsumableDetailJson.has("contract_number")
+		if (pConsumableDetailJson != null && pConsumableDetailJson.has(WorkflowConstants.DB_CONTRACT_NUMBER)
 				&& pConsumableDetailJson.has("consignee_arx_id") && pConsumableDetailJson.has("order_item_id"))
 			return true;
 		else
@@ -96,7 +98,7 @@ public class ExcelServiceImpl implements IExcelService {
 					for (HashMap<String, Object> dataMap : lDataMapList) {
 						JSONObject lJsonObject = new JSONObject();
 						lJsonObject.put("consumable_unit_data_id", dataMap.get("consumable_unit_data_id").toString());
-						lJsonObject.put("contract_number", dataMap.get("contract_number").toString());
+						lJsonObject.put(WorkflowConstants.DB_CONTRACT_NUMBER, dataMap.get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
 						lJsonObject.put("order_item_id", dataMap.get("order_item_id").toString());
 						lJsonObject.put("consignee_arx_id", dataMap.get("consignee_arx_id").toString());
 						lJsonObject.put("slot", dataMap.get("slot").toString());
@@ -189,14 +191,14 @@ public class ExcelServiceImpl implements IExcelService {
 										if (i == 0) {
 											lContractNumber = lConsumableJson.getString("consumable_unit_data_id");
 											lOrderItemId = lConsumableJson.getString("order_item_id");
-											lConsigneeArxId = lConsumableJson.getString("contract_number");
+											lConsigneeArxId = lConsumableJson.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 										}
 										ConsumableUnitData lConsumableUnitData = new ConsumableUnitData();
 										lConsumableUnitData.setConsumable_unit_data_id(lConsumableJson.getString("consumable_unit_data_id"));
 										JSONObject lConsumableUnitFieldsJson = lConsumableJson.getJSONObject("consumable_unit_fields_data");
 										JsonElement jsonElement = new Gson().fromJson(lConsumableUnitFieldsJson.toString(), JsonElement.class);
 										lConsumableUnitData.setConsumable_unit_fields_data(jsonElement);
-										lConsumableUnitData.set_is_active("true");
+										lConsumableUnitData.set_is_active(LiteralConstants.BOOLEAN_TRUE);
 										lConsumableUnitDataList.add(lConsumableUnitData);
 									}
 								}
@@ -255,7 +257,7 @@ public class ExcelServiceImpl implements IExcelService {
 		String lConsumableFieldsScript = "select consumable_unit_fields from orderitem where contract_number = ? and id = ?";
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		List<String> lInputParamList = new ArrayList<>();
-		lInputParamList.add(pConsumableDetailJson.getString("contract_number"));
+		lInputParamList.add(pConsumableDetailJson.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 		lInputParamList.add(pConsumableDetailJson.getString("order_item_id"));
 		List<HashMap<String, Object>> lConsumableDataMapList = lmDataAccessObject.fetchValues(lConsumableFieldsScript, lInputParamList);
 		if (StringUtils.isNotEmpty(lConsumableDataMapList)) {
@@ -275,7 +277,7 @@ public class ExcelServiceImpl implements IExcelService {
 			lConsumableUnitDataIdJsonObject.put("column_name", "consumable_unit_data_id");
 			lConsumableUnitDataIdJsonObject.put("data_type", "number");
 			JSONObject lContractNumberJsonObject = new JSONObject();
-			lContractNumberJsonObject.put("column_name", "contract_number");
+			lContractNumberJsonObject.put("column_name", WorkflowConstants.DB_CONTRACT_NUMBER);
 			lContractNumberJsonObject.put("data_type", "text");
 			JSONObject lOrderItemIdJsonObject = new JSONObject();
 			lOrderItemIdJsonObject.put("column_name", "order_item_id");
@@ -306,9 +308,9 @@ public class ExcelServiceImpl implements IExcelService {
 			lJsonObject.put("connector", "and");
 			lFilters.put(lJsonObject);
 			lJsonObject = new JSONObject();
-			lJsonObject.put("column_name", "contract_number");
+			lJsonObject.put("column_name", WorkflowConstants.DB_CONTRACT_NUMBER);
 			lJsonObject.put("operator", "=");
-			lJsonObject.put("column_value", pConsumableDetailJson.getString("contract_number"));
+			lJsonObject.put("column_value", pConsumableDetailJson.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 			lFilters.put(lJsonObject);
 			lDataJson.put("filters", lFilters);
 		} catch (JSONException e) {

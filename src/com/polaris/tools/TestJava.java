@@ -5,18 +5,14 @@ import java.io.DataOutputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.ArrayList;
 
-import org.json.JSONException;
-import org.json.JSONObject;
-
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.events.GeneratePaymentReceipt;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.service.OrderServiceImpl;
-import com.idal.gem.tools.ConfigReader;
 
 
 class MyThread extends Thread{
@@ -32,19 +28,15 @@ class MyThread extends Thread{
 	
 }
 public class TestJava<R> {
-	// Comment by aman for PR requests1
-	public static Integer i1;
+	public static final Integer i1 = null;
 	//comment by risha
-	public static void main(String args[]) throws SystemException, JSONException {
-		String str = ConfigReader.getProperty("TDS_ALERT_CUTOFF");
-		String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-		System.out.println(str);
-		System.out.println(basePath);
+	public static void main(String args[]) {
+			System.out.println("Error");
 	}
 	public static void generateInvoice(){
 		IOrderService impl = new OrderServiceImpl();
 		Order lOrder = impl.getOrderOrNull("GEMC-511687763875035");
-		lOrder.setWfAction("paymentSuccessful");
+		lOrder.setWfAction(WfActionConstants.paymentSuccessful);
 		
 	
 		IWorkflowEvent lEvent = new GeneratePaymentReceipt();

@@ -22,6 +22,7 @@ import java.util.List;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.tools.MessageConstants;
 import com.idal.gem.tools.ServiceUtil;
+import com.idal.gem.tools.WorkflowConstants;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -326,7 +327,7 @@ public class LMDataAccessObject {
 			stmt = lConnection.prepareStatement(lQueryCount.toString());
 			lResultSet = stmt.executeQuery();
 			while (lResultSet.next()) {
-				totalNoOfRecords = lResultSet.getInt("totalNoOfRecords");
+				totalNoOfRecords = lResultSet.getInt(WorkflowConstants.TOTAL_NO_OF_RECORDS);
 			}
 		} catch (Exception e) {
 			throw new SystemException("100", e);

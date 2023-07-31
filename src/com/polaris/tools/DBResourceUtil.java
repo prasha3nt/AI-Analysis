@@ -180,4 +180,8 @@ public class DBResourceUtil {
 		}
 		return lSeqId;
 	}
+
+	private DBResourceUtil() {
+
+	}
 }

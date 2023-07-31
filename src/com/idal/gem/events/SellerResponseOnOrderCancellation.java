@@ -16,6 +16,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
@@ -47,13 +48,13 @@ public class SellerResponseOnOrderCancellation implements IWorkflowEvent{
 		
 		if(pEntity.getWfAction().equalsIgnoreCase(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER))
 		{
-			JSONObject dataToSend = getDataToSend(pOrder.getContract().getNumber(), "accepted", pOrder.getSellerResponseOnCancellationRequest());
+			JSONObject dataToSend = getDataToSend(pOrder.getContract().getNumber(), LiteralConstants.ACCEPTED, pOrder.getSellerResponseOnCancellationRequest());
 			putDataInNotificationTable(dataToSend);
 		}
 		
 		if(pEntity.getWfAction().equalsIgnoreCase(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_REJECTED_BY_SELLER))
 		{
-			JSONObject dataToSend = getDataToSend(pOrder.getContract().getNumber(), "rejected", pOrder.getSellerResponseOnCancellationRequest());
+			JSONObject dataToSend = getDataToSend(pOrder.getContract().getNumber(), LiteralConstants.REJECTED, pOrder.getSellerResponseOnCancellationRequest());
 			putDataInNotificationTable(dataToSend);
 		}
 	}
@@ -64,12 +65,12 @@ public class SellerResponseOnOrderCancellation implements IWorkflowEvent{
 		try
 		{
 			JSONObject payload = new JSONObject();
-			payload.put("contract_number", contractNumber);
-			payload.put("cancellation_response", cancellationResponse);
-			payload.put("reason", reason);
+			payload.put(WorkflowConstants.DB_CONTRACT_NUMBER, contractNumber);
+			payload.put(LiteralConstants.CANCELLATION_RESPONSE, cancellationResponse);
+			payload.put(WorkflowConstants.REASON, reason);
 
-			lResponse.put("payload", payload);
-			lResponse.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
+			lResponse.put(WorkflowConstants.PAYLOAD, payload);
+			lResponse.put(WorkflowConstants.AUTH_TOKEN, ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN));
 		}
 		catch(JSONException jsonException)
 		{
@@ -83,13 +84,13 @@ public class SellerResponseOnOrderCancellation implements IWorkflowEvent{
 		String url = ConfigReader.getProperty("infi_url_seller_response_on_order_cancellation");
 		try
 		{
-			String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+			String queryInsertOrderNotification = QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION);
 			List<String> queryParams = new ArrayList<String>();
-			queryParams.add(pNotificationData.getString("contract_number"));
+			queryParams.add(pNotificationData.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 			queryParams.add(url);
 			queryParams.add(pNotificationData.toString());
 			queryParams.add("");
-			queryParams.add("NEW");
+			queryParams.add(WorkflowConstants.NEW);
 			queryParams.add("SellerResponseOnOrderCancellation");
 			
 			int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams);

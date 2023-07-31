@@ -16,6 +16,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.ServiceUtil;

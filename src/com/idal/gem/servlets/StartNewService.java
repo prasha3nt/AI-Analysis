@@ -27,6 +27,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderItem;
@@ -103,14 +104,14 @@ public class StartNewService extends HttpServlet {
 			queryParams.add("services");
 			queryParams.add(WorkflowConstants.VERSION_2_0);
 			queryParams.add("N");
-			queryParams.add("true");
+			queryParams.add(LiteralConstants.BOOLEAN_TRUE);
 			queryParams.add(WorkflowConstants.GEMORDER_STAGE_ORDER_ACCEPTED);
 			queryParams.add(WorkflowConstants.GEMORDER_STAGE_ORDER_ACCEPTED);
 
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery.toString(), queryParams);
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for (HashMap<String, Object> lDataMap : lDataList) {
-					Order lOrder = lOrderService.getOrder(lDataMap.get("contract_number").toString());
+					Order lOrder = lOrderService.getOrder(lDataMap.get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
 					List<Consignee> lConsignee = lOrder.getConsignees();
 					for (Consignee consigneeRow : lConsignee) {
 						Shipment lParentShipment = consigneeRow.getParentShipment();

@@ -23,6 +23,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.ConfigReader;
@@ -61,35 +62,35 @@ public class CheckBidEpbgStatus extends HttpServlet {
 			queryParams.add(WorkflowConstants.BID_EPBG_PARTIAL_VERIFIED_STATUS);
 			List<HashMap<String, Object>> resultList = dataAccessObject.fetchValues(query, queryParams);
 
-			String clintAuthtoken = ConfigReader.getProperty("EPBG_CLIENT_AUTH_TOKEN");
-			String epbgClintPath = ConfigReader.getProperty("EPBG_CLIENT_PASS_KEY");
+			String clintAuthtoken = ConfigReader.getProperty(LiteralConstants.EPBG_CLIENT_AUTH_TOKEN);
+			String epbgClintPath = ConfigReader.getProperty(LiteralConstants.EPBG_CLIENT_PASS_KEY);
 			String url = ConfigReader.getProperty("BidEpbgStatusURL");
 
 			for (HashMap<String, Object> resultRow : resultList) {
 				TransactionManager transactionManager = new TransactionManager();
 				try {
 					JSONObject inputData = new JSONObject();
-					String transactionNumber = resultRow.get("transaction_id").toString();
-					String contractNumber = resultRow.get("contract_number").toString();
-					String lEpbgTransactionStatus = resultRow.get("epbg_transaction_status").toString();
+					String transactionNumber = resultRow.get(LiteralConstants.TRANSACTION_ID).toString();
+					String contractNumber = resultRow.get(LiteralConstants.CONTRACT_NUMBER).toString();
+					String lEpbgTransactionStatus = resultRow.get(WorkflowConstants.EPBG_TRANSACTION_STATUS).toString();
 
-					inputData.put("client_authtoken", clintAuthtoken);
-					inputData.put("client_passkey", epbgClintPath);
-					inputData.put("epbg_requestnumber", transactionNumber);
+					inputData.put(LiteralConstants.CLIENT_AUTHTOKEN, clintAuthtoken);
+					inputData.put(LiteralConstants.CLIENT_PASSKEY, epbgClintPath);
+					inputData.put(LiteralConstants.EPBG_REQUEST_NUMBER, transactionNumber);
 					inputData.put("epbg_contract_number", contractNumber);
 
 					String responseString = WebServiceUtil.getResponse(url, inputData.toString(),
 							WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
 					JSONObject responseObject = new JSONObject(responseString);
-					if (responseObject != null && responseObject.has("response_status")) {
-						String responseStatus = responseObject.getString("response_status");
-						if (responseStatus.equalsIgnoreCase(WorkflowConstants.BID_PLUS_RESPONSE_SUCCESS)) {
-							if (responseObject.has("response_body")) {
-								JSONObject responseBody = responseObject.getJSONObject("response_body");
-								if (responseBody != null && responseBody.has("epbg_request_status")
-										&& responseBody.has("message")) {
-									String status = responseBody.getString("epbg_request_status");
-									String message = responseBody.getString("message");
+					if (responseObject != null && responseObject.has(LiteralConstants.RESPONSE_STATUS)) {
+						String responseStatus = responseObject.getString(LiteralConstants.RESPONSE_STATUS);
+						if (responseStatus.equalsIgnoreCase(WorkflowConstants.SUCCESS_1)) {
+							if (responseObject.has(LiteralConstants.RESPONSE_BODY)) {
+								JSONObject responseBody = responseObject.getJSONObject(LiteralConstants.RESPONSE_BODY);
+								if (responseBody != null && responseBody.has(LiteralConstants.EPBG_REQUEST_STATUS)
+										&& responseBody.has(LiteralConstants.MESSAGE)) {
+									String status = responseBody.getString(LiteralConstants.EPBG_REQUEST_STATUS);
+									String message = responseBody.getString(LiteralConstants.MESSAGE);
 
 									if (status.equals(WorkflowConstants.BID_EPBG_PARTIAL_VERIFIED_STATUS)
 											|| status.equals(WorkflowConstants.BID_EPBG_VERIFIED_STATUS)
@@ -143,5 +144,6 @@ public class CheckBidEpbgStatus extends HttpServlet {
 
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
+		// Do Nothing
 	}
 }

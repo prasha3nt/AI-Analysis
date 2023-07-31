@@ -16,12 +16,14 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 @WebServlet("/AutoCancelOrderPaymentTransaction")
@@ -64,7 +66,7 @@ public class AutoCancelOrderPaymentTransaction extends HttpServlet{
 		lQuery.append(lTimeFrame);
 	    lQuery.append(")");
 	    List<String> lQueryParam = new ArrayList<>();
-		lQueryParam.add("Pending");
+		lQueryParam.add(LiteralConstants.PENDING);
 		lQueryParam.add("InProgress");
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -76,8 +78,8 @@ public class AutoCancelOrderPaymentTransaction extends HttpServlet{
 			IOrderService lOrderService = new OrderServiceImpl();
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for(final HashMap<String, Object> lResultRow : lDataList) {
-					if(lResultRow.containsKey("CONTRACT_NUMBER") && lResultRow.get("CONTRACT_NUMBER") != null) {
-						lContractNumber = lResultRow.get("CONTRACT_NUMBER").toString();
+					if(lResultRow.containsKey(WorkflowConstants.DB_CONTACT_NUMBER_1) && lResultRow.get(WorkflowConstants.DB_CONTACT_NUMBER_1) != null) {
+						lContractNumber = lResultRow.get(WorkflowConstants.DB_CONTACT_NUMBER_1).toString();
 						lOrderService.cancelOrderPayment(lContractNumber,true);
 					}
 				}

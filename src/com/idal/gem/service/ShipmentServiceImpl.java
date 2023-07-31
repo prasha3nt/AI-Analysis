@@ -290,10 +290,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 						lShipment = new Shipment();
 						lShipment.setNumber(lResultSet.getString("shipment_number"));
 						lShipment.setEncryptedShipmentNumber(EncryptionUtility.doBase64Encode(AESUtility
-								.doEncrypt(lShipment.getNumber(), ConfigReader.getProperty("FMT_SECRET_KEY"))));
+								.doEncrypt(lShipment.getNumber(), ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY))));
 						lShipment.setConsignee_arx_id(lResultSet.getString("consignee_arx_id"));
 						lShipment.setPost_id(lResultSet.getString("consignee_post_id"));
-						lShipment.setOrder_number(lResultSet.getString("contract_number"));
+						lShipment.setOrder_number(lResultSet.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 						lShipment.setParentShipmentNumber(lResultSet.getString("parentShipmentNumber"));
 						lShipment.setGemInvoiceNo(lResultSet.getString("gemInvoiceNo"));
 						lShipment.setSellerInvoiceNo(lResultSet.getString("sellerInvoiceNo"));
@@ -305,10 +305,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 						lShipment.setTotal(new Amount());
 						lShipment.getTotal().setValue(lResultSet.getBigDecimal("shipmentTotalvalue"));
 						lShipment.getTotal().setCurrency(lResultSet.getString("shipmentTotalCurrency"));
-						lShipment.setWfStage(lResultSet.getString("wfStage"));
-						lShipment.setWfStatus(lResultSet.getString("wfStatus"));
+						lShipment.setWfStage(lResultSet.getString(WorkflowConstants.WF_STAGE_1));
+						lShipment.setWfStatus(lResultSet.getString(WorkflowConstants.WF_STATUS_1));
 						lShipment.setWfAction(lResultSet.getString("wfAction"));
-						lShipment.setProject(lResultSet.getString("project"));
+						lShipment.setProject(lResultSet.getString(WorkflowConstants.WF_PROJECT_1));
 						lShipment.setStageCaption(lResultSet.getString("stageCaption"));
 						lShipment.setStatusCaption(lResultSet.getString("statusCaption"));
 						lShipment.setCreateOn(lResultSet.getTimestamp("createdOn"));
@@ -566,7 +566,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 						.setSvcDocumentPath(lShipmentItemServiceExtraParam.optString("svc_document_path", ""));
 						
 						lShipmentItem.setEncryptedShipmentItemId(EncryptionUtility.doBase64Encode(AESUtility
-								.doEncrypt(lShipmentItem.getItemId(), ConfigReader.getProperty("FMT_SECRET_KEY"))));
+								.doEncrypt(lShipmentItem.getItemId(), ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY))));
 					}
 					if (lShipment.getShipment_items() == null)
 						lShipment.setShipment_items(new ArrayList<ShipmentItem>());
@@ -841,7 +841,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 								.setFrieght_intensive(lDbListParentShipmentItem.get(j).isFrieght_intensive());
 
 						BigDecimal parentShipmentItemQty = lDbListParentShipmentItem.get(j).getPendingItemToShip();
-						if (pShipment.getInvoice_type().equalsIgnoreCase("NEW") && pShipment.getShipment_items().get(i)
+						if (pShipment.getInvoice_type().equalsIgnoreCase(WorkflowConstants.NEW) && pShipment.getShipment_items().get(i)
 								.getDispatchedQty().compareTo(parentShipmentItemQty) == 1) {
 							SystemException systemExceptionStatus = new SystemException("251",
 									"Dispatched quantity can not be more than ordered quantity");
@@ -1013,7 +1013,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			pShipment.setGemInvoiceNo(lGemInvoiceNumber);
 			// add GemInvoiceNo end
 			pShipment.setEncryptedShipmentNumber(EncryptionUtility.doBase64Encode(
-					AESUtility.doEncrypt(String.valueOf(shipmentNumber), ConfigReader.getProperty("FMT_SECRET_KEY"))));
+					AESUtility.doEncrypt(String.valueOf(shipmentNumber), ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY))));
 			List<List> lShipmentItems = new ArrayList<List>();
 			List lShipmentItem = null;
 			
@@ -1577,7 +1577,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				Shipment lDBShipment = shipmentServiceImpl.getShipmentByNumber(shipmentNumber);
 				String pdfstorepath = ConfigReader.getProperty("pdfstorepath");
 				String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
-				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 				java.util.Date lInvoiceDate = lDBShipment.getInvoiceDate();
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lInvoiceDate);
@@ -1682,20 +1682,20 @@ public class ShipmentServiceImpl implements IShipmentService {
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Shipment Already Paid");
 						return lResponse;
 					}
-					if (!lPaymentData.has("invoice_number")) {
+					if (!lPaymentData.has(LiteralConstants.INVOICE_NUMBER)) {
 						SystemException exception = new SystemException("390", new Throwable());
 						exceptionList.addException(exception);
 					} else {
-						if (!lPaymentData.getString("invoice_number").equals(lGemInvoiceNumber)) {
+						if (!lPaymentData.getString(LiteralConstants.INVOICE_NUMBER).equals(lGemInvoiceNumber)) {
 							SystemException exception = new SystemException("405", new Throwable());
 							exceptionList.addException(exception);
 						}
 					}
-					if (!lPaymentData.has("contract_number")) {
+					if (!lPaymentData.has(WorkflowConstants.DB_CONTRACT_NUMBER)) {
 						SystemException exception = new SystemException("406", new Throwable());
 						exceptionList.addException(exception);
 					} else {
-						if (!lPaymentData.getString("contract_number").equals(lContractNumber)) {
+						if (!lPaymentData.getString(WorkflowConstants.DB_CONTRACT_NUMBER).equals(lContractNumber)) {
 							SystemException exception = new SystemException("407", new Throwable());
 							exceptionList.addException(exception);
 						}
@@ -1733,7 +1733,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 						SystemException exception = new SystemException("394", new Throwable());
 						exceptionList.addException(exception);
 					}
-					if (!lJsonPaymentData.has("transaction_date")) {
+					if (!lJsonPaymentData.has(LiteralConstants.TRANSACTION_DATE)) {
 						SystemException exception = new SystemException("395", new Throwable());
 						exceptionList.addException(exception);
 					}
@@ -1808,7 +1808,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 							SystemException exception = new SystemException("393", new Throwable());
 							exceptionList.addException(exception);
 						}
-						if (!lJsonObject.has("transaction_date")) {
+						if (!lJsonObject.has(LiteralConstants.TRANSACTION_DATE)) {
 							SystemException exception = new SystemException("395", new Throwable());
 							exceptionList.addException(exception);
 						}
@@ -1932,7 +1932,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				Shipment lDBShipment = this.getShipmentByNumber(pShipmentNumber);
 				if (lDBShipment == null) {
 					lShipmentNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pShipmentNumber),
-							ConfigReader.getProperty("FMT_SECRET_KEY"));
+							ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 					lDBShipment = this.getShipmentByNumber(lShipmentNumber);
 				} else {
 					LocalDate lInvoiceEncryptionCutOffDate = StringUtils
@@ -1948,7 +1948,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 				if (lDBShipment != null) {
 					String lNasPdfStorePath = ConfigReader.getProperty("naspdfstorepath");
-					String lNasFileStoreBasePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+					String lNasFileStoreBasePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 					String lPdfStorePath = ConfigReader.getProperty("pdfstorepath");
 					Date lInvoiceDate = lDBShipment.getInvoiceDate();
 					Calendar calendar = new GregorianCalendar();
@@ -2152,7 +2152,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			Order lOrder = lOrderService.getOrder(orderNumber);
 			String invoiceTemplatePath = ConfigReader.getProperty("INVOICE_TEMPLATE_PATH");
 			String lPdfstorepath = ConfigReader.getProperty("naspdfstorepath");
-			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 			Calendar calendar = new GregorianCalendar();
 			calendar.setTime(pShipment.getInvoiceDate());
 			String year = String.valueOf(calendar.get(Calendar.YEAR));
@@ -2382,7 +2382,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			JSONObject lValidatedJson = validateCheckPrcCracByShipmentJson(pShipmentDetails);
 			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
 				JSONObject lRequestJson = lValidatedJson.getJSONObject("requestJson");
-				String lContractNumber = lRequestJson.getString("contract_number");
+				String lContractNumber = lRequestJson.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 				String lShipmentNumber = null;
 				if (lRequestJson.has("shipment_number") && StringUtils.isNotBlank(lRequestJson.getString("shipment_number"))) {
 					lShipmentNumber = lRequestJson.getString("shipment_number");
@@ -2412,7 +2412,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParmas);
 				if (StringUtils.isNotEmpty(lDataList)) {
 					HashMap<String, Object> lDataMap = lDataList.get(0);
-					String lWfStage = lDataMap.get("wfStage").toString();
+					String lWfStage = lDataMap.get(WorkflowConstants.WF_STAGE_1).toString();
 					String lExpectedDeliveryDate = lDataMap.get("expected_delivery_date").toString();
 					String lPrcDate = lDataMap.get("receivedDateTime") != null ? lDataMap.get("receivedDateTime").toString() : "";
 					String lCracDate = lDataMap.get("acceptanceDateTime") != null ? lDataMap.get("acceptanceDateTime").toString() : "";
@@ -2435,7 +2435,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lDataJson.put("cracDate", lCracDate);
 					JSONObject lMetaJson = new JSONObject();
 					lMetaJson.put("request", lRequestJson);
-					lResponse.put("data", lDataJson);
+					lResponse.put(LiteralConstants.DATA, lDataJson);
 					lResponse.put("meta", lMetaJson);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else {
@@ -2475,7 +2475,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lRequest = new JSONObject(pShipmentDetails);
-			if (lRequest.has("contract_number") && StringUtils.isNotBlank(lRequest.getString("contract_number"))) {
+			if (lRequest.has(WorkflowConstants.DB_CONTRACT_NUMBER) && StringUtils.isNotBlank(lRequest.getString(WorkflowConstants.DB_CONTRACT_NUMBER))) {
 				lResponse.put("requestJson", lRequest);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
@@ -2548,7 +2548,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
 			String lShipmentNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pShipmentNumber),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+					ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 			String lInvoiceDocumentQuery = "select seller_invoice_document_path from shipment where shipment_number= ?";
 			List<String> lInvoiceDocumentQueryParam = new ArrayList<>();
 			lInvoiceDocumentQueryParam.add(lShipmentNumber);
@@ -2585,11 +2585,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 			try {
 				String lEncodedString = EncryptionUtility.doBase64Decode(pShipmentNumber);
 				String lShipmentNumber = AESUtility.doDecrypt(lEncodedString,
-						ConfigReader.getProperty("FMT_SECRET_KEY"));
+						ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 				Shipment lDBShipment = this.getShipmentByNumber(lShipmentNumber);
 				String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
 				String lPdfstorepath = ConfigReader.getProperty("NAS_DISPATCH_SLIP_FILE_PATH");
-				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+				String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 				Date lInvoiceDate = lDBShipment.getInvoiceDate();
 				Calendar lCalendar = new GregorianCalendar();
 				lCalendar.setTime(lInvoiceDate);
@@ -2646,7 +2646,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
 			String lShipmentNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pShipmentNumber),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+					ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 			String lDeliveryProofQuery = "select delivery_proof_document_path from shipment where shipment_number= ?";
 			List<String> lDeliveryProofQueryParam = new ArrayList<>();
 			lDeliveryProofQueryParam.add(lShipmentNumber);
@@ -2952,7 +2952,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			pShipment.setGemInvoiceNo(lGemInvoiceNumber);
 			// add GemInvoiceNo end
 			pShipment.setEncryptedShipmentNumber(EncryptionUtility.doBase64Encode(
-					AESUtility.doEncrypt(String.valueOf(shipmentNumber), ConfigReader.getProperty("FMT_SECRET_KEY"))));
+					AESUtility.doEncrypt(String.valueOf(shipmentNumber), ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY))));
 
 			List<List> lShipmentItems = new ArrayList<>();
 			List lShipmentItem = null;
@@ -3246,7 +3246,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
 			String lShipmentNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pShipmentNumber),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+					ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 			String lInvoiceDocumentQuery = QueryHelper.getQueryByName("select_additional_details_by_shipment_number");
 			List<String> lInvoiceDocumentQueryParam = new ArrayList<>();
 			lInvoiceDocumentQueryParam.add(lShipmentNumber);
@@ -3779,7 +3779,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Entering in getEInvoiceData : " + pInput);
 		}
-		String lSellerEinvoiceDeclaration = ConfigReader.getProperty("sellerEInvoiceDeclaration") + pInput + "&auth_token=" + ConfigReader.getProperty("INFI_AUTH_TOKEN");
+		String lSellerEinvoiceDeclaration = ConfigReader.getProperty("sellerEInvoiceDeclaration") + pInput + "&auth_token=" + ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Inside getEInvoiceData : lSellerEinvoiceDeclaration : " + lSellerEinvoiceDeclaration);
 		}
@@ -3808,7 +3808,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
 			String lShipmentNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pShipmentNumber),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+					ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 			String lEwaybillDocumentQuery = QueryHelper.getQueryByName("select_additional_details_by_shipment_number");
 			List<String> lEwaybillDocumentQueryParam = new ArrayList<>();
 			lEwaybillDocumentQueryParam.add(lShipmentNumber);
@@ -3917,7 +3917,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lDBShipment = this.getShipmentByNumber(pShipmentNumber);
 			JSONObject lRequestJson = new JSONObject();
 			JSONObject lPayloadJson = new JSONObject();
-			lPayloadJson.put("contract_number", lDBShipment.getOrder_number());
+			lPayloadJson.put(WorkflowConstants.DB_CONTRACT_NUMBER, lDBShipment.getOrder_number());
 			lPayloadJson.put("consignee_post_id", lDBShipment.getPost_id());
 			lPayloadJson.put("shipment_id", lDBShipment.getNumber());
 			JSONArray lShipmentItemsJsonArray = new JSONArray();
@@ -3943,8 +3943,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 			}
 			lPayloadJson.put("shipment_items", lShipmentItemsJsonArray);
-			lRequestJson.put("payload", lPayloadJson);
-			lRequestJson.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
+			lRequestJson.put(WorkflowConstants.PAYLOAD, lPayloadJson);
+			lRequestJson.put(WorkflowConstants.AUTH_TOKEN, ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN));
 			if (LOGGER.isDebugEnabled())
 				LOGGER.debug("raisePaymentRequest : lRequestJson : " + lRequestJson.toString());
 
@@ -3957,7 +3957,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					QueryHelper.getQueryByName("insert_ict_payment_release_details"), lQueryParams);
 
 			lPayloadJson.put("workflow_id", lIctWorkflowID);
-			lRequestJson.put("payload", lPayloadJson);
+			lRequestJson.put(WorkflowConstants.PAYLOAD, lPayloadJson);
 
 			if (LOGGER.isDebugEnabled())
 				LOGGER.debug("raisePaymentRequest : lRequestJson :: " + lRequestJson.toString());
@@ -3975,7 +3975,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 						JSONObject lAdditionalDetails = new JSONObject(lDBShipment.getAdditionalDetails());
 						String lPaymentRequestStatus = lAdditionalDetails.optString("payement_request_status", "");
 						if (lPaymentRequestStatus.equalsIgnoreCase("") || (StringUtils.isNotBlank(lPaymentRequestStatus)
-								&& lPaymentRequestStatus.equalsIgnoreCase("rejected"))) {
+								&& lPaymentRequestStatus.equalsIgnoreCase(LiteralConstants.REJECTED))) {
 							lAdditionalDetails.put("payement_request_status", "initiated");
 							lAdditionalDetails.put("ict_workflow_id", lIctWorkflowID);
 							lDBShipment.setAdditionalDetails(lAdditionalDetails.toString());
@@ -4075,9 +4075,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 															if (StringUtils.isNotBlank(lAdditionalDetails
 																	.optString("payement_request_status"))) {
 																if (lPaymentPlanJSON.optString("status")
-																		.equalsIgnoreCase("rejected")) {
+																		.equalsIgnoreCase(LiteralConstants.REJECTED)) {
 																	lAdditionalDetails.put("payement_request_status",
-																			"rejected");
+																			LiteralConstants.REJECTED);
 																	lDBShipment.setAdditionalDetails(
 																			lAdditionalDetails.toString());
 																	lResponse.put(WorkflowConstants.RESPONSE_CODE,
@@ -4150,7 +4150,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		try {
 			Shipment lDBShipment = this.getShipmentByNumber(pShipmentNumber);
 			String lPdfstorepath = ConfigReader.getProperty("NAS_DISPATCH_SLIP_FILE_PATH");
-			String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+			String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 			
 			Date lInvoiceDate = lDBShipment.getInvoiceDate();
 			Calendar lCalendar = new GregorianCalendar();
@@ -4409,7 +4409,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
 			String lShipmentItemNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pShipmentItemId),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+					ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 			String lPVCDocumentQuery = QueryHelper.getQueryByName("select_additional_details_by_shipment_item_id");
 			List<String> lPVCDocumentQueryParam = new ArrayList<>();
 			lPVCDocumentQueryParam.add(lShipmentItemNumber);
@@ -4451,10 +4451,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 				String lInputAuthToken = lJsonObject.getString(LiteralConstants.AUTHTOKEN);
 				String lAuthToken = ConfigReader.getProperty("FMT_PAYMENT_AUTH_TOKEN");
 				if (lAuthToken.compareTo(lInputAuthToken) == 0) {
-					if (lJsonObject.has("payload")) {
-						JSONObject lContractJson = lJsonObject.getJSONObject("payload");
-						if (JSONUtility.isValueBlank(lContractJson, "contract_number")) {
-							String lContractNumber = lContractJson.getString("contract_number");
+					if (lJsonObject.has(WorkflowConstants.PAYLOAD)) {
+						JSONObject lContractJson = lJsonObject.getJSONObject(WorkflowConstants.PAYLOAD);
+						if (JSONUtility.isValueBlank(lContractJson, WorkflowConstants.DB_CONTRACT_NUMBER)) {
+							String lContractNumber = lContractJson.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 							try {
 								IOrderService lOrderService = new OrderServiceImpl();
 								boolean lInvoiceCheck = false;
@@ -4494,9 +4494,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 									}
 
 									JSONObject ldataResponse = new JSONObject();
-									ldataResponse.put("contract_number", lContractNumber);
+									ldataResponse.put(WorkflowConstants.DB_CONTRACT_NUMBER, lContractNumber);
 									ldataResponse.put("is_invoice_generated", lInvoiceCheck);
-									lResponse.put("data", ldataResponse);
+									lResponse.put(LiteralConstants.DATA, ldataResponse);
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								} else {
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -4588,9 +4588,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 			lDriverDetails.put("total", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getDriverFeeTotal(), lTotalBaseCostCurrency));
 			lDriverDetails.put("taxable_amount", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getTaxableAmount(), lTotalBaseCostCurrency));
-			lDriverDetails.put("cgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getCgst(), lTotalBaseCostCurrency));
-			lDriverDetails.put("sgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getSgst(), lTotalBaseCostCurrency));
-			lDriverDetails.put("igst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getIgst(), lTotalBaseCostCurrency));
+			lDriverDetails.put(LiteralConstants.CGST, JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getCgst(), lTotalBaseCostCurrency));
+			lDriverDetails.put(LiteralConstants.SGST, JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getSgst(), lTotalBaseCostCurrency));
+			lDriverDetails.put(LiteralConstants.IGST, JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getIgst(), lTotalBaseCostCurrency));
 			lDriverDetails.put("gst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getGst(), lTotalBaseCostCurrency));
 			lDriverDetails.put("rounding_off", JSONUtility.convertAmountAndCurrencyToJson(BigDecimal.valueOf(pShipmentItem.getUber().getRoundingOff()), lTotalBaseCostCurrency));
 			lDriverDetails.put("tax_rate", pShipmentItem.getUber().getTaxRate());
@@ -4601,9 +4601,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 			lUber.put("tax_rate", lAdditionalDetails.optString("tax_rate"));
 			lUber.put("taxable_amount", lAdditionalDetails.optString("taxable_amount"));
-			lUber.put("cgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getCGST(), lTotalBaseCostCurrency));
-			lUber.put("sgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getB_sgst().add(pShipmentItem.getB_igst()).add(pShipmentItem.getB_utgst()), lTotalBaseCostCurrency));
-			lUber.put("igst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getB_igst(), lTotalBaseCostCurrency));
+			lUber.put(LiteralConstants.CGST, JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getCGST(), lTotalBaseCostCurrency));
+			lUber.put(LiteralConstants.SGST, JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getB_sgst().add(pShipmentItem.getB_igst()).add(pShipmentItem.getB_utgst()), lTotalBaseCostCurrency));
+			lUber.put(LiteralConstants.IGST, JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getB_igst(), lTotalBaseCostCurrency));
 			lUber.put("gst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getTotalGST(), lTotalBaseCostCurrency));
 			lUber.put("rounding_off", lAdditionalDetails.optString("rounding_off"));
 			lUber.put("sac_code", lAdditionalDetails.optString("sac_code"));
@@ -4740,7 +4740,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				JSONArray dataList = new JSONArray();
 				if (CollectionUtils.isNotEmpty(lDataList)) {
 					for (HashMap<String, Object> lData : lDataList) {
-						lIncidentRaised = this.isIncidentRaised(lData.get("contract_number").toString());
+						lIncidentRaised = this.isIncidentRaised(lData.get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
 						if(!lIncidentRaised) {
 						JSONObject data = new JSONObject(lData);
 						dataList.put(data);
@@ -4786,7 +4786,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		for (int i = 0; i < pDataList.length(); i++) {
 			JSONObject lData = pDataList.getJSONObject(i);
 			lFetchContractNumberQuery.append("'");
-			lContractNumber = lData.optString("contract_number");
+			lContractNumber = lData.optString(WorkflowConstants.DB_CONTRACT_NUMBER);
 			lOrderDate = lData.optString("order_date");
 			lOrderDateMap.put(lContractNumber, lOrderDate);
 			lFetchContractNumberQuery.append(lContractNumber);
@@ -4817,17 +4817,17 @@ public class ShipmentServiceImpl implements IShipmentService {
 		if (CollectionUtils.isNotEmpty(lDataList)) {
 			for (HashMap<String, Object> lData : lDataList) {
 				JSONObject data = new JSONObject(lData);
-				if (lOrderDateMap.containsKey(data.optString("contract_number"))) {
+				if (lOrderDateMap.containsKey(data.optString(WorkflowConstants.DB_CONTRACT_NUMBER))) {
 					lFormattedOrderDate = new SimpleDateFormat("dd-MM-yyyy").format(lOrderDateFormat
-							.parse(lOrderDateMap.get(data.optString("contract_number")).replace(".0", "")));
+							.parse(lOrderDateMap.get(data.optString(WorkflowConstants.DB_CONTRACT_NUMBER)).replace(".0", "")));
 					data.put("order_date", lFormattedOrderDate);
 				}
-				if (data.has("contract_number") && data.get("contract_number") != null
-						&& !JSONUtility.isValueBlank(data, "contract_number") && data.has("consignee_arx_id")
+				if (data.has(WorkflowConstants.DB_CONTRACT_NUMBER) && data.get(WorkflowConstants.DB_CONTRACT_NUMBER) != null
+						&& !JSONUtility.isValueBlank(data, WorkflowConstants.DB_CONTRACT_NUMBER) && data.has("consignee_arx_id")
 						&& data.get("consignee_arx_id") != null && !JSONUtility.isValueBlank(data, "consignee_arx_id")
 						&& data.has("orderItemId") && data.get("orderItemId") != null
 						&& !JSONUtility.isValueBlank(data, "orderItemId")) {
-					lIsDataUpdated = this.isOrderUpdated(data.optString("contract_number"),
+					lIsDataUpdated = this.isOrderUpdated(data.optString(WorkflowConstants.DB_CONTRACT_NUMBER),
 							data.optString("consignee_arx_id"), data.optString("orderItemId"));
 				}
 				data.put("isDataUpdated", lIsDataUpdated);
@@ -4849,7 +4849,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		lInputParamas.add(pOrderitemId);
 		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lUpdatedOrderQuery,
 				lInputParamas);
-		if(CollectionUtils.isNotEmpty(lDataList) && lDataList.get(0).get("contract_number").equals(pContractNumber) ) {
+		if(CollectionUtils.isNotEmpty(lDataList) && lDataList.get(0).get(WorkflowConstants.DB_CONTRACT_NUMBER).equals(pContractNumber) ) {
 			lOderUpdated = true;
 		}
 		return lOderUpdated;
@@ -4896,10 +4896,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 					resultData.put("id",
 							EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(
 									data.get("id").toString(),
-									ConfigReader.getProperty("FMT_SECRET_KEY"))));
-					resultData.put("contract_number", data.optString("contract_number"));
+									ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY))));
+					resultData.put(WorkflowConstants.DB_CONTRACT_NUMBER, data.optString(WorkflowConstants.DB_CONTRACT_NUMBER));
 					resultData.put("order_item_id", data.optString("order_item_id"));
-					resultData.put("reason", data.optString("reason"));
+					resultData.put(WorkflowConstants.REASON, data.optString(WorkflowConstants.REASON));
 					String order_details=data.optString("order_details");
 					JSONObject convertJsonObj = new JSONObject(order_details);
 						resultData.put("received_payment_amount", convertJsonObj.optString("received_payment_amount"));
@@ -4939,7 +4939,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		String bulkPaymentOrderPath="";
 		try {
 			final String lBulkPaymentId = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pBulkPaymentId),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+					ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 			final String lBulkPayementDocumentQuery = QueryHelper
 					.getQueryByName("select_bulk_payment_path_by_id");
 			final List<String> lQueryParam = new ArrayList<>();
@@ -4986,9 +4986,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 			JSONObject lOrderDetails = new JSONObject(pOrderDetails);
 			String lQuery = QueryHelper.getQueryByName("insert_bulk_order_update");
 			if(lOrderDetails != null ||  lOrderDetails.length() != 0) {
-				if( lOrderDetails.has("contract_number") && StringUtils.isNotBlank(lOrderDetails.getString("contract_number")) 
-						&& lOrderDetails.getString("contract_number") != JSONObject.NULL) {
-					lQueryParams.add(lOrderDetails.getString("contract_number"));
+				if( lOrderDetails.has(WorkflowConstants.DB_CONTRACT_NUMBER) && StringUtils.isNotBlank(lOrderDetails.getString(WorkflowConstants.DB_CONTRACT_NUMBER)) 
+						&& lOrderDetails.getString(WorkflowConstants.DB_CONTRACT_NUMBER) != JSONObject.NULL) {
+					lQueryParams.add(lOrderDetails.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Contract number not found");
@@ -5037,7 +5037,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lOrderUpdateDetails.put("balance_qty_status", lOrderDetails.optString("balance_qty_status"));
 				lOrderUpdateDetails.put("comments", lOrderDetails.optString("comments"));
 				lQueryParams.add(lOrderUpdateDetails.toString());
-				lQueryParams.add(lOrderDetails.optString("reason"));
+				lQueryParams.add(lOrderDetails.optString(WorkflowConstants.REASON));
 				int lAddedRow = lMDataAccessObject.executeUpdate(lQuery, lQueryParams);
 				if (lAddedRow == 1) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -5119,13 +5119,13 @@ public class ShipmentServiceImpl implements IShipmentService {
 			if (StringUtils.isNotEmpty(listResult)) {
 				for (HashMap<String, Object> lResultRow : listResult) {
 					JSONObject lData = new JSONObject();
-					lIncidentRaised = this.isIncidentRaised(lResultRow.get("contract_number").toString());
+					lIncidentRaised = this.isIncidentRaised(lResultRow.get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
 					if (!lIncidentRaised) {
 
 						lFormattedOrderDate = new SimpleDateFormat("dd-MM-yyyy").format(
 								lOrderDateFormat.parse(lResultRow.get("createOn").toString().replace(".0", "")));
 
-						lData.put("contractNumber", lResultRow.get("contract_number"));
+						lData.put("contractNumber", lResultRow.get(WorkflowConstants.DB_CONTRACT_NUMBER));
 						lData.put("shipmentNumber", lResultRow.get("shipment_number"));
 						lData.put("consigneeArxId", lResultRow.get("consignee_arx_id"));
 						lData.put("consigneeName", lResultRow.get("consignee_name"));
@@ -5137,14 +5137,14 @@ public class ShipmentServiceImpl implements IShipmentService {
 						lData.put("gemInvoiceNo", lResultRow.get("gemInvoiceNo"));
 						lData.put("cracDate", lResultRow.get("crac_date"));
 						lData.put("cracQty", lResultRow.get("crac_qty"));
-						if (lResultRow.containsKey("contract_number") && lResultRow.get("contract_number") != null
-								&& !lResultRow.get("contract_number").toString().isEmpty()
+						if (lResultRow.containsKey(WorkflowConstants.DB_CONTRACT_NUMBER) && lResultRow.get(WorkflowConstants.DB_CONTRACT_NUMBER) != null
+								&& !lResultRow.get(WorkflowConstants.DB_CONTRACT_NUMBER).toString().isEmpty()
 								&& lResultRow.containsKey("consignee_arx_id")
 								&& lResultRow.get("consignee_arx_id") != null
 								&& !lResultRow.get("consignee_arx_id").toString().isEmpty()
 								&& lResultRow.containsKey("id") && lResultRow.get("id") != null
 								&& !lResultRow.get("id").toString().isEmpty()) {
-							lIsDataUpdated = this.isOrderUpdated(lResultRow.get("contract_number").toString(),
+							lIsDataUpdated = this.isOrderUpdated(lResultRow.get(WorkflowConstants.DB_CONTRACT_NUMBER).toString(),
 									lResultRow.get("consignee_arx_id").toString(), lResultRow.get("id").toString());
 						}
 						lData.put("isDataUpdated", lIsDataUpdated);
@@ -5172,8 +5172,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 			JSONObject lJsonObject = new JSONObject(pRequest);
 			String lAuthToken = ConfigReader.getProperty("FMT_PAYMENT_AUTH_TOKEN");
 			if (lJsonObject.has(LiteralConstants.AUTH_TOKEN) && lAuthToken.compareTo(lJsonObject.getString(LiteralConstants.AUTH_TOKEN)) == 0) {
-				if (lJsonObject.has("payload")) {
-					String payload = lJsonObject.getString("payload");
+				if (lJsonObject.has(WorkflowConstants.PAYLOAD)) {
+					String payload = lJsonObject.getString(WorkflowConstants.PAYLOAD);
 					JSONObject lJsonRequest = new JSONObject(payload);
 					String pGemInvoiceNo = lJsonRequest.optString("gem_invoice_number");
 					String pPaymentStatus = lJsonRequest.optString(LiteralConstants.PAYMENT_STATUS);

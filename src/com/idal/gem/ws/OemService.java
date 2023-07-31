@@ -21,6 +21,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOemService;
@@ -143,7 +144,7 @@ public class OemService {
 					String lStrOemSubscriptionDetails = StringUtils.convertEntityToJson(lOemSubscriptionDetails,
 							OemSubscriptionDetails.class);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("data", lStrOemSubscriptionDetails);
+					lResponse.put(LiteralConstants.DATA, lStrOemSubscriptionDetails);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "oem_subscription_details_id not found");
@@ -194,7 +195,7 @@ public class OemService {
 		if (pOemSubscriptionDetails != null) {
 			IOemService lIOemService = new OemServiceImpl();
 			JSONObject lJsonObject = new JSONObject(pOemSubscriptionDetails);
-			String lArxSellerId = lJsonObject.getString("arx_seller_id");
+			String lArxSellerId = lJsonObject.getString(LiteralConstants.ARX_SELLER_ID);
 			if (StringUtils.isNotBlank(lArxSellerId)) {
 				lResponse = lIOemService.getOemSubscriptionDetailsByArxId(lArxSellerId);
 			} else {

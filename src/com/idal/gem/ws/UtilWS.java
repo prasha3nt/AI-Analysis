@@ -23,6 +23,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.service.UtilityWsImpl;
@@ -82,7 +83,7 @@ public class UtilWS {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				logger.fatal("JSONException : ", e1);
+				logger.fatal(LiteralConstants.JSON_EXCEPTION, e1);
 			}
 		} catch (SystemException e) {
 			logger.fatal("SystemException : ", e);
@@ -90,7 +91,7 @@ public class UtilWS {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				logger.fatal("JSONException : ", e1);
+				logger.fatal(LiteralConstants.JSON_EXCEPTION, e1);
 			}
 		}
 
@@ -116,7 +117,7 @@ public class UtilWS {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				logger.fatal("JSONException : ", e1);
+				logger.fatal(LiteralConstants.JSON_EXCEPTION, e1);
 			}
 		} catch (SystemException e) {
 			logger.fatal("SystemException : ", e);
@@ -124,7 +125,7 @@ public class UtilWS {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				logger.fatal("JSONException : ", e1);
+				logger.fatal(LiteralConstants.JSON_EXCEPTION, e1);
 			}
 		}
 
@@ -182,7 +183,7 @@ public class UtilWS {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Unable to get the data");
 			} catch (JSONException j) {
-				logger.fatal("JSONException : ", j);
+				logger.fatal(LiteralConstants.JSON_EXCEPTION, j);
 			}
 		}
 
@@ -258,9 +259,9 @@ public class UtilWS {
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject inputJson = new JSONObject(pInputDetails);
-			if (inputJson != null && inputJson.has("auth_token")
-					&& StringUtils.isNotBlank(inputJson.getString("auth_token"))
-					&& inputJson.getString("auth_token").equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
+			if (inputJson != null && inputJson.has(WorkflowConstants.AUTH_TOKEN)
+					&& StringUtils.isNotBlank(inputJson.getString(WorkflowConstants.AUTH_TOKEN))
+					&& inputJson.getString(WorkflowConstants.AUTH_TOKEN).equalsIgnoreCase(ConfigReader.getProperty(LiteralConstants.FMT_AUTH_TOKEN))) {
 				IUtlityWS iUtlityWS = new UtilityWsImpl();
 				lResponse = iUtlityWS.updateApprovedFlagByStartup(inputJson);
 			} else {
@@ -429,13 +430,13 @@ public class UtilWS {
 	@GET
 	@Path("/getEncryptedValue/{id}")
 	public String getEncryptedValue(@PathParam("id") String id) throws Exception {
-		return EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(id, ConfigReader.getProperty("FMT_SECRET_KEY")));
+		return EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(id, ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY)));
 	}
 	
 	@GET
 	@Path("/getDecryptedValue/{id}")
 	public String getDecryptedValue(@PathParam("id") String pEncryptedVaue) throws Exception {
-		String decString = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pEncryptedVaue),ConfigReader.getProperty("FMT_SECRET_KEY")); 
+		String decString = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pEncryptedVaue),ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY)); 
 		return decString;
 	}
 	

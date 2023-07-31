@@ -114,12 +114,12 @@ public class VerifyEsignStatus extends HttpServlet{
 						lDataParams.add(lRequestId);
 						final List<HashMap<String, Object>> lResultList = lDataAccessObj.fetchValues(lShipmentQuery,
 								lDataParams);
-						if (!lResultList.isEmpty() && lResultList.get(0).get("contract_number") != null
-								&& lResultList.get(0).get("contract_number") != ""
+						if (!lResultList.isEmpty() && lResultList.get(0).get(WorkflowConstants.DB_CONTRACT_NUMBER) != null
+								&& lResultList.get(0).get(WorkflowConstants.DB_CONTRACT_NUMBER) != ""
 								&& lResultList.get(0).get("gemInvoiceNo") != null
 								&& lResultList.get(0).get("gemInvoiceNo") != "") {
 							MailNotificationUtility.notifySellerForInvoiceVerification(
-									(String) lResultList.get(0).get("contract_number"),
+									(String) lResultList.get(0).get(WorkflowConstants.DB_CONTRACT_NUMBER),
 									(String) lResultList.get(0).get("gemInvoiceNo"), lResponseCode);
 						}
 						// GEMFMT-1985 ends

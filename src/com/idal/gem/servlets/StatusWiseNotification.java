@@ -24,10 +24,12 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.tools.MessageConstants;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.TransactionManager;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -50,7 +52,7 @@ public class StatusWiseNotification extends HttpServlet {
 		String fetch = "getAll";
 		if (request.getParameter("fetch") != null &&  !request.getParameter("fetch").equals(""))
 			fetch = request.getParameter("fetch");
-		String status = "NEW";
+		String status = WorkflowConstants.NEW;
 		if (request.getParameter("status") != null &&  !request.getParameter("status").equals(""))
 			status = request.getParameter("status");
 		PrintWriter out = response.getWriter();
@@ -91,15 +93,15 @@ public class StatusWiseNotification extends HttpServlet {
 			if (CollectionUtils.isNotEmpty(queryResult)) {
 				for (HashMap<String, Object> notificationMap : queryResult) {
 					sb.append("<tr>");
-					sb.append("<td class='max-width-shipmentNumber'>" + notificationMap.get("shipment_number") + "</td>");
-					sb.append("<td class='max-width-url'>" + notificationMap.get("url") + "</td>");
-					sb.append("<td class='max-width-input'>" + notificationMap.get("input") + "</td>");
-					sb.append("<td class='max-width-input'>" + notificationMap.get("output") + "</td>");
-					sb.append("<td>" + notificationMap.get("status") + "</td>");
+					sb.append("<td class='max-width-shipmentNumber'>" + notificationMap.get("shipment_number") + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td class='max-width-url'>" + notificationMap.get("url") + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td class='max-width-input'>" + notificationMap.get("input") + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td class='max-width-input'>" + notificationMap.get("output") + LiteralConstants.TD_CLOSING_TAG);
+					sb.append("<td>" + notificationMap.get("status") + LiteralConstants.TD_CLOSING_TAG);
 					sb.append("<td><a href='#' title='Edit' onclick=\"return editNotification('"+notificationMap.get("shipment_number")+"','"+notificationMap.get("action")+"')\"><i class='fa fa-edit'></i></a>"
 							+ " | "
 							+ "<a href='#' title='Delete' onclick=\"return showDeleteModal('"+notificationMap.get("shipment_number")+"##"+notificationMap.get("action")+"')\"><i class='fa fa-trash'></i></a>"
-							+ "</td>");
+							+ LiteralConstants.TD_CLOSING_TAG);
 					sb.append("</tr>");
 				}
 			} else {

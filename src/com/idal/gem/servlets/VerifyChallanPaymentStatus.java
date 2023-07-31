@@ -32,6 +32,8 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.ChallanMaster;
 import com.idal.gem.interfaces.IEpbgService;
 import com.idal.gem.interfaces.IOrderService;
@@ -97,7 +99,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 		lSelectQuery.append("WHERE (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ? ) ");
 		lSelectQuery.append("AND (PAYMENT_STATUS <> ? OR PAYMENT_STATUS IS NULL) AND REQUEST_DATE <= now() - INTERVAL 10 MINUTE");
 		List<String> lQueryParam = new ArrayList<String>();
-		lQueryParam.add("Pending");
+		lQueryParam.add(LiteralConstants.PENDING);
 		lQueryParam.add("Success");
 		lQueryParam.add("New");
 		lQueryParam.add("Paid");
@@ -148,7 +150,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 								.getDateFromString(lDataList.get(i).get("REQUEST_DATE").toString(), "yyyy-MM-dd HH:mm:ss").toInstant()
 								.atZone(ZoneId.systemDefault()).toLocalDate();
 
-						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
+						if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.PENDING) || lPaymentStatus.equalsIgnoreCase("New")) {
 							lBankTransactionId = "";
 						} else {
 							lChallanNumber = "";
@@ -184,15 +186,15 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 						lJsonData.put("client_id", lClientId);
 						lJsonData.put("bank_transaction_id", lBankTransactionId);
 						lJsonData.put("order_id", lChallanNumber);
-						lJsonData.put("transaction_date", lStrTransactionDate);
+						lJsonData.put(LiteralConstants.TRANSACTION_DATE, lStrTransactionDate);
 
 						lJsonData.put("payment_id", lPaymentId);
 						lJsonData.put("request_date", lRequestDate);
 						lJsonData.put("bill_number", lBillNumber);
-						lJsonData.put("amount", lTransactionCharge.toPlainString());
+						lJsonData.put(LiteralConstants.AMOUNT, lTransactionCharge.toPlainString());
 						lJsonData.put("authentication", lAuthenticationToken);
 
-						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
+						if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.PENDING) || lPaymentStatus.equalsIgnoreCase("New")) {
 							lJsonData.put("transaction_type", "double_verification");
 						} else {
 							lJsonData.put("transaction_type", "status");
@@ -207,7 +209,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 						if (logger.isDebugEnabled())
 							logger.debug("Payment Status response2" + lPaymentResponse);
 
-						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
+						if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.PENDING) || lPaymentStatus.equalsIgnoreCase("New")) {
 							this.processPaymentDVerification(lPaymentResponse, lPaymentId, lChallanNumber, lJsonData,
 									lPaymentStatus);
 						} else {
@@ -242,9 +244,9 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 			JSONObject lJsonResponse = new JSONObject(pResponse);
 			String lGemReceiptNumber = "";
 			lTransactionManager.begin();
-			if (lJsonResponse.has("response_code") && lJsonResponse.has("response_status")) {
-				if (lJsonResponse.getString("response_code").equalsIgnoreCase("401")
-						&& lJsonResponse.getString("response_status").equalsIgnoreCase("Error")) {
+			if (lJsonResponse.has(LiteralConstants.RESPONSE_CODE) && lJsonResponse.has(LiteralConstants.RESPONSE_STATUS)) {
+				if (lJsonResponse.getString(LiteralConstants.RESPONSE_CODE).equalsIgnoreCase("401")
+						&& lJsonResponse.getString(LiteralConstants.RESPONSE_STATUS).equalsIgnoreCase("Error")) {
 					this.updatePaymentDoubleVerificationStatus("", pRequest, lJsonResponse, "Failure", pPaymentId,
 							lGemReceiptNumber);
 					IEpbgService lIEpbgService = new EpbgServiceImpl();
@@ -263,7 +265,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 				lMailDetailJson.put("challan_number", lOrderId);
 				lMailDetailJson.put("reference_number", lBankReferenceId);
 				lMailDetailJson.put("gem_reference_number", lBillNumber);
-				lMailDetailJson.put("payment_date", pRequest.getString("transaction_date"));
+				lMailDetailJson.put("payment_date", pRequest.getString(LiteralConstants.TRANSACTION_DATE));
 				lMailDetailJson.put("amount_in_inr", lAmount);
 
 				if (this.checkAuthenticationToken(lJsonResponse)) {
@@ -281,7 +283,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 
 						lChallanMaster.setPaymentId(pPaymentId);
 						lChallanMaster.setTransactionCharge(new BigDecimal(lAmount));
-						lChallanMaster.setWfAction("paymentSuccessful");
+						lChallanMaster.setWfAction(WfActionConstants.paymentSuccessful);
 						lChallanMaster.setChallanStatus(WorkflowConstants.GEM_CHALLAN_STATUS_CHALLAN_PAID);
 						lIEpbgService.updateChallanPaymentStatusByChallan(lChallanMaster);
 						lIEpbgService.insertChallanEinvoiceData(lChallanMaster);
@@ -298,7 +300,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 
 						MailNotificationUtility.epbgChallanPaymentStatusNotification(lMailDetailJson, lOrderStatus,
 								"EPBG-Challan-Payment");
-					} else if (lOrderStatus.equalsIgnoreCase("Pending")) {
+					} else if (lOrderStatus.equalsIgnoreCase(LiteralConstants.PENDING)) {
 						if (oldStatus.equalsIgnoreCase("New")) {
 							lChallanMaster.setPaymentId(pPaymentId);
 							lChallanMaster.setTransactionCharge(new BigDecimal(lAmount));

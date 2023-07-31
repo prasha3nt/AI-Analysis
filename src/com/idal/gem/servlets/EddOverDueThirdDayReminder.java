@@ -21,6 +21,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
@@ -67,7 +68,7 @@ public class EddOverDueThirdDayReminder extends HttpServlet {
 				int date_diff = Integer.parseInt(lQueryResultItem.get("date_diffarnce").toString());
 				if(date_diff % 3 == 0)
 				{
-					Order lDbOrder = lIOrderService.getOrder(lQueryResultItem.get("contract_number").toString());
+					Order lDbOrder = lIOrderService.getOrder(lQueryResultItem.get(LiteralConstants.CONTRACT_NUMBER).toString());
 					if (lDbOrder.getWfStage() != null && lDbOrder.getWfStage().equals("OrderAccepted")) {
 						MailNotificationUtility.everyThirdDayOfDueEDDMail(lDbOrder);
 						LOGGER.debug("EddOverDueThirdDayReminder mail successfully sent for: " + lDbOrder.getContract().getNumber());

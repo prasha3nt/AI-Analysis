@@ -26,6 +26,8 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
@@ -107,7 +109,7 @@ public class OrderAutoAccepted extends HttpServlet {
 					logger.debug("No Of Auto accepted Orders : " + lDataList.size());
 				for (int i = 0; i < lDataList.size(); i++) {
 					lOrder = new Order();
-					lOrder.setNumber(lDataList.get(i).get("contract_number").toString());
+					lOrder.setNumber(lDataList.get(i).get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
 					lOrder.setAcceptanceDate((new Date()));
 					lOrder.setIsEsignDone("O");
 					lOrder.setReason("Auto Accepted by system after " + lOrderExpireDurationAfterSpecificDate + " of non-acceptance");

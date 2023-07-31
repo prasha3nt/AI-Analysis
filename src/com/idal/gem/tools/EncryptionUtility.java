@@ -24,6 +24,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 
 /**
@@ -68,9 +69,9 @@ public class EncryptionUtility {
 		SystemException systemExceptionObj = new SystemException("200", "");
 		// set as sequence
 		String paymentType = "PAYMENT_MODE";
-		String requestType = "REQUEST_TYPE";
-		String clientId = "CLIENT_ID";
-		String timeStamp = "TIMESTAMP";
+		String requestType = LiteralConstants.REQUEST_TYPE;
+		String clientId = LiteralConstants.CLIENT_ID;
+		String timeStamp = LiteralConstants.TIMESTAMP;
 		String userId = "USER_ID";
 		String gemUid = "GEM_UID";
 		String pChecksum = "9871a0a1f6402120a09adbe9ca80950942cd3da7179f2858f6ece0ba4c533cb6";
@@ -154,7 +155,7 @@ public class EncryptionUtility {
 			message = message.replace("&#X28;", " ");
 			message = message.replace("&#039;", " ");
 			message = message.replace("&amp;", " ");
-			message = message.replace("&", "and");
+			message = message.replace("&", LiteralConstants.AND);
 			message = message.replace("(", " ");
 			message = message.replace(")", "");
 			message = message.replace(".", "");
@@ -190,7 +191,7 @@ public class EncryptionUtility {
 		String lEncodedString = null;
 		try {
 			if (StringUtils.isNotBlank(pStringToEncode)) {
-				lEncodedString = new String(Base64.getEncoder().encode(pStringToEncode.getBytes("UTF8")));
+				lEncodedString = new String(Base64.getEncoder().encode(pStringToEncode.getBytes(LiteralConstants.UTF8)));
 			}
 		} catch (UnsupportedEncodingException e) {
 			logger.fatal("Exception in doBase64Encode : ", e);
@@ -202,7 +203,7 @@ public class EncryptionUtility {
 		String lDecodedString = null;
 		try {
 			if (StringUtils.isNotBlank(pStringToDecode)) {
-				lDecodedString = new String(Base64.getDecoder().decode(pStringToDecode.getBytes("UTF8")));
+				lDecodedString = new String(Base64.getDecoder().decode(pStringToDecode.getBytes(LiteralConstants.UTF8)));
 			}
 		} catch (UnsupportedEncodingException e) {
 			logger.fatal("Exception in doBase64Decode : ", e);

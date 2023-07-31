@@ -86,25 +86,25 @@ public class FullfillmentInProgress implements IWorkflowEvent {
 		JSONObject inputJSON = new JSONObject();
 		try {
 			JSONObject payload = new JSONObject();
-			payload.put("contract_number", contractNumber);
-			payload.put("cancellation_response", LiteralConstants.REJECTED);
-			payload.put("reason", reason);
+			payload.put(WorkflowConstants.DB_CONTRACT_NUMBER, contractNumber);
+			payload.put(LiteralConstants.CANCELLATION_RESPONSE, LiteralConstants.REJECTED);
+			payload.put(WorkflowConstants.REASON, reason);
 			if(!StringUtils.isEmpty(sellerRemark)) {
 				payload.put("rejection_remarks", sellerRemark);
 			}
-			inputJSON.put("payload", payload);
-			inputJSON.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
+			inputJSON.put(WorkflowConstants.PAYLOAD, payload);
+			inputJSON.put(WorkflowConstants.AUTH_TOKEN, ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN));
 
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			String url = ConfigReader.getProperty("infi_url_seller_response_on_order_cancellation");
 
-			String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+			String queryInsertOrderNotification = QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION);
 			List<String> queryParams = new ArrayList<String>();
-			queryParams.add(inputJSON.getJSONObject("payload").getString("contract_number"));
+			queryParams.add(inputJSON.getJSONObject(WorkflowConstants.PAYLOAD).getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 			queryParams.add(url);
 			queryParams.add(inputJSON.toString());
 			queryParams.add("");
-			queryParams.add("NEW");
+			queryParams.add(WorkflowConstants.NEW);
 			queryParams.add("SellerResponseOnPartialCancellation");
 
 			int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams);

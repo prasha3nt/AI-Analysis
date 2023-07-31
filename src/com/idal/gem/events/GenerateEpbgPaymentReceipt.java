@@ -23,6 +23,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.ChallanMaster;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
@@ -65,9 +67,8 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(lPaymentId);
-				List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
-						lQueryParam);
-				String lChallanNumber = lPercentageQueryResult.get(0).get("challan_number").toString();
+				List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery, lQueryParam);
+				String lChallanNumber = lPercentageQueryResult.get(0).get(LiteralConstants.CHALLAN_NUMBER).toString();
 				String lGemChallanNumberQuery = "select gem_challan_number from ot_challan_master where challan_number = ?";
 				List<String> lGemChallanNumberQueryParam = new ArrayList<>();
 				lGemChallanNumberQueryParam.add(lChallanNumber);
@@ -98,20 +99,15 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 					String lQRCodeFilePathString = null;
 					String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
 					String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-					/*
-					 * Calendar calendar = new GregorianCalendar();
-					 * calendar.setTime(pShipment.getInvoiceDate());
-					 */
 					int lYear = Calendar.getInstance().get(Calendar.YEAR);
-					// String year = String.valueOf(calendar.get(Calendar.YEAR));
 					String lQRCodeFileStoragePath = basePath + lYear + lPdfstorepath;
 					String lQRCodeFileName = lPaymentId;
-					String lQRCodeFileType = "png";
+					String lQRCodeFileType = LiteralConstants.FILE_TYPE_PNG;
 					StringBuilder lQRCodeFilePath = new StringBuilder();
 					lQRCodeFilePath.append(lQRCodeFileStoragePath);
 					lQRCodeFilePath.append(lYear);
 					lQRCodeFilePath.append(File.separator);
-					lQRCodeFilePath.append("einvoice");
+					lQRCodeFilePath.append(LiteralConstants.EINVOICE);
 					lQRCodeFilePath.append(File.separator);
 					lQRCodeFilePath.append(lQRCodeFileName);
 					lQRCodeFilePath.append(File.separator);
@@ -126,16 +122,16 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 					QRCodeUtility.createQRImage(lQRCodeFile, lQrCode, 250, lQRCodeFileType);
 					// QRCode end
 					// add QRCode in invoiceTemplate JSON
-					invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
+					invoiceTemplateJson.put(LiteralConstants.QR_CODE_PATH, lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
 				}
 
-				String lTransactionDate = lPercentageQueryResult.get(0).get("transaction_date").toString();
-				String lGemReceiptNumber = lPercentageQueryResult.get(0).get("invoice_number").toString();
-				String lStrSellerAddress = lPercentageQueryResult.get(0).get("seller_address").toString();
-				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
+				String lTransactionDate = lPercentageQueryResult.get(0).get(LiteralConstants.TRANSACTION_DATE).toString();
+				String lGemReceiptNumber = lPercentageQueryResult.get(0).get(LiteralConstants.INVOICE_NUMBER).toString();
+				String lStrSellerAddress = lPercentageQueryResult.get(0).get(LiteralConstants.SELLER_ADDRESS).toString();
+				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 				Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
-				String lInvoiceTemplatePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_TEMPLATE_PATH");
-				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+				String lInvoiceTemplatePath = ConfigReader.getProperty(LiteralConstants.PAYMENT_CHARGE_INVOICE_TEMPLATE_PATH);
+				String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH);
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lDateTransactionDate);
@@ -145,7 +141,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 						+ StringUtils.getDirectoryStructureByDate(lDateTransactionDate);
 				BigDecimal lHundread = new BigDecimal(100);
 				BigDecimal lPercentageCharge = new BigDecimal(
-						lPercentageQueryResult.get(0).get("percentage_charge").toString()).multiply(lHundread)
+						lPercentageQueryResult.get(0).get(LiteralConstants.PERCENTAGE_CHARGE_1).toString()).multiply(lHundread)
 								.setScale(2);
 				BigDecimal lPercentageCGST = new BigDecimal(
 						lPercentageQueryResult.get(0).get("percentage_cgst").toString()).multiply(lHundread)
@@ -160,20 +156,20 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 						lPercentageQueryResult.get(0).get("percentage_cess").toString()).multiply(lHundread)
 								.setScale(2);
 				BigDecimal lTransactionCharge = new BigDecimal(
-						lPercentageQueryResult.get(0).get("amount_without_tax").toString());
-				BigDecimal lCGST = new BigDecimal(lPercentageQueryResult.get(0).get("cgst").toString()).setScale(2,
+						lPercentageQueryResult.get(0).get(LiteralConstants.AMOUNT_WITHOUT_TAX).toString());
+				BigDecimal lCGST = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.CGST).toString()).setScale(2,
 						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lSGST = new BigDecimal(lPercentageQueryResult.get(0).get("sgst").toString()).setScale(2,
+				BigDecimal lSGST = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.SGST).toString()).setScale(2,
 						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lIGST = new BigDecimal(lPercentageQueryResult.get(0).get("igst").toString()).setScale(2,
+				BigDecimal lIGST = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.IGST).toString()).setScale(2,
 						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lCESS = new BigDecimal(lPercentageQueryResult.get(0).get("cess").toString()).setScale(2,
+				BigDecimal lCESS = new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.CESS).toString()).setScale(2,
 						BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lNetTransactionCharge = new BigDecimal(
-						lPercentageQueryResult.get(0).get("amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lTdsAmount = lPercentageQueryResult.get(0).get("tds_amount") == null
+						lPercentageQueryResult.get(0).get(LiteralConstants.AMOUNT).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lTdsAmount = lPercentageQueryResult.get(0).get(LiteralConstants.TDS_AMOUNT_1) == null
 						? new BigDecimal(WorkflowConstants.GEM_ZERO)
-						: new BigDecimal(lPercentageQueryResult.get(0).get("tds_amount").toString());
+						: new BigDecimal(lPercentageQueryResult.get(0).get(LiteralConstants.TDS_AMOUNT_1).toString());
 				lTdsAmount = lTdsAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lGrandTotal = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST);
 
@@ -216,7 +212,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("oemSubscriptionDetailsId", "");
 				invoiceTemplateJson.put("orderTotalValue", lChallanMaster.getChallanAmount().toString());
 				invoiceTemplateJson.put("invoiceDate", lTransactionDate);
-				invoiceTemplateJson.put("billingAddress", billingAddress);
+				invoiceTemplateJson.put(WorkflowConstants.BILLING_ADDRESS, billingAddress);
 				invoiceTemplateJson.put("amountWithoutTax", lTransactionCharge);
 				invoiceTemplateJson.put("percentageCharge", lPercentageCharge);
 				invoiceTemplateJson.put("percentageCGST", lPercentageCGST);
@@ -227,7 +223,7 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("IGST", lIGST);
 				invoiceTemplateJson.put("SGST", lSGST);
 				invoiceTemplateJson.put("CESS", lCESS);
-				invoiceTemplateJson.put("totalAmount", lNetTransactionCharge);
+				invoiceTemplateJson.put(LiteralConstants.TOTAL_AMOUNT, lNetTransactionCharge);
 				invoiceTemplateJson.put("isNewPaymentStructure", "N");
 				invoiceTemplateJson.put("isTcApplicable", "Y");
 				invoiceTemplateJson.put("isAmcApplicable", "N");

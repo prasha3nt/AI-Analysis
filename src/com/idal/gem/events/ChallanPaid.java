@@ -16,6 +16,7 @@ import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ChallanMaster;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
@@ -57,8 +58,8 @@ public class ChallanPaid implements IWorkflowEvent {
 						.fetchValues(lLedgerRollupSelectQuery.toString(), lSelectInputParam);
 				if (StringUtils.isNotEmpty(lDataList)) {
 					HashMap<String, Object> lDataMap = lDataList.get(0);
-					BigDecimal lNetDebitAmount = new BigDecimal(lDataMap.get("net_debit_amount").toString());
-					BigDecimal lEpbgExaustedLimit = new BigDecimal(lDataMap.get("epbg_exausted_limit").toString());
+					BigDecimal lNetDebitAmount = new BigDecimal(lDataMap.get(LiteralConstants.NET_DEBIT_AMOUNT).toString());
+					BigDecimal lEpbgExaustedLimit = new BigDecimal(lDataMap.get(LiteralConstants.EPBG_EXAUSTED_LIMIT).toString());
 					BigDecimal lChallanAmount = lChallanMaster.getChallanAmount();
 					BigDecimal lUpdatedNetDebitAmount = lNetDebitAmount.add(lChallanAmount).setScale(2,
 							BigDecimal.ROUND_HALF_EVEN);

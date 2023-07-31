@@ -23,6 +23,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
@@ -66,7 +67,7 @@ public class EddOverDueReminder extends HttpServlet {
 			if(CollectionUtils.isNotEmpty(queryResult)) {
 				for (HashMap<String, Object> eddOverDueReminderMap : queryResult) {
 					IOrderService iOrderService = new OrderServiceImpl();
-					Order lDbOrder = iOrderService.getOrder(eddOverDueReminderMap.get("contract_number").toString());
+					Order lDbOrder = iOrderService.getOrder(eddOverDueReminderMap.get(LiteralConstants.CONTRACT_NUMBER).toString());
 					if (lDbOrder.getWfStage() != null && lDbOrder.getWfStage().equals("OrderAccepted")) {
 						MailNotificationUtility.overDueEDDMail(lDbOrder);
 						LOGGER.debug("EddOverDueReminder mail successfully sent for: " + lDbOrder.getContract().getNumber());

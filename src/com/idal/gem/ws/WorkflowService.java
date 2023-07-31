@@ -20,6 +20,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.google.gson.Gson;
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.entities.WorkflowConfig;
 import com.idal.gem.entities.WorkflowEvent;
@@ -84,7 +86,7 @@ public class WorkflowService {
 			rs = pstmt.executeQuery();
 			while (rs.next()) {
 				String lKey = rs.getString("key");
-				String lValue = rs.getString("value");
+				String lValue = rs.getString(WorkflowConstants.VALUE);
 				logger.debug(lKey + " == " + lValue);
 				lDBProperty.put(lKey, lValue);
 			}
@@ -167,8 +169,8 @@ public class WorkflowService {
 			// New Case
 			if (pWFEntity.getWfStage().equals("") && pWFEntity.getWfStatus().equals("")) {
 				if (pWFEntity.getProject().equals(WorkflowConstants.GEM_ORDER_PROCESS)) {
-					pWFEntity.setWfStage("OrderPlaced");
-					pWFEntity.setWfStatus("OrderPlaced");
+					pWFEntity.setWfStage(WfStageConstants.ORDER_PLACED);
+					pWFEntity.setWfStatus(WfStageConstants.ORDER_PLACED);
 				} else if (pWFEntity.getProject().equals(WorkflowConstants.GEM_SHIPMENT_PROCESS)) {
 					pWFEntity.setWfStage("ShipmentDispatched");
 					pWFEntity.setWfStatus("ShipmentDispatched");
@@ -229,7 +231,6 @@ public class WorkflowService {
 					pWFEntity.setWfStatus(lWorkflowConfig.getFalseStatus());
 				}
 			}
-			// execution of exit beans;
 			if (lWorkflowConfig.getExitBean() != null) {
 				WorkflowEvent[] lExitBeanArray = lWorkflowConfig.getExitBean();
 				for (WorkflowEvent lBean : lExitBeanArray) {
@@ -257,7 +258,6 @@ public class WorkflowService {
 			WorkflowConfig lNextWorkflowConfig = this.getWorkflowConfig(lNextWPK);
 			pWFEntity.setStageCaption(lNextWorkflowConfig.getStageCaption());
 			pWFEntity.setStatusCaption(lNextWorkflowConfig.getStatusCaption());
-			// execution of exit beans ;
 			if (lNextWorkflowConfig.getEntryBean() != null) {
 				WorkflowEvent[] lEntryBeanArray = lNextWorkflowConfig.getEntryBean();
 				for (WorkflowEvent lBean : lEntryBeanArray) {
@@ -277,13 +277,13 @@ public class WorkflowService {
 				}
 			}
 		} catch (ClassCastException cce) {
-			logger.fatal("Error in rounting " + cce.getMessage());
+			logger.fatal(LiteralConstants.ERROR_IN_ROUTING + cce.getMessage());
 			throw new SystemException("104", cce);
 		} catch (SystemException se) {
-			logger.fatal("Error in rounting " + se.getMessage());
+			logger.fatal(LiteralConstants.ERROR_IN_ROUTING + se.getMessage());
 			throw se;
 		} catch (Exception ex) {
-			logger.fatal("Error in rounting " + ex.getMessage());
+			logger.fatal(LiteralConstants.ERROR_IN_ROUTING + ex.getMessage());
 			throw new SystemException("100", ex);
 		}
 		if (logger.isDebugEnabled()) {
@@ -306,7 +306,7 @@ public class WorkflowService {
 			lResultSet = lPreparedStatement.executeQuery();
 			while (lResultSet.next()) {
 				String lQueryId = lResultSet.getString("query_id");
-				String lAuthToken = lResultSet.getString("auth_token");
+				String lAuthToken = lResultSet.getString(LiteralConstants.AUTH_TOKEN);
 				String lQuery = lResultSet.getString("query");
 				String lQueryParams = lResultSet.getString("query_params") != null ? lResultSet.getString("query_params") : "";
 				String lExtraParams = lResultSet.getString("extra_params") != null ? lResultSet.getString("extra_params") : "";

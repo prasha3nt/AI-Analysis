@@ -18,11 +18,13 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ProRata;
 import com.idal.gem.entities.ServiceBillingCycle;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.StringUtils;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -44,8 +46,8 @@ public class ServiceInvoiceCreation {
 
 		JSONObject payload = new JSONObject();
 		try {
-			String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
-			payload.put("contract_number", pBillingCycle.getContract_number());
+			String infiAuthToken = ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN);
+			payload.put(WorkflowConstants.DB_CONTRACT_NUMBER, pBillingCycle.getContract_number());
 			payload.put("consignee_post_id", pBillingCycle.getConsignee_post_id());
 
 			JSONObject dispatchDetails = new JSONObject();
@@ -73,12 +75,12 @@ public class ServiceInvoiceCreation {
 			amount.put("currency", pBillingCycle.getPro_rata().getCurrency());
 			invoice.put("billing_start_date", StringUtils.getDateAsString(pBillingCycle.getBilling_cycle_start_date()));
 			invoice.put("billing_end_date", StringUtils.getDateAsString(pBillingCycle.getBilling_cycle_end_date()));
-			invoice.put("amount", amount);
+			invoice.put(LiteralConstants.AMOUNT, amount);
 			invoice.put("service_non_delivery_charges_included", true);
 			invoice.put("seller_invoice_number", pBillingCycle.getSeller_invoice_number());
 			invoice.put("invoiced_at", StringUtils.getDateAsString(pBillingCycle.getInvoice_date()));
 			invoice.put("gem_invoice_date", StringUtils.getDateAsString(new Date()));
-			invoice.put("url", pBillingCycle.getInvoice_pdf_url());
+			invoice.put(LiteralConstants.URL, pBillingCycle.getInvoice_pdf_url());
 			invoice.put("gstin", pBillingCycle.getGstin());
 			invoice.put("place_of_supply", pBillingCycle.getPlaceOfSupply());
 			if (StringUtils.isNotBlank(pBillingCycle.getPlaceOfSupplyState())) {
@@ -135,11 +137,11 @@ public class ServiceInvoiceCreation {
 			freight_cess.put("value", pBillingCycle.getFreight().getCESS());
 			freight_cess.put("currency", pBillingCycle.getFreight().getCurrency());
 
-			item.put("cgst", cgst);
-			item.put("sgst", sgst);
+			item.put(LiteralConstants.CGST, cgst);
+			item.put(LiteralConstants.SGST, sgst);
 			item.put("utgst", utgst);
-			item.put("igst", igst);
-			item.put("cess", cess);
+			item.put(LiteralConstants.IGST, igst);
+			item.put(LiteralConstants.CESS, cess);
 			item.put("freight", freight);
 			item.put("freight_cgst", freight_cgst);
 			item.put("freight_cess", freight_cess);
@@ -160,8 +162,8 @@ public class ServiceInvoiceCreation {
 			payload.put("billing_cycle_id", pBillingCycle.getBilling_cycle_id());
 
 			JSONObject objectToSend = new JSONObject();
-			objectToSend.put("payload", payload);
-			objectToSend.put("auth_token", infiAuthToken);
+			objectToSend.put(WorkflowConstants.PAYLOAD, payload);
+			objectToSend.put(WorkflowConstants.AUTH_TOKEN, infiAuthToken);
 
 			LMDataAccessObject dataAccessObject = new LMDataAccessObject();
 			String lQuery = "insert into service_invoice_notification(billing_cycle_id, url, input, status, `action`,`is_esign_done`) values (?,?,?,?,?,?)";

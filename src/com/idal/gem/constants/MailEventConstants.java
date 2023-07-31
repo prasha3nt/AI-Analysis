@@ -39,4 +39,8 @@ public class MailEventConstants {
 	public static final String UBER_AMC_LIMIT_REACHED_EVENT_ID = "1488";
 	public static final String ORDER_LEVEL_SETTELMENT_EVENT_ID = "1532";
 	public static final String INVOICE_LEVEL_SETTELMENT_EVENT_ID = "1533";	
+	
+	private MailEventConstants() {
+
+	}
 }

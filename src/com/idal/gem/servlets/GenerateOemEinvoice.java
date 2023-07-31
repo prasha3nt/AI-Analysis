@@ -25,6 +25,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.events.GenerateOemSubscriptionPaymentReceipt;
 import com.idal.gem.interfaces.IOemService;
@@ -82,7 +84,7 @@ public class GenerateOemEinvoice extends HttpServlet {
 			lPercentageQuery.append("SELECT e.SELLER_DETAILS,a.payment_id,a.`oem_subscription_details_id`,AMOUNT,CGST,SGST,IGST,AMOUNT_WITHOUT_TAX, DATE_FORMAT(TRANSACTION_DATE,'%d/%m/%Y') AS TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS FROM OEM_PAYMENT_TRANSACTION a INNER JOIN `transaction_einvoice` AS e ON e.payment_id = a.payment_id WHERE e.STATUS = ? AND e.OEM_SUBSCRIPTION_ID IS NOT NULL LIMIT 100");					
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<String>();
-			lQueryParam.add("NEW");
+			lQueryParam.add(WorkflowConstants.NEW);
 			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lPercentageQuery.toString(),
 					lQueryParam);
 			if (lDataList != null && !lDataList.isEmpty()) {
@@ -216,7 +218,7 @@ public class GenerateOemEinvoice extends HttpServlet {
 								logger.debug("Challan Number :: ", lOemSubscriptionId);
 								IOemService lOemService = new OemServiceImpl();
 								OemSubscriptionDetails loemSebscriptionDetails = lOemService.getOemSubscriptionDetailsById(lOemSubscriptionId);					
-								loemSebscriptionDetails.setWfAction("paymentSuccessful");
+								loemSebscriptionDetails.setWfAction(WfActionConstants.paymentSuccessful);
 								generatePaymentReceipt.execute(loemSebscriptionDetails);
 						  }						  
 					  }
@@ -283,7 +285,7 @@ public class GenerateOemEinvoice extends HttpServlet {
 			logger.debug("Challan Number :: ", pOemSubscriptionId);
 			IOemService lOemService = new OemServiceImpl();
 			OemSubscriptionDetails loemSebscriptionDetails = lOemService.getOemSubscriptionDetailsById(pOemSubscriptionId);						
-			loemSebscriptionDetails.setWfAction("paymentSuccessful");
+			loemSebscriptionDetails.setWfAction(WfActionConstants.paymentSuccessful);
 			generatePaymentReceipt.execute(loemSebscriptionDetails);
 		}		
 	}

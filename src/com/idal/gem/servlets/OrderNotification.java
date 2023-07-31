@@ -26,6 +26,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
@@ -75,8 +76,8 @@ public class OrderNotification extends HttpServlet {
 			List<HashMap<String, Object>> lQueryResult = lmDataAccessObject.fetchValues(lQuery, lQueryParams);
 			for (int i = 0; i < lQueryResult.size(); i++) {
 				String lContractNumber = "";
-				if (lQueryResult.get(i).get("contract_number") != null)
-					lContractNumber = lQueryResult.get(i).get("contract_number").toString();
+				if (lQueryResult.get(i).get(WorkflowConstants.DB_CONTRACT_NUMBER) != null)
+					lContractNumber = lQueryResult.get(i).get(WorkflowConstants.DB_CONTRACT_NUMBER).toString();
 				String lUrl = "";
 				if (lQueryResult.get(i).get("url") != null)
 					lUrl = lQueryResult.get(i).get("url").toString();

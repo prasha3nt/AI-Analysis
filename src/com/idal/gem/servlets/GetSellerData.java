@@ -28,6 +28,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Seller;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.tools.QueryHelper;
@@ -231,7 +232,7 @@ public class GetSellerData extends HttpServlet {
 										JSONObject lBankDetail = lBankDetails.getJSONObject(m);
 
 										if (lBankDetail.has("primaryAccount")) {
-											if (lBankDetail.getString("primaryAccount").equalsIgnoreCase("true")) {
+											if (lBankDetail.getString("primaryAccount").equalsIgnoreCase(LiteralConstants.BOOLEAN_TRUE)) {
 												if (lBankDetail.has("accountNo") && lBankDetail.has("ifscCode")) {
 													seller.setBankAccountNo(lBankDetail.getString("accountNo"));
 													seller.setIFSCCode(lBankDetail.getString("ifscCode"));

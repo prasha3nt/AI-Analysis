@@ -35,6 +35,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Buyer;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Order;
@@ -76,8 +77,8 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			IOrderService lOrderService = new OrderServiceImpl();
 			Order lOrder = lOrderService.getOrder(lOrderNumber);
 			if(lOrder.getOffering_type().equals(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_GOODS)) {
-				String lDispatchSlipTemplatePath = ConfigReader.getProperty("DISPATCH_SLIP_TEMPLATE_PATH");
-				String lPdfstorepath = ConfigReader.getProperty("NAS_DISPATCH_SLIP_FILE_PATH");
+				String lDispatchSlipTemplatePath = ConfigReader.getProperty(LiteralConstants.DISPATCH_SLIP_TEMPLATE_PATH);
+				String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_DISPATCH_SLIP_FILE_PATH);
 				String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lShipment.getInvoiceDate());
@@ -86,7 +87,7 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 				String lFileName = lShipment.getNumber() + ".pdf";
 
 				// call generateDispatchSlip method to generate the dispatch slip
-				if (lOrder.getAud() != null && "RAIL".equalsIgnoreCase(lOrder.getAud())) {
+				if (lOrder.getAud() != null && WorkflowConstants.RAIL.equalsIgnoreCase(lOrder.getAud())) {
 					generateDispatchSlipForRailway(lShipment, lOrder, lDispatchSlipTemplatePath, lDispatchSlipFilePath, lFileName);
 				} else {
 					generateDispatchSlip(lShipment, lOrder, lDispatchSlipTemplatePath, lDispatchSlipFilePath, lFileName);
@@ -170,11 +171,11 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 					break;
 			}
 			// add gem logo path in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+			lDispatchSlipTemplateJson.put(WorkflowConstants.GEM_IMAGE_LOGO_PATH, ConfigReader.getProperty(WorkflowConstants.GEM_LOGO_PATH));
 			// add akam logo path in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
+			lDispatchSlipTemplateJson.put(WorkflowConstants.AKAM_LOGO_PATH, ConfigReader.getProperty(WorkflowConstants.AKAM_LOGO_PATH_1));
 			// add seller details in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("seller", lSeller);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.SELLER_LOWERCASE, lSeller);
 			// check billing address details and add into billing address JSON accordingly
 			if (!lBillingAddress.has(WorkflowConstants.BUILDING))
 				lBillingAddress.put(WorkflowConstants.BUILDING, "");
@@ -204,31 +205,31 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 				lBillingAddress.put(WorkflowConstants.GSTIN_1, "");
 			
 			// add billing address details in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("billingAddress", lBillingAddress);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.BILLING_ADDRESS, lBillingAddress);
 			// check account details and add into invoice template JSON accordingly
 			if (!lAccountDetails.has(WorkflowConstants.ACCOUNT_NO))
 				lAccountDetails.put(WorkflowConstants.ACCOUNT_NO, "");
 			if (!lAccountDetails.has(WorkflowConstants.IFSC_CODE))
 				lAccountDetails.put(WorkflowConstants.IFSC_CODE, "");
 			// add account details in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("accountDetails", lAccountDetails);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.ACCOUNT_DETAILS, lAccountDetails);
 			// add shipment details in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("shipment", pShipment);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.SHIPMENT, pShipment);
 			// add order details in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("order", pOrder);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.ORDER, pOrder);
 			// add buyer details in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("buyer", lBuyer);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.BUYER_LOWERCASE, lBuyer);
 			// add consignee details in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("consignee", lConsignee);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.CONSIGNEE, lConsignee);
 			// add formatted date in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("orderDate", simpleDateFormat.format(pOrder.getConfirmedAt()));
-			lDispatchSlipTemplateJson.put("invoiceDate", simpleDateFormat.format(pShipment.getInvoiceDate()));
-			lDispatchSlipTemplateJson.put("dispatchDate", simpleDateFormat.format(pShipment.getShipped_at()));
+			lDispatchSlipTemplateJson.put(WorkflowConstants.ORDER_DATE, simpleDateFormat.format(pOrder.getConfirmedAt()));
+			lDispatchSlipTemplateJson.put(WorkflowConstants.INVOICE_DATE, simpleDateFormat.format(pShipment.getInvoiceDate()));
+			lDispatchSlipTemplateJson.put(WorkflowConstants.DISPATCH_DATE, simpleDateFormat.format(pShipment.getShipped_at()));
 			// add seller registered address's mobile number
 			String lSellerRegMobileNo = "";
 			if (StringUtils.isNotBlank(pShipment.getSellerRegMobileNo()))
 				lSellerRegMobileNo = pShipment.getSellerRegMobileNo();
-			lDispatchSlipTemplateJson.put("sellerRegMobileNo", lSellerRegMobileNo);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.SELLER_REG_MOBILE_NO, lSellerRegMobileNo);
 
 			List itemList = new ArrayList<>();
 			JSONObject itemJson = null;
@@ -277,8 +278,8 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 				totalPrice = totalPrice.add(itemTotalPrice).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				
 				// add item details in itemJson
-				itemJson.put("description", lOrderItem.getTitle());
-				if (lOrderItem.getHsn_code() != null && !lOrderItem.getHsn_code().equalsIgnoreCase("null")) {
+				itemJson.put(WorkflowConstants.DESCRIPTION, lOrderItem.getTitle());
+				if (lOrderItem.getHsn_code() != null && !lOrderItem.getHsn_code().equalsIgnoreCase(LiteralConstants.NULL)) {
 					itemJson.put(WorkflowConstants.HSN_CODE, lOrderItem.getHsn_code());
 				} else {
 					itemJson.put(WorkflowConstants.HSN_CODE, "-");
@@ -313,14 +314,14 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			}
 			// add totalPrice in invoiceTemplate JSON
 			lDispatchSlipTemplateJson.put(WorkflowConstants.TOTAL_PRICE, totalPrice + "");
-			String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
+			String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_QR_CODE_STORAGE_PATH);
 			String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 			Calendar calendar = new GregorianCalendar();
 			calendar.setTime(pShipment.getInvoiceDate());
 			String year = String.valueOf(calendar.get(Calendar.YEAR));
 			String lQRCodeFileStoragePath = basePath+year+lPdfstorepath;
 			String lQRCodeFileName = pShipment.getNumber();
-			String lQRCodeFileType = "png";
+			String lQRCodeFileType = LiteralConstants.FILE_TYPE_PNG;
 			StringBuilder lQRCodeFilePath = new StringBuilder();
 			lQRCodeFilePath.append(lQRCodeFileStoragePath);
 			lQRCodeFilePath.append(StringUtils.getDirectoryStructureByDate(pShipment.getInvoiceDate()));
@@ -332,7 +333,7 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			lQRCodeFilePath.append(lQRCodeFileType);
 			String lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
 			// add QRCode in invoiceTemplate JSON
-			lDispatchSlipTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
+			lDispatchSlipTemplateJson.put(LiteralConstants.QR_CODE_PATH, lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
 			// add invoiceTemplateJson in rootMap
 			lRootMap.put("invoiceTemplate", lDispatchSlipTemplateJson);
 			// add itemList in rootMap
@@ -493,11 +494,11 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 					break;
 			}
 			// add gem logo path in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+			lDispatchSlipTemplateJson.put(WorkflowConstants.GEM_IMAGE_LOGO_PATH, ConfigReader.getProperty(WorkflowConstants.GEM_LOGO_PATH));
 			// add akam logo path in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
+			lDispatchSlipTemplateJson.put(WorkflowConstants.AKAM_LOGO_PATH, ConfigReader.getProperty(WorkflowConstants.AKAM_LOGO_PATH_1));
 			// add seller details in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("seller", lSeller);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.SELLER_LOWERCASE, lSeller);
 			// check billing address details and add into billing address JSON accordingly
 			if (!lBillingAddress.has(WorkflowConstants.BUILDING))
 				lBillingAddress.put(WorkflowConstants.BUILDING, "");
@@ -527,31 +528,31 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 				lBillingAddress.put(WorkflowConstants.GSTIN_1, "");
 			
 			// add billing address details in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("billingAddress", lBillingAddress);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.BILLING_ADDRESS, lBillingAddress);
 			// check account details and add into invoice template JSON accordingly
 			if (!lAccountDetails.has(WorkflowConstants.ACCOUNT_NO))
 				lAccountDetails.put(WorkflowConstants.ACCOUNT_NO, "");
 			if (!lAccountDetails.has(WorkflowConstants.IFSC_CODE))
 				lAccountDetails.put(WorkflowConstants.IFSC_CODE, "");
 			// add account details in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("accountDetails", lAccountDetails);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.ACCOUNT_DETAILS, lAccountDetails);
 			// add shipment details in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("shipment", pShipment);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.SHIPMENT, pShipment);
 			// add order details in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("order", pOrder);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.ORDER, pOrder);
 			// add buyer details in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("buyer", lBuyer);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.BUYER_LOWERCASE, lBuyer);
 			// add consignee details in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("consignee", lConsignee);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.CONSIGNEE, lConsignee);
 			// add formatted date in invoiceTemplateJson
-			lDispatchSlipTemplateJson.put("orderDate", simpleDateFormat.format(pOrder.getConfirmedAt()));
-			lDispatchSlipTemplateJson.put("invoiceDate", simpleDateFormat.format(pShipment.getInvoiceDate()));
-			lDispatchSlipTemplateJson.put("dispatchDate", simpleDateFormat.format(pShipment.getShipped_at()));
+			lDispatchSlipTemplateJson.put(WorkflowConstants.ORDER_DATE, simpleDateFormat.format(pOrder.getConfirmedAt()));
+			lDispatchSlipTemplateJson.put(WorkflowConstants.INVOICE_DATE, simpleDateFormat.format(pShipment.getInvoiceDate()));
+			lDispatchSlipTemplateJson.put(WorkflowConstants.DISPATCH_DATE, simpleDateFormat.format(pShipment.getShipped_at()));
 			// add seller registered address's mobile number
 			String lSellerRegMobileNo = "";
 			if (StringUtils.isNotBlank(pShipment.getSellerRegMobileNo()))
 				lSellerRegMobileNo = pShipment.getSellerRegMobileNo();
-			lDispatchSlipTemplateJson.put("sellerRegMobileNo", lSellerRegMobileNo);
+			lDispatchSlipTemplateJson.put(WorkflowConstants.SELLER_REG_MOBILE_NO, lSellerRegMobileNo);
 
 			List itemList = new ArrayList<>();
 			JSONObject itemJson = null;
@@ -591,8 +592,8 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 				totalPrice = totalPrice.add(itemTotalPrice).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				
 				// add item details in itemJson
-				itemJson.put("description", lOrderItem.getTitle());
-				if (lOrderItem.getHsn_code() != null && !lOrderItem.getHsn_code().equalsIgnoreCase("null")) {
+				itemJson.put(WorkflowConstants.DESCRIPTION, lOrderItem.getTitle());
+				if (lOrderItem.getHsn_code() != null && !lOrderItem.getHsn_code().equalsIgnoreCase(LiteralConstants.NULL)) {
 					itemJson.put(WorkflowConstants.HSN_CODE, lOrderItem.getHsn_code());
 				} else {
 					itemJson.put(WorkflowConstants.HSN_CODE, "-");
@@ -619,14 +620,14 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			}
 			// add totalPrice in invoiceTemplate JSON
 			lDispatchSlipTemplateJson.put(WorkflowConstants.TOTAL_PRICE, totalPrice + "");
-			String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
+			String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_QR_CODE_STORAGE_PATH);
 			String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 			Calendar calendar = new GregorianCalendar();
 			calendar.setTime(pShipment.getInvoiceDate());
 			String year = String.valueOf(calendar.get(Calendar.YEAR));
 			String lQRCodeFileStoragePath = basePath+year+lPdfstorepath;
 			String lQRCodeFileName = pShipment.getNumber();
-			String lQRCodeFileType = "png";
+			String lQRCodeFileType = LiteralConstants.FILE_TYPE_PNG;
 			StringBuilder lQRCodeFilePath = new StringBuilder();
 			lQRCodeFilePath.append(lQRCodeFileStoragePath);
 			lQRCodeFilePath.append(StringUtils.getDirectoryStructureByDate(pShipment.getInvoiceDate()));
@@ -638,7 +639,7 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			lQRCodeFilePath.append(lQRCodeFileType);
 			String lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
 			// add QRCode in invoiceTemplate JSON
-			lDispatchSlipTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
+			lDispatchSlipTemplateJson.put(LiteralConstants.QR_CODE_PATH, lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
 			// add invoiceTemplateJson in rootMap
 			lRootMap.put("invoiceTemplate", lDispatchSlipTemplateJson);
 			// add itemList in rootMap

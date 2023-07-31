@@ -31,6 +31,7 @@ import org.json.JSONObject;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Duration;
 import com.idal.gem.entities.ServiceLog;
 import com.idal.gem.exception.SystemException;
@@ -122,7 +123,7 @@ public class CreateServiceLogs extends HttpServlet {
 				for (HashMap<String, Object> lLoggingMap : lLoggingQueryResult) {
 					int lLastLogCycleId = Integer.parseInt(lLoggingMap.get("service_log_id").toString());
 					String lCurrentAggregateCycleId = lLoggingMap.get("aggregate_cycle_id").toString();
-					String lContractNumber = String.valueOf(lLoggingMap.get("contract_number"));
+					String lContractNumber = String.valueOf(lLoggingMap.get(WorkflowConstants.DB_CONTRACT_NUMBER));
 					Date lContractEndDate = StringUtils
 							.getDateFromString(lLoggingMap.get("contract_end_date").toString(), "yyyy-MM-dd");
 					ServiceLog lServiceLog = new ServiceLog();
@@ -339,7 +340,7 @@ public class CreateServiceLogs extends HttpServlet {
 		lConsumableUnitQueryParams.add(pOrderItemId);
 		lConsumableUnitQueryParams.add(pConsigneeArxId);
 		lConsumableUnitQueryParams.add(pSlotId);
-		lConsumableUnitQueryParams.add("true");
+		lConsumableUnitQueryParams.add(LiteralConstants.BOOLEAN_TRUE);
 
 		Map<String, String> lReturnMap = new HashMap<>();
 		List<HashMap<String, Object>> lConsumableUnitDataList = null;

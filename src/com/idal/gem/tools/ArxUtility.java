@@ -17,6 +17,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.service.OrderServiceImpl;
 import com.polaris.tools.WebServiceUtil;
@@ -52,22 +53,22 @@ public class ArxUtility {
 				OrderServiceImpl lOrderServiceImpl = new OrderServiceImpl();
 				JSONObject lRequestJSON = new JSONObject();
 				lRequestJSON.put("ticket", lOrderServiceImpl.getUserTicket());
-				lRequestJSON.put("userId", pArxUserId);
+				lRequestJSON.put(WorkflowConstants.USER_ID, pArxUserId);
 				ClientResponse response = WebServiceUtil.getClientResponse(
 						ConfigReader.getProperty("ArxLoggedInUserInfo"), lRequestJSON.toString(),
 						MediaType.APPLICATION_JSON);
 				if (response.getStatus() == Status.OK.getStatusCode()) {
 					JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
-					JSONObject lServiceStatusResponseJSON = (JSONObject) lResponseJSON.get("serviceStatusResponse");
-					int lResponseCode = (Integer) lServiceStatusResponseJSON.get("responseCode");
-					String lResponseMsg = (String) lServiceStatusResponseJSON.get("responseMsg");
+					JSONObject lServiceStatusResponseJSON = (JSONObject) lResponseJSON.get(LiteralConstants.SERVICE_STATUS_RESPONSE);
+					int lResponseCode = (Integer) lServiceStatusResponseJSON.get(WorkflowConstants.RESPONSE_CODE);
+					String lResponseMsg = (String) lServiceStatusResponseJSON.get(LiteralConstants.RESPONSE_MSG);
 					if (lResponseCode == 0) {
-						lResponse.put("userId", lResponseJSON.optString("userId", "-"));
+						lResponse.put(WorkflowConstants.USER_ID, lResponseJSON.optString(WorkflowConstants.USER_ID, "-"));
 						lResponse.put("firstName", lResponseJSON.optString("firstName", "-"));
 						lResponse.put("lastName", lResponseJSON.optString("lastName", "-"));
-						lResponse.put("mobileNumber", lResponseJSON.optString("mobileNumber", "-"));
-						lResponse.put("emailAddress", lResponseJSON.optString("emailAddress", "-"));
-						lResponse.put("arx_data", lResponseJSON);
+						lResponse.put(WorkflowConstants.MOBILE_NUMBER, lResponseJSON.optString(WorkflowConstants.MOBILE_NUMBER, "-"));
+						lResponse.put(WorkflowConstants.EMAIL_ADDRESS, lResponseJSON.optString(WorkflowConstants.EMAIL_ADDRESS, "-"));
+						lResponse.put(LiteralConstants.ARX_DATA, lResponseJSON);
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 					} else if (lResponseCode > 0) {
@@ -84,7 +85,7 @@ public class ArxUtility {
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Arx user id");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.INVALID_ARX_USER_ID);
 			}
 		} catch (UnknownHostException | JSONException | SystemException e) {
 			logger.fatal("Exception in getUserDetailsByArxUserId : ", e);
@@ -112,21 +113,21 @@ public class ArxUtility {
 			OrderServiceImpl lOrderServiceImpl = new OrderServiceImpl();
 			String lUserTicket = lOrderServiceImpl.getUserTicket();
 			JSONObject lRequestJSON = new JSONObject();
-			lRequestJSON.put("userTicket", lUserTicket);
+			lRequestJSON.put(LiteralConstants.USER_TICKET, lUserTicket);
 			lRequestJSON.put("seqId", pSeqId);
-			lRequestJSON.put("entityEnv", new JSONObject().put("seller_consent_sahay", pSellerConcent));
+			lRequestJSON.put(LiteralConstants.ENTITYENV, new JSONObject().put("seller_consent_sahay", pSellerConcent));
 			ClientResponse response = WebServiceUtil.getClientResponse(
 					ConfigReader.getProperty("ArxUpdateSellerSahayConcent"), lRequestJSON.toString(),
 					MediaType.APPLICATION_JSON);
 			if (response.getStatus() == Status.OK.getStatusCode()) {
 				JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
-				if (lResponseJSON.optString("responseCode") != null
-						&& lResponseJSON.optString("responseCode").equalsIgnoreCase("0")) {
+				if (lResponseJSON.optString(WorkflowConstants.RESPONSE_CODE) != null
+						&& lResponseJSON.optString(WorkflowConstants.RESPONSE_CODE).equalsIgnoreCase("0")) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Seller Consent Updated Successfully");
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lRequestJSON.getString("responseMsg"));
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lRequestJSON.getString(LiteralConstants.RESPONSE_MSG));
 				}
 			}
 		} catch (UnknownHostException | JSONException | SystemException e) {

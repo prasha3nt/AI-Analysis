@@ -16,11 +16,14 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.TransactionManager;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 @WebServlet("/VerifyTdsPaymentStatus")
@@ -67,8 +70,8 @@ public class VerifyTdsPaymentStatus extends HttpServlet{
 		String lStrQuery = "select a.PAYMENT_ID, a.CONTRACT_NUMBER, a.TRANSACTION_STATUS, b.TRANSACTION_STATUS as tds_status, b.pan_number, b.organization_id, b.tds_fy from order_payment_transaction a"
 				+ " inner join ot_seller_tds_ledger_master b on a.PAYMENT_ID = b.PAYMENT_ID where a.TRANSACTION_STATUS <> ? and b.TRANSACTION_STATUS = ? limit 200";
 		List<String> lQueryParam = new ArrayList<String>();
-		lQueryParam.add("Pending");
-		lQueryParam.add("Pending");
+		lQueryParam.add(LiteralConstants.PENDING);
+		lQueryParam.add(LiteralConstants.PENDING);
 
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
@@ -85,7 +88,7 @@ public class VerifyTdsPaymentStatus extends HttpServlet{
 						try {
 						lStatus = lRow.get("TRANSACTION_STATUS").toString();
 						if (lStatus.equalsIgnoreCase("Success")) {
-							lOrder.setWfAction("paymentSuccessful");
+							lOrder.setWfAction(WfActionConstants.paymentSuccessful);
 							this.processTdsPaymentStatus(lOrder);
 						} else if (lStatus.equalsIgnoreCase("Failure") || lStatus.equalsIgnoreCase("Cancelled")) {
 							lOrder.setWfAction("paymentFailed");

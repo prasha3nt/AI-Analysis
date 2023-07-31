@@ -29,6 +29,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
@@ -161,12 +162,12 @@ public class VerifyOrderPaymentStatus extends HttpServlet {
 			lJsonData.put("client_id", lClientId);
 			lJsonData.put("bank_transaction_id", lBankTransactionId);
 			lJsonData.put("order_id", lOrderId);
-			lJsonData.put("transaction_date", lStrTransactionDate);
+			lJsonData.put(LiteralConstants.TRANSACTION_DATE, lStrTransactionDate);
 
 			lJsonData.put("payment_id", lPaymentId);
 			lJsonData.put("request_date", lRequestDate);
 			lJsonData.put("bill_number", lBillNumber);
-			lJsonData.put("amount", lTransactionCharge.toPlainString());
+			lJsonData.put(LiteralConstants.AMOUNT, lTransactionCharge.toPlainString());
 			lJsonData.put("authentication", lAuthenticationToken);
 			lJsonData.put("transaction_type", "status");
 			LoggerUtility.printDebugLog(LOGGER, "Payment Status request %s", lJsonData.toString());

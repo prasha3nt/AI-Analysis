@@ -16,6 +16,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.polaris.tools.WebServiceUtil;
 import com.sun.jersey.api.client.ClientResponse;
 import com.sun.jersey.api.client.ClientResponse.Status;
@@ -52,28 +53,28 @@ public class AdminUtility {
 				JSONArray lDataJsonArray = new JSONArray();
 				JSONObject lMetaJson = new JSONObject();
 				JSONObject lRequestJson = new JSONObject();
-				lRequestJson.put("client_id", ConfigReader.getProperty("ADMIN_CLIENT_ID"));
+				lRequestJson.put(LiteralConstants.CLIENT_ID_1, ConfigReader.getProperty("ADMIN_CLIENT_ID"));
 				lRequestJson.put("secret_key", ConfigReader.getProperty("ADMIN_SECRET_KEY"));
-				lRequestJson.put("arx_seller_id", pArxUserId);
-				lMetaJson.put("request", lRequestJson);
-				lResponse.put("data", lDataJsonArray);
-				lResponse.put("meta", lMetaJson);
+				lRequestJson.put(LiteralConstants.ARX_SELLER_ID, pArxUserId);
+				lMetaJson.put(LiteralConstants.REQUEST, lRequestJson);
+				lResponse.put(LiteralConstants.DATA, lDataJsonArray);
+				lResponse.put(LiteralConstants.META, lMetaJson);
 				ClientResponse response = WebServiceUtil.getClientResponse(
 						ConfigReader.getProperty("ADMIN_GET_STARTUP_RUNWAY_FEEDBACK"), lRequestJson.toString(),
 						MediaType.APPLICATION_JSON);
 				if (response.getStatus() == Status.OK.getStatusCode()) {
 					JSONObject lResponseJson = new JSONObject(response.getEntity(String.class));
-					if (lResponseJson.has("status") && StringUtils.isNotBlank(lResponseJson.getString("status"))
-							&& lResponseJson.getString("status").equalsIgnoreCase(WorkflowConstants.SUCCESS)) {
-						JSONArray lResponseJsonArray = lResponseJson.getJSONArray("data");
+					if (lResponseJson.has(WorkflowConstants.STATUS) && StringUtils.isNotBlank(lResponseJson.getString(WorkflowConstants.STATUS))
+							&& lResponseJson.getString(WorkflowConstants.STATUS).equalsIgnoreCase(WorkflowConstants.SUCCESS)) {
+						JSONArray lResponseJsonArray = lResponseJson.getJSONArray(LiteralConstants.DATA);
 						if (lResponseJsonArray != null && lResponseJsonArray.length() > 0) {
-							lResponse.put("data", lResponseJsonArray);
+							lResponse.put(LiteralConstants.DATA, lResponseJsonArray);
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponseJson.getString("status"));
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponseJson.getString(WorkflowConstants.STATUS));
 						} else {
-							lResponse.put("data", lDataJsonArray);
+							lResponse.put(LiteralConstants.DATA, lDataJsonArray);
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponseJson.getString("status"));
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponseJson.getString(WorkflowConstants.STATUS));
 						}
 					} else {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -85,7 +86,7 @@ public class AdminUtility {
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Arx user id");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.INVALID_ARX_USER_ID);
 			}
 		} catch (JSONException e) {
 			logger.fatal("Exception in getBuyerFeedbacksForStartupByArxUserId : ", e);

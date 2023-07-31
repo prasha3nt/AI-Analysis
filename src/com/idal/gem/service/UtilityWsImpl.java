@@ -35,7 +35,9 @@ import org.json.JSONObject;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.idal.gem.constants.ErrorMessageConstants;
 import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.database.DatabaseRequest;
 import com.idal.gem.entities.ChallanMaster;
 import com.idal.gem.entities.Duration;
@@ -198,7 +200,7 @@ public class UtilityWsImpl implements IUtlityWS {
 					long lReferenceNumber = (lCurrentTimeStamp * lRequest.getLong("organization_id")) ;
 					sb.append("OFOTP");
 					sb.append("-");
-					sb.append(lRequest.getString("contract_number"));
+					sb.append(lRequest.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 					sb.append("-");
 					sb.append(lReferenceNumber);
 					lOtpReference = sb.toString();
@@ -207,7 +209,7 @@ public class UtilityWsImpl implements IUtlityWS {
 					lAction = lRequest.getString("action");
 				lRequestToGenerateOtp.put("userTicket", lUserTicket);
 				lRequestToGenerateOtp.put("otpIpaddress", lRequest.get("otp_ip_address"));
-				lRequestToGenerateOtp.put("userId", lRequest.get("user_id"));
+				lRequestToGenerateOtp.put(WorkflowConstants.USER_ID, lRequest.get("user_id"));
 				lRequestToGenerateOtp.put("otpReference", lOtpReference);
 				lRequestToGenerateOtp.put("otpResend", lRequest.get("otp_resend"));
 
@@ -243,7 +245,7 @@ public class UtilityWsImpl implements IUtlityWS {
 				lOtpNotificationQueryParamMap.put("otp_reference", lOtpReference);
 				lOtpNotificationQueryParamMap.put("input", lRequestToGenerateOtp.toString());
 				lOtpNotificationQueryParamMap.put("output", lArxGenerateOtpResponseString);
-				lOtpNotificationQueryParamMap.put("url", lArxGenerateOtpUrl);
+				lOtpNotificationQueryParamMap.put(LiteralConstants.URL, lArxGenerateOtpUrl);
 				lOtpNotificationQueryParamMap.put("action", lAction);
 				addOtpReference(lOtpNotificationQueryParamMap);
 			} catch (JSONException e) {
@@ -294,7 +296,7 @@ public class UtilityWsImpl implements IUtlityWS {
 					lAction = lRequest.getString("action");
 				lRequestToValidateOtp.put("userTicket", lUserTicket);
 				lRequestToValidateOtp.put("otpIpaddress", lRequest.get("otp_ip_address"));
-				lRequestToValidateOtp.put("userId", lRequest.get("user_id"));
+				lRequestToValidateOtp.put(WorkflowConstants.USER_ID, lRequest.get("user_id"));
 				lRequestToValidateOtp.put("otpReference", lOtpReference);
 				lRequestToValidateOtp.put("otp", lRequest.get("otp"));
 
@@ -327,7 +329,7 @@ public class UtilityWsImpl implements IUtlityWS {
 				lOtpNotificationQueryParamMap.put("otp_reference", lOtpReference);
 				lOtpNotificationQueryParamMap.put("input", lRequestToValidateOtp.toString());
 				lOtpNotificationQueryParamMap.put("output", lArxValidateOtpResponseString);
-				lOtpNotificationQueryParamMap.put("url", lArxValidateOtpUrl);
+				lOtpNotificationQueryParamMap.put(LiteralConstants.URL, lArxValidateOtpUrl);
 				lOtpNotificationQueryParamMap.put("action", lAction);
 				addOtpReference(lOtpNotificationQueryParamMap);
 			} catch (JSONException e) {
@@ -367,7 +369,7 @@ public class UtilityWsImpl implements IUtlityWS {
 		lOtpNotificationQueryParam.add(pOtpNotificationQueryParamMap.get("otp_reference"));
 		lOtpNotificationQueryParam.add(pOtpNotificationQueryParamMap.get("input"));
 		lOtpNotificationQueryParam.add(pOtpNotificationQueryParamMap.get("output"));
-		lOtpNotificationQueryParam.add(pOtpNotificationQueryParamMap.get("url"));
+		lOtpNotificationQueryParam.add(pOtpNotificationQueryParamMap.get(LiteralConstants.URL));
 		lOtpNotificationQueryParam.add(pOtpNotificationQueryParamMap.get("action"));
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
@@ -389,7 +391,7 @@ public class UtilityWsImpl implements IUtlityWS {
 				JSONObject lRequest = new JSONObject(pInputDetails);
 				if (lRequest.getString("type").equalsIgnoreCase("TC")) {
 					if (lRequest.getString("isDataAlreadyExist").equalsIgnoreCase("Y")) {
-						String lContractNumber = lRequest.getString("contract_number");
+						String lContractNumber = lRequest.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 						IOrderService iOrderService = new OrderServiceImpl();
 						Order lDbOrder = iOrderService.getOrder(lContractNumber);
 						if (lDbOrder != null) {
@@ -398,7 +400,7 @@ public class UtilityWsImpl implements IUtlityWS {
 										&& !lDbOrder.getPaymentId().equalsIgnoreCase("-1")
 										&& !lDbOrder.getWfStatus().equalsIgnoreCase("WaitingForSellerPayment")
 										&& !lDbOrder.getWfStatus().equalsIgnoreCase("WaitingForPaymentConfirmation")) {
-									JSONObject lSellerAddressJson = lRequest.getJSONObject("seller_address");
+									JSONObject lSellerAddressJson = lRequest.getJSONObject(LiteralConstants.SELLER_ADDRESS);
 									String lOrderPaymentTransactionUpdate = "update order_payment_transaction set SELLER_ADDRESS = ? where PAYMENT_ID = ? and CONTRACT_NUMBER = ? limit 1";
 									List<String> lOrderPaymentTransactionInputParam = new ArrayList<>();
 									lOrderPaymentTransactionInputParam.add(lSellerAddressJson.toString());
@@ -408,7 +410,7 @@ public class UtilityWsImpl implements IUtlityWS {
 									int lNumberOfRowUpdated = lmDataAccessObject.executeUpdate(lOrderPaymentTransactionUpdate, lOrderPaymentTransactionInputParam);
 									if (lNumberOfRowUpdated == 1) {
 										GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
-										lDbOrder.setWfAction("paymentSuccessful");
+										lDbOrder.setWfAction(WfActionConstants.paymentSuccessful);
 										generatePaymentReceipt.execute(lDbOrder);
 										logger.debug("Payment receipt generated for Order number " + lContractNumber + " successfully");
 										lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -431,7 +433,7 @@ public class UtilityWsImpl implements IUtlityWS {
 							return lResponse;
 						}
 					} else if (lRequest.getString("isDataAlreadyExist").equalsIgnoreCase("N")) {
-						String lContractNumber = lRequest.getString("contract_number");
+						String lContractNumber = lRequest.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 						IOrderService iOrderService = new OrderServiceImpl();
 						Order lDbOrder = iOrderService.getOrder(lContractNumber);
 						TransactionManager lTransactionManager = new TransactionManager();
@@ -441,7 +443,7 @@ public class UtilityWsImpl implements IUtlityWS {
 							String lPaymentId = lCurrentTimeInMillSeconds.toString();
 							String lBillNumber = lCurrentTimeInMillSeconds.toString();
 							String lBuyerId = lDbOrder.getBuyer().getArxUserId();
-							JSONObject lSellerAddressJson = lRequest.getJSONObject("seller_address");
+							JSONObject lSellerAddressJson = lRequest.getJSONObject(LiteralConstants.SELLER_ADDRESS);
 							String lState = lSellerAddressJson.optString("state", "");
 							String lTanNumber = lRequest.optString("tan_no");
 							boolean isTdsApplicable = StringUtils.isNotBlank(lTanNumber);
@@ -481,7 +483,7 @@ public class UtilityWsImpl implements IUtlityWS {
 							if(lQueryStatus != 1)
 								throw new SystemException("1000","Unable to intitiate payment transaction");
 
-							lDbOrder.setWfAction("paymentSuccessful");
+							lDbOrder.setWfAction(WfActionConstants.paymentSuccessful);
 							lDbOrder.setPaymentId(lPaymentId);
 							lDbOrder.setPaymentTransactionCharge(lBigDecimalTransactionCharge);
 							lResponse = iOrderService.updateOrderPaymentStatus(lDbOrder);
@@ -503,14 +505,14 @@ public class UtilityWsImpl implements IUtlityWS {
 					}
 				} else if (lRequest.getString("type").equalsIgnoreCase("EPBG")) {
 					if (lRequest.getString("isDataAlreadyExist").equalsIgnoreCase("Y")) {
-						String lChallanNumber = lRequest.getString("challan_number");
+						String lChallanNumber = lRequest.getString(LiteralConstants.CHALLAN_NUMBER);
 						IEpbgService iEpbgService = new EpbgServiceImpl();
 						ChallanMaster lDbChallanMaster = iEpbgService.getChallan(lChallanNumber);
 						if (lDbChallanMaster != null) {
 							if (lRequest.getString("isAddressNeedToUpdate").equalsIgnoreCase("Y")) {
 								if (StringUtils.isNotBlank(lDbChallanMaster.getPaymentId())
 										&& !lDbChallanMaster.getPaymentId().equalsIgnoreCase("-1")) {
-									JSONObject lSellerAddressJson = lRequest.getJSONObject("seller_address");
+									JSONObject lSellerAddressJson = lRequest.getJSONObject(LiteralConstants.SELLER_ADDRESS);
 									String lPaymentTransactionUpdate = "update ot_payment_transaction set seller_address = ? where payment_id = ? and challan_number = ? limit 1";
 									List<String> lPaymentTransactionInputParam = new ArrayList<>();
 									lPaymentTransactionInputParam.add(lSellerAddressJson.toString());
@@ -520,7 +522,7 @@ public class UtilityWsImpl implements IUtlityWS {
 									int lNumberOfRowUpdated = lmDataAccessObject.executeUpdate(lPaymentTransactionUpdate, lPaymentTransactionInputParam);
 									if (lNumberOfRowUpdated == 1) {
 										GenerateEpbgPaymentReceipt lGenerateEpbgPaymentReceipt = new GenerateEpbgPaymentReceipt();
-										lDbChallanMaster.setWfAction("paymentSuccessful");
+										lDbChallanMaster.setWfAction(WfActionConstants.paymentSuccessful);
 										boolean isPdfGenerated = lGenerateEpbgPaymentReceipt.generateEpbgPaymentReceipt(lDbChallanMaster);
 										if (isPdfGenerated) {
 											logger.debug("Payment receipt generated for challan number " + lChallanNumber + " successfully");
@@ -550,17 +552,17 @@ public class UtilityWsImpl implements IUtlityWS {
 						}
 					} else if (lRequest.getString("isDataAlreadyExist").equalsIgnoreCase("N")) {
 						// TODO
-						String lChallanNumber = lRequest.getString("challan_number");
+						String lChallanNumber = lRequest.getString(LiteralConstants.CHALLAN_NUMBER);
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Ledger Data found for Challan " + lChallanNumber);
 						return lResponse;
 					}
 				} else if (lRequest.getString("type").equalsIgnoreCase("CHALLAN")) {
 					if (lRequest.getString("isDataAlreadyExist").equalsIgnoreCase("Y")) {
-						String lChallanNumber = lRequest.getString("challan_number");
-						String lGemChallanNumber = lRequest.getString("gem_challan_number");
+						String lChallanNumber = lRequest.getString(LiteralConstants.CHALLAN_NUMBER);
+						String lGemChallanNumber = lRequest.getString(LiteralConstants.GEM_CHALLAN_NUMBER);
 						String lChallanDate = lRequest.getString("challan_date");
-						Date lDate = new SimpleDateFormat("dd-MMM-yyyy").parse(lChallanDate);
+						Date lDate = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN).parse(lChallanDate);
 						IEpbgService iEpbgService = new EpbgServiceImpl();
 						ChallanMaster lDbChallanMaster = iEpbgService.getChallan(lChallanNumber);
 						if (lDbChallanMaster != null) {
@@ -582,7 +584,7 @@ public class UtilityWsImpl implements IUtlityWS {
 						}
 					} else if (lRequest.getString("isDataAlreadyExist").equalsIgnoreCase("N")) {
 						// TODO
-						String lChallanNumber = lRequest.getString("challan_number");
+						String lChallanNumber = lRequest.getString(LiteralConstants.CHALLAN_NUMBER);
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Ledger Data found for Challan " + lChallanNumber);
 						return lResponse;
@@ -626,7 +628,7 @@ public class UtilityWsImpl implements IUtlityWS {
 					if (!lRequest.isNull("isDataAlreadyExist")
 							&& (lRequest.getString("isDataAlreadyExist").equalsIgnoreCase("Y")
 									|| lRequest.getString("isDataAlreadyExist").equalsIgnoreCase("N"))) {
-						if (!lRequest.isNull("contract_number")) {
+						if (!lRequest.isNull(WorkflowConstants.DB_CONTRACT_NUMBER)) {
 
 						} else {
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -640,7 +642,7 @@ public class UtilityWsImpl implements IUtlityWS {
 					}
 					if (!lRequest.isNull("isAddressNeedToUpdate")
 							&& lRequest.getString("isAddressNeedToUpdate").equalsIgnoreCase("Y")) {
-						if (!lRequest.isNull("seller_address")) {
+						if (!lRequest.isNull(LiteralConstants.SELLER_ADDRESS)) {
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Valid value for seller_address");
 							return lResponse;
@@ -657,7 +659,7 @@ public class UtilityWsImpl implements IUtlityWS {
 				} else if (lRequest.getString("type").equalsIgnoreCase("EPBG")) {
 					if (!lRequest.isNull("isDataAlreadyExist")
 							&& lRequest.getString("isDataAlreadyExist").equalsIgnoreCase("Y")) {
-						if (!lRequest.isNull("challan_number")) {
+						if (!lRequest.isNull(LiteralConstants.CHALLAN_NUMBER)) {
 
 						} else {
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -671,7 +673,7 @@ public class UtilityWsImpl implements IUtlityWS {
 					}
 					if (!lRequest.isNull("isAddressNeedToUpdate")
 							&& lRequest.getString("isAddressNeedToUpdate").equalsIgnoreCase("Y")) {
-						if (!lRequest.isNull("seller_address")) {
+						if (!lRequest.isNull(LiteralConstants.SELLER_ADDRESS)) {
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Valid value for seller_address");
 							return lResponse;
@@ -688,7 +690,7 @@ public class UtilityWsImpl implements IUtlityWS {
 				} else if (lRequest.getString("type").equalsIgnoreCase("CHALLAN")) {
 					if (!lRequest.isNull("isDataAlreadyExist")
 							&& lRequest.getString("isDataAlreadyExist").equalsIgnoreCase("Y")) {
-						if (!lRequest.isNull("challan_number")) {
+						if (!lRequest.isNull(LiteralConstants.CHALLAN_NUMBER)) {
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Valid value for challan_number");
 							return lResponse;
@@ -741,7 +743,7 @@ public class UtilityWsImpl implements IUtlityWS {
 				OrderServiceImpl lOrderService = new OrderServiceImpl();
 				JSONObject lRequestJson = new JSONObject();
 				lRequestJson.put("ticket", lOrderService.getUserTicket());
-				lRequestJson.put("userId", lRequestedJson.getString("userId"));
+				lRequestJson.put(WorkflowConstants.USER_ID, lRequestedJson.getString(WorkflowConstants.USER_ID));
 				lRequestJson.put("userAttributes", "crac_40_status,crac_40_count,crac_70_count,crac_70_status");
 				ClientResponse lClientResponse = WebServiceUtil.getClientResponse(
 						ConfigReader.getProperty("ArxLoggedInUserInfo"), lRequestJson.toString(),
@@ -777,7 +779,7 @@ public class UtilityWsImpl implements IUtlityWS {
 							if (!StringUtils.isNotBlank(lColorNumber))
 								lColorNumber = lCrac70Status;
 							lDataJson.put("color_number", lColorNumber);
-							lResponse.put("data", lDataJson);
+							lResponse.put(LiteralConstants.DATA, lDataJson);
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 						} else {
@@ -823,7 +825,7 @@ public class UtilityWsImpl implements IUtlityWS {
 		if (StringUtils.isNotBlank(pInputDetails)) {
 			try {
 				JSONObject lRequestJson = new JSONObject(pInputDetails);
-				if (lRequestJson.has("userId") && StringUtils.isNotBlank(lRequestJson.getString("userId")))
+				if (lRequestJson.has(WorkflowConstants.USER_ID) && StringUtils.isNotBlank(lRequestJson.getString(WorkflowConstants.USER_ID)))
 					isValidate = true;
 			} catch (JSONException e) {
 				logger.fatal("Exception in isBuyerRatingJsonValid : ", e);
@@ -874,7 +876,7 @@ public class UtilityWsImpl implements IUtlityWS {
 					JSONObject lRequestJson = new JSONObject(pInputDetails);
 					lMetaJson.put("request", lRequestJson);
 					lMetaJson.put("isDataAlreadyExist", isDataAlreadyExist);
-					lResponse.put("data", lJSONArray);
+					lResponse.put(LiteralConstants.DATA, lJSONArray);
 					lResponse.put("meta", lMetaJson);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else if (lStartupRunway.getAction().equalsIgnoreCase("create")) {
@@ -1237,8 +1239,8 @@ public class UtilityWsImpl implements IUtlityWS {
 		try {
 			JSONObject lValidatedJson = validateGetDetailsByIdRequest(pInputDetails);
 			if (JSONUtility.isSuccessResponse(lValidatedJson)) {
-				String lQuery = lValidatedJson.getJSONObject("data").getString("query");
-				String lDSName = lValidatedJson.getJSONObject("data").getString("ds_name");
+				String lQuery = lValidatedJson.getJSONObject(LiteralConstants.DATA).getString("query");
+				String lDSName = lValidatedJson.getJSONObject(LiteralConstants.DATA).getString("ds_name");
 				DatabaseRequest lDatabaseRequest = new DatabaseRequest();
 				lDatabaseRequest.setDataSource(ConfigReader.getProperty(lDSName));
 				List<HashMap<String, Object>> lDataList = lDatabaseRequest.fetchValues(lQuery, null);
@@ -1260,7 +1262,7 @@ public class UtilityWsImpl implements IUtlityWS {
 				JSONObject lMetaJson = new JSONObject();
 				JSONObject lRequestJson = new JSONObject(pInputDetails);
 				lMetaJson.put("request", lRequestJson);
-				lResponse.put("data", lJSONArray);
+				lResponse.put(LiteralConstants.DATA, lJSONArray);
 				lResponse.put("meta", lMetaJson);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			} else {
@@ -1401,7 +1403,7 @@ public class UtilityWsImpl implements IUtlityWS {
 							JSONObject lDataJson = new JSONObject();
 							lDataJson.put("query", lQueryBuilder.toString());
 							lDataJson.put("ds_name", lDSName != null ? lDSName : "");
-							lResponse.put("data", lDataJson);
+							lResponse.put(LiteralConstants.DATA, lDataJson);
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 						} else {
@@ -1463,7 +1465,7 @@ public class UtilityWsImpl implements IUtlityWS {
 					Long creationDateInLong = creationDate.getTime();
 					
 					JSONObject inputJson = new JSONObject(inputData);
-					JSONObject payload = inputJson.getJSONObject("payload");
+					JSONObject payload = inputJson.getJSONObject(WorkflowConstants.PAYLOAD);
 					JSONObject invoice = payload.getJSONObject("invoice");
 					String oldGemInvoiceNumber = invoice.getString("number");
 					invoice.remove("number");
@@ -1494,16 +1496,16 @@ public class UtilityWsImpl implements IUtlityWS {
 						int shipmenttableUpdatedRow = accessObject.executeUpdate(queryToUpdateShipment, shipmentQueryParam);
 						if(shipmenttableUpdatedRow == 1)
 						{
-							subResponseJson.put("isUpdatedInShipment", "Yes");
+							subResponseJson.put("isUpdatedInShipment", WorkflowConstants.GEM_YES);
 						}
 						else
 						{
-							subResponseJson.put("isUpdatedInShipment", "No");
+							subResponseJson.put("isUpdatedInShipment", WorkflowConstants.GEM_NO);
 						}
 					}
 					else
 					{
-						subResponseJson.put("isUpdatedInNotification", "No");
+						subResponseJson.put("isUpdatedInNotification", WorkflowConstants.GEM_NO);
 					}
 					
 					ShipmentService shipmentService = new ShipmentService();
@@ -1514,10 +1516,10 @@ public class UtilityWsImpl implements IUtlityWS {
 					
 					JSONObject pdfValidateJSONO = new JSONObject(pdfValidateJson);
 					if(pdfValidateJSONO.get("responseCode").equals("SUCCESS"))
-						subResponseJson.put("isInvoiceRegenerated", "Yes");
+						subResponseJson.put("isInvoiceRegenerated", WorkflowConstants.GEM_YES);
 					
 					else
-						subResponseJson.put("isInvoiceRegenerated", "No");
+						subResponseJson.put("isInvoiceRegenerated", WorkflowConstants.GEM_NO);
 					
 					if(j >= lCount)
 					{
@@ -1637,7 +1639,7 @@ public class UtilityWsImpl implements IUtlityWS {
 				JSONArray lJSONArray = new JSONArray();
 				if (StringUtils.isNotEmpty(lDataList)) {
 					lDataList.forEach(item -> {
-						String lContractNumber = (String) item.get("contract_number");
+						String lContractNumber = (String) item.get(WorkflowConstants.DB_CONTRACT_NUMBER);
 						Date lCreateOnDate = (Date) item.get("createOn");
 						String lCreateOnString = StringUtils.getDateAsString(lCreateOnDate);
 						String lTotalValue = (String) item.get("totalValue");
@@ -1645,7 +1647,7 @@ public class UtilityWsImpl implements IUtlityWS {
 						String lArxSellerId = (String) item.get("arx_seller_id");
 						JSONObject lJson = new JSONObject();
 						try {
-							lJson.put("contract_number", lContractNumber);
+							lJson.put(WorkflowConstants.DB_CONTRACT_NUMBER, lContractNumber);
 							lJson.put("create_on", lCreateOnString);
 							lJson.put("total_value", lTotalValue);
 							lJson.put("seller_name", lSellerName);
@@ -1671,7 +1673,7 @@ public class UtilityWsImpl implements IUtlityWS {
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No data found");
 				}
-				lResponse.put("data", lJSONArray);
+				lResponse.put(LiteralConstants.DATA, lJSONArray);
 				lResponse.put("meta", lValidatedJson.getJSONObject("meta"));
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			} else {
@@ -1698,8 +1700,8 @@ public class UtilityWsImpl implements IUtlityWS {
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lRequestJson = new JSONObject(pInputDetails);
-			if (lRequestJson != null && lRequestJson.has("auth_token")) {
-				if (StringUtils.isNotBlank(lRequestJson.getString("auth_token")) && lRequestJson.getString("auth_token")
+			if (lRequestJson != null && lRequestJson.has(WorkflowConstants.AUTH_TOKEN)) {
+				if (StringUtils.isNotBlank(lRequestJson.getString(WorkflowConstants.AUTH_TOKEN)) && lRequestJson.getString(WorkflowConstants.AUTH_TOKEN)
 						.equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
 					if (lRequestJson.has("transaction_type")
 							&& StringUtils.isNotBlank(lRequestJson.getString("transaction_type"))
@@ -1709,7 +1711,7 @@ public class UtilityWsImpl implements IUtlityWS {
 						JSONObject lDataJsonArray = new JSONObject();
 						JSONObject lMetaJson = new JSONObject();
 						lMetaJson.put("request", lRequestJson);
-						lResponse.put("data", lDataJsonArray);
+						lResponse.put(LiteralConstants.DATA, lDataJsonArray);
 						lResponse.put("meta", lMetaJson);
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
@@ -1751,9 +1753,9 @@ public class UtilityWsImpl implements IUtlityWS {
 
 		JSONObject lResponse = new JSONObject();
 		try {
-			if (pInputDetails.has("company_id") && pInputDetails.has("auth_token")
-					&& StringUtils.isNotBlank(pInputDetails.getString("auth_token")) && pInputDetails
-							.getString("auth_token").equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
+			if (pInputDetails.has("company_id") && pInputDetails.has(WorkflowConstants.AUTH_TOKEN)
+					&& StringUtils.isNotBlank(pInputDetails.getString(WorkflowConstants.AUTH_TOKEN)) && pInputDetails
+							.getString(WorkflowConstants.AUTH_TOKEN).equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
 				String lCompanyId = pInputDetails.getString("company_id");
 				String lSellerBidStatusUrl = ConfigReader.getProperty("SB_STATUS_URL");
 				String lBidAuthToken = ConfigReader.getProperty("SB_AUTH_TOKEN");
@@ -1824,10 +1826,10 @@ public class UtilityWsImpl implements IUtlityWS {
 
 					JSONObject lAdminResponse = AdminUtility
 							.getBuyerFeedbacksForStartupByArxUserId(lRequestJson.getString("arx_seller_id"));
-					if (JSONUtility.isSuccessResponse(lAdminResponse) && lAdminResponse.has("data")
-							&& lAdminResponse.getJSONArray("data") != null
-							&& lAdminResponse.getJSONArray("data").length() > 0) {
-						lFeedbackJsonArray = lAdminResponse.getJSONArray("data");
+					if (JSONUtility.isSuccessResponse(lAdminResponse) && lAdminResponse.has(LiteralConstants.DATA)
+							&& lAdminResponse.getJSONArray(LiteralConstants.DATA) != null
+							&& lAdminResponse.getJSONArray(LiteralConstants.DATA).length() > 0) {
+						lFeedbackJsonArray = lAdminResponse.getJSONArray(LiteralConstants.DATA);
 					}
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No data found");
@@ -1836,7 +1838,7 @@ public class UtilityWsImpl implements IUtlityWS {
 				JSONObject lDataJson = new JSONObject();
 				lDataJson.put("startup_details", lStartupJsonArray);
 				lDataJson.put("feedback_details", lFeedbackJsonArray);
-				lResponse.put("data", lDataJson);
+				lResponse.put(LiteralConstants.DATA, lDataJson);
 				lResponse.put("meta", lValidatedJson.getJSONObject("meta"));
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			} else {
@@ -1861,8 +1863,8 @@ public class UtilityWsImpl implements IUtlityWS {
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lRequestJson = new JSONObject(pInputDetails);
-			if (lRequestJson != null && lRequestJson.has("auth_token")) {
-				if (StringUtils.isNotBlank(lRequestJson.getString("auth_token")) && lRequestJson.getString("auth_token")
+			if (lRequestJson != null && lRequestJson.has(WorkflowConstants.AUTH_TOKEN)) {
+				if (StringUtils.isNotBlank(lRequestJson.getString(WorkflowConstants.AUTH_TOKEN)) && lRequestJson.getString(WorkflowConstants.AUTH_TOKEN)
 						.equalsIgnoreCase(ConfigReader.getProperty("FMT_AUTH_TOKEN"))) {
 					if (lRequestJson.has("arx_seller_id")
 							&& StringUtils.isNotBlank(lRequestJson.getString("arx_seller_id"))) {
@@ -1871,7 +1873,7 @@ public class UtilityWsImpl implements IUtlityWS {
 						lDataJson.put("feedback_details", new JSONArray());
 						JSONObject lMetaJson = new JSONObject();
 						lMetaJson.put("request", lRequestJson);
-						lResponse.put("data", lDataJson);
+						lResponse.put(LiteralConstants.DATA, lDataJson);
 						lResponse.put("meta", lMetaJson);
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
@@ -1930,7 +1932,7 @@ public class UtilityWsImpl implements IUtlityWS {
 				lLoggingQuery.append("and o.wfStage != 'OrderCancelled' and sl.contract_number = ? limit 5000");
 				LMDataAccessObject lmDataAccessObjectForLogging = new LMDataAccessObject();
 				List<String> lParamList = new ArrayList<>();
-				lParamList.add(lRequestJson.getString("contract_number"));
+				lParamList.add(lRequestJson.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 				List<HashMap<String, Object>> lLoggingQueryResult = lmDataAccessObjectForLogging
 						.fetchValues(lLoggingQuery.toString(), lParamList);
 				if (CollectionUtils.isNotEmpty(lLoggingQueryResult)) {
@@ -1938,7 +1940,7 @@ public class UtilityWsImpl implements IUtlityWS {
 					for (HashMap<String, Object> lLoggingMap : lLoggingQueryResult) {
 						int lLastLogCycleId = Integer.parseInt(lLoggingMap.get("service_log_id").toString());
 						String lCurrentAggregateCycleId = lLoggingMap.get("aggregate_cycle_id").toString();
-						String lContractNumber = String.valueOf(lLoggingMap.get("contract_number"));
+						String lContractNumber = String.valueOf(lLoggingMap.get(WorkflowConstants.DB_CONTRACT_NUMBER));
 						Date lContractEndDate = StringUtils
 								.getDateFromString(lLoggingMap.get("contract_end_date").toString(), "yyyy-MM-dd");
 						ServiceLog lServiceLog = new ServiceLog();
@@ -2162,7 +2164,7 @@ public class UtilityWsImpl implements IUtlityWS {
 		lConsumableUnitQueryParams.add(pOrderItemId);
 		lConsumableUnitQueryParams.add(pConsigneeArxId);
 		lConsumableUnitQueryParams.add(pSlotId);
-		lConsumableUnitQueryParams.add("true");
+		lConsumableUnitQueryParams.add(LiteralConstants.BOOLEAN_TRUE);
 
 		Map<String, String> lReturnMap = new HashMap<>();
 		List<HashMap<String, Object>> lConsumableUnitDataList = null;
@@ -2324,7 +2326,7 @@ public class UtilityWsImpl implements IUtlityWS {
 				lJsonObj.put("BULLETIN_MSG", datalist.get("BULLETIN_MSG"));
 				lListArray.add(lJsonObj);
 				}
-				lResponse.put("data",lListArray);
+				lResponse.put(LiteralConstants.DATA,lListArray);
 				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.SUCCESS);
 			}else {
 				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.SUCCESS);
@@ -2350,7 +2352,7 @@ public class UtilityWsImpl implements IUtlityWS {
 		JSONObject lResponse = new JSONObject();
 		try {
 			String encryptionValue=EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(
-					inputString, ConfigReader.getProperty("FMT_SECRET_KEY")));
+					inputString, ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY)));
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			lResponse.put("value", encryptionValue);
 		} catch (Exception e) {

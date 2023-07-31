@@ -31,6 +31,7 @@ import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.ServiceUtil;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -91,7 +92,7 @@ public class RouteOrder extends HttpServlet {
 				LoggerUtility.printDebugLog(LOGGER, "No of orders to be Routed : %d", lDataList.size());
 				for (int i = 0; i < lDataList.size(); i++) {
 					try {
-						lContractNumber = lDataList.get(i).get("contract_number").toString();
+						lContractNumber = lDataList.get(i).get(WorkflowConstants.DB_CONTRACT_NUMBER).toString();
 						lOrder = orderServiceImpl.getOrder(lContractNumber);
 						if(null != lOrder) {
 							orderServiceImpl.updateAndRouteOrder(lOrder);							

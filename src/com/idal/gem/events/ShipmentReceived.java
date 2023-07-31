@@ -16,6 +16,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderItem;
@@ -73,7 +74,7 @@ public class ShipmentReceived implements IWorkflowEvent {
 				queryParams.add(lShipment.getNumber());
 				queryParams.add(url);
 				queryParams.add(dataToSend.toString());
-				queryParams.add("NEW");
+				queryParams.add(WorkflowConstants.NEW);
 				queryParams.add("ShipmentEditWhileReceived");
 				int insertedRow = accessObject.executeUpdate(query, queryParams);
 

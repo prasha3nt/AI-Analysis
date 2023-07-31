@@ -37,4 +37,8 @@ public class StageCaptionConstants {
 	public static final String SUBSCRIPTION_PAID = "Subscription Paid";
 	public static final String SUBSCRIPTION_PAYMENT_CANCELLED = "Subscription Payment Cancelled";
 	public static final String SUBSCRIPTION_PAYMENT_FAILED = "Subscription Payment Failed";
+
+	private StageCaptionConstants() {
+
+	}
 }

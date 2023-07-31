@@ -28,6 +28,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Duration;
 import com.idal.gem.entities.ServiceAggregateCycle;
 import com.idal.gem.entities.ServiceBillingCycle;
@@ -123,7 +124,7 @@ public class GenerateServiceLogs extends HttpServlet {
 					ServiceBillingCycle lServiceBillingCycle = new ServiceBillingCycle();
 					Date lContractEndDate = StringUtils
 							.getDateFromString(lBillingMap.get("contract_end_date").toString(), "yyyy-MM-dd");
-					lServiceBillingCycle.setContract_number(String.valueOf(lBillingMap.get("contract_number")));
+					lServiceBillingCycle.setContract_number(String.valueOf(lBillingMap.get(WorkflowConstants.DB_CONTRACT_NUMBER)));
 					lServiceBillingCycle.setOrder_item_id(String.valueOf(lBillingMap.get("order_item_id")));
 					lServiceBillingCycle.setConsignee_arx_id(String.valueOf(lBillingMap.get("consignee_arx_id")));
 					lServiceBillingCycle.setConsignee_post_id(String.valueOf(lBillingMap.get("consignee_post_id")));
@@ -181,7 +182,7 @@ public class GenerateServiceLogs extends HttpServlet {
 								.getString(WorkflowConstants.RESPONSE_CODE).equalsIgnoreCase(WorkflowConstants.SUCCESS)
 								&& lCreateBillingResponse.has("billing_cycle_id")) {
 							lContractAndOrderItemWiseBillingCycleIdMap.put(
-									String.valueOf(lBillingMap.get("contract_number")) + "##"
+									String.valueOf(lBillingMap.get(WorkflowConstants.DB_CONTRACT_NUMBER)) + "##"
 											+ String.valueOf(lBillingMap.get("order_item_id")) + "##"
 											+ String.valueOf(lBillingMap.get("consignee_arx_id")),
 									lCreateBillingResponse.getInt("billing_cycle_id"));
@@ -264,7 +265,7 @@ public class GenerateServiceLogs extends HttpServlet {
 					Date lContractEndDate = StringUtils
 							.getDateFromString(lAggregateMap.get("contract_end_date").toString(), "yyyy-MM-dd");
 					ServiceAggregateCycle lServiceAggregateCycle = new ServiceAggregateCycle();
-					String lContractNumber = String.valueOf(lAggregateMap.get("contract_number"));
+					String lContractNumber = String.valueOf(lAggregateMap.get(WorkflowConstants.DB_CONTRACT_NUMBER));
 					lServiceAggregateCycle.setContract_number(lContractNumber);
 					lServiceAggregateCycle.setOrder_item_id(String.valueOf(lAggregateMap.get("order_item_id")));
 					lServiceAggregateCycle.setConsignee_arx_id(String.valueOf(lAggregateMap.get("consignee_arx_id")));
@@ -360,11 +361,11 @@ public class GenerateServiceLogs extends HttpServlet {
 									lServiceAggregateCycle.setAggregate_cycle_end_date(lBillingCycleEndDate);
 								}
 							} else if (lContractAndOrderItemWiseBillingCycleIdMap
-									.get(String.valueOf(lAggregateMap.get("contract_number")) + "##"
+									.get(String.valueOf(lAggregateMap.get(WorkflowConstants.DB_CONTRACT_NUMBER)) + "##"
 											+ String.valueOf(lAggregateMap.get("order_item_id"))+ "##"
 													+ String.valueOf(lAggregateMap.get("consignee_arx_id"))) != null) {
 								lServiceAggregateCycle.setBilling_cycle_id(lContractAndOrderItemWiseBillingCycleIdMap
-										.get(String.valueOf(lAggregateMap.get("contract_number")) + "##"
+										.get(String.valueOf(lAggregateMap.get(WorkflowConstants.DB_CONTRACT_NUMBER)) + "##"
 												+ String.valueOf(lAggregateMap.get("order_item_id")) + "##"
 												+ String.valueOf(lAggregateMap.get("consignee_arx_id"))));
 							} else {
@@ -380,7 +381,7 @@ public class GenerateServiceLogs extends HttpServlet {
 										.equalsIgnoreCase(WorkflowConstants.SUCCESS)
 								&& lCreateAggregateResponse.has("aggregate_cycle_id")) {
 							lContractAndOrderItemWiseAggregateCycleIdMap.put(
-									String.valueOf(lAggregateMap.get("contract_number")) + "##"
+									String.valueOf(lAggregateMap.get(WorkflowConstants.DB_CONTRACT_NUMBER)) + "##"
 											+ String.valueOf(lAggregateMap.get("order_item_id")) + "##"
 											+ String.valueOf(lAggregateMap.get("consignee_arx_id")),
 									lCreateAggregateResponse.getInt("aggregate_cycle_id"));

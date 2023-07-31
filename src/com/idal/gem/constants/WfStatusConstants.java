@@ -41,4 +41,8 @@ public class WfStatusConstants {
 	public static final String SUBSCRIPTION_PAID = "SubscriptionPaid";
 	public static final String SUBSCRIPTION_PAYMENT_CANCELLED = "SubscriptionPaymentCancelled";
 	public static final String SUBSCRIPTION_PAYMENT_FAILED = "SubscriptionPaymentFailed";
+
+	private WfStatusConstants() {
+
+	}
 }

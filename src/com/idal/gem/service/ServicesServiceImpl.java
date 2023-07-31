@@ -37,6 +37,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Amount;
 import com.idal.gem.entities.Freight;
 import com.idal.gem.entities.MinWage;
@@ -116,7 +117,7 @@ public class ServicesServiceImpl implements IServicesService {
 					String lAggregateCycleId = lDataMap.get("aggregate_cycle_id").toString();
 					if (lServiceAggregateCycleMap.get(lAggregateCycleId) == null) {
 						lServiceAggregateCycle.setAggregate_cycle_id(Integer.parseInt(lDataMap.get("").toString()));
-						lServiceAggregateCycle.setContract_number("contract_number");
+						lServiceAggregateCycle.setContract_number(WorkflowConstants.DB_CONTRACT_NUMBER);
 						lServiceAggregateCycle.setOrder_item_id("order_item_id");
 						lServiceAggregateCycle.setConsignee_arx_id("consignee_arx_id");
 						lServiceAggregateCycle.setAggregate_cycle_number(Integer.parseInt("aggregate_cycle_number"));
@@ -135,9 +136,9 @@ public class ServicesServiceImpl implements IServicesService {
 					String lServiceLogId =  lDataMap.get("service_log_id").toString();
 					if (lServiceLogCycleMap.get(lServiceLogId) == null) {
 						lServiceLog.setService_log_id(Integer.parseInt(lDataMap.get("service_log_id").toString()));
-						lServiceLog.setContract_number("contract_number");
+						lServiceLog.setContract_number(WorkflowConstants.DB_CONTRACT_NUMBER);
 						lServiceLog.setShipment_number("shipment_number");
-						lServiceLog.setInvoice_number("invoice_number");
+						lServiceLog.setInvoice_number(LiteralConstants.INVOICE_NUMBER);
 						lServiceLog.setOrder_item_id("order_item_id");
 						lServiceLog.setConsignee_arx_id("consignee_arx_id");
 						lServiceLog.setStart_date(null);//"start_date");
@@ -191,7 +192,7 @@ public class ServicesServiceImpl implements IServicesService {
 				lTotalValueQuery.append("inner join shipment s on si.shipment_number = s.shipment_number ");
 				lTotalValueQuery.append("where s.contract_number = ? and s.consignee_arx_id = ? and si.order_item_id = ? ");
 				List<String> lTotalValueParamList = new ArrayList<>();
-				lTotalValueParamList.add(lInputJson.getString("contract_number"));
+				lTotalValueParamList.add(lInputJson.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 				lTotalValueParamList.add(lInputJson.getString("consignee_arx_id"));
 				lTotalValueParamList.add(lInputJson.getString("order_item_id"));
 				List<HashMap<String, Object>> lTotalValueDataList = lmDataAccessObject.fetchValues(lTotalValueQuery.toString(), lTotalValueParamList);
@@ -204,7 +205,7 @@ public class ServicesServiceImpl implements IServicesService {
 				lInvoiceDataQuery.append("inner join orderitem oi on o.contract_number = oi.contract_number ");
 				lInvoiceDataQuery.append("where o.contract_number = ? and sbc.billing_cycle_id = ? and oi.id = ? and sbc.is_active = 'Y'");
 				List<String> lInvoiceParamList = new ArrayList<>();
-				lInvoiceParamList.add(lInputJson.getString("contract_number"));
+				lInvoiceParamList.add(lInputJson.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 				lInvoiceParamList.add(lInputJson.getString("billing_cycle_id"));
 				lInvoiceParamList.add(lInputJson.getString("order_item_id"));
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lInvoiceDataQuery.toString(), lInvoiceParamList);
@@ -314,7 +315,7 @@ public class ServicesServiceImpl implements IServicesService {
 			try {
 				JSONObject lRequestJSON = new JSONObject(pOrderDetails);
 				if(lRequestJSON != null) {
-					if(lRequestJSON.has("contract_number") && !lRequestJSON.isNull("contract_number"))
+					if(lRequestJSON.has(WorkflowConstants.DB_CONTRACT_NUMBER) && !lRequestJSON.isNull(WorkflowConstants.DB_CONTRACT_NUMBER))
 						isValid = true;
 					else {
 						isValid = false;
@@ -379,7 +380,7 @@ public class ServicesServiceImpl implements IServicesService {
 					HashMap<String, Object> lDataMap = lDataList.get(0);
 					if (lDataMap != null) {
 						lResponse.put("billing_cycle_id", lDataMap.get("billing_cycle_id").toString());
-						lResponse.put("contract_number", lDataMap.get("contract_number").toString());
+						lResponse.put(WorkflowConstants.DB_CONTRACT_NUMBER, lDataMap.get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
 						lResponse.put("order_item_id", lDataMap.get("order_item_id").toString());
 						lResponse.put("consignee_arx_id", lDataMap.get("consignee_arx_id").toString());
 						lResponse.put("billing_cycle_number", lDataMap.get("billing_cycle_number").toString());
@@ -577,7 +578,7 @@ public class ServicesServiceImpl implements IServicesService {
 				lQueryParams.add("Invoice Generated");//StatusCaption
 				pServiceBillingCycle.setEncryptedBillingCycleId(EncryptionUtility
 						.doBase64Encode(AESUtility.doEncrypt(String.valueOf(pServiceBillingCycle.getBilling_cycle_id()),
-								ConfigReader.getProperty("FMT_SECRET_KEY"))));
+								ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY))));
 				String lInvoicePdfUrl = ConfigReader.getProperty("FulfilmentBaseURL")+"fds?billing_cycle_id="+pServiceBillingCycle.getEncryptedBillingCycleId();
 				pServiceBillingCycle.setInvoice_pdf_url(lInvoicePdfUrl);
 				lQueryParams.add(lInvoicePdfUrl);
@@ -586,12 +587,12 @@ public class ServicesServiceImpl implements IServicesService {
 				if (StringUtils.isNotBlank(pServiceBillingCycle.getBilling_address())) {
 					lBillingAddress = new JSONObject(pServiceBillingCycle.getBilling_address());
 					if (lBillingAddress != null && lBillingAddress.has("Gstin")
-							&& !lBillingAddress.getString("Gstin").equalsIgnoreCase("null")
+							&& !lBillingAddress.getString("Gstin").equalsIgnoreCase(LiteralConstants.NULL)
 							&& !lBillingAddress.getString("Gstin").equalsIgnoreCase("")) {
 						lGstin = lBillingAddress.getString("Gstin");
 					} else if (lOrder.getSeller().getGSTIN() != null
 							&& !lOrder.getSeller().getGSTIN().equalsIgnoreCase("")
-							&& !lOrder.getSeller().getGSTIN().equalsIgnoreCase("null")) {
+							&& !lOrder.getSeller().getGSTIN().equalsIgnoreCase(LiteralConstants.NULL)) {
 						lGstin = lOrder.getSeller().getGSTIN();
 					}
 				}
@@ -789,7 +790,7 @@ public class ServicesServiceImpl implements IServicesService {
 			while (lResultSet.next()) {
 				serviceBillingCycle = new ServiceBillingCycle();
 				serviceBillingCycle.setBilling_cycle_id(lResultSet.getInt("billing_cycle_id"));
-				serviceBillingCycle.setContract_number(lResultSet.getString("contract_number"));
+				serviceBillingCycle.setContract_number(lResultSet.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 				serviceBillingCycle.setOrder_item_id(lResultSet.getString("order_item_id"));
 				serviceBillingCycle.setConsignee_arx_id(lResultSet.getString("consignee_arx_id"));
 				serviceBillingCycle.setConsignee_post_id(lResultSet.getString("consignee_post_id"));
@@ -916,7 +917,7 @@ public class ServicesServiceImpl implements IServicesService {
 					serviceBillingCycle.setDisplayEncryptedBillingCycleId(Boolean.TRUE);
 					serviceBillingCycle.setEncryptedBillingCycleId(EncryptionUtility.doBase64Encode(
 							AESUtility.doEncrypt(String.valueOf(serviceBillingCycle.getBilling_cycle_id()),
-									ConfigReader.getProperty("FMT_SECRET_KEY"))));
+									ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY))));
 				} else {
 					serviceBillingCycle.setDisplayEncryptedBillingCycleId(Boolean.FALSE);
 				}
@@ -971,7 +972,7 @@ public class ServicesServiceImpl implements IServicesService {
 					return lResponse.build();
 				} else {
 					pBillingCycleId = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pBillingCycleId),
-							ConfigReader.getProperty("FMT_SECRET_KEY"));
+							ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 					lQueryParam.clear();
 					lQueryParam.add(pBillingCycleId);
 					lServiceInvoiceQueryResult = lmDataAccessObject.fetchValues(lServiceInvoiceQuery, lQueryParam);
@@ -996,7 +997,7 @@ public class ServicesServiceImpl implements IServicesService {
 		ResponseBuilder lResponse;
 		HashMap<String, Object> lDataMap = pServiceInvoiceQueryResult.get(0);
 		Date lInvoiceDate = (Date) lDataMap.get("invoice_date");
-		String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+		String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 		Calendar calendar = new GregorianCalendar();
 		calendar.setTime(lInvoiceDate);
 		String year = String.valueOf(calendar.get(Calendar.YEAR));
@@ -1231,7 +1232,7 @@ public class ServicesServiceImpl implements IServicesService {
 		try {
 			String lAggregateCycleNumber = AESUtility.doDecrypt(
 					EncryptionUtility.doBase64Decode(pServiceAggregateCycleNumber),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+					ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 			String llogsheetDocumentQuery = "select service_logsheet_path from service_aggregate_cycle where aggregate_cycle_id= ? and is_active ='Y' ";
 			List<String> lLogsheetDocumentQueryParam = new ArrayList<>();
 			lLogsheetDocumentQueryParam.add(lAggregateCycleNumber);
@@ -1333,7 +1334,7 @@ public class ServicesServiceImpl implements IServicesService {
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
 			String lBillingCycleNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pBillingCycleNumber),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+					ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 			String lInvoiceDocumentQuery = QueryHelper
 					.getQueryByName("select_seller_invoice_document_path_by_billing_cycle_id");
 			List<String> lInvoiceDocumentQueryParam = new ArrayList<>();

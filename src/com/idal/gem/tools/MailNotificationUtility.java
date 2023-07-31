@@ -1692,7 +1692,7 @@ public class MailNotificationUtility {
 				    lPayload.put(WorkflowConstants.DB_CONTRACT_NUMBER, StringUtils.getValueOrHyphen(pContractNumber));
 				
 				sendMail(lPayload, getRecipientArray(lDbOrder, WorkflowConstants.SELLER),
-						WorkflowConstants.SELLER_REMINDER_FOR_CANCELLATION_REQUEST_BY_BUYER_AFTER_24hr_EVENT_ID, "ReminderForPostContractCancellation",
+						WorkflowConstants.SELLER_REMINDER_FOR_CANCELLATION_REQUEST_BY_BUYER_AFTER_24_HR_EVENT_ID, "ReminderForPostContractCancellation",
 						pContractNumber);
 
 			} catch (Exception e) {

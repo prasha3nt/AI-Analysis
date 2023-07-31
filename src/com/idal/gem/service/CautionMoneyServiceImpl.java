@@ -63,7 +63,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				JSONObject lDataJSON = new JSONObject();
 				lDataJSON.put("bankName", "");
 				lDataJSON.put("requestId", lTimeStamp.toString());
-				lRequestJSON.put("data", lDataJSON);
+				lRequestJSON.put(LiteralConstants.DATA, lDataJSON);
 				lRequestJSON.put("EMAILID", lInputJson.getString("seller_email_id"));
 				lRequestJSON.put("SELLERNAME", lInputJson.getString("seller_name"));
 				lRequestJSON.put("SELLERID", lInputJson.getString("seller_org_id"));
@@ -156,7 +156,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lDataJSON.put("requestId", lTimeStamp.toString());
 
 				lRequestJSON.put("MERCHANTID", lInputJson.getString("merchant_id"));
-				lRequestJSON.put("data", lDataJSON);
+				lRequestJSON.put(LiteralConstants.DATA, lDataJSON);
 				lRequestJSON.put("BANKNAME", lInputJson.getString("bank_name"));
 				lRequestJSON.put("EMAILID", lInputJson.getString("seller_email_id"));
 				lRequestJSON.put("SELLERNAME", lInputJson.getString("seller_name"));
@@ -251,7 +251,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lDataJSON.put("requestId", lTimeStamp.toString());
 
 				lRequestJSON.put("MERCHANTID", lInputJson.getString("merchant_id"));
-				lRequestJSON.put("data", lDataJSON);
+				lRequestJSON.put(LiteralConstants.DATA, lDataJSON);
 				lRequestJSON.put("BANKNAME", lInputJson.getString("bank_name"));
 				lRequestJSON.put("EMAILID", lInputJson.getString("seller_email_id"));
 				lRequestJSON.put("SELLERNAME", lInputJson.getString("seller_name"));
@@ -337,7 +337,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				}
 
 				lRequestJSON.put("MERCHANTID", lInputJson.getString("merchant_id"));
-				lRequestJSON.put("data", lDataJSON);
+				lRequestJSON.put(LiteralConstants.DATA, lDataJSON);
 				lRequestJSON.put("BANKNAME", lInputJson.getString("bank_name"));
 				lRequestJSON.put("EMAILID", lInputJson.getString("seller_email_id"));
 				lRequestJSON.put("SELLERNAME", lInputJson.getString("seller_name"));
@@ -505,7 +505,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								break;
 							}	
 							else if((lEntityEnvJson != null && lEntityEnvJson.has("is_msme_verified") && StringUtils.isNotBlank(lEntityEnvJson.getString("is_msme_verified"))
-									&& lEntityEnvJson.getString("is_msme_verified").equalsIgnoreCase("Yes")) && (lEntityEnvJson.has("msme_verification_details"))) {
+									&& lEntityEnvJson.getString("is_msme_verified").equalsIgnoreCase(WorkflowConstants.GEM_YES)) && (lEntityEnvJson.has("msme_verification_details"))) {
 								String lStringMsmeVerificationDetails=lEntityEnvJson.getString("msme_verification_details");
 								JSONObject lMsmeVerificationDetailsJson = new JSONObject(lStringMsmeVerificationDetails); 
 								if(lMsmeVerificationDetailsJson!=null && lMsmeVerificationDetailsJson.has("gender") && 
@@ -623,12 +623,12 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lDataJSON.put("requestId", lTimeStamp.toString());
 				lDataJSON.put("sellerAccountNo", lInputJson.getString("seller_account_no"));
 				lDataJSON.put("type", "p");
-				lDataJSON.put("amount", "100");
+				lDataJSON.put(LiteralConstants.AMOUNT, "100");
 				lDataJSON.put("paymentId", "PT98336");
-				lDataJSON.put("reason", "Debit amount");
+				lDataJSON.put(WorkflowConstants.REASON, "Debit amount");
 
 				lRequestJSON.put("MERCHANTID", lInputJson.getString("merchant_id"));
-				lRequestJSON.put("data", lDataJSON);
+				lRequestJSON.put(LiteralConstants.DATA, lDataJSON);
 				lRequestJSON.put("BANKNAME", lInputJson.getString("bank_name"));
 				lRequestJSON.put("EMAILID", lInputJson.getString("seller_email_id"));
 				lRequestJSON.put("SELLERNAME", lInputJson.getString("seller_name"));
@@ -714,7 +714,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lInputJson = new JSONObject(pPenaltyRefundDetails);
 				lAuthToken = lInputJson.getString(LiteralConstants.AUTHTOKEN);
 				if (lFmtAuthToken.equals(lAuthToken)) {
-					JSONArray lPenaltyRefundDetails = lInputJson.getJSONArray("data");
+					JSONArray lPenaltyRefundDetails = lInputJson.getJSONArray(LiteralConstants.DATA);
 					List<String> lInputParamsList;
 					lPenaltyRefundDetailQueryParamList = new ArrayList<>();
 					List<String> lPenaltyRefundQueryParam = null;
@@ -744,7 +744,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 									lPenaltyRefundUpdateQueryParam
 											.add(lPenaltyRefundDetail.getString("transaction_id"));
 									lPenaltyRefundUpdateQueryParam
-											.add(lPenaltyRefundDetail.getString("transaction_date"));
+											.add(lPenaltyRefundDetail.getString(LiteralConstants.TRANSACTION_DATE));
 									lPenaltyRefundUpdateQueryParam
 											.add(lPenaltyRefundDetail.getString("transaction_type"));
 									lPenaltyRefundUpdateQueryParam
@@ -752,8 +752,8 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 									lPenaltyRefundUpdateQueryParam
 											.add(lPenaltyRefundDetail.getString("payment_status"));
 									lPenaltyRefundUpdateQueryParam.add(lPenaltyRefundDetail.getString("payment_date"));
-									lPenaltyRefundUpdateQueryParam.add(lPenaltyRefundDetail.getString("amount"));
-									lPenaltyRefundUpdateQueryParam.add(lPenaltyRefundDetail.getString("reason"));
+									lPenaltyRefundUpdateQueryParam.add(lPenaltyRefundDetail.getString(LiteralConstants.AMOUNT));
+									lPenaltyRefundUpdateQueryParam.add(lPenaltyRefundDetail.getString(WorkflowConstants.REASON));
 									lPenaltyRefundUpdateQueryParam.add(lPenaltyRefundDetail.getString("client_id"));
 									lPenaltyRefundUpdateQueryParam
 											.add(lPenaltyRefundDetail.getString("organization_id"));
@@ -768,13 +768,13 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 							lInputParamsList.add(lPenaltyRefundDetail.getString("reference_number"));
 							lInputParamsList.add(lPenaltyRefundDetail.getString("request_date"));
 							lInputParamsList.add(lPenaltyRefundDetail.getString("transaction_id"));
-							lInputParamsList.add(lPenaltyRefundDetail.getString("transaction_date"));
+							lInputParamsList.add(lPenaltyRefundDetail.getString(LiteralConstants.TRANSACTION_DATE));
 							lInputParamsList.add(lPenaltyRefundDetail.getString("transaction_type"));
 							lInputParamsList.add(lPenaltyRefundDetail.getString("transaction_status"));
 							lInputParamsList.add(lPenaltyRefundDetail.getString("payment_status"));
 							lInputParamsList.add(lPenaltyRefundDetail.getString("payment_date"));
-							lInputParamsList.add(lPenaltyRefundDetail.getString("amount"));
-							lInputParamsList.add(lPenaltyRefundDetail.getString("reason"));
+							lInputParamsList.add(lPenaltyRefundDetail.getString(LiteralConstants.AMOUNT));
+							lInputParamsList.add(lPenaltyRefundDetail.getString(WorkflowConstants.REASON));
 							lInputParamsList.add(lPenaltyRefundDetail.getString("client_id"));
 							lPenaltyRefundDetailQueryParamList.add(lInputParamsList);
 						}
@@ -813,7 +813,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lSqlErrorJSON.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
 				JSONArray lSqlErrorJSONArray = new JSONArray();
 				lSqlErrorJSONArray.put(lSqlErrorJSON);
-				lResponse.put("data", lSqlErrorJSONArray);
+				lResponse.put(LiteralConstants.DATA, lSqlErrorJSONArray);
 				JSONObject lErrorJSON = new JSONObject();
 				lErrorJSON.put(LiteralConstants.AUTHTOKEN, lAuthToken);
 				JSONObject lFinalErroJSON = new JSONObject();
@@ -914,12 +914,12 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		lDataJSON.put("requestId", lRequestId);
 		lDataJSON.put("sellerAccountNo", pCautionMoneyEntity.getString("sellerAccountNo"));
 		lDataJSON.put("type", "p");
-		lDataJSON.put("amount", pAmount);
+		lDataJSON.put(LiteralConstants.AMOUNT, pAmount);
 		lDataJSON.put("paymentId", "PI-" + lTimeStamp);
-		lDataJSON.put("reason", pReason);
+		lDataJSON.put(WorkflowConstants.REASON, pReason);
 		lDataJSON.put("reference_number", pContractNumber);
 
-		lRequestJSON.put("data", lDataJSON);
+		lRequestJSON.put(LiteralConstants.DATA, lDataJSON);
 
 		lRequestJSON.put("MERCHANTID", pCautionMoneyEntity.getString("merchantId"));
 		lRequestJSON.put("BANKNAME", pCautionMoneyEntity.getString("bankName"));
@@ -1000,7 +1000,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			if (StringUtils.isNotBlank(pAcountDetails)) {
 				 
 				JSONObject lInputJson = new JSONObject(pAcountDetails);
-				Double lAmount=new Double(lInputJson.getString("amount"));
+				Double lAmount=new Double(lInputJson.getString(LiteralConstants.AMOUNT));
 				Long lTimeStamp = new Date().getTime();
 				
 				JSONObject lRequestJSON = new JSONObject();
@@ -1008,13 +1008,13 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lDataJSON.put("merchantId", lInputJson.getString("merchantId"));
 				lDataJSON.put("requestId", lTimeStamp.toString());
 				lDataJSON.put("sellerAccountNo",  lInputJson.getString("sellerAccountNo"));
-				lDataJSON.put("amount", lAmount);
+				lDataJSON.put(LiteralConstants.AMOUNT, lAmount);
 				lDataJSON.put("paymentId", lTimeStamp.toString());
 				lDataJSON.put("beneficiaryAccountNo", lInputJson.getString("beneficiaryAccountNo"));
 				lDataJSON.put("beneficiaryIfsc", lInputJson.getString("beneficiaryIfsc"));
 				lDataJSON.put("beneficiaryAccountHolderName", lInputJson.getString("beneficiaryAccountHolderName"));
 
-				lRequestJSON.put("data", lDataJSON);
+				lRequestJSON.put(LiteralConstants.DATA, lDataJSON);
 				lRequestJSON.put("MERCHANTID", lInputJson.getString("merchantId"));
 				lRequestJSON.put("BANKNAME", lInputJson.getString("bankName"));
 				lRequestJSON.put("EMAILID", lInputJson.getString("emailId"));

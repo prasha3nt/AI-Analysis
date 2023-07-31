@@ -22,7 +22,9 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.service.OrderServiceImpl;
+import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -58,7 +60,7 @@ public class CancelPendingOrderForSellerApproval extends HttpServlet {
 		
 		String query = "select contract_number from `order` where wfSatge = ? cancellation_request_by_buyer_date < now - interval 2 day";
 		List<String> queryParam = new ArrayList<>();
-		queryParam.add("CancellationRequestedByBuyer");
+		queryParam.add(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER);
 		OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 		LMDataAccessObject accessObject = new LMDataAccessObject();
 		try
@@ -66,7 +68,7 @@ public class CancelPendingOrderForSellerApproval extends HttpServlet {
 			List<HashMap<String, Object>> queryResult = accessObject.fetchValues(query, queryParam);
 			for(HashMap<String, Object> resultRow : queryResult)
 			{
-				String contractNumber = resultRow.get("contract_number").toString();
+				String contractNumber = resultRow.get(LiteralConstants.CONTRACT_NUMBER).toString();
 				orderServiceImpl.cancelOrder(orderServiceImpl.getOrder(contractNumber));
 			}
 		}

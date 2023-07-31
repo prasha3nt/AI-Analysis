@@ -26,6 +26,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ChallanMaster;
 import com.idal.gem.entities.LedgerRollup;
 import com.idal.gem.exception.SystemException;
@@ -86,8 +87,8 @@ public class VerifyEpbgStatus extends HttpServlet {
 					lResponseString = WebServiceUtil.getResponse(lUrl, lRequest.toString(),
 							WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
 					JSONObject lResponseJSON = new JSONObject(lResponseString);
-					if (lResponseJSON.has("response_body")) {
-						JSONObject lResponseBody = lResponseJSON.getJSONObject("response_body");
+					if (lResponseJSON.has(LiteralConstants.RESPONSE_BODY)) {
+						JSONObject lResponseBody = lResponseJSON.getJSONObject(LiteralConstants.RESPONSE_BODY);
 						if (lResponseBody.has("epbg_transaction_status") && lResponseBody.has("epbg_transaction_id")
 								&& lResponseBody.has("epbg_transaction_message")) {
 							if (lResponseBody.getString("epbg_transaction_status")

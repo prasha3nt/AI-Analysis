@@ -25,6 +25,8 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
@@ -113,7 +115,7 @@ public class ExpireServiceOrder extends HttpServlet {
 					logger.debug("No Of Expired Orders : " + lDataList.size());
 				for (int i = 0; i < lDataList.size(); i++) {
 					lOrder = new Order();
-					lOrder.setNumber(lDataList.get(i).get("contract_number").toString());
+					lOrder.setNumber(lDataList.get(i).get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
 					lOrder.setRejectionDate(new Date());
 					lOrder.setRejectionReason("Auto cancelled by system after contract start date of non-acceptance");
 					orderServiceImpl.cancelOrder(lOrder);

@@ -33,6 +33,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderDeliverySlotDetails;
@@ -92,7 +94,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			JSONObject invoice = new JSONObject();
 			JSONObject payload = new JSONObject();
 			
-			invoice.put("url", ConfigReader.getProperty("serverBaseURL") + lShipment.getEncryptedShipmentNumber());
+			invoice.put(LiteralConstants.URL, ConfigReader.getProperty("serverBaseURL") + lShipment.getEncryptedShipmentNumber());
 			invoice.put("number", lShipment.getGemInvoiceNo());
 			invoice.put("invoiced_at", StringUtils.getDateAsString(lShipment.getInvoiceDate()));
 			invoice.put("dispatch_mode", lShipment.getDispatchMode());
@@ -104,7 +106,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			}
 			payload.put("consignee_post_id", lShipment.getPost_id());
 			payload.put("shipment_id", lShipment.getNumber());
-			payload.put("contract_number", lShipment.getOrder_number());
+			payload.put(WorkflowConstants.DB_CONTRACT_NUMBER, lShipment.getOrder_number());
 			payload.put("account_details", new JSONObject(lShipment.getAccountDetails()));
 			payload.put("billing_address", new JSONObject(lShipment.getBillingAddress()));
 			if(StringUtils.isNotBlank(lShipment.getVendorGstinStatus())) {
@@ -113,8 +115,8 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				payload.put("vendor_gstin_status", "");
 			}
 			payload.put("invoice", invoice);
-			dataToSend.put("payload", payload);
-			dataToSend.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
+			dataToSend.put(WorkflowConstants.PAYLOAD, payload);
+			dataToSend.put(WorkflowConstants.AUTH_TOKEN, ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN));
 
 			String url = ConfigReader.getProperty("infiShipmentEditUrl");
 			String query = "insert into shipmentNotification(shipment_number, url, input,status, action, is_esign_done) values (?,?,?,?,?,?)";
@@ -123,7 +125,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			queryParams.add(lShipment.getNumber());
 			queryParams.add(url);
 			queryParams.add(dataToSend.toString());
-			queryParams.add("NEW");
+			queryParams.add(WorkflowConstants.NEW);
 			queryParams.add("ShipmentEditWhileDipatched");
 			queryParams.add("0");
 
@@ -215,7 +217,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				}
 	
 				JSONObject lJsonInfiRequest = new JSONObject();
-				lJsonInfiRequest.put("contract_number", lShipment.getOrder_number());
+				lJsonInfiRequest.put(WorkflowConstants.DB_CONTRACT_NUMBER, lShipment.getOrder_number());
 				lJsonInfiRequest.put("consignee_post_id", lShipment.getPost_id());
 				lJsonInfiRequest.put("shipment_id", lShipment.getNumber());
 				lJsonInfiRequest.put("TReDS_Seller_Eligible", lShipment.getTredsSellerEligible());
@@ -234,12 +236,12 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				JSONObject lJsonInvoice = new JSONObject();
 				lJsonInvoice.put("number", lShipment.getGemInvoiceNo());
 				String lEncrptedShipmentNumber = EncryptionUtility.doBase64Encode(
-						AESUtility.doEncrypt(lShipment.getNumber(), ConfigReader.getProperty("FMT_SECRET_KEY")));
+						AESUtility.doEncrypt(lShipment.getNumber(), ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY)));
 				lJsonInvoice.put("seller_invoice_number", "SN-" + lShipment.getSellerInvoiceNo());
 				lJsonInvoice.put("invoiced_at", StringUtils.getDateAsString(lShipment.getInvoiceDate()));
 				lJsonInvoice.put("gem_invoice_date", StringUtils.getDateAsString(lShipment.getCreateOn()));
 				String lInvoiceFilePath = ConfigReader.getProperty("serverBaseURL") + lEncrptedShipmentNumber;
-				lJsonInvoice.put("url", lInvoiceFilePath);
+				lJsonInvoice.put(LiteralConstants.URL, lInvoiceFilePath);
 				String lSellerTaxInvoiceFilePath = ConfigReader.getProperty("FulfilmentBaseURL")
 						+ ConfigReader.getProperty("FMT_SELLER_TAX_INVOICE_URL") + lEncrptedShipmentNumber;
 				lJsonInvoice.put("seller_tax_invoice_url", lSellerTaxInvoiceFilePath);
@@ -270,7 +272,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				JSONObject lJsonTotalAmount = new JSONObject();
 				lJsonTotalAmount.put("value", lShipment.getTotal().getValue());
 				lJsonTotalAmount.put("currency", lShipment.getTotal().getCurrency());
-				lJsonInvoice.put("amount", lJsonTotalAmount);
+				lJsonInvoice.put(LiteralConstants.AMOUNT, lJsonTotalAmount);
 				lJsonInfiRequest.put("invoice", lJsonInvoice);
 	
 				JSONArray lJsonArrayItems = new JSONArray();
@@ -340,11 +342,11 @@ public class ShipmentDispatched implements IWorkflowEvent {
 	
 					lJsonFright.put("currency", lShipment.getTotal().getCurrency());
 	
-					lJsonItem.put("cgst", lJsonCgst);
-					lJsonItem.put("sgst", lJsonSgst);
-					lJsonItem.put("igst", lJsonIgst);
+					lJsonItem.put(LiteralConstants.CGST, lJsonCgst);
+					lJsonItem.put(LiteralConstants.SGST, lJsonSgst);
+					lJsonItem.put(LiteralConstants.IGST, lJsonIgst);
 					lJsonItem.put("utgst", lJsonUTGST);
-					lJsonItem.put("cess", lJsonCess);
+					lJsonItem.put(LiteralConstants.CESS, lJsonCess);
 	
 					lJsonItem.put("freight", lJsonFright);
 
@@ -367,7 +369,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 							if (lShipmentItem.getOrder_item_id().equalsIgnoreCase(lDbShipmentItem.getOrder_item_id())) {
 								lShipmentItem.setEncryptedShipmentItemId(EncryptionUtility
 										.doBase64Encode(AESUtility.doEncrypt(lDbShipmentItem.getItemId(),
-												ConfigReader.getProperty("FMT_SECRET_KEY"))));
+												ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY))));
 								break;
 							}
 						}
@@ -409,11 +411,11 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lJsonInfiRequest.put("billing_address", lBillingAddress);
 				lJsonInfiRequest.put("account_details", new JSONObject(lShipment.getAccountDetails()));
 	
-				if (lBillingAddress.has("Gstin") && !lBillingAddress.getString("Gstin").equalsIgnoreCase("null")
+				if (lBillingAddress.has("Gstin") && !lBillingAddress.getString("Gstin").equalsIgnoreCase(LiteralConstants.NULL)
 						&& !lBillingAddress.getString("Gstin").equalsIgnoreCase("")) {
 					lJsonInfiRequest.put("gstin", lBillingAddress.getString("Gstin"));
 				} else if (lOrder.getSeller().getGSTIN() != null && !lOrder.getSeller().getGSTIN().equalsIgnoreCase("")
-						&& !lOrder.getSeller().getGSTIN().equalsIgnoreCase("null")) {
+						&& !lOrder.getSeller().getGSTIN().equalsIgnoreCase(LiteralConstants.NULL)) {
 					lJsonInfiRequest.put("gstin", lOrder.getSeller().getGSTIN());
 				}
 	
@@ -423,9 +425,9 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					lJsonInfiRequest.put("vendor_gstin_status", "");
 	
 				JSONObject lJsonShipmentDispatch = new JSONObject();
-				String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
-				lJsonShipmentDispatch.put("auth_token", infiAuthToken);
-				lJsonShipmentDispatch.put("payload", lJsonInfiRequest);
+				String infiAuthToken = ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN);
+				lJsonShipmentDispatch.put(WorkflowConstants.AUTH_TOKEN, infiAuthToken);
+				lJsonShipmentDispatch.put(WorkflowConstants.PAYLOAD, lJsonInfiRequest);
 	
 				if (logger.isDebugEnabled())
 					logger.debug("Infibeam JSON for invoice api" + lJsonShipmentDispatch);
@@ -437,7 +439,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				queryParam.add(infiInvoiceURL);
 				queryParam.add(lJsonShipmentDispatch.toString());
 				queryParam.add("");
-				queryParam.add("NEW");
+				queryParam.add(WorkflowConstants.NEW);
 				queryParam.add(pEntity.getWfAction());
 				queryParam.add("0");
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -497,7 +499,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			}
 
 			JSONObject lJsonInfiRequest = new JSONObject();
-			lJsonInfiRequest.put("contract_number", lShipment.getOrder_number());
+			lJsonInfiRequest.put(WorkflowConstants.DB_CONTRACT_NUMBER, lShipment.getOrder_number());
 			lJsonInfiRequest.put("consignee_post_id", lShipment.getPost_id());
 			lJsonInfiRequest.put("shipment_id", lShipment.getNumber());
 			lJsonInfiRequest.put("TReDS_Seller_Eligible", lShipment.getTredsSellerEligible());
@@ -509,7 +511,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			lJsonInvoice.put("invoiced_at", StringUtils.getDateAsString(lShipment.getInvoiceDate()));
 			lJsonInvoice.put("gem_invoice_date", StringUtils.getDateAsString(lShipment.getCreateOn()));
 			String lInvoiceFilePath = ConfigReader.getProperty("serverBaseURL") + lShipment.getEncryptedShipmentNumber();
-			lJsonInvoice.put("url", lInvoiceFilePath);
+			lJsonInvoice.put(LiteralConstants.URL, lInvoiceFilePath);
 			String lSellerTaxInvoiceFilePath = ConfigReader.getProperty("FulfilmentBaseURL")
 					+ ConfigReader.getProperty("FMT_SELLER_TAX_INVOICE_URL") + lShipment.getEncryptedShipmentNumber();
 			lJsonInvoice.put("seller_tax_invoice_url", lSellerTaxInvoiceFilePath);
@@ -542,7 +544,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			JSONObject lJsonTotalAmount = new JSONObject();
 			lJsonTotalAmount.put("value", lShipment.getTotal().getValue());
 			lJsonTotalAmount.put("currency", lShipment.getTotal().getCurrency());
-			lJsonInvoice.put("amount", lJsonTotalAmount);
+			lJsonInvoice.put(LiteralConstants.AMOUNT, lJsonTotalAmount);
 
 			JSONObject lTotalBeforeDeduction = new JSONObject();
 			lTotalBeforeDeduction.put("curruncy", lShipment.getTotalBeforeDeduction().getCurrency());
@@ -609,9 +611,9 @@ public class ShipmentDispatched implements IWorkflowEvent {
 						
 						lJsonDriverDetails.put("total", JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getDriverFeeTotal(), lTotalBaseCostCurrency));
 						lJsonDriverDetails.put("taxable_amount", JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getTaxableAmount(), lTotalBaseCostCurrency));
-						lJsonDriverDetails.put("cgst", JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getCgst(), lTotalBaseCostCurrency));
-						lJsonDriverDetails.put("sgst", JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getSgst(), lTotalBaseCostCurrency));
-						lJsonDriverDetails.put("igst", JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getIgst(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put(LiteralConstants.CGST, JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getCgst(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put(LiteralConstants.SGST, JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getSgst(), lTotalBaseCostCurrency));
+						lJsonDriverDetails.put(LiteralConstants.IGST, JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getIgst(), lTotalBaseCostCurrency));
 						lJsonDriverDetails.put("gst", JSONUtility.convertAmountAndCurrencyToJson(lUberDetails.getGst(), lTotalBaseCostCurrency));
 						lJsonDriverDetails.put("rounding_off", JSONUtility.convertAmountAndCurrencyToJson(BigDecimal.valueOf(lUberDetails.getRoundingOff()), lTotalBaseCostCurrency));
 						
@@ -700,11 +702,11 @@ public class ShipmentDispatched implements IWorkflowEvent {
 
 				lJsonFright.put("currency", lShipment.getTotal().getCurrency());
 
-				lJsonItem.put("cgst", lJsonCgst);
-				lJsonItem.put("sgst", lJsonSgst);
-				lJsonItem.put("igst", lJsonIgst);
+				lJsonItem.put(LiteralConstants.CGST, lJsonCgst);
+				lJsonItem.put(LiteralConstants.SGST, lJsonSgst);
+				lJsonItem.put(LiteralConstants.IGST, lJsonIgst);
 				lJsonItem.put("utgst", lJsonUTGST);
-				lJsonItem.put("cess", lJsonCess);
+				lJsonItem.put(LiteralConstants.CESS, lJsonCess);
 
 				lJsonItem.put("freight", lJsonFright);
 				lJsonArrayItems.put(lJsonItem);
@@ -715,11 +717,11 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			lJsonInfiRequest.put("billing_address", lBillingAddress);
 			lJsonInfiRequest.put("account_details", new JSONObject(lShipment.getAccountDetails()));
 
-			if (lBillingAddress.has("Gstin") && !lBillingAddress.getString("Gstin").equalsIgnoreCase("null")
+			if (lBillingAddress.has("Gstin") && !lBillingAddress.getString("Gstin").equalsIgnoreCase(LiteralConstants.NULL)
 					&& !lBillingAddress.getString("Gstin").equalsIgnoreCase("")) {
 				lJsonInfiRequest.put("gstin", lBillingAddress.getString("Gstin"));
 			} else if (lOrder.getSeller().getGSTIN() != null && !lOrder.getSeller().getGSTIN().equalsIgnoreCase("")
-					&& !lOrder.getSeller().getGSTIN().equalsIgnoreCase("null")) {
+					&& !lOrder.getSeller().getGSTIN().equalsIgnoreCase(LiteralConstants.NULL)) {
 				lJsonInfiRequest.put("gstin", lOrder.getSeller().getGSTIN());
 			}
 
@@ -734,9 +736,9 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			lJsonInfiRequest.put("dispatch_details", lJsonDispatchDetail);
 
 			JSONObject lJsonShipmentDispatch = new JSONObject();
-			String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
-			lJsonShipmentDispatch.put("auth_token", infiAuthToken);
-			lJsonShipmentDispatch.put("payload", lJsonInfiRequest);
+			String infiAuthToken = ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN);
+			lJsonShipmentDispatch.put(WorkflowConstants.AUTH_TOKEN, infiAuthToken);
+			lJsonShipmentDispatch.put(WorkflowConstants.PAYLOAD, lJsonInfiRequest);
 
 			if (logger.isDebugEnabled())
 				logger.debug("Infibeam JSON for invoice api" + lJsonShipmentDispatch);
@@ -748,7 +750,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			queryParam.add(infiInvoiceURL);
 			queryParam.add(lJsonShipmentDispatch.toString());
 			queryParam.add("");
-			queryParam.add("NEW");
+			queryParam.add(WorkflowConstants.NEW);
 			queryParam.add(pEntity.getWfAction());
 			queryParam.add("0");
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -805,7 +807,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 		queryParam.add(paymentURL);
 		queryParam.add(pJsonShipmentDispatch.toString());
 		queryParam.add("");
-		queryParam.add("NEW");
+		queryParam.add(WorkflowConstants.NEW);
 		queryParam.add(pWfAction);
 		queryParam.add("0");
 

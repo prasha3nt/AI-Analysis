@@ -33,6 +33,7 @@ import org.allcolor.yahp.converter.IHtmlToPdfTransformer.CConvertException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 
 import freemarker.template.Configuration;
@@ -88,8 +89,8 @@ public class FileUtility {
 		if (LOGGER.isDebugEnabled())
 			LOGGER.debug("Entering generatePDF: ");
 		boolean isPdfGenerated = false;
-		String fontPath = ConfigReader.getProperty("pdffontpath");
-		String fileBaseURL = ConfigReader.getProperty("fileBaseURL");
+		String fontPath = ConfigReader.getProperty(LiteralConstants.PDF_FONT_PATH);
+		String fileBaseURL = ConfigReader.getProperty(LiteralConstants.FILE_BASE_URL);
 		CYaHPConverter converter = null;
 		List headerFooterList = new ArrayList();
 		Map properties = new HashMap();

@@ -25,6 +25,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
@@ -79,25 +80,26 @@ public class ExpireOrder extends HttpServlet {
 		String lOrderExpireDurationAfterSpecificDate = ConfigReader.getProperty("orderExpirePeriodAfterSpecificDate");
 		String lCancelOrderDate = ConfigReader.getProperty("cancelOrderDate");
 		String lOrderExpireDucationForTransactionChargeEnableOrders = ConfigReader.getProperty("orderExpirePeriodForTransactionChargeEnableOrders");
-		String lTransactionCutChargeLimit = ConfigReader.getProperty("transactionCutChargeLimit");
+		String lTransactionCutChargeLimit = ConfigReader.getProperty(LiteralConstants.TRANSACTION_CUT_CHARGE_LIMIT);
+		final String selectFromOrder = "select contract_number,wfStage,wfStatus,project from `order` ";
 		StringBuilder lStrQuery = new StringBuilder();
-		lStrQuery.append("select contract_number,wfStage,wfStatus,project from `order` ");
+		lStrQuery.append(selectFromOrder);
 		lStrQuery.append("where wfStage= ? AND wfStatus in (?) AND buying_mode not in (?, ?, ?, ?) AND `order`.totalValue <= ? ");
 		lStrQuery.append("AND payment_id = '-1' AND date(createOn) < ? AND createOn <= now() - INTERVAL ");
 		lStrQuery.append(lOrderExpireDuration);
 		lStrQuery.append(" UNION ");
-		lStrQuery.append("select contract_number,wfStage,wfStatus,project from `order` ");
+		lStrQuery.append(selectFromOrder);
 		lStrQuery.append("where wfStage= ? AND wfStatus in (?) AND buying_mode not in (?, ?, ?, ?) AND `order`.totalValue <= ? ");
 		lStrQuery.append("AND payment_id = '-1' AND date(createOn) >= ? AND createOn <= now() - INTERVAL ");
 		lStrQuery.append(lOrderExpireDurationAfterSpecificDate);
 		lStrQuery.append(" UNION ");
-		lStrQuery.append("select contract_number,wfStage,wfStatus,project from `order` ");
+		lStrQuery.append(selectFromOrder);
 		lStrQuery.append("where wfStage= ? AND wfStatus in (?) AND buying_mode not in (?, ?, ?, ?) ");
 		lStrQuery.append("AND contract_number not in (select contract_number from order_payment_transaction) ");
 		lStrQuery.append("AND totalValue > ? AND createOn <= now() - INTERVAL ");
 		lStrQuery.append(lOrderExpireDucationForTransactionChargeEnableOrders);
 		List<String> lQueryParam = new ArrayList<String>();
-		lQueryParam.add("OrderPlaced");
+		lQueryParam.add(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED);
 		lQueryParam.add("WaitingForSellerConfirmation");
 		lQueryParam.add(WorkflowConstants.BID_ORDER);
 		lQueryParam.add(WorkflowConstants.DA_ORDER);
@@ -106,7 +108,7 @@ public class ExpireOrder extends HttpServlet {
 		lQueryParam.add(lTransactionCutChargeLimit);
 		lQueryParam.add(lCancelOrderDate);
 
-		lQueryParam.add("OrderPlaced");
+		lQueryParam.add(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED);
 		lQueryParam.add("WaitingForSellerConfirmation");
 		lQueryParam.add(WorkflowConstants.BID_ORDER);
 		lQueryParam.add(WorkflowConstants.DA_ORDER);
@@ -115,7 +117,7 @@ public class ExpireOrder extends HttpServlet {
 		lQueryParam.add(lTransactionCutChargeLimit);
 		lQueryParam.add(lCancelOrderDate);
 
-		lQueryParam.add("OrderPlaced");
+		lQueryParam.add(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED);
 		lQueryParam.add("WaitingForSellerPayment");
 		lQueryParam.add(WorkflowConstants.BID_ORDER);
 		lQueryParam.add(WorkflowConstants.DA_ORDER);
@@ -136,7 +138,7 @@ public class ExpireOrder extends HttpServlet {
 					logger.debug("No Of Expired Orders : " + lDataList.size());
 				for (int i = 0; i < lDataList.size(); i++) {
 					lOrder = new Order();
-					lOrder.setNumber(lDataList.get(i).get("contract_number").toString());
+					lOrder.setNumber(lDataList.get(i).get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
 					lOrder.setRejectionDate(new Date());
 					lOrder.setRejectionReason("Auto cancelled by system after " + lOrderExpireDurationAfterSpecificDate + " of non-acceptance");
 					orderServiceImpl.cancelOrder(lOrder);

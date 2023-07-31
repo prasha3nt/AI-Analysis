@@ -178,7 +178,7 @@ public class IncidentServiceImpl implements IIncidentService {
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequest = new JSONObject(pRequest);
-			final String lInvoiceNumber = lRequest.optString("invoice_number");
+			final String lInvoiceNumber = lRequest.optString(LiteralConstants.INVOICE_NUMBER);
 			final String lContractNumber = lRequest.optString(CONTRACT_NUMBER);
 			final List<String> lQueryParam = new ArrayList<>();
 			if (StringUtils.isEmpty(lContractNumber) || StringUtils.isEmpty(lInvoiceNumber)) {

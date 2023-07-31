@@ -22,6 +22,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
@@ -72,7 +73,7 @@ public class ConsumableVerificationStatus extends HttpServlet {
 			List<HashMap<String, Object>> lConsumableData = lmDataAccessObject.fetchValues(lConsumableQuery, lConsumableInputParam);
 			if (StringUtils.isNotEmpty(lConsumableData)) {
 				for(HashMap<String, Object> lDataRow : lConsumableData) {
-					String lContractNumber = lDataRow.get("contract_number").toString();
+					String lContractNumber = lDataRow.get(LiteralConstants.CONTRACT_NUMBER).toString();
 					String lUpdateConsumableQuery = "update consumable_unit_data set wfStage = ?, wfStatus = ? where contract_number = ?";
 					List<String> lUpdateConsumableInputParam = new ArrayList<>();
 					lUpdateConsumableInputParam.add(WorkflowConstants.WAITING_FOR_SELLER_REVIEW);

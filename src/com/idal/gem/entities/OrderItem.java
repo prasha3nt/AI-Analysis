@@ -838,39 +838,5 @@ public class OrderItem extends Entity {
 				+ isSvcEnable + ", invoicingParam=" + invoicingParam + ", displayAddon=" + displayAddon
 				+ ", tenderGstData=" + tenderGstData + ", bidAddonDisplay="+ bidAddonDisplay +"]";
 	}
-
-//	@Override
-//	public String toString() {
-//		return "OrderItem [contractNumber=" + contractNumber + ", id=" + id + ", giftWrap=" + giftWrap
-//				+ ", giftWrapCharge=" + giftWrapCharge + ", externalOrderItemId=" + externalOrderItemId + ", bagId="
-//				+ bagId + ", togetherId=" + togetherId + ", max_delivery_date=" + max_delivery_date
-//				+ ", deliveryEstimate=" + deliveryEstimate + ", itemAddedAt=" + itemAddedAt + ", webSellingPrice="
-//				+ webSellingPrice + ", quantity=" + quantity + ", dispatchedQty=" + dispatchedQty + ", acceptedQty="
-//				+ acceptedQty + ", rejectedQty=" + rejectedQty + ", receivedQty=" + receivedQty + ", promotions="
-//				+ promotions + ", unit_price=" + unit_price + ", promotionAmount=" + promotionAmount + ", isBuyable="
-//				+ isBuyable + ", taxCharge=" + taxCharge + ", isCodAvailable=" + isCodAvailable + ", giftMessage="
-//				+ giftMessage + ", subscribable=" + subscribable + ", base_price=" + base_price + ", total=" + total
-//				+ ", warranty=" + warranty + ", title=" + title + ", variant_id=" + variant_id + ", min_delivery_date="
-//				+ min_delivery_date + ", deliveryDate=" + deliveryDate + ", image_url=" + image_url
-//				+ ", maxAllowedQuantity=" + maxAllowedQuantity + ", shippingCharge=" + shippingCharge + ", isPrimary="
-//				+ isPrimary + ", variantStatus=" + variantStatus + ", catalog_id=" + catalog_id
-//				+ ", minAllowedQuantity=" + minAllowedQuantity + ", hsn_code=" + hsn_code + ", pdp_url=" + pdp_url
-//				+ ", delivery_date=" + delivery_date + ", frieght_intensive=" + frieght_intensive + ", offering_type="
-//				+ offering_type + ", offer_params=" + offer_params + ", search_data=" + search_data + ", billing_cycle="
-//				+ billing_cycle + ", service_start_date=" + service_start_date + ", service_end_date="
-//				+ service_end_date + ", service_params=" + service_params + ", rate_sheet=" + rate_sheet
-//				+ ", rate_sheet_item_id=" + rate_sheet_item_id + ", technical_params=" + technical_params
-//				+ ", frequency=" + frequency + ", log_level=" + log_level + ", log_params=" + log_params
-//				+ ", consumable_unit_fields=" + consumable_unit_fields + ", billingCycleDetails=" + billingCycleDetails
-//				+ ", version=" + version + ", isServiceStarted=" + isServiceStarted + ", isFulfilmentRequired="
-//				+ isFulfilmentRequired + ", productCategoryId=" + productCategoryId + ", isDecimalQuantityEnabled="
-//				+ isDecimalQuantityEnabled + ", deliverySlots=" + deliverySlots + ", skuId=" + skuId + ", uom=" + uom
-//				+ ", outputData=" + outputData + ", invoiceType=" + invoiceType + ", invoicingQuantityParams="
-//				+ invoicingQuantityParams + ", paymentPlans=" + paymentPlans + ", isIctVariant=" + isIctVariant
-//				+ ", totalBaseCost=" + totalBaseCost + ", addonPrice=" + addonPrice + ", totalBaseCostMax="
-//				+ totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" + isPvcEnable
-//				+ ", railwayExtraParams=" + railwayExtraParams + ", svcEnable=" + svcEnable + ", isSvcEnable="
-//				+ isSvcEnable + ", invoicingParam=" + invoicingParam + ", displayAddon=" + displayAddon +"]";
-//	}
 	
 }

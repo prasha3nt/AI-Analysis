@@ -33,6 +33,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.interfaces.IOemService;
 import com.idal.gem.service.OemServiceImpl;
@@ -96,7 +97,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 		lOemSubscriptionQuery.append("WHERE (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ? OR TRANSACTION_STATUS = ?) ");
 		lOemSubscriptionQuery.append("AND (PAYMENT_STATUS <> ? OR PAYMENT_STATUS IS NULL) AND REQUEST_DATE <= now() - INTERVAL 10 MINUTE");
 		List<String> lOemSubscriptionQueryParam = new ArrayList<String>();
-		lOemSubscriptionQueryParam.add("Pending");
+		lOemSubscriptionQueryParam.add(LiteralConstants.PENDING);
 		lOemSubscriptionQueryParam.add("Success");
 		lOemSubscriptionQueryParam.add("New");
 		lOemSubscriptionQueryParam.add("Paid");
@@ -148,7 +149,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 								.getDateFromString(lDataList.get(i).get("REQUEST_DATE").toString(), "yyyy-MM-dd HH:mm:ss").toInstant()
 								.atZone(ZoneId.systemDefault()).toLocalDate();
 
-						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
+						if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.PENDING) || lPaymentStatus.equalsIgnoreCase("New")) {
 							lBankTransactionId = "";
 						} else {
 							lOrderId = "";
@@ -184,14 +185,14 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 						lJsonData.put("client_id", lClientId);
 						lJsonData.put("bank_transaction_id", lBankTransactionId);
 						lJsonData.put("order_id", lOrderId);
-						lJsonData.put("transaction_date", lStrTransactionDate);
+						lJsonData.put(LiteralConstants.TRANSACTION_DATE, lStrTransactionDate);
 
 						lJsonData.put("payment_id", lPaymentId);
 						lJsonData.put("request_date", lRequestDate);
 						lJsonData.put("bill_number", lBillNumber);
-						lJsonData.put("amount", lTransactionCharge.toPlainString());
+						lJsonData.put(LiteralConstants.AMOUNT, lTransactionCharge.toPlainString());
 						lJsonData.put("authentication", lAuthenticationToken);
-						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
+						if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.PENDING) || lPaymentStatus.equalsIgnoreCase("New")) {
 							lJsonData.put("transaction_type", "double_verification");
 						} else {
 							lJsonData.put("transaction_type", "status");
@@ -205,7 +206,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 						if (logger.isDebugEnabled())
 							logger.debug("Payment Status response2" + lPaymentResponse);
 
-						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
+						if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.PENDING) || lPaymentStatus.equalsIgnoreCase("New")) {
 							this.processPaymentDVerification(lPaymentResponse, lPaymentId, lOrderId, lJsonData,
 									lPaymentStatus);
 						} else {
@@ -240,9 +241,9 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 			JSONObject lJsonResponse = new JSONObject(pResponse);
 			String lGemReceiptNumber = "";
 			lTransactionManager.begin();
-			if (lJsonResponse.has("response_code") && lJsonResponse.has("response_status")) {
-				if (lJsonResponse.getString("response_code").equalsIgnoreCase("401")
-						&& lJsonResponse.getString("response_status").equalsIgnoreCase("Error")) {
+			if (lJsonResponse.has(LiteralConstants.RESPONSE_CODE) && lJsonResponse.has(LiteralConstants.RESPONSE_STATUS)) {
+				if (lJsonResponse.getString(LiteralConstants.RESPONSE_CODE).equalsIgnoreCase("401")
+						&& lJsonResponse.getString(LiteralConstants.RESPONSE_STATUS).equalsIgnoreCase("Error")) {
 					this.updatePaymentDoubleVerificationStatus("", pRequest, lJsonResponse, "Failure", pPaymentId,
 							lGemReceiptNumber);
 					IOemService lIOemService = new OemServiceImpl();
@@ -263,8 +264,8 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 				lMailDetailJson.put("reference_number", lBankReferenceId);
 				lMailDetailJson.put("gem_reference_number", lBillNumber);
 				lMailDetailJson.put("payment_date",
-						StringUtils.isNotBlank(pRequest.getString("transaction_date"))
-								? pRequest.getString("transaction_date")
+						StringUtils.isNotBlank(pRequest.getString(LiteralConstants.TRANSACTION_DATE))
+								? pRequest.getString(LiteralConstants.TRANSACTION_DATE)
 								: lTransactionDateFormat.format(new Date()));
 				lMailDetailJson.put("amount_in_inr", lAmount);
 
@@ -283,7 +284,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 
 						lOemSubscriptionDetails.setPaymentId(pPaymentId);
 						lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmount));
-						lOemSubscriptionDetails.setWfAction("paymentSuccessful");
+						lOemSubscriptionDetails.setWfAction(WfActionConstants.paymentSuccessful);
 						lIOemService.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
 						lIOemService.insertOemEinvoiceData(lOemSubscriptionDetails);
 						/* START changes for GEMFMT-2118 */
@@ -308,7 +309,7 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 						lIOemService.updateSubscriptionPaymentStatusBySubscription(lOemSubscriptionDetails);
 						MailNotificationUtility.oemSubscriptionPaymentStatusNotification(lMailDetailJson, lOrderStatus,
 								"OEM-Subscription-Payment");
-					} else if (lOrderStatus.equalsIgnoreCase("Pending")) {
+					} else if (lOrderStatus.equalsIgnoreCase(LiteralConstants.PENDING)) {
 						if (oldStatus.equalsIgnoreCase("New")) {
 							lOemSubscriptionDetails.setPaymentId(pPaymentId);
 							lOemSubscriptionDetails.setTransactionCharges(new BigDecimal(lAmount));

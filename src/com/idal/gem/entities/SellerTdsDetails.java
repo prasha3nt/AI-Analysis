@@ -149,8 +149,6 @@ public class SellerTdsDetails implements Serializable {
 		private Boolean isTdsLimitReached;
 		private String panNumber;
 
-		public SellerTdsDetailsBuilder() {
-		}
 
 		public SellerTdsDetailsBuilder id(Integer id) {
 			this.id = id;

@@ -96,7 +96,7 @@ public class RevenueServiceImpl implements IRevenueService {
 		Map<String, Object>  isSellerAmcPendingDetails = new HashMap<>();
 		isSellerAmcPendingDetails.put(LiteralConstants.RESULT, false);
 		try {
-			isSellerAmcPendingDetails = this.isRecordPresent(pPanNumber, pFinancialYear, "Pending");
+			isSellerAmcPendingDetails = this.isRecordPresent(pPanNumber, pFinancialYear, LiteralConstants.PENDING);
 		} catch (SystemException e) {
 			LOGGER.fatal("Exception in isSellerAmcPending : ", e);
 			throw new SystemException("101","Exception in isSellerAmcPending : " + e.getMessage());
@@ -118,8 +118,8 @@ public class RevenueServiceImpl implements IRevenueService {
 			final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lTotalValueQuery, lQueryParams);
 			if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null
-					&& lDataList.get(0).get("totalAmount") != null) {
-				lTotalAmount = lDataList.get(0).get("totalAmount").toString();
+					&& lDataList.get(0).get(LiteralConstants.TOTAL_AMOUNT) != null) {
+				lTotalAmount = lDataList.get(0).get(LiteralConstants.TOTAL_AMOUNT).toString();
 			}
 		} catch (SystemException e) {
 			LOGGER.fatal("Exception in getOrderTotalForCurrentFinancialYear : ", e);
@@ -155,7 +155,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			
 		} catch (SystemException | SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.ERROR_OCCURED + e.getMessage());
 			LOGGER.fatal("Exception in createSellerAmcDetails : ", e);
 			throw new SystemException("Exception while creating amc detail: ", e.getMessage());
 		}
@@ -186,7 +186,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			
 		} catch (SystemException | SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.ERROR_OCCURED + e.getMessage());
 			LOGGER.fatal("Exception in updateSellerAmcDetails : ", e);
 			throw new SystemException("Error occured updateSellerAmcDetails" ,e.getMessage());
 		}
@@ -217,7 +217,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			lResponse.put(LiteralConstants.RECORD_COUNT, lResult);
 		} catch (SystemException | SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.ERROR_OCCURED + e.getMessage());
 			LOGGER.fatal("Exception in createSellerAmcLedgerMaster : ", e);
 			throw new SystemException("Exception while creating amc ledger detail: ", e.getMessage());
 		}
@@ -250,7 +250,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			
 		} catch (SystemException | SQLException e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error occured " + e.getMessage());
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.ERROR_OCCURED + e.getMessage());
 			LOGGER.fatal("Exception in updateSellerAmcLedgerMaster : ", e);
 			throw new SystemException("Error occured updateSellerAmcLedgerMaster" ,e.getMessage());
 		}
@@ -285,7 +285,7 @@ public class RevenueServiceImpl implements IRevenueService {
 		final boolean lIsTcRequired = (boolean) pRequestMap.get("isTcRequired");
 		final String lOfferingType = pRequestMap.get("offeringType").toString();
 		final String lRuleType = pRequestMap.get("ruleType").toString();
-		final String lFinancialYear = pRequestMap.containsKey("financial_year") ? pRequestMap.get("financial_year").toString() : null;
+		final String lFinancialYear = pRequestMap.containsKey(LiteralConstants.FINANCIAL_YEAR) ? pRequestMap.get(LiteralConstants.FINANCIAL_YEAR).toString() : null;
 		BigDecimal lAmcAmount;
 		BigDecimal lTransactionChargeAmount;
 		lAmcAmount = lTransactionChargeAmount = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -1053,7 +1053,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			lQueryParams.add(pOrder.getNumber());
 			lQueryParams.add(new Date());
 			lQueryParams.add(lSellerDetails);
-			lQueryParams.add("NEW");
+			lQueryParams.add(WorkflowConstants.NEW);
 			final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
 			if (lResult == 0) {
 				throw new SystemException("Unable to insert Transaction E-invoice details : " + pOrder);

@@ -17,6 +17,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
@@ -87,7 +88,7 @@ public class AutoCancellationPostContractServiceOrder extends HttpServlet {
 			if (CollectionUtils.isNotEmpty(orderList)) {
 				IOrderService iOrderService = new OrderServiceImpl();
 				for (HashMap<String, Object> data : orderList) {
-					String lOrderNumber = data.get("contract_number").toString();
+					String lOrderNumber = data.get(LiteralConstants.CONTRACT_NUMBER).toString();
 					if (!StringUtils.isEmpty(lOrderNumber)) {
 						Order lDbOrder = iOrderService.getOrder(lOrderNumber);
 						String lInvoiceStatus="";
@@ -96,8 +97,7 @@ public class AutoCancellationPostContractServiceOrder extends HttpServlet {
 							lInvoiceStatus=lDbOrder.getConsignees().get(0).getShipment().get(lDbOrder.getConsignees()
 									.get(0).getShipment().size()-1).getInvoiceStatus();
 						}
-						//lDbOrder.setRejectionReason("Cancelled By System");
-						if((lInvoiceStatus==null || !lInvoiceStatus.equalsIgnoreCase("Rejected")) && lShipmentSize>0) {
+						if((lInvoiceStatus==null || !lInvoiceStatus.equalsIgnoreCase(WorkflowConstants.SERVICE_STATUS_REJECTED)) && lShipmentSize>0) {
 							lDbOrder.setWfAction(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
 							iOrderService.updateAndRoute(lDbOrder);
 						}else {

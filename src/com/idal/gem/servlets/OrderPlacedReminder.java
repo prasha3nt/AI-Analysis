@@ -22,6 +22,8 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.OrderServiceImpl;
@@ -73,7 +75,7 @@ public class OrderPlacedReminder extends HttpServlet {
 			if (queryResult != null && queryResult.size() > 0) {
 				for (HashMap<String, Object> orderForNotification : queryResult) {
 					String timeRemainForOrderCencelled = orderForNotification.get("leftHour").toString();
-					String lOrderNumber = orderForNotification.get("contract_number").toString();
+					String lOrderNumber = orderForNotification.get(WorkflowConstants.DB_CONTRACT_NUMBER).toString();
 					IOrderService lIOrderService = new OrderServiceImpl();
 					Order lDbOrder = lIOrderService.getOrder(lOrderNumber);
 					if (lDbOrder.getWfStage() != null && lDbOrder.getWfStage().equals("OrderPlaced") && 

@@ -92,22 +92,22 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			for (String lContractNumber : pOrderList) {
 				JSONObject lRequestJson = new JSONObject();
 				JSONObject lPayloadJson = new JSONObject();
-				lPayloadJson.put("contract_number", lContractNumber);
-				lPayloadJson.put("acceptance_date", StringUtils.getDateAsString(new Date()));
-				lRequestJson.put("payload", lPayloadJson);
-				lRequestJson.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
+				lPayloadJson.put(WorkflowConstants.DB_CONTRACT_NUMBER, lContractNumber);
+				lPayloadJson.put(LiteralConstants.ACCEPTANCE_DATE, StringUtils.getDateAsString(new Date()));
+				lRequestJson.put(WorkflowConstants.PAYLOAD, lPayloadJson);
+				lRequestJson.put(WorkflowConstants.AUTH_TOKEN, ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN));
 				List<String> lQueryParams = new ArrayList<>();
 				lQueryParams.add(lContractNumber);
-				lQueryParams.add(ConfigReader.getProperty("infiOrderAcceptedURL"));
+				lQueryParams.add(ConfigReader.getProperty(LiteralConstants.INFI_ORDER_ACCEPTED_URL));
 				lQueryParams.add(lRequestJson.toString());
 				lQueryParams.add("");
-				lQueryParams.add("NEW");
+				lQueryParams.add(WorkflowConstants.NEW);
 				lQueryParams.add("orderAccept");
 				lQueryParamsBatchList.add(lQueryParams);
 			}
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			int[] lNumberOfItemsInserted = lmDataAccessObject
-					.batchExecution(QueryHelper.getQueryByName("insert_ordernotification"), lQueryParamsBatchList);
+					.batchExecution(QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION), lQueryParamsBatchList);
 			for (int lInsertedItemIndex : lNumberOfItemsInserted) {
 				if (lInsertedItemIndex == 0)
 					throw new SystemException("1234", new Throwable());
@@ -139,7 +139,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				return lResponse;
 			} else {
 				IOrderService lIOrderService = new OrderServiceImpl();
-				Order lOrder = lIOrderService.getOrder(pAmendmentDetailsJSON.getString("contract_number"));
+				Order lOrder = lIOrderService.getOrder(pAmendmentDetailsJSON.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 				boolean allowSlotInvoicing = false;
 				if (pAmendmentDetailsJSON.has("allow_slot_invoicing"))
 					allowSlotInvoicing = pAmendmentDetailsJSON.getBoolean("allow_slot_invoicing");
@@ -149,12 +149,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					JSONObject lBuyerJSON = pAmendmentDetailsJSON.getJSONObject("buyer");
 					int lRecordId = 0;
 					if (lAmendmentJSON.has("fmt_refrence_id") && lAmendmentJSON.getString("fmt_refrence_id") != null) {
-						lRecordId = this.updateOrderAmendmentDetail(pAmendmentDetailsJSON.getString("contract_number"),
+						lRecordId = this.updateOrderAmendmentDetail(pAmendmentDetailsJSON.getString(WorkflowConstants.DB_CONTRACT_NUMBER),
 								lAmendmentJSON.getString("id"), lAmendmentJSON.getString("fmt_refrence_id"),
 								lAmendmentJSON.getString("number"), lAmendmentJSON.getString("letter_url"),
 								pAmendmentDetailsJSON.toString(), lmDataAccessObject);
 					} else {
-						lRecordId = this.insertOrderAmendmentDetail(pAmendmentDetailsJSON.getString("contract_number"),
+						lRecordId = this.insertOrderAmendmentDetail(pAmendmentDetailsJSON.getString(WorkflowConstants.DB_CONTRACT_NUMBER),
 								lAmendmentJSON.getString("id"), lAmendmentJSON.getString("number"),
 								lAmendmentJSON.getString("type"), lAmendmentJSON.getString("letter_url"),
 								lBuyerJSON.getString("arx_user_id"), null, null, null, pAmendmentDetailsJSON.toString(), null,
@@ -279,12 +279,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lTransactionManager.commit();
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order amendment updated successfully");
-					MailNotificationUtility.notifySellerForAmendment(pAmendmentDetailsJSON.getString("contract_number"),
+					MailNotificationUtility.notifySellerForAmendment(pAmendmentDetailsJSON.getString(WorkflowConstants.DB_CONTRACT_NUMBER),
 							lAmendmentJSON.getString("type"), lAmendmentJSON.getString("letter_url"),
 							lAmendmentJSON.getString("number"));
 					// GEMFMT-1720 starts
 					if (lAmendmentJSON.has("fmt_refrence_id") && lAmendmentJSON.getString("fmt_refrence_id") != null) {
-						MailNotificationUtility.notifySellerForAmendmentAcceptedByBuyer(pAmendmentDetailsJSON.getString("contract_number"),
+						MailNotificationUtility.notifySellerForAmendmentAcceptedByBuyer(pAmendmentDetailsJSON.getString(WorkflowConstants.DB_CONTRACT_NUMBER),
 								lAmendmentJSON.getString("type"),lAmendmentJSON.getString("number"));
 	         		}
 					//GEMFMT-1720 ends
@@ -319,7 +319,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			PreparedStatement stmt = lConnection.prepareStatement(lQueryCount.toString());
 			lResultSet = stmt.executeQuery();
 			while (lResultSet.next()) {
-				noOfOrders.add("'"+lResultSet.getString("contract_number")+"'");
+				noOfOrders.add("'"+lResultSet.getString(WorkflowConstants.DB_CONTRACT_NUMBER)+"'");
 			}
 		} catch (Exception e) {
 			throw new SystemException("100", e);
@@ -337,11 +337,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	}
 	private Map<String, String> amendmentJsonValidator(JSONObject pAmendmentDetailsJSON) throws JSONException {
 		Map<String, String> lResultMap = new HashMap<>();
-		lResultMap.put("isValid", "true");
+		lResultMap.put("isValid", LiteralConstants.BOOLEAN_TRUE);
 		lResultMap.put("message", "Json is Valid");
 
-		if (!pAmendmentDetailsJSON.has("contract_number") || pAmendmentDetailsJSON.isNull("contract_number")
-				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("contract_number"))) {
+		if (!pAmendmentDetailsJSON.has(WorkflowConstants.DB_CONTRACT_NUMBER) || pAmendmentDetailsJSON.isNull(WorkflowConstants.DB_CONTRACT_NUMBER)
+				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString(WorkflowConstants.DB_CONTRACT_NUMBER))) {
 			lResultMap.put("isValid", "false");
 			lResultMap.put("message", "Invalid Contract Number");
 			return lResultMap;
@@ -432,31 +432,31 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOrderAmendmentDetailsQuery,
 						lInputParamas);
 				if (StringUtils.isNotEmpty(lDataList)) {
-					String lContractNumber = lDataList.get(0).get("contract_number").toString();
+					String lContractNumber = lDataList.get(0).get(WorkflowConstants.DB_CONTRACT_NUMBER).toString();
 					String lMkpReferenceId = lDataList.get(0).get("mkp_reference_id").toString();
 					String lAmendmentNumber = lDataList.get(0).get("amendment_number").toString();
 					boolean seller_accepted = false;
 					if (response.equalsIgnoreCase("1"))
 						seller_accepted = true;
 					JSONObject lJsonInfiRequest = new JSONObject();
-					lJsonInfiRequest.put("contract_number", lContractNumber);
+					lJsonInfiRequest.put(WorkflowConstants.DB_CONTRACT_NUMBER, lContractNumber);
 					lJsonInfiRequest.put("amendment_reference_id", lAmendmentNumber);
 					lJsonInfiRequest.put("seller_accepted", seller_accepted);
 					lJsonInfiRequest.put("mkp_reference_id", lMkpReferenceId);
 
 					JSONObject lJsonOrderAmendmentDetails = new JSONObject();
-					String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
-					lJsonOrderAmendmentDetails.put("auth_token", infiAuthToken);
-					lJsonOrderAmendmentDetails.put("payload", lJsonInfiRequest);
+					String infiAuthToken = ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN);
+					lJsonOrderAmendmentDetails.put(WorkflowConstants.AUTH_TOKEN, infiAuthToken);
+					lJsonOrderAmendmentDetails.put(WorkflowConstants.PAYLOAD, lJsonInfiRequest);
 					String infiOrderAcceptedURL = ConfigReader.getProperty("infiStoreSellerConsentURL");
 
-					String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+					String queryInsertOrderNotification = QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION);
 					List<String> queryParams1 = new ArrayList<>();
 					queryParams1.add(lContractNumber);
 					queryParams1.add(infiOrderAcceptedURL);
 					queryParams1.add(lJsonOrderAmendmentDetails.toString());
 					queryParams1.add("");
-					queryParams1.add("NEW");
+					queryParams1.add(WorkflowConstants.NEW);
 					queryParams1.add("orderAmedmentDetails");
 
 					int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams1);
@@ -494,7 +494,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					if (pAmendmentDetailsJSON.has("reference_id") && pAmendmentDetailsJSON.has("amendment_doc_url")) {
 						LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 						List lOrderAmendmentDetailsParams = new ArrayList<>();
-						lOrderAmendmentDetailsParams.add(pAmendmentDetailsJSON.getString("contract_number"));
+						lOrderAmendmentDetailsParams.add(pAmendmentDetailsJSON.getString(WorkflowConstants.DB_CONTRACT_NUMBER));
 						lOrderAmendmentDetailsParams.add(null);
 						lOrderAmendmentDetailsParams.add(pAmendmentDetailsJSON.getString("reference_id"));
 						lOrderAmendmentDetailsParams.add(null);
@@ -541,10 +541,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		try {
 			JSONObject pAmendmentDetailsJSON = new JSONObject(pAmendmentDetails);
 			LMDataAccessObject pLMDataAccessObject = new LMDataAccessObject();
-			if (!pAmendmentDetailsJSON.has("contract_number")) {
+			if (!pAmendmentDetailsJSON.has(WorkflowConstants.DB_CONTRACT_NUMBER)) {
 				throw new Exception("Invalid Json object. contract_number not found");
 			}
-			String lContractNumber = pAmendmentDetailsJSON.getString("contract_number");
+			String lContractNumber = pAmendmentDetailsJSON.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 			JSONObject lAmendmentJson = pAmendmentDetailsJSON.optJSONObject("amendment");
 			if (lAmendmentJson == null) {
 				throw new Exception("Invalid amendment Json object.");
@@ -562,19 +562,19 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lAmendmentJson.put("id", lRecordId);
 			pAmendmentDetailsJSON.put("amendment", lAmendmentJson);
 			JSONObject lInputObject = new JSONObject();
-			lInputObject.put("payload", pAmendmentDetailsJSON);
-			String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
-			lInputObject.put("auth_token", infiAuthToken);
+			lInputObject.put(WorkflowConstants.PAYLOAD, pAmendmentDetailsJSON);
+			String infiAuthToken = ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN);
+			lInputObject.put(WorkflowConstants.AUTH_TOKEN, infiAuthToken);
 
 			String infiOrderAcceptedURL = ConfigReader.getProperty("infiCreateSellerInitiatedAmendmentURL");
 
-			String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+			String queryInsertOrderNotification = QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION);
 			List<String> queryParams = new ArrayList<>();
 			queryParams.add(lContractNumber);
 			queryParams.add(infiOrderAcceptedURL);
 			queryParams.add(lInputObject.toString());
 			queryParams.add("");
-			queryParams.add("NEW");
+			queryParams.add(WorkflowConstants.NEW);
 			queryParams.add("sellerOrderAmendment");
 
 			int lRowInsert = pLMDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams);
@@ -641,12 +641,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				throw new Exception("Invalid request JSON. id missing");
 			}
 
-			String lContractNumber = pAmendmentJSON.optString("contract_number");
+			String lContractNumber = pAmendmentJSON.optString(WorkflowConstants.DB_CONTRACT_NUMBER);
 			if (StringUtils.isEmpty(lContractNumber)) {
 				throw new Exception("Invalid request JSON. contract_number missing");
 			}
 
-			String lReason = pAmendmentJSON.optString("reason");
+			String lReason = pAmendmentJSON.optString(WorkflowConstants.REASON);
 			if (StringUtils.isEmpty(lReason)) {
 				throw new Exception("Invalid request JSON. reason missing");
 			}
@@ -677,7 +677,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if (StringUtils.isNotEmpty(lDataList)) {
 				 lAmendmentType = lDataList.get(0).get("amendment_type").toString();
 			}
-			MailNotificationUtility.notifySellerForAmendmentRejectedByBuyer(pAmendmentJSON.getString("contract_number"),
+			MailNotificationUtility.notifySellerForAmendmentRejectedByBuyer(pAmendmentJSON.getString(WorkflowConstants.DB_CONTRACT_NUMBER),
 					lAmendmentType);
 			//GEMFMT-1720 ends
 		} catch (Exception e) {
@@ -736,8 +736,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lUpdateQueryParam.add(WfStatusConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(StageCaptionConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(StatusCaptionConstants.ORDER_ACCEPTED);
-					lOrderList.add(lMap.get("contract_number").toString());
-				lUpdateQueryParam.add(lMap.get("contract_number").toString());
+					lOrderList.add(lMap.get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
+				lUpdateQueryParam.add(lMap.get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
 				lQueryParamList.add(lUpdateQueryParam);
 			}
 			int[] noOfRowUpdated = lmDataAccessObject.batchExecution(lUpdateOrderQuery, lQueryParamList);
@@ -790,10 +790,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								JSONArray lOrderItemArray;
 								HashMap<String, JSONObject> lOrders = new HashMap<String, JSONObject>();
 								for (HashMap<String, Object> lResultRow : lDataList) {
-									if (lOrders.get(lResultRow.get("contract_number")) == null) {
+									if (lOrders.get(lResultRow.get(WorkflowConstants.DB_CONTRACT_NUMBER)) == null) {
 										lOrderObject = new JSONObject();
-										lOrderObject.put("order_number", lResultRow.get("contract_number"));
-										switch (lResultRow.get("wfStage").toString()) {
+										lOrderObject.put("order_number", lResultRow.get(WorkflowConstants.DB_CONTRACT_NUMBER));
+										switch (lResultRow.get(WorkflowConstants.WF_STAGE_1).toString()) {
 										case WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED:
 											lOrderObject.put("order_status", "Order Placed");
 											break;
@@ -825,7 +825,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 										lOrderItemArray.put(lOrderItem);
 										lOrderObject.put("order_items", lOrderItemArray);
 									} else {
-										lOrderObject = lOrders.get(lResultRow.get("contract_number"));
+										lOrderObject = lOrders.get(lResultRow.get(WorkflowConstants.DB_CONTRACT_NUMBER));
 										lOrderItemArray = lOrderObject.getJSONArray("order_items");
 										lOrderItem = new JSONObject();
 										lOrderItem.put("title", lResultRow.get("title"));
@@ -840,7 +840,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 										lOrderItemArray.put(lOrderItem);
 										lOrderObject.put("order_items", lOrderItemArray);
 									}
-									lOrders.put(lResultRow.get("contract_number").toString(), lOrderObject);
+									lOrders.put(lResultRow.get(WorkflowConstants.DB_CONTRACT_NUMBER).toString(), lOrderObject);
 								}
 								lOrders.values().forEach(val -> lDataArray.put(val));
 							}
@@ -855,7 +855,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid date time format");
 					}
 				}
-				lResponse.put("data", lDataArray);
+				lResponse.put(LiteralConstants.DATA, lDataArray);
 				lResponse.put("meta", new JSONObject().put("request", lRequestJson));
 			} else {
 				lResponse.put("meta", new JSONObject().put("request", pTimeFrame));
@@ -914,7 +914,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		JSONObject lResponse = new JSONObject();
 		try {
 			JSONObject lRequest = new JSONObject(pRequestData);
-			String lFinancialYear = lRequest.optString("financial_year");
+			String lFinancialYear = lRequest.optString(LiteralConstants.FINANCIAL_YEAR);
 			String lQuater = lRequest.optString("quater");
 			String lOrganizationId = lRequest.optString("organization_id");
 			if(StringUtils.isNotBlank(lFinancialYear) && StringUtils.isNotBlank(lQuater) && StringUtils.isNotBlank(lOrganizationId)) {
@@ -936,16 +936,16 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					for(HashMap<String, Object> lResultRow: lDataList) {
 						lDataJson = new JSONObject();
 						String lContractNumber = lResultRow.get("reference_number").toString();
-						lDataJson.put("contract_number", lContractNumber);
+						lDataJson.put(WorkflowConstants.DB_CONTRACT_NUMBER, lContractNumber);
 						lDataJson.put(LiteralConstants.INVOICE_NUMBER, lResultRow.get(LiteralConstants.INVOICE_NUMBER) != null ? lResultRow.get(LiteralConstants.INVOICE_NUMBER).toString() : "");
 						lDataJson.put("upload_status", lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH) != null ? "uploaded" : "not_uploaded");
 						lDataJson.put("encoded_contract_number", EncryptionUtility.doBase64Encode(
-								AESUtility.doEncrypt(lContractNumber, ConfigReader.getProperty("FMT_SECRET_KEY"))));
+								AESUtility.doEncrypt(lContractNumber, ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY))));
 						
 						lData.put(lDataJson);
 					}
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put("data", lData);					
+					lResponse.put(LiteralConstants.DATA, lData);					
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Data Found for financial year " + lFinancialYear + " and quater " + lQuater);
@@ -1034,7 +1034,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
 			String lContractNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pContractNumber),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+					ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY));
 			String lTdsDocumentQuery = QueryHelper.getQueryByName("select_tds_certificate_document_path_by_contract_number");
 			List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(lContractNumber);
@@ -1094,7 +1094,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				} else {
 					lUpdateQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
 				}
-				lUpdateQueryParam.add(lMap.get("contract_number").toString());
+				lUpdateQueryParam.add(lMap.get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
 				lQueryParamList.add(lUpdateQueryParam);
 			}
 			int[] noOfRowUpdated = pLMDataAccessObject.batchExecution(lUpdateOrderQuery, lQueryParamList);
@@ -1188,7 +1188,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lAmendmentDetails = new JSONObject(pRequestData);
-			final String lContractNumber=lAmendmentDetails.optString("contract_number");
+			final String lContractNumber=lAmendmentDetails.optString(WorkflowConstants.DB_CONTRACT_NUMBER);
 			final IOrderService lIOrderService = new OrderServiceImpl();
 			
 			SystemException systemException = null;
@@ -1204,7 +1204,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					final JSONObject lAdditionalDetails = new JSONObject();
 					lAdditionalDetails.put("newStartDate", lAmendmentDetails.getString("new_start_date"));
 					lAdditionalDetails.put("newEndDate", lAmendmentDetails.getString("new_end_date"));
-					lAdditionalDetails.put("amount", lAmendmentDetails.getDouble("amount"));
+					lAdditionalDetails.put(LiteralConstants.AMOUNT, lAmendmentDetails.getDouble(LiteralConstants.AMOUNT));
 					if(!JSONUtility.isValueBlank(lAmendmentDetails,"qty"))
 					lAdditionalDetails.put("quantity", lAmendmentDetails.getDouble("qty"));
 					
@@ -1237,7 +1237,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		
 		final SystemException systemExceptionObj = new SystemException("100", "");
 
-		if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "contract_number")) {
+		if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, WorkflowConstants.DB_CONTRACT_NUMBER)) {
 			SystemException systemExceptionStatus = new SystemException("1242", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
 		}else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "mkp_reference_id")) {
@@ -1258,7 +1258,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		} else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "new_end_date")) {
 			SystemException systemExceptionStatus = new SystemException("1249", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
-		}else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, "amount")) {
+		}else if (JSONUtility.isValueBlank(pAmendmentDetailsJSON, LiteralConstants.AMOUNT)) {
 			SystemException systemExceptionStatus = new SystemException("1251", new Throwable());
 			systemExceptionObj.addException(systemExceptionStatus);
 		}
@@ -1288,30 +1288,30 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOrderAmendmentDetailsQuery,
 							lInputParamas);
 					if (StringUtils.isNotEmpty(lDataList)) {
-						String lContractNumber = lDataList.get(0).get("contract_number").toString();
+						String lContractNumber = lDataList.get(0).get(WorkflowConstants.DB_CONTRACT_NUMBER).toString();
 						String lMkpReferenceId = lDataList.get(0).get("mkp_reference_id").toString();
 						String lAmendmentNumber = lDataList.get(0).get("amendment_number").toString();
 						String lSellerAccepted = lDataList.get(0).get("seller_accepted").toString();
 						JSONObject lJsonInfiRequest = new JSONObject();
-						lJsonInfiRequest.put("contract_number", lContractNumber);
+						lJsonInfiRequest.put(WorkflowConstants.DB_CONTRACT_NUMBER, lContractNumber);
 						lJsonInfiRequest.put("amendment_reference_id", lAmendmentNumber);
 						lJsonInfiRequest.put("seller_accepted", lSellerAccepted);
 						lJsonInfiRequest.put("mkp_reference_id", lMkpReferenceId);
-						lJsonInfiRequest.put("reason", lRequest.optString("reason"));
+						lJsonInfiRequest.put(WorkflowConstants.REASON, lRequest.optString(WorkflowConstants.REASON));
 						
 						JSONObject lJsonOrderAmendmentDetails = new JSONObject();
-						String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");
-						lJsonOrderAmendmentDetails.put("auth_token", infiAuthToken);
-						lJsonOrderAmendmentDetails.put("payload", lJsonInfiRequest);
+						String infiAuthToken = ConfigReader.getProperty(WorkflowConstants.INFI_AUTH_TOKEN);
+						lJsonOrderAmendmentDetails.put(WorkflowConstants.AUTH_TOKEN, infiAuthToken);
+						lJsonOrderAmendmentDetails.put(WorkflowConstants.PAYLOAD, lJsonInfiRequest);
 						String infiStoreSellerResponceURL = ConfigReader.getProperty("infiStoreSellerResponceURL");
 
-						String queryInsertOrderNotification = QueryHelper.getQueryByName("insert_ordernotification");
+						String queryInsertOrderNotification = QueryHelper.getQueryByName(WorkflowConstants.INSERT_ORDER_NOTIFICATION);
 						List<String> queryParams1 = new ArrayList<>();
 						queryParams1.add(lContractNumber);
 						queryParams1.add(infiStoreSellerResponceURL);
 						queryParams1.add(lJsonOrderAmendmentDetails.toString());
 						queryParams1.add("");
-						queryParams1.add("NEW");
+						queryParams1.add(WorkflowConstants.NEW);
 						queryParams1.add("orderAmendmentSellerResponce");
 
 						int rowInsert = lmDataAccessObject.executeUpdate(queryInsertOrderNotification, queryParams1);
@@ -1392,7 +1392,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						case "Failure":
 							lResponseMessage = "Your Transaction was Failed. Kindly reinitate payment.";
 							break;
-						case "Pending":
+						case LiteralConstants.PENDING:
 							lResponseMessage = "We are awaiting the payment confirmation from the payment gateway. If the Payment mode was Netbanking, it may take 1-2 hours. For Neft/ RTGS,"
 									+ " kindly ensure that you have made the payment & it may take upto 48 hours to reflect in the system.";
 							break;
@@ -1516,15 +1516,15 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							lQueryParam);
 					if (lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
 						String lTransactionDate = lPercentageQueryResult.get(0).get("TRANSACTION_DATE").toString();
-						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
+						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 						Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
 						Calendar calendar = new GregorianCalendar();
 						calendar.setTime(lDateTransactionDate);
 						String year = String.valueOf(calendar.get(Calendar.YEAR));
 						String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
 						String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
-						String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
-						String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+						String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH);
+						String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 						String lInvoiceStoragePath = basePath + year + lPdfstorepath;
 						String pdfFilePath = pdfstorepath + File.separator + year + File.separator + month
 								+ File.separator + day + File.separator + lPaymentId + ".pdf";
@@ -1595,7 +1595,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			}else if(!lPaymentData.has("is_fulfilment_required")) {
 				SystemException exception = new SystemException("1502", new Throwable());
 				exceptionList.addException(exception);
-			}else if(!lPaymentData.has("contract_number")) {
+			}else if(!lPaymentData.has(WorkflowConstants.DB_CONTRACT_NUMBER)) {
 				SystemException exception = new SystemException("406", new Throwable());
 				exceptionList.addException(exception);
 			}
@@ -1617,7 +1617,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Shipment Already Paid");
 								return lResponse;
 							}
-							if (!lPaymentData.getString("contract_number").equals(lContractNumber)) {
+							if (!lPaymentData.getString(WorkflowConstants.DB_CONTRACT_NUMBER).equals(lContractNumber)) {
 								SystemException exception = new SystemException("407", new Throwable());
 								exceptionList.addException(exception);
 							}
@@ -1625,7 +1625,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				  }
 			    }
 			  }else {
-				  String pContractNumber = lPaymentData.getString("contract_number");
+				  String pContractNumber = lPaymentData.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 				  IOrderService lOrderService = new OrderServiceImpl();
 				  Order lDbOrder = lOrderService.getOrder(pContractNumber);
 				 if(lDbOrder.getWfStage().contentEquals("OrderPaid")){
@@ -1646,7 +1646,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lPaymentAmount = lPaymentData.getJSONObject("paid_amount");
 			 String lPaymentDate = lPaymentData.optString("payment_date");
 			// Validation Finish
-			 String plContractNumber = lPaymentData.getString("contract_number");
+			 String plContractNumber = lPaymentData.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
 			 IOrderService lOrderService = new OrderServiceImpl();
 			  Order lDbOrder = lOrderService.getOrder(plContractNumber);	
 			if(lPaymentData.getBoolean("is_order_level_settlement") == true && lPaymentData.getBoolean("is_fulfilment_required")== false) {
