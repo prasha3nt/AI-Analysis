@@ -119,6 +119,7 @@ public class LiteralConstants {
 	public static final String ORDER_CANCELLATIONREQUEST_MSG = "order cancellation request accepted by seller";
 	public static final String ORDER_CANCELLATION_REQUEST_NOT_ACCEPTED_MSG = "order cancellation request not accepted by seller";
 	public static final String IS_BUYER_REVOKED_BEFORE_SELLER_ACTION = "is_buyer_revoked_before_seller_action";
+	public static final String CANCELLATION_REQUEST_REVOKE_MSG ="Cancellation Request Revoke By Buyer";
 	public LiteralConstants() {
 	    throw new IllegalStateException("LiteralConstants class!!");
 	  }

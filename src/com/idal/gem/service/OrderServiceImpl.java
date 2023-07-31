@@ -6761,12 +6761,12 @@ public class OrderServiceImpl implements IOrderService {
 								else {
 									lDbOrder.setWfAction(WorkflowConstants.CANCELLATION_REQUEST_REVOKED_BY_BUYER);
 								}
-								lDbOrder.setSellerResponseOnCancellationRequest("Cancellation Request Revoke By Buyer");
+								lDbOrder.setSellerResponseOnCancellationRequest(LiteralConstants.CANCELLATION_REQUEST_REVOKE_MSG);
 								updateAndRoute(lDbOrder);
 								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										"Cancellation Request Revoke By Buyer");
+										LiteralConstants.CANCELLATION_REQUEST_REVOKE_MSG);
 							} else {
 								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -6864,14 +6864,15 @@ public class OrderServiceImpl implements IOrderService {
 									lDbOrder.setRejectionReason(pRejectionReason);
 								}
 								updateAndRoute(lDbOrder);
-								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.PENDING);
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										LiteralConstants.PARTIAL_CANCELLATION_SUCCESS_MSG);
+										LiteralConstants.CANCELLATION_REQUEST_REVOKE_MSG);
 							} else {
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 										LiteralConstants.ORDER_CANCELLATION_FAILURE_MSG);
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
 							}
 						} else if (lDbOrder.getWfAction()
 								.equalsIgnoreCase(WorkflowConstants.WFACTION_FULFILMENT_IN_PROGRESS)
@@ -6889,6 +6890,7 @@ public class OrderServiceImpl implements IOrderService {
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 									LiteralConstants.ORDER_CANCELLATION_FAILURE_MSG);
+							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
 						}
 						return lResponse;
 
