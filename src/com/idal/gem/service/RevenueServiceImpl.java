@@ -299,7 +299,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			if (lIsAmcRequired) {
 				lAmcAmount = new BigDecimal(pRequestMap.get("amcAmount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lAmcDetails = constructTransactionObject(lTransactionChargeRules.get(0), lAmcAmount, BigDecimal.ZERO,
-						lAmcAmount);
+						lAmcAmount, lIsAmcRequired);
 				lSellerAmcTransactionDetails = lAmcDetails;
 				lAmcDetails.put("IS_AMC", lIsAmcRequired);
 				lSlabWiseTransactionDetails.put(lAmcDetails);
@@ -447,7 +447,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			if ((lMinAmount.compareTo(pAmount) < 0 || lMinAmount.compareTo(pAmount) == 0)
 					&& (lMaxAmount.compareTo(pAmount) > 0 || lMaxAmount.compareTo(pAmount) == 0)) {
 				final JSONObject lTransactionJson = constructTransactionObject(lResultRow, lBalanceAmount, lMinAmount,
-						pAmount);
+						pAmount, false);
 				lTransactionChargeDetails.put(lTransactionJson);
 				lBalanceAmount = lBalanceAmount.subtract(pAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lTransactionCharge = lTransactionJson.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString();
@@ -457,7 +457,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			} else {
 				lDifference = lMaxAmount.subtract(lMinAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				final JSONObject lTransactionJson = constructTransactionObject(lResultRow, lDifference, lMinAmount,
-						lMaxAmount);
+						lMaxAmount, false);
 				lTransactionChargeDetails.put(lTransactionJson);
 				lBalanceAmount = lBalanceAmount.subtract(lDifference).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lTransactionCharge = lTransactionJson.get(LiteralConstants.TOTAL_TRANSACTION_CHARGE).toString();
@@ -472,8 +472,11 @@ public class RevenueServiceImpl implements IRevenueService {
 	}
 
 	private JSONObject constructTransactionObject(final Map<String, Object> pResultRow, final BigDecimal pBalanceAmount,
-			final BigDecimal pMinAmount, final BigDecimal pMaxAmount) throws JSONException {
-		final BigDecimal lPercentageCharge = new BigDecimal(pResultRow.get("TRANSACTION_CHARGES_PERCENTAGE").toString());
+			final BigDecimal pMinAmount, final BigDecimal pMaxAmount, boolean isAmcApplicable) throws JSONException {
+		BigDecimal lPercentageCharge = new BigDecimal(pResultRow.get("TRANSACTION_CHARGES_PERCENTAGE").toString());
+		if(isAmcApplicable) {
+			lPercentageCharge = new BigDecimal(ConfigReader.getProperty("AMC_CHARGES_PERCENTAGE"));
+		}
 		final BigDecimal lTransactionCharge = pBalanceAmount.multiply(lPercentageCharge).setScale(2,
 				BigDecimal.ROUND_HALF_EVEN);
 
