@@ -561,6 +561,7 @@ public class WorkflowConstants {
 	public static final String BILLING_START_DATE = "billing_start_date";
 	public static final String BILLING_END_DATE = "billing_end_date";
 	public static final String SERVICE_PROVIDER_REMARKS = "service_provider_remarks";
+	public static final String AES_CIPHER = "AES/ECB/PKCS5Padding";
 	private WorkflowConstants() {
 
 	}
