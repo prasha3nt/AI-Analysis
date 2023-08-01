@@ -1789,20 +1789,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			JSONObject lRequest = new JSONObject(pContractNumber);
 			String lContractNumber = lRequest.optString(LiteralConstants.CONTRACT_NUMBER);
 			if (StringUtils.isNotBlank(lContractNumber)) {
-				String lSelectOrderQuery = QueryHelper.getQueryByName("select_order_payment_transaction_by_contract_number");
-				List<String> lInputParam = new ArrayList<>();
-				lInputParam.add(lContractNumber);
-				lInputParam.add(LiteralConstants.SUCCESS);
-				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
-				if (StringUtils.isNotEmpty(lSelectQueryResult) && lSelectQueryResult.get(0) != null) {
+				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+				Order lDbOrder = orderServiceImpl.getOrder(lContractNumber);
+				if(lDbOrder != null && !lDbOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT) && 
+						!lDbOrder.getWfStatus().equalsIgnoreCase(
+								WorkflowConstants.GEM_CHALLAN_STATUS_WAITING_FOR_PAYMENT_CONFIRMATION)) {
 					lResponse.put(LiteralConstants.IS_TRANSACTION_STATUS, true);
 					lResponse.put(LiteralConstants.CONTRACT_NUMBER, lContractNumber);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				}else {
-					lResponse.put(LiteralConstants.IS_TRANSACTION_STATUS, false);
-					lResponse.put(LiteralConstants.CONTRACT_NUMBER, lContractNumber);
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put(LiteralConstants.IS_TRANSACTION_STATUS, false);
+						lResponse.put(LiteralConstants.CONTRACT_NUMBER, lContractNumber);
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);					
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
