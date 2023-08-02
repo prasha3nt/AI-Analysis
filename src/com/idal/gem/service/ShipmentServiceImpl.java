@@ -2786,32 +2786,33 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 
 				if (lItem.getInvoiceType().getVariableName().equalsIgnoreCase("price_bound")) {
-					JSONObject ltotalBaseCostJsonObject = this.isMaxBaseTotalCostReached(pShipment.getOrder_number(),
-							lItem.getMaxTotalBaseCost().getValue(), lItem.getTotalBaseCost().getValue(),
-							pShipment.getConsignee_arx_id(), lItem.getOrder_item_id());
-					if (ltotalBaseCostJsonObject != null && ltotalBaseCostJsonObject.has("isMaxTotalBaseCostReached")) {
-						if (ltotalBaseCostJsonObject.getBoolean("isMaxTotalBaseCostReached")) {
-							String lServiceName = lItem.getTitle();
-							String lFieldName = lItem.getOutputData().getDisplayName();
-							SystemException lSystemException = new SystemException("1238",
-									"For " + lServiceName + ", the amount entered in " + lFieldName
-											+ " cannot be greater than "
-											+ ltotalBaseCostJsonObject.getString("remainingTotalBaseCost"));
-							systemException.addException(lSystemException);
-						}
+					JSONObject ltotalBaseCostJsonObject = this.fetchIsMaxBaseTotalCostReached(
+							pShipment.getOrder_number(), lItem.getMaxTotalBaseCost().getValue(),
+							lItem.getTotalBaseCost().getValue(), pShipment.getConsignee_arx_id(),
+							lItem.getOrder_item_id());
+					if (ltotalBaseCostJsonObject != null && ltotalBaseCostJsonObject.has("isMaxTotalBaseCostReached")
+							&& ltotalBaseCostJsonObject.getBoolean("isMaxTotalBaseCostReached")) {
+						String lServiceName = lItem.getTitle();
+						String lFieldName = lItem.getOutputData().getDisplayName();
+						SystemException lSystemException = new SystemException("1238",
+								"For " + lServiceName + ", the amount entered in " + lFieldName
+										+ " cannot be greater than "
+										+ ltotalBaseCostJsonObject.getString("remainingTotalBaseCost"));
+						systemException.addException(lSystemException);
+
 					}
 					if (lItem.getServiceAddOn().size() > 0) {
 						JSONObject lAddOnPriceObj = this.isMaxAddOnPriceReached(pShipment.getOrder_number(),
 								lItem.getServiceAddOn(), new JSONObject(lItem.getMaxAddonPrice()),
 								pShipment.getConsignee_arx_id(), lItem.getOrder_item_id());
-						if (lAddOnPriceObj != null && lAddOnPriceObj.has("isMaxAddOnPriceReached")) {
-							if (lAddOnPriceObj.getBoolean("isMaxAddOnPriceReached")) {
-								SystemException lSystemException = new SystemException("1239",
-										lAddOnPriceObj.getString("display_name") + " can not be greater than "
-												+ lAddOnPriceObj.getString("remainingAddOnTotal"));
-								systemException.addException(lSystemException);
-							}
+						if (lAddOnPriceObj != null && lAddOnPriceObj.has("isMaxAddOnPriceReached")
+								&& lAddOnPriceObj.getBoolean("isMaxAddOnPriceReached")) {
+							SystemException lSystemException = new SystemException("1239",
+									lAddOnPriceObj.getString("display_name") + " can not be greater than "
+											+ lAddOnPriceObj.getString("remainingAddOnTotal"));
+							systemException.addException(lSystemException);
 						}
+
 					}
 				}
 			}
@@ -4134,72 +4135,64 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 
-	@Override
-	public JSONObject isMaxBaseTotalCostReached(String pContractNumber, BigDecimal pMaxTotalBaseCost,
-			BigDecimal pTotalBaseCost, String pConsigneeArxId, String pOrderItemId) throws SystemException {
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in isMaxBaseTotalCostReached : pContractNumber : " + pContractNumber);
-		}
+	private JSONObject fetchIsMaxBaseTotalCostReached(String pContractNumber, BigDecimal pMaxTotalBaseCost,
+			BigDecimal pTotalBaseCost, String pConsigneeArxId, String pOrderItemId)
+			throws SystemException, JSONException {
+		LoggerUtility.printDebugLog(LOGGER,
+				"Entering in fetchIsMaxBaseTotalCostReached : pContractNumber : %s : pMaxTotalBaseCost : %s : pTotalBaseCost: %s : pConsigneeArxId: %s : pOrderItemId %s",
+				pContractNumber, pMaxTotalBaseCost, pTotalBaseCost, pConsigneeArxId, pOrderItemId);
+		JSONObject lResponse = new JSONObject();
 		boolean isMaxTotalBaseCostReached = false;
-		JSONObject lQtyJson = new JSONObject();
-		try {
-			BigDecimal lTempBaseTotalCost = new BigDecimal(WorkflowConstants.GEM_ZERO);
-			String lMaxQuantityQuery = QueryHelper.getQueryByName("select_shipment_item_by_contract_number");
-			List<String> lInputParamas = new ArrayList<>();
-			lInputParamas.add(pContractNumber);
-			lInputParamas.add(pConsigneeArxId);
-			lInputParamas.add(pOrderItemId);
-			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lMaxQuantityQuery, lInputParamas);
-			if (StringUtils.isNotEmpty(lDataList)) {
-				for (int i = 0; i < lDataList.size(); i++) {
-					if (StringUtils.isNotBlank(lDataList.get(i).get("additional_details").toString())) {
-						String lServiceAdditioanlParams = lDataList.get(i).get("additional_details").toString();
-						JSONObject lServiceAdditionalDetailsJson = new JSONObject(lServiceAdditioanlParams);
-						if (lServiceAdditionalDetailsJson.has("total_base_cost")) {
-							JSONObject lTotalBaseCostJsonObject = lServiceAdditionalDetailsJson
-									.getJSONObject("total_base_cost");
-							JSONObject lServiceNonDelivaryDeductions = lServiceAdditionalDetailsJson
-									.getJSONObject("service_non_delivery_deduction");
-							if (lTotalBaseCostJsonObject != null) {
-								String lShipmentAcceptedDataQuery = QueryHelper.getQueryByName(
-										"select_service_accepted_data_by_shipment_number_and_order_item_id");
-								String lShipmentNumber = lDataList.get(i).get("shipment_number").toString();
-								List<String> lshipmentAccptedInputParam = new ArrayList<>();
-								lshipmentAccptedInputParam.add(lShipmentNumber);
-								lshipmentAccptedInputParam.add(pOrderItemId);
-								List<HashMap<String, Object>> lShipmentAcceptedData = lmDataAccessObject
-										.fetchValues(lShipmentAcceptedDataQuery, lshipmentAccptedInputParam);
-								if (StringUtils.isNotEmpty(lShipmentAcceptedData)) {
-									if (lShipmentAcceptedData.get(0).get("shipment_service_accepted_data") != null) {
-										JSONObject lServiceShipmentAccepted = new JSONObject(lShipmentAcceptedData
-												.get(0).get("shipment_service_accepted_data").toString());
-										if (!(lServiceShipmentAccepted.has("is_rejected"))) {
-											JSONObject lServiceShipmentItemAcceptedDataJson = new JSONObject(
-													lShipmentAcceptedData.get(0)
-															.get("shipmentitem_service_accepted_data").toString());
-											JSONArray lConsigneeServiceNonDelivaryDeductions = null;
-											if (lServiceShipmentItemAcceptedDataJson
-													.has("service_non_delivery_deduction"))
-												lConsigneeServiceNonDelivaryDeductions = lServiceShipmentItemAcceptedDataJson
-														.getJSONArray("service_non_delivery_deduction");
-											if (lConsigneeServiceNonDelivaryDeductions != null) {
-												for (int lDedcutionCount = 0; lDedcutionCount < lConsigneeServiceNonDelivaryDeductions
-														.length(); lDedcutionCount++) {
-													JSONObject LserviceNondeliveryDeductionValue = lConsigneeServiceNonDelivaryDeductions
-															.getJSONObject(lDedcutionCount).getJSONObject("value");
-													lTempBaseTotalCost = lTempBaseTotalCost.subtract(new BigDecimal(
-															LserviceNondeliveryDeductionValue.getDouble("value")));
-												}
+		BigDecimal lTempBaseTotalCost = new BigDecimal(WorkflowConstants.GEM_ZERO);
+		String lMaxQuantityQuery = QueryHelper.getQueryByName("select_shipment_item_by_contract_number");
+		List<String> lInputParamas = new ArrayList<>();
+		lInputParamas.add(pContractNumber);
+		lInputParamas.add(pConsigneeArxId);
+		lInputParamas.add(pOrderItemId);
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lMaxQuantityQuery, lInputParamas);
+		if (StringUtils.isNotEmpty(lDataList)) {
+			for (int i = 0; i < lDataList.size(); i++) {
+				if (StringUtils.isNotBlank(lDataList.get(i).get("additional_details").toString())) {
+					String lServiceAdditioanlParams = lDataList.get(i).get("additional_details").toString();
+					JSONObject lServiceAdditionalDetailsJson = new JSONObject(lServiceAdditioanlParams);
+					if (lServiceAdditionalDetailsJson.has("total_base_cost")) {
+						JSONObject lTotalBaseCostJsonObject = lServiceAdditionalDetailsJson
+								.getJSONObject("total_base_cost");
+						JSONObject lServiceNonDelivaryDeductions = lServiceAdditionalDetailsJson
+								.getJSONObject("service_non_delivery_deduction");
+						if (lTotalBaseCostJsonObject != null) {
+							String lShipmentAcceptedDataQuery = QueryHelper.getQueryByName(
+									"select_service_accepted_data_by_shipment_number_and_order_item_id");
+							String lShipmentNumber = lDataList.get(i).get("shipment_number").toString();
+							List<String> lshipmentAccptedInputParam = new ArrayList<>();
+							lshipmentAccptedInputParam.add(lShipmentNumber);
+							lshipmentAccptedInputParam.add(pOrderItemId);
+							List<HashMap<String, Object>> lShipmentAcceptedData = lmDataAccessObject
+									.fetchValues(lShipmentAcceptedDataQuery, lshipmentAccptedInputParam);
+							if (StringUtils.isNotEmpty(lShipmentAcceptedData)) {
+								if (lShipmentAcceptedData.get(0).get("shipment_service_accepted_data") != null) {
+									JSONObject lServiceShipmentAccepted = new JSONObject(lShipmentAcceptedData.get(0)
+											.get("shipment_service_accepted_data").toString());
+									if (!(lServiceShipmentAccepted.has("is_rejected"))) {
+										JSONObject lServiceShipmentItemAcceptedDataJson = new JSONObject(
+												lShipmentAcceptedData.get(0).get("shipmentitem_service_accepted_data")
+														.toString());
+										JSONArray lConsigneeServiceNonDelivaryDeductions = null;
+										if (lServiceShipmentItemAcceptedDataJson.has("service_non_delivery_deduction"))
+											lConsigneeServiceNonDelivaryDeductions = lServiceShipmentItemAcceptedDataJson
+													.getJSONArray("service_non_delivery_deduction");
+										if (lConsigneeServiceNonDelivaryDeductions != null) {
+											for (int lDedcutionCount = 0; lDedcutionCount < lConsigneeServiceNonDelivaryDeductions
+													.length(); lDedcutionCount++) {
+												JSONObject LserviceNondeliveryDeductionValue = lConsigneeServiceNonDelivaryDeductions
+														.getJSONObject(lDedcutionCount).getJSONObject("value");
+												lTempBaseTotalCost = lTempBaseTotalCost.subtract(new BigDecimal(
+														LserviceNondeliveryDeductionValue.getDouble("value")));
 											}
-											lTempBaseTotalCost = lTempBaseTotalCost
-													.add(new BigDecimal(lTotalBaseCostJsonObject.getDouble("value")));
 										}
-									} else {
 										lTempBaseTotalCost = lTempBaseTotalCost
 												.add(new BigDecimal(lTotalBaseCostJsonObject.getDouble("value")));
-										lTempBaseTotalCost = lTempBaseTotalCost.subtract(
-												new BigDecimal(lServiceNonDelivaryDeductions.getDouble("value")));
 									}
 								} else {
 									lTempBaseTotalCost = lTempBaseTotalCost
@@ -4207,27 +4200,51 @@ public class ShipmentServiceImpl implements IShipmentService {
 									lTempBaseTotalCost = lTempBaseTotalCost
 											.subtract(new BigDecimal(lServiceNonDelivaryDeductions.getDouble("value")));
 								}
+							} else {
+								lTempBaseTotalCost = lTempBaseTotalCost
+										.add(new BigDecimal(lTotalBaseCostJsonObject.getDouble("value")));
+								lTempBaseTotalCost = lTempBaseTotalCost
+										.subtract(new BigDecimal(lServiceNonDelivaryDeductions.getDouble("value")));
 							}
 						}
 					}
 				}
-				lQtyJson.put("remainingTotalBaseCost", pMaxTotalBaseCost.subtract(lTempBaseTotalCost).toString());
-				lTempBaseTotalCost = lTempBaseTotalCost.add(pTotalBaseCost);
-				if (lTempBaseTotalCost.compareTo(pMaxTotalBaseCost) > 0)
-					isMaxTotalBaseCostReached = true;
-				lQtyJson.put("isMaxTotalBaseCostReached", isMaxTotalBaseCostReached);
-			} else {
-				lQtyJson.put("remainingTotalBaseCost", pMaxTotalBaseCost.subtract(lTempBaseTotalCost).toString());
-				lTempBaseTotalCost = lTempBaseTotalCost.add(pTotalBaseCost);
-				if (lTempBaseTotalCost.compareTo(pMaxTotalBaseCost) > 0)
-					isMaxTotalBaseCostReached = true;
-				lQtyJson.put("isMaxTotalBaseCostReached", isMaxTotalBaseCostReached);
 			}
-		} catch (Exception e) {
-			LOGGER.fatal("Excpetion in isMaxBaseTotalCostReached : ", e);
-			throw new SystemException("100", e);
 		}
-		return lQtyJson;
+		lResponse.put("remainingTotalBaseCost", pMaxTotalBaseCost.subtract(lTempBaseTotalCost).toString());
+		lTempBaseTotalCost = lTempBaseTotalCost.add(pTotalBaseCost);
+		isMaxTotalBaseCostReached = lTempBaseTotalCost.compareTo(pMaxTotalBaseCost) > 0;
+		lResponse.put("isMaxTotalBaseCostReached", isMaxTotalBaseCostReached);
+		return lResponse;
+	}
+
+	@Override
+	public JSONObject isMaxBaseTotalCostReached(String pInputJson) throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxBaseTotalCostReached : pInputJson : %s", pInputJson);
+		JSONObject lResponse = new JSONObject();
+		JSONObject lInputJson = new JSONObject(pInputJson);
+		if (!JSONUtility.isValueBlank(lInputJson, "Order_number")
+				&& !JSONUtility.isValueBlank(lInputJson, "MaxTotalBaseCost")
+				&& !JSONUtility.isValueBlank(lInputJson, "TotalBaseCost")
+				&& !JSONUtility.isValueBlank(lInputJson, "Consignee_arx_id")
+				&& !JSONUtility.isValueBlank(lInputJson, "Order_item_id")) {
+			String lOrderNumber = lInputJson.optString("Order_number");
+			BigDecimal lMaxTotalBaseCost = new BigDecimal(lInputJson.getString("MaxTotalBaseCost"));
+			BigDecimal lTotalBaseCost = new BigDecimal(lInputJson.getString("TotalBaseCost"));
+			String lConsigneeArxId = lInputJson.optString("Consignee_arx_id");
+			String lOrderItemId = lInputJson.optString("Order_item_id");
+			try {
+				lResponse = this.fetchIsMaxBaseTotalCostReached(lOrderNumber, lMaxTotalBaseCost, lTotalBaseCost,
+						lConsigneeArxId, lOrderItemId);
+			} catch (Exception e) {
+				LOGGER.fatal("Excpetion in isMaxBaseTotalCostReached : ", e);
+				throw new SystemException("100", e);
+			}
+		} else {
+			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+		}
+		return lResponse;
 	}
 
 	private JSONObject isMaxAddOnPriceReached(String pContractNumber, List<Specification> pAddOnsObj,
@@ -4478,37 +4495,37 @@ public class ShipmentServiceImpl implements IShipmentService {
 			
 			lUberDetails.put("other_adjustments", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getOtherAdjustments(), lTotalBaseCostCurrency));
 
-				lUberDetails.put("uber_adjustments", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getCracDeduction().getValue(), lTotalBaseCostCurrency));
+			lUberDetails.put("uber_adjustments", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getCracDeduction().getValue(), lTotalBaseCostCurrency));
 
-				lUberDetails.put("uber_service_amount", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getTotalBaseCost().getValue(), lTotalBaseCostCurrency));
-				
-				JSONObject lDriverDetails = new JSONObject();
+			lUberDetails.put("uber_service_amount", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getTotalBaseCost().getValue(), lTotalBaseCostCurrency));
+			
+			JSONObject lDriverDetails = new JSONObject();
 
-				lDriverDetails.put("total", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getDriverFeeTotal(), lTotalBaseCostCurrency));
-				lDriverDetails.put("taxable_amount", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getTaxableAmount(), lTotalBaseCostCurrency));
-				lDriverDetails.put("cgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getCgst(), lTotalBaseCostCurrency));
-				lDriverDetails.put("sgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getSgst(), lTotalBaseCostCurrency));
-				lDriverDetails.put("igst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getIgst(), lTotalBaseCostCurrency));
-				lDriverDetails.put("gst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getGst(), lTotalBaseCostCurrency));
-				lDriverDetails.put("rounding_off", JSONUtility.convertAmountAndCurrencyToJson(BigDecimal.valueOf(pShipmentItem.getUber().getRoundingOff()), lTotalBaseCostCurrency));
-				lDriverDetails.put("tax_rate", pShipmentItem.getUber().getTaxRate());
-				lDriverDetails.put("sac_code", pShipmentItem.getUber().getSacCode());
-				lUberDetails.put("driver_details", lDriverDetails);
+			lDriverDetails.put("total", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getDriverFeeTotal(), lTotalBaseCostCurrency));
+			lDriverDetails.put("taxable_amount", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getTaxableAmount(), lTotalBaseCostCurrency));
+			lDriverDetails.put("cgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getCgst(), lTotalBaseCostCurrency));
+			lDriverDetails.put("sgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getSgst(), lTotalBaseCostCurrency));
+			lDriverDetails.put("igst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getIgst(), lTotalBaseCostCurrency));
+			lDriverDetails.put("gst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getUber().getGst(), lTotalBaseCostCurrency));
+			lDriverDetails.put("rounding_off", JSONUtility.convertAmountAndCurrencyToJson(BigDecimal.valueOf(pShipmentItem.getUber().getRoundingOff()), lTotalBaseCostCurrency));
+			lDriverDetails.put("tax_rate", pShipmentItem.getUber().getTaxRate());
+			lDriverDetails.put("sac_code", pShipmentItem.getUber().getSacCode());
+			lUberDetails.put("driver_details", lDriverDetails);
 
-				lUber.put("uber", lUberDetails);
+			lUber.put("uber", lUberDetails);
 
-				lUber.put("tax_rate", lAdditionalDetails.optString("tax_rate"));
-				lUber.put("taxable_amount", lAdditionalDetails.optString("taxable_amount"));
-				lUber.put("cgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getCGST(), lTotalBaseCostCurrency));
-				lUber.put("sgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getB_sgst().add(pShipmentItem.getB_igst()).add(pShipmentItem.getB_utgst()), lTotalBaseCostCurrency));
-				lUber.put("igst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getB_igst(), lTotalBaseCostCurrency));
-				lUber.put("gst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getTotalGST(), lTotalBaseCostCurrency));
-				lUber.put("rounding_off", lAdditionalDetails.optString("rounding_off"));
-				lUber.put("sac_code", lAdditionalDetails.optString("sac_code"));
+			lUber.put("tax_rate", lAdditionalDetails.optString("tax_rate"));
+			lUber.put("taxable_amount", lAdditionalDetails.optString("taxable_amount"));
+			lUber.put("cgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getCGST(), lTotalBaseCostCurrency));
+			lUber.put("sgst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getB_sgst().add(pShipmentItem.getB_igst()).add(pShipmentItem.getB_utgst()), lTotalBaseCostCurrency));
+			lUber.put("igst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getB_igst(), lTotalBaseCostCurrency));
+			lUber.put("gst", JSONUtility.convertAmountAndCurrencyToJson(pShipmentItem.getTotalGST(), lTotalBaseCostCurrency));
+			lUber.put("rounding_off", lAdditionalDetails.optString("rounding_off"));
+			lUber.put("sac_code", lAdditionalDetails.optString("sac_code"));
 
-			}
-			return lUber.toString();
 		}
+		return lUber.toString();
+	}
 	
 	@Override
 	public JSONObject isMaxInvoiceAmountReached(String pInputJson) throws SystemException {

@@ -8,14 +8,6 @@
  */
 package com.idal.gem.ws;
 
-import java.io.File;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.GregorianCalendar;
-
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -34,14 +26,9 @@ import com.idal.gem.entities.Shipment;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IServicesService;
 import com.idal.gem.interfaces.IShipmentService;
-import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.service.ServicesServiceImpl;
 import com.idal.gem.service.ShipmentServiceImpl;
-import com.idal.gem.tools.AESUtility;
-import com.idal.gem.tools.ConfigReader;
-import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.LoggerUtility;
-import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 
@@ -755,43 +742,27 @@ public class ShipmentService {
 	@POST
 	@Path("/isMaxBaseTotalCostReached")
 	public String isMaxBaseTotalCostReached(String pInputJson) throws JSONException, SystemException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxBaseTotalCostReached :: pInputJson :: %s", pInputJson);			
-		String lStatus = WorkflowConstants.FAILURE;
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxBaseTotalCostReached :: pInputJson :: %s", pInputJson);
 		JSONObject lResponse = new JSONObject();
 		try {
-			if (pInputJson != null && !pInputJson.isEmpty()) {
-				JSONObject lInputJson = new JSONObject(pInputJson);
-				if (!lInputJson.isNull("Order_number") && !lInputJson.isNull("MaxTotalBaseCost")
-						&& !lInputJson.isNull("TotalBaseCost") && !lInputJson.isNull("Consignee_arx_id")
-						&& !lInputJson.isNull("Order_item_id")) {
-					String lOrderNumber = lInputJson.optString("Order_number");
-					BigDecimal lMaxTotalBaseCost = new BigDecimal(lInputJson.getString("MaxTotalBaseCost"));
-					BigDecimal lTotalBaseCost = new BigDecimal(lInputJson.getString("TotalBaseCost"));
-					String lConsigneeArxId = lInputJson.optString("Consignee_arx_id");
-					String lOrderItemId = lInputJson.optString("Order_item_id");
-					if (StringUtils.isNotBlank(lOrderNumber) && StringUtils.isNotBlank(lConsigneeArxId)
-							&& StringUtils.isNotBlank(lOrderItemId)) {
-						lStatus = WorkflowConstants.SUCCESS;
-						IShipmentService iShipmentService = new ShipmentServiceImpl();
-						lResponse = iShipmentService.isMaxBaseTotalCostReached(lOrderNumber, lMaxTotalBaseCost,
-								lTotalBaseCost, lConsigneeArxId, lOrderItemId);
-					}
-				}
-			}
-			if (lStatus.equals(WorkflowConstants.FAILURE)) {
+			if (StringUtils.isNotBlank(pInputJson)) {
+				IShipmentService iShipmentService = new ShipmentServiceImpl();
+				lResponse = iShipmentService.isMaxBaseTotalCostReached(pInputJson);
+			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 			}
-		}catch(Exception ex) {
+
+		} catch (Exception ex) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid input parameter");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
 			} catch (JSONException e) {
 				LOGGER.fatal("JSONException in ShipmentService isMaxBaseTotalCostReached " + e.getMessage());
 			}
 			LOGGER.fatal("Exception in ShipmentService isMaxBaseTotalCostReached:: ", ex);
 		}
-		
+
 		return lResponse.toString();
 	}
 	
