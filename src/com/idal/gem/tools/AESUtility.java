@@ -25,6 +25,7 @@ import javax.crypto.spec.SecretKeySpec;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 
 /**
@@ -40,6 +41,9 @@ public class AESUtility {
 	private AESUtility() {
 		/* Private Constructor will prevent the instantiation of this class directly */
 	}
+	
+	private static final String FMT_SECRET_KEY = ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY);
+	private static final String CONTRACT_DOWNLOAD_SECRET_KEY = ConfigReader.getProperty(LiteralConstants.CONTRACT_DOWNLOAD_SECRET_KEY);
 
 	public static String doEncrypt(String pStringToEncrypt, String pSecret) throws SystemException {
 		try {
@@ -66,8 +70,20 @@ public class AESUtility {
 			lCipher.init(Cipher.DECRYPT_MODE, secretKey);
 			return new String(lCipher.doFinal(Base64.getDecoder().decode(pStringToDecrypt)));
 		} catch (Exception e) {
-			logger.fatal("Exception in doDecrypt : ", e);
-			throw new SystemException("Error while decrypting");
+			try {
+				if(FMT_SECRET_KEY.equals(pSecret)) {
+					pSecret = CONTRACT_DOWNLOAD_SECRET_KEY;
+				}else {
+					pSecret = FMT_SECRET_KEY;
+				}
+				SecretKey secretKey = setKey(pSecret);
+				Cipher lCipherErr = Cipher.getInstance(WorkflowConstants.AES_CIPHER);
+				lCipherErr.init(Cipher.DECRYPT_MODE, secretKey);
+				return new String(lCipherErr.doFinal(Base64.getDecoder().decode(pStringToDecrypt)));
+			} catch (Exception e1) {
+				logger.fatal("Exception in doDecrypt : ", e1);
+				throw new SystemException("Error while decrypting");
+			}
 		}
 	}
 	
@@ -102,7 +118,7 @@ public class AESUtility {
 		SecretKey aeskey = new SecretKeySpec(key.getBytes("UTF-8"), "AES");
 		Cipher cipher = Cipher.getInstance(WorkflowConstants.AES_CIPHER);
 		cipher.init(Cipher.DECRYPT_MODE, aeskey);
-		final byte[] DECODES = Base64.getDecoder().decode(encryptedText);
-		return new String(cipher.doFinal(DECODES), "UTF-8");
+		final byte[] decodedString = Base64.getDecoder().decode(encryptedText);
+		return new String(cipher.doFinal(decodedString), "UTF-8");
 	}
 }
