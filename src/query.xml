@@ -1053,11 +1053,6 @@
 		SELECT invoice_number FROM oem_payment_transaction WHERE oem_subscription_details_id = ? AND TRANSACTION_STATUS = ? AND tds_amount <> 0 LIMIT 1; 
 	]]>
 	</query>
-	<query name="select_order_payment_transaction_by_contract_number">
-	<![CDATA[
-		SELECT CONTRACT_NUMBER FROM `order_payment_transaction` WHERE `CONTRACT_NUMBER` = ? AND `TRANSACTION_STATUS` = ?
-	]]>
-	</query>
 	<query name="select_orders_pending_payment">
 	<![CDATA[
 		SELECT contract_number , wfStatus FROM `order` WHERE createOn >= ? AND  createOn < ? AND wfStatus = ?;
