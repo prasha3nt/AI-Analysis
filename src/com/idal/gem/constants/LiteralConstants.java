@@ -788,6 +788,20 @@ public class LiteralConstants {
     public static final String CANNOT_SEND_NOTIFICATION_INVALID_EMAIL = "Can't send notification as seller dont have any email id or a invalid emailID ";
     public static final String DISPATCH_MODE = "dispatch_mode";
     public static final String TAN_NUMBER = "tan_number";
+    public static final String SELLER_ORG = "SellerOrg";
+    public static final String IS_MSME_VERIFIED = "is_msme_verified";
+    public static final String FEMALE = "female";
+    public static final String WEAVER = "weaver";
+    public static final String ARTISAN = "artisan";
+    public static final String SC = "SC";
+    public static final String ST = "ST";
+    public static final String SELLER_CLASS = "seller_class";
+    public static final String ACTIVE = "active";
+    public static final String VERIFIED = "verified";
+    public static final String SALES_GROSS_RECEIPTS_OF_BUSINESS = "salesGrossReceiptsOFBusiness";
+    public static final String NRLM = "NRLM";
+    public static final String GOVERNMENT = "government";
+    public static final String ODOP_NODAL = "odop_nodal";
 	private LiteralConstants() {
 
 	}
