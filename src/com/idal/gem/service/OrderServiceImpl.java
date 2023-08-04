@@ -6869,6 +6869,7 @@ public class OrderServiceImpl implements IOrderService {
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 										LiteralConstants.PARTIAL_CANCELLATION_SUCCESS_MSG);
 							} else {
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.FAILURE);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 										LiteralConstants.ORDER_CANCELLATION_FAILURE_MSG);
@@ -6886,6 +6887,7 @@ public class OrderServiceImpl implements IOrderService {
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 									LiteralConstants.PARTIAL_CANCELLATION_SUCCESS_MSG);
 						} else {
+							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.FAILURE);
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 									LiteralConstants.ORDER_CANCELLATION_FAILURE_MSG);

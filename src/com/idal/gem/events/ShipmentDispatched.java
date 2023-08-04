@@ -207,7 +207,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 	
 				lOrderService.updateOrderItems(lOrder);
 	
-				if (lOrder.getWfAction() == null || !(lOrder.getWfAction().equals("fullfillmentInProgress"))) {
+				if (lOrder.getWfAction() == null || (!lOrder.getWfAction().equals("fullfillmentInProgress") && !lOrder.getWfAction().equalsIgnoreCase(WorkflowConstants.WFACTION_PARTIAL_REQUEST_REJECTED_BY_SELLER))) {
 					lOrder.setWfAction("fullfillmentInProgress");
 					IOrderService lOrderServiceImpl = new OrderServiceImpl();
 					lOrderServiceImpl.updateAndRoute(lOrder);
