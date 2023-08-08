@@ -64,7 +64,7 @@ public class NonResponsedCancellationRequestByBuyer extends HttpServlet {
 		OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 		LMDataAccessObject accessObject = new LMDataAccessObject();
 		String pendingTimePeriod = ConfigReader.getProperty("BuyerCancelltionRequestAutoRejectionPeriodInDays");
-		String queryToGetOrders = "select contract_number from `order` where wfStage = ? and wfStatus = ? and date(cancellation_request_by_buyer_date) < now() - interval " + pendingTimePeriod +" day";
+		String queryToGetOrders = "select contract_number from `order` where wfStage = ? and wfStatus = ? and offering_type='goods' and date(cancellation_request_by_buyer_date) < now() - interval " + pendingTimePeriod +" day";
 		List queryParams = new ArrayList<>();
 		queryParams.add(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER);
 		queryParams.add(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER);
