@@ -598,7 +598,8 @@ public class EsignServiceImpl implements IEsignService {
 
 			}
 		} catch (SystemException | JSONException | SQLException e) {
-			throw new SystemException(String.format("Exception in updateEsignFlag:: %s", e.getMessage()));
+			LOGGER.fatal("Exception in updateEsignFlag : ", e);
+			throw new SystemException(e.getMessage());
 		}
 	}
 
