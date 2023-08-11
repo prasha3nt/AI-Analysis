@@ -14,6 +14,9 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
@@ -126,6 +129,7 @@ public class EncryptionUtility {
 			if (logger.isDebugEnabled()) {
 				logger.debug("leaving hashString ");
 			}
+			System.out.println("hashedBytes:: "+hashedBytes);
 			return convertByteArrayToHexString(hashedBytes);
 		} catch (NoSuchAlgorithmException | UnsupportedEncodingException ex) {
 			throw new Exception("Could not generate hash from String");
@@ -221,21 +225,29 @@ public class EncryptionUtility {
 		if (logger.isDebugEnabled()) {
 			logger.debug("Enter method getSha256HashFromFilePath :: %s" + filePath);
 		}
+		byte[] hash = null;
 		StringBuilder builderInvoice = new StringBuilder();
 		String lHexDecimalString = "";
-		try (BufferedReader bufferInvoice = new BufferedReader(new FileReader(filePath))) {
+		MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
+        hash = sha256.digest(getByteData(filePath));
+        for (byte b : hash) {
+        	builderInvoice.append(String.format("%02x", b));
+        }
+        String outputFilePathHash = builderInvoice.toString();
+        byte[] outputSHA256HexString = outputFilePathHash.getBytes();
+        lHexDecimalString = EncryptionUtility.doBase64Encode(outputFilePathHash);
 
-			String str;
-			while ((str = bufferInvoice.readLine()) != null) {
-
-				builderInvoice.append(str);
-			}
-
-			lHexDecimalString = doBase64Encode(generateSHA256(builderInvoice.toString()));
-
-		} catch (IOException e) {
-			logger.fatal("Exception while getSha256HashFromFilePath::: ", e);
-		}
+		
 		return lHexDecimalString;
 	}
+	
+	private static byte[] getByteData(String filePath) {
+		try {
+		    Path path = Paths.get(filePath);
+		    return Files.readAllBytes(path);
+		} catch (Exception e) {
+		    e.printStackTrace();
+		    return null;
+		}
+		}
 }
