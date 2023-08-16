@@ -113,6 +113,7 @@ public class OrderPartialCompleted implements IWorkflowEvent {
 			payload.put(WorkflowConstants.DB_CONTRACT_NUMBER, contractNumber);
 			payload.put(WorkflowConstants.REASON, reason);
 			payload.put("order_status", "partially_fulfilled");
+			payload.put(LiteralConstants.CANCELLATION_RESPONSE, LiteralConstants.ACCEPTED);
 			inputJSON.put(WorkflowConstants.PAYLOAD, payload);
 
 			inputJSON.put(WorkflowConstants.PAYLOAD, payload);
