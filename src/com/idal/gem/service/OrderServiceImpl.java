@@ -9433,7 +9433,7 @@ public class OrderServiceImpl implements IOrderService {
 			} else {
 				if (lJsonObject.has(LiteralConstants.REJECTION_REMARK)
 						&& lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS)
-						&& lDbOrder.getWfStatus()
+						&& lDbOrder.getWfStage()
 								.equalsIgnoreCase(WorkflowConstants.WFSTATUS_WAITING_FOR_PARTIAL_CLOSURE)) {
 					String lRejection_remarks = lJsonObject.getString(LiteralConstants.REJECTION_REMARK);
 					if (lJsonObject.has(LiteralConstants.CANCELLATION_RESPONSE) && !lJsonObject.isNull(LiteralConstants.CANCELLATION_RESPONSE)
