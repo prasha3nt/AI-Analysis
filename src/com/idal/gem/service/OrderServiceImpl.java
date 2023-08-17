@@ -6864,15 +6864,15 @@ public class OrderServiceImpl implements IOrderService {
 									lDbOrder.setRejectionReason(pRejectionReason);
 								}
 								updateAndRoute(lDbOrder);
-								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.PENDING);
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										LiteralConstants.PARTIAL_CANCELLATION_SUCCESS_MSG);
+										"Cancellation Request Revoke By Buyer");
 							} else {
 								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.FAILURE);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										LiteralConstants.ORDER_CANCELLATION_FAILURE_MSG);
+										"Already Action Taken By Seller");
 							}
 						} else if (lDbOrder.getWfStage()
 								.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS)
