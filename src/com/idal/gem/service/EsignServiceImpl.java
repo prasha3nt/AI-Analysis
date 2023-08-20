@@ -400,15 +400,15 @@ public class EsignServiceImpl implements IEsignService {
 					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), lSignStatus, Integer.toString(lTryCount));
 					/* END changes for GEMFMT-2204 - Utility to resolve corrupt Invoice pdf cases of E-Sign/DSC */
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponse.optString(LiteralConstants.ERRORMESSAGE));
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponse.optString(LiteralConstants.ERROR_MESSAGE));
 				} else if(LiteralConstants.THREE.equalsIgnoreCase(lStatus)){
 					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), LiteralConstants.CANCELLED, Integer.toString(lTryCount));
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponse.optString(LiteralConstants.ERRORMESSAGE));
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponse.optString(LiteralConstants.ERROR_MESSAGE));
 				} else if(LiteralConstants.FOUR.equalsIgnoreCase(lStatus)){
 					updateEsignLog(lTransactionId, lRequestId, lInputJson.toString(), lResponse.toString(), LiteralConstants.ABANDON, Integer.toString(lTryCount));
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponse.optString(LiteralConstants.ERRORMESSAGE));
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lResponse.optString(LiteralConstants.ERROR_MESSAGE));
 				} else {
 					throw new SystemException(lResponse.optString(LiteralConstants.ERRMSG, WorkflowConstants.FAILURE));
 				}

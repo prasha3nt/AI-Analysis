@@ -212,19 +212,18 @@ public class GenerateOemEinvoice extends HttpServlet {
 						  String lStatus = responseJson.getString("Status");
 						  String lSignedQRCode = responseJson.getString("SignedQRCode");
 						  int result  =  this.updateEinvoiceTransactionSuccess(lIrn, lAckNo, lAckDt, lStatus, lSignedQRCode, lPaymentId, lMhInvoiceObject, responseJson);
-						  if(result != 0)
-						  {
-							  GenerateOemSubscriptionPaymentReceipt generatePaymentReceipt = new GenerateOemSubscriptionPaymentReceipt();
+						  if(result != 0) {
+								GenerateOemSubscriptionPaymentReceipt generatePaymentReceipt = new GenerateOemSubscriptionPaymentReceipt();
 								logger.debug("Challan Number :: ", lOemSubscriptionId);
 								IOemService lOemService = new OemServiceImpl();
-								OemSubscriptionDetails loemSebscriptionDetails = lOemService.getOemSubscriptionDetailsById(lOemSubscriptionId);					
+								OemSubscriptionDetails loemSebscriptionDetails = lOemService.getOemSubscriptionDetailsById(lOemSubscriptionId);
 								loemSebscriptionDetails.setWfAction(WfActionConstants.paymentSuccessful);
 								generatePaymentReceipt.execute(loemSebscriptionDetails);
-						  }						  
+							}						  
 					  }
 					  else {
 						  /* START changes for E-Invoice functionality - GEMFMT-2264 */
-						  this.generateInvoice(lMhInvoiceObject, responseJson, lPaymentId, lOemSubscriptionId, "Failure");
+						  this.generateInvoice(lMhInvoiceObject, responseJson, lPaymentId, lOemSubscriptionId, GenerateEinvoiceHelper.irnFailureType(responseJson, LiteralConstants.OEM)); /* Changes for E-Invoice functionality - GEMFMT-2667 */
 						  /* END changes for E-Invoice functionality - GEMFMT-2264 */
 					  }
 					}										

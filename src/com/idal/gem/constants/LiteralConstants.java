@@ -85,7 +85,7 @@ public class LiteralConstants {
 	public static final String REGENRATED = "Regenerated";
 	public static final String THREE = "3";
 	public static final String FOUR = "4";
-	public static final String  ERRORMESSAGE= "errorMessage";
+	public static final String ERROR_MESSAGE= "errorMessage";
 	//esign end
 	public static final String STARTDATE = "startDate";
 	public static final String ENDDATE = "endDate";
@@ -802,6 +802,24 @@ public class LiteralConstants {
     public static final String NRLM = "NRLM";
     public static final String GOVERNMENT = "government";
     public static final String ODOP_NODAL = "odop_nodal";
+    /* START changes for E-Invoice functionality - GEMFMT-2667 */
+    public static final String ERROR_DETAILS = "ErrorDetails";
+    public static final String DUPLICATE_IRN = "Duplicate IRN";
+    public static final String DUPIRN = "DUPIRN";
+    public static final String EPBG = "EPBG";
+    public static final String OEM = "OEM";
+    public static final String DUPLICATE_IRN_RECORDS_SELECT_LIMIT = "DUPLICATE_IRN_RECORDS_SELECT_LIMIT";
+    public static final String DUPLICATE_IRN_SELECT_QUERY = "select_duplicate_irn_einvoice";
+    public static final String DUPLICATE_IRN_UPDATE_EINVOICE_TRANSACTION_SUCCESS_QUERY = "update_duplicate_irn_einvoice_transaction_success";
+    public static final String DUPLICATE_IRN_UPDATE_EINVOICE_TRANSACTION_FAILURE_QUERY = "update_duplicate_irn_einvoice_transaction_failure";
+    public static final String EINVOICE_RESPONSE_DATA = "EINVOICE_RESPONSE_DATA";
+    public static final String INFO_DTLS = "InfoDtls";
+    public static final String DESC = "Desc";
+    public static final String IRN = "Irn";
+    public static final String MH_GSTN_GET_INVOICE_DETAILS = "MH_GSTN_GET_INVOICE_DETAILS";
+    public static final String ACK_DT = "AckDt";
+    public static final String SIGNED_QRCODE = "SignedQRCode";
+    /* END changes for E-Invoice functionality - GEMFMT-2667 */
 	private LiteralConstants() {
 
 	}

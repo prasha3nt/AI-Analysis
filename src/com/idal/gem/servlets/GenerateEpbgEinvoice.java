@@ -228,7 +228,7 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 					  }
 					  else {
 						  /* START changes for E-Invoice functionality - GEMFMT-2264 */
-						  this.generateInvoice(lMhInvoiceObject, responseJson, lPaymentId, lChallanNumber, "Failure");
+						  this.generateInvoice(lMhInvoiceObject, responseJson, lPaymentId, lChallanNumber, GenerateEinvoiceHelper.irnFailureType(responseJson, LiteralConstants.EPBG)); /* Changes for E-Invoice functionality - GEMFMT-2667 */
 						  /* END changes for E-Invoice functionality - GEMFMT-2264 */
 					  }
 					}										

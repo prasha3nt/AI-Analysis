@@ -1182,4 +1182,21 @@
 		update order_partial_closure_tracking set output = ?, status = ?  where id = ? and contract_number = ? 
 	]]>
 	</query>
+		 <!-- START changes for E-Invoice functionality - GEMFMT-2667 -->
+	<query name="select_duplicate_irn_einvoice">
+	<![CDATA[
+		SELECT `payment_id`, `STATUS`, `EINVOICE_RESPONSE_DATA` FROM transaction_einvoice where `STATUS` in (?, ?, ?) LIMIT ?
+	]]>
+	</query>
+	<query name="update_duplicate_irn_einvoice_transaction_success">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET EINVOICE_RESPONSE_DATA = ?,`EINVOICE_STATUS` = ?,`ACK_NO`= ?,`ACK_DATE` = ?,`IRN_NO`= ?,`SIGNED_QR_CODE` = ?, STATUS = ? WHERE `PAYMENT_ID` = ?
+	]]>
+	</query>
+	<query name="update_duplicate_irn_einvoice_transaction_failure">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET EINVOICE_RESPONSE_DATA = ?, STATUS = ? WHERE `PAYMENT_ID` = ?
+	]]>
+	</query>
+	 <!-- END changes for E-Invoice functionality - GEMFMT-2667 -->
 	</queries>
