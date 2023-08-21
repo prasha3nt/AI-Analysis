@@ -29,11 +29,13 @@ import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.OemSubscriptionDetails;
 import com.idal.gem.events.GenerateOemSubscriptionPaymentReceipt;
+import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOemService;
 import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.service.OemServiceImpl;
 import com.idal.gem.service.UtilityWsImpl;
 import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
@@ -49,7 +51,7 @@ import com.polaris.tools.LMDataAccessObject;
 public class GenerateOemEinvoice extends HttpServlet {
 
 	private static final long serialVersionUID = -1L;
-	private static final Logger logger = LogManager.getLogger(GenerateOemEinvoice.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(GenerateOemEinvoice.class.getName());
 
 	/**
 	 * @see HttpServlet#HttpServlet()
@@ -205,36 +207,29 @@ public class GenerateOemEinvoice extends HttpServlet {
 					
 					if(responseJson  != null)
 					{
-					  if(responseJson.has("Irn")) {
-						  String lIrn = responseJson.getString("Irn");
-						  String lAckNo = responseJson.getString("AckNo");
-						  String lAckDt = responseJson.getString("AckDt");
-						  String lStatus = responseJson.getString("Status");
-						  String lSignedQRCode = responseJson.getString("SignedQRCode");
-						  int result  =  this.updateEinvoiceTransactionSuccess(lIrn, lAckNo, lAckDt, lStatus, lSignedQRCode, lPaymentId, lMhInvoiceObject, responseJson);
-						  if(result != 0)
-						  {
-							  GenerateOemSubscriptionPaymentReceipt generatePaymentReceipt = new GenerateOemSubscriptionPaymentReceipt();
-								logger.debug("Challan Number :: ", lOemSubscriptionId);
-								IOemService lOemService = new OemServiceImpl();
-								OemSubscriptionDetails loemSebscriptionDetails = lOemService.getOemSubscriptionDetailsById(lOemSubscriptionId);					
-								loemSebscriptionDetails.setWfAction(WfActionConstants.paymentSuccessful);
-								generatePaymentReceipt.execute(loemSebscriptionDetails);
-						  }						  
-					  }
-					  else {
+						if (responseJson.has("Irn")) {
+							String lIrn = responseJson.getString("Irn");
+							String lAckNo = responseJson.getString("AckNo");
+							String lAckDt = responseJson.getString("AckDt");
+							String lStatus = responseJson.getString("Status");
+							String lSignedQRCode = responseJson.getString("SignedQRCode");
+							int result = this.updateEinvoiceTransactionSuccess(lIrn, lAckNo, lAckDt, lStatus, lSignedQRCode, lPaymentId, lMhInvoiceObject, responseJson);
+							if (result != 0) {
+								this.generateOEMEInvoice(lOemSubscriptionId);
+							}
+						} else {
 						  /* START changes for E-Invoice functionality - GEMFMT-2264 */
-						  this.generateInvoice(lMhInvoiceObject, responseJson, lPaymentId, lOemSubscriptionId, "Failure");
+						  this.generateInvoice(lMhInvoiceObject, responseJson, lPaymentId, lOemSubscriptionId, GenerateEinvoiceHelper.irnFailureType(responseJson, LiteralConstants.OEM)); /* Changes for E-Invoice functionality - GEMFMT-2667 */
 						  /* END changes for E-Invoice functionality - GEMFMT-2264 */
 					  }
 					}										
 				}catch (Exception ex) {
-					logger.fatal("Error while verifying oem E-invoice - ",ex);
+					LOGGER.fatal("Error while verifying oem E-invoice - ",ex);
 				 } 
 			  }
 			}
 		} catch (Exception ex) {
-			logger.fatal("Error while verifying oem E-invoice - ",ex);
+			LOGGER.fatal("Error while verifying oem E-invoice - ",ex);
 		}
 	}
 	
@@ -280,14 +275,20 @@ public class GenerateOemEinvoice extends HttpServlet {
 	 */
 	private void generateInvoice(JSONObject pMhInvoiceObject, JSONObject pResponseJson, String pPaymentId, String pOemSubscriptionId, String pStatus) throws Exception {
 		int result  = this.updateEinvoiceTransactionFailure(pMhInvoiceObject, pResponseJson, pPaymentId, pStatus);
-		if(result != 0) {
-			GenerateOemSubscriptionPaymentReceipt generatePaymentReceipt = new GenerateOemSubscriptionPaymentReceipt();
-			logger.debug("Challan Number :: ", pOemSubscriptionId);
-			IOemService lOemService = new OemServiceImpl();
-			OemSubscriptionDetails loemSebscriptionDetails = lOemService.getOemSubscriptionDetailsById(pOemSubscriptionId);						
-			loemSebscriptionDetails.setWfAction(WfActionConstants.paymentSuccessful);
-			generatePaymentReceipt.execute(loemSebscriptionDetails);
+		if(result != 0 && (pStatus.equals(WorkflowConstants.SUCCESS_GSTIN_NA) || pStatus.equals(LiteralConstants.FAILURE))) {
+			this.generateOEMEInvoice(pOemSubscriptionId);
 		}		
 	}
 	/* END changes for E-Invoice functionality - GEMFMT-2264 */
+	
+	/* START changes for E-Invoice functionality - GEMFMT-2667 */
+	protected void generateOEMEInvoice(String pOemSubscriptionId) throws SystemException {
+		GenerateOemSubscriptionPaymentReceipt generatePaymentReceipt = new GenerateOemSubscriptionPaymentReceipt();
+		LoggerUtility.printDebugLog(LOGGER, "GenerateEpbgEinvoice : generateInvoice : Oem Subscription Id : %s", pOemSubscriptionId);
+		IOemService lOemService = new OemServiceImpl();
+		OemSubscriptionDetails loemSebscriptionDetails = lOemService.getOemSubscriptionDetailsById(pOemSubscriptionId);
+		loemSebscriptionDetails.setWfAction(WfActionConstants.paymentSuccessful);
+		generatePaymentReceipt.execute(loemSebscriptionDetails);
+	}
+	/* END changes for E-Invoice functionality - GEMFMT-2667 */
 }

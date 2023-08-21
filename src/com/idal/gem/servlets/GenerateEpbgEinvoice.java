@@ -29,11 +29,13 @@ import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.ChallanMaster;
 import com.idal.gem.events.GenerateEpbgPaymentReceipt;
+import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IEpbgService;
 import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.service.EpbgServiceImpl;
 import com.idal.gem.service.UtilityWsImpl;
 import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
@@ -49,7 +51,7 @@ import com.polaris.tools.LMDataAccessObject;
 public class GenerateEpbgEinvoice extends HttpServlet {
 
 	private static final long serialVersionUID = -1L;
-	private static final Logger logger = LogManager.getLogger(GenerateEpbgEinvoice.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(GenerateEpbgEinvoice.class.getName());
 
 	/**
 	 * @see HttpServlet#HttpServlet()
@@ -216,29 +218,23 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 						  String lStatus = responseJson.getString("Status");
 						  String lSignedQRCode = responseJson.getString("SignedQRCode");
 						  int result  =  this.updateEinvoiceTransactionSuccess(lIrn, lAckNo, lAckDt, lStatus, lSignedQRCode, lPaymentId, lMhInvoiceObject, responseJson);
-						  if(result != 0)
-						  {
-							  GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
-								logger.debug("Challan Number :: ", lChallanNumber);
-								IEpbgService lEpbgService = new EpbgServiceImpl();
-								ChallanMaster lChallanmaster = lEpbgService.getChallan(lChallanNumber);							
-								lChallanmaster.setWfAction(WfActionConstants.paymentSuccessful);
-								generatePaymentReceipt.execute(lChallanmaster);
+						  if(result != 0) {
+							  this.generateEPBGEInvoice(lChallanNumber);
 						  }						  
 					  }
 					  else {
 						  /* START changes for E-Invoice functionality - GEMFMT-2264 */
-						  this.generateInvoice(lMhInvoiceObject, responseJson, lPaymentId, lChallanNumber, "Failure");
+						  this.generateInvoice(lMhInvoiceObject, responseJson, lPaymentId, lChallanNumber, GenerateEinvoiceHelper.irnFailureType(responseJson, LiteralConstants.EPBG)); /* Changes for E-Invoice functionality - GEMFMT-2667 */
 						  /* END changes for E-Invoice functionality - GEMFMT-2264 */
 					  }
 					}										
 				}catch (Exception ex) {
-					logger.fatal("Error while verifying E-invoice - ",ex);
+					LOGGER.fatal("Error while verifying E-invoice - ",ex);
 				 } 
 			  }
 			}
 		} catch (Exception ex) {
-			logger.fatal("Error while verifying E-invoice - ",ex);
+			LOGGER.fatal("Error while verifying E-invoice - ",ex);
 		}
 	}
 	
@@ -284,14 +280,20 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 	 */
 	private void generateInvoice(JSONObject pMhInvoiceObject, JSONObject pResponseJson, String pPaymentId, String pChallanNumber, String pStatus) throws Exception {
 		int result  = this.updateEinvoiceTransactionFailure(pMhInvoiceObject, pResponseJson, pPaymentId, pStatus);
-		if(result != 0) {
-			GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
-			logger.debug("Challan Number :: ", pChallanNumber);
-			IEpbgService lEpbgService = new EpbgServiceImpl();
-			ChallanMaster lChallanmaster = lEpbgService.getChallan(pChallanNumber);							
-			lChallanmaster.setWfAction(WfActionConstants.paymentSuccessful);
-			generatePaymentReceipt.execute(lChallanmaster);
+		if(result != 0 && (pStatus.equals(WorkflowConstants.SUCCESS_GSTIN_NA) || pStatus.equals(LiteralConstants.FAILURE))) {
+			this.generateEPBGEInvoice(pChallanNumber);
 		}	
 	}
 	/* END changes for E-Invoice functionality - GEMFMT-2264 */
+	
+	/* START changes for E-Invoice functionality - GEMFMT-2667 */
+	protected void generateEPBGEInvoice(String pChallanNumber) throws SystemException {
+		GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
+		LoggerUtility.printDebugLog(LOGGER, "GenerateEpbgEinvoice : generateInvoice : Challan Number : %s", pChallanNumber);
+		IEpbgService lEpbgService = new EpbgServiceImpl();
+		ChallanMaster lChallanmaster = lEpbgService.getChallan(pChallanNumber);							
+		lChallanmaster.setWfAction(WfActionConstants.paymentSuccessful);
+		generatePaymentReceipt.execute(lChallanmaster);
+	}
+	/* END changes for E-Invoice functionality - GEMFMT-2667 */
 }

@@ -23,18 +23,21 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.events.GeneratePaymentReceipt;
+import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.service.UtilityWsImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
@@ -51,7 +54,7 @@ import com.polaris.tools.LMDataAccessObject;
 public class GenerateEinvoice extends HttpServlet {
 
 	private static final long serialVersionUID = -1L;
-	private static final Logger logger = LogManager.getLogger(GenerateEinvoice.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(GenerateEinvoice.class.getName());
 
 	/**
 	 * @see HttpServlet#HttpServlet()
@@ -86,253 +89,252 @@ public class GenerateEinvoice extends HttpServlet {
 			lPercentageQuery.append(
 					"SELECT e.`PAYMENT_ID`,e.contract_number,e.SELLER_DETAILS,AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d/%m/%Y') AS TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,e.payment_id FROM transaction_einvoice e INNER JOIN ORDER_PAYMENT_TRANSACTION opt ON e.`PAYMENT_ID` = opt.`PAYMENT_ID`  where e.status = ? LIMIT 100");
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
-			List<String> lQueryParam = new ArrayList<String>();
+			List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(WorkflowConstants.NEW);
 			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lPercentageQuery.toString(),
 					lQueryParam);
 			if (lDataList != null && !lDataList.isEmpty()) {
 				for (int i = 0; i < lDataList.size(); i++) {
 					try {
-					IOrderService lIOrderService = new OrderServiceImpl();
-					Order lOrder = lIOrderService.getOrder(lDataList.get(i).get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
-					String InterfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
-					String gemGstin = ConfigReader.getProperty("MH_GSTIN");
-					String invoiveTransactionDetails = ConfigReader.getProperty("invoice_transaction_details");
-					String lStrSellerAddress = lDataList.get(i).get("SELLER_ADDRESS").toString();
-					String lPaymentId = lDataList.get(i).get("PAYMENT_ID").toString();
-					JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
-					JSONObject lBuyerDetails = new JSONObject();
-					String buyetGstin = lJsonSellerAddress.optString("gstin", "-").toUpperCase(); // Changes for E-Invoice functionality - GEMFMT-2264
-					/* START changes for E-Invoice functionality - GEMFMT-2264 */
-					boolean lIsBuyerGstinMissing = false;
-					/* END changes for E-Invoice functionality - GEMFMT-2264 */
-					lBuyerDetails.put("Gstin", buyetGstin);
-					lBuyerDetails.put("LglNm", lOrder.getSeller().getOrganizationName());
-					lBuyerDetails.put("TrdNm", lOrder.getSeller().getOrganizationName());
-					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin)) {
-						lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
-					} else {
+						IOrderService lIOrderService = new OrderServiceImpl();
+						Order lOrder = lIOrderService
+								.getOrder(lDataList.get(i).get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
+						String interfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
+						String gemGstin = ConfigReader.getProperty("MH_GSTIN");
+						String invoiveTransactionDetails = ConfigReader.getProperty("invoice_transaction_details");
+						String lStrSellerAddress = lDataList.get(i).get("SELLER_ADDRESS").toString();
+						String lPaymentId = lDataList.get(i).get("PAYMENT_ID").toString();
+						JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
+						JSONObject lBuyerDetails = new JSONObject();
+						String buyetGstin = lJsonSellerAddress.optString("gstin", "-").toUpperCase(); // Changes for E-Invoice functionality - GEMFMT-2264
 						/* START changes for E-Invoice functionality - GEMFMT-2264 */
-						lIsBuyerGstinMissing = true;
+						boolean lIsBuyerGstinMissing = false;
 						/* END changes for E-Invoice functionality - GEMFMT-2264 */
-						lBuyerDetails.put("Pos", buyetGstin);
-					}
-					
-					/* START changes for E-Invoice functionality - addition of "District name" to address field 2 - GEMFMT-2653 */
-					GenerateEinvoiceHelper.buyerAddressMapper(lJsonSellerAddress, lBuyerDetails);
-					/* END changes for E-Invoice functionality - addition of "District name" to address field 2 - GEMFMT-2653 */
-					
-					String pinCode = lJsonSellerAddress.optString("pinCode", " ");
-					if(StringUtils.isNotBlank(pinCode)) {
-						lBuyerDetails.put("Pin", Integer.valueOf(pinCode));
-					}else {
-						lBuyerDetails.put("Pin", pinCode);
-					}
-					
-					lBuyerDetails.put("Loc", lJsonSellerAddress.optString("townCityDistrict", " "));
-					if(!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin))
-					lBuyerDetails.put("Stcd", buyetGstin.substring(0, 2));
-					else
-						lBuyerDetails.put("Stcd", buyetGstin);
-					lBuyerDetails.put("Ph", lJsonSellerAddress.optString("mobileNo", " "));
-					lBuyerDetails.put("Em", lJsonSellerAddress.optString("emailId", " "));
+						lBuyerDetails.put("Gstin", buyetGstin);
+						lBuyerDetails.put("LglNm", lOrder.getSeller().getOrganizationName());
+						lBuyerDetails.put("TrdNm", lOrder.getSeller().getOrganizationName());
+						if (!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin)) {
+							lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
+						} else {
+							/* START changes for E-Invoice functionality - GEMFMT-2264 */
+							lIsBuyerGstinMissing = true;
+							/* END changes for E-Invoice functionality - GEMFMT-2264 */
+							lBuyerDetails.put("Pos", buyetGstin);
+						}
 
-					JSONObject lMhInvoiceObject = new JSONObject();
-					lMhInvoiceObject.put("InterfaceName", InterfaceName);
-					lMhInvoiceObject.put("gstin", gemGstin);
-					
-					JSONObject lSellerDetails = new JSONObject(lDataList.get(i).get("SELLER_DETAILS").toString());
-					JSONObject lTransactionDetailsJson  = new JSONObject(invoiveTransactionDetails);
-					JSONObject lGstinInfo = new JSONObject();
-					lGstinInfo.put("Version", "1.1");
-					lGstinInfo.put("TranDtls", lTransactionDetailsJson);
-					lGstinInfo.put("SellerDtls", lSellerDetails);
-					lGstinInfo.put("BuyerDtls", lBuyerDetails);
+						/*
+						 * START changes for E-Invoice functionality - addition of "District name" to address field 2 - GEMFMT-2653
+						 */
+						GenerateEinvoiceHelper.buyerAddressMapper(lJsonSellerAddress, lBuyerDetails);
+						/*
+						 * END changes for E-Invoice functionality - addition of "District name" to address field 2 - GEMFMT-2653
+						 */
 
-					String lIsNewPaymentStructure = lDataList.get(i).get("is_new_payment_structure").toString()
-							.equalsIgnoreCase("Y") ? "Y" : "N";
-					String lIsTcApplicable = lDataList.get(i).get("is_tc_applicable").toString().equalsIgnoreCase("Y")
-							? "Y"
-							: "N";
-					String lIsAmcApplicable = lDataList.get(i).get("is_amc_applicable").toString().equalsIgnoreCase("Y")
-							? "Y"
-							: "N";
-					String lStrTcDetails = lDataList.get(i).get("tc_details").toString();
-					JSONObject lTcDetailsJson = new JSONObject();
-					if (StringUtils.isNotBlank(lStrTcDetails) && !lStrTcDetails.equalsIgnoreCase("-1")) {
-						lTcDetailsJson = new JSONObject(lStrTcDetails);
-					}
-					BigDecimal lCGST = null;
-					BigDecimal lSGST = null;
-					BigDecimal lIGST = null;
-					BigDecimal lTransactionCharge = null;
-					BigDecimal lTotalTransactionCharge = null;
-					BigDecimal lEinvoiceTotalTransactionCharge = new BigDecimal("0.00");
-					
-					ArrayList<JSONObject> eInvoiceItemArray = new ArrayList<JSONObject>();
-					if (lIsNewPaymentStructure.equalsIgnoreCase("Y")) {
-						JSONObject lNetTransactionDetails = lTcDetailsJson.getJSONObject("net_transaction_details");
-						if (lIsTcApplicable.equalsIgnoreCase("Y")) {
-							JSONObject lOrderTcDetailsJson = lTcDetailsJson.getJSONObject("order_transaction_details");
-							lTransactionCharge = new BigDecimal(
-									lOrderTcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2,
-											BigDecimal.ROUND_HALF_EVEN);
-							lCGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2,
-									BigDecimal.ROUND_HALF_EVEN);
-							lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,
-									BigDecimal.ROUND_HALF_EVEN);
-							lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2,
-									BigDecimal.ROUND_HALF_EVEN);
-							if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
-							lTotalTransactionCharge = new BigDecimal(
-									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
-							}
-							else {
-								if(lOrderTcDetailsJson.has("TDS_AMOUNT"))
-								lTotalTransactionCharge = new BigDecimal(
-										lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2,
-												BigDecimal.ROUND_HALF_EVEN);
-								else
+						String pinCode = lJsonSellerAddress.optString("pinCode", " ");
+						if (StringUtils.isNotBlank(pinCode)) {
+							lBuyerDetails.put("Pin", Integer.valueOf(pinCode));
+						} else {
+							lBuyerDetails.put("Pin", pinCode);
+						}
+
+						lBuyerDetails.put("Loc", lJsonSellerAddress.optString("townCityDistrict", " "));
+						if (!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin))
+							lBuyerDetails.put("Stcd", buyetGstin.substring(0, 2));
+						else
+							lBuyerDetails.put("Stcd", buyetGstin);
+						lBuyerDetails.put("Ph", lJsonSellerAddress.optString("mobileNo", " "));
+						lBuyerDetails.put("Em", lJsonSellerAddress.optString("emailId", " "));
+
+						JSONObject lMhInvoiceObject = new JSONObject();
+						lMhInvoiceObject.put("InterfaceName", interfaceName);
+						lMhInvoiceObject.put("gstin", gemGstin);
+
+						JSONObject lSellerDetails = new JSONObject(lDataList.get(i).get("SELLER_DETAILS").toString());
+						JSONObject lTransactionDetailsJson = new JSONObject(invoiveTransactionDetails);
+						JSONObject lGstinInfo = new JSONObject();
+						lGstinInfo.put("Version", "1.1");
+						lGstinInfo.put("TranDtls", lTransactionDetailsJson);
+						lGstinInfo.put("SellerDtls", lSellerDetails);
+						lGstinInfo.put("BuyerDtls", lBuyerDetails);
+
+						String lIsNewPaymentStructure = lDataList.get(i).get("is_new_payment_structure").toString()
+								.equalsIgnoreCase("Y") ? "Y" : "N";
+						String lIsTcApplicable = lDataList.get(i).get("is_tc_applicable").toString()
+								.equalsIgnoreCase("Y") ? "Y" : "N";
+						String lIsAmcApplicable = lDataList.get(i).get("is_amc_applicable").toString()
+								.equalsIgnoreCase("Y") ? "Y" : "N";
+						String lStrTcDetails = lDataList.get(i).get("tc_details").toString();
+						JSONObject lTcDetailsJson = new JSONObject();
+						if (StringUtils.isNotBlank(lStrTcDetails) && !lStrTcDetails.equalsIgnoreCase("-1")) {
+							lTcDetailsJson = new JSONObject(lStrTcDetails);
+						}
+						BigDecimal lCGST = null;
+						BigDecimal lSGST = null;
+						BigDecimal lIGST = null;
+						BigDecimal lTransactionCharge = null;
+						BigDecimal lTotalTransactionCharge = null;
+						BigDecimal lEinvoiceTotalTransactionCharge = new BigDecimal("0.00");
+
+						ArrayList<JSONObject> eInvoiceItemArray = new ArrayList<>();
+						if (lIsNewPaymentStructure.equalsIgnoreCase("Y")) {
+							JSONObject lNetTransactionDetails = lTcDetailsJson.getJSONObject("net_transaction_details");
+							if (lIsTcApplicable.equalsIgnoreCase("Y")) {
+								JSONObject lOrderTcDetailsJson = lTcDetailsJson
+										.getJSONObject("order_transaction_details");
+								lTransactionCharge = new BigDecimal(
+										lOrderTcDetailsJson.get("TRANSACTION_CHARGE").toString())
+										.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+								lCGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CGST").toString())
+										.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+								lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString())
+										.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+								lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString())
+										.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+								if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
 									lTotalTransactionCharge = new BigDecimal(
-											lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
-							}
-							lEinvoiceTotalTransactionCharge = lTotalTransactionCharge;
-							JSONObject eInvoiceItemJson = new JSONObject();
-							eInvoiceItemJson.put("SlNo", "1");
-							eInvoiceItemJson.put("PrdDesc", "Transaction charges for Order No" + lOrder.getNumber());
-							eInvoiceItemJson.put("IsServc", "Y");
-							eInvoiceItemJson.put("HsnCd", "998599");
-							eInvoiceItemJson.put("UnitPrice", lTransactionCharge);
-							eInvoiceItemJson.put("TotAmt", lTransactionCharge);
-							eInvoiceItemJson.put("AssAmt", lTransactionCharge);
-							eInvoiceItemJson.put("GstRt", 18);
-							eInvoiceItemJson.put("IgstAmt", lIGST);
-							eInvoiceItemJson.put("CgstAmt", lCGST);
-							eInvoiceItemJson.put("SgstAmt", lSGST);
-							eInvoiceItemJson.put("TotItemVal",lTotalTransactionCharge);							
-							eInvoiceItemArray.add(eInvoiceItemJson);
-						}
-						if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
-							JSONObject lSellerAmcDetailsJson = lTcDetailsJson
-									.getJSONObject("seller_amc_transaction_details");
-							
-							JSONObject eInvoiceItemJson = new JSONObject();
-							if (eInvoiceItemArray.isEmpty())
-								eInvoiceItemJson.put("SlNo", "1");
-							else
-								eInvoiceItemJson.put("SlNo", "2");
-							eInvoiceItemJson.put("PrdDesc", "AMC charges for fy"
-									+ DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()));
-							eInvoiceItemJson.put("IsServc", "Y");
-							eInvoiceItemJson.put("HsnCd", "998599");
-							eInvoiceItemJson.put("UnitPrice",
-									new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString())
-											.setScale(2));
-							eInvoiceItemJson.put("TotAmt",
-									new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString())
-											.setScale(2));
-							eInvoiceItemJson.put("AssAmt",
-									new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString())
-											.setScale(2));
-							eInvoiceItemJson.put("GstRt",18);
-							eInvoiceItemJson.put("IgstAmt",
-									new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2,
-											BigDecimal.ROUND_HALF_EVEN));
-							eInvoiceItemJson.put("CgstAmt",
-									new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2,
-											BigDecimal.ROUND_HALF_EVEN));
-							eInvoiceItemJson.put("SgstAmt",
-									new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,
-											BigDecimal.ROUND_HALF_EVEN));
-							eInvoiceItemJson.put("TotItemVal",
-									new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
-											.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-							lEinvoiceTotalTransactionCharge = lEinvoiceTotalTransactionCharge.add(new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
-											.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-							eInvoiceItemArray.add(eInvoiceItemJson);
-						}
-						JSONObject lValueDetails = new JSONObject();
-						lValueDetails.put("AssVal", new BigDecimal(lDataList.get(i).get("AMOUNT_WITHOUT_TAX").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
-						lValueDetails.put("CgstVal",  new BigDecimal(lNetTransactionDetails.get("TRANSACTION_CGST").toString())
-								.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-						lValueDetails.put("SgstVal",  new BigDecimal(lNetTransactionDetails.get("TRANSACTION_SGST").toString())
-								.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-						lValueDetails.put("IgstVal",  new BigDecimal(lNetTransactionDetails.get("TRANSACTION_IGST").toString())
-								.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-						lValueDetails.put("TotInvVal", lEinvoiceTotalTransactionCharge);
-
-						String lTransactionDate = lDataList.get(i).get("TRANSACTION_DATE").toString();
-						String lGemReceiptNumber = lDataList.get(i).get("INVOICE_NUMBER").toString();
-						JSONObject lDocDetails = new JSONObject();
-						lDocDetails.put("Typ", "INV");
-						lDocDetails.put("No", lGemReceiptNumber);
-						lDocDetails.put("Dt", lTransactionDate);
-
-						lGstinInfo.put("ItemList", eInvoiceItemArray);
-						lGstinInfo.put("ValDtls", lValueDetails);
-						lGstinInfo.put("DocDtls", lDocDetails);
-						lMhInvoiceObject.put("gstn_info", lGstinInfo);						
-					}
-					
-					/* START changes for E-Invoice functionality - GEMFMT-2264 */
-					if(lIsBuyerGstinMissing) {
-						this.generateInvoice(lOrder, lMhInvoiceObject, null, lPaymentId, WorkflowConstants.SUCCESS_GSTIN_NA);
-						continue;
-					}
-					/* END changes for E-Invoice functionality - GEMFMT-2264 */
-					
-					String responseCode = WorkflowConstants.SUCCESS;
-					String responseMessage = null;
-					IUtlityWS iUtlityWS = new UtilityWsImpl();
-					Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject, responseCode, responseMessage);
-					JSONObject responseJson = null;
-					if(null != responseMap) {
-						responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE) ? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE) : responseJson;
-					}
-					
-					if(responseJson  != null)
-					{
-					  if(responseJson.has("Irn")) {
-						  String lIrn = responseJson.getString("Irn");
-						  String lAckNo = responseJson.getString("AckNo");
-						  String lAckDt = responseJson.getString("AckDt");
-						  String lStatus = responseJson.getString("Status");
-						  String lSignedQRCode = responseJson.getString("SignedQRCode");
-						  int result  =  this.updateEinvoiceTransactionSuccess(lIrn, lAckNo, lAckDt, lStatus, lSignedQRCode, lPaymentId, lMhInvoiceObject, responseJson);
-						  if(result != 0)
-						  {
-							  GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
-								logger.debug("Order Number :: ", lOrder);
-								lOrder.setWfAction(WfActionConstants.paymentSuccessful);
-								generatePaymentReceipt.execute(lOrder);
-								String amcFY="";
-								if(lIsAmcApplicable.equalsIgnoreCase("Y")) {
-									amcFY=DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
+											lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
+											.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+								} else {
+									if (lOrderTcDetailsJson.has("TDS_AMOUNT"))
+										lTotalTransactionCharge = new BigDecimal(
+												lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
+												.add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString()))
+												.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+									else
+										lTotalTransactionCharge = new BigDecimal(
+												lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
+												.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 								}
-								JSONObject lInputParms= new JSONObject();
-								lInputParms.put("irn", lIrn);
-								lInputParms.put("order_number", lDataList.get(i).get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
-								lInputParms.put("amcFY", amcFY);
-								lInputParms.put("isTcApplicable", lIsTcApplicable);
-								lInputParms.put("isAmcApplicable", lIsAmcApplicable);
-								MailNotificationUtility.generateEInvoiceNotification(lInputParms);
-						  }
-						  
-					  }
-					  else {
-						  /* START changes for E-Invoice functionality - GEMFMT-2264 */
-						  this.generateInvoice(lOrder, lMhInvoiceObject, responseJson, lPaymentId, "Failure");
-						  /* END changes for E-Invoice functionality - GEMFMT-2264 */
-					  }
-					}										
-				}catch (Exception ex) {
-					logger.fatal("Error while verifying E-invoice - ",ex);
-				}
+								lEinvoiceTotalTransactionCharge = lTotalTransactionCharge;
+								JSONObject eInvoiceItemJson = new JSONObject();
+								eInvoiceItemJson.put("SlNo", "1");
+								eInvoiceItemJson.put("PrdDesc",
+										"Transaction charges for Order No" + lOrder.getNumber());
+								eInvoiceItemJson.put("IsServc", "Y");
+								eInvoiceItemJson.put("HsnCd", "998599");
+								eInvoiceItemJson.put("UnitPrice", lTransactionCharge);
+								eInvoiceItemJson.put("TotAmt", lTransactionCharge);
+								eInvoiceItemJson.put("AssAmt", lTransactionCharge);
+								eInvoiceItemJson.put("GstRt", 18);
+								eInvoiceItemJson.put("IgstAmt", lIGST);
+								eInvoiceItemJson.put("CgstAmt", lCGST);
+								eInvoiceItemJson.put("SgstAmt", lSGST);
+								eInvoiceItemJson.put("TotItemVal", lTotalTransactionCharge);
+								eInvoiceItemArray.add(eInvoiceItemJson);
+							}
+							if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
+								JSONObject lSellerAmcDetailsJson = lTcDetailsJson
+										.getJSONObject("seller_amc_transaction_details");
+
+								JSONObject eInvoiceItemJson = new JSONObject();
+								if (eInvoiceItemArray.isEmpty())
+									eInvoiceItemJson.put("SlNo", "1");
+								else
+									eInvoiceItemJson.put("SlNo", "2");
+								eInvoiceItemJson.put("PrdDesc", "AMC charges for fy"
+										+ DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()));
+								eInvoiceItemJson.put("IsServc", "Y");
+								eInvoiceItemJson.put("HsnCd", "998599");
+								eInvoiceItemJson.put("UnitPrice",
+										new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString())
+												.setScale(2));
+								eInvoiceItemJson.put("TotAmt",
+										new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString())
+												.setScale(2));
+								eInvoiceItemJson.put("AssAmt",
+										new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString())
+												.setScale(2));
+								eInvoiceItemJson.put("GstRt", 18);
+								eInvoiceItemJson.put("IgstAmt",
+										new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_IGST").toString())
+												.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+								eInvoiceItemJson.put("CgstAmt",
+										new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CGST").toString())
+												.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+								eInvoiceItemJson.put("SgstAmt",
+										new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_SGST").toString())
+												.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+								eInvoiceItemJson.put("TotItemVal",
+										new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
+												.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+								lEinvoiceTotalTransactionCharge = lEinvoiceTotalTransactionCharge.add(
+										new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
+												.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+								eInvoiceItemArray.add(eInvoiceItemJson);
+							}
+							JSONObject lValueDetails = new JSONObject();
+							lValueDetails.put("AssVal",
+									new BigDecimal(lDataList.get(i).get("AMOUNT_WITHOUT_TAX").toString()).setScale(2,
+											BigDecimal.ROUND_HALF_EVEN));
+							lValueDetails.put("CgstVal",
+									new BigDecimal(lNetTransactionDetails.get("TRANSACTION_CGST").toString())
+											.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+							lValueDetails.put("SgstVal",
+									new BigDecimal(lNetTransactionDetails.get("TRANSACTION_SGST").toString())
+											.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+							lValueDetails.put("IgstVal",
+									new BigDecimal(lNetTransactionDetails.get("TRANSACTION_IGST").toString())
+											.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+							lValueDetails.put("TotInvVal", lEinvoiceTotalTransactionCharge);
+
+							String lTransactionDate = lDataList.get(i).get("TRANSACTION_DATE").toString();
+							String lGemReceiptNumber = lDataList.get(i).get("INVOICE_NUMBER").toString();
+							JSONObject lDocDetails = new JSONObject();
+							lDocDetails.put("Typ", "INV");
+							lDocDetails.put("No", lGemReceiptNumber);
+							lDocDetails.put("Dt", lTransactionDate);
+
+							lGstinInfo.put("ItemList", eInvoiceItemArray);
+							lGstinInfo.put("ValDtls", lValueDetails);
+							lGstinInfo.put("DocDtls", lDocDetails);
+							lMhInvoiceObject.put("gstn_info", lGstinInfo);
+						}
+
+						/* START changes for E-Invoice functionality - GEMFMT-2264 */
+						if (lIsBuyerGstinMissing) {
+							this.generateInvoice(lOrder, lMhInvoiceObject, null, lPaymentId, WorkflowConstants.SUCCESS_GSTIN_NA);
+							continue;
+						}
+						/* END changes for E-Invoice functionality - GEMFMT-2264 */
+
+						String responseCode = WorkflowConstants.SUCCESS;
+						String responseMessage = null;
+						IUtlityWS iUtlityWS = new UtilityWsImpl();
+						Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
+								responseCode, responseMessage);
+						JSONObject responseJson = null;
+						if (null != responseMap) {
+							responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
+									? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
+									: responseJson;
+						}
+
+						if (responseJson != null) {
+							if (responseJson.has("Irn")) {
+								String lIrn = responseJson.getString("Irn");
+								String lAckNo = responseJson.getString("AckNo");
+								String lAckDt = responseJson.getString("AckDt");
+								String lStatus = responseJson.getString("Status");
+								String lSignedQRCode = responseJson.getString("SignedQRCode");
+								int result = this.updateEinvoiceTransactionSuccess(lIrn, lAckNo, lAckDt, lStatus, lSignedQRCode, lPaymentId, lMhInvoiceObject, responseJson);
+								if (result != 0) {
+									this.generateEInvoiceAndTriggerEmail(lOrder, lIrn, lIsAmcApplicable, lIsTcApplicable, lDataList.get(i).get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
+								}
+
+							} else {
+								/* START changes for E-Invoice functionality - GEMFMT-2264 */
+								this.generateInvoice(lOrder, lMhInvoiceObject, responseJson, lPaymentId, GenerateEinvoiceHelper.irnFailureType(responseJson, WorkflowConstants.EMPTY_STRING)); /* Changes for E-Invoice functionality - GEMFMT-2667 */
+								/* END changes for E-Invoice functionality - GEMFMT-2264 */
+							}
+						}
+					} catch (Exception ex) {
+						LOGGER.fatal("Error while verifying E-invoice - ", ex);
+					}
 				}
 
 			}
 		} catch (Exception ex) {
-			logger.fatal("Error while verifying E-invoice - ",ex);
+			LOGGER.fatal("Error while verifying E-invoice - ", ex);
 		}
 	}
 	
@@ -379,12 +381,33 @@ public class GenerateEinvoice extends HttpServlet {
 	 */
 	private void generateInvoice(Order pOrder, JSONObject pMhInvoiceObject, JSONObject pResponseJson, String pPaymentId, String pStatus) throws Exception {
 		int result  = this.updateEinvoiceTransactionFailure(pMhInvoiceObject, pResponseJson, pPaymentId, pStatus);
-		if(result != 0) {
-			GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
-			logger.debug("Order Number :: ", pOrder);
-			pOrder.setWfAction(WfActionConstants.paymentSuccessful);
-			generatePaymentReceipt.execute(pOrder);
+		if(result != 0 && (pStatus.equals(WorkflowConstants.SUCCESS_GSTIN_NA) || pStatus.equals(LiteralConstants.FAILURE))) {
+			this.generatePaymentReceipt(pOrder);
 		}
 	}
 	/* END changes for E-Invoice functionality - GEMFMT-2264 */
+	
+	/* START changes for E-Invoice functionality - GEMFMT-2667 */
+	protected void generateEInvoiceAndTriggerEmail(Order pOrder, String pIrn, String pIsAmcApplicable, String pIsTcApplicable, String pContractNumber) throws JSONException, SystemException {
+		this.generatePaymentReceipt(pOrder);
+		String amcFY = "";
+		if (pIsAmcApplicable.equalsIgnoreCase("Y")) {
+			amcFY = DateUtility.getFinancialYearFromDateWithoutDate(pOrder.getCreateOn());
+		}
+		JSONObject lInputParms = new JSONObject();
+		lInputParms.put("irn", pIrn);
+		lInputParms.put("order_number", pContractNumber);
+		lInputParms.put("amcFY", amcFY);
+		lInputParms.put("isTcApplicable", pIsTcApplicable);
+		lInputParms.put("isAmcApplicable", pIsAmcApplicable);
+		MailNotificationUtility.generateEInvoiceNotification(lInputParms);
+	}
+	
+	private void generatePaymentReceipt(Order pOrder) throws SystemException {
+		GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
+		LoggerUtility.printDebugLog(LOGGER, "GenerateEinvoice : generateInvoice : Order Number : %s", pOrder);
+		pOrder.setWfAction(WfActionConstants.paymentSuccessful);
+		generatePaymentReceipt.execute(pOrder);
+	}
+	/* END changes for E-Invoice functionality - GEMFMT-2667 */
 }

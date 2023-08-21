@@ -2081,3 +2081,11 @@ ADD COLUMN `registration_state_name` VARCHAR(100) AFTER `state_name`;
 INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('TDS_ALERT_CUTOFF', '45', 'Y', 'Y');
 INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('TDS_SUSPENSION_CUTOFF', '60', 'Y', 'Y');
 ----------------------------GEMFMT-2118----------------------------------
+
+----------------------------GEMOMSUP-6488----------------------------------
+INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `registration_state_name`, `alphabetical_code`) VALUES ('26', 'Dadra and Nagar Haveli and Daman and Diu', 'Dadra & Nagar Haveli & Daman & Diu', 'DNDD');
+----------------------------GEMOMSUP-6488----------------------------------
+
+----------------------------GEMFMT-2667----------------------------------
+INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('DUPLICATE_IRN_RECORDS_SELECT_LIMIT', '100', 'Y', 'Y');
+----------------------------GEMFMT-2667----------------------------------
