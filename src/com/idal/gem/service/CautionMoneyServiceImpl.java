@@ -1139,7 +1139,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 							&& lSellerThresholdJson.has("threshold_limit")
 							&& StringUtils.isNotBlank(lSellerThresholdJson.getString("threshold_limit"))) {
 						lInputJson.put("threshold_limit", lSellerThresholdJson.getString("threshold_limit"));
-						lResponse = lInputJson;
+						lResponse = this.getBalanceEnquiry(lInputJson.toString());
 					} else {
 						lResponse = lSellerThresholdJson;
 					}
