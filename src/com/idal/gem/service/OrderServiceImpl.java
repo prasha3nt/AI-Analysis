@@ -3971,6 +3971,7 @@ public class OrderServiceImpl implements IOrderService {
 
 	public String getUserTicket() throws UnknownHostException, JSONException, SystemException {
 		if (USER_TICKET == null) {
+			LOGGER.debug("OrderServiceImpl : getUserTicket : USER_TICKET null.");
 			JSONObject json = new JSONObject();
 			json.put("pDtopInfo", InetAddress.getLocalHost().getHostAddress());
 			json.put("pUserId", "ARMAAL");
@@ -3996,6 +3997,9 @@ public class OrderServiceImpl implements IOrderService {
 				LOGGER.debug("user ticket api returned error " + systemExceptionStatus);
 				throw systemExceptionStatus;
 			}
+			LOGGER.debug("OrderServiceImpl : getUserTicket : USER_TICKET generated " + USER_TICKET);
+		} else {
+			LOGGER.debug("OrderServiceImpl : getUserTicket : Reusing USER_TICKET " + USER_TICKET);
 		}
 		return USER_TICKET;
 	}
