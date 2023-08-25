@@ -6857,7 +6857,29 @@ public class OrderServiceImpl implements IOrderService {
 					} else if (pAmendmentDetailsJSON.has(LiteralConstants.IS_PARTIAL_CANCELLATION)
 							&& !pAmendmentDetailsJSON.isNull(LiteralConstants.IS_PARTIAL_CANCELLATION) && pAmendmentDetailsJSON
 									.getBoolean(LiteralConstants.IS_PARTIAL_CANCELLATION)) {
-						if (pAmendmentDetailsJSON.has(LiteralConstants.IS_BUYER_REVOKED_BEFORE_SELLER_ACTION)
+						
+						if (lDbOrder.getWfStage()
+								.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS)
+								&& lDbOrder.isPartialOrderEligible()) {
+							if (!StringUtils.isEmpty(pRejectionReason))
+								lDbOrder.setRejectionReason(pRejectionReason);
+							lDbOrder.setBuyerCancellationrequestDate(new Date());
+							lDbOrder.setWfAction(WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER);
+							updateAndRoute(lDbOrder);
+							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.PENDING);
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+									LiteralConstants.PARTIAL_CANCELLATION_SUCCESS_MSG);
+						} else {
+							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+									LiteralConstants.ORDER_CANCELLATION_FAILURE_MSG);
+						}
+						return lResponse;
+					}
+					// IS_BUYER_REVOKED_BEFORE_SELLER_ACTION for goods 
+						else if (pAmendmentDetailsJSON.has(LiteralConstants.IS_BUYER_REVOKED_BEFORE_SELLER_ACTION)
 								&& !pAmendmentDetailsJSON.isNull(LiteralConstants.IS_BUYER_REVOKED_BEFORE_SELLER_ACTION)
 								&& pAmendmentDetailsJSON
 										.getBoolean(LiteralConstants.IS_BUYER_REVOKED_BEFORE_SELLER_ACTION)) {
@@ -6878,27 +6900,10 @@ public class OrderServiceImpl implements IOrderService {
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 										"Already Action Taken By Seller");
 							}
-						} else if (lDbOrder.getWfStage()
-								.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS)
-								&& lDbOrder.isPartialOrderEligible()) {
-							if (!StringUtils.isEmpty(pRejectionReason))
-								lDbOrder.setRejectionReason(pRejectionReason);
-							lDbOrder.setBuyerCancellationrequestDate(new Date());
-							lDbOrder.setWfAction(WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER);
-							updateAndRoute(lDbOrder);
-							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.PENDING);
-							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-									LiteralConstants.PARTIAL_CANCELLATION_SUCCESS_MSG);
-						} else {
-							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.FAILURE);
-							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-									LiteralConstants.ORDER_CANCELLATION_FAILURE_MSG);
+							return lResponse;
 						}
-						return lResponse;
 
-					} else if (lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED) && (lDbOrder
+					else if (lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED) && (lDbOrder
 							.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION))) {
 						if (lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS)) {
 							List<Consignee> consigneesList = lDbOrder.getConsignees();
