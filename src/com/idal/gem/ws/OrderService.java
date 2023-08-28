@@ -1719,4 +1719,28 @@ public String orderTransactionStatus(String pContractNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "leaving orderTransactionStatus :: lResponse :: %s", lResponse);
 		return lResponse.toString();
 	}
-}
+	//GEMFMT-2746 starts
+	@POST
+	@Path("/generateEInvoice")
+		public String generateEInvoice(String pRequest) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in generateEInvoice :: pRequest :: %s", pRequest);
+			JSONObject lResponse = new JSONObject();
+			if (pRequest != null) {
+				try {
+					IOrderService lOrderService = new OrderServiceImpl();
+					lResponse = lOrderService.generateEInvoice(pRequest);
+				} catch (Exception ex) {
+					LOGGER.fatal("Exception in generateEInvoice :: ", ex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in generateEInvoice ", e);
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving generateEInvoice :: lResponse :: %s", lResponse);
+			return lResponse.toString();
+		}
+	//GEMFMT-2746 ends
+	}
