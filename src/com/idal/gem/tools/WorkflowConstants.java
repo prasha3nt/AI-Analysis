@@ -159,6 +159,7 @@ public class WorkflowConstants {
 	public static final String BID_EPBG_INITIATED_STATUS = "initiated";
 
 	public static final String BID_PLUS_RESPONSE_SUCCESS = "Success";
+	public static final String SUCCESS_1 = "Success";
 	public static final String ORDER_ACTION_BID_EPBG_INITIATED = "bidEpbgInitiated";
 	public static final String ORDER_ACTION_BID_EPBG_CONFIRMATION_FAIL = "bidEpbgConfirmationFail";
 	public static final String ORDER_ACTION_BID_EPBG_CONFIRMATION_SUCCESS = "bidEpbgConfirmationSuccess";
@@ -173,8 +174,8 @@ public class WorkflowConstants {
 	public static final String SERVICE_BILLING_CYCLE_STAUTS_UNBILLED = "Unbilled";
 	public static final String SERVICE_BILLING_CYCLE_STAUTS_BILLED = "Billed";
 
-	public static final String contractChangeRequestRejected = "requestRejected";
-	public static final String contractChangeRequestAccepted = "requestAccepted";
+	public static final String CONTRACT_CHANGE_REQUEST_REJECTED = "requestRejected";
+	public static final String CONTRACT_CHANGE_REQUEST_ACCEPTED = "requestAccepted";
 
 	public static final String GEM_CHALLAN_STAGE_CHALLAN_CREATED = "ChallanCreated";
 	public static final String GEM_CHALLAN_STAGE_CHALLAN_GENERATED = "ChallanGenerated";
@@ -188,6 +189,7 @@ public class WorkflowConstants {
 	public static final String GEM_ZERO = "0.00";
 	public static final String GEM_YES = "Yes";
 	public static final String GEM_No = "No";
+	public static final String GEM_NO = "No";
 
 	public static final String GEMC_ORDER_ACTION_ACCEPT_ORDER = "acceptOrder";
 	public static final String GEMC_ORDER_ACTION_ACCEPT_ORDER_WITH_EPBG = "acceptOrderWithEpbg";
@@ -203,9 +205,13 @@ public class WorkflowConstants {
 	public static final String RECTIFICATION = "RECTIFICATION";
 	public static final String NEW = "NEW";
 
+	public static final String PENDING_1 = "Pending";
+	public static final String FAILURE_2 = "Failure";
 	public static final String TDS_PAYMENT_STATUS_PENDING = "Pending";
 	public static final String TDS_PAYMENT_STATUS_FAILURE = "Failure";
 	public static final String TDS_PAYMENT_STATUS_SUCCESS = "Success";
+	
+	public static final String RAIL = "RAIL";
 	
 	public static final String CONNECTION_TIME_OUT_FROM_BANK = "Connection timeout received from Bank. Please try again after sometime";
 	public static final String THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL = "The transaction has not been successful. Please try again";
@@ -255,9 +261,15 @@ public class WorkflowConstants {
 	public static final String SELLER_REMINDER_FOR_CANCELLATION_REQUEST_BY_BUYER_EVENT_ID ="1293";
 	public static final String NOTIFICATION_FOR_PENDING_TRANSACTION_EVENT_ID ="1297";
 	public static final String SERVICE_QUANTITY_INCRESING_EVENT_ID ="1298";
+	public static final String SERVICE_AFTER_GENERATION_LOG_SHEET_EVENT_ID = "1130";
+	public static final String SERVICE_AFTER_VERIFICATION_AND_SUBMISSION_OF_CONSIGNEE_LOG_SHEET_EVENT_ID = "1331";
+	public static final String SERVICE_AFTER_VERIFICATION_AND_SUBMISSION_OF_SELLER_LOG_SHEET_EVENT_ID = "1332";
+	public static final String SERVICE_AFTER_APPROVED_AND_SUBMISSION_LOG_SHEET_EVENT_ID = "1333";
+	public static final String SERVICE_AFTER_NOT_SUBMISSION_LOG_SHEET_EVENT_ID = "1334";
 	public static final String SERVICE_STATUS_REJECTED = "Rejected";
 	public static final String ORDER_FORCE_CANCELLATION_BY_BUYER_WITHOUT_SELLER_CONFIRMATION_EMAIL_EVENT_ID = "1495";
 	public static final String SELLER_REMINDER_FOR_CANCELLATION_REQUEST_BY_BUYER_AFTER_24hr_EVENT_ID = "1496";
+	public static final String SELLER_REMINDER_FOR_CANCELLATION_REQUEST_BY_BUYER_AFTER_24_HR_EVENT_ID = "1496";
 	public static final String ORDER_CANCELLATION_REQUEST_BY_BUYER_EMAIL_FOR_SERVICE_EVENT_ID = "1491";
 	public static final String ORDER_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_EMAIL_TO_BUYER_FOR_SERVICE_EVENT_ID = "1493";
 	public static final String ORDER_CANCELLATION_REQUEST_AUTO_ACCEPTED_BY_SELLER_EMAIL_FOR_SERVICE_EVENT_ID = "1512";
@@ -326,7 +338,6 @@ public class WorkflowConstants {
 	public static final String COD = "cod";
 	public static final String SERVICE_SP = "SP"; // Changes for GEMFMT-2440
 	public static final String NO = "NO";
-	//public static final byte ZERO = 0;
 	public static final String DATA = "data";
 	
 	public static final String SPACE = " ";
@@ -396,6 +407,7 @@ public class WorkflowConstants {
 	public static final String USER = "USER";
 	public static final String SYSTEM = "SYSTEM";
 	public static final String DB_CONTRACT_NUMBER = "contract_number";
+	public static final String DB_CONTACT_NUMBER_1 = "CONTRACT_NUMBER";
 	public static final String DB_INVOICE_NUMBERS = "invoiceNumbers";
 	public static final String DB_GEM_INVOICE_NO = "gemInvoiceNo";
 	public static final String DB_TRACKING_DETAILS = "tracking_details";
@@ -466,6 +478,7 @@ public class WorkflowConstants {
 	public static final String AREA_LOCALITY = "areaLocality";
 	public static final String TOWN_CITY_DISTRICT = "townCityDistrict";
 	public static final String STATE = "state";
+	public static final String COUNTRY = "country";
 	public static final String PINCODE_1 = "pinCode";
 	public static final String EMAIL = "email";
 	public static final String EMAILID = "emailId";
@@ -484,6 +497,7 @@ public class WorkflowConstants {
 	public static final String ORDER_DATE_1 = "order_date";
 	public static final String ORDER_CREATE_DATE = "order_create_date";
 	public static final String INVOICE_DATE = "invoiceDate";
+	public static final String DISPATCH_DATE = "dispatchDate";
 	public static final String GEM_INVOICE_DATE = "gemInvoiceDate";
 	public static final String DISPLAY_LOT_NO = "displayLotNo";
 	public static final String PARENT_GEM_INVOICE_NO = "parentGemInvoiceNo";
@@ -515,6 +529,7 @@ public class WorkflowConstants {
 	public static final String CESS_IN_QUANTUM = "cess_in_quantum";
 	public static final String ITEM_CESS_IN_QUANTUM = "itemCessInQuantum";
 	public static final String CESS_AMOUNT = "cess_amount";
+	public static final String CESS_PER_QUANTUM = "cess_per_quantum";
 	public static final String ITEM_CESS_AMOUNT = "itemCessAmount";
 	public static final String ROUNDING_OFF = "rounding_off";
 	public static final String ROUNDING_OFF_1 = "roundingOff";
@@ -561,7 +576,105 @@ public class WorkflowConstants {
 	public static final String BILLING_START_DATE = "billing_start_date";
 	public static final String BILLING_END_DATE = "billing_end_date";
 	public static final String SERVICE_PROVIDER_REMARKS = "service_provider_remarks";
+	public static final String PERCENTAGE_CESS = "PERCENTAGE_CESS";
+	public static final String PERCENTAGE_SGST = "PERCENTAGE_SGST";
+	public static final String PERCENTAGE_IGST = "PERCENTAGE_IGST";
+	public static final String PERCENTAGE_CHARGE = "PERCENTAGE_CHARGE";
+	public static final String TOTAL_TRANSACTION_CHARGE = "TOTAL_TRANSACTION_CHARGE";
+	public static final String INFI_AUTH_TOKEN = "INFI_AUTH_TOKEN";
+	public static final String AUTH_TOKEN = "auth_token";
+	public static final String PAYLOAD = "payload";
+	public static final String INSERT_ORDER_NOTIFICATION = "insert_ordernotification";
+	public static final String VALUE = "value";
+	public static final String CURRENCY = "currency";
+	public static final String SERVER_BASE_URL = "serverBaseURL";
+	public static final String NUMBER = "number";
+	public static final String INVOICED_AT = "invoiced_at";
+	public static final String SELLER_INVOICE_NUMBER = "seller_invoice_number";
+	public static final String EINVOICE_DATA = "einvoice_data";
+	public static final String CONSIGNEE_POST_ID = "consignee_post_id";
+	public static final String SHIPMENT_ID = "shipment_id";
+	public static final String ACCOUNT_DETAILS_1 = "account_details";
+	public static final String BILLING_ADDRESS_1 = "billing_address";
+	public static final String VENDOR_GSTIN_STATUS = "vendor_gstin_status";
+	public static final String INVOICE = "invoice";
+	public static final String FMT_SECRET_KEY = "FMT_SECRET_KEY";
+	public static final String INVOICE_TYPE = "invoice_type";
+	public static final String GST_UQ_CODE = "gst_uq_code";
+	public static final String JMS_EXCEPTION = "JMS Exception in MessageListenerMDB ";
+	public static final String IS_CACHED = "isCached";
+	public static final String IS_ACTIVE = "isActive";
+	public static final String OI_LOG_LEVEL = "oi_log_level";
+	public static final String ORDER_ITEM_ID = "order_item_id";
+	public static final String CONSIGNEE_ARX_ID = "consignee_arx_id";
+	public static final String SLOT_ID_1 = "slot_id";
+	public static final String TRANSACTION_CHARGE = "TRANSACTION_CHARGE";
+	public static final String TRANSACTION_CGST = "TRANSACTION_CGST";
+	public static final String TRANSACTION_SGST = "TRANSACTION_SGST";
+	public static final String TRANSACTION_IGST = "TRANSACTION_IGST";
+	public static final String BILLING_CYCLE_ID = "billing_cycle_id";
+	public static final String WFACTION_WAITING = "waitingToGenerateInvoice";
+	public static final String WFACTION_WAITING_1 = "Waiting To Generate Invoice";
+	public static final String AGGREGATE_CYCLE_ID = "aggregate_cycle_id";
+	public static final String TYPE_OF_ADDRESS = "typeOfAddress";
+	public static final String USER_DETAIL_LIST = "userDetailList";
+	public static final String EMAIL_ADDRESS = "emailAddress";
+	public static final String ADMIN_USER = "adminUser";
+	public static final String OPERATION = "operation";
+	public static final String ACTION_HISTORY = "actionHistory";
+	public static final String NUMBER_HISTORY = "numberHistory";
+	public static final String INVOICE_HISTORY = "invoiceHistory";
+	public static final String URL_HISTORY = "urlHistory";
+	public static final String NOTIFICATION_STATUS = "notificationStatus";
+	public static final String INPUT_HISTORY = "inputHistory";
+	public static final String NOTIFICATION_TYPE = "notificationType";
+	public static final String SHIPMENT_NUMBER = "shipment_number";
+	public static final String SHIPMENT_NUMBER_1 = "shipmentNumber";
+	public static final String SHIPMENT_NOTIFICATION = "shipmentNotification";
+	public static final String ORDER_NOTIFICATION_HISTORY = "orderNotificationHistory";
+	public static final String ORDER_NOTIFICATION = "orderNotification";
+	public static final String ACTION = "action";
+	public static final String INPUT = "input";
+	public static final String OUTPUT = "output";
+	public static final String COLUMN_VALUE = "column_value";
+	public static final String COLUMN_NAME = "column_name";
+	public static final String OPERATOR = "operator";
+	public static final String SUBSCRIPTION_PAID = "SubscriptionPaid";
+	public static final String FETCH = "fetch";
+	public static final String ORDER_BILL_NUMBER = "order_bill_number";
+	public static final String EPBG_CHALLAN_PAYMENT = "EPBG-Challan-Payment";
+	public static final String EPBG_TRANSACTION_STATUS = "epbg_transaction_status";
+	public static final String PAN_NUMBER = "pan_number";
+	public static final String PAYMNET_ID = "PAYMENT_ID";
+	public static final String TRANSACTION_STATUS = "TRANSACTION_STATUS";
+	public static final String WF_STAGE = "WFStage";
+	public static final String WF_STAGE_1 = "wfStage";
+	public static final String WF_STATUS = "WFStatus";
+	public static final String WF_STATUS_1 = "wfStatus";
+	public static final String WF_PROJECT = "Project";
+	public static final String WF_PROJECT_1 = "project";
 	public static final String AES_CIPHER = "AES/ECB/PKCS5Padding";
+	public static final String UTF8_ENCODING = "UTF-8";
+	public static final String USER_ID = "userId";
+	public static final String LOG_SHEET_PARAMS = "log_sheet_params";
+	public static final String QUANTITY_PARAMS = "quantity_params";
+	public static final String DATA_TYPE = "data_type";
+	public static final String COLUMN_LIST = "column_list";
+	public static final String ORDER_BY_COLUMN = "order_by_column";
+	public static final String ORDER_BY = "order_by";
+	public static final String START = "start";
+	public static final String NO_OF_RECORDS = "no_of_records";
+	public static final String CONNECTOR = "connector";
+	public static final String NEW_CONTRACT_END_DATE = "new_contract_end_date";
+	public static final String INVALID_INPUT = "Invalid input";
+	public static final String SERVICE_START_DATE = "service_start_date";
+	public static final String INVALID_INPUT_PARAMETER = "Invalid input parameter";
+	public static final String WFACTION_REQUEST_FOR_PARTIAL_CLOSURE = "requestForPartialClosureBySeller";
+	public static final String WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_SELLER = "requestForPartialClosureBySeller";
+	public static final String WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER = "requestForPartialClosureByBuyer";
+	public static final String WFSTATUS_WAITING_FOR_PARTIAL_CLOSURE= "WaitingForPartialClosure";
+	public static final String WFACTION_PARTIAL_REQUEST_ACCEPTED_BY_SELLER = "partialRequestAcceptedBySeller";
+	public static final String WFACTION_PARTIAL_REQUEST_REJECTED_BY_SELLER = "partialRequestRejectedBySeller";
 	private WorkflowConstants() {
 
 	}
