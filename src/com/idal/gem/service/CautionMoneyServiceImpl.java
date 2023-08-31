@@ -477,79 +477,116 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			if (StringUtils.isNotBlank(pArxUserId)) {
 				JSONObject lArxResponseJSON = ArxUtility.getUserDetailsByArxUserId(pArxUserId);
 				if (JSONUtility.isSuccessResponse(lArxResponseJSON)) {
-					JSONArray lJsonEntityDetailsArray = lArxResponseJSON.getJSONObject("arx_data")
-							.getJSONArray("entityDetails");
+					JSONArray lJsonEntityDetailsArray = lArxResponseJSON.getJSONObject(LiteralConstants.ARX_DATA)
+							.getJSONArray(LiteralConstants.ENTITYDETAILS);
 					BigDecimal lSellerTurnOver = new BigDecimal(WorkflowConstants.GEM_ZERO);
 					int lAssessmentYear = 0;
 					for (int i = 0; i < lJsonEntityDetailsArray.length(); i++) {
 						JSONObject lEntityJson = lJsonEntityDetailsArray.getJSONObject(i);
-						if (lEntityJson != null && lEntityJson.has("parentId")
-								&& StringUtils.isNotBlank(lEntityJson.getString("parentId"))
-								&& lEntityJson.getString("parentId").equalsIgnoreCase("SellerOrg")) {
-							JSONObject lEntityEnvJson = lEntityJson.getJSONObject("entityEnv");
-							if(lEntityEnvJson != null && lEntityEnvJson.has("CONSTITUTION_OF_FIRM") && StringUtils.isNotBlank(lEntityEnvJson.getString("CONSTITUTION_OF_FIRM"))
-									&& (lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("NRLM") || lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("government") || lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("odop_nodal"))) {
-								lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
+						if (lEntityJson != null && lEntityJson.has(LiteralConstants.PARENTID)
+								&& StringUtils.isNotBlank(lEntityJson.getString(LiteralConstants.PARENTID))
+								&& lEntityJson.getString(LiteralConstants.PARENTID)
+										.equalsIgnoreCase(LiteralConstants.SELLER_ORG)) {
+							JSONObject lEntityEnvJson = lEntityJson.getJSONObject(LiteralConstants.ENTITYENV);
+							if (lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.CONSTITUTION_OF_FIRM)
+									&& StringUtils
+											.isNotBlank(lEntityEnvJson.getString(LiteralConstants.CONSTITUTION_OF_FIRM))
+									&& (lEntityEnvJson.getString(LiteralConstants.CONSTITUTION_OF_FIRM)
+											.equalsIgnoreCase(LiteralConstants.NRLM)
+											|| lEntityEnvJson.getString(LiteralConstants.CONSTITUTION_OF_FIRM)
+													.equalsIgnoreCase(LiteralConstants.GOVERNMENT)
+											|| lEntityEnvJson.getString(LiteralConstants.CONSTITUTION_OF_FIRM)
+													.equalsIgnoreCase(LiteralConstants.ODOP_NODAL))) {
+								lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										WorkflowConstants.SUCCESS);
-							}
-							else if((lEntityEnvJson != null && lEntityEnvJson.has("is_msme_verified") && StringUtils.isNotBlank(lEntityEnvJson.getString("is_msme_verified"))
-									&& lEntityEnvJson.getString("is_msme_verified").equalsIgnoreCase("Yes")) && (lEntityEnvJson.has("msme_verification_details"))) {
-								String lStringMsmeVerificationDetails=lEntityEnvJson.getString("msme_verification_details");
-								JSONObject lMsmeVerificationDetailsJson = new JSONObject(lStringMsmeVerificationDetails); 
-								if(lMsmeVerificationDetailsJson!=null && lMsmeVerificationDetailsJson.has("gender") && 
-										StringUtils.isNotBlank(lMsmeVerificationDetailsJson.getString("gender")) && 
-										lMsmeVerificationDetailsJson.getString("gender").equalsIgnoreCase("Female")) {
-									lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+								break;
+							} else if (lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.REGISTRATION_TYPE)
+									&& StringUtils
+											.isNotBlank(lEntityEnvJson.getString(LiteralConstants.REGISTRATION_TYPE))
+									&& (lEntityEnvJson.getString(LiteralConstants.REGISTRATION_TYPE)
+											.equalsIgnoreCase(LiteralConstants.WEAVER)
+											|| lEntityEnvJson.getString(LiteralConstants.REGISTRATION_TYPE)
+													.equalsIgnoreCase(LiteralConstants.ARTISAN))) {
+								lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+								break;
+							} else if ((lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.IS_MSME_VERIFIED)
+									&& StringUtils
+											.isNotBlank(lEntityEnvJson.getString(LiteralConstants.IS_MSME_VERIFIED))
+									&& lEntityEnvJson.getString(LiteralConstants.IS_MSME_VERIFIED)
+											.equalsIgnoreCase(WorkflowConstants.GEM_YES))
+									&& (lEntityEnvJson.has(LiteralConstants.MSME_VERIFICATION_DETAILS))) {
+								String lStringMsmeVerificationDetails = lEntityEnvJson
+										.getString(LiteralConstants.MSME_VERIFICATION_DETAILS);
+								JSONObject lMsmeVerificationDetailsJson = new JSONObject(
+										lStringMsmeVerificationDetails);
+								if (lMsmeVerificationDetailsJson != null
+										&& lMsmeVerificationDetailsJson.has(LiteralConstants.GENDER)
+										&& StringUtils.isNotBlank(
+												lMsmeVerificationDetailsJson.getString(LiteralConstants.GENDER))
+										&& lMsmeVerificationDetailsJson.getString(LiteralConstants.GENDER)
+												.equalsIgnoreCase(LiteralConstants.FEMALE)) {
+									lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-											WorkflowConstants.SUCCESS);
-								}else if(lMsmeVerificationDetailsJson!=null && lMsmeVerificationDetailsJson.has("social_category") && 
-										StringUtils.isNotBlank(lMsmeVerificationDetailsJson.getString("social_category")) && 
-										(lMsmeVerificationDetailsJson.getString("social_category").equalsIgnoreCase("SC") || lMsmeVerificationDetailsJson.getString("social_category").equalsIgnoreCase("ST"))) {
-									lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+									break;
+								} else if (lMsmeVerificationDetailsJson != null
+										&& lMsmeVerificationDetailsJson.has(LiteralConstants.SOCIAL_CATEGORY)
+										&& StringUtils.isNotBlank(lMsmeVerificationDetailsJson
+												.getString(LiteralConstants.SOCIAL_CATEGORY))
+										&& (lMsmeVerificationDetailsJson.getString(LiteralConstants.SOCIAL_CATEGORY)
+												.equalsIgnoreCase(LiteralConstants.SC)
+												|| lMsmeVerificationDetailsJson
+														.getString(LiteralConstants.SOCIAL_CATEGORY)
+														.equalsIgnoreCase(LiteralConstants.ST))) {
+									lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-											WorkflowConstants.SUCCESS);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+									break;
 								}
-							}
-							else if(lEntityEnvJson != null && lEntityEnvJson.has("registration_type") && 
-									StringUtils.isNotBlank(lEntityEnvJson.getString("registration_type"))
-									&& (lEntityEnvJson.getString("registration_type").equalsIgnoreCase("weaver") || lEntityEnvJson.getString("registration_type").equalsIgnoreCase("artisan"))) {
-								lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
+							} else if (lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.SELLER_CLASS)
+									&& StringUtils.isNotBlank(lEntityEnvJson.getString(LiteralConstants.SELLER_CLASS))
+									&& lEntityEnvJson.getString(LiteralConstants.SELLER_CLASS).contains("fpo")) {
+								lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+								break;
 							}
-							else if (lEntityEnvJson.has("ASSESSMENT_DETAIL")
-									&& lEntityEnvJson.get("ASSESSMENT_DETAIL") != null
-									&& StringUtils.isNotBlank(lEntityEnvJson.getString("ASSESSMENT_DETAIL"))) {
+							if (lEntityEnvJson.has(LiteralConstants.ASSESSMENT_DETAIL)
+									&& lEntityEnvJson.get(LiteralConstants.ASSESSMENT_DETAIL) != null && StringUtils
+											.isNotBlank(lEntityEnvJson.getString(LiteralConstants.ASSESSMENT_DETAIL))) {
 								JSONArray lAssessmentDetailJsonArray = new JSONArray(
-										lEntityEnvJson.getString("ASSESSMENT_DETAIL"));
+										lEntityEnvJson.getString(LiteralConstants.ASSESSMENT_DETAIL));
 								for (int j = 0; j < lAssessmentDetailJsonArray.length(); j++) {
 									JSONObject lAssessmentDetailJson = lAssessmentDetailJsonArray.getJSONObject(j);
-									if (lAssessmentDetailJson != null && lAssessmentDetailJson.has("status")
-											&& StringUtils.isNotBlank(lAssessmentDetailJson.getString("status"))
-											&& lAssessmentDetailJson.getString("status").equalsIgnoreCase("active")
-											&& lAssessmentDetailJson.has("verification_status")
-											&& StringUtils
-													.isNotBlank(lAssessmentDetailJson.getString("verification_status"))
-											&& lAssessmentDetailJson.getString("verification_status")
-													.equalsIgnoreCase("verified")
-											&& lAssessmentDetailJson.has("salesGrossReceiptsOFBusiness")
+									if (lAssessmentDetailJson != null
+											&& lAssessmentDetailJson.has(LiteralConstants.STATUS)
 											&& StringUtils.isNotBlank(
-													lAssessmentDetailJson.getString("salesGrossReceiptsOFBusiness"))
-											&& lAssessmentDetailJson.has("assessmentYear") && StringUtils
-													.isNotBlank(lAssessmentDetailJson.getString("assessmentYear"))) {
-										if (lAssessmentYear < Integer
-												.parseInt(lAssessmentDetailJson.getString("assessmentYear"))) {
-											lAssessmentYear = Integer
-													.parseInt(lAssessmentDetailJson.getString("assessmentYear"));
-											lSellerTurnOver = new BigDecimal(
-													lAssessmentDetailJson.getString("salesGrossReceiptsOFBusiness"));
-											lResponse.put("seller_turnover", lSellerTurnOver.toString());
-											lResponse.put("assessment_year", lAssessmentYear);
+													lAssessmentDetailJson.getString(LiteralConstants.STATUS))
+											&& lAssessmentDetailJson.getString(LiteralConstants.STATUS)
+													.equalsIgnoreCase(LiteralConstants.ACTIVE)
+											&& lAssessmentDetailJson.has(LiteralConstants.VERIFICATION_STATUS)
+											&& StringUtils.isNotBlank(lAssessmentDetailJson
+													.getString(LiteralConstants.VERIFICATION_STATUS))
+											&& lAssessmentDetailJson.getString(LiteralConstants.VERIFICATION_STATUS)
+													.equalsIgnoreCase(LiteralConstants.VERIFIED)
+											&& lAssessmentDetailJson
+													.has(LiteralConstants.SALES_GROSS_RECEIPTS_OF_BUSINESS)
+											&& StringUtils.isNotBlank(lAssessmentDetailJson
+													.getString(LiteralConstants.SALES_GROSS_RECEIPTS_OF_BUSINESS))
+											&& lAssessmentDetailJson.has(LiteralConstants.ASSESSMENT_YEAR)
+											&& StringUtils.isNotBlank(lAssessmentDetailJson
+													.getString(LiteralConstants.ASSESSMENT_YEAR))) {
+										if (lAssessmentYear < Integer.parseInt(
+												lAssessmentDetailJson.getString(LiteralConstants.ASSESSMENT_YEAR))) {
+											lAssessmentYear = Integer.parseInt(
+													lAssessmentDetailJson.getString(LiteralConstants.ASSESSMENT_YEAR));
+											lSellerTurnOver = new BigDecimal(lAssessmentDetailJson
+													.getString(LiteralConstants.SALES_GROSS_RECEIPTS_OF_BUSINESS));
+											lResponse.put(LiteralConstants.SELLER_TURNOVER, lSellerTurnOver.toString());
+											lResponse.put(LiteralConstants.ASSESSMENT_YEAR, lAssessmentYear);
 											lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 											lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 													WorkflowConstants.SUCCESS);
@@ -558,9 +595,8 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								}
 							} else {
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "ASSESSMENT_DETAIL is not available");
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
 							}
-							
 							break;
 						} else {
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -578,7 +614,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			if (JSONUtility.isSuccessResponse(lResponse) && lResponse.has("seller_turnover")) {
 				String lSellerTurnover = lResponse.getString("seller_turnover");
 				String lThresholdQuery = "select threshold_limit from cm_turnover_wise_slab_rule where ? >= min_amount and ? < max_amount and is_active = ?";
-				//and slab_fy = ?";
+				// and slab_fy = ?";
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(lSellerTurnover);
 				lQueryParam.add(lSellerTurnover);
@@ -586,7 +622,8 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lThresholdQuery, lQueryParam);
 				if (StringUtils.isNotEmpty(lDataList)) {
-					lResponse.put("threshold_limit", lDataList.get(0).get("threshold_limit").toString());
+					lResponse.put(LiteralConstants.THRESHOLD_LIMIT,
+							lDataList.get(0).get(LiteralConstants.THRESHOLD_LIMIT).toString());
 				}
 			}
 		} catch (Exception e) {
@@ -936,7 +973,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				JSONObject lInputJson = new JSONObject(pUserDetails);
 				if (lInputJson.has("arx_user_id") && StringUtils.isNotBlank(lInputJson.getString("arx_user_id"))) {
 					String lArxUserId = lInputJson.getString("arx_user_id");
-					JSONObject lSellerThresholdJson = this.recalculateThresholdByArxId(lArxUserId);
+					JSONObject lSellerThresholdJson = this.getSellerThresholdLimitByArxId(lArxUserId);
 					if (JSONUtility.isSuccessResponse(lSellerThresholdJson)
 							&& lSellerThresholdJson.has("threshold_limit")
 							&& StringUtils.isNotBlank(lSellerThresholdJson.getString("threshold_limit"))) {
@@ -964,92 +1001,4 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		return lResponse;
 	}
 	
-	private JSONObject recalculateThresholdByArxId(String pArxUserId) {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in recalculateThresholdByArxId : pArxUserId : " + pArxUserId);
-		}
-		JSONObject lResponse = new JSONObject();
-		try {
-			if (StringUtils.isNotBlank(pArxUserId)) {
-				JSONObject lArxResponseJSON = ArxUtility.getUserDetailsByArxUserId(pArxUserId);
-				if (JSONUtility.isSuccessResponse(lArxResponseJSON)) {
-					JSONArray lJsonEntityDetailsArray = lArxResponseJSON.getJSONObject("arx_data")
-							.getJSONArray("entityDetails");
-					for (int i = 0; i < lJsonEntityDetailsArray.length(); i++) {
-						JSONObject lEntityJson = lJsonEntityDetailsArray.getJSONObject(i);
-						if (lEntityJson != null && lEntityJson.has("parentId")
-								&& StringUtils.isNotBlank(lEntityJson.getString("parentId"))
-								&& lEntityJson.getString("parentId").equalsIgnoreCase("SellerOrg")) {
-							JSONObject lEntityEnvJson = lEntityJson.getJSONObject("entityEnv");
-							if(lEntityEnvJson != null && lEntityEnvJson.has("CONSTITUTION_OF_FIRM") && StringUtils.isNotBlank(lEntityEnvJson.getString("CONSTITUTION_OF_FIRM"))
-									&& (lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("NRLM") || lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("government") || lEntityEnvJson.getString("CONSTITUTION_OF_FIRM").equalsIgnoreCase("odop_nodal"))) {
-								lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
-								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										WorkflowConstants.SUCCESS);
-							}
-							else if((lEntityEnvJson != null && lEntityEnvJson.has("is_msme_verified") && StringUtils.isNotBlank(lEntityEnvJson.getString("is_msme_verified"))
-									&& lEntityEnvJson.getString("is_msme_verified").equalsIgnoreCase("Yes")) && (lEntityEnvJson.has("msme_verification_details"))) {
-								String lStringMsmeVerificationDetails=lEntityEnvJson.getString("msme_verification_details");
-								JSONObject lMsmeVerificationDetailsJson = new JSONObject(lStringMsmeVerificationDetails); 
-								if(lMsmeVerificationDetailsJson!=null && lMsmeVerificationDetailsJson.has("gender") && 
-										StringUtils.isNotBlank(lMsmeVerificationDetailsJson.getString("gender")) && 
-										lMsmeVerificationDetailsJson.getString("gender").equalsIgnoreCase("Female")) {
-									lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
-									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-											WorkflowConstants.SUCCESS);
-								}else if(lMsmeVerificationDetailsJson!=null && lMsmeVerificationDetailsJson.has("social_category") && 
-										StringUtils.isNotBlank(lMsmeVerificationDetailsJson.getString("social_category")) && 
-										(lMsmeVerificationDetailsJson.getString("social_category").equalsIgnoreCase("SC") || lMsmeVerificationDetailsJson.getString("social_category").equalsIgnoreCase("ST"))) {
-									lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
-									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-											WorkflowConstants.SUCCESS);
-								}else {
-									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
-								}
-							}
-							else if(lEntityEnvJson != null && lEntityEnvJson.has("registration_type") && 
-									StringUtils.isNotBlank(lEntityEnvJson.getString("registration_type"))
-									&& (lEntityEnvJson.getString("registration_type").equalsIgnoreCase("weaver") || lEntityEnvJson.getString("registration_type").equalsIgnoreCase("artisan"))) {
-								lResponse.put("threshold_limit", WorkflowConstants.GEM_ZERO);
-								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										WorkflowConstants.SUCCESS);
-							}
-							else {
-								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
-							}
-							break;
-						} else {
-							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "SellerOrg is not available as parentId");
-						}
-					}
-				} else {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
-				}
-			} else {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Arx user id");
-			}
-		} catch (Exception e) {
-			logger.fatal("Exception in recalculateThresholdByArxId : ", e);
-			try {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-			} catch (JSONException e1) {
-				logger.fatal("JSONException in recalculateThresholdByArxId : ", e1);
-			}
-		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving recalculateThresholdByArxId : lResponse : " + lResponse);
-		}
-		return lResponse;
-	}
-
 }
