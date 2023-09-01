@@ -1727,8 +1727,8 @@ public String orderTransactionStatus(String pContractNumber) {
 			JSONObject lResponse = new JSONObject();
 			if (pRequest != null) {
 				try {
-					IOrderService lOrderService = new OrderServiceImpl();
-					lResponse = lOrderService.generateEInvoice(pRequest);
+					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+					lResponse = lOrderServiceHelper.generateEInvoice(pRequest);
 				} catch (Exception ex) {
 					LOGGER.fatal("Exception in generateEInvoice :: ", ex);
 					try {

@@ -119,6 +119,8 @@ public class Order extends WFEntity {
 	private Date cancellationAcceptanceDate;
 	//GEMFMT-2627
 	private boolean isPartialOrderEligible =true;
+	//GEMFMT-2746 
+	private boolean isNewEinvoice = false;
 
 	@SerializedName("delivery_instructions")
 	private String deliveryInstructions;
@@ -835,6 +837,15 @@ public class Order extends WFEntity {
 	public void setPartialOrderEligible(boolean isPartialOrderEligible) {
 		this.isPartialOrderEligible = isPartialOrderEligible;
 	}
+	//GEMFMT-2746 strats
+	public boolean isNewEinvoice() {
+		return isNewEinvoice;
+	}
+
+	public void setNewEinvoice(boolean isNewEinvoice) {
+		this.isNewEinvoice = isNewEinvoice;
+	}
+	//GEMFMT-2746 ends
 	
 	@Override
 	public String toString() {
@@ -872,8 +883,9 @@ public class Order extends WFEntity {
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", aud=" + aud + ", railwayExtraParams="
 				+ railwayExtraParams + ", isStatusUpdateTransaction=" + isStatusUpdateTransaction + ", buyerFlag="
 				+ buyerFlag + ", reason=" + reason + ", freightIntesive=" + freightIntesive + ", otherDetails="
-				+ otherDetails + ", isUberInvoice=" + isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate + ", deliveryInstructions="
-				+ deliveryInstructions + ", isPartialOrderEligible="
-						+ isPartialOrderEligible + "]";
+				+ otherDetails + ", isUberInvoice=" + isUberInvoice + ", cancellationAcceptanceDate="
+				+ cancellationAcceptanceDate + ", deliveryInstructions=" + deliveryInstructions
+				+ ", isPartialOrderEligible=" + isPartialOrderEligible + ", isNewEinvoice=" + isNewEinvoice + "]";
 	}
+
 }

@@ -1204,4 +1204,21 @@
 	]]>
 	</query>
 	 <!-- END changes for E-Invoice functionality - GEMFMT-2667 -->
+	 <!-- GEMFMT-2746 starts  -->
+	 <query name="insert_einvoice_new">
+	<![CDATA[
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`BUYER_DETAILS`,`TRANSACTION_DETAILS`,`EINVOICE_REQUEST_DATA`,`EINVOICE_RESPONSE_DATA`,`ACK_NO`,`ACK_DATE`,`IRN_NO`,`STATUS`,`SIGNED_QR_CODE`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	 <query name="select_einvoice_transaction_details">
+	<![CDATA[
+		SELECT CONTRACT_NUMBER, TRANSACTION_DETAILS FROM transaction_einvoice WHERE CONTRACT_NUMBER = ?;
+	]]>
+	</query>
+	<query name="update_einvoice_reference_paymentid">
+	<![CDATA[
+		update transaction_einvoice set REFERNCE_PAYMENT_ID = ? where CONTRACT_NUMBER = ?;
+	]]>
+	</query>
+	<!-- GEMFMT-2746 ends  -->
 	</queries>

@@ -1875,6 +1875,10 @@ public class OrderServiceImpl implements IOrderService {
 		LocalDate lInvoiceEncryptionCutOffDate = StringUtils
 				.getDateFromString(ConfigReader.getProperty("INVOICE_ENCRYPTION_CUTOFF")).toInstant()
 				.atZone(ZoneId.systemDefault()).toLocalDate();
+		//GEMFMT-2746
+		LocalDate lEInvoiceCutOffDate = StringUtils
+				.getDateFromString(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE")).toInstant()
+				.atZone(ZoneId.systemDefault()).toLocalDate();
 		try {
 			Date lDispatchSlipStartDate = StringUtils
 					.getDateFromString(ConfigReader.getProperty("DISPATCH_SLIP_START_DATE"));
@@ -2998,6 +3002,8 @@ public class OrderServiceImpl implements IOrderService {
 				}
 				if(null != lOrderCreatedOn) {
 					lOrder.setDisplayGenerateInvoiceText(lOrderCreatedOn.compareTo(lInvoiceCutOffDate) >= 0);
+					//GEMFMT-2746
+					lOrder.setNewEinvoice(lOrderCreatedOn.compareTo(lEInvoiceCutOffDate) >= 0);
 				}
 				if (lExpectedDeliveryDate != null && (null != lOrderCreatedOn && lOrderCreatedOn.compareTo(lSupplementaryInvoiceStart) >= 0)) {
 					lOrder.setDisplaySupplementaryInvoice(lCurrentDate.compareTo(lExpectedDeliveryDate) <= 0);
@@ -6180,10 +6186,25 @@ public class OrderServiceImpl implements IOrderService {
 			} else if (!JSONUtility.isSuccessResponse(lResponse)) {
 				throw new SystemException("1224", "Error while updating order payment status");
 			}
-			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals(WfActionConstants.paymentSuccessful))){
+			//GEMFMT-2746
+			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals(WfActionConstants.paymentSuccessful)) && !pOrder.isNewEinvoice()){
 				IRevenueService lIRevenueService =  new RevenueServiceImpl();
 				lIRevenueService.insertTransactionEinvoiceData(pOrder,lmDataAccessObject);
 			}
+			//GEMFMT-2746 starts
+			if(JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals(WfActionConstants.paymentSuccessful)) && pOrder.isNewEinvoice()) {
+				String lQueryToUpdate = QueryHelper.getQueryByName("update_einvoice_reference_paymentid");
+				List<Object> updateQueryParams = new ArrayList<>();
+				updateQueryParams.add(pOrder.getPaymentId());
+				updateQueryParams.add(pOrder.getNumber());
+				
+				int lQueryStatus = lmDataAccessObject.executeUpdate(lQueryToUpdate, updateQueryParams);
+				if (lQueryStatus != 1)
+					throw new SystemException("1000", "Unable to update einvoice refernce paymentid");
+				GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
+				generatePaymentReceipt.execute(pOrder);
+			}
+			//GEMFMT-2746 ends
 		} catch (Exception e) {
 			LOGGER.fatal("Error while updating order payment status", e);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -6204,7 +6225,21 @@ public class OrderServiceImpl implements IOrderService {
 			Order lOrder = this.getOrder(pContractNumber);
 			String lState = pAddress.optString("state", "");
 			boolean isTdsApplicable = StringUtils.isNotBlank(pTanNumber);
-			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState, isTdsApplicable);
+			//GEMFMT-2746 starts
+			JSONObject lTransactionChargeDetails = null;
+			if (lOrder.isNewEinvoice()) {
+				String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<String> lQueryParam = new ArrayList<>();
+				lQueryParam.add(lOrder.getNumber());
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+				if (StringUtils.isNotEmpty(lDataList)) {
+					lTransactionChargeDetails = new JSONObject(lDataList.get(0).get("TRANSACTION_DETAILS").toString());
+				}
+			} else {
+				lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState, isTdsApplicable);
+			}
+			//GEMFMT-2746 ends
 			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
 					lTransactionChargeDetails.get("net_payable_amount").toString());
 			Date dateRequest = new Date();

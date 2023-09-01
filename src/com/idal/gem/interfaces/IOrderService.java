@@ -146,6 +146,4 @@ public interface IOrderService {
 
 	public JSONObject responcePartialCancellationByBuyer(String pRequest) throws JSONException;
 
-	public JSONObject generateEInvoice(String pRequest);
-
 }

@@ -41,7 +41,8 @@ public class GenerateEinvoiceHelper {
 	 * @param pBuyerDetails
 	 * @throws JSONException
 	 */
-	protected static void buyerAddressMapper(JSONObject pJsonSellerAddress, JSONObject pBuyerDetails)
+	//GEMFMT-2746
+	public static void buyerAddressMapper(JSONObject pJsonSellerAddress, JSONObject pBuyerDetails)
 			throws JSONException {
 		/* START changes for E-Invoice functionality - GEMFMT-2301 */
 		String lAddress1 = pJsonSellerAddress.optString("flatDoorBlock", " ");
