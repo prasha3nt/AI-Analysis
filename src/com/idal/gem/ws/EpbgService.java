@@ -23,7 +23,9 @@ import org.json.JSONObject;
 
 import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.interfaces.IEpbgService;
+import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.service.EpbgServiceImpl;
+import com.idal.gem.service.OrderServiceHelperImpl;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
@@ -312,4 +314,29 @@ public class EpbgService {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving class EpbgService method epbgDetailsForAdmin with response : %s", lResponse);
 		return lResponse.toString();
 	}
+	
+	//GEMFMT-2746 starts
+		@POST
+		@Path("/generateEpbgEInvoice")
+			public String generateEpbgEInvoice(String pRequest) {
+				LoggerUtility.printDebugLog(LOGGER, "Entering in generateEpbgEInvoice :: pRequest :: %s", pRequest);
+				JSONObject lResponse = new JSONObject();
+				if (pRequest != null) {
+					try {
+						IEpbgService lEpbgService = new EpbgServiceImpl();
+						lResponse = lEpbgService.generateEpbgEInvoice(pRequest);
+					} catch (Exception ex) {
+						LOGGER.fatal("Exception in generateEpbgEInvoice :: ", ex);
+						try {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+						} catch (JSONException e) {
+							LOGGER.fatal("JSONException in generateEpbgEInvoice ", e);
+						}
+					}
+				}
+				LoggerUtility.printDebugLog(LOGGER, "leaving generateEpbgEInvoice :: lResponse :: %s", lResponse);
+				return lResponse.toString();
+			}
+		//GEMFMT-2746 ends
 }
