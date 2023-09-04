@@ -121,6 +121,8 @@ public class Order extends WFEntity {
 	private boolean isPartialOrderEligible =true;
 	//GEMFMT-2746 
 	private boolean isNewEinvoice = false;
+	private boolean isEinvoiceGenerated = false;
+	private String ContractCreatedForAmcEinvoice;
 
 	@SerializedName("delivery_instructions")
 	private String deliveryInstructions;
@@ -845,6 +847,23 @@ public class Order extends WFEntity {
 	public void setNewEinvoice(boolean isNewEinvoice) {
 		this.isNewEinvoice = isNewEinvoice;
 	}
+	
+	public boolean isEinvoiceGenerated() {
+		return isEinvoiceGenerated;
+	}
+
+	public void setEinvoiceGenerated(boolean isEinvoiceGenerated) {
+		this.isEinvoiceGenerated = isEinvoiceGenerated;
+	}
+	
+	public String getContractCreatedForAmcEinvoice() {
+		return ContractCreatedForAmcEinvoice;
+	}
+
+	public void setContractCreatedForAmcEinvoice(String contractCreatedForAmcEinvoice) {
+		ContractCreatedForAmcEinvoice = contractCreatedForAmcEinvoice;
+	}
+	
 	//GEMFMT-2746 ends
 	
 	@Override
@@ -885,7 +904,9 @@ public class Order extends WFEntity {
 				+ buyerFlag + ", reason=" + reason + ", freightIntesive=" + freightIntesive + ", otherDetails="
 				+ otherDetails + ", isUberInvoice=" + isUberInvoice + ", cancellationAcceptanceDate="
 				+ cancellationAcceptanceDate + ", deliveryInstructions=" + deliveryInstructions
-				+ ", isPartialOrderEligible=" + isPartialOrderEligible + ", isNewEinvoice=" + isNewEinvoice + "]";
+				+ ", isPartialOrderEligible=" + isPartialOrderEligible + ", isNewEinvoice=" + isNewEinvoice
+				+ ", isEinvoiceGenerated=" + isEinvoiceGenerated + ", ContractCreatedForAmcEinvoice="
+				+ ContractCreatedForAmcEinvoice + "]";
 	}
 
 }

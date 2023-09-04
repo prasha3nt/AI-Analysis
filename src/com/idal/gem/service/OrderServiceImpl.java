@@ -2007,6 +2007,9 @@ public class OrderServiceImpl implements IOrderService {
 							lOrder.setOtherDetails(lOtherDetails);
 						}
 						/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+						//GEMFMT-2746
+						if(lOrderAdditionalDetails.has("isEinvoiceGenerated"))
+							lOrder.setEinvoiceGenerated(lOrderAdditionalDetails.optBoolean("isEinvoiceGenerated", false));
 					}
 					//spliting changes start
 					
@@ -3015,6 +3018,11 @@ public class OrderServiceImpl implements IOrderService {
 						&& lOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
 						&& new RevenueServiceImpl().isCabOrderAutoAcceptedTc(lOrder));
 				//GEMFMT-1787 ends
+				//GEMFMT-2746 starts
+				String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
+				OrderServiceHelperImpl lOrderServiceHelperImpl = new OrderServiceHelperImpl();
+				lOrder.setContractCreatedForAmcEinvoice(lOrderServiceHelperImpl.isEinvoiceCreatedForAmc(lOrder.getPanNumber(), lFinancialYear));
+				//GEMFMT-2746 ends
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in fetchOrderfromDB :: ", e);
