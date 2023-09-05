@@ -37,6 +37,8 @@ public class ChallanMaster extends WFEntity {
 	private List<LedgerMaster> ledgerMasters = new ArrayList<>();
 	private String panNumber;
 	private BigDecimal tdsAmount;
+	private String isEinvoiceGenerated = "N";
+	
 	
 	public int getChallanNumber() {
 		return challanNumber;
@@ -161,6 +163,14 @@ public class ChallanMaster extends WFEntity {
 	public void setTdsAmount(BigDecimal tdsAmount) {
 		this.tdsAmount = tdsAmount;
 	}
+	
+	public String getIsEinvoiceGenerated() {
+		return isEinvoiceGenerated;
+	}
+
+	public void setIsEinvoiceGenerated(String isEinvoiceGenerated) {
+		this.isEinvoiceGenerated = isEinvoiceGenerated;
+	}
 
 	@Override
 	public String toString() {
@@ -170,6 +180,6 @@ public class ChallanMaster extends WFEntity {
 				+ paymentDueDate + ", paymentId=" + paymentId + ", challanAmount=" + challanAmount
 				+ ", challanAmountWithoutTax=" + challanAmountWithoutTax + ", transactionCharge=" + transactionCharge
 				+ ", isAmcApplicable=" + isAmcApplicable + ", ledgerMasters=" + ledgerMasters + ", panNumber="
-				+ panNumber + "]";
+				+ panNumber + ",isEinvoiceGenerated="+ isEinvoiceGenerated + "]";
 	}
 }
