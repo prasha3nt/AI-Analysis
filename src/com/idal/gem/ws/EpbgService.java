@@ -338,5 +338,20 @@ public class EpbgService {
 				LoggerUtility.printDebugLog(LOGGER, "leaving generateEpbgEInvoice :: lResponse :: %s", lResponse);
 				return lResponse.toString();
 			}
+		@GET
+		@Produces("application/pdf")
+		@Path("/epbgEinvoiceReceipt/{id}")
+		public Response getEpbgEinvoiceReceipt(@PathParam("id") String pChallanNumber) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgEinvoiceReceipt with value : %s", pChallanNumber);
+
+			try {
+				IEpbgService lIEpbgService = new EpbgServiceImpl();
+				return lIEpbgService.getEpbgEinvoiceReceipt(pChallanNumber);
+			} catch (Exception e) {
+				LOGGER.fatal("Exception in getEpbgEinvoiceReceipt : ", e);
+				ResponseBuilder lResponse = Response.serverError();
+				return lResponse.build();
+			}
+		}
 		//GEMFMT-2746 ends
 }
