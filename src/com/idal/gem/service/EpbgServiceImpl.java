@@ -2790,9 +2790,9 @@ public class EpbgServiceImpl implements IEpbgService {
 			try {
 				IEpbgService lIEpbgService = new EpbgServiceImpl();
 				ChallanMaster lDbChallanMaster = lIEpbgService.getChallan(pChallanNumber);
-				String lPdfStoragePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+				String lPdfStoragePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");//D:/PDF_FILE/paymentreceipt/
 				String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH);
-				String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
+				String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);//D:/PDF_FILE/
 				String lPaymentId = lDbChallanMaster.getPaymentId();
 
 				String lPercentageQuery = "select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM OT_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
@@ -2810,14 +2810,14 @@ public class EpbgServiceImpl implements IEpbgService {
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lDateTransactionDate);
 				String year = String.valueOf(calendar.get(Calendar.YEAR));
-				String lInvoiceStoragePath = basePath + year + lPdfstorepath;
+				String lInvoiceStoragePath = basePath + year + lPdfstorepath;//D:/PDF_FILE/2022null
 				String lPdfFilePath = lPdfStoragePath + StringUtils.getDirectoryStructureByDate(lDateTransactionDate)
-						+ lPaymentId + ".pdf";
+						+ lPaymentId + ".pdf";//D:/PDF_FILE/paymentreceipt/2022\3\10\1646905238546.pdf
 				File lPdfFile = new File(lPdfFilePath);
 				boolean isFileExists = lPdfFile.exists();
 				// nas changes
 				String lPdfNasFilePath = lInvoiceStoragePath
-						+ StringUtils.getDirectoryStructureByDate(lDateTransactionDate) + lPaymentId + ".pdf";
+						+ StringUtils.getDirectoryStructureByDate(lDateTransactionDate) + lPaymentId + ".pdf";//D:/PDF_FILE/2022null2022\3\10\1646905238546.pdf
 				File lPdfNasFile = new File(lPdfNasFilePath);
 				boolean isFileNasExists = lPdfNasFile.exists();
 				if (isFileExists) {
@@ -3407,7 +3407,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			if (lResult) {
 				this.insertNewTransactionEinvoiceData(lPaymentId, lChallanNumber, lmDataAccessObject, lCreationDate,
 						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
-						lMhInvoiceObject.toString(), "ghj", lAckNo, lAckDate, lIrnNo, lStatus,
+						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus,
 						lSignedQRCode);
 				lChallanmaster.setIsEinvoiceGenerated("Y");
 				this.updateChallan(lChallanmaster);
@@ -3452,6 +3452,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			lQueryParams.add(pIrnNo);
 			lQueryParams.add(pStatus);
 			lQueryParams.add(pSignedQR);
+			lQueryParams.add(" ");
 			final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
 			if (lResult == 0) {
 				throw new SystemException("Unable to insert Transaction E-invoice details : " + lChallanNumber);
@@ -3477,8 +3478,6 @@ public class EpbgServiceImpl implements IEpbgService {
 			IEpbgService lEpbgService = new EpbgServiceImpl();
 			
 			String lGemReceiptNumber = pGemReceiptNumber;
-			// String lStrSellerAddress = lResultRow.get("SELLER_ADDRESS").toString();
-		
 			String lChallanNumber = String.valueOf(pChallanmaster.getChallanNumber()); 
 			String lIrnNumber = "";
 			String lAckNumber = "";
@@ -3539,12 +3538,11 @@ public class EpbgServiceImpl implements IEpbgService {
 			String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
 			String day = String.valueOf(calendar.get(Calendar.DATE));
 			String lInvoiceTemplatePath = ConfigReader.getProperty(LiteralConstants.EINVOICE_TEMPLATE_PATH);
-			String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_EINVOICE_STORAGE_PATH);
-			String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
+			String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_EINVOICE_STORAGE_PATH);//D:/PDF_FILE/fulfilmentapi/invoice/
+			String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);//D:/PDF_FILE/
 			String lInvoiceStoragePath = basePath+year+lPdfstorepath;				
 				lInvoiceStoragePath = lInvoiceStoragePath + year + File.separator + month + File.separator + day
-						+ File.separator;
-			//String lInvoiceStoragePath = "D:\\PDF_FILE\\fulfilmentapi\\invoice\\";
+						+ File.separator; 
 			BigDecimal lHundread = new BigDecimal(100);
 			BigDecimal lPercentageCharge = null;
 			BigDecimal lPercentageCGST = null;
@@ -3658,12 +3656,72 @@ public class EpbgServiceImpl implements IEpbgService {
 			String lTemplateContent = FileUtility.applyTemplate(lInvoiceTemplatePath, "PAYMENT_CHARGES_INVOICE",
 					rootMap);
 			lResult = FileUtility.generatePDF(lTemplateContent, lInvoiceStoragePath, pPaymentId + ".pdf");
-			
 		} catch (Exception e) {
 			throw new SystemException("923", e);
 		}
 		return lResult;
+		
+	}
+	
+	@Override
+	public Response getEpbgEinvoiceReceipt(String pChallanNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgChallanPaymentReceipt : pChallanNumber : %s", pChallanNumber);
 
+		ResponseBuilder lResponse;
+		if (StringUtils.isNotBlank(pChallanNumber)) {
+			try {
+				String lPdfStoragePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+				String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_EINVOICE_STORAGE_PATH);
+				String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
+				
+				String lPercentageQuery = "select PAYMENT_ID,DATE_FORMAT(CREATION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM transaction_einvoice where CHALLAN_NUMBER = ? order by PAYMENT_ID desc";
+
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<String> lQueryParam = new ArrayList<String>();
+				lQueryParam.add(pChallanNumber);
+
+				List<HashMap<String, Object>> lPercentageQueryResult = lmDataAccessObject.fetchValues(lPercentageQuery,
+						lQueryParam);
+
+				String lTransactionDate = lPercentageQueryResult.get(0).get("TRANSACTION_DATE").toString();
+				String lPaymentId = lPercentageQueryResult.get(0).get("PAYMENT_ID").toString();
+				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
+				Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
+				Calendar calendar = new GregorianCalendar();
+				calendar.setTime(lDateTransactionDate);
+				String year = String.valueOf(calendar.get(Calendar.YEAR));
+				String lInvoiceStoragePath = basePath + year + lPdfstorepath;
+				String lPdfFilePath = lPdfStoragePath + StringUtils.getDirectoryStructureByDate(lDateTransactionDate)
+						+ lPaymentId + ".pdf";
+				File lPdfFile = new File(lPdfFilePath);
+				boolean isFileExists = lPdfFile.exists();
+				// nas changes
+				String lPdfNasFilePath = lInvoiceStoragePath
+						+ StringUtils.getDirectoryStructureByDate(lDateTransactionDate) + lPaymentId + ".pdf";
+				File lPdfNasFile = new File(lPdfNasFilePath);
+				boolean isFileNasExists = lPdfNasFile.exists();
+				if (isFileExists) {
+					lResponse = Response.ok((Object) lPdfFile);
+					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+					return lResponse.build();
+				} else if (isFileNasExists) {
+					lResponse = Response.ok((Object) lPdfNasFile);
+					lResponse.header("Content-Disposition", "attachment; " + lPdfNasFile);
+					return lResponse.build();
+				} 
+			} catch (SystemException syex) {
+				LOGGER.fatal("SystemException in getEpbgChallanPaymentReceipt : ", syex);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			} catch (Exception ex) {
+				LOGGER.fatal("Exception in getEpbgChallanPaymentReceipt : ", ex);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			}
+		}
+
+		lResponse = Response.status(404);
+		return lResponse.build();
 	}
 	//GEMFMT-2746 ends
 }	
