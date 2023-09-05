@@ -1207,7 +1207,7 @@
 	 <!-- GEMFMT-2746 starts  -->
 	 <query name="insert_einvoice_new">
 	<![CDATA[
-		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`BUYER_DETAILS`,`TRANSACTION_DETAILS`,`EINVOICE_REQUEST_DATA`,`EINVOICE_RESPONSE_DATA`,`ACK_NO`,`ACK_DATE`,`IRN_NO`,`STATUS`,`SIGNED_QR_CODE`,`Financial_Year`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CHALLAN_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`BUYER_DETAILS`,`TRANSACTION_DETAILS`,`EINVOICE_REQUEST_DATA`,`EINVOICE_RESPONSE_DATA`,`ACK_NO`,`ACK_DATE`,`IRN_NO`,`STATUS`,`SIGNED_QR_CODE`,`Financial_Year`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	 <query name="select_einvoice_transaction_details">

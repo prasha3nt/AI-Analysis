@@ -3439,6 +3439,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			final String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("insert_einvoice_new");
 			final List<Object> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pPaymentId);
+			lQueryParams.add(" ");
 			lQueryParams.add(lChallanNumber);
 			lQueryParams.add(pCreationDate);
 			lQueryParams.add(pSellerDetails);
@@ -3540,10 +3541,10 @@ public class EpbgServiceImpl implements IEpbgService {
 			String lInvoiceTemplatePath = ConfigReader.getProperty(LiteralConstants.EINVOICE_TEMPLATE_PATH);
 			String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_EINVOICE_STORAGE_PATH);
 			String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
-			//String lInvoiceStoragePath = basePath+year+lPdfstorepath;				
-				//lInvoiceStoragePath = lInvoiceStoragePath + year + File.separator + month + File.separator + day
-						//+ File.separator;
-			String lInvoiceStoragePath = "D:\\PDF_FILE\\fulfilmentapi\\invoice\\";
+			String lInvoiceStoragePath = basePath+year+lPdfstorepath;				
+				lInvoiceStoragePath = lInvoiceStoragePath + year + File.separator + month + File.separator + day
+						+ File.separator;
+			//String lInvoiceStoragePath = "D:\\PDF_FILE\\fulfilmentapi\\invoice\\";
 			BigDecimal lHundread = new BigDecimal(100);
 			BigDecimal lPercentageCharge = null;
 			BigDecimal lPercentageCGST = null;
