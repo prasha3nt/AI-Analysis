@@ -1844,6 +1844,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		try {
 			IOrderService lOrderService = new OrderServiceImpl();
 			Order lOrder = lOrderService.getOrder(lContractNumber);
+			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 			JSONObject lTransactionChargeDetails = lOrderService.getTaxPercentage(lContractNumber, lState, lIsTdsApplicable);
 			
 			String interfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
@@ -2058,7 +2059,20 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				this.insertNewTransactionEinvoiceData(lPaymentId, lContractNumber, lmDataAccessObject, lCreationDate,
 						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
 						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus,
-						lSignedQRCode);
+						lSignedQRCode, lFinancialYear);
+				
+					JSONObject lOrderAdditionalDetails = new JSONObject(lOrder.getAdditionalDetails());
+					lOrderAdditionalDetails.put("isEinvoiceGenerated", true);
+					
+					String lUpdateQueryForAdditionalDetails = QueryHelper
+							.getQueryByName("update_order_additional_details_for_amc_reached_einvoice_generation");
+					List<String> lQueryParams = new ArrayList<>();
+					lQueryParams.add(lOrderAdditionalDetails.toString());
+					lQueryParams.add(lContractNumber);
+					int lRowUpdated = lmDataAccessObject.executeUpdate(lUpdateQueryForAdditionalDetails, lQueryParams);
+					if (lRowUpdated == 0) {
+						throw new SystemException("Unable to update order additional details : " + lContractNumber);
+					}
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Einvoice generated successfully");
 			} else {
@@ -2079,7 +2093,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			final LMDataAccessObject pLMDataAccessObject,final Date pCreationDate, final String pSellerDetails, final String pBuyerDetails,
 			final String pTransactionChargeDetails, final String pEinvoiceRequest, final String pEinvoiceResponse,
 			final String pAckNo, final String pAckDate, final String pIrnNo, final String pStatus,
-			final String pSignedQR) throws JSONException, SystemException {
+			final String pSignedQR, final String pFinancialYear) throws JSONException, SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in insertNewTransactionEinvoiceData : pOrder : %s",
 				pContractNumber);
 		final JSONObject lResponse = new JSONObject();
@@ -2099,6 +2113,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lQueryParams.add(pIrnNo);
 			lQueryParams.add(pStatus);
 			lQueryParams.add(pSignedQR);
+			lQueryParams.add(pFinancialYear);
 			final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
 			if (lResult == 0) {
 				throw new SystemException("Unable to insert Transaction E-invoice details : " + pContractNumber);
@@ -2200,10 +2215,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String lInvoiceTemplatePath = ConfigReader.getProperty(LiteralConstants.EINVOICE_TEMPLATE_PATH);
 			String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_EINVOICE_STORAGE_PATH);
 			String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
-			//String lInvoiceStoragePath = basePath+year+lPdfstorepath;				
-				//lInvoiceStoragePath = lInvoiceStoragePath + year + File.separator + month + File.separator + day
-						//+ File.separator;
-			String lInvoiceStoragePath = "D:\\PDF_FILE\\paymentreceipt";
+			String lInvoiceStoragePath = basePath+year+lPdfstorepath;				
+				lInvoiceStoragePath = lInvoiceStoragePath + year + File.separator + month + File.separator + day
+						+ File.separator;
 			BigDecimal lHundread = new BigDecimal(100);
 			BigDecimal lPercentageCharge = null;
 			BigDecimal lPercentageCGST = null;
@@ -2369,6 +2383,21 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 		return lResult;
 
+	}
+	
+	public String isEinvoiceCreatedForAmc(final String pPanNumber, final String pFinancialYear) throws SystemException {
+		String lResult = null;
+		final String lAmcEinvoiceQuery = QueryHelper.getQueryByName("select_contract_number_amc_einvoice_generated");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(pPanNumber);
+		lQueryParams.add(pFinancialYear);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAmcEinvoiceQuery, lQueryParams);
+		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null
+				&& lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER) != null) {
+			lResult = lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER).toString();
+		}
+		return lResult;
 	}
 	//GEMFMT-2746 ends
 }
