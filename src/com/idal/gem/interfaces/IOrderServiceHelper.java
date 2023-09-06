@@ -77,4 +77,6 @@ public interface IOrderServiceHelper {
 	public JSONObject transactionChargesPendingOrders(String pRequest) throws JSONException;
 	//GEMFMT-2746
 	public JSONObject generateEInvoice(String pRequest) throws JSONException, SystemException;
+
+	public Response generateEinvoicePDF(String contractNumber);
 }

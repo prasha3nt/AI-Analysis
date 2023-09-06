@@ -3018,11 +3018,6 @@ public class OrderServiceImpl implements IOrderService {
 						&& lOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
 						&& new RevenueServiceImpl().isCabOrderAutoAcceptedTc(lOrder));
 				//GEMFMT-1787 ends
-				//GEMFMT-2746 starts
-				String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
-				OrderServiceHelperImpl lOrderServiceHelperImpl = new OrderServiceHelperImpl();
-				lOrder.setContractCreatedForAmcEinvoice(lOrderServiceHelperImpl.isEinvoiceCreatedForAmc(lOrder.getPanNumber(), lFinancialYear));
-				//GEMFMT-2746 ends
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in fetchOrderfromDB :: ", e);
@@ -5838,13 +5833,22 @@ public class OrderServiceImpl implements IOrderService {
 			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(),
 					lFinancialYear);
 			if (!isSellerPaidAmc) {
-				Map<String, Object> lResult = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(),
+				Map<String, Object> lResult;
+				String lMessage = null;
+				if(lOrder.isNewEinvoice()) {
+					lResult = lIRevenueService.isEinvoiceCreatedForAmc(lOrder.getSeller().getPanNumber(),
+							lFinancialYear);
+					lMessage = "You cannot initiate AMC payment for this order since you have already created Einvoice for AMC payment for this Financial Year with Order no %s"
+							+ "  Please complete the payment for the order.";
+				} else {
+					lResult = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(),
 						lFinancialYear);
-				boolean isSellerAmcPending = (boolean) lResult.get("result");
-				if (isSellerAmcPending) {
-					String lMessage = "You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with Order no %s"
+					lMessage = "You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with Order no %s"
 							+ "  Please wait for the Payment confirmation from the bank. In case you have not completed the previous AMC payment initiated via NEFT/ RTGS,"
 							+ " please cancel the Payment Transaction for that Order";
+				}
+				boolean isSellerAmcPending = (boolean) lResult.get("result");
+				if (isSellerAmcPending) {
 					if (lResult.get(LiteralConstants.CONTRACT_NUMBER) != null) {
 						lMessage = String.format(lMessage, lResult.get(LiteralConstants.CONTRACT_NUMBER).toString());
 					} else if (lResult.get(LiteralConstants.CHALLAN_NUMBER) != null) {

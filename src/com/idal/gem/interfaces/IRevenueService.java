@@ -66,4 +66,7 @@ public interface IRevenueService {
 			throws JSONException, SystemException;
 	
 	public boolean isPendingTransactionPresent(String pContractNumber) throws SystemException;
+	
+	//GEMFMT-2746
+	public Map<String, Object> isEinvoiceCreatedForAmc(String panNumber, String lFinancialYear) throws SystemException;
 }

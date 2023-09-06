@@ -1097,4 +1097,20 @@ public class RevenueServiceImpl implements IRevenueService {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving isPendingTransactionPresent : lResult : %s", String.valueOf(lResult));
 		return lResult;
 	}
+	
+	public Map<String, Object> isEinvoiceCreatedForAmc(final String pPanNumber, final String pFinancialYear) throws SystemException {
+		final Map<String, Object> lResult = new HashMap<>();
+		lResult.put(LiteralConstants.RESULT, false);
+		final String lAmcEinvoiceQuery = QueryHelper.getQueryByName("select_contract_number_amc_einvoice_generated");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(pPanNumber);
+		lQueryParams.add(pFinancialYear);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAmcEinvoiceQuery, lQueryParams);
+		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null
+				&& lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER) != null) {
+			lResult.put(LiteralConstants.CONTRACT_NUMBER, lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER));
+		}
+		return lResult;
+	}
 }

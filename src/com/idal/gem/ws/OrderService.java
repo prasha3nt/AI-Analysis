@@ -1742,5 +1742,14 @@ public String orderTransactionStatus(String pContractNumber) {
 			LoggerUtility.printDebugLog(LOGGER, "leaving generateEInvoice :: lResponse :: %s", lResponse);
 			return lResponse.toString();
 		}
+	
+		@GET
+		@Produces("application/pdf")
+		@Path("/eInvoice/{contract_number}")
+		public Response generateEinvoicePDF(@PathParam(WorkflowConstants.CONTRACT_NUMBER) String contractNumber) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in generatePaymentReciptPDF for %s", contractNumber);
+			IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+			return lOrderServiceHelper.generatePaymentReceiptPDF(contractNumber);
+		}
 	//GEMFMT-2746 ends
 	}

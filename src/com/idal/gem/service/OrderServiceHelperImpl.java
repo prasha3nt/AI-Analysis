@@ -2385,19 +2385,55 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 	}
 	
-	public String isEinvoiceCreatedForAmc(final String pPanNumber, final String pFinancialYear) throws SystemException {
-		String lResult = null;
-		final String lAmcEinvoiceQuery = QueryHelper.getQueryByName("select_contract_number_amc_einvoice_generated");
-		final List<String> lQueryParams = new ArrayList<>();
-		lQueryParams.add(pPanNumber);
-		lQueryParams.add(pFinancialYear);
-		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAmcEinvoiceQuery, lQueryParams);
-		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null
-				&& lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER) != null) {
-			lResult = lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER).toString();
+	@Override
+	public Response generateEinvoicePDF(String pContractNumber) {
+		ResponseBuilder lResponse;
+		if (pContractNumber != null) {
+			try {
+				IOrderService lIOrderService = new OrderServiceImpl();
+				Order lOrder = lIOrderService.getOrderOrNull(pContractNumber);
+				if (lOrder != null) {
+					String lPercentageQuery = "select DATE_FORMAT(CREATION_DATE,'%d-%b-%Y') as CREATION_DATE, REFERNCE_PAYMENT_ID FROM transaction_einvoice where CONTRACT_NUMBER = ?;";
+					LMDataAccessObject lAccessObject = new LMDataAccessObject();
+					List<String> lQueryParam = new ArrayList<>();
+					lQueryParam.add(pContractNumber);
+					List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
+							lQueryParam);
+					if (lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
+						String lPaymentId = lPercentageQueryResult.get(0).get("REFERNCE_PAYMENT_ID").toString();
+						String lCreationDate = lPercentageQueryResult.get(0).get("CREATION_DATE").toString();
+						SimpleDateFormat lCreationDateFormat = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
+						Date lDateCreationDate = lCreationDateFormat.parse(lCreationDate);
+						Calendar calendar = new GregorianCalendar();
+						calendar.setTime(lDateCreationDate);
+						String year = String.valueOf(calendar.get(Calendar.YEAR));
+						String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
+						String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
+						String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_EINVOICE_STORAGE_PATH);
+						String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
+						String lInvoiceStoragePath = basePath + year + lPdfstorepath;
+						String nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
+								+ File.separator + day + File.separator + lPaymentId + ".pdf";
+						File pdfFileNas = new File(nasPdfFilePath);
+						
+						lResponse = Response.ok((Object) pdfFileNas);
+						lResponse.header("Content-Disposition", "attachment; " + pdfFileNas);
+						return lResponse.build();
+					}
+				}
+			} catch (SystemException syex) {
+				LOGGER.fatal("SystemException in generateEinvoicePDF :: ", syex);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			} catch (Exception ex) {
+				LOGGER.fatal("Exception in generateEinvoicePDF :: ", ex);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			}
 		}
-		return lResult;
+		lResponse = Response.serverError();
+		return lResponse.build();
 	}
+	
 	//GEMFMT-2746 ends
 }
