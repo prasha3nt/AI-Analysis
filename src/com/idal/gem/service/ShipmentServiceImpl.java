@@ -1492,6 +1492,21 @@ public class ShipmentServiceImpl implements IShipmentService {
 						}
 					}
 				}
+				// Start GEMFMT-2505
+				if (StringUtils.isNotBlank(pShipment.getClaimRefNo())) {
+					if (StringUtils.isNotBlank(lDBShipment.getAdditionalDetails())) {
+						JSONObject lAdditionalDetails = new JSONObject(
+								lDBShipment.getAdditionalDetails());
+						lAdditionalDetails.put("claimRefNo", pShipment.getClaimRefNo());
+						lDBShipment.setAdditionalDetails(lAdditionalDetails.toString());
+					} else {
+						JSONObject lAdditionalDetails = new JSONObject();
+						lAdditionalDetails.put("claimRefNo", pShipment.getClaimRefNo());
+						lDBShipment.setAdditionalDetails(lAdditionalDetails.toString());
+					}
+				}
+				//END GEMFMT -2505
+				
 				lDBShipment.setWfAction("ShipmentAccepted");
 				lResponse = updateAndRoute(lDBShipment);
 				lTransactionmanager.commit();
@@ -4584,4 +4599,54 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 		return lResponse;
 	}
+	
+	@Override
+	public JSONObject pushEbillStatus(String pRequest) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in pushEbillStatus : %s", pRequest);
+
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lJsonObject = new JSONObject(pRequest);
+			String lAuthToken = ConfigReader.getProperty("FMT_PAYMENT_AUTH_TOKEN");
+			if (lJsonObject.has(LiteralConstants.AUTH_TOKEN) && lAuthToken.compareTo(lJsonObject.getString(LiteralConstants.AUTH_TOKEN)) == 0) {
+				if (lJsonObject.has(WorkflowConstants.PAYLOAD)) {
+					String payload = lJsonObject.getString(WorkflowConstants.PAYLOAD);
+					JSONObject lJsonRequest = new JSONObject(payload);
+					String pGemInvoiceNo = lJsonRequest.optString("gem_invoice_number");
+					String pPaymentStatus = lJsonRequest.optString(LiteralConstants.PAYMENT_STATUS);
+
+					if (StringUtils.isNotBlank(pGemInvoiceNo) && StringUtils.isNotBlank(pPaymentStatus)) {
+						String lShipmentNumber = pGemInvoiceNo.replace("GEM-", "").trim();
+						Shipment lDBShipment = this.getShipmentByNumber(lShipmentNumber);
+						if (lDBShipment != null) {
+							JSONObject lAdditionalDetails = StringUtils.isEmpty(lDBShipment.getAdditionalDetails()) ?
+									 new JSONObject(): new JSONObject(lDBShipment.getAdditionalDetails());
+									 lAdditionalDetails.put("pfms_status", pPaymentStatus);
+							lDBShipment.setAdditionalDetails(lAdditionalDetails.toString());
+							lResponse = this.updateShipment(lDBShipment);
+						} else {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data not found");
+						}
+					} else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+								"gem invoice number or payment status  not found");
+					}
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid auth_token found");
+			}
+		} catch (Exception e) {
+			LOGGER.fatal("Excpetion in pushEbillStatus : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+		return lResponse;
+	}
+	
 }
