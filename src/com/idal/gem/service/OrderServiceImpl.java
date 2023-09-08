@@ -9492,13 +9492,15 @@ public class OrderServiceImpl implements IOrderService {
 						&& lDbOrder.getWfStage()
 								.equalsIgnoreCase(WorkflowConstants.WFSTATUS_WAITING_FOR_PARTIAL_CLOSURE)) {
 					String lRejection_remarks = lJsonObject.getString(LiteralConstants.REJECTION_REMARK);
-					if (lJsonObject.has(LiteralConstants.CANCELLATION_RESPONSE) && !lJsonObject.isNull(LiteralConstants.CANCELLATION_RESPONSE)
-							&& lRejection_remarks != null && StringUtils.isNotBlank(lRejection_remarks)) {
+					if (lJsonObject.has(LiteralConstants.CANCELLATION_RESPONSE) && !lJsonObject.isNull(LiteralConstants.CANCELLATION_RESPONSE)) {
 						String lCancellation_response = lJsonObject.getString(LiteralConstants.CANCELLATION_RESPONSE);
+						if(StringUtils.isNotBlank(lRejection_remarks)) {
 						JSONObject lAdditionalDetails = StringUtils.isEmpty(lDbOrder.getAdditionalDetails())
 								? new JSONObject()
 								: new JSONObject(lDbOrder.getAdditionalDetails());
 						lAdditionalDetails.put("buyer_rejection_remarks", lRejection_remarks);
+						lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
+						}
 						if (lCancellation_response.equalsIgnoreCase(LiteralConstants.REJECTED)) {
 							lDbOrder.setWfAction(WorkflowConstants.WFACTION_FULFILMENT_IN_PROGRESS);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Request successfully Rejected By Buyer");
@@ -9506,7 +9508,6 @@ public class OrderServiceImpl implements IOrderService {
 							lDbOrder.setWfAction(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Request successfully Accepted By Buyer");
 						}
-						lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
 						updateAndRoute(lDbOrder);
 						lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
