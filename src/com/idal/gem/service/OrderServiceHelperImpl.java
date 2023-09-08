@@ -2102,6 +2102,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			final List<Object> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pPaymentId);
 			lQueryParams.add(pContractNumber);
+			lQueryParams.add("");
 			lQueryParams.add(pCreationDate);
 			lQueryParams.add(pSellerDetails);
 			lQueryParams.add(pBuyerDetails);
@@ -2386,21 +2387,21 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	}
 	
 	@Override
-	public Response generateEinvoicePDF(String pContractNumber) {
+	public Response einvoicePdfDwonload(String pContractNumber) {
 		ResponseBuilder lResponse;
 		if (pContractNumber != null) {
 			try {
 				IOrderService lIOrderService = new OrderServiceImpl();
 				Order lOrder = lIOrderService.getOrderOrNull(pContractNumber);
 				if (lOrder != null) {
-					String lPercentageQuery = "select DATE_FORMAT(CREATION_DATE,'%d-%b-%Y') as CREATION_DATE, REFERNCE_PAYMENT_ID FROM transaction_einvoice where CONTRACT_NUMBER = ?;";
+					String lPercentageQuery = "select DATE_FORMAT(CREATION_DATE,'%d-%b-%Y') as CREATION_DATE, PAYMENT_ID FROM transaction_einvoice where CONTRACT_NUMBER = ?;";
 					LMDataAccessObject lAccessObject = new LMDataAccessObject();
 					List<String> lQueryParam = new ArrayList<>();
 					lQueryParam.add(pContractNumber);
 					List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
 							lQueryParam);
 					if (lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
-						String lPaymentId = lPercentageQueryResult.get(0).get("REFERNCE_PAYMENT_ID").toString();
+						String lPaymentId = lPercentageQueryResult.get(0).get("PAYMENT_ID").toString();
 						String lCreationDate = lPercentageQueryResult.get(0).get("CREATION_DATE").toString();
 						SimpleDateFormat lCreationDateFormat = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 						Date lDateCreationDate = lCreationDateFormat.parse(lCreationDate);
@@ -2422,11 +2423,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					}
 				}
 			} catch (SystemException syex) {
-				LOGGER.fatal("SystemException in generateEinvoicePDF :: ", syex);
+				LOGGER.fatal("SystemException in einvoicePdfDwonload :: ", syex);
 				lResponse = Response.serverError();
 				return lResponse.build();
 			} catch (Exception ex) {
-				LOGGER.fatal("Exception in generateEinvoicePDF :: ", ex);
+				LOGGER.fatal("Exception in einvoicePdfDwonload :: ", ex);
 				lResponse = Response.serverError();
 				return lResponse.build();
 			}

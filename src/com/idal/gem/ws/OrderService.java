@@ -1746,10 +1746,10 @@ public String orderTransactionStatus(String pContractNumber) {
 		@GET
 		@Produces("application/pdf")
 		@Path("/eInvoice/{contract_number}")
-		public Response generateEinvoicePDF(@PathParam(WorkflowConstants.CONTRACT_NUMBER) String contractNumber) {
-			LoggerUtility.printDebugLog(LOGGER, "Entering in generatePaymentReciptPDF for %s", contractNumber);
+		public Response einvoicePdfDwonload(@PathParam("contract_number") String contract_number) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in einvoicePdfDwonload for %s", contract_number);
 			IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
-			return lOrderServiceHelper.generatePaymentReceiptPDF(contractNumber);
+			return lOrderServiceHelper.einvoicePdfDwonload(contract_number);
 		}
 	//GEMFMT-2746 ends
 	}
