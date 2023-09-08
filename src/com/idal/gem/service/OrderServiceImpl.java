@@ -3054,6 +3054,10 @@ public class OrderServiceImpl implements IOrderService {
 		HashMap<String, OrderItem> lOrderItems = new HashMap<>();
 		String lFmtSecretKey = ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY);
 		StringBuilder lStrBuilderQuery = new StringBuilder();
+		//GEMFMT-2746
+		LocalDate lEInvoiceCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"))
+				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+		LocalDate lOrderCreatedOn = null;
 		try {
 			lStrBuilderQuery.append("select  A.*,B.*,C.*,D.*,A.additional_details as order_additional_details,A.start_date as order_start_date, A.end_date as order_end_date,A.totalValue as orderTotalValue,A.offering_type as orderOfferingType,B.offering_type as itemOfferingType,"
 							+ "A.version as order_version,B.version as order_item_version,A.totalCurrency as orderTotalCurrency,B.totalValue as itemTotalValue,B.totalCurrency as itemTotalCurrency,"
@@ -3173,6 +3177,17 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					lOrder.setAdditionalDetails(lResultSet.getString("additional_details"));
 					lOrder.setBuyerCancellationrequestDate((lResultSet.getTimestamp("cancellation_request_by_buyer_date")));
+					//GEMFMT-2746
+					if (StringUtils.isNotBlank(lResultSet.getString("additional_details"))) {
+						JSONObject lOrderAdditionalDetails = new JSONObject(lResultSet.getString("additional_details"));
+						if(lOrderAdditionalDetails.has("isEinvoiceGenerated"))
+							lOrder.setEinvoiceGenerated(lOrderAdditionalDetails.optBoolean("isEinvoiceGenerated", false));
+					}
+					if(null != lOrder.getCreateOn()) {
+						//GEMFMT-2746
+						lOrderCreatedOn = lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+						lOrder.setNewEinvoice(lOrderCreatedOn.compareTo(lEInvoiceCutOffDate) >= 0);
+					}
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
 					lSeller.setName(lResultSet.getString("seller_name"));
