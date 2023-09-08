@@ -2028,7 +2028,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String lIrnNo = null;
 			String lStatus = null;
 			String lSignedQRCode = null;
-			JSONObject responseJson = null;
+			JSONObject responseJson = new JSONObject();
 			
 			String responseCode = WorkflowConstants.SUCCESS;
 			String responseMessage = null;
