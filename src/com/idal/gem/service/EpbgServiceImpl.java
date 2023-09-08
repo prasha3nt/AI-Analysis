@@ -3248,7 +3248,8 @@ public class EpbgServiceImpl implements IEpbgService {
 		JSONObject lResponse = new JSONObject();
 		try {
 		JSONObject lRequest = new JSONObject(pRequest);
-		JSONObject lSellerAddress = new JSONObject(lRequest.getString("address"));
+		JSONObject lSellerAddress = new JSONObject(lRequest.getString("completeAddress"));
+		lSellerAddress.put("address", lRequest.getString("address"));
 		String lState = lSellerAddress.optString("state", "-");
 		String lTanNumber = lRequest.getString("tansNumber");
 		String lChallanNumber = lRequest.getString("challanNumber");
@@ -3724,4 +3725,45 @@ public class EpbgServiceImpl implements IEpbgService {
 		return lResponse.build();
 	}
 	//GEMFMT-2746 ends
+
+	@Override
+	public JSONObject getAdressAfterEPBGEinvoice(String pRequestData) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getAdressAfterEPBGEinvoice pRequestData : %s", pRequestData);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final JSONObject lRequest = new JSONObject(pRequestData);
+			final String lChallanNumber = lRequest.optString("challanNumber");
+			if (StringUtils.isNotBlank(lChallanNumber)) {
+				final String lSelectOrderQuery = QueryHelper.getQueryByName("select_address_transaction_einvoice");
+				final List<String> lInputParam = new ArrayList<>();
+				lInputParam.add(lChallanNumber);
+				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				final List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
+				if (lSelectQueryResult != null) {
+					String lBuyerDetails=lSelectQueryResult.get(0).get("BUYER_DETAILS").toString();
+					String lTransactionDetails=lSelectQueryResult.get(0).get("TRANSACTION_DETAILS").toString();
+					JSONObject lbuyerDetailsJson = new JSONObject(lBuyerDetails);
+					JSONObject lTransactionDetailsJson = new JSONObject(lTransactionDetails);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put("address", lBuyerDetails);
+					lResponse.put("tanNumber", lTransactionDetailsJson.optString("tanNumber"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid/Missing challan no");
+			}
+
+		} catch (Exception e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in getAdressAfterEPBGEinvoice ::  " , e1);
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getAdressAfterEPBGEinvoice pRequestData : %s", pRequestData);
+		return lResponse;
+	}
 }	

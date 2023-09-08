@@ -316,42 +316,66 @@ public class EpbgService {
 	}
 	
 	//GEMFMT-2746 starts
-		@POST
-		@Path("/generateEpbgEInvoice")
-			public String generateEpbgEInvoice(String pRequest) {
-				LoggerUtility.printDebugLog(LOGGER, "Entering in generateEpbgEInvoice :: pRequest :: %s", pRequest);
-				JSONObject lResponse = new JSONObject();
-				if (pRequest != null) {
-					try {
-						IEpbgService lEpbgService = new EpbgServiceImpl();
-						lResponse = lEpbgService.generateEpbgEInvoice(pRequest);
-					} catch (Exception ex) {
-						LOGGER.fatal("Exception in generateEpbgEInvoice :: ", ex);
-						try {
-							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
-						} catch (JSONException e) {
-							LOGGER.fatal("JSONException in generateEpbgEInvoice ", e);
-						}
-					}
-				}
-				LoggerUtility.printDebugLog(LOGGER, "leaving generateEpbgEInvoice :: lResponse :: %s", lResponse);
-				return lResponse.toString();
-			}
-		@GET
-		@Produces("application/pdf")
-		@Path("/epbgEinvoiceReceipt/{id}")
-		public Response getEpbgEinvoiceReceipt(@PathParam("id") String pChallanNumber) {
-			LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgEinvoiceReceipt with value : %s", pChallanNumber);
-
+	@POST
+	@Path("/generateEpbgEInvoice")
+	public String generateEpbgEInvoice(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in generateEpbgEInvoice :: pRequest :: %s", pRequest);
+		JSONObject lResponse = new JSONObject();
+		if (pRequest != null) {
 			try {
-				IEpbgService lIEpbgService = new EpbgServiceImpl();
-				return lIEpbgService.getEpbgEinvoiceReceipt(pChallanNumber);
-			} catch (Exception e) {
-				LOGGER.fatal("Exception in getEpbgEinvoiceReceipt : ", e);
-				ResponseBuilder lResponse = Response.serverError();
-				return lResponse.build();
+				IEpbgService lEpbgService = new EpbgServiceImpl();
+				lResponse = lEpbgService.generateEpbgEInvoice(pRequest);
+			} catch (Exception ex) {
+				LOGGER.fatal("Exception in generateEpbgEInvoice :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					LOGGER.fatal("JSONException in generateEpbgEInvoice ", e);
+				}
 			}
 		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving generateEpbgEInvoice :: lResponse :: %s", lResponse);
+		return lResponse.toString();
+	}
+
+	@GET
+	@Produces("application/pdf")
+	@Path("/epbgEinvoiceReceipt/{id}")
+	public Response getEpbgEinvoiceReceipt(@PathParam("id") String pChallanNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgEinvoiceReceipt with value : %s", pChallanNumber);
+
+		try {
+			IEpbgService lIEpbgService = new EpbgServiceImpl();
+			return lIEpbgService.getEpbgEinvoiceReceipt(pChallanNumber);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in getEpbgEinvoiceReceipt : ", e);
+			ResponseBuilder lResponse = Response.serverError();
+			return lResponse.build();
+		}
+	}
+		
+	@POST
+	@Path("/getAdressAfterEPBGEinvoice")
+	public String getAdressAfterEPBGEinvoice(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getAdressAfterEPBGEinvoice :: pRequest :: %s", pRequest);
+		JSONObject lResponse = new JSONObject();
+		if (pRequest != null) {
+			try {
+				IEpbgService lEpbgService = new EpbgServiceImpl();
+				lResponse = lEpbgService.getAdressAfterEPBGEinvoice(pRequest);
+			} catch (Exception ex) {
+				LOGGER.fatal("Exception in getAdressAfterEPBGEinvoice :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					LOGGER.fatal("JSONException in getAdressAfterEPBGEinvoice ", e);
+				}
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving getAdressAfterEPBGEinvoice :: lResponse :: %s", lResponse);
+		return lResponse.toString();
+	}
 		//GEMFMT-2746 ends
 }
