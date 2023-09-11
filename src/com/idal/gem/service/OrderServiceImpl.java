@@ -2615,7 +2615,7 @@ public class OrderServiceImpl implements IOrderService {
 						}
 					}
 					/*START GEMFMT-2720*/
-					if(!(lShipment.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMSHIPMENT_STAGE_SHIPMENTACCEPTED) || lShipment.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMSHIPMENT_STAGE_SHIPMENTPAID))
+					if(!lShipment.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMSHIPMENT_STAGE_SHIPMENTACCEPTED)
 							&& !lShipment.getParentShipmentNumber().equals("-1") && lOrder.isPartialOrderEligible()){
 						lOrder.setPartialOrderEligible(false);
 					}
