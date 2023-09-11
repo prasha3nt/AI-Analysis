@@ -3727,14 +3727,14 @@ public class EpbgServiceImpl implements IEpbgService {
 	//GEMFMT-2746 ends
 
 	@Override
-	public JSONObject getAdressAfterEPBGEinvoice(String pRequestData) throws JSONException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getAdressAfterEPBGEinvoice pRequestData : %s", pRequestData);
+	public JSONObject getAddressAfterEPBGEinvoice(String pRequestData) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getAddressAfterEPBGEinvoice pRequestData : %s", pRequestData);
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequest = new JSONObject(pRequestData);
 			final String lChallanNumber = lRequest.optString("challanNumber");
 			if (StringUtils.isNotBlank(lChallanNumber)) {
-				final String lSelectOrderQuery = QueryHelper.getQueryByName("select_address_transaction_einvoice");
+				final String lSelectOrderQuery = QueryHelper.getQueryByName("select_address_transaction_einvoice_epbg");
 				final List<String> lInputParam = new ArrayList<>();
 				lInputParam.add(lChallanNumber);
 				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -3760,10 +3760,10 @@ public class EpbgServiceImpl implements IEpbgService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 			} catch (JSONException e1) {
-				LOGGER.fatal("JSONException in getAdressAfterEPBGEinvoice ::  " , e1);
+				LOGGER.fatal("JSONException in getAddressAfterEPBGEinvoice ::  " , e1);
 			}
 		}
-		LoggerUtility.printDebugLog(LOGGER, "Leaving getAdressAfterEPBGEinvoice pRequestData : %s", pRequestData);
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getAddressAfterEPBGEinvoice pRequestData : %s", pRequestData);
 		return lResponse;
 	}
 }	

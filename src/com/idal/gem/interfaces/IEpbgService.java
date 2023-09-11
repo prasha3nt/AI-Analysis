@@ -62,6 +62,6 @@ public interface IEpbgService {
 	public JSONObject epbgDetailsForAdmin(String pRequestData);
 	public JSONObject generateEpbgEInvoice(String pRequest) throws JSONException;
 	public Response getEpbgEinvoiceReceipt(String pChallanNumber);
-	public JSONObject getAdressAfterEPBGEinvoice(String pRequest) throws JSONException;
+	public JSONObject getAddressAfterEPBGEinvoice(String pRequest) throws JSONException;
 	
 }

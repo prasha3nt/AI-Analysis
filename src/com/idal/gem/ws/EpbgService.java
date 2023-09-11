@@ -356,25 +356,25 @@ public class EpbgService {
 	}
 		
 	@POST
-	@Path("/getAdressAfterEPBGEinvoice")
-	public String getAdressAfterEPBGEinvoice(String pRequest) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getAdressAfterEPBGEinvoice :: pRequest :: %s", pRequest);
+	@Path("/getAddressAfterEPBGEinvoice")
+	public String getAddressAfterEPBGEinvoice(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getAddressAfterEPBGEinvoice :: pRequest :: %s", pRequest);
 		JSONObject lResponse = new JSONObject();
 		if (pRequest != null) {
 			try {
 				IEpbgService lEpbgService = new EpbgServiceImpl();
-				lResponse = lEpbgService.getAdressAfterEPBGEinvoice(pRequest);
+				lResponse = lEpbgService.getAddressAfterEPBGEinvoice(pRequest);
 			} catch (Exception ex) {
-				LOGGER.fatal("Exception in getAdressAfterEPBGEinvoice :: ", ex);
+				LOGGER.fatal("Exception in getAddressAfterEPBGEinvoice :: ", ex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
-					LOGGER.fatal("JSONException in getAdressAfterEPBGEinvoice ", e);
+					LOGGER.fatal("JSONException in getAddressAfterEPBGEinvoice ", e);
 				}
 			}
 		}
-		LoggerUtility.printDebugLog(LOGGER, "leaving getAdressAfterEPBGEinvoice :: lResponse :: %s", lResponse);
+		LoggerUtility.printDebugLog(LOGGER, "leaving getAddressAfterEPBGEinvoice :: lResponse :: %s", lResponse);
 		return lResponse.toString();
 	}
 		//GEMFMT-2746 ends

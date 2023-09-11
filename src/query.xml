@@ -1230,10 +1230,16 @@
 		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ?;
 	]]>
 	</query>
-	<query name="select_address_transaction_einvoice">
+	<query name="select_address_transaction_einvoice_epbg">
 	<![CDATA[
 		SELECT a.BUYER_DETAILS,a.TRANSACTION_DETAILS FROM transaction_einvoice a  INNER JOIN `ot_challan_master` b ON b.CHALLAN_NUMBER = a.CHALLAN_NUMBER WHERE a.CHALLAN_NUMBER = ? AND b.is_einvoice_generated='Y' order by a.PAYMENT_ID desc;
 	]]>
 	</query>
+	<query name="select_address_transaction_einvoice">
+	<![CDATA[
+		SELECT a.BUYER_DETAILS,a.TRANSACTION_DETAILS FROM transaction_einvoice a  WHERE a.CONTRACT_NUMBER = ?  order by a.PAYMENT_ID desc;
+	]]>
+	</query>
+	
 	<!-- GEMFMT-2746 ends  -->
 	</queries>

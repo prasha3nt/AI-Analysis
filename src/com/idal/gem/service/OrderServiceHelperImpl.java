@@ -1830,7 +1830,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in generateEInvoice :: generateEInvoice :: %s", pRequest);
 		JSONObject lResponse = new JSONObject();
 		JSONObject lRequest = new JSONObject(pRequest);
-		JSONObject lSellerAddress = new JSONObject(lRequest.getString("address"));
+		JSONObject lSellerAddress = new JSONObject(lRequest.getString("completeAddress"));
+		lSellerAddress.put("address", lRequest.getString("address"));
 		String lState = lSellerAddress.optString("state", "");
 		String lTanNumber = lRequest.getString("tanNumber");
 		String lContractNumber = lRequest.getString("contractNumber");
@@ -2438,6 +2439,49 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 		lResponse = Response.serverError();
 		return lResponse.build();
+	}
+
+	@Override
+	public JSONObject getAddressAfterEinvoice(String pRequest) throws JSONException {
+
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getAddressAfterEinvoice pRequestData : %s", pRequest);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final JSONObject lRequest = new JSONObject(pRequest);
+			final String lContractNumber = lRequest.optString("contractNumber");
+			if (StringUtils.isNotBlank(lContractNumber)) {
+				final String lSelectOrderQuery = QueryHelper.getQueryByName("select_address_transaction_einvoice");
+				final List<String> lInputParam = new ArrayList<>();
+				lInputParam.add(lContractNumber);
+				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				final List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
+				if (lSelectQueryResult != null) {
+					String lBuyerDetails=lSelectQueryResult.get(0).get("BUYER_DETAILS").toString();
+					String lTransactionDetails=lSelectQueryResult.get(0).get("TRANSACTION_DETAILS").toString();
+					JSONObject lbuyerDetailsJson = new JSONObject(lBuyerDetails);
+					JSONObject lTransactionDetailsJson = new JSONObject(lTransactionDetails);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put("address", lBuyerDetails);
+					lResponse.put("tanNumber", lTransactionDetailsJson.optString("tanNumber"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid/Missing challan no");
+			}
+
+		} catch (Exception e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in getAddressAfterEinvoice ::  " , e1);
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getAddressAfterEinvoice pRequestData : %s", pRequest);
+		return lResponse;
+	
 	}
 	
 	//GEMFMT-2746 ends

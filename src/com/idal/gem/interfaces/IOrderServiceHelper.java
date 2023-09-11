@@ -79,4 +79,6 @@ public interface IOrderServiceHelper {
 	public JSONObject generateEInvoice(String pRequest) throws JSONException, SystemException;
 
 	public Response einvoicePdfDwonload(String pContractNumber);
+
+	public JSONObject getAddressAfterEinvoice(String pRequest) throws JSONException;
 }
