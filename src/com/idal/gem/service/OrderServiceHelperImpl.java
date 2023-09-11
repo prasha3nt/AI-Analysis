@@ -2246,7 +2246,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lCESS = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lTotalTransactionCharge = lNetTransactionCharge;
 			} else if (lIsNewPaymentStructure.equalsIgnoreCase("true")) {
-				if (lIsTcApplicable.equalsIgnoreCase("false")) {
+				if (lIsTcApplicable.equalsIgnoreCase("true")) {
 					JSONObject lOrderTcDetailsJson = pTransactionChargesDetails.getJSONObject("order_transaction_details");
 					lPercentageCharge = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
 					lPercentageCGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CSGT").toString()).multiply(lHundread).setScale(2);
