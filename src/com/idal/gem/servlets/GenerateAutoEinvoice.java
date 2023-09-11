@@ -88,7 +88,7 @@ public class GenerateAutoEinvoice extends HttpServlet {
 		try {
 			StringBuilder lPercentageQuery = new StringBuilder();
 			lPercentageQuery.append(
-					"SELECT CONTRACT_NUMBER FROM transaction_einvoice WHERE CONTRACT_NUMBER NOT IN (SELECT contract_number FROM `order` WHERE createOn > ? AND createOn >= now() - INTERVAL 7 DAY AND wfStatus = ?);");
+					"SELECT a.contract_number FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.createOn > ? AND a.wfStatus = ? AND a.createOn <= now() - INTERVAL 5 DAY;");
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"));
