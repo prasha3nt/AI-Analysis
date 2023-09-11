@@ -205,7 +205,7 @@
 						Amount
 					</td>
 				</tr>
-				<#if invoiceTemplate.isNewPaymentStructure?? && invoiceTemplate.isNewPaymentStructure!="" && (invoiceTemplate.isNewPaymentStructure=="false" || (invoiceTemplate.isNewPaymentStructure=="false" && invoiceTemplate.isTcApplicable=="false"))>
+				<#if invoiceTemplate.isNewPaymentStructure?? && invoiceTemplate.isNewPaymentStructure!="" && (invoiceTemplate.isNewPaymentStructure=="false" || (invoiceTemplate.isNewPaymentStructure=="true" && invoiceTemplate.isTcApplicable=="true"))>
 					<tr style="height:47px;">
 						<td class="max" >
 							1
