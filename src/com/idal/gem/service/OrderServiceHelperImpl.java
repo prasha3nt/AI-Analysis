@@ -2017,7 +2017,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				JSONObject lDocDetails = new JSONObject();
 				lDocDetails.put("Typ", "INV");
 				lDocDetails.put("No", lGemReceiptNumber);
-				lDocDetails.put("Dt", lCreationDate);
+				
+				SimpleDateFormat lParser = new SimpleDateFormat("EEE MMM d HH:mm:ss zzz yyyy");
+				Date lDateCreationDate = lParser.parse(lCreationDate.toString());
+				SimpleDateFormat lFormatter = new SimpleDateFormat("dd/MM/yyyy");
+				String lCreationFormattedDate = lFormatter.format(lDateCreationDate);
+				lDocDetails.put("Dt", lCreationFormattedDate);
 
 				lGstinInfo.put("ItemList", eInvoiceItemArray);
 				lGstinInfo.put("ValDtls", lValueDetails);
