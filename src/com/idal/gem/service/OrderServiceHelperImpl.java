@@ -2336,7 +2336,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				billingAddress.put("gstin", lJsonSellerAddress.optString("gstin", "-"));
 				billingAddress.put("name", pOrder.getSeller().getOrganizationName());
 			}
-
+			SimpleDateFormat lParser = new SimpleDateFormat("EEE MMM d HH:mm:ss zzz yyyy");
+			Date lInvoiceDate = lParser.parse(pCreationDate.toString());
+			SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
+			String lInvoiceFormattedDate = lFormatter.format(lInvoiceDate);
+			
 			invoiceTemplateJson.put("isNewPaymentStructure", lIsNewPaymentStructure);
 			invoiceTemplateJson.put("isTcApplicable", lIsTcApplicable);
 			invoiceTemplateJson.put("isAmcApplicable", lIsAmcApplicable);
@@ -2349,7 +2353,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			invoiceTemplateJson.put("challanNumber", "");
 			invoiceTemplateJson.put("oemSubscriptionDetailsId", "");
 			invoiceTemplateJson.put("orderTotalValue", pOrder.getTotal().getValue());
-			invoiceTemplateJson.put("invoiceDate", pCreationDate.toString());
+			invoiceTemplateJson.put("invoiceDate", lInvoiceFormattedDate);
 			invoiceTemplateJson.put(WorkflowConstants.BILLING_ADDRESS, billingAddress);
 			invoiceTemplateJson.put("amountWithoutTax", lTransactionCharge);
 			invoiceTemplateJson.put("percentageCharge", lPercentageCharge);
