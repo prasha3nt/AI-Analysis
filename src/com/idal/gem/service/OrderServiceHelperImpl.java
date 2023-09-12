@@ -1831,7 +1831,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		JSONObject lResponse = new JSONObject();
 		JSONObject lRequest = new JSONObject(pRequest);
 		JSONObject lSellerAddress = new JSONObject(lRequest.getString("completeAddress"));
-		lSellerAddress.put("address", lRequest.getString("address"));
 		String lState = lSellerAddress.optString("state", "");
 		String lTanNumber = lRequest.getString("tanNumber");
 		String lContractNumber = lRequest.getString("contractNumber");

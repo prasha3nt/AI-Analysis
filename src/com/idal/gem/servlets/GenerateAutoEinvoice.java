@@ -9,39 +9,32 @@
 package com.idal.gem.servlets;
 
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.ws.rs.core.MediaType;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.idal.gem.constants.LiteralConstants;
-import com.idal.gem.constants.WfActionConstants;
-import com.idal.gem.entities.Order;
-import com.idal.gem.events.GeneratePaymentReceipt;
-import com.idal.gem.exception.SystemException;
-import com.idal.gem.interfaces.IOrderService;
-import com.idal.gem.interfaces.IUtlityWS;
-import com.idal.gem.service.OrderServiceImpl;
-import com.idal.gem.service.UtilityWsImpl;
+import com.idal.gem.interfaces.IOrderServiceHelper;
+import com.idal.gem.service.OrderServiceHelperImpl;
+import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
-import com.idal.gem.tools.DateUtility;
-import com.idal.gem.tools.LoggerUtility;
-import com.idal.gem.tools.MailNotificationUtility;
-import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
+import com.sun.jersey.api.client.Client;
+import com.sun.jersey.api.client.ClientResponse;
+import com.sun.jersey.api.client.WebResource;
 
 /**
  * 
@@ -88,7 +81,7 @@ public class GenerateAutoEinvoice extends HttpServlet {
 		try {
 			StringBuilder lPercentageQuery = new StringBuilder();
 			lPercentageQuery.append(
-					"SELECT a.contract_number FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.createOn > ? AND a.wfStatus = ? AND a.createOn <= now() - INTERVAL 5 DAY;");
+					"SELECT a.contract_number,a.arx_seller_id FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.createOn > ? AND a.wfStatus = ? AND a.createOn <= now() - INTERVAL 5 DAY;");
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"));
@@ -96,18 +89,58 @@ public class GenerateAutoEinvoice extends HttpServlet {
 			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lPercentageQuery.toString(),
 					lQueryParam);
 			if (lDataList != null && !lDataList.isEmpty()) {
+				String lContractNumber = null;
+				String lArxSellerId = null;
+				String lFinalAddress = null;
+				String lFinalTanNumber = null;
+				IOrderServiceHelper orderService = new OrderServiceHelperImpl();
 				for (int i = 0; i < lDataList.size(); i++) {
-					try {
-						
-					} catch (Exception ex) {
-						LOGGER.fatal("Error while verifying E-invoice - ", ex);
+					lContractNumber = lDataList.get(i).get("contract_number").toString();
+					lArxSellerId = lDataList.get(i).get("arx_seller_id").toString();
+					JSONObject lJsonObject = ArxUtility.getUserDetailsByArxUserId(lArxSellerId);
+					if (lJsonObject.getString(WorkflowConstants.RESPONSE_CODE)
+							.equalsIgnoreCase(WorkflowConstants.SUCCESS)) {
+						lJsonObject = lJsonObject.getJSONObject(LiteralConstants.ARX_DATA);
+						JSONArray lEntityDetails = lJsonObject.getJSONArray("entityDetails");
+						JSONObject lEntity = lEntityDetails.optJSONObject(0).getJSONObject("entityEnv");
+						String lAddressDetails = lEntity.getString("ADDRESS_DETAIL");
+						JSONArray lJsonArrAddress = new JSONArray(lAddressDetails);
+						String lTanNumber = lEntity.optString("tans");
+						for (int k = 0; k < lJsonArrAddress.length(); k++) {
+							JSONObject lAddressJson = new JSONObject(lJsonArrAddress.get(k).toString());
+							if ((lAddressJson.has("status") && lAddressJson.get("status").equals("active"))
+									|| (lAddressJson.has("status") && lAddressJson.get("status").equals("false")
+											&& lAddressJson.has("is_gstin_verified")
+											&& lAddressJson.get("is_gstin_verified").equals("true"))) {
+								lFinalAddress = lAddressJson.toString();
+							}
+							break;
+						}
+						if (!lTanNumber.isEmpty()) {
+							JSONArray lJsonTan = new JSONArray(lTanNumber);
+							for (int j = 0; j < lJsonTan.length(); j++) {
+								JSONObject lTanJson = new JSONObject(lJsonTan.get(j).toString());
+								if (lTanJson.has("status") && lTanJson.getString("status").equals("active")
+										&& lTanJson.has("verification_status")
+										&& lTanJson.getString("verification_status").equals("verified")) {
+									lFinalTanNumber = lTanJson.getString("number");
+								}
+								break;
+							}
+						}
+						JSONObject lFinalJsonObject = new JSONObject();
+						lFinalJsonObject.put("completeAddress", lFinalAddress);
+						lFinalJsonObject.put("tanNumber", lFinalTanNumber != null ? lFinalTanNumber : "");
+						lFinalJsonObject.put("contractNumber", lContractNumber);
+						orderService.generateEInvoice(lFinalJsonObject.toString());
 					}
 				}
 
 			}
 		} catch (Exception ex) {
-			LOGGER.fatal("Error while verifying E-invoice - ", ex);
+			LOGGER.fatal("Error while generateAutoEinvoice - ", ex);
 		}
 	}
+
 }
 	

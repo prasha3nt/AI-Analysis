@@ -3249,7 +3249,6 @@ public class EpbgServiceImpl implements IEpbgService {
 		try {
 		JSONObject lRequest = new JSONObject(pRequest);
 		JSONObject lSellerAddress = new JSONObject(lRequest.getString("completeAddress"));
-		lSellerAddress.put("address", lRequest.getString("address"));
 		String lState = lSellerAddress.optString("state", "-");
 		String lTanNumber = lRequest.getString("tansNumber");
 		String lChallanNumber = lRequest.getString("challanNumber");
