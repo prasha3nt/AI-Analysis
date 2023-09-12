@@ -3278,9 +3278,11 @@ public class EpbgServiceImpl implements IEpbgService {
 			lBuyerDetails.put("TrdNm", lSellerAddress.optString("name", "-"));
 			if (!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin)) {
 				lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
+				lTransactionChargeDetails.put("stateCode", buyetGstin.substring(0, 2));
 			} else {
 				lIsBuyerGstinMissing = true;
 				lBuyerDetails.put("Pos", buyetGstin);
+				lTransactionChargeDetails.put("stateCode", buyetGstin);
 			}
 			
 			GenerateEinvoiceHelper.buyerAddressMapper(lSellerAddress, lBuyerDetails);
@@ -3400,7 +3402,8 @@ public class EpbgServiceImpl implements IEpbgService {
 				}
 			}
 			lTransactionChargeDetails.put("tanNumber", lTanNumber);
-			boolean lResult = this.generateEpbgEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lBuyerDetails, lSellerAddress, lCreationDate, lGemReceiptNumber, lChallanmaster, responseJson, lPaymentId);
+			lTransactionChargeDetails.put("state", lState);
+			boolean lResult = this.generateEpbgEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lSellerAddress, lCreationDate, lGemReceiptNumber, lChallanmaster, responseJson, lPaymentId);
 			
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			
@@ -3469,7 +3472,7 @@ public class EpbgServiceImpl implements IEpbgService {
 	}
 	
 	public boolean generateEpbgEInvoicePDF(JSONObject pTransactionChargesDetails, JSONObject pSellerDetails,
-			JSONObject pBuyerDetails, JSONObject pSellerAddress, Date pCreationDate, String pGemReceiptNumber, ChallanMaster pChallanmaster,
+			JSONObject pSellerAddress, Date pCreationDate, String pGemReceiptNumber, ChallanMaster pChallanmaster,
 			JSONObject pMhResonse, String pPaymentId) throws JSONException, SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in generateEInvoice :: generateEInvoice :: %s",
 				pChallanmaster.getChallanNumber());
@@ -3557,7 +3560,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			BigDecimal lTotalTransactionCharge = null;
 			
 			BigDecimal lGrandTotal = new BigDecimal("0.00");
-			BigDecimal lNetTransactionCharge = new BigDecimal(pTransactionChargesDetails.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			BigDecimal lNetTransactionCharge = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			lPercentageCharge = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
 				lPercentageCGST = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_CSGT").toString()).multiply(lHundread).setScale(2);
 				lPercentageSGST= new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2);
@@ -3569,12 +3572,12 @@ public class EpbgServiceImpl implements IEpbgService {
 				lIGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lCESS = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lTotalTransactionCharge = lNetTransactionCharge;
-			 BigDecimal lTdsAmount=new BigDecimal(pTransactionChargesDetails.optString("TDS_AMOUNT"));
+			    BigDecimal lTdsAmount=new BigDecimal(pTransactionChargesDetails.optString("TDS_AMOUNT"));
 							
-					lGrandTotal = lTotalTransactionCharge;
+					lGrandTotal = lTotalTransactionCharge.add(lCGST).add(lSGST).add(lIGST);
 			
 			JSONObject billingAddress = new JSONObject();
-			if (pBuyerDetails != null && pBuyerDetails.toString().equalsIgnoreCase("-1")) {
+			if (pSellerAddress != null && pSellerAddress.toString().equalsIgnoreCase("-1")) {
 				billingAddress.put("address", pSellerAddress.optString("typeOfAddress", "-"));
 				billingAddress.put("city", pSellerAddress.optString("townCityDistrict", "-"));
 				billingAddress.put("zip", pSellerAddress.optString("pinCode", "-"));
@@ -3585,7 +3588,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				billingAddress.put("gstin", pSellerAddress.optString("gstin", "-"));
 				billingAddress.put("name", pSellerAddress.optString("name", "-"));
 			} else {
-				JSONObject lJsonSellerAddress = pBuyerDetails;
+				JSONObject lJsonSellerAddress = pSellerAddress;
 				StringBuilder address = new StringBuilder();
 				String flatDoorBlock = lJsonSellerAddress.optString("flatDoorBlock", WorkflowConstants.EMPTY_STRING);
 				if(org.apache.commons.lang.StringUtils.isNotBlank(flatDoorBlock)) {
@@ -3613,7 +3616,14 @@ public class EpbgServiceImpl implements IEpbgService {
 				billingAddress.put("gstin", lJsonSellerAddress.optString("gstin", "-"));
 				billingAddress.put("name", pSellerAddress.optString("name", "-"));
 			}
-
+			
+			SimpleDateFormat lParser = new SimpleDateFormat("EEE MMM d HH:mm:ss zzz yyyy");
+			Date lInvoiceDate = lParser.parse(pCreationDate.toString());
+			SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
+			String lInvoiceFormattedDate = lFormatter.format(lInvoiceDate);
+			String lDecodingPanNumber = EncryptionUtility.doBase64Decode(AESUtility.doDecrypt(pChallanmaster.getPanNumber()
+					,ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY)));
+			
 			invoiceTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
 			invoiceTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
 			invoiceTemplateJson.put("invoiceNumber", lGemReceiptNumber);
@@ -3621,7 +3631,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			invoiceTemplateJson.put("challanNumber", lChallanNumber);
 			invoiceTemplateJson.put("oemSubscriptionDetailsId", "");
 			invoiceTemplateJson.put("orderTotalValue", pChallanmaster.getChallanAmount().toString());
-			invoiceTemplateJson.put("invoiceDate", pCreationDate.toString());
+			invoiceTemplateJson.put("invoiceDate", lInvoiceFormattedDate);
 			invoiceTemplateJson.put(WorkflowConstants.BILLING_ADDRESS, billingAddress);
 			invoiceTemplateJson.put("amountWithoutTax", lTransactionCharge);
 			invoiceTemplateJson.put("percentageCharge", lPercentageCharge);
@@ -3633,13 +3643,13 @@ public class EpbgServiceImpl implements IEpbgService {
 			invoiceTemplateJson.put("IGST", lIGST);
 			invoiceTemplateJson.put("SGST", lSGST);
 			invoiceTemplateJson.put("CESS", lCESS);
-			invoiceTemplateJson.put("totalTc", lTotalTransactionCharge);
+			invoiceTemplateJson.put("totalTc", lGrandTotal);
 			invoiceTemplateJson.put(LiteralConstants.TOTAL_AMOUNT, lNetTransactionCharge);
-			invoiceTemplateJson.put("isNewPaymentStructure", "N");
-			invoiceTemplateJson.put("isTcApplicable", "Y");
-			invoiceTemplateJson.put("isAmcApplicable", "N");
+			invoiceTemplateJson.put("isNewPaymentStructure", "false");
+			invoiceTemplateJson.put("isTcApplicable", "true");
+			invoiceTemplateJson.put("isAmcApplicable", "false");
 			invoiceTemplateJson.put("isTdsApplicable",
-					lTdsAmount.equals(new BigDecimal(WorkflowConstants.GEM_ZERO)) ? "N" : "Y");
+					lTdsAmount.equals(new BigDecimal(WorkflowConstants.GEM_ZERO)) ? "false" : "true");
 			invoiceTemplateJson.put("tdsAmount", lTdsAmount);
 			invoiceTemplateJson.put("amc_fy", DateUtility.getFinancialYearFromDateWithoutDate(pChallanmaster.getCreateOn()));
 			invoiceTemplateJson.put("isEinvoiceApplicable", lIsEinvoiceApplicable);
@@ -3649,6 +3659,9 @@ public class EpbgServiceImpl implements IEpbgService {
 			invoiceTemplateJson.put("grandTotal", lGrandTotal);
 			invoiceTemplateJson.put("is_oem_invoice", Boolean.FALSE.toString());
 			invoiceTemplateJson.put("tan_number",pTransactionChargesDetails.getString("tanNumber"));
+			invoiceTemplateJson.put("pan_number",lDecodingPanNumber);
+			invoiceTemplateJson.put("state_code",pTransactionChargesDetails.getString("stateCode"));
+			invoiceTemplateJson.put("state",pTransactionChargesDetails.getString("state"));
 			LoggerUtility.printDebugLog(LOGGER, "invoiceTemplateJson : %s", invoiceTemplateJson);
 			Map<String, Object> rootMap = new HashMap<>();
 			rootMap.put("invoiceTemplate", invoiceTemplateJson);

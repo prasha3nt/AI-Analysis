@@ -88,7 +88,7 @@
 					</td>
 				</tr>
 				<tr style="height:41px;">
-					<td class="max"  colspan="16" rowspan="3">
+					<td class="max"  colspan="6" rowspan="3">
 						<#assign addr=invoiceTemplate.billingAddress?eval>
 							Billing Address: ${invoiceTemplate.billingAddress.name}
 							<br />
@@ -120,7 +120,17 @@
 							TAN Number: ${invoiceTemplate.tan_number} 							
 							</#if>	
 					</td>
-				</tr>
+					<td class="max"  style="vertical-align: top;" colspan="10" rowspan="3">
+					<#if invoiceTemplate.state_code?? && invoiceTemplate.state_code!="">
+					Place Of Supply: ${invoiceTemplate.state_code} 
+					</#if>
+					<#if invoiceTemplate.state?? && invoiceTemplate.state!="">
+					&nbsp; ${invoiceTemplate.state}
+					</#if>
+					<br />
+					Whether the Tax is payable on RCM: No
+					</td>
+					</tr>
 				<tr style="height:0px;width:0px;border:1px solid transparent !important;">
 					<td colspan="16" style="border:1px solid transparent !important;"> &nbsp; </td>
 				</tr>
@@ -352,6 +362,17 @@
 						<b>THIS IS SYSTEM GENERATED INVOICE</b>
 					</td>
 				</tr>
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						<b>Note: TDS under Income Tax Act deducted by recipient of service as above needs to be deposited on government's account corresponding to GeM's PAN ${invoiceTemplate.pan_number} within the stipulated timelines as per Income Tax Act, 1961.</b>
+					</td>
+				</tr>
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						<b>FOR GOVERNMENT E-MARKETPLACE <br />AUTHORISED SIGNATORY</b>
+					</td>
+				</tr>
+				
 			</tbody>
 		</table>
 	</body>

@@ -130,7 +130,7 @@ public class GenerateAutoEinvoice extends HttpServlet {
 						}
 						JSONObject lFinalJsonObject = new JSONObject();
 						lFinalJsonObject.put("completeAddress", lFinalAddress);
-						lFinalJsonObject.put("tanNumber", lFinalTanNumber != null ? lFinalTanNumber : "");
+						lFinalJsonObject.put("tansNumber", lFinalTanNumber != null ? lFinalTanNumber : "");
 						lFinalJsonObject.put("contractNumber", lContractNumber);
 						orderService.generateEInvoice(lFinalJsonObject.toString());
 					}
