@@ -1954,7 +1954,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					eInvoiceItemJson.put("TotItemVal", lTotalTransactionCharge);
 					eInvoiceItemArray.add(eInvoiceItemJson);
 				}
-				if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
+				if (lIsAmcApplicable.equalsIgnoreCase("true")) {
 					JSONObject lSellerAmcDetailsJson = lTransactionChargeDetails.optJSONObject("seller_amc_transaction_details");
 
 					JSONObject eInvoiceItemJson = new JSONObject();
@@ -1995,7 +1995,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				}
 				JSONObject lValueDetails = new JSONObject();
 				lValueDetails.put("AssVal",
-						new BigDecimal(lTransactionChargeDetails.get("TRANSACTION_CHARGE").toString()).setScale(2,
+						new BigDecimal(lNetTransactionDetails.get("TRANSACTION_CHARGE").toString()).setScale(2,
 							BigDecimal.ROUND_HALF_EVEN));
 				lValueDetails.put("CgstVal",
 						new BigDecimal(lNetTransactionDetails.get("TRANSACTION_CGST").toString())
@@ -2056,7 +2056,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				}
 			}
 			
-			boolean lResult = this.generateEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lBuyerDetails, lOrder, lCreationDate, lGemReceiptNumber, lTanNumber, responseJson, lPaymentId);
+			boolean lResult = this.generateEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lSellerAddress, lOrder, lCreationDate, lGemReceiptNumber, lTanNumber, responseJson, lPaymentId);
 			
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			
