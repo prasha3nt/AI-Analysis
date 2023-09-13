@@ -3477,7 +3477,6 @@ public class EpbgServiceImpl implements IEpbgService {
 			lQueryParams.add(pSignedQR);
 			lQueryParams.add(" ");
 			lQueryParams.add(pGemReceiptNumber);
-			
 			final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
 			if (lResult == 0) {
 				throw new SystemException("Unable to insert Transaction E-invoice details : " + lChallanNumber);
