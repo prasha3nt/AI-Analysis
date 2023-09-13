@@ -6253,8 +6253,10 @@ public class OrderServiceImpl implements IOrderService {
 			String lState = pAddress.optString("state", "");
 			boolean isTdsApplicable = StringUtils.isNotBlank(pTanNumber);
 			//GEMFMT-2746 starts
+			String lInvoiceNumber = null;
+			String lGemRecieptNumber = null;
 			JSONObject lTransactionChargeDetails = null;
-			if (lOrder.isNewEinvoice()) {
+			if (lOrder.isNewEinvoice() && lOrder.isEinvoiceGenerated()) {
 				String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<>();
@@ -6262,7 +6264,10 @@ public class OrderServiceImpl implements IOrderService {
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
 				if (StringUtils.isNotEmpty(lDataList)) {
 					lTransactionChargeDetails = new JSONObject(lDataList.get(0).get("TRANSACTION_DETAILS").toString());
+					lInvoiceNumber = lDataList.get(0).get("INVOICE_NUMBER").toString();
 				}
+				String[] lInvoiceNumberArray = lInvoiceNumber.split("-");
+				lGemRecieptNumber = "GEMR-" + lInvoiceNumberArray[1] + "-" + lInvoiceNumberArray[2];
 			} else {
 				lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState, isTdsApplicable);
 			}
@@ -6420,6 +6425,8 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderPaymentTransactionParamList.add(lSellerTdsLedgerMaster.getTdsAmount());
 			lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(dateRequest));
 			lOrderPaymentTransactionParamList.add(pTanNumber);
+			//GEMFMT-2746
+			lOrderPaymentTransactionParamList.add(lGemRecieptNumber);
 
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction,
 					lOrderPaymentTransactionParamList);
@@ -6496,7 +6503,7 @@ public class OrderServiceImpl implements IOrderService {
 				String lPaymentGatewayName = "";
 				String lOrderId = "";
 				String lResponseAuthenticationToken = "";
-				String lGemReceiptNumber = "";
+				//String lGemReceiptNumber = "";
 				if (lJsonResponseData.has("trans_date")) {
 					try {
 						lStrTransactionDate = lJsonResponseData.getString("trans_date");
@@ -6547,23 +6554,23 @@ public class OrderServiceImpl implements IOrderService {
 				mailDetails.put("gem_reference_number", lBillNumber);
 				mailDetails.put("payment_date", lStrTransactionDate);
 				mailDetails.put("amount_in_inr", lAmountPaid);
-
-				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-					int lReceiptNumber = getOrderPaymentReceiptNumber();
-					Calendar now = Calendar.getInstance();
-					int year = now.get(Calendar.YEAR);
-					String yearInString = String.valueOf(year);
-					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
-				}
-
-				String lStrInsertPaymentTransaction = "update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ? , invoice_number = ? where payment_id = ?";
+				
+				//GEMFMT-2746
+//				if (lPaymentStatus.equalsIgnoreCase("Success")) {
+//					int lReceiptNumber = getOrderPaymentReceiptNumber();
+//					Calendar now = Calendar.getInstance();
+//					int year = now.get(Calendar.YEAR);
+//					String yearInString = String.valueOf(year);
+//					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+//				}
+				//GEMFMT-2746
+				String lStrInsertPaymentTransaction = "update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ? where payment_id = ?";
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 				lOrderPaymentTransactionParamList.add(lBankReferenceId);
 				lOrderPaymentTransactionParamList.add(lPaymentGatewayName);
 				lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateTransactionDate));
 				lOrderPaymentTransactionParamList.add(lJsonResponseData.toString());
 				lOrderPaymentTransactionParamList.add(lPaymentStatus);
-				lOrderPaymentTransactionParamList.add(lGemReceiptNumber);
 				lOrderPaymentTransactionParamList.add(lBillNumber);
 
 				int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction,

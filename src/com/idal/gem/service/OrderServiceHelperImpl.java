@@ -2064,7 +2064,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				this.insertNewTransactionEinvoiceData(lPaymentId, lContractNumber, lmDataAccessObject, lCreationDate,
 						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
 						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus,
-						lSignedQRCode, lFinancialYear);
+						lSignedQRCode, lFinancialYear, lGemReceiptNumber);
 				
 					JSONObject lOrderAdditionalDetails = new JSONObject(lOrder.getAdditionalDetails());
 					lOrderAdditionalDetails.put("isEinvoiceGenerated", true);
@@ -2098,7 +2098,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			final LMDataAccessObject pLMDataAccessObject,final Date pCreationDate, final String pSellerDetails, final String pBuyerDetails,
 			final String pTransactionChargeDetails, final String pEinvoiceRequest, final String pEinvoiceResponse,
 			final String pAckNo, final String pAckDate, final String pIrnNo, final String pStatus,
-			final String pSignedQR, final String pFinancialYear) throws JSONException, SystemException {
+			final String pSignedQR, final String pFinancialYear, final String lGemReceiptNumber) throws JSONException, SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in insertNewTransactionEinvoiceData : pOrder : %s",
 				pContractNumber);
 		final JSONObject lResponse = new JSONObject();
@@ -2120,6 +2120,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lQueryParams.add(pStatus);
 			lQueryParams.add(pSignedQR);
 			lQueryParams.add(pFinancialYear);
+			lQueryParams.add(lGemReceiptNumber);
 			final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
 			if (lResult == 0) {
 				throw new SystemException("Unable to insert Transaction E-invoice details : " + pContractNumber);
@@ -2151,7 +2152,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					? "true"
 					: "false";
 			String lGemReceiptNumber = pGemReceiptNumber;
-			// String lStrSellerAddress = lResultRow.get("SELLER_ADDRESS").toString();
 			String lIsTdsApplicable = pTransactionChargesDetails.optString("is_tds_applicable").equalsIgnoreCase("1")
 					? "true"
 					: "false";
