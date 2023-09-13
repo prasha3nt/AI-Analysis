@@ -3431,7 +3431,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				this.insertNewTransactionEinvoiceData(lPaymentId, lChallanNumber, lmDataAccessObject, lCreationDate,
 						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
 						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus,
-						lSignedQRCode);
+						lSignedQRCode,lGemReceiptNumber);
 				lChallanmaster.setIsEinvoiceGenerated("Y");
 				this.updateChallan(lChallanmaster);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -3454,7 +3454,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			final LMDataAccessObject pLMDataAccessObject,final Date pCreationDate, final String pSellerDetails, final String pBuyerDetails,
 			final String pTransactionChargeDetails, final String pEinvoiceRequest, final String pEinvoiceResponse,
 			final String pAckNo, final String pAckDate, final String pIrnNo, final String pStatus,
-			final String pSignedQR) throws JSONException, SystemException {
+			final String pSignedQR,final String pGemReceiptNumber) throws JSONException, SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in insertNewTransactionEinvoiceData : pOrder : %s",
 				lChallanNumber);
 		final JSONObject lResponse = new JSONObject();
@@ -3476,6 +3476,8 @@ public class EpbgServiceImpl implements IEpbgService {
 			lQueryParams.add(pStatus);
 			lQueryParams.add(pSignedQR);
 			lQueryParams.add(" ");
+			lQueryParams.add(pGemReceiptNumber);
+			
 			final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
 			if (lResult == 0) {
 				throw new SystemException("Unable to insert Transaction E-invoice details : " + lChallanNumber);
