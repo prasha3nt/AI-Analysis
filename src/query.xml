@@ -1241,5 +1241,10 @@
 	]]>
 	</query>
 	
+	<query name="update_epbg_einvoice_reference_paymentid">
+	<![CDATA[
+		update transaction_einvoice set REFERNCE_PAYMENT_ID = ? where CHALLAN_NUMBER = ?;
+	]]>
+	</query>
 	<!-- GEMFMT-2746 ends  -->
 	</queries>

@@ -2613,7 +2613,8 @@ public class EpbgServiceImpl implements IEpbgService {
 					lChallanMaster.setTransactionCharge(new BigDecimal(lAmountPaid));
 					lChallanMaster.setChallanStatus(WorkflowConstants.GEM_CHALLAN_STATUS_CHALLAN_PAID);
 					this.updateChallanPaymentStatusByChallan(lChallanMaster);
-					this.insertChallanEinvoiceData(lChallanMaster);
+					//this.insertChallanEinvoiceData(lChallanMaster);
+					this.updateChallanPaymentStatusInTransactionEinvoice(lChallanMaster);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.PENDING) || lPaymentStatus.equalsIgnoreCase("Awaited")) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "PENDING");
@@ -3778,4 +3779,27 @@ public class EpbgServiceImpl implements IEpbgService {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getAddressAfterEPBGEinvoice pRequestData : %s", pRequestData);
 		return lResponse;
 	}
+	
+	public JSONObject updateChallanPaymentStatusInTransactionEinvoice(ChallanMaster pChallanMaster) throws SystemException, JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateChallanPaymentStatusInTransactionEinvoice : pChallanMaster : %s", pChallanMaster);
+		JSONObject lResponse = new JSONObject();
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		try {
+			String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("update_epbg_einvoice_reference_paymentid");
+			List<Object> lQueryParams = new ArrayList<>();
+			lQueryParams.add(pChallanMaster.getPaymentId());
+			lQueryParams.add(pChallanMaster.getChallanNumber());
+			int lResult = lmDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
+			if(lResult == 0) {
+				throw new Exception("Unable to update Transaction E-invoice details : " + pChallanMaster);
+			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in updateChallanPaymentStatusInTransactionEinvoice : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			throw new SystemException("Exception while updateChallanPaymentStatusInTransactionEinvoice : ", e);
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving updateChallanPaymentStatusInTransactionEinvoice : updateChallanPaymentStatusInTransactionEinvoice : %s", pChallanMaster);
+		return lResponse;
+	  }
 }	

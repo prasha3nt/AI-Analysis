@@ -193,7 +193,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 						lJsonData.put("bill_number", lBillNumber);
 						lJsonData.put(LiteralConstants.AMOUNT, lTransactionCharge.toPlainString());
 						lJsonData.put("authentication", lAuthenticationToken);
-
+						
 						if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.PENDING) || lPaymentStatus.equalsIgnoreCase("New")) {
 							lJsonData.put("transaction_type", "double_verification");
 						} else {
@@ -286,9 +286,10 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 						lChallanMaster.setWfAction(WfActionConstants.paymentSuccessful);
 						lChallanMaster.setChallanStatus(WorkflowConstants.GEM_CHALLAN_STATUS_CHALLAN_PAID);
 						lIEpbgService.updateChallanPaymentStatusByChallan(lChallanMaster);
-						lIEpbgService.insertChallanEinvoiceData(lChallanMaster);
-						
-
+						if(lChallanMaster.getIsEinvoiceGenerated().equalsIgnoreCase("Y"))
+							lIEpbgService.updateChallanPaymentStatusInTransactionEinvoice(lChallanMaster);
+						else
+							lIEpbgService.insertChallanEinvoiceData(lChallanMaster);	
 						MailNotificationUtility.epbgChallanPaymentStatusNotification(lMailDetailJson, lOrderStatus,
 								"EPBG-Challan-Payment");
 					} else if (lOrderStatus.equalsIgnoreCase("Failure")) {
