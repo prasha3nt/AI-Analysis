@@ -492,9 +492,10 @@
 		update `ot_seller_amc_ledger_master` set is_active = ? where contract_number = ?
 	]]>
 	</query>
+	<!-- GEMFMT-2746  -->
 	<query name="insert_order_payment_transaction">
 	<![CDATA[
-		insert into order_payment_transaction(payment_id,bill_number,contract_number,request_date,amount,buyer_id,cgst,sgst,igst,cess,amount_without_tax,percentage_charge,percentage_cgst,percentage_sgst,percentage_igst,percentage_cess,is_new_payment_structure,is_tc_applicable,is_amc_applicable,tc_details,TRANSACTION_STATUS,REQUEST_DATA,SELLER_ADDRESS,is_tds_applicable, tds_amount, check_status_time, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		insert into order_payment_transaction(payment_id,bill_number,contract_number,request_date,amount,buyer_id,cgst,sgst,igst,cess,amount_without_tax,percentage_charge,percentage_cgst,percentage_sgst,percentage_igst,percentage_cess,is_new_payment_structure,is_tc_applicable,is_amc_applicable,tc_details,TRANSACTION_STATUS,REQUEST_DATA,SELLER_ADDRESS,is_tds_applicable, tds_amount, check_status_time, tan_number, invoice_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	<query name="select_order_payment_transaction">
@@ -1212,7 +1213,7 @@
 	</query>
 	 <query name="select_einvoice_transaction_details">
 	<![CDATA[
-		SELECT CONTRACT_NUMBER, TRANSACTION_DETAILS FROM transaction_einvoice WHERE CONTRACT_NUMBER = ?;
+		SELECT CONTRACT_NUMBER, TRANSACTION_DETAILS, INVOICE_NUMBER FROM transaction_einvoice WHERE CONTRACT_NUMBER = ?;
 	]]>
 	</query>
 	<query name="update_einvoice_reference_paymentid">
