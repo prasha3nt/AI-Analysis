@@ -35,6 +35,7 @@ import org.json.JSONObject;
 import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.ChallanMaster;
+import com.idal.gem.events.GenerateEpbgPaymentReceipt;
 import com.idal.gem.interfaces.IEpbgService;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.service.EpbgServiceImpl;
@@ -42,6 +43,7 @@ import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
@@ -193,7 +195,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 						lJsonData.put("bill_number", lBillNumber);
 						lJsonData.put(LiteralConstants.AMOUNT, lTransactionCharge.toPlainString());
 						lJsonData.put("authentication", lAuthenticationToken);
-
+						
 						if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.PENDING) || lPaymentStatus.equalsIgnoreCase("New")) {
 							lJsonData.put("transaction_type", "double_verification");
 						} else {
@@ -244,13 +246,26 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 			JSONObject lJsonResponse = new JSONObject(pResponse);
 			String lGemReceiptNumber = "";
 			lTransactionManager.begin();
+			
 			if (lJsonResponse.has(LiteralConstants.RESPONSE_CODE) && lJsonResponse.has(LiteralConstants.RESPONSE_STATUS)) {
 				if (lJsonResponse.getString(LiteralConstants.RESPONSE_CODE).equalsIgnoreCase("401")
 						&& lJsonResponse.getString(LiteralConstants.RESPONSE_STATUS).equalsIgnoreCase("Error")) {
-					this.updatePaymentDoubleVerificationStatus("", pRequest, lJsonResponse, "Failure", pPaymentId,
-							lGemReceiptNumber);
 					IEpbgService lIEpbgService = new EpbgServiceImpl();
 					ChallanMaster lChallanMaster = lIEpbgService.getChallan(pChallanNumber);
+					if(lChallanMaster.getIsEinvoiceGenerated().equalsIgnoreCase("Y")){
+						final String lSelectOrderQuery = QueryHelper.getQueryByName("select_address_transaction_einvoice_epbg");
+						final List<String> lInputParam = new ArrayList<>();
+						lInputParam.add(pChallanNumber);
+						final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+						final List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
+						
+						if (lSelectQueryResult != null) {
+							lGemReceiptNumber=lSelectQueryResult.get(0).get("invoice_number").toString();
+						} 
+					}
+					this.updatePaymentDoubleVerificationStatus("", pRequest, lJsonResponse, "Failure", pPaymentId,
+							lGemReceiptNumber);
+					
 					lChallanMaster.setWfAction("paymentFailed");
 					lIEpbgService.updateChallanPaymentStatusByChallan(lChallanMaster);
 				}
@@ -272,12 +287,25 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 					IEpbgService lIEpbgService = new EpbgServiceImpl();
 					ChallanMaster lChallanMaster = lIEpbgService.getChallan(lOrderId);
 					IOrderService lIOrderService = new OrderServiceImpl();
+					if(lChallanMaster.getIsEinvoiceGenerated().equalsIgnoreCase("Y")){
+						final String lSelectOrderQuery = QueryHelper.getQueryByName("select_address_transaction_einvoice_epbg");
+						final List<String> lInputParam = new ArrayList<>();
+						lInputParam.add(pChallanNumber);
+						final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+						final List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
+						
+						if (lSelectQueryResult != null) {
+							lGemReceiptNumber=lSelectQueryResult.get(0).get("invoice_number").toString();
+						} 
+					}
 					if (lOrderStatus.equalsIgnoreCase("Success")) {
 						int lReceiptNumber = lIOrderService.getOrderPaymentReceiptNumber();
 						Calendar now = Calendar.getInstance();
 						int year = now.get(Calendar.YEAR);
 						String yearInString = String.valueOf(year);
+						if(StringUtils.isEmpty(lGemReceiptNumber)) {
 						lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+						}
 						this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
 								lOrderStatus, pPaymentId, lGemReceiptNumber);
 
@@ -286,12 +314,16 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 						lChallanMaster.setWfAction(WfActionConstants.paymentSuccessful);
 						lChallanMaster.setChallanStatus(WorkflowConstants.GEM_CHALLAN_STATUS_CHALLAN_PAID);
 						lIEpbgService.updateChallanPaymentStatusByChallan(lChallanMaster);
-						lIEpbgService.insertChallanEinvoiceData(lChallanMaster);
-						
-
+						if(lChallanMaster.getIsEinvoiceGenerated().equalsIgnoreCase("Y"))
+							lIEpbgService.updateChallanPaymentStatusInTransactionEinvoice(lChallanMaster);
+						else
+							lIEpbgService.insertChallanEinvoiceData(lChallanMaster);
+						GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
+						generatePaymentReceipt.execute(lChallanMaster);
 						MailNotificationUtility.epbgChallanPaymentStatusNotification(lMailDetailJson, lOrderStatus,
 								"EPBG-Challan-Payment");
 					} else if (lOrderStatus.equalsIgnoreCase("Failure")) {
+						
 						this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
 								lOrderStatus, pPaymentId, lGemReceiptNumber);
 
