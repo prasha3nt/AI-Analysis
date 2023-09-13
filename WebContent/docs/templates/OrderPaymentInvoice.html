@@ -32,19 +32,25 @@
 						<img src=${invoiceTemplate.akamLogoPath} alt="Azadi Ka Amrit Mahotsav" align = "right"/>
 					</td>
 					<td class="max" style="font-family:Calibri;text-align:right;font-size:18px;color:#000000;" colspan="10">
-						Tax Invoice
+						Payment Receipt
 					</td>
 					
 				</tr>
 				<tr style="height:20px;">		
-					<td class="max" style="text-align:right;" colspan="10">
-						Invoice Number: ${invoiceTemplate.invoiceNumber}
+					<td class="max" style="text-align:left;" colspan="10">
+						Receipt Number: ${invoiceTemplate.invoiceNumber}
 					</td>
 				</tr>
 				<tr style="height:20px;">
 					<td class="max"  colspan="6" ></td>		
-					<td class="max" style="text-align:right;" colspan="10">
-						Invoice Date : ${invoiceTemplate.invoiceDate}
+					<td class="max" style="text-align:left;" colspan="10">
+						Receipt Date : ${invoiceTemplate.invoiceDate}
+					</td>
+				</tr>
+				<tr style="height:20px;">
+					<td class="max"  colspan="6" ></td>		
+					<td class="max" style="text-align:left;" colspan="10">
+						Mode of Payment : ${invoiceTemplate.mode_of_payment}
 					</td>
 				</tr>
 				<tr style="height:20px;">
@@ -58,13 +64,19 @@
 						GSTIN : 07AAGCG8384A1ZL			
 						<br />	
 					</td>
-					<#if invoiceTemplate.isEinvoiceApplicable?? && invoiceTemplate.isEinvoiceApplicable != "" && invoiceTemplate.isEinvoiceApplicable == "Y">
+					<#if invoiceTemplate.isNewEinvoice?? && invoiceTemplate.isNewEinvoice != "" && invoiceTemplate.isNewEinvoice == "true">
 						<td class="max"  colspan="10" rowspan="4">
-						 IRN: ${invoiceTemplate.irnNo}
+						 Invoice Number: ${invoiceTemplate.einvoice_number}
 						 <br />
-						 ACK No: ${invoiceTemplate.ackNo}
+						 Invoice Date: ${invoiceTemplate.einvoice_date}
 						  <br />
-						  ACK Date: ${invoiceTemplate.ackDate}
+						  <#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "">
+							<br />
+							TAN Number: ${invoiceTemplate.tan_number} 	
+						  <#else>
+							<br />
+							TAN Number: NA 
+						  </#if>
 					   </td>		
 					<#else>
 						<td class="max"  colspan="10" rowspan="4">
@@ -309,6 +321,24 @@
 						<b>${invoiceTemplate.grandTotal}</b>
 					</td>
 				</tr>
+				<tr style="height:20px;">
+				<#assign colSpanValue = 13>
+					<td class="max" colspan=${colSpanValue}>
+						<b>Total Amount Paid (In INR)</b>
+					</td>
+					<td class="max">
+						<b>${invoiceTemplate.grandTotal}</b>
+					</td>
+				</tr>
+				<tr style="height:20px;">
+				<#assign colSpanValue = 13>
+					<td class="max" colspan=${colSpanValue}>
+						<b>Balance</b>
+					</td>
+					<td class="max">
+						<b>0.00</b>
+					</td>
+				</tr>
 				<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y">
 				<tr style="height:20px;">
 				<#assign colSpanValue = 13>
@@ -352,6 +382,11 @@
 					</td>
 				</tr>
 			</#if>
+			<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						Received a sum of Rs.${invoiceTemplate.totalAmount} from ${invoiceTemplate.billingAddress.name} online through Payment gateway.
+					</td>
+			</tr>
 				<tr style="height:20px;border:1px solid transparent !important;">
 					<td class="max"  colspan="16">
 						<b>THIS IS SYSTEM GENERATED INVOICE AND DOES NOT REQUIRE SIGNATURES</b>

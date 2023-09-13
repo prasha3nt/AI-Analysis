@@ -56,10 +56,19 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 			String wfAction = lOrder.getWfAction();
 			if (wfAction != null && wfAction.equalsIgnoreCase(WfActionConstants.paymentSuccessful)) {
 				String lPaymentId = lOrder.getPaymentId();
-				String lPercentageQuery = "select a.*,b.tds_amount,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE` from "
-						+ "(select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,"
-						+ "INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,payment_id, tan_number FROM ORDER_PAYMENT_TRANSACTION where payment_id= ? )"
-						+ " a left join ot_seller_tds_ledger_master b on b.payment_id = a.payment_id LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id ";
+				String lPercentageQuery = null;
+				//GEMFMT-2746
+				if (!lOrder.isNewEinvoice()) {
+					lPercentageQuery = "select a.*,b.tds_amount,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE` from "
+							+ "(select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,"
+							+ "INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,payment_id, tan_number FROM ORDER_PAYMENT_TRANSACTION where payment_id= ? )"
+							+ " a left join ot_seller_tds_ledger_master b on b.payment_id = a.payment_id LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id ";
+				} else {
+					lPercentageQuery = "select a.*,b.tds_amount,c.`INVOICE_NUMBER` as EINVOICE_NUMBER, c.CREATION_DATE from "
+							+ "(select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,"
+							+ "INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,payment_id, tan_number, PAYMENT_GATEWAY_NAME FROM ORDER_PAYMENT_TRANSACTION where payment_id= ? )"
+							+ " a left join ot_seller_tds_ledger_master b on b.payment_id = a.payment_id LEFT JOIN `transaction_einvoice` c ON c.REFERNCE_PAYMENT_ID = a.payment_id ";
+				}
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(lPaymentId);
@@ -84,48 +93,57 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				 String lAckDate = "";
 				 String lQrCode = "";
 				 String lIsEinvoiceApplicable = "N";
-					JSONObject invoiceTemplateJson = new JSONObject();
-				 if(lResultRow.get(LiteralConstants.IRN_NO) !=null) {
-				  lIrnNumber = lResultRow.get(LiteralConstants.IRN_NO).toString();
-				  lIsEinvoiceApplicable = "Y";
-				 }
-				 if(lResultRow.get(LiteralConstants.ACK_NO) !=null)
-					 lAckNumber = lResultRow.get(LiteralConstants.ACK_NO).toString();
-				 if(lResultRow.get(LiteralConstants.ACK_DATE) !=null)
-					 lAckDate = lResultRow.get(LiteralConstants.ACK_DATE).toString();
-				 if(lResultRow.get(LiteralConstants.SIGNED_QR_CODE) !=null) {
-					 lQrCode = lResultRow.get(LiteralConstants.SIGNED_QR_CODE).toString();
-					 String lQRCodeFilePathString = null;
-						StringBuilder lQRCodeText = new StringBuilder();
-						lQRCodeText.append(lQrCode);
-						String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_QR_CODE_STORAGE_PATH);
-						String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
-						int lYear = Calendar.getInstance().get(Calendar.YEAR);
-						String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
-						String lQRCodeFileName = lPaymentId;
-						String lQRCodeFileType = LiteralConstants.FILE_TYPE_PNG;
-						StringBuilder lQRCodeFilePath = new StringBuilder();
-						lQRCodeFilePath.append(lQRCodeFileStoragePath);
-						lQRCodeFilePath.append(lYear);
-						lQRCodeFilePath.append(File.separator);
-						lQRCodeFilePath.append(LiteralConstants.EINVOICE);
-						lQRCodeFilePath.append(File.separator);						
-						lQRCodeFilePath.append(lQRCodeFileName);
-						lQRCodeFilePath.append(File.separator);
-						File lQRCodeDirPath = new File(lQRCodeFilePath.toString());
-						if (!lQRCodeDirPath.exists())
-							lQRCodeDirPath.mkdirs();
-						lQRCodeFilePath.append(lQRCodeFileName);
-						lQRCodeFilePath.append(".");
-						lQRCodeFilePath.append(lQRCodeFileType);
-						lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
-						File lQRCodeFile = new File(lQRCodeFilePath.toString());
-						QRCodeUtility.createQRImage(lQRCodeFile, lQRCodeText.toString(),250, lQRCodeFileType);
-					// QRCode end
-					// add QRCode in invoiceTemplate JSON
-						invoiceTemplateJson.put(LiteralConstants.QR_CODE_PATH, lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
-				 }
-				 
+				 JSONObject invoiceTemplateJson = new JSONObject();
+				 //GEMFMT-2746 start
+					if (!lOrder.isNewEinvoice()) {
+						if (lResultRow.get(LiteralConstants.IRN_NO) != null) {
+							lIrnNumber = lResultRow.get(LiteralConstants.IRN_NO).toString();
+							lIsEinvoiceApplicable = "Y";
+						}
+						if (lResultRow.get(LiteralConstants.ACK_NO) != null)
+							lAckNumber = lResultRow.get(LiteralConstants.ACK_NO).toString();
+						if (lResultRow.get(LiteralConstants.ACK_DATE) != null)
+							lAckDate = lResultRow.get(LiteralConstants.ACK_DATE).toString();
+						if (lResultRow.get(LiteralConstants.SIGNED_QR_CODE) != null) {
+							lQrCode = lResultRow.get(LiteralConstants.SIGNED_QR_CODE).toString();
+							String lQRCodeFilePathString = null;
+							StringBuilder lQRCodeText = new StringBuilder();
+							lQRCodeText.append(lQrCode);
+							String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_QR_CODE_STORAGE_PATH);
+							String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
+							int lYear = Calendar.getInstance().get(Calendar.YEAR);
+							String lQRCodeFileStoragePath = basePath + lYear + lPdfstorepath;
+							String lQRCodeFileName = lPaymentId;
+							String lQRCodeFileType = LiteralConstants.FILE_TYPE_PNG;
+							StringBuilder lQRCodeFilePath = new StringBuilder();
+							lQRCodeFilePath.append(lQRCodeFileStoragePath);
+							lQRCodeFilePath.append(lYear);
+							lQRCodeFilePath.append(File.separator);
+							lQRCodeFilePath.append(LiteralConstants.EINVOICE);
+							lQRCodeFilePath.append(File.separator);
+							lQRCodeFilePath.append(lQRCodeFileName);
+							lQRCodeFilePath.append(File.separator);
+							File lQRCodeDirPath = new File(lQRCodeFilePath.toString());
+							if (!lQRCodeDirPath.exists())
+								lQRCodeDirPath.mkdirs();
+							lQRCodeFilePath.append(lQRCodeFileName);
+							lQRCodeFilePath.append(".");
+							lQRCodeFilePath.append(lQRCodeFileType);
+							lQRCodeFilePathString = "file:" + File.separator + File.separator
+									+ lQRCodeFilePath.toString();
+							File lQRCodeFile = new File(lQRCodeFilePath.toString());
+							QRCodeUtility.createQRImage(lQRCodeFile, lQRCodeText.toString(), 250, lQRCodeFileType);
+							// QRCode end
+							// add QRCode in invoiceTemplate JSON
+							invoiceTemplateJson.put(LiteralConstants.QR_CODE_PATH,
+									lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
+						}
+					} else {
+						invoiceTemplateJson.put("mode_of_payment", lResultRow.get("PAYMENT_GATEWAY_NAME").toString());
+						invoiceTemplateJson.put("einvoice_number", lResultRow.get("EINVOICE_NUMBER").toString());
+						invoiceTemplateJson.put("einvoice_date", lResultRow.get("CREATION_DATE").toString());
+					}
+					//GEMFMT-2746 ends
 				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 				Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
 				Calendar calendar = new GregorianCalendar();
@@ -295,6 +313,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("grandTotal", lGrandTotal);
 				invoiceTemplateJson.put("is_oem_invoice", Boolean.FALSE.toString());
 				invoiceTemplateJson.put("tan_number", lTanNumber);
+				invoiceTemplateJson.put("isNewEinvoice", lOrder.isNewEinvoice());
 				LoggerUtility.printDebugLog(LOGGER, "invoiceTemplateJson : %s", invoiceTemplateJson);
 				Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
