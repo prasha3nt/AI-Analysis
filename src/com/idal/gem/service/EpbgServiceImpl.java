@@ -2059,7 +2059,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					"otcm.payment_id, otcm.challan_amount, otcm.challan_amount_without_tax, otcm.wfStage, otcm.wfStatus, otcm.wfAction, ");
 			lChallanQuery.append("otcm.stageCaption, otcm.statusCaption, otcm.project, otcm.comments, otcm.createOn, ");
 			lChallanQuery.append(
-					"otcm.lastUpdatedOn, otcm.makerId, otcm.checkerId, otcm.is_amc_applicable, otlm.ledger_id, otlm.contract_number, otlm.contract_amount, otstlm.tds_amount ");
+					"otcm.lastUpdatedOn, otcm.makerId, otcm.checkerId, otcm.is_amc_applicable,otcm.is_einvoice_generated, otlm.ledger_id, otlm.contract_number, otlm.contract_amount, otstlm.tds_amount ");
 			lChallanQuery.append("from ot_challan_master otcm ");
 			lChallanQuery.append("inner join ot_ledger_master otlm ");
 			lChallanQuery.append("on otcm.challan_number = otlm.challan_number ");
@@ -2125,6 +2125,10 @@ public class EpbgServiceImpl implements IEpbgService {
 							lChallanMaster.setCheckerId(lDataMap.get("checkerId").toString());
 						if (lDataMap.get("is_amc_applicable") != null)
 							lChallanMaster.setIsAmcApplicable(lDataMap.get("is_amc_applicable").toString());
+						if (lDataMap.get("is_einvoice_generated") != null)
+							lChallanMaster.setIsEinvoiceGenerated(lDataMap.get("is_einvoice_generated").toString());
+						else
+							lChallanMaster.setIsEinvoiceGenerated("N");
 					} else {
 						lChallanMaster = lMapChallanMaster.get(lChallanNumber);
 					}
