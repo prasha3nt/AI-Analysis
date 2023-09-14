@@ -316,7 +316,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("grandTotal", lGrandTotal);
 				invoiceTemplateJson.put("is_oem_invoice", Boolean.FALSE.toString());
 				invoiceTemplateJson.put("tan_number", lTanNumber);
-				invoiceTemplateJson.put("isNewEinvoice", lOrder.isNewEinvoice());
+				invoiceTemplateJson.put("isNewEinvoice", String.valueOf(lOrder.isNewEinvoice()));
 				LoggerUtility.printDebugLog(LOGGER, "invoiceTemplateJson : %s", invoiceTemplateJson);
 				Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
