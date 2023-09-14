@@ -44,17 +44,9 @@
 				<tr style="height:20px;">		
 					<td class="max" style="text-align:left;" colspan="10">
 						Receipt Number: ${invoiceTemplate.invoiceNumber}
-					</td>
-				</tr>
-				<tr style="height:20px;">
-					<td class="max"  colspan="6" ></td>		
-					<td class="max" style="text-align:left;" colspan="10">
+						<br />
 						Receipt Date : ${invoiceTemplate.invoiceDate}
-					</td>
-				</tr>
-				<tr style="height:20px;">
-					<td class="max"  colspan="6" ></td>		
-					<td class="max" style="text-align:left;" colspan="10">
+						<br />
 						Mode of Payment : ${invoiceTemplate.mode_of_payment}
 					</td>
 				</tr>
@@ -415,16 +407,16 @@
 						Received a sum of Rs.${invoiceTemplate.totalAmount} from ${invoiceTemplate.billingAddress.name} online through Payment gateway.
 					</td>
 			</tr>
-				<tr style="height:20px;border:1px solid transparent !important;">
-					<td class="max"  colspan="16">
-						<b>THIS IS SYSTEM GENERATED INVOICE AND DOES NOT REQUIRE SIGNATURES</b>
-					</td>
-				</tr>
-				<tr style="height:20px;border:1px solid transparent !important;">
-					<td class="max"  colspan="16">
-						<b>TDS under Income Tax Act deducted by recipient of services as above, needs to be deposited in Government's A/c corresponding to GeM's PAN i.e. AAGCG8384A with in the stipulated timelines as per Income Tax Act, 1961</b>
-					</td>
-				</tr>
+			<tr style="height:20px;border:1px solid transparent !important;">
+				<td class="max"  colspan="16">
+					<b>THIS IS SYSTEM GENERATED INVOICE AND DOES NOT REQUIRE SIGNATURES</b>
+				</td>
+			</tr>
+			<tr style="height:20px;border:1px solid transparent !important;">
+				<td class="max"  colspan="16">
+					<b>TDS under Income Tax Act deducted by recipient of services as above, needs to be deposited in Government's A/c corresponding to GeM's PAN i.e. AAGCG8384A with in the stipulated timelines as per Income Tax Act, 1961</b>
+				</td>
+			</tr>
 			</tbody>
 		</table>
 	</body>
