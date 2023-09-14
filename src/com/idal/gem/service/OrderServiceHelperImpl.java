@@ -2165,13 +2165,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String lAckNumber = "";
 			String lAckDate = "";
 			String lQrCode = "";
-			String lIsEinvoiceApplicable = "N";
+			String lIsEinvoiceApplicable = "false";
 
 			JSONObject invoiceTemplateJson = new JSONObject();
 			if (pMhResonse != null ) {
 				if (StringUtils.isNotBlank(pMhResonse.optString("Irn"))) {
 					lIrnNumber = pMhResonse.optString("Irn");
-					lIsEinvoiceApplicable = "Y";
+					lIsEinvoiceApplicable = "true";
 				}
 				if (StringUtils.isNotBlank(pMhResonse.optString("AckNo"))) {
 					lAckNumber = pMhResonse.optString("AckNo");
