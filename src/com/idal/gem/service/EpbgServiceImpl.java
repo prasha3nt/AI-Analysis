@@ -2280,7 +2280,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					lChallanMaster.setPaymentId(lPaymentId);
 					lChallanMaster.setTransactionCharge(lBigDecimalTransactionCharge);
 					this.updateChallanPaymentStatusByChallan(lChallanMaster);
-
+					this.updateChallanPaymentStatusInTransactionEinvoice(lChallanMaster);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(LiteralConstants.DATA, lRequestData);
 					lResponse.put("payment_gateway_url", lPaymentGatewayURL);
@@ -2631,7 +2631,6 @@ public class EpbgServiceImpl implements IEpbgService {
 					lChallanMaster.setChallanStatus(WorkflowConstants.GEM_CHALLAN_STATUS_CHALLAN_PAID);
 					this.updateChallanPaymentStatusByChallan(lChallanMaster);
 					//this.insertChallanEinvoiceData(lChallanMaster);
-					this.updateChallanPaymentStatusInTransactionEinvoice(lChallanMaster);
 					GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
 					generatePaymentReceipt.execute(lChallanMaster);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);

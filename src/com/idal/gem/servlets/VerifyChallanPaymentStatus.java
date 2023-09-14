@@ -107,7 +107,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 		lQueryParam.add("Paid");
 		String lClientId = ConfigReader.getProperty("EPBG_PAYMENT_GATEWAY_CLIENT_ID");
 		String lClientToken = ConfigReader.getProperty("EPBG_PAYMENT_GATEWAY_CLIENT_TOKEN");
-		String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
+		String lUrlPaymentStatus = "https://api.gemorion.org/v2/paymentstatus";
 		LocalDate lPaymentStatusCutOff = StringUtils
 				.getDateFromString(ConfigReader.getProperty("VERIFY_PAYMENT_STATUS_CUTOFF")).toInstant()
 				.atZone(ZoneId.systemDefault()).toLocalDate();
@@ -205,6 +205,10 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 						if (logger.isDebugEnabled())
 							logger.debug("Payment Status request" + lJsonData.toString());
 
+						/*String lPaymentResponse = "{\"order_bill_number\":\"1694607987762\",\"order_no\":\"95\",\"order_gtw_id\":\"\",\"order_status\":\"Success\",\"order_bank_ref_no\":\"abc123\",\"order_tax\":\"\",\"order_bill_email\":\"\",\"order_notes\":\"\",\"order_capt_amt\":\"\",\"order_gross_amt\":\"\",\"order_amt\":\"127440.00\",\"tracking_id\":\"\",\"order_bill_state\":\"\",\"order_bill_city\":\"\",\"order_bill_country\":\"\",\"order_discount\":\"\",\"order_TDS\":\"\",\"order_date_time\":\"\",\"order_bill_address\":\"\",\"order_ip\":\"\",\"order_currency\":\"\",\"order_fee_flat\":\"\",\"order_bill_tel\":\"\",\"order_device_type\":\"\",\"order_fraud_status\":\"\",\"order_bill_zip\":\"\",\"order_bill_name\":\"\",\"order_bank_response\":\"S\",\"seller_drcr_date\":\"55672-05-07\r\n" + 
+								"23:56:44\",\"seller_p_trans_id\":\"864597\",\"order_transaction_date\":\"55672-05-07\r\n" + 
+								"23:56:44\",\"seller_credit_status\":\"\",\"seller_credit_remarks\":\"\",\"order_cancel_status\":\"\",\"order_cancel_remarks\":\"\",\"authentication\":\"825ac1349416caf905a472471e5f3b5d\"}";WebServiceUtil.getResponse(lUrlPaymentStatus, lJsonData.toString(),
+								WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);*/
 						String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lJsonData.toString(),
 								WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
 
@@ -314,9 +318,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 						lChallanMaster.setWfAction(WfActionConstants.paymentSuccessful);
 						lChallanMaster.setChallanStatus(WorkflowConstants.GEM_CHALLAN_STATUS_CHALLAN_PAID);
 						lIEpbgService.updateChallanPaymentStatusByChallan(lChallanMaster);
-						if(lChallanMaster.getIsEinvoiceGenerated().equalsIgnoreCase("Y"))
-							lIEpbgService.updateChallanPaymentStatusInTransactionEinvoice(lChallanMaster);
-						else
+						if(!lChallanMaster.getIsEinvoiceGenerated().equalsIgnoreCase("Y"))
 							lIEpbgService.insertChallanEinvoiceData(lChallanMaster);
 						GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
 						generatePaymentReceipt.execute(lChallanMaster);

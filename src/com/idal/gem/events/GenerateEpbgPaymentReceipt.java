@@ -69,7 +69,12 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 					lNewRvenewPolicy=true;
 				}
 				if(lNewRvenewPolicy) {
-					lPercentageQuery = "select a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.cess,a.amount_without_tax,a.percentage_charge,a.percentage_cgst,a.percentage_sgst,a.percentage_igst,a.percentage_cess,date_format(a.transaction_date,'%d-%b-%Y') as transaction_date,a.invoice_number,a.seller_address,a.tan_number, sum(b.tds_amount) as tds_amount  from ot_payment_transaction a left join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number where a.payment_id = ?";
+					lPercentageQuery = "select a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.cess,a.amount_without_tax,a.percentage_charge," + 
+							"a.percentage_cgst,a.percentage_sgst,a.percentage_igst,a.percentage_cess,date_format(a.transaction_date,'%d-%b-%Y') as transaction_date,a.invoice_number,a.seller_address,a.tan_number,a.payment_gateway_name," + 
+							"sum(b.tds_amount) as tds_amount,c.INVOICE_NUMBER as EINVOICE_NUMBER, c.CREATION_DATE from ot_payment_transaction a " + 
+							"  left join ot_seller_tds_ledger_master b" + 
+							"   on b.payment_id = a.challan_number LEFT JOIN `transaction_einvoice` c" + 
+							"	ON c.REFERNCE_PAYMENT_ID = a.payment_id where a.payment_id = ?";
 				}else {
 					lPercentageQuery = "select a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.cess,a.amount_without_tax,a.percentage_charge,a.percentage_cgst,a.percentage_sgst,a.percentage_igst,a.percentage_cess,date_format(a.transaction_date,'%d-%b-%Y') as transaction_date,a.invoice_number,a.seller_address,a.tan_number, sum(b.tds_amount) as tds_amount,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE`  from ot_payment_transaction a left join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id where a.payment_id = ?";	
 				}
@@ -134,7 +139,23 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 						// QRCode end
 						// add QRCode in invoiceTemplate JSON
 						invoiceTemplateJson.put(LiteralConstants.QR_CODE_PATH, lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
+						invoiceTemplateJson.put("mode_of_payment", "");
+						invoiceTemplateJson.put("einvoice_number", "");
+						invoiceTemplateJson.put("einvoice_date", "");
 					}
+				}else {
+					if(lPercentageQueryResult.get(0).get("PAYMENT_GATEWAY_NAME")!=null)
+						invoiceTemplateJson.put("mode_of_payment", lPercentageQueryResult.get(0).get("PAYMENT_GATEWAY_NAME").toString());
+					else
+						invoiceTemplateJson.put("mode_of_payment", "");
+					if(lPercentageQueryResult.get(0).get("EINVOICE_NUMBER")!=null)
+					invoiceTemplateJson.put("einvoice_number", lPercentageQueryResult.get(0).get("EINVOICE_NUMBER").toString());
+					else
+						invoiceTemplateJson.put("einvoice_number", "");
+					if(lPercentageQueryResult.get(0).get("CREATION_DATE")!=null)
+					invoiceTemplateJson.put("einvoice_date", lPercentageQueryResult.get(0).get("CREATION_DATE").toString());
+					else
+						invoiceTemplateJson.put("einvoice_date", "");
 				}
 				
 
@@ -255,6 +276,11 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 						lPercentageQueryResult.get(0).get("tan_number") != null
 								? lPercentageQueryResult.get(0).get("tan_number").toString()
 								: "");
+				if(lNewRvenewPolicy)
+					invoiceTemplateJson.put("isNewEinvoice", "true");	
+				else
+					invoiceTemplateJson.put("isNewEinvoice", "false");
+				
 				Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
 
