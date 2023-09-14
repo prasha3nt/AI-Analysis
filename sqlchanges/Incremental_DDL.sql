@@ -1934,10 +1934,64 @@ INSERT INTO `fulfilment_prod`.`configproperties` (`key`, `value`, `isCached`, `i
 ALTER TABLE `order_payment_transaction` 
 ADD COLUMN `is_tds_applicable` TINYINT(1) NOT NULL DEFAULT '0' AFTER `is_amc_applicable`;
 ----------------------------GEMFMT-1740----------------------------
-
 ----------------------------GEMPERP-1199----------------------------
 INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('FMT_PAYMENT_AUTH_TOKEN', 'cc5f38323b5617a2d4c6e00305a72dd8', 'Y', 'Y');
 ----------------------------GEMPERP-1199----------------------------
+----------------------------GEMFMT-1903----------------------------
+UPDATE configproperties SET `value` = '200000000' WHERE `key` = 'eInvoiceTurnOverAmountLimit';
+----------------------------GEMFMT-1903----------------------------
+----------------------------GEMFMT-1902----------------------------
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('0.00', '499999999.99', '0.0050', '0.0900', '0.0900', '0.0000', 'goods', '0.00', 'INTRASTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('500000000.00', '999999999.99', '0.0040', '0.0900', '0.0900', '0.0000', 'goods', '0.00', 'INTRASTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('1000000000.00', '1999999999.99', '0.0030', '0.0900', '0.0900', '0.0000', 'goods', '0.00', 'INTRASTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('2000000000.00', '2999999999.99', '0.0020', '0.0900', '0.0900', '0.0000', 'goods', '0.00', 'INTRASTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('3000000000.00', '4999999999.99', '0.0010', '0.0900', '0.0900', '0.0000', 'goods', '0.00', 'INTRASTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`,`CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('5000000000.00', '10000000000.00', '0.00','0.0900', '0.0900', '0.0000', 'goods', '0.00', 'INTRASTATE', 'Y', '2022-2023');
+
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('0.00', '499999999.99', '0.0050', '0.0000', '0.0000', '0.1800', 'goods', '0.00', 'INTERSTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('500000000.00', '999999999.99', '0.0040', '0.0000', '0.0000', '0.1800', 'goods', '0.00', 'INTERSTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('1000000000.00', '1999999999.99', '0.0030', '0.0000', '0.0000', '0.1800', 'goods', '0.00', 'INTERSTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('2000000000.00', '2999999999.99', '0.0020', '0.0000', '0.0000', '0.1800', 'goods', '0.00', 'INTERSTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('3000000000.00', '4999999999.99', '0.0010', '0.0000', '0.0000', '0.1800', 'goods', '0.00', 'INTERSTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('5000000000.00', '10000000000.00', '0.00','0.0000', '0.0000', '0.1800', 'goods', '0.00', 'INTERSTATE', 'Y', '2022-2023');
+
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('0.00', '499999999.99', '0.0050', '0.0900', '0.0900', '0.0000', 'services', '0.00', 'INTRASTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('500000000.00', '999999999.99', '0.0040', '0.0900', '0.0900', '0.0000', 'services', '0.00', 'INTRASTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('1000000000.00', '1999999999.99', '0.0030', '0.0900', '0.0900', '0.0000', 'services', '0.00', 'INTRASTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('2000000000.00', '2999999999.99', '0.0020', '0.0900', '0.0900', '0.0000', 'services', '0.00', 'INTRASTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('3000000000.00', '4999999999.99', '0.0010', '0.0900', '0.0900', '0.0000', 'services', '0.00', 'INTRASTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`,`CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('5000000000.00', '10000000000.00', '0.00','0.0900', '0.0900', '0.0000', 'services', '0.00', 'INTRASTATE', 'Y', '2022-2023');
+
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('0.00', '499999999.99', '0.0050', '0.0000', '0.0000', '0.1800', 'services', '0.00', 'INTERSTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('500000000.00', '999999999.99', '0.0040', '0.0000', '0.0000', '0.1800', 'services', '0.00', 'INTERSTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('1000000000.00', '1999999999.99', '0.0030', '0.0000', '0.0000', '0.1800', 'services', '0.00', 'INTERSTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('2000000000.00', '2999999999.99', '0.0020', '0.0000', '0.0000', '0.1800', 'services', '0.00', 'INTERSTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('3000000000.00', '4999999999.99', '0.0010', '0.0000', '0.0000', '0.1800', 'services', '0.00', 'INTERSTATE', 'Y', '2022-2023');
+INSERT INTO `order_payment_transaction_charges_rule` (`MIN_AMOUNT`, `MAX_AMOUNT`, `TRANSACTION_CHARGES_PERCENTAGE`, `CGST`, `SGST`, `IGST`, `offering_type`, `CESS`, `RULE_TYPE`, `IS_NEW_RULE`, `amc_fy`) VALUES ('5000000000.00', '10000000000.00', '0.00','0.0000', '0.0000', '0.1800', 'services', '0.00', 'INTERSTATE', 'Y', '2022-2023');
+
+INSERT INTO `fulfilment_prod`.`configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('NEW_TRANSACTION_CHARGE_CUTOFF', '2022-04-01T00:00:00', 'Y', 'Y');
+----------------------------GEMFMT-1902----------------------------
+----------------------------GEMFMT-1904----------------------------
+ALTER TABLE seller
+ADD COLUMN `is_cpse` TINYINT(1) NULL DEFAULT NULL;
+ALTER TABLE buyer
+ADD COLUMN `is_cpse` TINYINT(1) NULL DEFAULT NULL;
+----------------------------GEMFMT-1904----------------------------
+----------------------------GEMFMT-1649----------------------------
+SELECT form_id,ITEM_ID,position from form_item_definition WHERE form_id='OEM_DASHBOARD_FORM' AND ITEM_ID='OEM_FILTER_LABEL';
+UPDATE form_item_definition position='6' WHERE form_id='OEM_DASHBOARD_FORM' AND ITEM_ID='OEM_FILTER_LABEL';
+SELECT form_id,ITEM_ID,position from form_item_definition WHERE form_id='OEM_DASHBOARD_FORM' AND ITEM_ID='OEM_FILTER_LABEL';
+
+SELECT form_id,TOTAL_COLUMNS FROM form_definition  WHERE form_id='OEM_DASHBOARD_FORM';
+UPDATE form_definition SET TOTAL_COLUMNS='12' WHERE form_id='OEM_DASHBOARD_FORM';
+SELECT form_id,TOTAL_COLUMNS FROM form_definition  WHERE form_id='OEM_DASHBOARD_FORM';
+
+INSERT INTO form_item_definition VALUES ('OEM_DASHBOARD_FORM', 'OEM_BTN_DOWNLOAD_INVOICE', 'OEM_DASHBOARD_FORM', 5, 16, 'OEM_BTN_INVOICE_NM', 'Download Invoice', NULL, '100', 'fulfilment', NULL, NULL, NULL, NULL, NULL, '', '2', '', NULL, NULL, 'N', 'N', 'Y', 'Y', 'N', 'N', 'N', NULL, NULL, NULL, NULL, NULL, 'N', 'N', 'N', 'N', 'N', 'Y', 'N', NULL, 'N', NULL, 'LEFT', NULL, NULL, 'Y', 'N', 'A', NULL, 'N', 'N');
+INSERT INTO widget_definition VALUES ('OEM_DOWNLOAD_INVOICE_TAB_APP', 'OEM_DOWNLOAD_INVOICE_VIEW', '-1', '-1', 'CUSER', 'CUSER', 'Y', '', 'DOWNLOAD_INVOICE_TAB_APP_NM', NULL, 'N', 'N', 'N', NULL, 'VSBLTY', 'N', 'N', NULL, 'N', NULL, 'Y', 'A', 'fulfilment');
+INSERT INTO view_definition VALUES ('OEM_DOWNLOAD_INVOICE_VIEW', 'LBL_OEM_DOWNLOAD_INVOICE_VIEW', 'Y', 'DEFAULT', NULL, 'CUSER', 'CUSER', '-1', '-1', 45, NULL, NULL, 'OEM_DOWNLOAD_INVOICE_VIEW', 'N', 'Y', 'N', 'TEMPLATE', NULL, 'N', 'N', NULL, 'Y', 'N', 'VSBLTY', 'N', 'N', 'N', 'N', 'CA', 'N', 'N', 'N', NULL, NULL, 'N', NULL, 0, 0, 0, 0, NULL, NULL, 'N', NULL, 'fulfilment', NULL, 'OEM_INVOICE_DOWNLOAD_TEMP', 'Y', NULL);
+INSERT INTO view_definition_tool_pref VALUES ('OEM_DOWNLOAD_INVOICE_VIEW', 'CUSER', 'CUSER', 'N', 'Y', 'N', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'Y', 'Y', NULL);
+INSERT INTO view_template_master VALUES ('OEM_INVOICE_DOWNLOAD_TEMP', 'A', 'OEM_INVOICE_DOWNLOAD_TEMP', 'templates/gem/fulfilment/oem_invoice_download_temp.cttpl');
+----------------------------GEMFMT-1649----------------------------
 
 ----------------------------GEMFMT-1804 India Post ----------------------
 INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('INDIAPOST_URL', 'http://mhapi-preprod.gemuat.gov.in:8280/MH/RESTWS/ServicePost', 'Y', 'Y');

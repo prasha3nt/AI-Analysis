@@ -1057,7 +1057,7 @@
 		SELECT contract_number , wfStatus FROM `order` WHERE createOn >= ? AND  createOn < ? AND wfStatus = ?;
 	]]>
 	</query>
-	 <!-- START changes for E-Invoice functionality - GEMFMT-2667 -->
+	<!-- START changes for E-Invoice functionality - GEMFMT-2667 -->
 	<query name="select_duplicate_irn_einvoice">
 	<![CDATA[
 		SELECT `PAYMENT_ID`, `STATUS`, `EINVOICE_RESPONSE_DATA`, `CONTRACT_NUMBER`, `CHALLAN_NUMBER`, `OEM_SUBSCRIPTION_ID` AS OEM_SUBSCRIPTION_DETAILS_ID FROM transaction_einvoice where `STATUS` in (?, ?, ?) LIMIT ?
