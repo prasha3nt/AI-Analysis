@@ -374,21 +374,22 @@ public class ShipmentDispatched implements IWorkflowEvent {
 
 				JSONObject lJsonDispatchDetail = new JSONObject();
 				if (lShipment.getShipping_agent() != null)
-					lJsonDispatchDetail.put("shipping_agent_code", lShipment.getShipping_agent());
+					lJsonDispatchDetail.put("shipping_agent_code", lShipment.getShipping_agent().trim());
 				if (lShipment.getTracking_code() != null)
-					lJsonDispatchDetail.put("tracking_code", lShipment.getTracking_code());
+					lJsonDispatchDetail.put("tracking_code", lShipment.getTracking_code().trim());
 				if (lShipment.getTracking_url() != null)
-					lJsonDispatchDetail.put("public_tracking_url", lShipment.getTracking_url());
+					lJsonDispatchDetail.put("public_tracking_url", lShipment.getTracking_url().trim());
 				if (lShipment.getShipped_at() != null)
 					lJsonDispatchDetail.put("shipped_at", StringUtils.getDateAsString(lShipment.getShipped_at()));
 				if (StringUtils.isNotBlank(lShipment.getOnlineMediumName()))
-					lJsonDispatchDetail.put("online_medium_name", lShipment.getOnlineMediumName());
+					lJsonDispatchDetail.put("online_medium_name", lShipment.getOnlineMediumName().trim());
 				if (StringUtils.isNotBlank(lShipment.getTypeOfTransport()))
-					lJsonDispatchDetail.put("type_of_transport", lShipment.getTypeOfTransport());
+					lJsonDispatchDetail.put("type_of_transport", lShipment.getTypeOfTransport().trim());
 				if (StringUtils.isNotBlank(lShipment.getTypeOfPackages()))
-					lJsonDispatchDetail.put("type_of_pacakges", lShipment.getTypeOfPackages());
+					lJsonDispatchDetail.put("type_of_pacakges", lShipment.getTypeOfPackages().trim());
 				if (StringUtils.isNotBlank(lShipment.getNumberOfPackages()))
-					lJsonDispatchDetail.put("number_of_packages", lShipment.getNumberOfPackages());
+					lJsonDispatchDetail.put("number_of_packages", lShipment.getNumberOfPackages().trim());
+				lJsonDispatchDetail.put("dispatch_mode", lShipment.getDispatchMode());
 
 				lJsonInfiRequest.put("dispatch_details", lJsonDispatchDetail);
 
