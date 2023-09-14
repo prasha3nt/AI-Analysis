@@ -275,7 +275,7 @@ public class GenerateOemEinvoice extends HttpServlet {
 	 */
 	private void generateInvoice(JSONObject pMhInvoiceObject, JSONObject pResponseJson, String pPaymentId, String pOemSubscriptionId, String pStatus) throws Exception {
 		int result  = this.updateEinvoiceTransactionFailure(pMhInvoiceObject, pResponseJson, pPaymentId, pStatus);
-		if(result != 0 && (pStatus.equals(WorkflowCosnstants.SUCCESS_GSTIN_NA) || pStatus.equals(LiteralConstants.FAILURE))) {
+		if(result != 0 && (pStatus.equals(WorkflowConstants.SUCCESS_GSTIN_NA) || pStatus.equals(LiteralConstants.FAILURE))) {
 			this.generateOEMEInvoice(pOemSubscriptionId);
 		}		
 	}

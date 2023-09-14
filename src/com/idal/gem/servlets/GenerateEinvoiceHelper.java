@@ -8,9 +8,13 @@
  */
 package com.idal.gem.servlets;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 
@@ -22,6 +26,8 @@ import com.idal.gem.tools.WorkflowConstants;
  * 
  */
 public class GenerateEinvoiceHelper {
+	
+	private static final Logger logger = LogManager.getLogger(GenerateEinvoiceHelper.class.getName());
 
 	private GenerateEinvoiceHelper() {
 		throw new IllegalStateException("Utility class");
