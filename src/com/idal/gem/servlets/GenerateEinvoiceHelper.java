@@ -72,4 +72,31 @@ public class GenerateEinvoiceHelper {
 				WorkflowConstants.INTEGER_ONE_HUNDRED));
 		/* END changes for E-Invoice functionality - GEMFMT-2301 */
 	}
+	
+	/* START changes for E-Invoice functionality - GEMFMT-2667 */
+	protected static String irnFailureType(JSONObject lResponseJson, String lSource) {
+		String failureType = LiteralConstants.FAILURE;
+		try {
+			if (null != lResponseJson && lResponseJson.has(LiteralConstants.ERROR_DETAILS)) {
+				JSONArray lErrorDetails = lResponseJson.optJSONArray(LiteralConstants.ERROR_DETAILS);
+				if(null != lErrorDetails && lErrorDetails.length() > 0) {
+					JSONObject lErrorDetail =  lErrorDetails.getJSONObject(0);
+					String lErrorMessage = lErrorDetail.optString(org.apache.commons.lang.StringUtils.capitalize(LiteralConstants.ERROR_MESSAGE), WorkflowConstants.EMPTY_STRING);
+					if(lErrorMessage.equals(LiteralConstants.DUPLICATE_IRN)) {
+						if(lSource.equals(LiteralConstants.EPBG)) {
+							failureType = LiteralConstants.EPBG + WorkflowConstants.UNDERSCORE + LiteralConstants.DUPIRN;
+						}else if(lSource.equals(LiteralConstants.OEM)) {
+							failureType = LiteralConstants.OEM + WorkflowConstants.UNDERSCORE + LiteralConstants.DUPIRN;
+						} else {
+							failureType = LiteralConstants.DUPIRN;
+						}
+					}
+				}
+			}
+		} catch (JSONException e) {
+			logger.fatal("Error while retrieving irnFailureType in E-invoice - ", e);
+		}
+		return failureType;
+	}
+	/* END changes for E-Invoice functionality - GEMFMT-2667 */
 }
