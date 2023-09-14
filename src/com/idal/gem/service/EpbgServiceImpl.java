@@ -3511,13 +3511,13 @@ public class EpbgServiceImpl implements IEpbgService {
 			String lAckNumber = "";
 			String lAckDate = "";
 			String lQrCode = "";
-			String lIsEinvoiceApplicable = "N";
+			String lIsEinvoiceApplicable = "false";
 
 			JSONObject invoiceTemplateJson = new JSONObject();
 			if (pMhResonse != null ) {
 				if (StringUtils.isNotBlank(pMhResonse.optString("Irn"))) {
 					lIrnNumber = pMhResonse.optString("Irn");
-					lIsEinvoiceApplicable = "Y";
+					lIsEinvoiceApplicable = "true";
 				}
 				if (StringUtils.isNotBlank(pMhResonse.optString("AckNo"))) {
 					lAckNumber = pMhResonse.optString("AckNo");
@@ -3565,9 +3565,9 @@ public class EpbgServiceImpl implements IEpbgService {
 			String year = String.valueOf(calendar.get(Calendar.YEAR));
 			String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
 			String day = String.valueOf(calendar.get(Calendar.DATE));
-			String lInvoiceTemplatePath = ConfigReader.getProperty(LiteralConstants.EINVOICE_TEMPLATE_PATH);
-			String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_EINVOICE_STORAGE_PATH);//D:/PDF_FILE/fulfilmentapi/invoice/
-			String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);//D:/PDF_FILE/
+			String lInvoiceTemplatePath = "D:/PDF_FILE/fulfilmentapi/invoice/template/EinvoiceTemplate.html";//ConfigReader.getProperty(LiteralConstants.EINVOICE_TEMPLATE_PATH);
+			String lPdfstorepath = "/invoice/";//D:/PDF_FILE/fulfilmentapi/invoice/
+			String basePath = "D:/PDF_FILE/fulfilmentapi/";//ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);//D:/PDF_FILE/
 			String lInvoiceStoragePath = basePath+year+lPdfstorepath;				
 				lInvoiceStoragePath = lInvoiceStoragePath + year + File.separator + month + File.separator + day
 						+ File.separator; 
