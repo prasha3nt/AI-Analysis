@@ -3390,8 +3390,8 @@ public class EpbgServiceImpl implements IEpbgService {
 				Date lDateCreationDate = lParser.parse(lCreationDate.toString());
 				SimpleDateFormat lFormatter = new SimpleDateFormat("dd/MM/yyyy");
 				String lCreationFormattedDate = lFormatter.format(lDateCreationDate);
-				lDocDetails.put("No", lCreationFormattedDate);
-				lDocDetails.put("Dt", lCreationDate);
+				lDocDetails.put("No", lGemReceiptNumber);
+				lDocDetails.put("Dt", lCreationFormattedDate);
 
 				lGstinInfo.put("ItemList", eInvoiceItemArray);
 				lGstinInfo.put("ValDtls", lValueDetails);
