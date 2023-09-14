@@ -6219,17 +6219,20 @@ public class OrderServiceImpl implements IOrderService {
 				lIRevenueService.insertTransactionEinvoiceData(pOrder,lmDataAccessObject);
 			}
 			//GEMFMT-2746 starts
-			if(JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals(WfActionConstants.paymentSuccessful)) && pOrder.isNewEinvoice()) {
+			if (pOrder.isNewEinvoice()) {
 				String lQueryToUpdate = QueryHelper.getQueryByName("update_einvoice_reference_paymentid");
 				List<Object> updateQueryParams = new ArrayList<>();
 				updateQueryParams.add(pOrder.getPaymentId());
 				updateQueryParams.add(pOrder.getNumber());
-				
+
 				int lQueryStatus = lmDataAccessObject.executeUpdate(lQueryToUpdate, updateQueryParams);
 				if (lQueryStatus != 1)
 					throw new SystemException("1000", "Unable to update einvoice refernce paymentid");
-				GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
-				generatePaymentReceipt.execute(pOrder);
+				if (JSONUtility.isSuccessResponse(lResponse)
+						&& pOrder.getWfAction().equals(WfActionConstants.paymentSuccessful)) {
+					GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
+					generatePaymentReceipt.execute(pOrder);
+				}
 			}
 			//GEMFMT-2746 ends
 		} catch (Exception e) {
