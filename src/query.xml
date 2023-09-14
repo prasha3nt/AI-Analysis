@@ -77,6 +77,7 @@
 	]]>
 	</query>
 	
+	<!-- GEMFMT-1787 -->
 	<query name="insert_shipmentItem_for_shipmentDispatch">
 	<![CDATA[
 		INSERT INTO `shipmentitem`(`order_item_id`,`shipment_number`,`HSNCode`,`CGST`,`SGST`,`b_sgst`,`b_igst`,`b_utgst`,`totalGST`,`CESS`,`frieghtValue`,`frieghtCurrency`,`unitPriceValue`,`unitPriceCurrency`,`itemUnit`,`totalValue`,`totalCurrency`,`quantity`,`dispatchedQty`,`receivedQty`,`acceptedQty`,`rejectedQty`,`remarks`,`expected_delivery_date`, `offering_type`, freight_intensive,freight_CGST,freight_SGST_UGST_IGST,freight_sgst,freight_igst,freight_utgst,freight_CESS,freight_GST,total_freight_value,delivery_slot_id,additional_details,uber) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
@@ -166,7 +167,6 @@
 		SELECT itemId,shipmentId,HSNCode,CGST,SGST,totalGST,CESS,frieght,unitPriceValue,unitPriceCurrency,itemUnit,totalValue,totalCurrency,dispatchedQty,receivedQty,acceptedQty,rejectedQty,remarks FROM shipmentItem where shipmentId = ?;
 	]]>
 	</query>
-	
 	<query name="updateShipment">
 	<![CDATA[
 		UPDATE `shipment` SET `parentShipmentNumber` = ?,`gemInvoiceNo` = ?,`sellerInvoiceNo` = ?,`invoiceDate` = ?,`dispatchMode` = ?,`tracking_code` = ?,`tracking_url` = ?,`receivedDateTime` = ?,
@@ -183,7 +183,7 @@
 		UPDATE `order` set confirmed_at = ?,status = ?,email = ?,maxDeliveryDate = ?,purchaseMessages = ?,phoneNumber = ?,promotionAmountValue = ?,promotionAmountCurrency = ?,siteStatus = ?,isSubscriptionPaymentPurchase = ?,instructions = ?,totalValue = ?,totalCurrency = ?,minDeliveryDate = ?,deliveryDate = ?,paymentMethodsUsed = ?,shippingChargeValue = ?,shippingChargeCurrency = ?,totalQuantity = ?,buying_mode = ?,comments = ?,demandId = ?,demandNo = ?,demandCreatedAt=?,ddoId = ?,ddoCode = ?,purchaseId = ?,payAuthorityId = ?,paymentFlag = ?,extensionDate = ?,rejectedDate = ?,rejectedReason = ?,wfStage = ?,wfStatus = ?,wfAction = ?,stageCaption = ?,statusCaption = ?,project = ?,createOn = ?,lastUpdatedOn = ?,makerId = ?,checkerId = ?, acceptanceDate = ?, payment_id = ?, payment_transaction_charges = ?, cancellation_request_by_buyer_date = ?, is_bid_epbg_enable = ?, amended_purchase_number = ?, original_contract_url = ?,new_contract_end_date = ?,end_date = ?,additional_details=?,Reason=?,cancellation_acceptance_date=? WHERE contract_number = ?;
 	]]>
 	</query>
-	
+	<!-- GEMFMT-1787 -->
 	<query name="updateShipmentItems">
 	<![CDATA[
 		UPDATE `shipmentItem` SET `HSNCode` = ?,`CGST` = ?,`SGST` = ?,`totalGST` = ?,`CESS` = ?,`unitPriceValue` = ?,`unitPriceCurrency` = ?,`itemUnit` = ?,`totalValue` = ?,`totalCurrency` = ?,`quantity` = ?,`dispatchedQty` = ?,`receivedQty` = ?,`acceptedQty` = ?,`rejectedQty` = ?,`remarks` = ?,`reason` = ?,inspected_by=?,inspection_cert_no=?,date_of_inspection=?,agency_name=?,expected_delivery_date=?, freight_CGST=?,freight_SGST_UGST_IGST=?,freight_CESS=?,freight_GST=?,`frieghtValue` = ?,`frieghtCurrency` = ?,total_freight_value = ?, service_accepted_data = ?, additional_details = ? , uber = ? WHERE `order_item_id`  = ? AND `shipment_number` = ?;
@@ -454,6 +454,7 @@
 		update shipmentnotification set `url` = ?, `input` = ?, output = ?, `status` = ? where shipment_number = ? and `action` = ?
 	]]>
 	</query>
+	<!-- GEMPST-445 -->>
 	<query name="select_sellerinvoicecount_by_unique_for_finencial_year">
 	<![CDATA[
 		SELECT shipment_number FROM seller s JOIN shipment sh ON s.contract_number = sh.contract_number WHERE s.organization_id = ? AND sh.sellerInvoiceNo = ? AND sh.invoiceDate >= ? AND sh.invoiceDate <= ? AND sh.parentShipmentNumber <> - 1 AND CASE
@@ -1058,4 +1059,26 @@
 		select billing_cycle_id, url, input , action from service_invoice_notification  where billing_cycle_id = ? and `is_esign_done` = ? 
 	]]>
 	</query>
+	<!-- START changes for E-Invoice functionality - GEMFMT-2667 -->
+	<query name="select_duplicate_irn_einvoice">
+	<![CDATA[
+		SELECT `PAYMENT_ID`, `STATUS`, `EINVOICE_RESPONSE_DATA`, `CONTRACT_NUMBER`, `CHALLAN_NUMBER`, `OEM_SUBSCRIPTION_ID` AS OEM_SUBSCRIPTION_DETAILS_ID FROM transaction_einvoice where `STATUS` in (?, ?, ?) LIMIT ?
+	]]>
+	</query>
+	<query name="update_duplicate_irn_einvoice_transaction_success">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET EINVOICE_RESPONSE_DATA = ?,`EINVOICE_STATUS` = ?,`ACK_NO`= ?,`ACK_DATE` = ?,`IRN_NO`= ?,`SIGNED_QR_CODE` = ?, STATUS = ? WHERE `PAYMENT_ID` = ?
+	]]>
+	</query>
+	<query name="update_duplicate_irn_einvoice_transaction_failure">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET EINVOICE_RESPONSE_DATA = ?, STATUS = ? WHERE `PAYMENT_ID` = ?
+	]]>
+	</query>
+	<query name="select_order_payment_details_einvoice_irn">
+	<![CDATA[
+		select PAYMENT_ID, is_amc_applicable, is_tc_applicable from order_payment_transaction where PAYMENT_ID = ?;
+	]]>
+	</query>
+	 <!-- END changes for E-Invoice functionality - GEMFMT-2667 -->
 </queries>

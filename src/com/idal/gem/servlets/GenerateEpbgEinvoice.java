@@ -25,13 +25,17 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.entities.ChallanMaster;
 import com.idal.gem.events.GenerateEpbgPaymentReceipt;
+import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IEpbgService;
 import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.service.EpbgServiceImpl;
 import com.idal.gem.service.UtilityWsImpl;
 import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
@@ -47,7 +51,7 @@ import com.polaris.tools.LMDataAccessObject;
 public class GenerateEpbgEinvoice extends HttpServlet {
 
 	private static final long serialVersionUID = -1L;
-	private static final Logger logger = LogManager.getLogger(GenerateEpbgEinvoice.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(GenerateEpbgEinvoice.class.getName());
 
 	/**
 	 * @see HttpServlet#HttpServlet()
@@ -86,7 +90,7 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 							lPercentageQuery.append(" WHERE e.STATUS = ? AND e.challan_number IS NOT NULL LIMIT 100 ");
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<String>();
-			lQueryParam.add("NEW");
+			lQueryParam.add(WorkflowConstants.NEW);
 			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lPercentageQuery.toString(),
 					lQueryParam);
 			if (lDataList != null && !lDataList.isEmpty()) {
@@ -95,7 +99,7 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 					String InterfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
 					String gemGstin = ConfigReader.getProperty("MH_GSTIN");
 					String invoiveTransactionDetails = ConfigReader.getProperty("invoice_transaction_details");
-					String lStrSellerAddress = lDataList.get(i).get("seller_address").toString();
+					String lStrSellerAddress = lDataList.get(i).get(LiteralConstants.SELLER_ADDRESS).toString();
 					String lPaymentId = lDataList.get(i).get("payment_id").toString();
 					JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
 					JSONObject lBuyerDetails = new JSONObject();
@@ -149,10 +153,10 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 					
 					String lChallanNumber = lDataList.get(i).get("challan_number").toString();
 					//item details
-					BigDecimal lTransactionCharge = new BigDecimal(lDataList.get(i).get("amount_without_tax").toString());
-					BigDecimal lCGST = new BigDecimal(lDataList.get(i).get("cgst").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					BigDecimal lSGST = new BigDecimal(lDataList.get(i).get("sgst").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					BigDecimal lIGST = new BigDecimal(lDataList.get(i).get("igst").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					BigDecimal lTransactionCharge = new BigDecimal(lDataList.get(i).get(LiteralConstants.AMOUNT_WITHOUT_TAX).toString());
+					BigDecimal lCGST = new BigDecimal(lDataList.get(i).get(LiteralConstants.CGST).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					BigDecimal lSGST = new BigDecimal(lDataList.get(i).get(LiteralConstants.SGST).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					BigDecimal lIGST = new BigDecimal(lDataList.get(i).get(LiteralConstants.IGST).toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					ArrayList<JSONObject> eInvoiceItemArray = new ArrayList<JSONObject>();
 					BigDecimal totalCharges = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST);
 					JSONObject eInvoiceItemJson = new JSONObject();
@@ -177,8 +181,8 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 					lValueDetails.put("IgstVal",lIGST);
 					lValueDetails.put("TotInvVal", totalCharges);
 
-					String lTransactionDate = lDataList.get(i).get("transaction_date").toString();
-					String lGemReceiptNumber = lDataList.get(i).get("invoice_number").toString();
+					String lTransactionDate = lDataList.get(i).get(LiteralConstants.TRANSACTION_DATE).toString();
+					String lGemReceiptNumber = lDataList.get(i).get(LiteralConstants.INVOICE_NUMBER).toString();
 					JSONObject lDocDetails = new JSONObject();
 					lDocDetails.put("Typ", "INV");
 					lDocDetails.put("No", lGemReceiptNumber);
@@ -214,29 +218,23 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 						  String lStatus = responseJson.getString("Status");
 						  String lSignedQRCode = responseJson.getString("SignedQRCode");
 						  int result  =  this.updateEinvoiceTransactionSuccess(lIrn, lAckNo, lAckDt, lStatus, lSignedQRCode, lPaymentId, lMhInvoiceObject, responseJson);
-						  if(result != 0)
-						  {
-							  GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
-								logger.debug("Challan Number :: ", lChallanNumber);
-								IEpbgService lEpbgService = new EpbgServiceImpl();
-								ChallanMaster lChallanmaster = lEpbgService.getChallan(lChallanNumber);							
-								lChallanmaster.setWfAction("paymentSuccessful");
-								generatePaymentReceipt.execute(lChallanmaster);
+						  if(result != 0) {
+							  this.generateEPBGEInvoice(lChallanNumber);
 						  }						  
 					  }
 					  else {
 						  /* START changes for E-Invoice functionality - GEMFMT-2264 */
-						  this.generateInvoice(lMhInvoiceObject, responseJson, lPaymentId, lChallanNumber, "Failure");
+						  this.generateInvoice(lMhInvoiceObject, responseJson, lPaymentId, lChallanNumber, GenerateEinvoiceHelper.irnFailureType(responseJson, LiteralConstants.EPBG)); /* Changes for E-Invoice functionality - GEMFMT-2667 */
 						  /* END changes for E-Invoice functionality - GEMFMT-2264 */
 					  }
 					}										
 				}catch (Exception ex) {
-					logger.fatal("Error while verifying E-invoice - ",ex);
+					LOGGER.fatal("Error while verifying E-invoice - ",ex);
 				 } 
 			  }
 			}
 		} catch (Exception ex) {
-			logger.fatal("Error while verifying E-invoice - ",ex);
+			LOGGER.fatal("Error while verifying E-invoice - ",ex);
 		}
 	}
 	
@@ -282,14 +280,20 @@ public class GenerateEpbgEinvoice extends HttpServlet {
 	 */
 	private void generateInvoice(JSONObject pMhInvoiceObject, JSONObject pResponseJson, String pPaymentId, String pChallanNumber, String pStatus) throws Exception {
 		int result  = this.updateEinvoiceTransactionFailure(pMhInvoiceObject, pResponseJson, pPaymentId, pStatus);
-		if(result != 0) {
-			GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
-			logger.debug("Challan Number :: ", pChallanNumber);
-			IEpbgService lEpbgService = new EpbgServiceImpl();
-			ChallanMaster lChallanmaster = lEpbgService.getChallan(pChallanNumber);							
-			lChallanmaster.setWfAction("paymentSuccessful");
-			generatePaymentReceipt.execute(lChallanmaster);
+		if(result != 0 && (pStatus.equals(WorkflowConstants.SUCCESS_GSTIN_NA) || pStatus.equals(LiteralConstants.FAILURE))) {
+			this.generateEPBGEInvoice(pChallanNumber);
 		}	
 	}
 	/* END changes for E-Invoice functionality - GEMFMT-2264 */
+	
+	/* START changes for E-Invoice functionality - GEMFMT-2667 */
+	protected void generateEPBGEInvoice(String pChallanNumber) throws SystemException {
+		GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
+		LoggerUtility.printDebugLog(LOGGER, "GenerateEpbgEinvoice : generateInvoice : Challan Number : %s", pChallanNumber);
+		IEpbgService lEpbgService = new EpbgServiceImpl();
+		ChallanMaster lChallanmaster = lEpbgService.getChallan(pChallanNumber);							
+		lChallanmaster.setWfAction(WfActionConstants.paymentSuccessful);
+		generatePaymentReceipt.execute(lChallanmaster);
+	}
+	/* END changes for E-Invoice functionality - GEMFMT-2667 */
 }

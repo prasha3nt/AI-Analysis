@@ -2053,11 +2053,25 @@ CREATE TABLE IF NOT EXISTS `esign_pdf_validation_history` (
 ----------------------------GEMFMT-2204---------------------------------- 
 INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('DIGITAL_SIGN_REDIRECTION_URL', 'http://100.65.232.218:8280/GEMWS/rest/esignws/digitalSignRedirection/response/initiator=manual&transactionId=', 'Y', 'Y');
 -------------------------------------------------------------------------
+----------------------------GEMFMT-1787----------------------------------
+ALTER TABLE shipmentitem 
+ADD COLUMN uber TEXT NULL DEFAULT NULL;
+----------------------------GEMFMT-1787----------------------------------
 
 ----------------------------GEMOMSUP-6104----------------------------------
 ALTER TABLE `invoice_details_state_list` 
 ADD COLUMN `registration_state_name` VARCHAR(100) AFTER `state_name`;
 ----------------------------GEMOMSUP-6104----------------------------------
-ALTER TABLE shipmentitem 
-ADD COLUMN uber TEXT NULL DEFAULT NULL;
-----------------------------GEMFMT-1787----------------------------------
+
+----------------------------GEMFMT-2118----------------------------------
+INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('TDS_ALERT_CUTOFF', '45', 'Y', 'Y');
+INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('TDS_SUSPENSION_CUTOFF', '60', 'Y', 'Y');
+----------------------------GEMFMT-2118----------------------------------
+
+----------------------------GEMOMSUP-6488----------------------------------
+INSERT INTO `invoice_details_state_list` (`state_code`, `state_name`, `registration_state_name`, `alphabetical_code`) VALUES ('26', 'Dadra and Nagar Haveli and Daman and Diu', 'Dadra & Nagar Haveli & Daman & Diu', 'DNDD');
+----------------------------GEMOMSUP-6488----------------------------------
+
+----------------------------GEMFMT-2667----------------------------------
+INSERT INTO `configproperties` (`key`, `value`, `isCached`, `isActive`) VALUES ('DUPLICATE_IRN_RECORDS_SELECT_LIMIT', '100', 'Y', 'Y');
+----------------------------GEMFMT-2667----------------------------------
