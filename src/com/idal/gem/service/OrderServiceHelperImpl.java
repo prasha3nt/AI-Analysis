@@ -1860,11 +1860,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lBuyerDetails.put("TrdNm", lOrder.getSeller().getOrganizationName());
 			if (!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin)) {
 				lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
+				lTransactionChargeDetails.put("stateCode", buyetGstin.substring(0, 2));
 			} else {
 				lIsBuyerGstinMissing = true;
 				lBuyerDetails.put("Pos", buyetGstin);
+				lTransactionChargeDetails.put("stateCode", buyetGstin);
 			}
-			
+			lTransactionChargeDetails.put("state", lState);
 			GenerateEinvoiceHelper.buyerAddressMapper(lSellerAddress, lBuyerDetails);
 			
 			String pinCode = lSellerAddress.optString("pinCode", " ");
@@ -2163,13 +2165,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String lAckNumber = "";
 			String lAckDate = "";
 			String lQrCode = "";
-			String lIsEinvoiceApplicable = "N";
+			String lIsEinvoiceApplicable = "false";
 
 			JSONObject invoiceTemplateJson = new JSONObject();
 			if (pMhResonse != null ) {
 				if (StringUtils.isNotBlank(pMhResonse.optString("Irn"))) {
 					lIrnNumber = pMhResonse.optString("Irn");
-					lIsEinvoiceApplicable = "Y";
+					lIsEinvoiceApplicable = "true";
 				}
 				if (StringUtils.isNotBlank(pMhResonse.optString("AckNo"))) {
 					lAckNumber = pMhResonse.optString("AckNo");
@@ -2346,6 +2348,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 			String lInvoiceFormattedDate = lFormatter.format(lInvoiceDate);
 			
+			String lDecodingPanNumber = EncryptionUtility.doBase64Decode(AESUtility.doDecrypt(pOrder.getPanNumber()
+					,ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY)));
+			
 			invoiceTemplateJson.put("isNewPaymentStructure", lIsNewPaymentStructure);
 			invoiceTemplateJson.put("isTcApplicable", lIsTcApplicable);
 			invoiceTemplateJson.put("isAmcApplicable", lIsAmcApplicable);
@@ -2380,6 +2385,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			invoiceTemplateJson.put("grandTotal", lGrandTotal);
 			invoiceTemplateJson.put("is_oem_invoice", Boolean.FALSE.toString());
 			invoiceTemplateJson.put("tan_number", lTanNumber);
+			invoiceTemplateJson.put("pan_number",lDecodingPanNumber);
+			invoiceTemplateJson.put("state_code",pTransactionChargesDetails.getString("stateCode"));
+			invoiceTemplateJson.put("state",pTransactionChargesDetails.getString("state"));
 			LoggerUtility.printDebugLog(LOGGER, "invoiceTemplateJson : %s", invoiceTemplateJson);
 			Map<String, Object> rootMap = new HashMap<>();
 			rootMap.put("invoiceTemplate", invoiceTemplateJson);
