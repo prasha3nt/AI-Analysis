@@ -139,7 +139,10 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 									lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
 						}
 					} else {
-						invoiceTemplateJson.put("mode_of_payment", lResultRow.get("PAYMENT_GATEWAY_NAME").toString());
+						invoiceTemplateJson.put("mode_of_payment",
+								lResultRow.get("PAYMENT_GATEWAY_NAME") != null
+										? lResultRow.get("PAYMENT_GATEWAY_NAME").toString()
+										: "");
 						invoiceTemplateJson.put("einvoice_number", lResultRow.get("EINVOICE_NUMBER").toString());
 						invoiceTemplateJson.put("einvoice_date", lResultRow.get("CREATION_DATE").toString());
 					}

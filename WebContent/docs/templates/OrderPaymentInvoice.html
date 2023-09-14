@@ -32,10 +32,15 @@
 						<img src=${invoiceTemplate.akamLogoPath} alt="Azadi Ka Amrit Mahotsav" align = "right"/>
 					</td>
 					<td class="max" style="font-family:Calibri;text-align:right;font-size:18px;color:#000000;" colspan="10">
+					<#if invoiceTemplate.isNewEinvoice?? && invoiceTemplate.isNewEinvoice != "" && invoiceTemplate.isNewEinvoice == "true">
 						Payment Receipt
+					<#else>
+						Tax Invoice
+					</#if>
 					</td>
 					
 				</tr>
+				<#if invoiceTemplate.isNewEinvoice?? && invoiceTemplate.isNewEinvoice != "" && invoiceTemplate.isNewEinvoice == "true">
 				<tr style="height:20px;">		
 					<td class="max" style="text-align:left;" colspan="10">
 						Receipt Number: ${invoiceTemplate.invoiceNumber}
@@ -53,6 +58,19 @@
 						Mode of Payment : ${invoiceTemplate.mode_of_payment}
 					</td>
 				</tr>
+				<#else>
+				<tr style="height:20px;">		
+					<td class="max" style="text-align:right;" colspan="10">
+						Invoice Number: ${invoiceTemplate.invoiceNumber}
+					</td>
+				</tr>
+				<tr style="height:20px;">
+					<td class="max"  colspan="6" ></td>		
+					<td class="max" style="text-align:right;" colspan="10">
+						Invoice Date : ${invoiceTemplate.invoiceDate}
+					</td>
+				</tr>
+				</#if>
 				<tr style="height:20px;">
 					<td class="max"  colspan="6" rowspan="4">
 						GOVERNMENT EMARKETPLACE			
@@ -79,9 +97,19 @@
 						  </#if>
 					   </td>		
 					<#else>
+						<#if invoiceTemplate.isEinvoiceApplicable?? && invoiceTemplate.isEinvoiceApplicable != "" && invoiceTemplate.isEinvoiceApplicable == "Y">
+						<td class="max"  colspan="10" rowspan="4">
+						 IRN: ${invoiceTemplate.irnNo}
+						 <br />
+						 ACK No: ${invoiceTemplate.ackNo}
+						  <br />
+						  ACK Date: ${invoiceTemplate.ackDate}
+					   </td>		
+						<#else>
 						<td class="max"  colspan="10" rowspan="4">
 						&nbsp;
 					   </td>
+					</#if>
 					</#if>
 
 				</tr>
@@ -390,6 +418,11 @@
 				<tr style="height:20px;border:1px solid transparent !important;">
 					<td class="max"  colspan="16">
 						<b>THIS IS SYSTEM GENERATED INVOICE AND DOES NOT REQUIRE SIGNATURES</b>
+					</td>
+				</tr>
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						<b>TDS under Income Tax Act deducted by recipient of services as above, needs to be deposited in Government's A/c corresponding to GeM's PAN i.e. AAGCG8384A with in the stipulated timelines as per Income Tax Act, 1961</b>
 					</td>
 				</tr>
 			</tbody>
