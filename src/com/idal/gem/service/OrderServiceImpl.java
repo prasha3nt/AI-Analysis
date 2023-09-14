@@ -2052,22 +2052,22 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setSeller(lSeller);
 
 					Buyer lBuyer = new Buyer();
-					/*
-					 * if (!StringUtils.isEmpty(lResultSet.getString("buyer_arx_user_id"))) {
-					 * lBuyer.setArxUserId(EncryptionUtility.doBase64Encode(
-					 * AESUtility.doEncrypt((lResultSet.getString("buyer_arx_user_id")),
-					 * lFmtSecretKey))); }
-					 */
+
+					if (!StringUtils.isEmpty(lResultSet.getString("buyer_arx_user_id"))) {
+						lBuyer.setArxUserId(EncryptionUtility.doBase64Encode(
+								AESUtility.doEncrypt((lResultSet.getString("buyer_arx_user_id")), lFmtSecretKey)));
+					}
+
 					lBuyer.setArxUserId(lResultSet.getString("buyer_arx_user_id"));
 					lBuyer.setPostId(lResultSet.getString("buyer_post_id"));
 					lBuyer.setName(lResultSet.getString("buyer_name"));
 					lBuyer.setNickName(lResultSet.getString("buyer_nickName"));
-					/*
-					 * if (!StringUtils.isEmpty(lResultSet.getString("buyer_phone_number"))) {
-					 * lBuyer.setMobile(EncryptionUtility.doBase64Encode(
-					 * AESUtility.doEncrypt((lResultSet.getString("buyer_phone_number")),
-					 * lFmtSecretKey))); }
-					 */
+
+					if (!StringUtils.isEmpty(lResultSet.getString("buyer_phone_number"))) {
+						lBuyer.setMobile(EncryptionUtility.doBase64Encode(
+								AESUtility.doEncrypt((lResultSet.getString("buyer_phone_number")), lFmtSecretKey)));
+					}
+
 					lBuyer.setMobile(lResultSet.getString("buyer_phone_number"));
 					lBuyer.setZip(lResultSet.getString("buyer_zip"));
 					lBuyer.setEmail(lResultSet.getString("buyer_email"));
@@ -3209,22 +3209,22 @@ public class OrderServiceImpl implements IOrderService {
 
 					Buyer lBuyer = new Buyer();
 					lBuyer.setBuyerParentId(lResultSet.getString("buyer_parent_id"));
-					/*
-					 * if (!StringUtils.isEmpty(lResultSet.getString("buyer_arx_user_id"))) {
-					 * lBuyer.setArxUserId(EncryptionUtility.doBase64Encode(
-					 * AESUtility.doEncrypt((lResultSet.getString("buyer_arx_user_id")),
-					 * lFmtSecretKey))); }
-					 */
+					
+					if (!StringUtils.isEmpty(lResultSet.getString("buyer_arx_user_id"))) {
+						lBuyer.setArxUserId(EncryptionUtility.doBase64Encode(
+								AESUtility.doEncrypt((lResultSet.getString("buyer_arx_user_id")), lFmtSecretKey)));
+					}
+
 					lBuyer.setArxUserId(lResultSet.getString("buyer_arx_user_id"));
 					lBuyer.setPostId(lResultSet.getString("buyer_post_id"));
 					lBuyer.setName(lResultSet.getString("buyer_name"));
 					lBuyer.setNickName(lResultSet.getString("buyer_nickName"));
-					/*
-					 * if (!StringUtils.isEmpty(lResultSet.getString("buyer_phone_number"))) {
-					 * lBuyer.setMobile(EncryptionUtility.doBase64Encode(
-					 * AESUtility.doEncrypt((lResultSet.getString("buyer_phone_number")),
-					 * lFmtSecretKey))); }
-					 */
+
+					if (!StringUtils.isEmpty(lResultSet.getString("buyer_phone_number"))) {
+						lBuyer.setMobile(EncryptionUtility.doBase64Encode(
+								AESUtility.doEncrypt((lResultSet.getString("buyer_phone_number")), lFmtSecretKey)));
+					}
+
 					lBuyer.setMobile(lResultSet.getString("buyer_phone_number"));
 					lBuyer.setZip(lResultSet.getString("buyer_zip"));
 					lBuyer.setEmail(lResultSet.getString("buyer_email"));
