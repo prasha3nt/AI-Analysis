@@ -2587,7 +2587,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 							"Error while processing payment. Kindly try again.");
 				}
-				
+
 				ChallanMaster lChallanMaster = this.fetchChallanFromDB(lChallanNumber);
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
 					IOrderService lOrderService = new OrderServiceImpl();
@@ -2595,18 +2595,20 @@ public class EpbgServiceImpl implements IEpbgService {
 					Calendar now = Calendar.getInstance();
 					int year = now.get(Calendar.YEAR);
 					String yearInString = String.valueOf(year);
-					if(lChallanMaster.getIsEinvoiceGenerated().equalsIgnoreCase("Y")) {
-						final String lSelectOrderQuery = QueryHelper.getQueryByName("select_address_transaction_einvoice_epbg");
+					if (lChallanMaster.getIsEinvoiceGenerated().equalsIgnoreCase("Y")) {
+						final String lSelectOrderQuery = QueryHelper
+								.getQueryByName("select_address_transaction_einvoice_epbg");
 						final List<String> lInputParam = new ArrayList<>();
 						lInputParam.add(lChallanNumber);
 						final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-						final List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
-						
+						final List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject
+								.fetchValues(lSelectOrderQuery, lInputParam);
+
 						if (lSelectQueryResult != null) {
-							lGemReceiptNumber=lSelectQueryResult.get(0).get("invoice_number").toString();
-						} 
-					}else
-					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+							lGemReceiptNumber = lSelectQueryResult.get(0).get("invoice_number").toString();
+						}
+					} else
+						lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
 				}
 
 				String lUpdatePaymentQuery = "update ot_payment_transaction set bank_transaction_id = ?, payment_gateway_name = ?, transaction_date = ?, response_data = ?, TRANSACTION_STATUS = ?, invoice_number = ? where payment_id = ?";
@@ -2624,17 +2626,20 @@ public class EpbgServiceImpl implements IEpbgService {
 					throw new SystemException("1000", "Unable to update payment transaction");
 
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-					
+
 					lChallanMaster.setWfAction(WfActionConstants.paymentSuccessful);
 					lChallanMaster.setPaymentId(lBillNumber);
 					lChallanMaster.setTransactionCharge(new BigDecimal(lAmountPaid));
 					lChallanMaster.setChallanStatus(WorkflowConstants.GEM_CHALLAN_STATUS_CHALLAN_PAID);
 					this.updateChallanPaymentStatusByChallan(lChallanMaster);
-					//this.insertChallanEinvoiceData(lChallanMaster);
-					GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
-					generatePaymentReceipt.execute(lChallanMaster);
+					// this.insertChallanEinvoiceData(lChallanMaster);
+					if (lChallanMaster.getIsEinvoiceGenerated().equalsIgnoreCase("Y")) {
+						GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
+						generatePaymentReceipt.execute(lChallanMaster);
+					}
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				} else if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.PENDING) || lPaymentStatus.equalsIgnoreCase("Awaited")) {
+				} else if (lPaymentStatus.equalsIgnoreCase(LiteralConstants.PENDING)
+						|| lPaymentStatus.equalsIgnoreCase("Awaited")) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "PENDING");
 				} else if (lPaymentStatus.equalsIgnoreCase("Failure") || lPaymentStatus.equalsIgnoreCase("Aborted")
 						|| lPaymentStatus.equalsIgnoreCase("Cancelled") || lPaymentStatus.equalsIgnoreCase("Invalid")
