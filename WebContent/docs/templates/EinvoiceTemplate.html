@@ -122,10 +122,10 @@
 					</td>
 					<td class="max"  style="vertical-align: top;" colspan="10" rowspan="3">
 					<#if invoiceTemplate.state_code?? && invoiceTemplate.state_code!="">
-					Place Of Supply: ${invoiceTemplate.state_code} 
+					Place of Supply: ${invoiceTemplate.state_code},
 					</#if>
 					<#if invoiceTemplate.state?? && invoiceTemplate.state!="">
-					&nbsp; ${invoiceTemplate.state}
+					${invoiceTemplate.state}
 					</#if>
 					<br />
 					Whether the Tax is payable on RCM: No
@@ -364,11 +364,11 @@
 				</tr>
 				<tr style="height:20px;border:1px solid transparent !important;">
 					<td class="max"  colspan="16">
-						<b>Note: TDS under Income Tax Act deducted by recipient of service as above needs to be deposited on government's account corresponding to GeM's PAN ${invoiceTemplate.pan_number} within the stipulated timelines as per Income Tax Act, 1961.</b>
+						<b>Note:</b> TDS under Income Tax Act deducted by recipient of service as above needs to be deposited on government's account corresponding to GeM's PAN i.e. AAGCG8384A within the stipulated timelines as per Income Tax Act, 1961.
 					</td>
 				</tr>
 				<tr style="height:20px;border:1px solid transparent !important;">
-					<td class="max"  colspan="16">
+					<td class="max"  colspan="16" style="text-align: right;">
 						<b>FOR GOVERNMENT E-MARKETPLACE <br />AUTHORISED SIGNATORY</b>
 					</td>
 				</tr>
