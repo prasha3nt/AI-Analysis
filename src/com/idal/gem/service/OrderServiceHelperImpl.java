@@ -1867,6 +1867,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lTransactionChargeDetails.put("stateCode", buyetGstin);
 			}
 			lTransactionChargeDetails.put("state", lState);
+			lTransactionChargeDetails.put("tanNumber", lTanNumber);
 			GenerateEinvoiceHelper.buyerAddressMapper(lSellerAddress, lBuyerDetails);
 			
 			String pinCode = lSellerAddress.optString("pinCode", " ");
