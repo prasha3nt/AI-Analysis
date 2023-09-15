@@ -119,11 +119,6 @@
 						&nbsp;
 					</td>
 				</tr>
-				<tr style="height:20px;">
-					<td class="max"  colspan="16">
-						Received a sum of Rs.${invoiceTemplate.totalAmount}  from ${invoiceTemplate.billingAddress.name} online through Payment gateway
-					</td>
-				</tr>
 				<tr style="height:41px;">
 					<td class="max"  colspan="16" rowspan="3">
 						<#assign addr=invoiceTemplate.billingAddress?eval>
@@ -363,7 +358,7 @@
 				<tr style="height:20px;">
 				<#assign colSpanValue = 13>
 					<td class="max" colspan=${colSpanValue}>
-						<b>TDS under Income Tax Act, to be deducted by buyer & deposited in Favour of GeM @2%</b>
+						<b>TDS under Income Tax Act deducted by recipient of service & deposited in Favour of GeM @2%</b>
 					</td>
 					<td class="max">
 						<b>${invoiceTemplate.tdsAmount}</b>

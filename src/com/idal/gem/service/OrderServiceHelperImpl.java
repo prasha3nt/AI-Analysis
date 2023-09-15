@@ -2344,8 +2344,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				billingAddress.put("gstin", lJsonSellerAddress.optString("gstin", "-"));
 				billingAddress.put("name", pOrder.getSeller().getOrganizationName());
 			}
-			SimpleDateFormat lParser = new SimpleDateFormat("EEE MMM d HH:mm:ss zzz yyyy");
-			Date lInvoiceDate = lParser.parse(pCreationDate.toString());
+			SimpleDateFormat lParser = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
+			Date lInvoiceDate = lParser.parse(pOrder.getCreateOn().toString());
 			SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 			String lInvoiceFormattedDate = lFormatter.format(lInvoiceDate);
 			
