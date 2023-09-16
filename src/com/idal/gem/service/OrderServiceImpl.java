@@ -9400,16 +9400,17 @@ public class OrderServiceImpl implements IOrderService {
 			
 			LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 			
-			 if ((lIsSellerRevokedFlag || StringUtils.isNotBlank(lcancellation_reason)) && StringUtils.isNotBlank(lContract_number)) {
+			if ((lIsSellerRevokedFlag || StringUtils.isNotBlank(lcancellation_reason))
+					&& StringUtils.isNotBlank(lContract_number)) {
 				Order lDbOrder = getOrder(lContract_number);
 				if (lDbOrder == null) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order not found invalid order number");
 				} else {
-					JSONObject lMHRequest=new JSONObject();
-					JSONObject lJsonRequest =new JSONObject();
+					JSONObject lMHRequest = new JSONObject();
+					JSONObject lJsonRequest = new JSONObject();
 					long timestamp = System.currentTimeMillis();
-					
+
 					lMHRequest.put(LiteralConstants.MH_INTERFACE_NAME, LiteralConstants.MH_INTERFACE_VALUE);
 					lMHRequest.put(LiteralConstants.AUTH_TOKEN, lAuthToken);
 					lJsonRequest.put(LiteralConstants.CONTRACT_NUMBER, lContract_number);
@@ -9417,46 +9418,53 @@ public class OrderServiceImpl implements IOrderService {
 					lJsonRequest.put(LiteralConstants.INCIDENT_ID, lIncident_id);
 					lJsonRequest.put(LiteralConstants.IS_SELLER_REVOKED_BEFORE_BUYER_ACTION, lIsSellerRevokedFlag);
 					lMHRequest.put(LiteralConstants.PAYLOAD.toLowerCase(), lJsonRequest);
-					
+
 					String lInsertPartialOrderTracking = QueryHelper.getQueryByName("insert_partial_order_tracking");
 					String lUpdatePartialOrderTracking = QueryHelper.getQueryByName("update_partial_order_tracking");
-					
+
 					List lPartialOrderTrackingParamList = new ArrayList();
 					lPartialOrderTrackingParamList.add(timestamp);
 					lPartialOrderTrackingParamList.add(lContract_number);
 					lPartialOrderTrackingParamList.add(lMHApiURL);
 					lPartialOrderTrackingParamList.add(lMHRequest.toString());
-					
-					int lQueryStatus = lMDataAccessObject.executeUpdate(lInsertPartialOrderTracking, lPartialOrderTrackingParamList);
+
+					int lQueryStatus = lMDataAccessObject.executeUpdate(lInsertPartialOrderTracking,
+							lPartialOrderTrackingParamList);
 					if (lQueryStatus != 1)
 						throw new SystemException("1000", "Unable to intitiate partial order");
 					else if (lQueryStatus == 1) {
-						
+
 						lPartialOrderTrackingParamList.clear();
-						final ClientResponse clientResponse = WebServiceUtil.getClientResponse(
-								lMHApiURL, lMHRequest.toString(),
-								MediaType.APPLICATION_JSON);
+						final ClientResponse clientResponse = WebServiceUtil.getClientResponse(lMHApiURL,
+								lMHRequest.toString(), MediaType.APPLICATION_JSON);
 						if (null != clientResponse && clientResponse.getStatus() == Status.OK.getStatusCode()) {
 							JSONObject responseJson = new JSONObject(clientResponse.getEntity(String.class));
-							String lMHResponse=responseJson.getString("MH_RESPONSE");
+							String lMHResponse = responseJson.getString("MH_RESPONSE");
 							JSONObject lMHResponseJson = new JSONObject(lMHResponse);
-							String lMHExtSysResponse=lMHResponseJson.getString("MH_EXT_SYS_RESPONSE");
+							String lMHExtSysResponse = lMHResponseJson.getString("MH_EXT_SYS_RESPONSE");
 							JSONObject lMHExtSysResponseJson = new JSONObject(lMHExtSysResponse);
-							String lMeta=lMHExtSysResponseJson.getString("meta");
+							String lMeta = lMHExtSysResponseJson.getString("meta");
 							JSONObject lMetaJson = new JSONObject(lMeta);
-							if(lMetaJson.has("result") && lMetaJson.getString("result").equalsIgnoreCase(LiteralConstants.SUCCESS)){
+							if (lMetaJson.has("result")
+									&& lMetaJson.getString("result").equalsIgnoreCase(LiteralConstants.SUCCESS)) {
 								lPartialOrderTrackingParamList.add(responseJson.toString());
 								lPartialOrderTrackingParamList.add(LiteralConstants.SUCCESS);
 								lPartialOrderTrackingParamList.add(timestamp);
 								lPartialOrderTrackingParamList.add(lContract_number);
-								if(lIsSellerRevokedFlag)
+								if (lIsSellerRevokedFlag)
 									lDbOrder.setWfAction(WorkflowConstants.WFACTION_FULFILMENT_IN_PROGRESS);
 								else
-								lDbOrder.setWfAction(WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_SELLER);
+									lDbOrder.setWfAction(
+											WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_SELLER);
 								updateAndRoute(lDbOrder);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Request send to buyer Sucessfully");
-							}else {
+								if (lIsSellerRevokedFlag)
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											"Revoke request send to buyer sucessfully");
+								else
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											"Partial request send to buyer sucessfully");
+							} else {
 								lPartialOrderTrackingParamList.add(responseJson.toString());
 								lPartialOrderTrackingParamList.add(LiteralConstants.FAILURE);
 								lPartialOrderTrackingParamList.add(timestamp);
@@ -9464,7 +9472,7 @@ public class OrderServiceImpl implements IOrderService {
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Something went wrong");
 							}
-						}else {
+						} else {
 							lPartialOrderTrackingParamList.add(clientResponse);
 							lPartialOrderTrackingParamList.add(LiteralConstants.FAILURE);
 							lPartialOrderTrackingParamList.add(timestamp);
@@ -9472,12 +9480,13 @@ public class OrderServiceImpl implements IOrderService {
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Something went wrong");
 						}
-						
+
 					}
-					
-					int lUpdateQueryStatus = lMDataAccessObject.executeUpdate(lUpdatePartialOrderTracking, lPartialOrderTrackingParamList);
+
+					int lUpdateQueryStatus = lMDataAccessObject.executeUpdate(lUpdatePartialOrderTracking,
+							lPartialOrderTrackingParamList);
 				}
-				
+
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Cancellation Reason not found");
