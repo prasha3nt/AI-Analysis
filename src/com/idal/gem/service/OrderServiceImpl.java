@@ -5847,6 +5847,7 @@ public class OrderServiceImpl implements IOrderService {
 			lTotalInCurrentFy = lTotalInCurrentFy.add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(),
 					lFinancialYear);
+			//GEMFMT-2746
 			if (!isSellerPaidAmc) {
 				Map<String, Object> lResult;
 				String lMessage = null;
