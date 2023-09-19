@@ -2058,7 +2058,6 @@ public class OrderServiceImpl implements IOrderService {
 								AESUtility.doEncrypt((lResultSet.getString("buyer_arx_user_id")), lFmtSecretKey)));
 					}
 
-					lBuyer.setArxUserId(lResultSet.getString("buyer_arx_user_id"));
 					lBuyer.setPostId(lResultSet.getString("buyer_post_id"));
 					lBuyer.setName(lResultSet.getString("buyer_name"));
 					lBuyer.setNickName(lResultSet.getString("buyer_nickName"));
@@ -3215,7 +3214,6 @@ public class OrderServiceImpl implements IOrderService {
 								AESUtility.doEncrypt((lResultSet.getString("buyer_arx_user_id")), lFmtSecretKey)));
 					}
 
-					lBuyer.setArxUserId(lResultSet.getString("buyer_arx_user_id"));
 					lBuyer.setPostId(lResultSet.getString("buyer_post_id"));
 					lBuyer.setName(lResultSet.getString("buyer_name"));
 					lBuyer.setNickName(lResultSet.getString("buyer_nickName"));
