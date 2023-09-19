@@ -1925,7 +1925,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString())
 							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
+					if (lIsAmcApplicable.equalsIgnoreCase("true")) {
 						lTotalTransactionCharge = new BigDecimal(
 								lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
 								.setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -2082,7 +2082,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						throw new SystemException("Unable to update order additional details : " + lContractNumber);
 					}
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Einvoice generated successfully");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "E-invoice generated successfully");
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error ocured while creating Einvoice");
@@ -2178,7 +2178,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lAckNumber = pMhResonse.optString("AckNo");
 				}
 				if (StringUtils.isNotBlank(pMhResonse.optString("AckDt"))) {
-					lAckDate = pMhResonse.optString("AckDt");
+					Date lAckDatePattern=StringUtils.getDateFromString(pMhResonse.optString("AckDt"),"dd-MM-yyyy");
+					SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
+					lAckDate = lFormatter.format(lAckDatePattern);
 				}
 			}
 			if (StringUtils.isNotBlank(pMhResonse.optString("SignedQRCode"))) {
