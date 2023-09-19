@@ -1925,7 +1925,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString())
 							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
+					if (lIsAmcApplicable.equalsIgnoreCase("true")) {
 						lTotalTransactionCharge = new BigDecimal(
 								lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
 								.setScale(2, BigDecimal.ROUND_HALF_EVEN);
