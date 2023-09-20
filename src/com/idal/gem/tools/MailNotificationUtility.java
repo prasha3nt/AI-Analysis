@@ -127,6 +127,7 @@ public class MailNotificationUtility {
 			payloadData.put(WorkflowConstants.ORDER_CREATE_DATE, pOrder.getCreateOn());
 			payloadData.put(WorkflowConstants.DB_CONTRACT_NUMBER, pOrder.getContract().getNumber());
 			payloadData.put(WorkflowConstants.REASON, pOrder.getRejectionReason());
+			
 			sendMail(payloadData, getRecipientArray(pOrder, WorkflowConstants.SELLER),
 					WorkflowConstants.ORDER_CANCELLATION_REQUEST_BY_BUYER_EMAIL_EVENT_ID, WorkflowConstants.BUYER_CANCELLATION_REQUEST, pOrder.getContract().getNumber());
 		}

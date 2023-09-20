@@ -92,4 +92,6 @@ public interface IShipmentService {
 
 	// GEMFMT-1787
 	public JSONObject isMaxInvoiceAmountReached(String pInputJson) throws JSONException, SystemException;
+	
+	public JSONObject pushEbillStatus(String pRequest) throws JSONException;
 }

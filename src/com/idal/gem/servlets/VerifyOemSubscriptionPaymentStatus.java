@@ -13,8 +13,6 @@ import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -103,9 +101,6 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 		String lClientId = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_ID");
 		String lClientToken = ConfigReader.getProperty("OEM_PAYMENT_GATEWAY_CLIENT_TOKEN");
 		String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
-		LocalDate lPaymentStatusCutOff = StringUtils
-				.getDateFromString(ConfigReader.getProperty("VERIFY_PAYMENT_STATUS_CUTOFF")).toInstant()
-				.atZone(ZoneId.systemDefault()).toLocalDate();
 		Connection lConnection = null;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
@@ -144,19 +139,13 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 						}
 						String lOrderId = lDataList.get(i).get("OEM_SUBSCRIPTION_DETAILS_ID").toString();
 						String lPaymentStatus = lDataList.get(i).get("TRANSACTION_STATUS").toString();
-						LocalDate lTransactionRequestDate = StringUtils
-								.getDateFromString(lDataList.get(i).get("REQUEST_DATE").toString(), "yyyy-MM-dd HH:mm:ss").toInstant()
-								.atZone(ZoneId.systemDefault()).toLocalDate();
 
 						if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("New")) {
 							lBankTransactionId = "";
 						} else {
 							lOrderId = "";
-							if(lTransactionRequestDate.isAfter(lPaymentStatusCutOff)) {
-								continue;
-							}
 						}
-						
+
 						String lRequestDate = String.valueOf(new Date().getTime());
 						StringBuilder lAuthenticationData = new StringBuilder();
 						lAuthenticationData.append(lPaymentId);
@@ -344,8 +333,8 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 		lOrderPaymentTransactionParamList.add(pBankReferenceId);
 		lOrderPaymentTransactionParamList.add(pReceiptNumber);
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
-		lOrderPaymentTransactionParamList.add(""); 
-		lOrderPaymentTransactionParamList.add(""); 
+		lOrderPaymentTransactionParamList.add(""); // pRequest.toString()
+		lOrderPaymentTransactionParamList.add(""); // pResponse.toString()
 		lOrderPaymentTransactionParamList.add(pOrderStatus);
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
 		lOrderPaymentTransactionParamList.add(pPaymentId);
@@ -414,8 +403,8 @@ public class VerifyOemSubscriptionPaymentStatus extends HttpServlet {
 		String lStrQueryUpdateSuccessTransaction = "update oem_payment_transaction set STATUS_REQUEST_DATE = ?, STATUS_REQUEST_DATA = ?, STATUS_RESPONSE_DATA = ?, PAYMENT_STATUS = ? where PAYMENT_ID = ?";
 		List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
-		lOrderPaymentTransactionParamList.add(""); 
-		lOrderPaymentTransactionParamList.add(""); 
+		lOrderPaymentTransactionParamList.add(""); // pRequest.toString()
+		lOrderPaymentTransactionParamList.add(""); // pResponse.toString()
 		lOrderPaymentTransactionParamList.add(pOrderStatus);
 		lOrderPaymentTransactionParamList.add(pPaymentId);
 		return lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction, lOrderPaymentTransactionParamList);

@@ -592,7 +592,7 @@
 	</query>
 	<query name="select_additional_details_by_shipment_number">
 	<![CDATA[
-		select additional_details from shipment where shipment_number = ?
+		select additional_details,invoiceDate from shipment where shipment_number = ?
 	]]>
 	</query>
 	<query name="select_shipment_by_shipment_number">
@@ -602,17 +602,17 @@
 	</query>
 	<query name="update_esign_flag_by_shipment_number_shipmentnotification">
 	<![CDATA[
-		update shipmentnotification set is_esign_done = ? where shipment_number = ?
+		update shipmentnotification set is_esign_done = ? , input = ?  where shipment_number = ? and url = ? and action = ?
 	]]>
 	</query>
 	<query name="select_additional_details_by_billing_cycle_number">
 	<![CDATA[
-		select additional_details from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y'
+		select additional_details,invoice_date from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y'
 	]]>
 	</query>
 	<query name="update_esign_flag_by_billing_cycle_number_service_invoice_notification">
 	<![CDATA[
-		update service_invoice_notification set is_esign_done = ? where billing_cycle_id = ?
+		update service_invoice_notification set is_esign_done = ?, input = ? where billing_cycle_id = ? and url= ? and action = ?
 	]]>
 	</query>
 	<query name="select_service_billing_data_by_billing_cycle_id">
@@ -784,7 +784,7 @@
 	<!--GEMFMT-1878-->
 	<query name = "select_tds_fy_oem_seller_dashboard_tds">
 	<![CDATA[
-			select distinct financial_year from oem_payment_transaction where tds_certificate_document_path is null and BUYER_ID= ? and TRANSACTION_STATUS= ? and REQUEST_DATE>= ? and financial_year is not null order BY financial_year;
+		select distinct financial_year from oem_payment_transaction where tds_certificate_document_path is null and BUYER_ID= ? and TRANSACTION_STATUS= ? and REQUEST_DATE>= ? and financial_year is not null order BY financial_year;
 	]]>
 	</query>
 	
@@ -939,14 +939,6 @@
 		SELECT a.payment_id, a.challan_number, d.gem_challan_number, a.amount, a.amount_without_tax, a.percentage_charge, a.cgst, a.sgst, a.igst, a.request_date, a.transaction_date, a.bank_transaction_id, a.invoice_number, a.seller_address, a.tan_number, SUM(b.tds_amount) AS tds_amount, b.tds_certificate_document_path, c.ACK_NO, c.ACK_DATE, c.IRN_NO FROM ot_payment_transaction a LEFT JOIN ot_seller_tds_ledger_master b ON a.challan_number=b.payment_id LEFT JOIN transaction_einvoice c ON a.payment_id = c.PAYMENT_ID LEFT JOIN ot_challan_master d ON a.challan_number = d.challan_number
 	]]>
 	</query>
-	<query name="select_active_bulletin_notification_for_mobile_app">
-	<![CDATA[
-		SELECT BULLETIN_MSG
-		FROM CT_BULLETIN_MB
-	WHERE BULLETIN_ENABLED_IND='Y' AND (BULLETIN_FROMDATE IS NULL OR DATE(BULLETIN_FROMDATE) <= DATE(NOW())) AND (BULLETIN_TODATE IS NULL OR DATE(BULLETIN_TODATE) >= DATE(NOW()))
-	AND LANGUAGE = ? AND BULLETIN_TITLE= ? ORDER BY BULLETIN_ID DESC
-	]]>
-	</query>
 	<!-- START GEMFMT-1945 -->
 	<query name="oem_subscription_payment_details">
 	<![CDATA[
@@ -1020,7 +1012,7 @@
 	<!--GEMFMT-1787 -->
 	<query name="select_shipment_by_contract_number">
 	<![CDATA[
-			SELECT shipment_number, totalvalue, service_accepted_data FROM shipment WHERE contract_number = ? AND consignee_arx_id = ?;
+		SELECT shipment_number, totalvalue, service_accepted_data FROM shipment WHERE contract_number = ? AND consignee_arx_id = ?;
 	]]>
 	</query>
 	<query name = "select_oem_subscription_details_by_arx_id">
@@ -1057,6 +1049,16 @@
 		SELECT contract_number , wfStatus FROM `order` WHERE createOn >= ? AND  createOn < ? AND wfStatus = ?;
 	]]>
 	</query>
+	<query name="select_shipmentnotification_by_shipmentnumber">
+	<![CDATA[
+		select shipment_number, `url`, `input`, `action` from shipmentnotification where `shipment_number` = ? and `is_esign_done` = ?
+	]]>
+	</query>
+	<query name="select_service_invoice_notification_by_billing_cycle_id">
+	<![CDATA[
+		select billing_cycle_id, url, input , action from service_invoice_notification  where billing_cycle_id = ? and `is_esign_done` = ? 
+	]]>
+	</query>
 	<!-- START changes for E-Invoice functionality - GEMFMT-2667 -->
 	<query name="select_duplicate_irn_einvoice">
 	<![CDATA[
@@ -1079,47 +1081,4 @@
 	]]>
 	</query>
 	 <!-- END changes for E-Invoice functionality - GEMFMT-2667 -->
-	 <!-- GEMFMT-2746 starts  -->
-	 <query name="insert_einvoice_new">
-	<![CDATA[
-		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CHALLAN_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`BUYER_DETAILS`,`TRANSACTION_DETAILS`,`EINVOICE_REQUEST_DATA`,`EINVOICE_RESPONSE_DATA`,`ACK_NO`,`ACK_DATE`,`IRN_NO`,`STATUS`,`SIGNED_QR_CODE`,`Financial_Year`,`INVOICE_NUMBER`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-	]]>
-	</query>
-	 <query name="select_einvoice_transaction_details">
-	<![CDATA[
-		SELECT CONTRACT_NUMBER, TRANSACTION_DETAILS, INVOICE_NUMBER FROM transaction_einvoice WHERE CONTRACT_NUMBER = ?;
-	]]>
-	</query>
-	<query name="update_einvoice_reference_paymentid">
-	<![CDATA[
-		update transaction_einvoice set REFERNCE_PAYMENT_ID = ? where CONTRACT_NUMBER = ?;
-	]]>
-	</query>
-	<query name="update_order_additional_details_for_amc_reached_einvoice_generation">
-	<![CDATA[
-		update `order` set additional_details = ? where contract_number = ? 
-	]]>
-	</query>
-	<query name="select_contract_number_amc_einvoice_generated">
-	<![CDATA[
-		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ?;
-	]]>
-	</query>
-	<query name="select_address_transaction_einvoice_epbg">
-	<![CDATA[
-		SELECT a.BUYER_DETAILS,a.TRANSACTION_DETAILS,a.invoice_number FROM transaction_einvoice a  INNER JOIN `ot_challan_master` b ON b.CHALLAN_NUMBER = a.CHALLAN_NUMBER WHERE a.CHALLAN_NUMBER = ? AND b.is_einvoice_generated='Y' order by a.PAYMENT_ID desc;
-	]]>
-	</query>
-	<query name="select_address_transaction_einvoice">
-	<![CDATA[
-		SELECT a.BUYER_DETAILS,a.TRANSACTION_DETAILS FROM transaction_einvoice a  WHERE a.CONTRACT_NUMBER = ?  order by a.PAYMENT_ID desc;
-	]]>
-	</query>
-	
-	<query name="update_epbg_einvoice_reference_paymentid">
-	<![CDATA[
-		update transaction_einvoice set REFERNCE_PAYMENT_ID = ? where CHALLAN_NUMBER = ? order by PAYMENT_ID desc limit 1;
-	]]>
-	</query>
-	<!-- GEMFMT-2746 ends  -->
 </queries>

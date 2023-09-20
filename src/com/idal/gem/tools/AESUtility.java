@@ -42,8 +42,8 @@ public class AESUtility {
 		/* Private Constructor will prevent the instantiation of this class directly */
 	}
 	
-	private static final String FMT_SECRET_KEY = ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY);
-	private static final String CONTRACT_DOWNLOAD_SECRET_KEY = ConfigReader.getProperty(LiteralConstants.CONTRACT_DOWNLOAD_SECRET_KEY);
+	private static final String FMT_SECRET_KEY = ConfigReader.getProperty("FMT_SECRET_KEY");
+	private static final String CONTRACT_DOWNLOAD_SECRET_KEY = ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY");
 
 	public static String doEncrypt(String pStringToEncrypt, String pSecret) throws SystemException {
 		try {

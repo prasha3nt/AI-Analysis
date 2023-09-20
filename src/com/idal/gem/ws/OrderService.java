@@ -382,7 +382,7 @@ public class OrderService {
 			LOGGER.fatal("exception in Create Service Log Service Class :: " + exception);
 			try {
 				if(lServiceLog != null) {
-				lResponse.put("Service Log id", lServiceLog.getService_log_id());
+					lResponse.put("Service Log id", lServiceLog.getService_log_id());
 				}
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Failure in sercice log creation");
@@ -1372,7 +1372,6 @@ public class OrderService {
 		return lResponse.toString();
 	}
 
-	
 	@POST
 	@Path("/getQuaterlyTdsDetails")
 	public String getQuaterlyTdsDetails(String pRequestData) {

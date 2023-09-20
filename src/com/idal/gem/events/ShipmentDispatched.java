@@ -728,6 +728,11 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lJsonInfiRequest.put("vendor_gstin_status", lShipment.getVendorGstinStatus());
 			else
 				lJsonInfiRequest.put("vendor_gstin_status", "");
+			String lShippedAt = null;
+			JSONObject lJsonDispatchDetail = new JSONObject();
+			lJsonDispatchDetail.put("dispatch_mode", "NA");
+			lJsonDispatchDetail.put("shipped_at", lShippedAt);
+			lJsonInfiRequest.put("dispatch_details", lJsonDispatchDetail);
 
 			JSONObject lJsonShipmentDispatch = new JSONObject();
 			String infiAuthToken = ConfigReader.getProperty("INFI_AUTH_TOKEN");

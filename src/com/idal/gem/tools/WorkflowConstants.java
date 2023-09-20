@@ -174,6 +174,8 @@ public class WorkflowConstants {
 	public static final String SERVICE_BILLING_CYCLE_STAUTS_UNBILLED = "Unbilled";
 	public static final String SERVICE_BILLING_CYCLE_STAUTS_BILLED = "Billed";
 
+	public static final String contractChangeRequestRejected = "requestRejected";
+	public static final String contractChangeRequestAccepted = "requestAccepted";
 	public static final String CONTRACT_CHANGE_REQUEST_REJECTED = "requestRejected";
 	public static final String CONTRACT_CHANGE_REQUEST_ACCEPTED = "requestAccepted";
 

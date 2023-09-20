@@ -77,6 +77,7 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 		Calendar calendar = new GregorianCalendar();
 		calendar.setTime(pServiceBillingcycle.getInvoice_date());
 		String year = String.valueOf(calendar.get(Calendar.YEAR));
+		//int lYear = Calendar.getInstance().get(Calendar.YEAR);
 		String lFilePath = ConfigReader.getProperty("nasServiceInvoiceFilePath");
 		String filePath = basePath+year+lFilePath;
 		String templatePath = ConfigReader.getProperty("ServiceInvoiceTemplatePath");
@@ -267,6 +268,9 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 			templateData.put("other_charges_value", pServiceBillingCycle.getOtherCharges().getValue()
 					.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
 			String lServiceCode = "-";
+			// if (StringUtils.isNotBlank(pServiceBillingCycle.getService_code()))
+			// lServiceCode = pServiceBillingCycle.getService_code();
+			// templateData.put("service_code", lServiceCode);
 			if (pServiceBillingCycle.getPro_rata().getSacCode() != null
 					&& !pServiceBillingCycle.getPro_rata().getSacCode().equalsIgnoreCase("null")) {
 				templateData.put("service_code", pServiceBillingCycle.getPro_rata().getSacCode());

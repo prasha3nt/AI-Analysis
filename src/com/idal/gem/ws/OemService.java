@@ -55,7 +55,6 @@ public class OemService {
 	@Path("/getTaxPercentageBySubscription")
 	public String getTaxPercentageBySubscription(String pInputDetails) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getTaxPercentageBySubscription : pInputDetails : %s", pInputDetails);
-
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pInputDetails)) {
 			try {
@@ -80,6 +79,7 @@ public class OemService {
 	@Path("/initiateSubscriptionPayment")
 	public String initiateSubscriptionPayment(String pInputDetails) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in initiateSubscriptionPayment : pInputDetails : %s", pInputDetails);
+
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(pInputDetails)) {
 			try {
@@ -119,7 +119,9 @@ public class OemService {
 				}
 			}
 		}
+
 		LoggerUtility.printDebugLog(LOGGER, "Leaving updateSubscriptionPaymentStatusByJsonResponse : lResponse : %s", lResponse);
+
 		return lResponse.toString();
 	}
 
@@ -183,7 +185,7 @@ public class OemService {
 			return lResponse.build();
 		}
 	}
-
+	
 	@POST
 	@Path("/getOemSubscriptionDetailsByArxId")
 	public String getOemSubscriptionDetailsByArxId(String pOemSubscriptionDetails) throws JSONException {

@@ -26,14 +26,9 @@ import com.idal.gem.entities.Shipment;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IServicesService;
 import com.idal.gem.interfaces.IShipmentService;
-import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.service.ServicesServiceImpl;
 import com.idal.gem.service.ShipmentServiceImpl;
-import com.idal.gem.tools.AESUtility;
-import com.idal.gem.tools.ConfigReader;
-import com.idal.gem.tools.EncryptionUtility;
 import com.idal.gem.tools.LoggerUtility;
-import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 
@@ -799,4 +794,24 @@ public class ShipmentService {
 	}
 	//GEMFMT-1787 ends
 	
+	@POST
+	@Path("/pushEbillStatus")
+	public String pushEbillStatus(String pRequest) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in pushEbillStatus with value %s", pRequest);
+		JSONObject lResponse = new JSONObject();
+		try {
+			IShipmentService lShipmentService = new ShipmentServiceImpl();
+			lResponse = lShipmentService.pushEbillStatus(pRequest);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in pushEbillStatus : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in pushEbillStatus : ", e1);
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving pushEbillStatus with response %s", lResponse.toString());
+		return lResponse.toString();
+	}
 }

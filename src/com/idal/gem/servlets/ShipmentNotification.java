@@ -72,6 +72,8 @@ public class ShipmentNotification extends HttpServlet {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in ShipmentNotification ::  ");
 		Connection lConnection = null;
 		try {
+			String paymentFailureRetryLimiter = ConfigReader.getProperty(LiteralConstants.PAYMENT_STATUS_FAILURE_RETRY_LIMIT);
+			String inProgressRetryLimiter = ConfigReader.getProperty(LiteralConstants.SHIPMENT_NOTIFICATION_INPROGRESS_RETRY_LIMIT);
 			final StringBuilder lQuery = new StringBuilder(200);
 			lQuery.append(QueryHelper.getQueryByName("select_shipmentnotification"));
 			final List<String> lQueryParams = new ArrayList<>();
@@ -84,7 +86,7 @@ public class ShipmentNotification extends HttpServlet {
 					break;
 				case "2":
 					lQueryParams.add(WorkflowConstants.PAYMENT_STATUS_FAILURE);
-					lQuery.append(" AND `url` != ? AND try_count < 200 order by creation_time");
+					lQuery.append(" AND `url` != ? AND try_count < ").append(paymentFailureRetryLimiter).append(" order by creation_time");
 					break;
 				case "3":
 					lQueryParams.add(WorkflowConstants.NEW);
@@ -137,7 +139,7 @@ public class ShipmentNotification extends HttpServlet {
 				case "13":
 					lQueryParams.add(LiteralConstants.INPROGRESS);
 					lQuery.append(
-							" AND `url` != ? AND modification_time <= now() - interval 30 minute AND try_count < 10 ORDER BY creation_time limit 500 ");
+							" AND `url` != ? AND modification_time <= now() - interval 30 minute AND try_count < ").append(inProgressRetryLimiter).append(" ORDER BY creation_time limit 500 ");
 					break;
 				case "14":
 					lQueryParams.add(LiteralConstants.INPROGRESS);

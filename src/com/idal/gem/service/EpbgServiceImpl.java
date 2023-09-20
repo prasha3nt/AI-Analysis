@@ -2194,9 +2194,9 @@ public class EpbgServiceImpl implements IEpbgService {
 				lPayload.put("billing_tel", lAddressJson.optString("mobileNo", ""));
 				lPayload.put("billing_email", lAddressJson.optString("emailId", ""));
 				// CCAvenue
-				lPayload.put("request_type","OF");
-				//TODO pass proper sellername
-				lPayload.put("seller_name",lAddressJson.optString("name", ""));
+				// lPayload.put("request_type","OF");
+				// lPayload.put("seller_name",lOrder.getSeller().getOrganizationName());
+				// lPayload.put("request_ip","-");
 				lRequestData.put("payload", lPayload);
 				lTransactionManager.begin();
 				LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();

@@ -274,13 +274,11 @@
 									<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.shipment.placeOfSupplyState}</td>
 								</#if>
 								<#if invoiceTemplate.shipment.supplyType??>
-									<!-- GEMFMT-2631 starts -->
 									<#if invoiceTemplate.isUberInvoice?? && invoiceTemplate.isUberInvoice && invoiceTemplate.shipment.supplyType == "-1">
 									<td style="border:1px solid black !important;padding:5px !important;"></td>
 									<#else>
 									<td style="border:1px solid black !important;padding:5px !important;">${invoiceTemplate.shipment.supplyType}</td>
 									</#if>
-									<!-- GEMFMT-2631 ends -->
 								</#if>
 								<#if invoiceTemplate.shipment.pos_Gstin??  >
 									<td style="border:1px solid black !important;padding:5px !important;" >${invoiceTemplate.shipment.pos_Gstin}</td>
@@ -332,7 +330,7 @@
 											<#if item.itemTaxRate?? && item.itemTaxRate !="">
 												${item.itemTaxRate}<br />
 											</#if>
-												<!-- GGEMFMT-2631 starts -->
+											<!-- GEMFMT-2631 starts -->
 												&#8377; ${item.itemCGST}<br />
 												&#8377; ${item.itemSGST}<br />
 												&#8377; ${item.itemIGST}<br />
