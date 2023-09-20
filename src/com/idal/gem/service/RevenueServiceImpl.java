@@ -1099,7 +1099,7 @@ public class RevenueServiceImpl implements IRevenueService {
 	}
 	
 	//GEMFMT-2746
-	public Map<String, Object> isEinvoiceCreatedForAmc(final String pPanNumber, final String pFinancialYear) throws SystemException {
+	public Map<String, Object> isEinvoiceCreatedForAmc(final String pPanNumber, final String pFinancialYear, final String pContractNumber) throws SystemException {
 		final Map<String, Object> lResult = new HashMap<>();
 		lResult.put(LiteralConstants.RESULT, false);
 		final String lAmcEinvoiceQuery = QueryHelper.getQueryByName("select_contract_number_amc_einvoice_generated");
@@ -1109,7 +1109,7 @@ public class RevenueServiceImpl implements IRevenueService {
 		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAmcEinvoiceQuery, lQueryParams);
 		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null
-				&& lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER) != null) {
+				&& lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER) != null && !pContractNumber.equals(lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER))) {
 			lResult.put(LiteralConstants.CONTRACT_NUMBER, lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER));
 			lResult.put(LiteralConstants.RESULT,true);	
 		}

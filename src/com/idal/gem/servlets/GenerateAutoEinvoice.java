@@ -102,7 +102,7 @@ public class GenerateAutoEinvoice extends HttpServlet {
 							.getFinancialYearFromDateWithoutDate((Date) lDataList.get(i).get("createOn"));
 					IRevenueService lIRevenueService = new RevenueServiceImpl();
 					Map<String, Object> lResult = lIRevenueService
-							.isEinvoiceCreatedForAmc(lDataList.get(i).get("pan_number").toString(), lFinancialYear);
+							.isEinvoiceCreatedForAmc(lDataList.get(i).get("pan_number").toString(), lFinancialYear, lDataList.get(i).get("contract_number").toString());
 					if (!(boolean) lResult.get("result")) {
 						lContractNumber = lDataList.get(i).get("contract_number").toString();
 						lArxSellerId = lDataList.get(i).get("arx_seller_id").toString();
