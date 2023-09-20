@@ -3832,4 +3832,152 @@ public class EpbgServiceImpl implements IEpbgService {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving updateChallanPaymentStatusInTransactionEinvoice : updateChallanPaymentStatusInTransactionEinvoice : %s", pChallanMaster);
 		return lResponse;
 	  }
+
+	@Override
+	public JSONObject epbgEinvoiceDetailsForAdmin(String pRequestData) throws JSONException, SystemException {
+		JSONObject response = new JSONObject();
+		JSONObject inputObj = null;
+		JSONArray filterObj = null;
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		if (pRequestData != null) {
+			try {
+				String start = "0";
+				String noOfRec = "20000";
+				String startDate ="";
+				String endDate="";
+				inputObj = new JSONObject(pRequestData);
+				filterObj = inputObj.getJSONArray("filters");
+				if (filterObj.length() > 0) {
+					JSONObject jsonObj = filterObj.getJSONObject(0);
+					startDate = jsonObj.getString("startDate");
+					endDate = jsonObj.getString("endDate");
+					String columnname = jsonObj.getString("columnname");
+					startDate=startDate+(" 00:00:00");
+					endDate=endDate+(" 23:59:59");
+				}
+				
+				if (inputObj.has("start")) {
+					start = String.valueOf(inputObj.getInt("start"));
+				}
+				
+				if (inputObj.has("noofRecords") && inputObj.getInt("noofRecords") > 0) {
+					noOfRec = String.valueOf(inputObj.getInt("noofRecords"));
+				}
+					
+				String lStrQueryPaymentData = "";
+
+				
+					lStrQueryPaymentData = "SELECT d.challan_number,d.organization_id,d.challan_amount_without_tax,d.challan_amount,c.INVOICE_NUMBER,c.CREATION_DATE,c.TRANSACTION_DETAILS,c.BUYER_DETAILS, c.ACK_NO,  c.ACK_DATE,  c.IRN_NO" + 
+							" from ot_challan_master d LEFT JOIN transaction_einvoice c ON d.challan_number = c.CHALLAN_NUMBER WHERE d.is_einvoice_generated='Y' "
+							+ " AND c.REFERNCE_PAYMENT_ID IS NULL"
+							+ " AND (c.CREATION_DATE>="+"'"+startDate+"'"+ " AND c.CREATION_DATE<="+"'"+endDate+"'"+")";
+				List lParamList = new ArrayList();
+				List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lStrQueryPaymentData,
+						lParamList);
+				JSONArray lOrderData = new JSONArray();
+				if (StringUtils.isNotEmpty(listResult)) {
+					listResult.forEach(item -> {
+						String lChallanNumber = (String) item.get("challan_number");
+						String lOrganizationId = (String) item.get("organization_id");
+						String lChallanAmountWithoutTax=(String) item.get("challan_amount_without_tax");
+						String lContractAmount = (String) item.get("challan_amount");
+						String lTransactionCharges = null;
+						String lParcentageCharges = null;
+						String lCgst =null;
+						String lSgst =null;
+						String lIgst =null;
+						String lTanNumber =null;
+						String lOrganizationName=null;
+						String lSellerGstin =null;
+						String lSellerState =null;
+						String lTdsAmount =null;
+						try {
+							JSONObject lTransactionDetailsObject=new JSONObject(item.get("TRANSACTION_DETAILS").toString());
+							lTransactionCharges=lTransactionDetailsObject.getString("TRANSACTION_CHARGE");
+							lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
+							lCgst=lTransactionDetailsObject.getString("TRANSACTION_CGST");
+							lSgst=lTransactionDetailsObject.getString("TRANSACTION_SGST");
+							lIgst=lTransactionDetailsObject.getString("PERCENTAGE_IGST");
+							lTanNumber=lTransactionDetailsObject.getString("tanNumber");
+							lTdsAmount=lTransactionDetailsObject.getString("TDS_AMOUNT");
+							JSONObject lSellerDetails=new JSONObject(item.get("BUYER_DETAILS").toString());
+							lOrganizationName=lSellerDetails.getString("name");
+							lSellerGstin=lSellerDetails.getString("gstin");
+							lSellerState=lSellerDetails.getString("state");
+							
+						} catch (JSONException e1) {
+							
+						}
+						Date lDateEinvoice = (Date) item.get("CREATION_DATE");
+						String lEinvoiceDate = StringUtils.getDateAsString(lDateEinvoice);
+						String lInvoiceNumber = (String) item.get("INVOICE_NUMBER");
+						String lInvoiceReferenceNumber = (String) item.get(LiteralConstants.IRN_NO);
+						String lAckNo = (String) item.get(LiteralConstants.ACK_NO);
+						Date lAckDate = (Date) item.get(LiteralConstants.ACK_DATE);						
+						
+						JSONObject lData = new JSONObject();
+						try {
+							lData.put(WorkflowConstants.CHALLAN_NUMBER, lChallanNumber);
+							lData.put("organization_id", lOrganizationId);
+							lData.put("organization_name", lOrganizationName);
+							lData.put("seller_GSTIN", lSellerGstin);
+							lData.put("seller_state", lSellerState);
+							lData.put("challan_Amount_without_tax", lChallanAmountWithoutTax);
+							//lData.put("REQUEST_DATE", lRequestDate);
+							lData.put("total_amount", lContractAmount);
+							lData.put("Amount", lTransactionCharges);
+							lData.put("ParcentageCharges", lParcentageCharges);
+							lData.put("CGST", lCgst);
+							lData.put("SGST", lSgst);
+							lData.put("IGST", lIgst);
+							lData.put("EPBG_EInvoice_number", lInvoiceNumber);
+							lData.put("EPBG_EInvoiceDate", lEinvoiceDate);
+							lData.put("Tds_Amount", lTdsAmount);
+							lData.put(LiteralConstants.IRN_NO, lInvoiceReferenceNumber);
+							lData.put(LiteralConstants.ACK_NO, lAckNo);
+							lData.put(LiteralConstants.ACK_DATE, lAckDate);					
+							lData.put(LiteralConstants.TAN_NO, lTanNumber);
+							lData.put("EPBG_EInvoice_url", ConfigReader.getProperty("FulfilmentBaseURL")
+									+ "fds?epbgEinvoiceChallanNumber=" + lChallanNumber);
+							lData.put("EPBG_Challan_url", ConfigReader.getProperty("FulfilmentBaseURL")
+									+ "fds?epbgChallanNumber=" + lChallanNumber);
+							lOrderData.put(lData);
+						} catch (Exception e) {
+							LOGGER.fatal("Error while adding data to jsonarray", e);
+						}
+					});
+					response.put(LiteralConstants.DATA, lOrderData);
+					response.put("totalNoOfRecords", listResult.size());
+					response.put("NoOfRecords", lOrderData.length());
+					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				} else {
+					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					response.put(WorkflowConstants.RESPONSE_MESSAGE, "No data found");
+				}
+			} catch (JSONException jse) {
+				LOGGER.fatal("JSONException in getTransactionPaymentDetails ::", jse);
+				throw new SystemException("100", jse);
+			} catch (Exception jse) {
+				LOGGER.fatal("Exception in getTransactionPaymentDetails ::", jse);
+				throw new SystemException("100", jse);
+			} finally {
+				try {
+					if (lmDataAccessObject.getConnection() != null) {
+						lmDataAccessObject.getConnection().close();
+						lmDataAccessObject.setConnection(null);
+					}
+				} catch (Exception e) {
+					LOGGER.fatal("JSONException in closing connnection ::", e);
+				}
+			}
+		//}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving getTransactionPaymentDetails :: response :: ");
+		}
+		
+	}
+		return response;
+	
+	//GEMFMT-2746 ends
+}
 }	
