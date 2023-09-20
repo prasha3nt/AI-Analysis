@@ -5851,7 +5851,7 @@ public class OrderServiceImpl implements IOrderService {
 				String lMessage = null;
 				if(lOrder.isNewEinvoice()) {
 					lResult = lIRevenueService.isEinvoiceCreatedForAmc(lOrder.getSeller().getPanNumber(),
-							lFinancialYear);
+							lFinancialYear, pContractNumber);
 					lMessage = "You cannot initiate AMC payment for this order since you have already created Einvoice for AMC payment for this Financial Year with Order no %s"
 							+ "  Please complete the payment for the order.";
 				} else {

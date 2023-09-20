@@ -2155,7 +2155,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					? "true"
 					: "false";
 			String lGemReceiptNumber = pGemReceiptNumber;
-			String lIsTdsApplicable = pTransactionChargesDetails.optString("is_tds_applicable").equalsIgnoreCase("1")
+			String lIsTdsApplicable = pTransactionChargesDetails.get("is_tds_applicable").toString().equalsIgnoreCase("true")
 					? "true"
 					: "false";
 			BigDecimal lTdsAmount = lIsTdsApplicable.equalsIgnoreCase("true")
