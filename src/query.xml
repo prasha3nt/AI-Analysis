@@ -1247,5 +1247,10 @@
 		update transaction_einvoice set REFERNCE_PAYMENT_ID = ? where CHALLAN_NUMBER = ? order by PAYMENT_ID desc limit 1;
 	]]>
 	</query>
+	<query name="select_orders_with_pending_payment">
+	<![CDATA[
+		SELECT PAYMENT_ID, CONTRACT_NUMBER FROM order_payment_transaction WHERE CONTRACT_NUMBER = ? AND REQUEST_DATE <= ? AND TRANSACTION_STATUS <> ?;
+	]]>
+	</query>
 	<!-- GEMFMT-2746 ends  -->
 	</queries>

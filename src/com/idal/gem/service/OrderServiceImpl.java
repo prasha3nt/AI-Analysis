@@ -3002,10 +3002,15 @@ public class OrderServiceImpl implements IOrderService {
 				} else {
 					lOrder.setDisplayGenerateInvoice(true);
 				}
-				if(null != lOrderCreatedOn) {
+				if (null != lOrderCreatedOn) {
 					lOrder.setDisplayGenerateInvoiceText(lOrderCreatedOn.compareTo(lInvoiceCutOffDate) >= 0);
-					//GEMFMT-2746
-					lOrder.setNewEinvoice(lOrderCreatedOn.compareTo(lEInvoiceCutOffDate) >= 0);
+					// GEMFMT-2746
+					if (!lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+						lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
+								lEInvoiceCutOffDate.toString()));
+					} else {
+						lOrder.setNewEinvoice(true);
+					}
 				}
 				if (lExpectedDeliveryDate != null && (null != lOrderCreatedOn && lOrderCreatedOn.compareTo(lSupplementaryInvoiceStart) >= 0)) {
 					lOrder.setDisplaySupplementaryInvoice(lCurrentDate.compareTo(lExpectedDeliveryDate) <= 0);
