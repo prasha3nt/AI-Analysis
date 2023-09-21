@@ -6945,10 +6945,25 @@ public class OrderServiceImpl implements IOrderService {
 						if (lDbOrder.getWfStage()
 								.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS)
 								&& lDbOrder.isPartialOrderEligible()) {
+							List<Consignee> consigneesList = lDbOrder.getConsignees();
+							Date lMaxDeliveryDate = null;
+							for (Consignee consignee : consigneesList) {
+								Shipment parentShipment = consignee.getParentShipment();
+								List<ShipmentItem> parentShipmentItemList = parentShipment.getShipment_items();
+								for (ShipmentItem parentShipmentItem : parentShipmentItemList) {
+									Long itemExpectedDeliveryDate = parentShipmentItem.getExpected_delivery_date()
+											.getTime();
+									Long currentDateTime = new Date().getTime();
+									if (currentDateTime > itemExpectedDeliveryDate)
+										lDbOrder.setWfAction(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
+									else
+										lDbOrder.setWfAction(WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER);
+								}
+							}
 							if (!StringUtils.isEmpty(pRejectionReason))
 								lDbOrder.setRejectionReason(pRejectionReason);
 							lDbOrder.setBuyerCancellationrequestDate(new Date());
-							lDbOrder.setWfAction(WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER);
+							
 							updateAndRoute(lDbOrder);
 							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.PENDING);
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
