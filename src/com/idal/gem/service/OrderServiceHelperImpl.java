@@ -2068,8 +2068,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
 						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus,
 						lSignedQRCode, lFinancialYear, lGemReceiptNumber);
-				
-					JSONObject lOrderAdditionalDetails = new JSONObject(lOrder.getAdditionalDetails());
+					
+					JSONObject lOrderAdditionalDetails = lOrder.getAdditionalDetails()!= null ? new JSONObject(lOrder.getAdditionalDetails()) : new JSONObject();
 					lOrderAdditionalDetails.put("isEinvoiceGenerated", true);
 					
 					String lUpdateQueryForAdditionalDetails = QueryHelper
