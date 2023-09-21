@@ -377,5 +377,20 @@ public class EpbgService {
 		LoggerUtility.printDebugLog(LOGGER, "leaving getAddressAfterEPBGEinvoice :: lResponse :: %s", lResponse);
 		return lResponse.toString();
 	}
+	
+	@POST
+	@Path("/epbgEinvoiceDetailsForAdmin")
+	public String epbgEinvoiceDetailsForAdmin(final String pRequestData) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in class EpbgService method epbgEinvoiceDetailsForAdmin with value : %s", pRequestData);
+		final IEpbgService lEpbgService = new EpbgServiceImpl();
+		JSONObject lResponse= new JSONObject();;
+		try {
+			lResponse = lEpbgService.epbgEinvoiceDetailsForAdmin(pRequestData);
+		} catch (Exception e) {
+			LOGGER.fatal("JSONException in EpbgService epbgEinvoiceDetailsForAdmin " + e.getMessage());
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving class EpbgService method epbgEinvoiceDetailsForAdmin with response : %s", lResponse);
+		return lResponse.toString();
+	}
 		//GEMFMT-2746 ends
 }

@@ -2498,6 +2498,149 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		return lResponse;
 	
 	}
+
+	@Override
+	public JSONObject getTransactionEinvoiceDetails(String pInputDetails) throws SystemException {
+		JSONObject response = new JSONObject();
+		JSONObject inputObj = null;
+		JSONArray filterObj = null;
+		StringBuilder lQueryCountEinvoiceTransaction = new StringBuilder("SELECT * from `order` where JSON_EXTRACT(additional_details,'$.isEinvoiceGenerated')=TRUE");
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		if (pInputDetails != null) {
+			try {
+				String start = "0";
+				String noOfRec = "20000";
+				String startDate ="";
+				String endDate="";
+				inputObj = new JSONObject(pInputDetails);
+				filterObj = inputObj.getJSONArray("filters");
+				if (filterObj.length() > 0) {
+					JSONObject jsonObj = filterObj.getJSONObject(0);
+					startDate = jsonObj.getString("startDate");
+					endDate = jsonObj.getString("endDate");
+					String columnname = jsonObj.getString("columnname");
+					startDate=startDate+(" 00:00:00");
+					endDate=endDate+(" 23:59:59");
+				}
+				
+				if (inputObj.has("start")) {
+					start = String.valueOf(inputObj.getInt("start"));
+				}
+				
+				if (inputObj.has("noofRecords") && inputObj.getInt("noofRecords") > 0) {
+					noOfRec = String.valueOf(inputObj.getInt("noofRecords"));
+				}
+					
+				if (LOGGER.isDebugEnabled())
+					LOGGER.debug("OrderCountQuery =" + lQueryCountEinvoiceTransaction.toString());
+				String lStrQueryPaymentData = "";
+
+				
+					lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  B.organization_id,  B.organization_name,  B.seller_GSTIN,"
+					        +"B.seller_state,E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS"
+							+ " from ( " +lQueryCountEinvoiceTransaction + " limit " + start + "," + noOfRec +") A "
+							+ " INNER JOIN seller B ON A.contract_number = B.contract_number"
+							+ " INNER JOIN `order` C ON A.contract_number = C.contract_number"
+							+ " LEFT JOIN transaction_einvoice E ON A.contract_number = E.contract_number WHERE  E.REFERNCE_PAYMENT_ID IS NULL"
+							+ " AND (E.CREATION_DATE>="+"'"+startDate+"'"+ " AND E.CREATION_DATE<="+"'"+endDate+"'"+")";
+				List lParamList = new ArrayList();
+				List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lStrQueryPaymentData,
+						lParamList);
+				JSONArray lOrderData = new JSONArray();
+				if (StringUtils.isNotEmpty(listResult)) {
+					listResult.forEach(item -> {
+						String lContractNumber = (String) item.get("contract_number");
+						String lOrganizationId = (String) item.get("organization_id");
+						String lOrganizationName = (String) item.get("organization_name");
+						String lSellerGstin = (String) item.get("seller_GSTIN");
+						String lSellerState = (String) item.get("seller_state");
+						String lContractAmount = (String) item.get("totalValue");
+						Date lDateRequestDate = (Date) item.get("createOn");
+						String lRequestDate = StringUtils.getDateAsString(lDateRequestDate);
+						String lTransactionCharges = null;
+						String lParcentageCharges = null;
+						String lCgst =null;
+						String lSgst =null;
+						String lIgst =null;
+						String lTanNumber =null;
+						try {
+							JSONObject lTransactionDetailsObject=new JSONObject(item.get("TRANSACTION_DETAILS").toString());
+							lTransactionCharges=lTransactionDetailsObject.getString("TRANSACTION_CHARGE");
+							lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
+							lCgst=lTransactionDetailsObject.getString("TRANSACTION_CGST");
+							lSgst=lTransactionDetailsObject.getString("TRANSACTION_SGST");
+							lIgst=lTransactionDetailsObject.getString("PERCENTAGE_IGST");
+							lTanNumber=lTransactionDetailsObject.getString("tanNumber");
+						} catch (JSONException e1) {
+							
+						}
+						Date lDateEinvoice = (Date) item.get("CREATION_DATE");
+						String lEinvoiceDate = StringUtils.getDateAsString(lDateEinvoice);
+						String lInvoiceNumber = (String) item.get("INVOICE_NUMBER");
+						String lInvoiceReferenceNumber = (String) item.get(LiteralConstants.IRN_NO);
+						String lAckNo = (String) item.get(LiteralConstants.ACK_NO);
+						Date lAckDate = (Date) item.get(LiteralConstants.ACK_DATE);						
+						
+						JSONObject lData = new JSONObject();
+						try {
+							lData.put(WorkflowConstants.DB_CONTRACT_NUMBER, lContractNumber);
+							lData.put("organization_id", lOrganizationId);
+							lData.put("organization_name", lOrganizationName);
+							lData.put("seller_GSTIN", lSellerGstin);
+							lData.put("seller_state", lSellerState);
+							lData.put("REQUEST_DATE", lRequestDate);
+							lData.put("contract_total_value", lContractAmount);
+							lData.put("Amount", lTransactionCharges);
+							lData.put("ParcentageCharges", lParcentageCharges);
+							lData.put("CGST", lCgst);
+							lData.put("SGST", lSgst);
+							lData.put("IGST", lIgst);
+							lData.put("EInvoice_number", lInvoiceNumber);
+							lData.put("EInvoiceDate", lEinvoiceDate);
+							lData.put(LiteralConstants.IRN_NO, lInvoiceReferenceNumber);
+							lData.put(LiteralConstants.ACK_NO, lAckNo);
+							lData.put(LiteralConstants.ACK_DATE, lAckDate);					
+							lData.put(LiteralConstants.TAN_NO, lTanNumber);
+							lData.put("EInvoice_url", ConfigReader.getProperty("FulfilmentBaseURL")
+									+ "fds?contract_number=" + lContractNumber);
+							lOrderData.put(lData);
+						} catch (Exception e) {
+							LOGGER.fatal("Error while adding data to jsonarray", e);
+						}
+					});
+					response.put(LiteralConstants.DATA, lOrderData);
+					response.put("totalNoOfRecords", listResult.size());
+					response.put("NoOfRecords", lOrderData.length());
+					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				} else {
+					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					response.put(WorkflowConstants.RESPONSE_MESSAGE, "No data found");
+				}
+			} catch (JSONException jse) {
+				LOGGER.fatal("JSONException in getTransactionPaymentDetails ::", jse);
+				throw new SystemException("100", jse);
+			} catch (Exception jse) {
+				LOGGER.fatal("Exception in getTransactionPaymentDetails ::", jse);
+				throw new SystemException("100", jse);
+			} finally {
+				try {
+					if (lmDataAccessObject.getConnection() != null) {
+						lmDataAccessObject.getConnection().close();
+						lmDataAccessObject.setConnection(null);
+					}
+				} catch (Exception e) {
+					LOGGER.fatal("JSONException in closing connnection ::", e);
+				}
+			}
+		//}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving getTransactionPaymentDetails :: response :: ");
+		}
+		
+	}
+		return response;
 	
 	//GEMFMT-2746 ends
 }
+	
+}	

@@ -1774,5 +1774,29 @@ public String orderTransactionStatus(String pContractNumber) {
 			LoggerUtility.printDebugLog(LOGGER, "leaving getAddressAfterEinvoice :: lResponse :: %s", lResponse);
 			return lResponse.toString();
 		}
+		
+		@POST
+		@Path("/getTransactionEinvoiceDetails")
+		public String getTransactionEinvoiceDetails(String pOrderDetails) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getTransactionEinvoiceDetails with value %s", pOrderDetails); 
+			
+			JSONObject lResponse = new JSONObject();
+			if (pOrderDetails != null) {
+				try {
+					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+					lResponse = lOrderServiceHelper.getTransactionEinvoiceDetails(pOrderDetails);
+				} catch (Exception syex) {
+					LOGGER.fatal("SystemException in getTransactionEinvoiceDetails :: ", syex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService getTransactionEinvoiceDetails " + e.getMessage());
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving getTransactionEinvoiceDetails %s", lResponse);
+			return lResponse.toString();
+		}
 	//GEMFMT-2746 ends
 	}

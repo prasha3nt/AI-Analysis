@@ -8529,13 +8529,13 @@ public class OrderServiceImpl implements IOrderService {
 				String lStrQueryPaymentData = "";
 
 				if (noOfRec.equalsIgnoreCase("-1")) {
-					lStrQueryPaymentData = "SELECT A.*, E.ACK_NO, E.ACK_DATE, E.IRN_NO, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,C.totalValue,D.`tds_amount`, D.`tds_certificate_document_path` from ( "
+					lStrQueryPaymentData = "SELECT A.*, E.ACK_NO, E.ACK_DATE, E.IRN_NO,E.REFERNCE_PAYMENT_ID, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,C.totalValue,C.additional_details, C.createOn, D.`tds_amount`, D.`tds_certificate_document_path` from ( "
 							+ lQueryPaymentTransaction
 							+ ") A INNER JOIN seller B ON A.contract_number = B.contract_number INNER JOIN `order` C ON A.contract_number = C.contract_number "
 							+ "LEFT JOIN `ot_seller_tds_ledger_master` D ON A.payment_id =  D.`payment_id`"
 							+ "LEFT JOIN transaction_einvoice E ON (A.payment_id = E.PAYMENT_ID OR A.payment_id = E.REFERNCE_PAYMENT_ID)";
 				} else {
-					lStrQueryPaymentData = "SELECT A.*,  E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  B.organization_id,  B.organization_name,  B.seller_GSTIN,  B.seller_state,  C.totalValue,  D.tds_amount,  D.tds_certificate_document_path "
+					lStrQueryPaymentData = "SELECT A.*,  E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,E.REFERNCE_PAYMENT_ID,  B.organization_id,  B.organization_name,  B.seller_GSTIN,  B.seller_state,  C.totalValue, C.additional_details, C.createOn, D.tds_amount,  D.tds_certificate_document_path "
 							+ "from ( " +lQueryPaymentTransaction + " limit " + start + "," + noOfRec +") A "
 							+ "INNER JOIN seller B ON A.contract_number = B.contract_number "
 							+ "INNER JOIN `order` C ON A.contract_number = C.contract_number "
@@ -8574,6 +8574,30 @@ public class OrderServiceImpl implements IOrderService {
 						String lTdsAmount = "";
 						if (item.get(LiteralConstants.TDS_AMOUNT_1) != null)
 							lTdsAmount = (String) item.get(LiteralConstants.TDS_AMOUNT_1);
+						boolean isEinvoiceGenerated= false;
+						if(item.get("additional_details")!=null && !StringUtils.isEmpty(item.get("additional_details").toString())) {
+							String lAdditionalDetails = (String) item.get("additional_details");
+							try {
+								JSONObject lAdditionalDetailsJson = new JSONObject(lAdditionalDetails);
+								isEinvoiceGenerated=lAdditionalDetailsJson.optBoolean("isEinvoiceGenerated");
+							} catch (JSONException e) {
+								LOGGER.fatal("Error while adding data to jsonAdditionaldetails", e);
+							}
+						}
+						String lReferencePaymentId="";
+						String lEinvoiceCreateOn="";
+						String lTanNumber ="";
+						if(isEinvoiceGenerated) {
+							if(item.get("REFERNCE_PAYMENT_ID")!=null) 
+							lReferencePaymentId = (String) item.get("REFERNCE_PAYMENT_ID");
+							Date lCreateOn=(Date) item.get("createOn");
+							lEinvoiceCreateOn = StringUtils.getDateAsString(lCreateOn);
+							
+							
+						}
+						if(item.get("tan_number")!=null)
+						lTanNumber = (String) item.get("tan_number");
+						
 						JSONObject lData = new JSONObject();
 						try {
 							lData.put(WorkflowConstants.DB_CONTRACT_NUMBER, lContractNumber);
@@ -8598,6 +8622,13 @@ public class OrderServiceImpl implements IOrderService {
 							lData.put(LiteralConstants.ACK_DATE, lAckDate);					
 							lData.put("Invoice_url", ConfigReader.getProperty("FulfilmentBaseURL")
 									+ "fds?contractNumber=" + lContractNumber);
+							if(isEinvoiceGenerated) {
+								lData.put("EInvoice_url", ConfigReader.getProperty("FulfilmentBaseURL")
+										+ "fds?contract_number=" + lContractNumber);
+								lData.put("EInvoice_number", lReferencePaymentId);
+								lData.put("EInvoice_date", lEinvoiceCreateOn);
+							}
+							lData.put("TanNumber", lTanNumber);
 							lData.put("contract_total_value", lContractAmount);
 							if (item.get(LiteralConstants.TDS_AMOUNT_1) != null)
 								lData.put(LiteralConstants.TDS_AMOUNT_1, lTdsAmount);
