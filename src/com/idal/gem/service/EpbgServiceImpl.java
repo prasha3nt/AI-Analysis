@@ -3892,6 +3892,7 @@ public class EpbgServiceImpl implements IEpbgService {
 						String lSellerState =null;
 						String lTdsAmount =null;
 						try {
+							if(item.get("TRANSACTION_DETAILS")!=null) {
 							JSONObject lTransactionDetailsObject=new JSONObject(item.get("TRANSACTION_DETAILS").toString());
 							lTransactionCharges=lTransactionDetailsObject.getString("TRANSACTION_CHARGE");
 							lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
@@ -3904,7 +3905,7 @@ public class EpbgServiceImpl implements IEpbgService {
 							lOrganizationName=lSellerDetails.getString("name");
 							lSellerGstin=lSellerDetails.getString("gstin");
 							lSellerState=lSellerDetails.getString("state");
-							
+							}
 						} catch (JSONException e1) {
 							
 						}

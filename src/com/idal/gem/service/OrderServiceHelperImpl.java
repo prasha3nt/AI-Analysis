@@ -2564,6 +2564,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						String lIgst =null;
 						String lTanNumber =null;
 						try {
+							if(item.get("TRANSACTION_DETAILS")!=null) {
 							JSONObject lTransactionDetailsObject=new JSONObject(item.get("TRANSACTION_DETAILS").toString());
 							lTransactionCharges=lTransactionDetailsObject.getString("TRANSACTION_CHARGE");
 							lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
@@ -2571,6 +2572,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							lSgst=lTransactionDetailsObject.getString("TRANSACTION_SGST");
 							lIgst=lTransactionDetailsObject.getString("PERCENTAGE_IGST");
 							lTanNumber=lTransactionDetailsObject.getString("tanNumber");
+							}
 						} catch (JSONException e1) {
 							
 						}
