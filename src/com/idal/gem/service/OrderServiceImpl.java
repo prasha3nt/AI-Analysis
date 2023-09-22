@@ -7848,6 +7848,8 @@ public class OrderServiceImpl implements IOrderService {
 								WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_PCM);
 						lDbOrder.getContract().setEnd_date(lDbOrder.getNewContractEndDate());
 					} else if(lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.WFSTATUS_WAITING_FOR_PARTIAL_CLOSURE)){
+						if(StringUtils.isNotBlank(reason))
+						lDbOrder.setReason(reason);	
 						lDbOrder.setWfAction(WorkflowConstants.WFACTION_PARTIAL_REQUEST_ACCEPTED_BY_SELLER);
 					} else {
 						lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
