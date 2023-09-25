@@ -121,6 +121,54 @@
 						&nbsp;
 					</td>
 				</tr>
+				<#if invoiceTemplate.oemSubscriptionDetailsId?? && invoiceTemplate.oemSubscriptionDetailsId!="">
+					<tr style="height:41px;">
+					<td class="max"  colspan="6" rowspan="3">
+						<#assign addr=invoiceTemplate.billingAddress?eval>
+							Billing Address: ${invoiceTemplate.billingAddress.name}
+							<br />
+							<#if addr.address?? && addr.address!="">
+								${invoiceTemplate.billingAddress.address}
+							</#if>
+								<br />
+							<#if addr.city?? && addr.city!="">
+								${invoiceTemplate.billingAddress.city},
+							</#if>
+							<#if addr.state?? && addr.state!="">
+								${invoiceTemplate.billingAddress.state},
+							</#if>
+							<#if addr.country?? && addr.country!="">
+								${invoiceTemplate.billingAddress.country}
+							</#if>
+							<br />
+							<#if addr.zip?? && addr.zip!="">
+								${invoiceTemplate.billingAddress.zip}
+							</#if>
+								<br />
+							<#if addr.email?? && addr.email!="">
+								${invoiceTemplate.billingAddress.email}
+							</#if>
+								<br />
+							GSTIN: <#if addr.gstin?? && addr.gstin!="">${invoiceTemplate.billingAddress.gstin} 
+							<#else>
+								NA
+							</#if>
+							<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "">
+							<br />
+							TAN Number: ${invoiceTemplate.tan_number} 							
+							</#if>	
+					</td>
+					<td class="max"  style="vertical-align: top;" colspan="10" rowspan="3">
+					Place of Supply:<#if invoiceTemplate.state_code?? && invoiceTemplate.state_code!="">${invoiceTemplate.state_code},
+					</#if>
+					<#if invoiceTemplate.state?? && invoiceTemplate.state!="">
+					${invoiceTemplate.state}
+					</#if>
+					<br />
+					Whether the Tax is payable on RCM: No
+					</td>
+					</tr>
+				<#else>
 				<tr style="height:41px;">
 					<td class="max"  colspan="16" rowspan="3">
 						<#assign addr=invoiceTemplate.billingAddress?eval>
@@ -148,9 +196,19 @@
 								${invoiceTemplate.billingAddress.email}
 							</#if>
 								<br />
-							GSTIN: <#if addr.gstin?? && addr.gstin!="">${invoiceTemplate.billingAddress.gstin} </#if>
+							GSTIN: <#if addr.gstin?? && addr.gstin!="">
+								${invoiceTemplate.billingAddress.gstin} 
+							</#if>
+							<#else>
+								NA
+							</#if>
+							<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "" && invoiceTemplate.isNewEinvoice?? && invoiceTemplate.isNewEinvoice != "" && invoiceTemplate.isNewEinvoice == "false">
+							<br />
+							TAN Number: ${invoiceTemplate.tan_number} 							
+							</#if>
 					</td>
 				</tr>
+				</#if>
 				<tr style="height:0px;width:0px;border:1px solid transparent !important;">
 					<td colspan="16" style="border:1px solid transparent !important;"> &nbsp; </td>
 				</tr>
@@ -246,7 +304,7 @@
 							<#elseif invoiceTemplate.challanNumber?? && invoiceTemplate.challanNumber!=""> 
 								Transaction charges for Challan No ${invoiceTemplate.challanNumber}
 							<#elseif invoiceTemplate.oemSubscriptionDetailsId?? && invoiceTemplate.oemSubscriptionDetailsId!=""> 
-								Subscription charges for Business Cockpit
+								Subscription charges for Business Cockpit for the period ${invoiceTemplate.subscription_start_date} - ${invoiceTemplate.subscription_end_date}
 							</#if>
 						</td>
 						<td class="max" >

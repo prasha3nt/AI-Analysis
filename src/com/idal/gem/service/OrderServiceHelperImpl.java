@@ -2178,7 +2178,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lAckNumber = pMhResonse.optString("AckNo");
 				}
 				if (StringUtils.isNotBlank(pMhResonse.optString("AckDt"))) {
-					Date lAckDatePattern=StringUtils.getDateFromString(pMhResonse.optString("AckDt"),"dd-MM-yyyy");
+					Date lAckDatePattern=StringUtils.getDateFromString(pMhResonse.optString("AckDt"),"yyyy-MM-dd HH:mm:ss");
 					SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 					lAckDate = lFormatter.format(lAckDatePattern);
 				}

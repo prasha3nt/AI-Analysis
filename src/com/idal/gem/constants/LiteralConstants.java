@@ -826,6 +826,7 @@ public class LiteralConstants {
     //GEMFMT-2746
     public static final String EINVOICE_TEMPLATE_PATH = "EINVOICE_TEMPLATE_PATH";
     public static final String NAS_EINVOICE_STORAGE_PATH = "NAS_EINVOICE_STORAGE_PATH";
+    public static final String DEFAULT_GSTIN = "default_gstin";
     /* END changes for E-Invoice functionality - GEMFMT-2667 */
 	private LiteralConstants() {
 

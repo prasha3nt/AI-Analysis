@@ -101,9 +101,17 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				
 				final String lStrSellerAddress = lResultRow.get("SELLER_ADDRESS").toString();
 				final JSONObject billingAddress = generateBillingAddressJSON(lStrSellerAddress);
-				
+				//GEMFMT-2746 starts
+				String lStateCode = "";
+				String buyetGstin = billingAddress.optString("gstin", "-").toUpperCase();
+				if (!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin)) {
+					lStateCode = buyetGstin.substring(0, 2);
+				}
+				final String lState = billingAddress.optString("state", " ");
+				final String lSubscriptionStartDate = lResultRow.get("subscription_start_date").toString();
+				final String lSubscriptionEndDate = lResultRow.get("subscription_end_date").toString();
+				//GEMFMT-2746 ends
 				final JSONObject invoiceTemplateJson = new JSONObject();
-				
 				//e-INVOICE CHANGES
 				//transaction e-invoice changes
 				 String lIrnNumber = "";
@@ -184,7 +192,11 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("grandTotal", lGrandTotal);
 				invoiceTemplateJson.put("is_oem_invoice", Boolean.TRUE.toString());
 				invoiceTemplateJson.put("tan_number", lTanNumber);
-				
+				//GEMFMT-2746
+				invoiceTemplateJson.put("state_code", lStateCode);
+				invoiceTemplateJson.put("state", lState);
+				invoiceTemplateJson.put("subscription_start_date", lSubscriptionStartDate);
+				invoiceTemplateJson.put("subscription_end_date", lSubscriptionEndDate);
 				final Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
 

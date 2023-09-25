@@ -36,6 +36,8 @@ import com.idal.gem.service.RevenueServiceImpl;
 import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
+import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
 import com.sun.jersey.api.client.Client;
@@ -141,7 +143,15 @@ public class GenerateAutoEinvoice extends HttpServlet {
 							lFinalJsonObject.put("completeAddress", lFinalAddress);
 							lFinalJsonObject.put("tanNumber", lFinalTanNumber != null ? lFinalTanNumber : "");
 							lFinalJsonObject.put("contractNumber", lContractNumber);
-							orderService.generateEInvoice(lFinalJsonObject.toString());
+							JSONObject lResponse = orderService.generateEInvoice(lFinalJsonObject.toString());
+							if(lResponse.getString(WorkflowConstants.RESPONSE_CODE)
+									.equalsIgnoreCase(WorkflowConstants.SUCCESS)) {
+								String lBuyerGstin = new JSONObject(lFinalAddress).optString("gstin", "-").toUpperCase();
+								if (StringUtils.isEmpty(lBuyerGstin)) {
+									lBuyerGstin = "-";
+								}
+								MailNotificationUtility.sendMailForAutoEinvoiceGenerated(lContractNumber, lBuyerGstin);
+							}
 						}
 					}
 				}

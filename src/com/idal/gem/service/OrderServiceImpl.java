@@ -3190,7 +3190,12 @@ public class OrderServiceImpl implements IOrderService {
 					if(null != lOrder.getCreateOn()) {
 						//GEMFMT-2746
 						lOrderCreatedOn = lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-						lOrder.setNewEinvoice(lOrderCreatedOn.compareTo(lEInvoiceCutOffDate) >= 0);
+						if (!lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+							lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
+									lEInvoiceCutOffDate.toString()));
+						} else {
+							lOrder.setNewEinvoice(true);
+						}
 					}
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
