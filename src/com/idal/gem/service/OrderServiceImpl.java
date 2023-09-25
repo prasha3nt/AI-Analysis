@@ -6959,21 +6959,25 @@ public class OrderServiceImpl implements IOrderService {
 									Long itemExpectedDeliveryDate = parentShipmentItem.getExpected_delivery_date()
 											.getTime();
 									Long currentDateTime = new Date().getTime();
-									if (currentDateTime > itemExpectedDeliveryDate)
+									if (currentDateTime > itemExpectedDeliveryDate) {
 										lDbOrder.setWfAction(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
-									else
+										lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
+										lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+												LiteralConstants.MSG_ORDER_MODIFIED_SUCCESSFULLY);
+									}
+									else {
 										lDbOrder.setWfAction(WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER);
+										lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.PENDING);
+										lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+												LiteralConstants.PARTIAL_CANCELLATION_SUCCESS_MSG);
+									}
 								}
 							}
 							if (!StringUtils.isEmpty(pRejectionReason))
 								lDbOrder.setRejectionReason(pRejectionReason);
 							lDbOrder.setBuyerCancellationrequestDate(new Date());
-							
 							updateAndRoute(lDbOrder);
-							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.PENDING);
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-									LiteralConstants.PARTIAL_CANCELLATION_SUCCESS_MSG);
 						} else {
 							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.FAILURE);
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);

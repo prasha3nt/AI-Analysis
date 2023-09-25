@@ -823,7 +823,8 @@ public class LiteralConstants {
     public static final String SIGNED_QRCODE = "SignedQRCode";
     public static final String N = "N";
     public static final String Y = "Y";
-    //GEMFMT-2746
+    public static final String MSG_ORDER_MODIFIED_SUCCESSFULLY = "Order modified successfully";
+	//GEMFMT-2746
     public static final String EINVOICE_TEMPLATE_PATH = "EINVOICE_TEMPLATE_PATH";
     public static final String NAS_EINVOICE_STORAGE_PATH = "NAS_EINVOICE_STORAGE_PATH";
     public static final String DEFAULT_GSTIN = "default_gstin";
