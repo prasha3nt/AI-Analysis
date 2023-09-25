@@ -486,6 +486,23 @@ public class ShipmentService {
 		LoggerUtility.printDebugLog(LOGGER, "leaving shipmentDispatch :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
+	
+	//start GEMFMT-2737
+	@POST
+	@Path("/generateInvoiceDetailsChecksData")
+	public String generateInvoiceDetailsChecksData(String pShipment) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getnerateServiceInvoicePreview in service class with shipment number %s", pShipment);
+		JSONObject lResponse = new JSONObject();
+		try {
+			IShipmentService lShipmentService = new ShipmentServiceImpl();
+			Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipment, Shipment.class);
+			lResponse = lShipmentService.generateInvoiceDetailsChecksData(lShipment);
+		} catch (Exception exc) {
+			LOGGER.fatal("Exception while getting data :: " + exc);
+		}
+		return lResponse.toString();
+	}
+	//end GEMFMT-2737
 
 	@POST
 	@Path("/generateServiceShipmentPreview")
@@ -501,7 +518,7 @@ public class ShipmentService {
 		}
 		return lResponse.toString();
 	}
-
+	
 	@POST
 	@Path("/getTotalForFulfilment")
 	public String getTotalForFulfilment(String pInput) throws SystemException, JSONException {
