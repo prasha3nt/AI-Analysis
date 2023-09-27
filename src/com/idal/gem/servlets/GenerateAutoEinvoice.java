@@ -173,17 +173,14 @@ public class GenerateAutoEinvoice extends HttpServlet {
 					String lFinancialYear = DateUtility
 							.getFinancialYearFromDateWithoutDate((Date) lData.get(i).get("createOn"));
 					IRevenueService lIRevenueService = new RevenueServiceImpl();
-					boolean lIsSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lPanNumber,
-							lFinancialYear);
-					if (!lIsSellerPaidAmc) {
-					Map<String, Object> lResult = lIRevenueService
-							.isEinvoiceCreatedForAmc(lPanNumber, lFinancialYear, lContractNumber);
+					boolean lIsSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lPanNumber, lFinancialYear);
+					Map<String, Object> lResult = lIRevenueService.isEinvoiceCreatedForAmc(lPanNumber, lFinancialYear,
+							lContractNumber);
 					if ((!lIsSellerPaidAmc && !(boolean) lResult.get("result")) || lIsSellerPaidAmc) {
 						MailNotificationUtility.reminderMailForAutoEinvoiceGenerated(lContractNumber);
 					}
-					}
 				}
-				}
+			}
 			
 		} catch (Exception ex) {
 			LOGGER.fatal("Error while generateAutoEinvoice - ", ex);
