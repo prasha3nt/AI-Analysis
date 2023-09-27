@@ -2571,6 +2571,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							lSgst=lTransactionDetailsObject.getString("TRANSACTION_SGST");
 							lIgst=lTransactionDetailsObject.getString("PERCENTAGE_IGST");
 							lTanNumber=lTransactionDetailsObject.getString("tanNumber");
+							}
+							if(item.get("BUYER_DETAILS")!=null) {
 							JSONObject lSellerDetails=new JSONObject(item.get("BUYER_DETAILS").toString());
 							lOrganizationName=lSellerDetails.getString("name");
 							lSellerGstin=lSellerDetails.getString("gstin");
