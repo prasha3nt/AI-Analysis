@@ -2536,10 +2536,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				String lStrQueryPaymentData = "";
 
 				
-					lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  B.organization_id,  B.organization_name,  B.seller_GSTIN,"
-					        +"B.seller_state,E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS"
+					lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  E.BUYER_DETAILS,"
+					        +"E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS"
 							+ " from ( " +lQueryCountEinvoiceTransaction + " limit " + start + "," + noOfRec +") A "
-							+ " INNER JOIN seller B ON A.contract_number = B.contract_number"
 							+ " INNER JOIN `order` C ON A.contract_number = C.contract_number"
 							+ " LEFT JOIN transaction_einvoice E ON A.contract_number = E.contract_number WHERE  E.REFERNCE_PAYMENT_ID IS NULL"
 							+ " AND (E.CREATION_DATE>="+"'"+startDate+"'"+ " AND E.CREATION_DATE<="+"'"+endDate+"'"+")";
@@ -2551,9 +2550,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					listResult.forEach(item -> {
 						String lContractNumber = (String) item.get("contract_number");
 						String lOrganizationId = (String) item.get("organization_id");
-						String lOrganizationName = (String) item.get("organization_name");
-						String lSellerGstin = (String) item.get("seller_GSTIN");
-						String lSellerState = (String) item.get("seller_state");
 						String lContractAmount = (String) item.get("totalValue");
 						Date lDateRequestDate = (Date) item.get("createOn");
 						String lRequestDate = StringUtils.getDateAsString(lDateRequestDate);
@@ -2563,6 +2559,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						String lSgst =null;
 						String lIgst =null;
 						String lTanNumber =null;
+						String lOrganizationName=null;
+						String lSellerGstin =null;
+						String lSellerState =null;
 						try {
 							if(item.get("TRANSACTION_DETAILS")!=null) {
 							JSONObject lTransactionDetailsObject=new JSONObject(item.get("TRANSACTION_DETAILS").toString());
@@ -2572,6 +2571,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							lSgst=lTransactionDetailsObject.getString("TRANSACTION_SGST");
 							lIgst=lTransactionDetailsObject.getString("PERCENTAGE_IGST");
 							lTanNumber=lTransactionDetailsObject.getString("tanNumber");
+							JSONObject lSellerDetails=new JSONObject(item.get("BUYER_DETAILS").toString());
+							lOrganizationName=lSellerDetails.getString("name");
+							lSellerGstin=lSellerDetails.getString("gstin");
+							lSellerState=lSellerDetails.getString("state");
 							}
 						} catch (JSONException e1) {
 							
