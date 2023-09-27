@@ -2570,6 +2570,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							lCgst=lTransactionDetailsObject.getString("TRANSACTION_CGST");
 							lSgst=lTransactionDetailsObject.getString("TRANSACTION_SGST");
 							lIgst=lTransactionDetailsObject.getString("PERCENTAGE_IGST");
+							if(lTransactionDetailsObject.has("tanNumber") && lTransactionDetailsObject.getString("tanNumber")!=null)
 							lTanNumber=lTransactionDetailsObject.getString("tanNumber");
 							}
 							if(item.get("BUYER_DETAILS")!=null) {
@@ -2579,7 +2580,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							lSellerState=lSellerDetails.getString("state");
 							}
 						} catch (JSONException e1) {
-							
+							LOGGER.fatal("Error while TRANSACTION_DETAILS adding to jsonarray", e1);
 						}
 						Date lDateEinvoice = (Date) item.get("CREATION_DATE");
 						String lEinvoiceDate = StringUtils.getDateAsString(lDateEinvoice);
