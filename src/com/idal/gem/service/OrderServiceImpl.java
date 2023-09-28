@@ -1818,6 +1818,7 @@ public class OrderServiceImpl implements IOrderService {
 		HashMap<String, Shipment> lShipments = new HashMap<>();
 		HashMap<String, ShipmentItem> lShipmentItems = new HashMap<>();
 		HashMap<String, OrderAmendmentDetails> lOrderAmendmentDetailsMap = this.getOrderAmendmentDetails(pOrderId);
+		String lFmtSecretKey = ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY);
 		LocalDate lCurrentDate = LocalDate.now();
 		LinkedHashMap<String, OrderDeliverySlotDetails> lDeliverySlotDetails = this.getOrderDeliverySlots(pOrderId,
 				lCurrentDate);
@@ -2901,7 +2902,7 @@ public class OrderServiceImpl implements IOrderService {
 		List<Order> lListOrders = new ArrayList<>();
 		LinkedHashMap<String, Order> lOrders = new LinkedHashMap<>();
 		HashMap<String, OrderItem> lOrderItems = new HashMap<>();
-		String lFmtSecretKey = ConfigReader.getProperty("FMT_SECRET_KEY");
+		String lFmtSecretKey = ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY);
 		StringBuilder lStrBuilderQuery = new StringBuilder();
 		try {
 			lStrBuilderQuery.append("select  A.*,B.*,C.*,D.*,A.additional_details as order_additional_details,A.start_date as order_start_date, A.end_date as order_end_date,A.totalValue as orderTotalValue,A.offering_type as orderOfferingType,B.offering_type as itemOfferingType,"
@@ -5656,9 +5657,17 @@ public class OrderServiceImpl implements IOrderService {
 			String lOfferingType = lOrder.getOffering_type();
 			if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) {
 				JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
-				LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("start_date"))
-						.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-				lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lPublishDate));
+				
+				/* START changes for GEMOMSUP-6607 */
+				if (lTenderDetails.has("start_date") && null != lTenderDetails.get("start_date") 
+						&& StringUtils.isNotBlank(lTenderDetails.getString("start_date"))) {
+					LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("start_date"))
+							.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+					lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lPublishDate));
+				} else {
+					lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
+				}
+				/* END changes for GEMOMSUP-6607 */
 			} else {
 				lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
 			}
