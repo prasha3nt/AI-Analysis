@@ -2081,6 +2081,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					if (lRowUpdated == 0) {
 						throw new SystemException("Unable to update order additional details : " + lContractNumber);
 					}
+					this.updateOrderAdditionalDetails(lOrder, "isEinvoiceGenerated", true);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "E-invoice generated successfully");
 			} else {
@@ -2650,5 +2651,26 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	
 	//GEMFMT-2746 ends
 }
+
+	public void updateOrderAdditionalDetails(final Order pOrder, final String pKey, final Boolean pValue) throws SystemException  {
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		try {
+		JSONObject lOrderAdditionalDetails = pOrder.getAdditionalDetails()!= null ? new JSONObject(pOrder.getAdditionalDetails()) : new JSONObject();
+		lOrderAdditionalDetails.put(pKey, pValue);
+		String lUpdateQueryForAdditionalDetails = QueryHelper
+				.getQueryByName("update_order_additional_details");
+		List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(lOrderAdditionalDetails.toString());
+		lQueryParams.add(pOrder.getNumber());
+		int lRowUpdated = lmDataAccessObject.executeUpdate(lUpdateQueryForAdditionalDetails, lQueryParams);
+		if (lRowUpdated == 0) {
+			throw new SystemException("Unable to update order additional details : " + pOrder.getNumber());
+		}
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in updateOrderAdditionalDetails : ", e);
+			throw new SystemException("Unable to update order additional details", e);
+		}
+		
+	}
 	
 }	

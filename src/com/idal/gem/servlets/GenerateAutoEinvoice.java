@@ -123,10 +123,8 @@ public class GenerateAutoEinvoice extends HttpServlet {
 							String lTanNumber = lEntity.optString("tans");
 							for (int k = 0; k < lJsonArrAddress.length(); k++) {
 								JSONObject lAddressJson = new JSONObject(lJsonArrAddress.get(k).toString());
-								if ((lAddressJson.has("status") && lAddressJson.get("status").equals("active"))
-										|| (lAddressJson.has("status") && lAddressJson.get("status").equals("false")
-												&& lAddressJson.has("is_gstin_verified")
-												&& lAddressJson.get("is_gstin_verified").equals("true"))) {
+								if (lAddressJson.has("status") && lAddressJson.get("status").equals("active")
+										&& lAddressJson.has("typeOfAddress") && lAddressJson.get("typeOfAddress").equals("Registered")) {
 									lFinalAddress = lAddressJson.toString();
 									break;
 								}
