@@ -2069,7 +2069,6 @@ public class OrderServiceImpl implements IOrderService {
 								AESUtility.doEncrypt((lResultSet.getString("buyer_phone_number")), lFmtSecretKey)));
 					}
 
-					lBuyer.setMobile(lResultSet.getString("buyer_phone_number"));
 					lBuyer.setZip(lResultSet.getString("buyer_zip"));
 					lBuyer.setEmail(lResultSet.getString("buyer_email"));
 					lBuyer.setLandline(lResultSet.getString("buyer_landline"));
@@ -3235,7 +3234,6 @@ public class OrderServiceImpl implements IOrderService {
 								AESUtility.doEncrypt((lResultSet.getString("buyer_phone_number")), lFmtSecretKey)));
 					}
 
-					lBuyer.setMobile(lResultSet.getString("buyer_phone_number"));
 					lBuyer.setZip(lResultSet.getString("buyer_zip"));
 					lBuyer.setEmail(lResultSet.getString("buyer_email"));
 					lBuyer.setLandline(lResultSet.getString("buyer_landline"));
