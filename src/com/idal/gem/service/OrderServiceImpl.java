@@ -5656,9 +5656,17 @@ public class OrderServiceImpl implements IOrderService {
 			String lOfferingType = lOrder.getOffering_type();
 			if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) {
 				JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
-				LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("start_date"))
-						.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-				lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lPublishDate));
+				
+				/* START changes for GEMOMSUP-6607 */
+				if (lTenderDetails.has("start_date") && null != lTenderDetails.get("start_date") 
+						&& StringUtils.isNotBlank(lTenderDetails.getString("start_date"))) {
+					LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("start_date"))
+							.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+					lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lPublishDate));
+				} else {
+					lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
+				}
+				/* END changes for GEMOMSUP-6607 */
 			} else {
 				lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
 			}
