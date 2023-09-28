@@ -5245,21 +5245,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					SystemException lSystemException = new SystemException("1217", new Throwable());
 					systemException.addException(lSystemException);
 				}
-			}
-			List<ShipmentItem> lItems = pShipment.getShipment_items();
-			
-			if (pShipment.getBillingStartDate() != null && pShipment.getBillingEndDate() != null) {
-				List<String> lOrderItemsIds = lItems.stream().map(ShipmentItem::getOrder_item_id)
-						.collect(Collectors.toList());
-				boolean isDuplicateInvoice = this.isDuplicateBillingCycle(pShipment.getOrder_number(),
-						pShipment.getBillingStartDate(), pShipment.getBillingEndDate(), pShipment.getConsignee_arx_id(),
-						lOrderItemsIds, lmDataAccessObject);
-				if (isDuplicateInvoice) {
-					SystemException lSystemException = new SystemException("1223", new Throwable());
-					systemException.addException(lSystemException);
-				}
-			}
-			 
+			}			 
 			if (systemException.getListException() != null) {
 				lExceptionResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lExceptionResponse.put("errorCodes", SystemException.getListException(systemException));

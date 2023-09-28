@@ -64,6 +64,8 @@ public interface IShipmentService {
 	public JSONObject generateServiceShipmentPreview(Shipment pShipment);
 
 	public JSONObject serviceShipmentDispatch(Shipment pShipment) throws SystemException, JSONException;
+	
+	public JSONObject generateInvoiceDetailsChecksData(Shipment pShipment) throws SystemException, JSONException;
 
 	public JSONObject getTotalForFulfilment(JSONObject pInput) throws SystemException, JSONException;
 
