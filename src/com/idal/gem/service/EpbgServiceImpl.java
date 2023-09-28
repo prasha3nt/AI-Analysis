@@ -3602,6 +3602,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				lSGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lIGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lCESS = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lTotalTC = new BigDecimal(pTransactionChargesDetails.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lTotalTransactionCharge = lNetTransactionCharge;
 			    BigDecimal lTdsAmount=new BigDecimal(pTransactionChargesDetails.optString("TDS_AMOUNT"));
 							
@@ -3675,7 +3676,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			invoiceTemplateJson.put("SGST", lSGST);
 			invoiceTemplateJson.put("CESS", lCESS);
 			invoiceTemplateJson.put("totalTc", lGrandTotal);
-			invoiceTemplateJson.put(LiteralConstants.TOTAL_AMOUNT, lNetTransactionCharge);
+			invoiceTemplateJson.put(LiteralConstants.TOTAL_AMOUNT, lTotalTC);
 			invoiceTemplateJson.put("isNewPaymentStructure", "false");
 			invoiceTemplateJson.put("isTcApplicable", "true");
 			invoiceTemplateJson.put("isAmcApplicable", "false");

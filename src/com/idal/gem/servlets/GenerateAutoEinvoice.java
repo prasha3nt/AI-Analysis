@@ -87,10 +87,12 @@ public class GenerateAutoEinvoice extends HttpServlet {
 	
 	private void generateAutoEinvoice(HttpServletRequest request, HttpServletResponse response) {
 		try {
-			String lPercentageQuery = "SELECT a.contract_number,a.arx_seller_id, a.pan_number, a.createOn FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.createOn > ? AND a.createOn <= now() - INTERVAL 5 DAY AND a.wfStatus = ? order BY a.createOn LIMIT 2;";
+			JSONObject lAutoEinvoiceDetails = new JSONObject(ConfigReader.getProperty("AUTO_EINVOICE_DETAILS"));
+			String lPercentageQuery = "SELECT a.contract_number,a.arx_seller_id, a.pan_number, a.createOn FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.createOn >= ? AND DATEDIFF(now(), a.createOn) = ? AND a.wfStatus = ? order BY a.createOn LIMIT 2;";
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"));
+			lQueryParam.add(lAutoEinvoiceDetails.optString("AutoInvoiceDay"));
 			lQueryParam.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
 			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lPercentageQuery, lQueryParam);
 			if (lDataList != null && !lDataList.isEmpty()) {
@@ -103,9 +105,11 @@ public class GenerateAutoEinvoice extends HttpServlet {
 					String lFinancialYear = DateUtility
 							.getFinancialYearFromDateWithoutDate((Date) lDataList.get(i).get("createOn"));
 					IRevenueService lIRevenueService = new RevenueServiceImpl();
+					boolean lIsSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lDataList.get(i).get("pan_number").toString(),
+							lFinancialYear);
 					Map<String, Object> lResult = lIRevenueService
 							.isEinvoiceCreatedForAmc(lDataList.get(i).get("pan_number").toString(), lFinancialYear, lDataList.get(i).get("contract_number").toString());
-					if (!(boolean) lResult.get("result")) {
+					if ((!lIsSellerPaidAmc && !(boolean) lResult.get("result")) || lIsSellerPaidAmc) {
 						lContractNumber = lDataList.get(i).get("contract_number").toString();
 						lArxSellerId = lDataList.get(i).get("arx_seller_id").toString();
 						JSONObject lJsonObject = ArxUtility.getUserDetailsByArxUserId(lArxSellerId);
@@ -157,6 +161,27 @@ public class GenerateAutoEinvoice extends HttpServlet {
 				}
 
 			}
+			List<String> lQueryParams = new ArrayList<>();
+			lQueryParams.add(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"));
+			lQueryParams.add(lAutoEinvoiceDetails.optString("AutoInvoiceReminderDay"));
+			lQueryParams.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
+			List<HashMap<String, Object>> lData = lAccessObject.fetchValues(lPercentageQuery, lQueryParams);
+			if (lData != null && !lData.isEmpty()) {
+				for (int i = 0; i < lData.size(); i++) {
+					String lContractNumber = lData.get(i).get("contract_number").toString();
+					String lPanNumber = lData.get(i).get("pan_number").toString();
+					String lFinancialYear = DateUtility
+							.getFinancialYearFromDateWithoutDate((Date) lData.get(i).get("createOn"));
+					IRevenueService lIRevenueService = new RevenueServiceImpl();
+					boolean lIsSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lPanNumber, lFinancialYear);
+					Map<String, Object> lResult = lIRevenueService.isEinvoiceCreatedForAmc(lPanNumber, lFinancialYear,
+							lContractNumber);
+					if ((!lIsSellerPaidAmc && !(boolean) lResult.get("result")) || lIsSellerPaidAmc) {
+						MailNotificationUtility.reminderMailForAutoEinvoiceGenerated(lContractNumber);
+					}
+				}
+			}
+			
 		} catch (Exception ex) {
 			LOGGER.fatal("Error while generateAutoEinvoice - ", ex);
 		}
