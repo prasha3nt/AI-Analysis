@@ -88,7 +88,7 @@ public class GenerateAutoEinvoice extends HttpServlet {
 	private void generateAutoEinvoice(HttpServletRequest request, HttpServletResponse response) {
 		try {
 			JSONObject lAutoEinvoiceDetails = new JSONObject(ConfigReader.getProperty("AUTO_EINVOICE_DETAILS"));
-			String lPercentageQuery = "SELECT a.contract_number,a.arx_seller_id, a.pan_number, a.createOn FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.createOn >= ? AND DATEDIFF(now(), a.createOn) = ? AND a.wfStatus = ? order BY a.createOn LIMIT 2;";
+			String lPercentageQuery = "SELECT a.contract_number,a.arx_seller_id, a.pan_number, a.createOn FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.createOn >= ? AND DATEDIFF(now(), a.createOn) = ? AND a.wfStatus = ? order BY a.createOn LIMIT 20;";
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"));

@@ -122,6 +122,8 @@ public class Order extends WFEntity {
 	//GEMFMT-2746 
 	private boolean isNewEinvoice = false;
 	private boolean isEinvoiceGenerated = false;
+	private boolean isTransactionChargesPaid = false;
+
 	private String ContractCreatedForAmcEinvoice;
 
 	@SerializedName("delivery_instructions")
@@ -864,6 +866,13 @@ public class Order extends WFEntity {
 		ContractCreatedForAmcEinvoice = contractCreatedForAmcEinvoice;
 	}
 	
+	public boolean isTransactionChargesPaid() {
+		return isTransactionChargesPaid;
+	}
+
+	public void setTransactionChargesPaid(boolean isTransactionChargesPaid) {
+		this.isTransactionChargesPaid = isTransactionChargesPaid;
+	}
 	//GEMFMT-2746 ends
 	
 	@Override
@@ -906,7 +915,7 @@ public class Order extends WFEntity {
 				+ cancellationAcceptanceDate + ", deliveryInstructions=" + deliveryInstructions
 				+ ", isPartialOrderEligible=" + isPartialOrderEligible + ", isNewEinvoice=" + isNewEinvoice
 				+ ", isEinvoiceGenerated=" + isEinvoiceGenerated + ", ContractCreatedForAmcEinvoice="
-				+ ContractCreatedForAmcEinvoice + "]";
+				+ ContractCreatedForAmcEinvoice + ", isTransactionChargesPaid=" + isTransactionChargesPaid +"]";
 	}
 
 }
