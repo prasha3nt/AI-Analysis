@@ -489,14 +489,14 @@ public class ShipmentService {
 	
 	//start GEMFMT-2737
 	@POST
-	@Path("/generateInvoiceDetailsChecksData")
-	public String generateInvoiceDetailsChecksData(String pShipment) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getnerateServiceInvoicePreview in service class with shipment number %s", pShipment);
+	@Path("/validateInvoiceDetails")
+	public String validateInvoiceDetails(String pShipment) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in validateInvoiceDetails in service class with shipment number %s", pShipment);
 		JSONObject lResponse = new JSONObject();
 		try {
 			IShipmentService lShipmentService = new ShipmentServiceImpl();
 			Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipment, Shipment.class);
-			lResponse = lShipmentService.generateInvoiceDetailsChecksData(lShipment);
+			lResponse = lShipmentService.validateInvoiceDetails(lShipment);
 		} catch (Exception exc) {
 			LOGGER.fatal("Exception while getting data :: " + exc);
 		}

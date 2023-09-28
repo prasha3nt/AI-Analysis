@@ -5213,8 +5213,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse;
 	}
 	//START GEMFMT-2737
-	public JSONObject generateInvoiceDetailsChecksData(Shipment pShipment) throws SystemException, JSONException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in generateInvoiceDetailsChecksData :: pShipment :: %s", pShipment);
+	public JSONObject validateInvoiceDetails(Shipment pShipment) throws SystemException, JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in validateInvoiceDetails :: pShipment :: %s", pShipment);
 		JSONObject lResponse = new JSONObject();
 		IShipmentService shipmentService = new ShipmentServiceImpl();
 		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
