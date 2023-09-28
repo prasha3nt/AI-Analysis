@@ -2073,7 +2073,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lOrderAdditionalDetails.put("isEinvoiceGenerated", true);
 					
 					String lUpdateQueryForAdditionalDetails = QueryHelper
-							.getQueryByName("update_order_additional_details_for_amc_reached_einvoice_generation");
+							.getQueryByName("update_order_additional_details");
 					List<String> lQueryParams = new ArrayList<>();
 					lQueryParams.add(lOrderAdditionalDetails.toString());
 					lQueryParams.add(lContractNumber);

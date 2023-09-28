@@ -1222,7 +1222,7 @@
 		update transaction_einvoice set REFERNCE_PAYMENT_ID = ? where CONTRACT_NUMBER = ?;
 	]]>
 	</query>
-	<query name="update_order_additional_details_for_amc_reached_einvoice_generation">
+	<query name="update_order_additional_details">
 	<![CDATA[
 		update `order` set additional_details = ? where contract_number = ? 
 	]]>

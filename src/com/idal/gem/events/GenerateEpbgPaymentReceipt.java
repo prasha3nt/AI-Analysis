@@ -70,13 +70,13 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				}
 				if(lNewRvenewPolicy) {
 					lPercentageQuery = "select a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.cess,a.amount_without_tax,a.percentage_charge," + 
-							"a.percentage_cgst,a.percentage_sgst,a.percentage_igst,a.percentage_cess,date_format(a.transaction_date,'%d-%b-%Y') as transaction_date,a.invoice_number,a.seller_address,a.tan_number,a.payment_gateway_name," + 
+							"a.percentage_cgst,a.percentage_sgst,a.percentage_igst,a.percentage_cess,date_format(a.transaction_date,'%d-%b-%Y') as transaction_date,a.invoice_number,a.seller_address,a.tan_number,a.payment_gateway_name,a.bank_transaction_id," + 
 							"sum(b.tds_amount) as tds_amount,c.INVOICE_NUMBER as EINVOICE_NUMBER, c.CREATION_DATE from ot_payment_transaction a " + 
 							"  left join ot_seller_tds_ledger_master b" + 
 							"   on b.payment_id = a.challan_number LEFT JOIN `transaction_einvoice` c" + 
 							"	ON c.REFERNCE_PAYMENT_ID = a.payment_id where a.payment_id = ?";
 				}else {
-					lPercentageQuery = "select a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.cess,a.amount_without_tax,a.percentage_charge,a.percentage_cgst,a.percentage_sgst,a.percentage_igst,a.percentage_cess,date_format(a.transaction_date,'%d-%b-%Y') as transaction_date,a.invoice_number,a.seller_address,a.tan_number, sum(b.tds_amount) as tds_amount,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE`  from ot_payment_transaction a left join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id where a.payment_id = ?";	
+					lPercentageQuery = "select a.challan_number,a.amount,a.cgst,a.sgst,a.igst,a.cess,a.amount_without_tax,a.percentage_charge,a.percentage_cgst,a.percentage_sgst,a.percentage_igst,a.percentage_cess,date_format(a.transaction_date,'%d-%b-%Y') as transaction_date,a.invoice_number,a.seller_address,a.tan_number,a.payment_gateway_name,a.bank_transaction_id, sum(b.tds_amount) as tds_amount,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE`  from ot_payment_transaction a left join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id where a.payment_id = ?";	
 				}
 				
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
@@ -275,6 +275,10 @@ public class GenerateEpbgPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("tan_number",
 						lPercentageQueryResult.get(0).get("tan_number") != null
 								? lPercentageQueryResult.get(0).get("tan_number").toString()
+								: "");
+				invoiceTemplateJson.put("bank_transaction_id",
+						lPercentageQueryResult.get(0).get("bank_transaction_id") != null
+								? lPercentageQueryResult.get(0).get("bank_transaction_id").toString()
 								: "");
 				if(lNewRvenewPolicy)
 					invoiceTemplateJson.put("isNewEinvoice", "true");	
