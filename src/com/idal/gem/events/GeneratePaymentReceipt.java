@@ -148,7 +148,11 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 										? lResultRow.get("BANK_TRANSACTION_ID").toString()
 										: "");
 						invoiceTemplateJson.put("einvoice_number", lResultRow.get("EINVOICE_NUMBER").toString());
-						invoiceTemplateJson.put("einvoice_date", lResultRow.get("CREATION_DATE").toString());
+						SimpleDateFormat lParser = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
+						Date lCreationDate = lParser.parse(lResultRow.get("CREATION_DATE").toString());
+						SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
+						String lEinvoiceFormattedDate = lFormatter.format(lCreationDate);
+						invoiceTemplateJson.put("einvoice_date", lEinvoiceFormattedDate);
 					}
 					//GEMFMT-2746 ends
 				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
