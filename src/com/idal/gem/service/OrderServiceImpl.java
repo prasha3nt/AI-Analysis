@@ -3006,7 +3006,7 @@ public class OrderServiceImpl implements IOrderService {
 				if (null != lOrderCreatedOn) {
 					lOrder.setDisplayGenerateInvoiceText(lOrderCreatedOn.compareTo(lInvoiceCutOffDate) >= 0);
 					// GEMFMT-2746
-					if (!lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+					if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
 						lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
 								lEInvoiceCutOffDate.toString()));
 					} else {

@@ -37,6 +37,7 @@ import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
@@ -88,17 +89,40 @@ public class AutoEInvoiceReminder extends HttpServlet {
 	private void autoEInvoiceReminder(HttpServletRequest request, HttpServletResponse response) {
 		try {
 			JSONObject lAutoEinvoiceDetails = new JSONObject(ConfigReader.getProperty("AUTO_EINVOICE_DETAILS"));
-			String lPercentageQuery = "SELECT contract_number FROM `order` WHERE (wfStatus = ? OR wfStatus = ?) AND createOn >= ? AND  DATEDIFF(now(), createOn) = ?;";
+			String lPercentageQuery = "SELECT contract_number FROM `order` WHERE (wfStatus = ? OR wfStatus = ?) AND createOn >= ? AND  (DATEDIFF(now(), createOn) = ? OR DATEDIFF(now(), createOn) = ?);";
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
 			lQueryParam.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION);
 			lQueryParam.add(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"));
-			lQueryParam.add(lAutoEinvoiceDetails.optString("PaymentReminderDay"));
+			lQueryParam.add(lAutoEinvoiceDetails.optString("PaymentReminderDay1"));
+			lQueryParam.add(lAutoEinvoiceDetails.optString("PaymentReminderDay2"));
 			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lPercentageQuery, lQueryParam);
 			if (lDataList != null && !lDataList.isEmpty()) {
 				for (int i = 0; i < lDataList.size(); i++) {
 					MailNotificationUtility.reminderMailForAMCTCPayment(lDataList.get(i).get("contract_number").toString());
+				}
+			}
+			
+			String lAutoEinvoiceReminderQuery = QueryHelper.getQueryByName("select_orders_with_pending_einvoice");
+			List<String> lQueryParams = new ArrayList<>();
+			lQueryParams.add(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"));
+			lQueryParams.add(lAutoEinvoiceDetails.optString("AutoInvoiceReminderDay"));
+			lQueryParams.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
+			List<HashMap<String, Object>> lData = lAccessObject.fetchValues(lAutoEinvoiceReminderQuery, lQueryParams);
+			if (lData != null && !lData.isEmpty()) {
+				for (int i = 0; i < lData.size(); i++) {
+					String lContractNumber = lData.get(i).get("contract_number").toString();
+					String lPanNumber = lData.get(i).get("pan_number").toString();
+					String lFinancialYear = DateUtility
+							.getFinancialYearFromDateWithoutDate((Date) lData.get(i).get("createOn"));
+					IRevenueService lIRevenueService = new RevenueServiceImpl();
+					boolean lIsSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lPanNumber, lFinancialYear);
+					Map<String, Object> lResult = lIRevenueService.isEinvoiceCreatedForAmc(lPanNumber, lFinancialYear,
+							lContractNumber);
+					if ((!lIsSellerPaidAmc && !(boolean) lResult.get("result")) || lIsSellerPaidAmc) {
+						MailNotificationUtility.reminderMailForAutoEinvoiceGenerated(lContractNumber);
+					}
 				}
 			}
 			

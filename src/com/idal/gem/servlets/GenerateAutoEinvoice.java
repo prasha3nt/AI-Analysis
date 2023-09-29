@@ -37,6 +37,7 @@ import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
@@ -88,13 +89,17 @@ public class GenerateAutoEinvoice extends HttpServlet {
 	private void generateAutoEinvoice(HttpServletRequest request, HttpServletResponse response) {
 		try {
 			JSONObject lAutoEinvoiceDetails = new JSONObject(ConfigReader.getProperty("AUTO_EINVOICE_DETAILS"));
-			String lPercentageQuery = "SELECT a.contract_number,a.arx_seller_id, a.pan_number, a.createOn FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.createOn >= ? AND DATEDIFF(now(), a.createOn) = ? AND a.wfStatus = ? order BY a.createOn LIMIT 20;";
+			String lAutoEinvoiceQuery = QueryHelper.getQueryByName("select_orders_with_pending_einvoice");
+			StringBuilder lPercentageQuery = new StringBuilder();
+			lPercentageQuery.append(lAutoEinvoiceQuery);
+			lPercentageQuery.append(" LIMIT ");
+			lPercentageQuery.append(lAutoEinvoiceDetails.optString("Limit"));
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"));
 			lQueryParam.add(lAutoEinvoiceDetails.optString("AutoInvoiceDay"));
 			lQueryParam.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
-			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lPercentageQuery, lQueryParam);
+			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lPercentageQuery.toString(), lQueryParam);
 			if (lDataList != null && !lDataList.isEmpty()) {
 				String lContractNumber = null;
 				String lArxSellerId = null;
@@ -159,27 +164,6 @@ public class GenerateAutoEinvoice extends HttpServlet {
 				}
 
 			}
-			List<String> lQueryParams = new ArrayList<>();
-			lQueryParams.add(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"));
-			lQueryParams.add(lAutoEinvoiceDetails.optString("AutoInvoiceReminderDay"));
-			lQueryParams.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
-			List<HashMap<String, Object>> lData = lAccessObject.fetchValues(lPercentageQuery, lQueryParams);
-			if (lData != null && !lData.isEmpty()) {
-				for (int i = 0; i < lData.size(); i++) {
-					String lContractNumber = lData.get(i).get("contract_number").toString();
-					String lPanNumber = lData.get(i).get("pan_number").toString();
-					String lFinancialYear = DateUtility
-							.getFinancialYearFromDateWithoutDate((Date) lData.get(i).get("createOn"));
-					IRevenueService lIRevenueService = new RevenueServiceImpl();
-					boolean lIsSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lPanNumber, lFinancialYear);
-					Map<String, Object> lResult = lIRevenueService.isEinvoiceCreatedForAmc(lPanNumber, lFinancialYear,
-							lContractNumber);
-					if ((!lIsSellerPaidAmc && !(boolean) lResult.get("result")) || lIsSellerPaidAmc) {
-						MailNotificationUtility.reminderMailForAutoEinvoiceGenerated(lContractNumber);
-					}
-				}
-			}
-			
 		} catch (Exception ex) {
 			LOGGER.fatal("Error while generateAutoEinvoice - ", ex);
 		}
