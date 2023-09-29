@@ -496,7 +496,7 @@ public class ShipmentService {
 		try {
 			IShipmentService lShipmentService = new ShipmentServiceImpl();
 			Shipment lShipment = (Shipment) StringUtils.convertJsonToEntity(pShipment, Shipment.class);
-			lResponse = lShipmentService.c(lShipment);
+			lResponse = lShipmentService.validateInvoiceDetails(lShipment);
 		} catch (Exception exc) {
 			LOGGER.fatal("Exception while getting data :: " + exc);
 		}
