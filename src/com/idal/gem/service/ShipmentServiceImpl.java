@@ -3783,8 +3783,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Inside getEInvoiceData : lSellerEinvoiceDeclaration : " + lSellerEinvoiceDeclaration);
 		}
-		//String lUrlResponse = WebServiceUtil.getResponse(lSellerEinvoiceDeclaration, "", "",WorkflowConstants.REQUEST_TYPE_GET);
-		String lUrlResponse = "{ \"meta\": { \"result\": \"success\", \"message\": null }, \"result\": { \"einvoice_data\": { \"turnover\": 123, \"category_excluded\": \"NO\", \"self_declaration\": true } }, \"headers\": { \"_token\": null } }";
+		String lUrlResponse = WebServiceUtil.getResponse(lSellerEinvoiceDeclaration, "", "",WorkflowConstants.REQUEST_TYPE_GET);
 		if (!StringUtils.isEmpty(lUrlResponse)) {
 			JSONObject lResponseJSON = new JSONObject(lUrlResponse);
 			if(lResponseJSON.has("result") && !lResponseJSON.isNull("result")) {
