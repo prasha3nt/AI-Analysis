@@ -1862,6 +1862,7 @@ public class MailNotificationUtility {
 				JSONObject payLoadData = new JSONObject();
 				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 				Order lOrder = orderServiceImpl.getOrder(pOrderId);
+				payLoadData.put(LiteralConstants.ORDER_ID, pOrderId);
 				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER), MailEventConstants.REMINDER_FOR_PAYMENT_EVENT_ID, "ReminderForPayment", pOrderId);
 			} catch (Exception e) {
 				LOGGER.fatal("Exception in reminderMailForAMCTCPayment: ", e);
