@@ -83,4 +83,6 @@ public interface IOrderServiceHelper {
 	public JSONObject getAddressAfterEinvoice(String pRequest) throws JSONException;
 
 	public JSONObject getTransactionEinvoiceDetails(String pOrderDetails) throws SystemException, JSONException;
+	
+	public void updateOrderAdditionalDetails(Order pOrder, String pKey, Boolean pValue) throws SystemException;
 }

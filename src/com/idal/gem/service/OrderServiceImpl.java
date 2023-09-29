@@ -3006,7 +3006,7 @@ public class OrderServiceImpl implements IOrderService {
 				if (null != lOrderCreatedOn) {
 					lOrder.setDisplayGenerateInvoiceText(lOrderCreatedOn.compareTo(lInvoiceCutOffDate) >= 0);
 					// GEMFMT-2746
-					if (!lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+					if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
 						lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
 								lEInvoiceCutOffDate.toString()));
 					} else {
@@ -6247,17 +6247,8 @@ public class OrderServiceImpl implements IOrderService {
 					throw new SystemException("1000", "Unable to update einvoice refernce paymentid");
 				if (JSONUtility.isSuccessResponse(lResponse)
 						&& pOrder.getWfAction().equals(WfActionConstants.paymentSuccessful)) {
-					JSONObject lOrderAdditionalDetails = pOrder.getAdditionalDetails()!= null ? new JSONObject(pOrder.getAdditionalDetails()) : new JSONObject();
-					lOrderAdditionalDetails.put("isTransactionChargesPaid", true);
-					String lUpdateQueryForAdditionalDetails = QueryHelper
-							.getQueryByName("update_order_additional_details");
-					List<String> lQueryParams = new ArrayList<>();
-					lQueryParams.add(lOrderAdditionalDetails.toString());
-					lQueryParams.add(pOrder.getNumber());
-					int lRowUpdated = lmDataAccessObject.executeUpdate(lUpdateQueryForAdditionalDetails, lQueryParams);
-					if (lRowUpdated == 0) {
-						throw new SystemException("Unable to update order additional details : " + pOrder.getNumber());
-					}
+					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+					lOrderServiceHelper.updateOrderAdditionalDetails(pOrder, "isTransactionChargesPaid", true);
 					GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
 					generatePaymentReceipt.execute(pOrder);
 				}
