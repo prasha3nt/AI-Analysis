@@ -92,19 +92,23 @@ public class GenerateAutoEinvoice extends HttpServlet {
 			String lAutoEinvoiceQuery = QueryHelper.getQueryByName("select_orders_with_pending_einvoice");
 			StringBuilder lPercentageQuery = new StringBuilder();
 			lPercentageQuery.append(lAutoEinvoiceQuery);
+			lPercentageQuery.append(" >= ? order BY a.createOn");
 			lPercentageQuery.append(" LIMIT ");
 			lPercentageQuery.append(lAutoEinvoiceDetails.optString("Limit"));
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<>();
+			lQueryParam.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
 			lQueryParam.add(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"));
 			lQueryParam.add(lAutoEinvoiceDetails.optString("AutoInvoiceDay"));
-			lQueryParam.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
 			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lPercentageQuery.toString(), lQueryParam);
 			if (lDataList != null && !lDataList.isEmpty()) {
 				String lContractNumber = null;
 				String lArxSellerId = null;
 				String lFinalAddress = null;
+				String lRegisterdAddress = null;
+				String lGstinVerfiedAddress = null;
 				String lFinalTanNumber = null;
+				Boolean lIsGstinAddCaptured = false;
 				IOrderServiceHelper orderService = new OrderServiceHelperImpl();
 				for (int i = 0; i < lDataList.size(); i++) {
 					String lFinancialYear = DateUtility
@@ -128,17 +132,35 @@ public class GenerateAutoEinvoice extends HttpServlet {
 							String lTanNumber = lEntity.optString("tans");
 							for (int k = 0; k < lJsonArrAddress.length(); k++) {
 								JSONObject lAddressJson = new JSONObject(lJsonArrAddress.get(k).toString());
-								if (lAddressJson.has("status") && lAddressJson.get("status").equals("active")
-										&& lAddressJson.has("typeOfAddress") && lAddressJson.get("typeOfAddress").equals("Registered")) {
-									lFinalAddress = lAddressJson.toString();
+								if (lAddressJson.has(LiteralConstants.STATUS)
+										&& lAddressJson.get(LiteralConstants.STATUS).equals("active")
+										&& lAddressJson.has("typeOfAddress")
+										&& lAddressJson.get("typeOfAddress").equals("Registered")) {
+									lRegisterdAddress = lAddressJson.toString();
+									if (lAddressJson.has(LiteralConstants.IS_GSTIN_VERIFIED)
+											&& lAddressJson.get(LiteralConstants.IS_GSTIN_VERIFIED).equals("true")) {
+										lFinalAddress = lAddressJson.toString();
+									}
 									break;
 								}
+								if (Boolean.TRUE.equals(!lIsGstinAddCaptured
+										&& lAddressJson.has(LiteralConstants.STATUS)
+										&& lAddressJson.get(LiteralConstants.STATUS).equals("active")
+										&& lAddressJson.has(LiteralConstants.IS_GSTIN_VERIFIED)
+										&& lAddressJson.get(LiteralConstants.IS_GSTIN_VERIFIED).equals("true"))) {
+									lGstinVerfiedAddress = lAddressJson.toString();
+									lIsGstinAddCaptured = true;
+								}
 							}
+							if (!StringUtils.isNotBlank(lFinalAddress)) {
+								lFinalAddress = Boolean.TRUE.equals(lIsGstinAddCaptured) ? lGstinVerfiedAddress : lRegisterdAddress;
+							}
+							
 							if (!lTanNumber.isEmpty()) {
 								JSONArray lJsonTan = new JSONArray(lTanNumber);
 								for (int j = 0; j < lJsonTan.length(); j++) {
 									JSONObject lTanJson = new JSONObject(lJsonTan.get(j).toString());
-									if (lTanJson.has("status") && lTanJson.getString("status").equals("active")
+									if (lTanJson.has(LiteralConstants.STATUS) && lTanJson.getString(LiteralConstants.STATUS).equals("active")
 											&& lTanJson.has("verification_status")
 											&& lTanJson.getString("verification_status").equals("verified")) {
 										lFinalTanNumber = lTanJson.getString("number");

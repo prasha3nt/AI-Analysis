@@ -104,12 +104,13 @@ public class AutoEInvoiceReminder extends HttpServlet {
 				}
 			}
 			
-			String lAutoEinvoiceReminderQuery = QueryHelper.getQueryByName("select_orders_with_pending_einvoice");
+			StringBuilder lAutoEinvoiceReminderQuery = new StringBuilder(QueryHelper.getQueryByName("select_orders_with_pending_einvoice"));
+			lAutoEinvoiceReminderQuery.append(" = ? order BY a.createOn");
 			List<String> lQueryParams = new ArrayList<>();
+			lQueryParams.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
 			lQueryParams.add(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"));
 			lQueryParams.add(lAutoEinvoiceDetails.optString("AutoInvoiceReminderDay"));
-			lQueryParams.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
-			List<HashMap<String, Object>> lData = lAccessObject.fetchValues(lAutoEinvoiceReminderQuery, lQueryParams);
+			List<HashMap<String, Object>> lData = lAccessObject.fetchValues(lAutoEinvoiceReminderQuery.toString(), lQueryParams);
 			if (lData != null && !lData.isEmpty()) {
 				for (int i = 0; i < lData.size(); i++) {
 					String lContractNumber = lData.get(i).get("contract_number").toString();

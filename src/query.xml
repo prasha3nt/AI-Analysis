@@ -1255,7 +1255,7 @@
 	</query>
 	<query name="select_orders_with_pending_einvoice">
 	<![CDATA[
-		SELECT a.contract_number,a.arx_seller_id, a.pan_number, a.createOn FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.createOn >= ? AND DATEDIFF(now(), a.createOn) = ? AND a.wfStatus = ? order BY a.createOn
+		SELECT a.contract_number,a.arx_seller_id, a.pan_number, a.createOn FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.wfStatus = ? AND a.createOn >= ? AND DATEDIFF(now(), a.createOn)
 	]]>
 	</query>
 	<!-- GEMFMT-2746 ends  -->
