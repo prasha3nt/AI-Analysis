@@ -3443,7 +3443,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				lChallanmaster.setIsEinvoiceGenerated("Y");
 				this.updateChallan(lChallanmaster);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Epbg E-invoice generated successfully");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "E-invoice generated successfully");
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error ocured while creating EpbgEinvoice");
