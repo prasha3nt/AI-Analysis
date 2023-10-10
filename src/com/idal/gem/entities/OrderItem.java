@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.json.JSONArray;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.annotations.SerializedName;
@@ -115,6 +117,16 @@ public class OrderItem extends Entity {
 	@SerializedName("pvc_enable")
 	private JsonElement pvcEnable;
 	private boolean isPvcEnable;
+    private JsonArray displayAddon;
+	@SerializedName("tender_gst_data")
+	private TenderGstData tenderGstData;
+	//GEMFMT-2279 STARTS
+	private JSONArray bidAddonDisplay;
+	//GEMFMT-2279 END
+	//uber
+	@SerializedName("is_spot_hiring_item")
+	private boolean isSpotHiringItem = false;
+	//uber
 
 	public String getContractNumber() {
 		return contractNumber;
@@ -724,6 +736,39 @@ public class OrderItem extends Entity {
 		this.isPvcEnable = isPvcEnable;
 	}
 
+	public JsonArray getDisplayAddon() {
+		return displayAddon;
+	}
+
+    public void setDisplayAddon(JsonArray displayAddon) {
+		this.displayAddon = displayAddon;
+	}
+
+	public TenderGstData getTenderGstData() {
+		return tenderGstData;
+	}
+
+	public void setTenderGstData(TenderGstData tenderGstData) {
+		this.tenderGstData = tenderGstData;
+	}
+	
+	//GEMFMT-2279 changes START
+	public JSONArray getBidAddonDisplay() {
+		return bidAddonDisplay;
+	}
+
+	public void setBidAddonDisplay(JSONArray bidAddonDisplay) {
+		this.bidAddonDisplay = bidAddonDisplay;
+	}
+	//GEMFMT-2279 changes END
+	public boolean isSpotHiringItem() {
+		return isSpotHiringItem;
+	}
+
+	public void setSpotHiringItem(boolean isSpotHiringItem) {
+		this.isSpotHiringItem = isSpotHiringItem;
+	}
+
 	@Override
 	public String toString() {
 		return "OrderItem [contractNumber=" + contractNumber + ", id=" + id + ", giftWrap=" + giftWrap
@@ -753,6 +798,7 @@ public class OrderItem extends Entity {
 				+ ", outputData=" + outputData + ", invoiceType=" + invoiceType + ", invoicingQuantityParams="
 				+ invoicingQuantityParams + ", paymentPlans=" + paymentPlans + ", isIctVariant=" + isIctVariant
 				+ ", totalBaseCost=" + totalBaseCost + ", addonPrice=" + addonPrice + ", totalBaseCostMax="
-				+ totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" + isPvcEnable + "]";
+				+ totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" + isPvcEnable + ", displayAddon="
+				+ displayAddon + ", tenderGstData=" + tenderGstData + ", bidAddonDisplay=" + bidAddonDisplay + ", isSpotHiringItem=" + isSpotHiringItem + "]";
 	}
 }

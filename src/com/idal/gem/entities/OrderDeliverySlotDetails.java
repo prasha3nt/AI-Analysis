@@ -28,6 +28,7 @@ public class OrderDeliverySlotDetails implements Serializable {
 
 	private String isActive;
 	private BigDecimal pendingQty;
+	private Boolean displaySlot;
 
 	public String getId() {
 		return id;
@@ -116,13 +117,22 @@ public class OrderDeliverySlotDetails implements Serializable {
 	public void setPendingQty(BigDecimal pendingQty) {
 		this.pendingQty = pendingQty;
 	}
+	
+	public Boolean getDisplaySlot() {
+		return displaySlot;
+	}
+
+	public void setDisplaySlot(Boolean displaySlot) {
+		this.displaySlot = displaySlot;
+	}
 
 	@Override
 	public String toString() {
 		return "OrderDeliverySlotDetails [id=" + id + ", contractNumber=" + contractNumber + ", orderItemId="
 				+ orderItemId + ", consigneeArxId=" + consigneeArxId + ", consigneePostId=" + consigneePostId
 				+ ", slotId=" + slotId + ", quantity=" + quantity + ", minDeliveryDate=" + minDeliveryDate
-				+ ", maxDeliveryDate=" + maxDeliveryDate + ", isActive=" + isActive + "]";
+				+ ", maxDeliveryDate=" + maxDeliveryDate + ", isActive=" + isActive + ", pendingQty=" + pendingQty
+				+ ", displaySlot=" + displaySlot + "]";
 	}
 
 }

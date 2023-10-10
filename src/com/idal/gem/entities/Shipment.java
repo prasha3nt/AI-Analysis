@@ -115,7 +115,16 @@ public class Shipment extends WFEntity {
 	private String isIctVariant;
 	private String declarationType;
 	private String eInvoiceData;
-
+	private String rejectedReason;
+	private String invoiceStatus;
+	/* START Changes for Integration with India Post - GEMFMT-1804 */
+	private String indiaPostBookingDetails;
+	/* END Changes for Integration with India Post - GEMFMT-1804 */
+	/* START Addition of Claim reference number in CRAC API - GEMFMT-2505 */
+	private String claimRefNo;
+	/* END GEMFMT-2505 */
+	private String editInvoice;
+	
 	public Date getVerification_date() {
 		return verification_date;
 	}
@@ -751,6 +760,50 @@ public class Shipment extends WFEntity {
 		this.eInvoiceData = eInvoiceData;
 	}
 
+	public String getRejectedReason() {
+		return rejectedReason;
+	}
+
+	public void setRejectedReason(String rejectedReason) {
+		this.rejectedReason = rejectedReason;
+	}
+
+	public String getInvoiceStatus() {
+		return invoiceStatus;
+	}
+
+	public void setInvoiceStatus(String invoiceStatus) {
+		this.invoiceStatus = invoiceStatus;
+	}
+
+	/* START Changes for Integration with India Post - GEMFMT-1804 */
+	public String getIndiaPostBookingDetails() {
+		return indiaPostBookingDetails;
+	}
+
+	public void setIndiaPostBookingDetails(String indiaPostBookingDetails) {
+		this.indiaPostBookingDetails = indiaPostBookingDetails;
+	}
+	/* END Changes for Integration with India Post - GEMFMT-1804 */
+	
+	/* START GEMFMT-2505 */
+	public String getClaimRefNo() {
+		return claimRefNo;
+	}
+	
+	public void setClaimRefNo(String claimRefNo) {
+		this.claimRefNo = claimRefNo;
+	}
+	/* END GEMFMT-2505 */
+
+	public String getEditInvoice() {
+		return editInvoice;
+	}
+
+	public void setEditInvoice(String editInvoice) {
+		this.editInvoice = editInvoice;
+	}
+	
 	@Override
 	public String toString() {
 		return "Shipment [number=" + number + ", consignee_arx_id=" + consignee_arx_id + ", post_id=" + post_id
@@ -787,7 +840,7 @@ public class Shipment extends WFEntity {
 				+ isCompositionScheme + ", isUnregisteredSeller=" + isUnregisteredSeller + ", isNormalTaxPayer="
 				+ isNormalTaxPayer + ", displayEncryptedShipmentNumber=" + displayEncryptedShipmentNumber
 				+ ", displayEsignDocuments=" + displayEsignDocuments + ", isPaymentMode=" + isPaymentMode
-				+ ", isIctVariant=" + isIctVariant + "]";
+				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
+				+ eInvoiceData + ", rejectedReason=" + rejectedReason + ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" + indiaPostBookingDetails + ", claimRefNo=" + claimRefNo +"]";
 	}
-
 }

@@ -15,6 +15,7 @@
 			.gem-invoice-table{border-collapse:collapse;}
             .gem-invoice-table th{font-size:12px;}
             .gem-invoice-table td{font-size:12px;}
+			table td{word-wrap:break-word;}
 		</style>
 	</head>
 	<body id="gem-invoice-body" style ="font-family:'Arial',sans-serif;">
@@ -26,8 +27,9 @@
 						<tr>
 							<td><img alt='GEM Logo' src=${invoiceTemplate.gemImageLogoPath}/></td>
 							<#if invoiceTemplate.qrCodePath?? && invoiceTemplate.qrCodePath!="">
-								<td align="right"><img alt='QR Code' src=${invoiceTemplate.qrCodePath}/></td>
+								<td align="center"><img alt='QR Code' src=${invoiceTemplate.qrCodePath}/></td>
 							</#if>
+							<td align="right"><img src=${invoiceTemplate.akamLogoPath} alt='Azadi Ka Amrit Mahotsav'></td>
 						</tr>
 					</table>
 				</td>
@@ -43,7 +45,7 @@
 			</tr>
 			<tr>
 				<td>
-					<table class="gem-invoice-table" border='0' width='100%' cellpadding='4'>
+					<table class="gem-invoice-table" border='0' width='100%' cellpadding='4' style="table-layout: fixed">
 						<tr>
 							<td>
 								<strong>SELLER DETAILS:</strong><br />
@@ -54,8 +56,7 @@
 									<#if invoiceTemplate.billingAddress.flatDoorBlock?? && invoiceTemplate.billingAddress.flatDoorBlock!="">
 										${invoiceTemplate.billingAddress.flatDoorBlock}, 
 									</#if>
-									<#assign addr=invoiceTemplate.billingAddress?eval>
-									<#if addr.building?? && addr.building!="">
+									<#if invoiceTemplate.billingAddress.building?? && invoiceTemplate.billingAddress.building!="">
 										${invoiceTemplate.billingAddress.building}, 
 									</#if>
 									<#if invoiceTemplate.billingAddress.roadStreetPost?? && invoiceTemplate.billingAddress.roadStreetPost!="">
@@ -114,7 +115,7 @@
 			</tr>
 			<tr>
 				<td colspan='2'>
-					<table class="gem-invoice-table" border='0'  width='100%' cellpadding='4'>
+					<table class="gem-invoice-table" border='0'  width='100%' cellpadding='4' style="table-layout: fixed"	>
 						<tr>
 							<td width='50%'>
 								<span><strong>SHIPPING TO:</strong></span><br />
@@ -146,6 +147,44 @@
 									</#if>
 								</#if>
 							</td>
+							<#if invoiceTemplate.gstInvoiceOwner?? && invoiceTemplate.gstInvoiceOwner == "Consignee">
+								<td width='50%'>
+									<span><strong>BILL TO:</strong></span><br />
+									<#if invoiceTemplate.consignee.shipping_address.name??>
+										Buyer Name: <span>${invoiceTemplate.consignee.shipping_address.name}</span>
+									</#if>
+									<span>
+										<br />
+										<#if invoiceTemplate.consignee.shipping_address.address??>
+											Address: ${invoiceTemplate.consignee.shipping_address.address}
+										</#if>
+										<#if invoiceTemplate.consignee.shipping_address.city??>
+											${invoiceTemplate.consignee.shipping_address.city}
+										</#if>
+										<#if invoiceTemplate.consignee.shipping_address.state??>
+											${invoiceTemplate.consignee.shipping_address.state}
+										</#if>
+										<#if invoiceTemplate.consignee.shipping_address.zip??>
+											${invoiceTemplate.consignee.shipping_address.zip}
+										</#if>
+										<#if invoiceTemplate.consignee.departmentName??>
+											${invoiceTemplate.consignee.departmentName}
+										</#if>
+										<#if invoiceTemplate.consignee.organizationName??>
+											${invoiceTemplate.consignee.organizationName}
+										</#if>
+									</span><br />
+									<#if invoiceTemplate.consignee.gstin??>
+										<span>GSTIN: ${invoiceTemplate.consignee.gstin}</span><br />
+									</#if>
+									<#if invoiceTemplate.consignee.departmentName??>
+										<span>Department: ${invoiceTemplate.consignee.departmentName}</span><br />
+									</#if>
+									<#if invoiceTemplate.consignee.organizationName??>
+										<span>Organisation: ${invoiceTemplate.consignee.organizationName}</span><br />
+									</#if>
+								</td>
+							<#else>
 							<td width='50%'>
 								<span><strong>BILL TO:</strong></span><br />
 								<#if invoiceTemplate.buyer.name??>
@@ -191,6 +230,7 @@
 									<span>Ministry: ${invoiceTemplate.buyer.buyerMinistry}</span><br />
 								</#if>
 							</td>
+							</#if>
 						</tr>
 					</table>
 				</td>
@@ -301,7 +341,15 @@
 				</tr>
 			</#if>
 			<tr>
-				<td colspan='2'></td>
+				<td colspan='2'>
+					<table class='table-with-border'  cellpadding='2' style='margin-bottom: 20px !important;border:1px solid black !important;width:100% !important;'>
+						<tr style="border:1px solid black !important;">
+							<td style="width:20%; border:1px solid black;padding:5px;"><strong>Delivery Instruction</strong></td>
+							<td style="width:80%; border:1px solid black;padding:5px;">
+							${invoiceTemplate.deliveryInstructions}</td>
+						</tr>
+					</table>
+				</td>
 			</tr>
 			<tr>
 				<td>
@@ -318,12 +366,18 @@
 							<#if item.itemUom?? && item.itemUom !="">
 							<td width='10%' style="border:1px solid black !important;padding:5px !important;">Measurement Unit</td>
 							<#assign colspanValue = colspanValue + 1>
+							<#break>
 							</#if>
-							<#if item.itemUQCCode?? && item.itemUQCCode !="">							
+							</#list>
+							<#assign flag = false>
+							<#list itemList as item>
+							<#if item.itemUQCCode?? && item.itemUQCCode !="" && item.itemUQCCode !="Select">							
 							<td width='8%' style="border:1px solid black !important;padding:5px !important;">GST UQ Name</td>
 							<#assign colspanValue = colspanValue + 1>
-							</#if>
+							<#assign flag = true>
 							<#break>
+							</#if>
+							
 							</#list>
 							<td width='9%' style='border:1px solid black !important;padding:5px !important;'>Supplied Qty</td>
 							<td width='14%' style='border:1px solid black !important;padding:5px !important;'>Unit Price</td>
@@ -340,12 +394,14 @@
 								<#if item.itemUom?? && item.itemUom !="">
 									<td style='border:1px solid black !important;padding:5px !important;'>${item.itemUom}</td>
 								</#if>
-								<#if item.itemUQCCode?? && item.itemUQCCode !="">
+								<#if item.itemUQCCode?? && item.itemUQCCode !="" && item.itemUQCCode !="Select">								
 									<td style='border:1px solid black !important;padding:5px !important;'>${item.itemUQCCode}</td>
+								<#elseif flag>
+								<td style='border:1px solid black !important;padding:5px !important;'></td>
 								</#if>
 								<td style='border:1px solid black !important;padding:5px !important;'>${item.suppliedQty}</td>
-								<td style='border:1px solid black !important;padding:5px !important;'>Rs. ${item.unitPrice}</td>							
-								<td style='border:1px solid black !important;padding:5px !important;'>Rs. ${item.totalPrice}</td>
+								<td style='border:1px solid black !important;padding:5px !important;'>&#8377; ${item.unitPrice}</td>							
+								<td style='border:1px solid black !important;padding:5px !important;'>&#8377; ${item.totalPrice}</td>
 							</tr>
 							<tr style='border:1px solid black !important;'>
 								<td colspan='${colspanValue}' class='text-right' style='text-align: right;border:1px solid black !important;padding:5px !important;'>
@@ -389,31 +445,31 @@
 								</td>
 								<td style='border:1px solid black !important;padding:5px !important;'>
 									<#if item.itemTaxableAmount?? && item.itemTaxableAmount !="">
-										Rs. ${item.itemTaxableAmount}<br />
+										&#8377; ${item.itemTaxableAmount}<br />
 									</#if>
 									<#if item.itemTaxRate?? && item.itemTaxRate !="">
 										${item.itemTaxRate}<br />
 									</#if>
 									<#if invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Intra-State" && invoiceTemplate.isNormalTaxPayer>
-										Rs. ${item.itemCGST}<br />
+										&#8377; ${item.itemCGST}<br />
 										<#if item.itemSGST?? && item.itemSGST !="0.00">
-											Rs. ${item.itemSGST}<br />
+											&#8377; ${item.itemSGST}<br />
 										<#elseif item.itemUTGST?? && item.itemUTGST !="0.00">
-											Rs. ${item.itemUTGST}<br />
+											&#8377; ${item.itemUTGST}<br />
 										<#else>
-											Rs. 0.00<br />
+											&#8377; 0.00<br />
 										</#if>
 									<#elseif invoiceTemplate.shipment.supplyType?? && invoiceTemplate.shipment.supplyType != "" && invoiceTemplate.shipment.supplyType == "Inter-State" && invoiceTemplate.isNormalTaxPayer>
-										Rs. ${item.itemIGST}<br />
+										&#8377; ${item.itemIGST}<br />
 									<#else>
 										<#if invoiceTemplate.isNormalTaxPayer>
-										Rs. ${item.itemCGST}<br />
+										&#8377; ${item.itemCGST}<br />
 										<#if item.itemIGST == '-1'>
-											Rs. ${item.itemSGST_IGST_UTGST}<br />
+											&#8377; ${item.itemSGST_IGST_UTGST}<br />
 										<#else>
-											Rs. ${item.itemSGST}<br />
-											Rs. ${item.itemIGST}<br />
-											Rs. ${item.itemUTGST}<br />
+											<p>&#8377; ${item.itemSGST}<br />
+											&#8377; ${item.itemIGST}<br />
+											&#8377; ${item.itemUTGST}<br />
 										</#if>
 										</#if>
 									</#if>
@@ -422,14 +478,14 @@
 										${item.itemCessRate}<br />
 									</#if>
 									<#if item.itemCessAmount?? && item.itemCessAmount !="">
-										Rs. ${item.itemCessAmount}<br />
+										&#8377; ${item.itemCessAmount}<br />
 									</#if>
 									<#if item.itemCessInQuantum?? && item.itemCessInQuantum !="">
-										Rs. ${item.itemCessInQuantum}<br />
+										&#8377; ${item.itemCessInQuantum}<br />
 									</#if>
 									</#if>
 									<#if item.roundingOff?? && item.roundingOff !="" && item.roundingOff !="0">
-										Rs. ${item.roundingOff}<br />
+										&#8377; ${item.roundingOff}<br />
 									</#if>
 								</td>
 								<td></td>
@@ -453,17 +509,17 @@
 										<strong>Freight SubTotal</strong><br />
 									</td>
 									<td style='border:1px solid black !important;padding:5px !important;'>
-										Rs. ${item.itemfreightValue}<br />
+										&#8377; ${item.itemfreightValue}<br />
 										<#if invoiceTemplate.isNormalTaxPayer>
-										Rs. ${item.itemfreightCGST}<br />
+										&#8377; ${item.itemfreightCGST}<br />
 										<#if item.itemIGST == '-1'>
-										Rs. ${item.itemfreightSGST_UGST_IGST}<br />
+										&#8377; ${item.itemfreightSGST_UGST_IGST}<br />
 										<#else>
-										Rs. ${item.itemfreightSGST}<br />
-										Rs. ${item.itemfreightIGST}<br />
-										Rs. ${item.itemfreightUTGST}<br />
+										&#8377; ${item.itemfreightSGST}<br />
+										&#8377; ${item.itemfreightIGST}<br />
+										&#8377; ${item.itemfreightUTGST}<br />
 										</#if>
-										Rs. ${item.itemfreightCESS}<br />
+										&#8377; ${item.itemfreightCESS}<br />
 										</#if>
 										</td>
 									<td style='border:1px solid black !important;padding:5px !important;'>
@@ -474,7 +530,7 @@
 										<br><br><br><br><br><br><br><br>
 										</#if>
 										</#if>
-										Rs. ${item.itemFreightTotalFee}<br />
+										&#8377; ${item.itemFreightTotalFee}<br />
 									</td>
 								</tr>
 							</#if>
@@ -488,7 +544,7 @@
 							</td>
 							<td style='border:1px solid black !important;padding:5px !important;'>
 								<#if invoiceTemplate.totalPrice??>
-									<font size = '3'>Rs. <strong>${invoiceTemplate.totalPrice}</strong><br />
+									<font size = '3'>&#8377;<strong>${invoiceTemplate.totalPrice}</strong><br />
 								</#if>
 							</td>
 						</tr>
@@ -500,24 +556,24 @@
 						<br/>
 						<#switch invoiceTemplate.declarationType>
 							<#case "1">
-								I/We hereby declare that we are covered under the ambit of GST e-invoicing provisions and therefore the invoices, debit notes, credit notes or any other prescribed document under e-invoicing issued/raised by us duly complies with the notified e-invoicing provisions<br/>
-								Further, any invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/>
-								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/omission of us in this regard, we shall be liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/>
+								I/We hereby declare that we are covered under the ambit of GST e-invoicing provisions and therefore the invoices, debit notes, credit notes or any other prescribed document under e-invoicing issued/raised by us duly complies with the notified e-invoicing provisions<br/><br/>
+								Further, any invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/><br/>
+								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/omission of us in this regard, we shall be liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/><br/>
 							<#break>
 							<#case "2">
-								I /We hereby declarethatour firm/company has been specifically excluded from the requirement to comply with GST e-invoicing provisions vide Notification number 13/2020-Central Tax dated 21 March 2020, as amended up to date. Accordingly, at present, we are not covered under the ambit of GST e-invoicing provisions. We do hereby declare that once the said provisions are made applicable to us, we shall issue the duly complied e-Invoice under GST Law.<br/>
-								All GST invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/>
-								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/ omission of us in this regard, we shall be liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/>
+								I/We hereby declare that our firm/company has been specifically excluded from the requirement to comply with GST e-invoicing provisions vide Notification number 13/2020-Central Tax dated 21 March 2020, as amended up to date. Accordingly, at present, we are not covered under the ambit of GST e-invoicing provisions. We do hereby declare that once the said provisions are made applicable to us, we shall issue the duly complied e-Invoice under GST Law.<br/><br/>
+								All GST invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/><br/>
+								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/omission of us in this regard, we shall be liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/><br/>
 							<#break>
 							<#case "3">
-								I /We hereby declare that our maximum turn over during last three years is only Rs. ${invoiceTemplate.turnoverAmount} and hence we arenotcovered under the ambit of GST e-invoicing provisions. We do hereby declare that once the said provisions are made applicable to us, we shall issue the duly complied e-Invoice under GST Law.<br/>
-								All GST invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/>
-								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/ omission of us in this regard, we shallbe liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/>
+								I/We hereby declare that our maximum turn over during last three years is only &#8377; ${invoiceTemplate.turnoverAmount} and hence we are not covered under the ambit of GST e-invoicing provisions. We do hereby declare that once the said provisions are made applicable to us, we shall issue the duly complied e-Invoice under GST Law.<br/><br/>
+								All GST invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/><br/>
+								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/omission of us in this regard, we shallbe liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/><br/>
 							<#break>
 							<#case "4">
-								I /We hereby declare that our firm/company has been specifically excluded from the requirement to comply with GST e-invoicing provisions vide Notification number 13/2020-Central Tax dated 21 March 2020, as amended up to date. Accordingly, at present, we are not covered under the ambit of GST e-invoicing provisions. We do hereby declare that once the said provisions are made applicable to us, we shall issue the duly complied e-Invoice under GST Law.<br/>
-								All GST invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/>
-								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/ omission of us in this regard, we shall be liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/>
+								I/We hereby declare that our firm/company has been specifically excluded from the requirement to comply with GST e-invoicing provisions vide Notification number 13/2020-Central Tax dated 21 March 2020, as amended up to date. Accordingly, at present, we are not covered under the ambit of GST e-invoicing provisions. We do hereby declare that once the said provisions are made applicable to us, we shall issue the duly complied e-Invoice under GST Law.<br/><br/>
+								All GST invoice or document issued by us shall be properly and timely reported under respective returns under GST by us in line with the notified provisions and the applicable tax collected from Buyer shall be timely and correctly paid to the respective Government by us.<br/><br/>
+								In case the Input Tax Credit of GST is denied or demand is recovered from Buyer on account of any act/omission of us in this regard, we shall be liable in respect of all claims of tax, penalty and/or interest, loss, damages, costs, expenses and liability that may arise due to such non-compliance. Buyer shall have the right to recover such amount from any payments due to us or from Performance Security, or any other legal recourse from us.<br/><br/>
 							<#break>
 						</#switch>
 					</td>

@@ -23,6 +23,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.ICautionMoneyService;
 import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
@@ -148,6 +150,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 						&& StringUtils.isNotBlank(lSellerThresholdJson.getString("threshold_limit"))) {
 					lSellerThresholdLimit = lSellerThresholdJson.getString("threshold_limit");
 				}
+				
 				lDataJSON.put("sellerThreshHoldLimit", lSellerThresholdLimit);
 				lDataJSON.put("createdDate", lcreatedDate);
 				lDataJSON.put("requestId", lTimeStamp.toString());
@@ -329,6 +332,9 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				JSONObject lDataJSON = new JSONObject();
 				lDataJSON.put("sellerAccountNo", lInputJson.getString("seller_account_no"));
 				lDataJSON.put("requestId", lTimeStamp.toString());
+				if(lInputJson.has("threshold_limit")) {
+					lDataJSON.put("thresholdlimit", lInputJson.getString("threshold_limit"));
+				}
 
 				lRequestJSON.put("MERCHANTID", lInputJson.getString("merchant_id"));
 				lRequestJSON.put("data", lDataJSON);
@@ -371,6 +377,9 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								lResponseJSON.getJSONObject("serviceresponse").get("accountBalance"));
 						lResponse.put("request_id", lResponseJSON.getJSONObject("serviceresponse").get("requestId"));
 						lResponse.put("status", lResponseJSON.getJSONObject("serviceresponse").get("status"));
+						if(lResponseJSON.getJSONObject("serviceresponse").has("thresholdlimit")) {
+							lResponse.put("threshold_limit", lResponseJSON.getJSONObject("serviceresponse").get("thresholdlimit"));
+						}
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 					} else {
@@ -468,44 +477,116 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			if (StringUtils.isNotBlank(pArxUserId)) {
 				JSONObject lArxResponseJSON = ArxUtility.getUserDetailsByArxUserId(pArxUserId);
 				if (JSONUtility.isSuccessResponse(lArxResponseJSON)) {
-					JSONArray lJsonEntityDetailsArray = lArxResponseJSON.getJSONObject("arx_data")
-							.getJSONArray("entityDetails");
+					JSONArray lJsonEntityDetailsArray = lArxResponseJSON.getJSONObject(LiteralConstants.ARX_DATA)
+							.getJSONArray(LiteralConstants.ENTITYDETAILS);
 					BigDecimal lSellerTurnOver = new BigDecimal(WorkflowConstants.GEM_ZERO);
 					int lAssessmentYear = 0;
 					for (int i = 0; i < lJsonEntityDetailsArray.length(); i++) {
 						JSONObject lEntityJson = lJsonEntityDetailsArray.getJSONObject(i);
-						if (lEntityJson != null && lEntityJson.has("parentId")
-								&& StringUtils.isNotBlank(lEntityJson.getString("parentId"))
-								&& lEntityJson.getString("parentId").equalsIgnoreCase("SellerOrg")) {
-							JSONObject lEntityEnvJson = lEntityJson.getJSONObject("entityEnv");
-							if (lEntityEnvJson.has("ASSESSMENT_DETAIL")
-									&& lEntityEnvJson.get("ASSESSMENT_DETAIL") != null
-									&& StringUtils.isNotBlank(lEntityEnvJson.getString("ASSESSMENT_DETAIL"))) {
+						if (lEntityJson != null && lEntityJson.has(LiteralConstants.PARENTID)
+								&& StringUtils.isNotBlank(lEntityJson.getString(LiteralConstants.PARENTID))
+								&& lEntityJson.getString(LiteralConstants.PARENTID)
+										.equalsIgnoreCase(LiteralConstants.SELLER_ORG)) {
+							JSONObject lEntityEnvJson = lEntityJson.getJSONObject(LiteralConstants.ENTITYENV);
+							if (lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.CONSTITUTION_OF_FIRM)
+									&& StringUtils
+											.isNotBlank(lEntityEnvJson.getString(LiteralConstants.CONSTITUTION_OF_FIRM))
+									&& (lEntityEnvJson.getString(LiteralConstants.CONSTITUTION_OF_FIRM)
+											.equalsIgnoreCase(LiteralConstants.NRLM)
+											|| lEntityEnvJson.getString(LiteralConstants.CONSTITUTION_OF_FIRM)
+													.equalsIgnoreCase(LiteralConstants.GOVERNMENT)
+											|| lEntityEnvJson.getString(LiteralConstants.CONSTITUTION_OF_FIRM)
+													.equalsIgnoreCase(LiteralConstants.ODOP_NODAL))) {
+								lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+								break;
+							} else if (lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.REGISTRATION_TYPE)
+									&& StringUtils
+											.isNotBlank(lEntityEnvJson.getString(LiteralConstants.REGISTRATION_TYPE))
+									&& (lEntityEnvJson.getString(LiteralConstants.REGISTRATION_TYPE)
+											.equalsIgnoreCase(LiteralConstants.WEAVER)
+											|| lEntityEnvJson.getString(LiteralConstants.REGISTRATION_TYPE)
+													.equalsIgnoreCase(LiteralConstants.ARTISAN))) {
+								lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+								break;
+							} else if (lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.SELLER_CLASS)
+									&& StringUtils.isNotBlank(lEntityEnvJson.getString(LiteralConstants.SELLER_CLASS))
+									&& lEntityEnvJson.getString(LiteralConstants.SELLER_CLASS).contains("fpo")) {
+								lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+								break;
+							} else if ((lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.IS_MSME_VERIFIED)
+									&& StringUtils
+											.isNotBlank(lEntityEnvJson.getString(LiteralConstants.IS_MSME_VERIFIED))
+									&& lEntityEnvJson.getString(LiteralConstants.IS_MSME_VERIFIED)
+											.equalsIgnoreCase(WorkflowConstants.GEM_YES))
+									&& (lEntityEnvJson.has(LiteralConstants.MSME_VERIFICATION_DETAILS))) {
+								String lStringMsmeVerificationDetails = lEntityEnvJson
+										.getString(LiteralConstants.MSME_VERIFICATION_DETAILS);
+								JSONObject lMsmeVerificationDetailsJson = new JSONObject(
+										lStringMsmeVerificationDetails);
+								if (lMsmeVerificationDetailsJson != null
+										&& lMsmeVerificationDetailsJson.has(LiteralConstants.GENDER)
+										&& StringUtils.isNotBlank(
+												lMsmeVerificationDetailsJson.getString(LiteralConstants.GENDER))
+										&& lMsmeVerificationDetailsJson.getString(LiteralConstants.GENDER)
+												.equalsIgnoreCase(LiteralConstants.FEMALE)) {
+									lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+									break;
+								} else if (lMsmeVerificationDetailsJson != null
+										&& lMsmeVerificationDetailsJson.has(LiteralConstants.SOCIAL_CATEGORY)
+										&& StringUtils.isNotBlank(lMsmeVerificationDetailsJson
+												.getString(LiteralConstants.SOCIAL_CATEGORY))
+										&& (lMsmeVerificationDetailsJson.getString(LiteralConstants.SOCIAL_CATEGORY)
+												.equalsIgnoreCase(LiteralConstants.SC)
+												|| lMsmeVerificationDetailsJson
+														.getString(LiteralConstants.SOCIAL_CATEGORY)
+														.equalsIgnoreCase(LiteralConstants.ST))) {
+									lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+									break;
+								}
+							}
+							if (lEntityEnvJson.has(LiteralConstants.ASSESSMENT_DETAIL)
+									&& lEntityEnvJson.get(LiteralConstants.ASSESSMENT_DETAIL) != null && StringUtils
+											.isNotBlank(lEntityEnvJson.getString(LiteralConstants.ASSESSMENT_DETAIL))) {
 								JSONArray lAssessmentDetailJsonArray = new JSONArray(
-										lEntityEnvJson.getString("ASSESSMENT_DETAIL"));
+										lEntityEnvJson.getString(LiteralConstants.ASSESSMENT_DETAIL));
 								for (int j = 0; j < lAssessmentDetailJsonArray.length(); j++) {
 									JSONObject lAssessmentDetailJson = lAssessmentDetailJsonArray.getJSONObject(j);
-									if (lAssessmentDetailJson != null && lAssessmentDetailJson.has("status")
-											&& StringUtils.isNotBlank(lAssessmentDetailJson.getString("status"))
-											&& lAssessmentDetailJson.getString("status").equalsIgnoreCase("active")
-											&& lAssessmentDetailJson.has("verification_status")
-											&& StringUtils
-													.isNotBlank(lAssessmentDetailJson.getString("verification_status"))
-											&& lAssessmentDetailJson.getString("verification_status")
-													.equalsIgnoreCase("verified")
-											&& lAssessmentDetailJson.has("salesGrossReceiptsOFBusiness")
+									if (lAssessmentDetailJson != null
+											&& lAssessmentDetailJson.has(LiteralConstants.STATUS)
 											&& StringUtils.isNotBlank(
-													lAssessmentDetailJson.getString("salesGrossReceiptsOFBusiness"))
-											&& lAssessmentDetailJson.has("assessmentYear") && StringUtils
-													.isNotBlank(lAssessmentDetailJson.getString("assessmentYear"))) {
-										if (lAssessmentYear < Integer
-												.parseInt(lAssessmentDetailJson.getString("assessmentYear"))) {
-											lAssessmentYear = Integer
-													.parseInt(lAssessmentDetailJson.getString("assessmentYear"));
-											lSellerTurnOver = new BigDecimal(
-													lAssessmentDetailJson.getString("salesGrossReceiptsOFBusiness"));
-											lResponse.put("seller_turnover", lSellerTurnOver.toString());
-											lResponse.put("assessment_year", lAssessmentYear);
+													lAssessmentDetailJson.getString(LiteralConstants.STATUS))
+											&& lAssessmentDetailJson.getString(LiteralConstants.STATUS)
+													.equalsIgnoreCase(LiteralConstants.ACTIVE)
+											&& lAssessmentDetailJson.has(LiteralConstants.VERIFICATION_STATUS)
+											&& StringUtils.isNotBlank(lAssessmentDetailJson
+													.getString(LiteralConstants.VERIFICATION_STATUS))
+											&& lAssessmentDetailJson.getString(LiteralConstants.VERIFICATION_STATUS)
+													.equalsIgnoreCase(LiteralConstants.VERIFIED)
+											&& lAssessmentDetailJson
+													.has(LiteralConstants.SALES_GROSS_RECEIPTS_OF_BUSINESS)
+											&& StringUtils.isNotBlank(lAssessmentDetailJson
+													.getString(LiteralConstants.SALES_GROSS_RECEIPTS_OF_BUSINESS))
+											&& lAssessmentDetailJson.has(LiteralConstants.ASSESSMENT_YEAR)
+											&& StringUtils.isNotBlank(lAssessmentDetailJson
+													.getString(LiteralConstants.ASSESSMENT_YEAR))) {
+										if (lAssessmentYear < Integer.parseInt(
+												lAssessmentDetailJson.getString(LiteralConstants.ASSESSMENT_YEAR))) {
+											lAssessmentYear = Integer.parseInt(
+													lAssessmentDetailJson.getString(LiteralConstants.ASSESSMENT_YEAR));
+											lSellerTurnOver = new BigDecimal(lAssessmentDetailJson
+													.getString(LiteralConstants.SALES_GROSS_RECEIPTS_OF_BUSINESS));
+											lResponse.put(LiteralConstants.SELLER_TURNOVER, lSellerTurnOver.toString());
+											lResponse.put(LiteralConstants.ASSESSMENT_YEAR, lAssessmentYear);
 											lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 											lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 													WorkflowConstants.SUCCESS);
@@ -514,7 +595,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								}
 							} else {
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "ASSESSMENT_DETAIL is not available");
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.FAILURE);
 							}
 							break;
 						} else {
@@ -530,18 +611,19 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Arx user id");
 			}
-			if (JSONUtility.isSuccessResponse(lResponse)) {
+			if (JSONUtility.isSuccessResponse(lResponse) && lResponse.has("seller_turnover")) {
 				String lSellerTurnover = lResponse.getString("seller_turnover");
 				String lThresholdQuery = "select threshold_limit from cm_turnover_wise_slab_rule where ? >= min_amount and ? < max_amount and is_active = ?";
+				// and slab_fy = ?";
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(lSellerTurnover);
 				lQueryParam.add(lSellerTurnover);
 				lQueryParam.add("Y");
-				//lQueryParam.add(DateUtility.getFinancialYearWithoutDate());
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lThresholdQuery, lQueryParam);
 				if (StringUtils.isNotEmpty(lDataList)) {
-					lResponse.put("threshold_limit", lDataList.get(0).get("threshold_limit").toString());
+					lResponse.put(LiteralConstants.THRESHOLD_LIMIT,
+							lDataList.get(0).get(LiteralConstants.THRESHOLD_LIMIT).toString());
 				}
 			}
 		} catch (Exception e) {
@@ -601,7 +683,6 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lCheckSumInputString.append(lInputJson.getString("seller_email_id"));
 				lCheckSumInputString.append(lInputJson.getString("seller_org_id"));
 				lCheckSumInputString.append(lInputJson.getString("seller_name"));
-				// lCheckSumInputString.append("1000");
 
 				String lEncryptedChecksumString = EncryptionUtility.generateSHA256(lCheckSumInputString.toString());
 				lRequestJSON.put("CHECKSUM", lEncryptedChecksumString);
@@ -666,7 +747,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			if (StringUtils.isNotBlank(pPenaltyRefundDetails)) {
 				String lFmtAuthToken = ConfigReader.getProperty("FMT_AUTH_TOKEN");
 				lInputJson = new JSONObject(pPenaltyRefundDetails);
-				lAuthToken = lInputJson.getString("authToken");
+				lAuthToken = lInputJson.getString(LiteralConstants.AUTHTOKEN);
 				if (lFmtAuthToken.equals(lAuthToken)) {
 					JSONArray lPenaltyRefundDetails = lInputJson.getJSONArray("data");
 					List<String> lInputParamsList;
@@ -740,7 +821,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 					JSONObject lDataJSON = new JSONObject();
-					lDataJSON.put("authToken", lAuthToken);
+					lDataJSON.put(LiteralConstants.AUTHTOKEN, lAuthToken);
 					JSONObject lFinalDataJSON = new JSONObject();
 					lFinalDataJSON.put("request", lDataJSON);
 					lResponse.put("meta", lFinalDataJSON);
@@ -750,7 +831,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid authToken");
 					JSONObject lErrorJSON = new JSONObject();
-					lErrorJSON.put("authToken", lAuthToken);
+					lErrorJSON.put(LiteralConstants.AUTHTOKEN, lAuthToken);
 					JSONObject lFinalErroJSON = new JSONObject();
 					lFinalErroJSON.put("request", lErrorJSON);
 					lResponse.put("meta", lFinalErroJSON);
@@ -769,7 +850,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lSqlErrorJSONArray.put(lSqlErrorJSON);
 				lResponse.put("data", lSqlErrorJSONArray);
 				JSONObject lErrorJSON = new JSONObject();
-				lErrorJSON.put("authToken", lAuthToken);
+				lErrorJSON.put(LiteralConstants.AUTHTOKEN, lAuthToken);
 				JSONObject lFinalErroJSON = new JSONObject();
 				lFinalErroJSON.put("request", lErrorJSON);
 				lResponse.put("meta", lFinalErroJSON);
@@ -783,4 +864,141 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		}
 		return lResponse;
 	}
+	public JSONObject withdrawalAmount(String pAcountDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in withdrawalAmount : " + pAcountDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		
+		try {
+			if (StringUtils.isNotBlank(pAcountDetails)) {
+				 
+				JSONObject lInputJson = new JSONObject(pAcountDetails);
+				Double lAmount=new Double(lInputJson.getString("amount"));
+				Long lTimeStamp = new Date().getTime();
+				
+				JSONObject lRequestJSON = new JSONObject();
+				JSONObject lDataJSON = new JSONObject();
+				lDataJSON.put("merchantId", lInputJson.getString("merchantId"));
+				lDataJSON.put("requestId", lTimeStamp.toString());
+				lDataJSON.put("sellerAccountNo",  lInputJson.getString("sellerAccountNo"));
+				lDataJSON.put("amount", lAmount);
+				lDataJSON.put("paymentId", lTimeStamp.toString());
+				lDataJSON.put("beneficiaryAccountNo", lInputJson.getString("beneficiaryAccountNo"));
+				lDataJSON.put("beneficiaryIfsc", lInputJson.getString("beneficiaryIfsc"));
+				lDataJSON.put("beneficiaryAccountHolderName", lInputJson.getString("beneficiaryAccountHolderName"));
+
+				lRequestJSON.put("data", lDataJSON);
+				lRequestJSON.put("MERCHANTID", lInputJson.getString("merchantId"));
+				lRequestJSON.put("BANKNAME", lInputJson.getString("bankName"));
+				lRequestJSON.put("EMAILID", lInputJson.getString("emailId"));
+				lRequestJSON.put("SELLERNAME", lInputJson.getString("sellerName"));
+				lRequestJSON.put("SELLERID", lInputJson.getString("sellerId"));
+				lRequestJSON.put("CLIENT_ID", "FMT");
+				lRequestJSON.put("TIMESTAMP", lTimeStamp.toString());
+				lRequestJSON.put("REQUEST_TYPE", "WITHDRAWEXCESSFUND");
+
+				StringBuilder lCheckSumInputString = new StringBuilder();
+				lCheckSumInputString.append("WITHDRAWEXCESSFUND");
+				lCheckSumInputString.append("FMT");
+				lCheckSumInputString.append(ConfigReader.getProperty("paymentSystemInvoicePushcheckSumConstant"));
+				lCheckSumInputString.append(lTimeStamp.toString());
+				lCheckSumInputString.append(lInputJson.getString("merchantId"));
+				lCheckSumInputString.append(lInputJson.getString("bankName"));
+				lCheckSumInputString.append(lTimeStamp.toString());
+				lCheckSumInputString.append(lAmount);
+				lCheckSumInputString.append(lInputJson.getString("emailId"));
+				lCheckSumInputString.append(lInputJson.getString("sellerId"));
+				lCheckSumInputString.append(lInputJson.getString("sellerName"));
+
+				String lEncryptedChecksumString = EncryptionUtility.generateSHA256(lCheckSumInputString.toString());
+				lRequestJSON.put("CHECKSUM", lEncryptedChecksumString);
+				if (logger.isDebugEnabled())
+					logger.debug("withdrawalAmount : lRequestJSON : " + lRequestJSON.toString());
+				ClientResponse response = WebServiceUtil.getClientResponse(
+						ConfigReader.getProperty("PAYMENT_CM_SELLER_WITHDRAWAL_AMOUNT_URL"), lRequestJSON.toString(),
+						MediaType.APPLICATION_JSON);
+				if (response.getStatus() == Status.OK.getStatusCode()) {
+					JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
+					if (logger.isDebugEnabled())
+						logger.debug("withdrawalAmount : lResponseJSON : " + lResponseJSON.toString());
+					int lResponseCode = lResponseJSON.getInt("responseCode");
+					if (lResponseCode == Status.OK.getStatusCode()) {
+						lResponse.put("seller_account_no",
+								lResponseJSON.getJSONObject("serviceresponse").get("requestId"));
+						lResponse.put("seller_account_balance",
+								lResponseJSON.getJSONObject("serviceresponse").get("accountBalance"));
+						lResponse.put("request_id", lResponseJSON.getJSONObject("serviceresponse").get("requestId"));
+						lResponse.put("status", lResponseJSON.getJSONObject("serviceresponse").get("status"));
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.THE_TRANSACTION_HAS_BEEN_SUCCESSFUL);
+					} else if(lResponseCode ==906) {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.CONNECTION_TIME_OUT_FROM_BANK);
+					}else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL);
+					}
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL);
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Missing/Invalid Account Details");
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in withdrawalAmount : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in withdrawalAmount : ", e1);
+			}
+		}
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving withdrawalAmount : lResponse : " + lResponse);
+		}
+		return lResponse;
+	}
+	
+	public JSONObject recalculateThreshold(String pUserDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in recalculateThreshold : " + pUserDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			if (StringUtils.isNotBlank(pUserDetails)) {
+				JSONObject lInputJson = new JSONObject(pUserDetails);
+				if (lInputJson.has("arx_user_id") && StringUtils.isNotBlank(lInputJson.getString("arx_user_id"))) {
+					String lArxUserId = lInputJson.getString("arx_user_id");
+					JSONObject lSellerThresholdJson = this.getSellerThresholdLimitByArxId(lArxUserId);
+					if (JSONUtility.isSuccessResponse(lSellerThresholdJson)
+							&& lSellerThresholdJson.has("threshold_limit")
+							&& StringUtils.isNotBlank(lSellerThresholdJson.getString("threshold_limit"))) {
+						lInputJson.put("threshold_limit", lSellerThresholdJson.getString("threshold_limit"));
+						lResponse = this.getBalanceEnquiry(lInputJson.toString());
+					} else {
+						lResponse = lSellerThresholdJson;
+					}
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			}
+		} catch (Exception ex) {
+			logger.fatal("Exception in recalculateThreshold : ", ex);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in recalculateThreshold : ", e1);
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving recalculateThreshold : lResponse : " + lResponse);
+		}
+		return lResponse;
+	}
+	
 }

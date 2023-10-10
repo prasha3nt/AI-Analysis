@@ -22,7 +22,9 @@ import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -349,8 +351,8 @@ public class ServicesServiceImpl implements IServicesService {
 	public BigDecimal getProRataAmount(BigDecimal lTotalAmount, long lContractPeriod, long lBillingPeriod) {
 		BigDecimal lProRataAmount = null;
 		if (lTotalAmount != null && lContractPeriod != 0 && lBillingPeriod != 0) {
-			lProRataAmount = lTotalAmount.divide(new BigDecimal(lContractPeriod), MathContext.DECIMAL128);//(new BigDecimal(lContractPeriod)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-			lProRataAmount = lProRataAmount.multiply(new BigDecimal(lBillingPeriod)).setScale(2, BigDecimal.ROUND_HALF_EVEN);//new BigDecimal(lBillingPeriod)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			lProRataAmount = lTotalAmount.divide(new BigDecimal(lContractPeriod), MathContext.DECIMAL128);
+			lProRataAmount = lProRataAmount.multiply(new BigDecimal(lBillingPeriod)).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		}
 		return lProRataAmount;
 	}
@@ -440,7 +442,7 @@ public class ServicesServiceImpl implements IServicesService {
 		FileInputStream input = null;
 		if (StringUtils.isNotBlank(pBillingCycleId)) {
 			try {
-				String lServiceInvoiceQuery = "select service_invoice_path from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y' ";
+				String lServiceInvoiceQuery = "select service_invoice_path from service_billing_cycle where billing_cycle_id = ?";
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<String>();
 				lQueryParam.add(pBillingCycleId);
@@ -509,6 +511,15 @@ public class ServicesServiceImpl implements IServicesService {
 		JSONObject lResponse = new JSONObject();
 		TransactionManager transactionManager = null;
 		try {
+			final File lFile = new File(pServiceBillingCycle.getSeller_invoice_document_path());
+			if(!lFile.exists()) {
+                logger.fatal("ServicesServiceImpl :: generateServiceInvoice:: File not present at :: Contract_number() :: " +
+                		pServiceBillingCycle.getContract_number()+ " :: Seller_invoice_document_path :: " + pServiceBillingCycle.getSeller_invoice_document_path());
+                lResponse.put("is_file_present", false);
+                return lResponse;
+            }
+			lResponse.put("is_file_present", true);
+			
 			String queryToUpdateBilling = QueryHelper.getQueryByName("update_service_billing_cycle_by_billing_cycle_id");
 			boolean validate = validateServiceInvoiceData(pServiceBillingCycle);			
 			if(validate) {
@@ -594,7 +605,9 @@ public class ServicesServiceImpl implements IServicesService {
 				JSONObject lAdditionalDetails = new JSONObject();				
 				String[] lPlaceOfSupplyStateArray =  pServiceBillingCycle.getPlaceOfSupplyState().split("/");
 				String lPlaceOfSupplyStateName = lPlaceOfSupplyStateArray[0].trim();
-				String lPlaceOfSupplyStateCode = lPlaceOfSupplyStateArray[1].trim();				
+				String lPlaceOfSupplyStateCode = lPlaceOfSupplyStateArray[1].trim();
+				lAdditionalDetails.put("place_of_supply", pServiceBillingCycle.getPlaceOfSupply());
+				lAdditionalDetails.put("place_of_supply_state", pServiceBillingCycle.getPlaceOfSupplyState());
 				lAdditionalDetails.put("place_of_supply_state_name",lPlaceOfSupplyStateName);
 				lAdditionalDetails.put("place_of_supply_state_code",lPlaceOfSupplyStateCode);
 				lAdditionalDetails.put("pos_gstin",pServiceBillingCycle.getPosGstin());
@@ -661,7 +674,9 @@ public class ServicesServiceImpl implements IServicesService {
 			}
 		}
 		finally {
-			transactionManager.rollback();
+			if(transactionManager != null) {
+				transactionManager.rollback();
+			}
 		}
 		return lResponse;
 	}
@@ -675,6 +690,15 @@ public class ServicesServiceImpl implements IServicesService {
 		FileReader reader = null;
 		BufferedReader br = null;
 		try {
+			
+			final File lFile = new File(pServiceBillingCycle.getSeller_invoice_document_path());
+			if(!lFile.exists()) {
+                logger.fatal("ServicesServiceImpl :: serviceInvoicePreview:: File not present at :: Contract_number() :: " +
+                		pServiceBillingCycle.getContract_number()+ " :: Seller_invoice_document_path :: " + pServiceBillingCycle.getSeller_invoice_document_path());
+                lResponse.put("is_file_present", false);
+                return lResponse;
+            }
+			lResponse.put("is_file_present", true);
 			OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 			Order lOrder = orderServiceImpl.getOrder(pServiceBillingCycle.getContract_number());
 			GenerateServiceInvoice generateServiceInvoice = new GenerateServiceInvoice();
@@ -688,7 +712,10 @@ public class ServicesServiceImpl implements IServicesService {
 			while ((tempString = br.readLine()) != null) {
 				sb.append(tempString);
 			}
-			String finalString = sb.toString().replace("<img alt='GEM Logo' width='242' height='70'  src=${invoiceTemplate.gemImageLogoPath}/>", "").replace("<span><a href='${invoiceTemplate.sellerTaxInvoiceUrl}'>Click here to download service provider invoice</a></span><br/><br/><br/>", "");
+			String finalString = sb.toString()
+					.replace("<img alt='GEM Logo' src=${invoiceTemplate.gemImageLogoPath}/>","")
+					.replace("<span><a href='${invoiceTemplate.sellerTaxInvoiceUrl}'>Click here to download service provider invoice</a></span><br/><br/><br/>","")
+					.replace("<img src=${invoiceTemplate.akamLogoPath} alt='Azadi Ka Amrit Mahotsav'>", "");
 			String lServiceInvoiceHtml = generateServiceInvoice.applyTemplate(finalString, dataMap);
 			byte contentInByte[] = lServiceInvoiceHtml.getBytes("UTF8");
 			lServiceInvoiceHtml = new String(new com.sun.jersey.core.util.Base64().encode(contentInByte));
@@ -752,7 +779,7 @@ public class ServicesServiceImpl implements IServicesService {
 		PreparedStatement lPreparedStatement = null;
 		ResultSet lResultSet = null;
 		try {
-			String billingCycleQuery = "select * from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y' ";// QueryHelper.getQueryByName("get_billingcycle");
+			String billingCycleQuery = "select * from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y' ";
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lPreparedStatement = lConnection.prepareStatement(billingCycleQuery);
 			lPreparedStatement.setString(1, pBillingCycleId);
@@ -812,6 +839,22 @@ public class ServicesServiceImpl implements IServicesService {
 							new BigDecimal(lAdditionalDetails.getString("rounding_off") != null ? lAdditionalDetails.getString("rounding_off"):""),
 							lAdditionalDetails.optString("sac_code", ""),
 							new BigDecimal(lAdditionalDetails.optString("cess_amount",""))));
+						if (StringUtils.isNotBlank(lAdditionalDetails.optString("declaration_type"))) {
+							serviceBillingCycle.setDeclarationType(lAdditionalDetails.optString("declaration_type"));
+						}
+						if (lAdditionalDetails.optJSONObject("einvoice_data") != null) {
+							serviceBillingCycle.seteInvoiceData(lAdditionalDetails.optJSONObject("einvoice_data").toString());
+						}
+						serviceBillingCycle.setPlaceOfSupply(lAdditionalDetails.optString("place_of_supply",""));
+						if(lAdditionalDetails.has("place_of_supply_state")) {
+							serviceBillingCycle.setPlaceOfSupplyState(lAdditionalDetails.optString("place_of_supply_state",""));							
+						} else {
+							String lPlaceOfSupplyStateCode = lAdditionalDetails.optString("place_of_supply_state_code","");
+							String lPlaceOfSupplyStateName = lAdditionalDetails.optString("place_of_supply_state_name","");
+							serviceBillingCycle.setPlaceOfSupplyState(lPlaceOfSupplyStateName + " / " + lPlaceOfSupplyStateCode);														
+						}
+						serviceBillingCycle.setPosGstin(lAdditionalDetails.optString("pos_gstin",""));
+						serviceBillingCycle.setSupplyType(lAdditionalDetails.optString("supply_type",""));
 					} else {
 						serviceBillingCycle.setPro_rata(new ProRata(new BigDecimal(lResultSet.getString("pro_rata_amount_value")),
 							new BigDecimal(lResultSet.getString("pro_rata_amount_value")),
@@ -952,8 +995,15 @@ public class ServicesServiceImpl implements IServicesService {
 		ResponseBuilder lResponse;
 		HashMap<String, Object> lDataMap = pServiceInvoiceQueryResult.get(0);
 		Date lInvoiceDate = (Date) lDataMap.get("invoice_date");
+		String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+		Calendar calendar = new GregorianCalendar();
+		calendar.setTime(lInvoiceDate);
+		String year = String.valueOf(calendar.get(Calendar.YEAR));
+		String lFilePath = ConfigReader.getProperty("nasServiceInvoiceFilePath");
+		String filePath = basePath+year+lFilePath;
 		String pdfFilePath = ConfigReader.getProperty("ServiceInvoiceFilePath")
 				+ StringUtils.getDirectoryStructureByDate(lInvoiceDate) + pBillingCycleId + ".pdf";
+		filePath = filePath + StringUtils.getDirectoryStructureByDate(lInvoiceDate) + pBillingCycleId + ".pdf";
 		if (lDataMap.get("service_invoice_path") != null) {
 			String lServiceInvoicePath = lDataMap.get("service_invoice_path").toString();
 			File lPdfFile = new File(lServiceInvoicePath);
@@ -987,9 +1037,15 @@ public class ServicesServiceImpl implements IServicesService {
 				generateServiceInvoice.startGeneratePDF(lOrder, lServiceBillingCycle);
 				File lPdfFile = new File(pdfFilePath);
 				boolean isFileExists = lPdfFile.exists();
+				File lPdfFileNfs = new File(filePath);
+				boolean isFileExistsNfs = lPdfFileNfs.exists();
 				if (isFileExists) {
 					lResponse = Response.ok((Object) lPdfFile);
 					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+					return lResponse;
+				}else if (isFileExistsNfs) {
+					lResponse = Response.ok((Object) lPdfFileNfs);
+					lResponse.header("Content-Disposition", "attachment; " + lPdfFileNfs);
 					return lResponse;
 				}
 			}

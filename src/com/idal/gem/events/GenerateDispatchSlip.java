@@ -48,6 +48,7 @@ import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.ConfigReader;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 
@@ -63,13 +64,11 @@ import freemarker.template.TemplateException;
  *
  */
 public class GenerateDispatchSlip implements IWorkflowEvent {
-	private static final Logger logger = LogManager.getLogger(GenerateDispatchSlip.class.getName());
+	private static final Logger LOGGER = LogManager.getLogger(GenerateDispatchSlip.class.getName());
 
 	@Override
 	public void execute(WFEntity pEntity) throws SystemException {
-		if (logger.isDebugEnabled()) {
-			logger.debug("Entering in execute :: WFEntity Details :: " + pEntity);
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Entering in execute :: WFEntity Details :: %s", pEntity);
 		try {
 			Shipment lShipment = (Shipment) pEntity;
 			String lOrderNumber = lShipment.getOrder_number();
@@ -77,25 +76,27 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			Order lOrder = lOrderService.getOrder(lOrderNumber);
 			if(lOrder.getOffering_type().equals(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_GOODS)) {
 				String lDispatchSlipTemplatePath = ConfigReader.getProperty("DISPATCH_SLIP_TEMPLATE_PATH");
-				String lDispatchSlipFilePath = ConfigReader.getProperty("DISPATCH_SLIP_FILE_PATH");
+				String lPdfstorepath = ConfigReader.getProperty("NAS_DISPATCH_SLIP_FILE_PATH");
+				String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
+				Calendar calendar = new GregorianCalendar();
+				calendar.setTime(lShipment.getInvoiceDate());
+				String year = String.valueOf(calendar.get(Calendar.YEAR));
+				String lDispatchSlipFilePath = basePath+year+lPdfstorepath;
 				String lFileName = lShipment.getNumber() + ".pdf";
 
 				// call generateDispatchSlip method to generate the dispatch slip
 				generateDispatchSlip(lShipment, lOrder, lDispatchSlipTemplatePath, lDispatchSlipFilePath, lFileName);
 			}
 		} catch (Exception e) {
-			logger.fatal("Exception in GenerateDispatchSlip Event", e);
+			LOGGER.fatal("Exception in GenerateDispatchSlip Event", e);
 			throw new SystemException("300", e);
 		}
-		if (logger.isDebugEnabled()) {
-			logger.debug("Leaving execute from GenerateDispatchSlip execute: ");
-		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving execute from GenerateDispatchSlip execute: ");
 	}
 
 	public static void generateDispatchSlip(Shipment pShipment, Order pOrder, String pDispatchSlipTemplatePath, String pDispatchSlipFilePath,
 			String pFileName) throws SystemException, JSONException, CConvertException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering generateDispatchSlip: " + pShipment.getNumber());
+		LoggerUtility.printDebugLog(LOGGER, "Entering generateDispatchSlip: %s", pShipment.getNumber());
 		File lDispatchSlipTemplateFile = new File(pDispatchSlipTemplatePath);
 		String lTempString = "";
 		StringBuilder sb = new StringBuilder();
@@ -108,10 +109,9 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			// call generatePDF method to generate the dispatch slip PDF
 			generatePDF(applyTemplate(sb.toString(), getJSONForTemplate(pShipment, pOrder, false)), pDispatchSlipFilePath, pFileName,
 					pShipment.getInvoiceDate());
-			if (logger.isDebugEnabled())
-				logger.debug("Leaving generateDispatchSlip: " + pShipment.getNumber());
+			LoggerUtility.printDebugLog(LOGGER, "Leaving generateDispatchSlip: %s", pShipment.getNumber());
 		} catch (IOException e) {
-			logger.fatal("Exception in generateDispatchSlip: ", e);
+			LOGGER.fatal("Exception in generateDispatchSlip: ", e);
 			throw new SystemException("300", e);
 		}
 	}
@@ -125,12 +125,11 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 	 */
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public static Map getJSONForTemplate(Shipment pShipment, Order pOrder, boolean isPreview) throws SystemException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering getJSONForTemplate: " + pShipment.getNumber());
+		LoggerUtility.printDebugLog(LOGGER, "Entering getJSONForTemplate: %s", pShipment.getNumber());
 
 		Map<String, Object> lRootMap = new HashMap<>();
 		JSONObject lDispatchSlipTemplateJson = new JSONObject();
-		String lDateFormat = "dd-MMM-yyyy";
+		String lDateFormat = WorkflowConstants.DATE_PATTERN;
 		JSONObject lBillingAddress = null;
 		JSONObject lAccountDetails = null;
 		try {
@@ -141,10 +140,10 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 		}
 		SimpleDateFormat simpleDateFormat = new SimpleDateFormat(lDateFormat);
 		try {
-			BigDecimal totalFreightFee = new BigDecimal(0.0);
-			BigDecimal totalCESS = new BigDecimal(0.0);
-			BigDecimal totalCGST = new BigDecimal(0.0);
-			BigDecimal totalSGST = new BigDecimal(0.0);
+			BigDecimal totalFreightFee = BigDecimal.valueOf(0.0);
+			BigDecimal totalCESS = BigDecimal.valueOf(0.0);
+			BigDecimal totalCGST = BigDecimal.valueOf(0.0);
+			BigDecimal totalSGST = BigDecimal.valueOf(0.0);
 
 			Buyer lBuyer = pOrder.getBuyer();
 			Seller lSeller = pOrder.getSeller();
@@ -161,43 +160,45 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			}
 			// add gem logo path in invoiceTemplateJson
 			lDispatchSlipTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+			// add akam logo path in invoiceTemplateJson
+			lDispatchSlipTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
 			// add seller details in invoiceTemplateJson
 			lDispatchSlipTemplateJson.put("seller", lSeller);
 			// check billing address details and add into billing address JSON accordingly
-			if (!lBillingAddress.has("building"))
-				lBillingAddress.put("building", "");
-			if (!lBillingAddress.has("flatDoorBlock"))
-				lBillingAddress.put("flatDoorBlock", "");
-			if (!lBillingAddress.has("roadStreetPost"))
-				lBillingAddress.put("roadStreetPost", "");
-			if (!lBillingAddress.has("areaLocality"))
-				lBillingAddress.put("areaLocality", "");
-			if (!lBillingAddress.has("townCityDistrict"))
-				lBillingAddress.put("townCityDistrict", "");
-			if (!lBillingAddress.has("state"))
-				lBillingAddress.put("state", "");
-			if (!lBillingAddress.has("pinCode"))
-				lBillingAddress.put("pinCode", "");
-			if (!lBillingAddress.has("emailId"))
-				lBillingAddress.put("emailId", "");
-			if (!lBillingAddress.has("mobileNo"))
-				lBillingAddress.put("mobileNo", "");
-			if (lBillingAddress.has("Gstin"))
-				lBillingAddress.put("Gstin", lBillingAddress.get("Gstin"));
-			else if (lBillingAddress.has("gstin"))
-				lBillingAddress.put("Gstin", lBillingAddress.get("gstin"));
-			else if (lBillingAddress.has("GSTIN"))
-				lBillingAddress.put("Gstin", lBillingAddress.get("GSTIN"));
+			if (!lBillingAddress.has(WorkflowConstants.BUILDING))
+				lBillingAddress.put(WorkflowConstants.BUILDING, "");
+			if (!lBillingAddress.has(WorkflowConstants.FLAT_DOOR_BLOCK))
+				lBillingAddress.put(WorkflowConstants.FLAT_DOOR_BLOCK, "");
+			if (!lBillingAddress.has(WorkflowConstants.ROAD_STREET_POST))
+				lBillingAddress.put(WorkflowConstants.ROAD_STREET_POST, "");
+			if (!lBillingAddress.has(WorkflowConstants.AREA_LOCALITY))
+				lBillingAddress.put(WorkflowConstants.AREA_LOCALITY, "");
+			if (!lBillingAddress.has(WorkflowConstants.TOWN_CITY_DISTRICT))
+				lBillingAddress.put(WorkflowConstants.TOWN_CITY_DISTRICT, "");
+			if (!lBillingAddress.has(WorkflowConstants.STATE))
+				lBillingAddress.put(WorkflowConstants.STATE, "");
+			if (!lBillingAddress.has(WorkflowConstants.PINCODE_1))
+				lBillingAddress.put(WorkflowConstants.PINCODE_1, "");
+			if (!lBillingAddress.has(WorkflowConstants.EMAILID))
+				lBillingAddress.put(WorkflowConstants.EMAILID, "");
+			if (!lBillingAddress.has(WorkflowConstants.MOBILE_NO))
+				lBillingAddress.put(WorkflowConstants.MOBILE_NO, "");
+			if (lBillingAddress.has(WorkflowConstants.GSTIN_1))
+				lBillingAddress.put(WorkflowConstants.GSTIN_1, lBillingAddress.get(WorkflowConstants.GSTIN_1));
+			else if (lBillingAddress.has(WorkflowConstants.GSTIN_LOWERCASE))
+				lBillingAddress.put(WorkflowConstants.GSTIN_1, lBillingAddress.get(WorkflowConstants.GSTIN_LOWERCASE));
+			else if (lBillingAddress.has(WorkflowConstants.GSTIN))
+				lBillingAddress.put(WorkflowConstants.GSTIN_1, lBillingAddress.get(WorkflowConstants.GSTIN));
 			else
-				lBillingAddress.put("Gstin", "");
+				lBillingAddress.put(WorkflowConstants.GSTIN_1, "");
 			
 			// add billing address details in invoiceTemplateJson
 			lDispatchSlipTemplateJson.put("billingAddress", lBillingAddress);
 			// check account details and add into invoice template JSON accordingly
-			if (!lAccountDetails.has("accountNo"))
-				lAccountDetails.put("accountNo", "");
-			if (!lAccountDetails.has("ifscCode"))
-				lAccountDetails.put("ifscCode", "");
+			if (!lAccountDetails.has(WorkflowConstants.ACCOUNT_NO))
+				lAccountDetails.put(WorkflowConstants.ACCOUNT_NO, "");
+			if (!lAccountDetails.has(WorkflowConstants.IFSC_CODE))
+				lAccountDetails.put(WorkflowConstants.IFSC_CODE, "");
 			// add account details in invoiceTemplateJson
 			lDispatchSlipTemplateJson.put("accountDetails", lAccountDetails);
 			// add shipment details in invoiceTemplateJson
@@ -267,18 +268,18 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 				// add item details in itemJson
 				itemJson.put("description", lOrderItem.getTitle());
 				if (lOrderItem.getHsn_code() != null && !lOrderItem.getHsn_code().equalsIgnoreCase("null")) {
-					itemJson.put("hsnCode", lOrderItem.getHsn_code());
+					itemJson.put(WorkflowConstants.HSN_CODE, lOrderItem.getHsn_code());
 				} else {
-					itemJson.put("hsnCode", "-");
+					itemJson.put(WorkflowConstants.HSN_CODE, "-");
 				}
 				if (lShipmentItem.getExpected_delivery_date() != null)
-					itemJson.put("expectedDeliveryDate",
+					itemJson.put(WorkflowConstants.EXPECTED_DELIVERY_DATE,
 							simpleDateFormat.format(lShipmentItem.getExpected_delivery_date()));
 				else
-					itemJson.put("expectedDeliveryDate", "");
+					itemJson.put(WorkflowConstants.EXPECTED_DELIVERY_DATE, "");
 				itemJson.put("suppliedQty", lShipmentItem.getDispatchedQty());
 				itemJson.put("unitPrice", itemPricePerUnit + "");
-				itemJson.put("totalPrice", itemTotalPriceWithoutFreight + "");
+				itemJson.put(WorkflowConstants.TOTAL_PRICE, itemTotalPriceWithoutFreight + "");
 				// add item wise GST related details in itemJson
 				itemJson.put("itemCGST", itemCGST + "");
 				itemJson.put("itemSGST", itemSGST + "");
@@ -300,8 +301,13 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 				itemList.add(itemJson);
 			}
 			// add totalPrice in invoiceTemplate JSON
-			lDispatchSlipTemplateJson.put("totalPrice", totalPrice + "");
-			String lQRCodeFileStoragePath = ConfigReader.getProperty("QR_CODE_STORAGE_PATH");
+			lDispatchSlipTemplateJson.put(WorkflowConstants.TOTAL_PRICE, totalPrice + "");
+			String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
+			String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
+			Calendar calendar = new GregorianCalendar();
+			calendar.setTime(pShipment.getInvoiceDate());
+			String year = String.valueOf(calendar.get(Calendar.YEAR));
+			String lQRCodeFileStoragePath = basePath+year+lPdfstorepath;
 			String lQRCodeFileName = pShipment.getNumber();
 			String lQRCodeFileType = "png";
 			StringBuilder lQRCodeFilePath = new StringBuilder();
@@ -316,17 +322,15 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			String lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
 			// add QRCode in invoiceTemplate JSON
 			lDispatchSlipTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
-//			lDispatchSlipTemplateJson.put("qrCodePath", "file:/D:/PDF_FILE/qr_codes/2019/10/30/3885506.png");
 			// add invoiceTemplateJson in rootMap
 			lRootMap.put("invoiceTemplate", lDispatchSlipTemplateJson);
 			// add itemList in rootMap
 			lRootMap.put("itemList", itemList);
 		} catch (Exception e) {
-			logger.fatal("Exception in getJSONForTemplate: ", e);
+			LOGGER.fatal("Exception in getJSONForTemplate: ", e);
 			throw new SystemException("300", e);
 		}
-		if (logger.isDebugEnabled())
-			logger.debug("Leavenig getJSONForTemplate: invoice root map: " + lRootMap);
+		LoggerUtility.printDebugLog(LOGGER, "Leavenig getJSONForTemplate: invoice root map: %s", lRootMap);
 		return lRootMap;
 	}
 
@@ -340,8 +344,7 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 	 */
 	@SuppressWarnings("rawtypes")
 	public static String applyTemplate(String pTemplateContent, Map pRootMap) throws JSONException, SystemException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering applyTemplate: ");
+		LoggerUtility.printDebugLog(LOGGER, "Entering applyTemplate: ");
 		if (StringUtils.isEmpty(pTemplateContent) || pRootMap == null)
 			return null;
 		String lUpdatedTemplateContent = null;
@@ -351,10 +354,9 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			Writer lOut = new StringWriter();
 			lTemplate.process(pRootMap, lOut);
 			lUpdatedTemplateContent = lOut.toString();
-			if (logger.isDebugEnabled())
-				logger.debug("Leaving applyTemplate: ");
+			LoggerUtility.printDebugLog(LOGGER, "Leaving applyTemplate: ");
 		} catch (IOException | TemplateException e) {
-			logger.fatal("Exception in applyTemplate: ", e);
+			LOGGER.fatal("Exception in applyTemplate: ", e);
 			throw new SystemException("300", e);
 		}
 		return lUpdatedTemplateContent;
@@ -372,15 +374,13 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 	@SuppressWarnings({ "rawtypes", "unchecked"})
 	private static void generatePDF(String pContent, String lFolderPath, String lFileName, Date lInvoiceDate)
 			throws CConvertException, SystemException {
-		if (logger.isDebugEnabled())
-			logger.debug("Entering generatePDF: ");
+		LoggerUtility.printDebugLog(LOGGER, "Entering generatePDF: ");
 		String lFontPath = ConfigReader.getProperty("pdffontpath");
 		String lFileBaseURL = ConfigReader.getProperty("fileBaseURL");
 		CYaHPConverter lConverter = null;
 		List lHeaderFooterList = new ArrayList();
 		Map lProperties = new HashMap();
 		lProperties.put(IHtmlToPdfTransformer.PDF_RENDERER_CLASS, IHtmlToPdfTransformer.FLYINGSAUCER_PDF_RENDERER);
-//		if(WorkflowService.properties.get(IHtmlToPdfTransformer.FOP_TTF_FONT_PATH) == null)
 		lProperties.put(IHtmlToPdfTransformer.FOP_TTF_FONT_PATH, lFontPath);
 		Calendar lCalendar = new GregorianCalendar();
 		lCalendar.setTime(lInvoiceDate);
@@ -399,16 +399,12 @@ public class GenerateDispatchSlip implements IWorkflowEvent {
 			lConverter.convertToPdf(pContent, IHtmlToPdfTransformer.A4P, lHeaderFooterList, lFileBaseURL, lOutpdf,
 					lProperties);
 			lOutpdf.flush();
-			if (logger.isDebugEnabled())
-				logger.debug("PDF file successfully created and saved at : " + lPdfFilePath);
+			LoggerUtility.printDebugLog(LOGGER, "PDF file successfully created and saved at : %s", lPdfFilePath);
 		} catch (IOException e) {
-			logger.fatal("Exception in generatePDF: ", e);
+			LOGGER.fatal("Exception in generatePDF: ", e);
 			throw new SystemException("300", e);
 		} finally {
-//			if (converter != null)
-				//converter.destroy();
-			if (logger.isDebugEnabled())
-				logger.debug("Leaving generatePDF: ");
+			LoggerUtility.printDebugLog(LOGGER, "Leaving generatePDF: ");
 		}
 	}
 

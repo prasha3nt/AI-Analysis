@@ -1,0 +1,1084 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<queries>
+	
+	<query name="insert_order">
+	<![CDATA[ 
+		INSERT INTO `order`(contract_number,organization_id,pan_number,arx_seller_id,confirmed_at,demandNo,demandCreatedAt,status,email,maxDeliveryDate,purchaseMessages,phoneNumber,
+		promotionAmountValue,promotionAmountCurrency,siteStatus,isSubscriptionPaymentPurchase,instructions,
+		totalValue,totalCurrency,freightChargeslimitValue,freightChargeslimitCurrency,minDeliveryDate,deliveryDate,paymentMethodsUsed,shippingChargeValue,
+		shippingChargeCurrency,totalQuantity,buying_mode,comments,demandId,ddoId,ddoCode,purchaseId,
+		payAuthorityId,paymentFlag,acceptanceDate,expireDate,extensionDate,rejectedDate,rejectedReason,wfStage,wfStatus,wfAction,stageCaption,
+		statusCaption,project,createOn,lastUpdatedOn,makerId,checkerId,offering_type,start_date,end_date,tender_details,version,is_bid_epbg_enable,
+		is_bidEpbg_issuer_Detail_filled,amended_purchase_number, original_contract_url, service_start_date, is_treds_eligible,amendment_type,
+		is_slab_wise_tc_applicable,additional_details) 
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>	
+	
+	<query name="insert_order_items">
+	<![CDATA[ 
+		INSERT INTO orderitem(contract_number,id,giftWrap,giftWrapChargeValue,giftWrapChargeCurrency,externalOrderItemId,
+		bagId,togetherId,max_delivery_date,delivery_estimate,item_added_at,webSellingPriceValue,webSellingPriceCurrency,
+		quantity,promotions,unit_price_value,unit_price_currency,promotionAmountValue,promotionAmountCurrency,isBuyable,
+		taxChargeValue,taxChargeCurrency,isCodAvailable,giftMessage,subscribable,base_price_value,
+		base_price_currency,totalValue,totalCurrency,warranty,title,variant_id,min_delivery_date,
+		delivery_date,image_url,maxAllowedQuantity,shippingChargeValue,shippingChargeCurrency,
+		isPrimary,variantStatus,catalog_id,minAllowedQuantity,dispatchedQty,acceptedQty,
+		rejectedQty,receivedQty,HSNCode,PDPUrl,frieght_intensive,offering_type,offer_params,search_data,billing_cycle,
+		service_start_date,service_end_date, rate_sheet,technical_params,is_fulfilment_required,logging_frequency_value,logging_frequency_unit,
+		aggregation_frequency_value,aggregation_frequency_unit,billing_frequency_value,billing_frequency_unit,log_level,log_params,consumable_unit_fields,
+		version,product_category_id,is_decimal_qty_enabled,additional_details)
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+	]]>
+	</query>	
+	 
+	<query name="insert_buyer">
+	<![CDATA[
+	 INSERT INTO buyer(buyer_arx_user_id,buyer_post_id,contract_number,buyer_name,buyer_nickName,buyer_phone_number,buyer_zip,buyer_email,buyer_landline,buyer_country,
+	 buyer_state,buyer_address,buyer_landmark,buyer_city,buyer_bankAccountNo,buyer_IFSCCode,buyer_GSTIN,buyer_organizationName,buyer_departmentName,buyer_parent_id,
+	 buyer_office_zone,buyer_ministry,crac_70_status,crac_70_count,buyer_designation, is_cpse) 
+	 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	
+	<query name="insert_consignee">
+	<![CDATA[
+		INSERT INTO `consignee`(`consignee_arx_id`,`consignee_post_id`,`contract_number`,`consignee_name`,`consignee_email`,`consignee_nick_name`,`consignee_address`,`consignee_area`,`consignee_city`,`consignee_state`,`consignee_zip`,`consignee_country`,`consignee_landmark`,`consignee_landline`,`consignee_mobile`,`consignee_gstin`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	
+	</query>
+	
+	<query name="insert_seller">
+	<![CDATA[
+	INSERT INTO seller(arx_seller_id,contract_number,seller_name,seller_nickName,seller_phone_number,seller_zip,seller_email,seller_landline,seller_country,
+	seller_state,seller_address,seller_landmark,seller_city,seller_bankAccountNo,seller_IFSCCode,seller_GSTIN,organization_id,organization_name,
+	order_transaction_ebg_enabled,is_exempted_from_transaction_charges,is_msme_verified,is_startup_verified,secondary_seller_details,pan_number,
+	is_pan_verified, is_cpse) 
+	VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	
+	</query>
+	
+	<query name="insert_shipment">
+	<![CDATA[
+		INSERT INTO `shipment`(`consignee_post_id`,`consignee_arx_id`,`contract_number`,`parentShipmentNumber`,`gemInvoiceNo`,`sellerInvoiceNo`,`invoiceDate`,`dispatchMode`,`tracking_code`,`receivedDateTime`,`totalvalue`,`totalCurrency`,`invoiceFileName`,`wfStage`,`wfStatus`,`wfAction`,`project`,`stageCaption`,`statusCaption`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	
+	<query name="insert_shipment_for_shipmentDispatch">
+	<![CDATA[
+		INSERT INTO `shipment`(`consignee_post_id`,`consignee_arx_id`,`contract_number`,`parentShipmentNumber`,`gemInvoiceNo`,`sellerInvoiceNo`,`invoiceDate`,`dispatchMode`,`tracking_code`,`receivedDateTime`,`totalvalue`,`totalCurrency`,`invoiceFileName`,`dispatch_date`,`wfStage`,`wfStatus`,`wfAction`,`project`,`stageCaption`,`statusCaption`, tracking_url, shipping_agent_code,billing_address,accountdetails,createdOn,lastUpdatedOn,seller_invoice_document_path,seller_shipment_invoice_doc_name,vendor_gstin_status,treds_seller_eligible,typeOfTransport,typeOfPackages,numberOfPackages,onlineMediumName,invoice_type,additional_details) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	  
+	<query name="insert_shipmentItem">
+	<![CDATA[
+		INSERT INTO `shipmentitem`(`order_item_id`,`shipment_number`,`quantity`,`unitPriceValue`,`unitPriceCurrency`,`totalValue`,`totalCurrency`,`HSNCode`,`expected_delivery_date`, `offering_type`, freight_intensive, service_params, rate_sheet_item_id,additional_details) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	
+	<!-- GEMFMT-1787 -->
+	<query name="insert_shipmentItem_for_shipmentDispatch">
+	<![CDATA[
+		INSERT INTO `shipmentitem`(`order_item_id`,`shipment_number`,`HSNCode`,`CGST`,`SGST`,`b_sgst`,`b_igst`,`b_utgst`,`totalGST`,`CESS`,`frieghtValue`,`frieghtCurrency`,`unitPriceValue`,`unitPriceCurrency`,`itemUnit`,`totalValue`,`totalCurrency`,`quantity`,`dispatchedQty`,`receivedQty`,`acceptedQty`,`rejectedQty`,`remarks`,`expected_delivery_date`, `offering_type`, freight_intensive,freight_CGST,freight_SGST_UGST_IGST,freight_sgst,freight_igst,freight_utgst,freight_CESS,freight_GST,total_freight_value,delivery_slot_id,additional_details,uber) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	
+	<query name="get_order_byordernumber">
+	<![CDATA[
+		select  A.*,B.*,C.*,D.*,E.*,F.*,G.*,A.version as order_version,B.version as order_item_version,A.offering_type as orderOfferingType,
+		B.offering_type as itemOfferingType,B.rate_sheet as order_item_rate_sheet,A.start_date as order_start_date, A.end_date as order_end_date, 
+		G.rate_sheet_item_id as shipmentitem_rate_sheet_item_id,G.service_params as shipment_item_service_params ,G.offering_type as shipmentItemOfferingType,
+		F.totalValue as shipmentTotalValue,F.totalCurrency as shipmentTotalCurrency,G.totalValue as shipmentItemTotalValue, G.totalCurrency as shipmentItemTotalCurrency,
+		G.Reason as shipmentReason,F.delivery_date as shipment_delivery_date,F.wfStage as shipmentStage,F.wfStatus as shipmentStatus,F.stageCaption as shipmentStageCaption,
+		F.statusCaption as shipmentStatusCaption,F.project as shipmentProject,A.totalValue as orderTotalValue,A.totalCurrency as orderTotalCurrency,
+		B.totalValue as itemTotalValue,B.totalCurrency as itemTotalCurrency,B.quantity as itemQuantity,G.quantity as shipmentItemQuantity,
+		G.dispatchedQty as shipmentItemDispatchedQty,G.acceptedQty as shipmentItemAcceptedQty,G.rejectedQty as shipmentItemRejectedQty,G.receivedQty as shipmentReceivedQty,
+		F.additional_details as shipment_additional_details,G.additional_details as shipmentitem_additional_details,
+		F.service_accepted_data as shipment_service_accepted_data,G.service_accepted_data as shipment_item_service_accepted_data,
+		A.additional_details as order_additional_details, B.additional_details AS orderitem_additional_details, D.is_cpse as seller_cpse, C.is_cpse as buyer_cpse  
+		from `order` A 
+		INNER JOIN orderItem B ON A.contract_number = B.contract_number 
+		INNER JOIN buyer C ON A.contract_number = C.contract_number 
+		INNER JOIN seller D ON A.contract_number = D.contract_number 
+		INNER JOIN consignee E ON E.contract_number = A.contract_number 
+		INNER JOIN shipment F ON F.contract_number = A.contract_number AND F.consignee_arx_id = E.consignee_arx_id 
+		INNER JOIN shipmentItem G ON G.shipment_number = F.shipment_number AND B.id = G.order_item_id
+		WHERE A.contract_number = ?
+	]]>
+	</query>
+	<query name="get_order_byordernumber_for_update">
+	<![CDATA[
+		SELECT contract_number,organization_id,arx_seller_id,confirmed_at,status,email,maxDeliveryDate,purchaseMessages,phoneNumber,promotionAmountValue,promotionAmountCurrency,siteStatus,isSubscriptionPaymentPurchase,instructions,totalValue,totalCurrency,minDeliveryDate,deliveryDate,paymentMethodsUsed,shippingChargeValue,shippingChargeCurrency,totalQuantity,buying_mode,comments,demandId,demandNo,demandCreatedAt,ddoId,ddoCode,purchaseId,payAuthorityId,paymentFlag,acceptanceDate,expireDate,extensionDate,rejectedDate,rejectedReason,Reason,wfStage,wfStatus,wfAction,stageCaption,statusCaption,project,createOn,lastUpdatedOn,makerId,checkerId FROM `order` where contract_number = ? FOR UPDATE
+	]]>
+	</query>
+	<query name="get_consignee_by_orderNumber">
+	<![CDATA[
+		SELECT `post_id`,`contract_number` as `OrderNumber`,`name`,`email`,`nick_name`,`address`,`area`,`city`,`state`,`zip`,`country`,`landmark`,`landline`,`mobile`,`organizationName`,`departmenName` FROM `consignee` where `contract_number` = ?;
+	]]>
+	</query>
+	
+	<query name="get_shipments_by_orderNumber_and_postId">
+	<![CDATA[
+		SELECT `number`,`post_id`,`order_number`,`parentShipmentNumber`,`gemInvoiceNo`,`sellerInvoiceNo`,`invoiceDate`,`dispatchMode`,`tracking_code`,`receivedDateTime`,`totalvalue`,`totalCurrency`,`invoiceFileName`,`wfStage`,`wfStatus`,`wfAction`,`project`,`stageCaption`,`statusCaption`,`createdOn`,`lastUpdatedOn`,`makerId`,`checkerId`FROM `shipment` where `post_id` = ? AND contract_number = ?;
+	]]>
+	</query>
+	<query name="get_shipments">
+	<![CDATA[
+		SELECT  shipmentId,contract_number,parentShipmentId,gemInvoiceNo,sellerInvoiceNo,invoiceDate,dispatchMode,receivedDateTime,totalvalue,totalCurrency,invoiceFileName,wfStage,wfStatus,wfAction,project,stageCaption,statusCaption,createdOn,lastUpdatedOn,makerId,checkerId FROM shipment where contract_number = ?;
+	]]>	
+	</query>	
+	
+	<query name="get_shipments_by_shipmentNumber">
+	<![CDATA[
+		select A.shipment_number as shipment_number,A.consignee_arx_id as consignee_arx_id,A.consignee_post_id as consignee_post_id,A.contract_number as contract_number,
+		A.parentShipmentNumber as parentShipmentNumber,A.gemInvoiceNo as gemInvoiceNo,A.sellerInvoiceNo as sellerInvoiceNo,A.invoiceDate as invoiceDate,
+		A.dispatchMode as dispatchMode,A.tracking_code as tracking_code,A.receivedDateTime as receivedDateTime,A.acceptanceDateTime as acceptanceDateTime,
+		A.totalvalue as shipmentTotalvalue,A.totalCurrency as shipmentTotalCurrency,A.invoiceFileName as invoiceFileName,A.wfStage as wfStage,A.wfStatus as wfStatus,
+		A.wfAction as wfAction,A.project as project,A.stageCaption as stageCaption,A.statusCaption as statusCaption,A.createdOn as createdOn,A.lastUpdatedOn as lastUpdatedOn,
+		A.makerId as makerId,A.checkerId as checkerId,A.tracking_url as tracking_url,A.shipping_agent_code as shipping_agent_code,A.prc_id as prc_id,A.crac_id as crac_id,
+		A.paymentData as paymentData,A.paymentType as paymentType,A.dispatch_date as dispatch_date,A.delivery_date as delivery_date,A.billing_address as billing_address,
+		A.accountDetails as accountDetails,A.cracDocUrl as cracDocUrl,A.vendor_gstin_status,A.seller_invoice_document_path,A.seller_shipment_invoice_doc_name,
+		A.delivery_proof_document_path,A.delivery_proof_document_name,
+		A.typeOfTransport,A.typeOfPackages,A.numberOfPackages,A.onlineMediumName,A.mkp_shipment_id,A.invoice_type,A.service_accepted_data as shipment_service_accepted_data,
+		B.freight_CGST as freight_CGST,B.freight_SGST_UGST_IGST as freight_SGST_UGST_IGST,B.freight_CESS as freight_CESS,B.freight_GST as freight_GST,
+		B.total_freight_value as total_freight_value,B.shipmentitem_id as shipmentitem_id,B.order_item_id as order_item_id,B.HSNCode as HSNCode,B.CGST as CGST,
+		B.SGST as SGST,B.totalGST as totalGST,B.CESS as CESS,B.frieght as frieght,
+		B.frieghtValue as frieghtValue,B.frieghtCurrency as frieghtCurrency,B.unitPriceValue as unitPriceValue,B.unitPriceCurrency as unitPriceCurrency,
+		B.itemUnit as itemUnit,B.totalValue as shipmentItemTotalValue,B.totalCurrency as shipmentItemTotalCurrency,B.quantity as quantity,B.dispatchedQty as dispatchedQty,
+		B.receivedQty as receivedQty,B.acceptedQty as acceptedQty,B.rejectedQty as rejectedQty,B.Reason as shipmentReason,B.remarks as remarks,B.agency_name as agency_name,
+		B.date_of_inspection as date_of_inspection,B.inspection_cert_no as inspection_cert_no,B.inspected_by as inspected_by,
+		B.expected_delivery_date as expected_delivery_date,B.freight_intensive as orderItemFrieghtIntensive,B.b_sgst as b_sgst,B.b_igst as b_igst,B.b_utgst as b_utgst,
+		B.freight_sgst as freight_sgst,B.freight_igst as freight_igst,B.freight_utgst as freight_utgst,
+		B.replacement_qty as replacement_qty,B.rectification_qty as rectification_qty, B.acknowledgement, B.supplementary_reason as supplementary_reason, B.delivery_slot_id,
+		A.additional_details as shipment_additional_details, B.additional_details as shipmentitem_additional_details, B.offering_type 
+		from shipment A INNER JOIN shipmentitem B ON A.shipment_number = B.shipment_number AND A.shipment_number = ?;
+	]]>	
+	</query>
+	
+	<query name="get_consignee">
+	<![CDATA[	
+	SELECT consigneeId,shipmentId,name,mobile,nickName,zip,email,landline,country,state,address,landmark,city,organizationName,departmenName FROM consignee where shipmentId = ?;
+	]]>		
+		</query>
+	
+	<query name="get_shipmentItems">
+	<![CDATA[
+		SELECT itemId,shipmentId,HSNCode,CGST,SGST,totalGST,CESS,frieght,unitPriceValue,unitPriceCurrency,itemUnit,totalValue,totalCurrency,dispatchedQty,receivedQty,acceptedQty,rejectedQty,remarks FROM shipmentItem where shipmentId = ?;
+	]]>
+	</query>
+	<query name="updateShipment">
+	<![CDATA[
+		UPDATE `shipment` SET `parentShipmentNumber` = ?,`gemInvoiceNo` = ?,`sellerInvoiceNo` = ?,`invoiceDate` = ?,`dispatchMode` = ?,`tracking_code` = ?,`tracking_url` = ?,`receivedDateTime` = ?,
+		`totalvalue` = ?,`totalCurrency` = ?,`invoiceFileName` = ?,`wfStage` = ?,`wfStatus` = ?,`wfAction` = ?,`project` = ?,`stageCaption` = ?,`statusCaption` = ?,`createdOn` = ?,
+		`lastUpdatedOn` = ?,`makerId` = ?,`checkerId` = ? , prc_id=?,crac_id=?,acceptanceDateTime=?,paymentData = ?,paymentType = ?,dispatch_date = ?,delivery_date = ?, 
+		cracDocUrl= ?, billing_address = ?, accountdetails = ?, seller_invoice_document_path = ?, seller_shipment_invoice_doc_name = ?, vendor_gstin_status = ?,
+		delivery_proof_document_path = ?, delivery_proof_document_name = ?, typeOfTransport = ?, typeOfPackages = ?, numberOfPackages = ?, onlineMediumName = ?, mkp_shipment_id = ?,
+		service_accepted_data = ?, additional_details = ? 
+		WHERE shipment_number = ?;
+	]]>
+	</query>
+	<query name="updateOrder">
+	<![CDATA[
+		UPDATE `order` set confirmed_at = ?,status = ?,email = ?,maxDeliveryDate = ?,purchaseMessages = ?,phoneNumber = ?,promotionAmountValue = ?,promotionAmountCurrency = ?,siteStatus = ?,isSubscriptionPaymentPurchase = ?,instructions = ?,totalValue = ?,totalCurrency = ?,minDeliveryDate = ?,deliveryDate = ?,paymentMethodsUsed = ?,shippingChargeValue = ?,shippingChargeCurrency = ?,totalQuantity = ?,buying_mode = ?,comments = ?,demandId = ?,demandNo = ?,demandCreatedAt=?,ddoId = ?,ddoCode = ?,purchaseId = ?,payAuthorityId = ?,paymentFlag = ?,extensionDate = ?,rejectedDate = ?,rejectedReason = ?,wfStage = ?,wfStatus = ?,wfAction = ?,stageCaption = ?,statusCaption = ?,project = ?,createOn = ?,lastUpdatedOn = ?,makerId = ?,checkerId = ?, acceptanceDate = ?, payment_id = ?, payment_transaction_charges = ?, cancellation_request_by_buyer_date = ?, is_bid_epbg_enable = ?, amended_purchase_number = ?, original_contract_url = ?,new_contract_end_date = ?,end_date = ?,additional_details=?,Reason=?,cancellation_acceptance_date=? WHERE contract_number = ?;
+	]]>
+	</query>
+	<!-- GEMFMT-1787 -->
+	<query name="updateShipmentItems">
+	<![CDATA[
+		UPDATE `shipmentItem` SET `HSNCode` = ?,`CGST` = ?,`SGST` = ?,`totalGST` = ?,`CESS` = ?,`unitPriceValue` = ?,`unitPriceCurrency` = ?,`itemUnit` = ?,`totalValue` = ?,`totalCurrency` = ?,`quantity` = ?,`dispatchedQty` = ?,`receivedQty` = ?,`acceptedQty` = ?,`rejectedQty` = ?,`remarks` = ?,`reason` = ?,inspected_by=?,inspection_cert_no=?,date_of_inspection=?,agency_name=?,expected_delivery_date=?, freight_CGST=?,freight_SGST_UGST_IGST=?,freight_CESS=?,freight_GST=?,`frieghtValue` = ?,`frieghtCurrency` = ?,total_freight_value = ?, service_accepted_data = ?, additional_details = ? , uber = ? WHERE `order_item_id`  = ? AND `shipment_number` = ?;
+	]]>
+	
+	</query>
+	<query name="get_shipmentItem">
+	<![CDATA[
+		SELECT itemId,shipmentId,parentShipmentId,HSNCode,CGST,SGST,totalGST,CESS,frieght,unitPriceValue,unitPriceCurrency,itemUnit,totalValue,totalCurrency,dispatchedQty,receivedQty,acceptedQty,rejectedQty,remarks FROM shipmentitem where itemId = ?;
+	]]>
+		</query>
+		
+	<query name="get_shipmentItem_by_shipmentNumber">
+	<![CDATA[
+		SELECT `shipmentitem_id`,`order_item_id`,`shipment_number`,`HSNCode`,`CGST`,`SGST`,`totalGST`,`CESS`,`quantity`,`frieghtValue`,`frieghtCurrency`,`unitPriceValue`,`unitPriceCurrency`,`itemUnit`,`totalValue`,`totalCurrency`,`dispatchedQty`,`receivedQty`,`acceptedQty`,`rejectedQty`,`remarks`,agency_name,date_of_inspection,inspection_cert_no,inspected_by,reason,expected_delivery_date from `shipmentitem` where `shipment_number` = ?
+	]]>
+	</query>
+	
+	<query name="select_order_by_order_id">
+	<![CDATA[
+		SELECT * FROM `order` WHERE contract_number = ?
+	]]>
+	</query>	
+	<query name="select_order_items_by_order_id">
+	<![CDATA[
+		SELECT * FROM `orderItem` WHERE contract_number = ?
+	]]>
+	</query>
+	<query name="select_buyer_by_order_id">
+	<![CDATA[
+		select * from buyer where contract_number = ?
+	]]>
+	</query>
+	<query name="select_seller_by_order_id">
+	<![CDATA[
+		select * from seller where contract_number = ?
+	]]>
+	</query>
+	
+	<query name="insert_order_audit">
+	<![CDATA[
+		INSERT INTO `orderaudit`(`contract_number`,`organization_id`,`arx_seller_id`,`confirmed_at`,`email`,`maxDeliveryDate`,`purchaseMessages`,`phoneNumber`,`siteStatus`,`instructions`,`totalValue`,`totalCurrency`,`minDeliveryDate`,`deliveryDate`,`paymentMethodsUsed`,`totalQuantity`,`buying_mode`,`comments`,`demandId`,`demandNo`,`demandCreatedAt`,`ddoId`,`ddoCode`,`purchaseId`,`payAuthorityId`,`paymentFlag`,`acceptanceDate`,`expireDate`,`extensionDate`,`rejectedDate`,`wfStage`,`wfStatus`,`wfAction`,`stageCaption`,`statusCaption`,`project`,`createOn`,`lastUpdatedOn`,`makerId`,`checkerId`, offering_type, start_date, end_date,payment_id,payment_transaction_charges) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	
+	<query name="insert_shipment_audit">
+	<![CDATA[
+		INSERT INTO `shipmentAudit`(`shipment_number`,`consignee_post_id`,`contract_number`,`parentShipmentNumber`,`gemInvoiceNo`,`sellerInvoiceNo`,`invoiceDate`,`dispatchMode`,`tracking_code`,`receivedDateTime`,`acceptanceDateTime`,`totalvalue`,`totalCurrency`,`invoiceFileName`,`wfStage`,`wfStatus`,`wfAction`,`project`,`stageCaption`,`statusCaption`,`deleted`,`createdOn`,`lastUpdatedOn`,`makerId`,`checkerId`,`tracking_url`,`shipping_agent_code`,`prc_id`,`crac_id`,`paymentType`,`paymentData`,`dispatch_date`,`delivery_date`,`billing_address`, accountdetails) VALUES(?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	
+	<query name="insert_shipment_item_audit">
+	<![CDATA[
+		INSERT INTO `shipmentitemAudit`(`shipmentitem_id`,`order_item_id`,`shipment_number`,`HSNCode`,`CGST`,`SGST`,`totalGST`,`CESS`,`frieghtValue`,`frieghtCurrency`,`unitPriceValue`,`unitPriceCurrency`,`itemUnit`,`totalValue`,`totalCurrency`,`quantity`,`dispatchedQty`,`receivedQty`,`acceptedQty`,`rejectedQty`,`Reason`,`remarks`, `audit_id`,`expected_delivery_date`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
+	]]>
+	</query>
+	
+	<query name="get_workflow_rule">
+	<![CDATA[
+		select WFStage,WFStatus,Project,Rule from workflow_config;
+	]]>
+	</query>
+	
+	<query name="get_config_properties">
+	<![CDATA[
+		select `key`,`value`,isCached,isActive from ConfigProperties;	
+	]]>
+	</query>
+
+	<query name="update_order_item_quantity">
+	<![CDATA[
+		UPDATE `orderitem` SET `dispatchedQty` = ?, `acceptedQty` = ? , `rejectedQty` = ?, `receivedQty` = ? where `id` = ? AND `contract_number` = ?
+	]]>
+	</query>
+
+	<query name="delete_shipment">
+	<![CDATA[
+		DELETE FROM `shipment` where shipment_number = ?	
+	]]>
+	</query>
+	
+	<query name="delete_shipment_items">
+	<![CDATA[
+		DELETE FROM `shipmentitem` where shipment_number = ?	
+	]]>
+	</query>
+	
+	<query name="update_shipment_with_payment_data">
+	<![CDATA[
+		UPDATE shipment set paymentData = ? where shipment_number = ?	
+	]]>
+	</query>
+	
+	<query name="insert_shipmentNotification">
+	<![CDATA[
+		insert into shipmentNotification(shipment_number, url, input, output, status, action, is_esign_done) values(?,?,?,?,?,?,?)
+	]]>
+	</query>
+
+	<query name="select_orderitem_forupdate">
+	<![CDATA[
+		select * from orderitem where contract_number = ? FOR UPDATE
+	]]>
+	</query>
+	
+	<query name="select_shipmentitem_forupdate">
+	<![CDATA[
+		select * from shipmentitem where shipment_number = ? FOR UPDATE
+	]]>
+	</query>	
+	
+	<query name="select_shipment_forupdate">
+	<![CDATA[
+		select * from shipment where shipment_number = ? FOR UPDATE
+	]]>
+	</query>
+	<query name="insert_into_orderTracking">
+	<![CDATA[
+		insert into ordertracking(contract_number, input, output, `status`) values(?,?,?,?)
+	]]>
+	</query>
+	<query name="select_order_for_second_and_fourth_day_reminder">
+	<![CDATA[
+		select contract_number, createOn, 120 - (time_to_sec(timediff(now(), createOn)) div 3600) as leftHour 
+		from `order` 
+		where wfStage = ? 
+		and wfStatus = ? 
+		and ((now() - interval 49 hour >= createOn and createOn >= now() - interval 60 hour) 
+		or (now() - interval 97 hour >= createOn and createOn >= now() - interval 108 hour));
+	]]>
+	</query>
+	<query name="select_order_for_edd_over_due_reminder">
+	<![CDATA[
+		select distinct A.contract_number from `order` A 
+		INNER JOIN shipment F ON F.contract_number = A.contract_number 
+		INNER JOIN shipmentItem G ON G.shipment_number = F.shipment_number 
+		AND A.wfStage = ? AND NOW() > G.expected_delivery_date 
+		AND NOW() < G.expected_delivery_date + INTERVAL 24 HOUR;
+	]]>
+	</query>
+	<query name="get_config_properties_for_key">
+	<![CDATA[
+		select `key`, `value`, `isCached`, `isActive` from configproperties where `key` = ?;
+	]]>
+	</query>
+	<query name="delete_config_properties">
+	<![CDATA[
+		delete from configproperties where `key` = ?;
+	]]>
+	</query>
+	<query name="insert_config_properties">
+	<![CDATA[
+		insert into configproperties (`value`, `isCached`, `isActive`, `key`) values (?,?,?,?);
+	]]>
+	</query>
+	<query name="update_config_properties">
+	<![CDATA[
+		update configproperties set `value` = ?, `isCached` = ?, `isActive` = ? where `key` = ?;
+	]]>
+	</query>
+	<query name="get_workflow_rule_for_key">
+	<![CDATA[
+		select * from workflow_config where `WFStage` = ? and `WFStatus` = ? and `Project` = ?;
+	]]>
+	</query>
+	<query name="delete_workflow_rule">
+	<![CDATA[
+		delete from workflow_config where `WFStage` = ? and `WFStatus` = ? and `Project` = ?
+	]]>
+	</query>
+	<query name="insert_workflow_rule">
+	<![CDATA[
+		insert into workflow_config (`WFStage`, `WFStatus`, `Project`, `Rule`) values (?,?,?,?);
+	]]>
+	</query>
+	<query name="update_workflow_rule">
+	<![CDATA[
+		update workflow_config set `WFStage` = ?, `WFStatus` = ?, `Project` = ?, `Rule` = ? where `WFStage` = ? and `WFStatus` = ? and `Project` = ?;
+	]]>
+	</query>
+	<query name="insert_ordernotification">
+	<![CDATA[
+		insert into ordernotification(contract_number,url,input,output,`status`,`action`) values(?,?,?,?,?,?);
+	]]>
+	</query>
+	<query name="insert_service_log">
+	<![CDATA[
+		insert into service_log(service_log_id,shipment_number,invoice_number,order_item_id,start_date,end_date,seller_entered_data,consignee_approved_data,submittedDate,approvedDate,isSubmitted,isApproved,isInvoiced,logTotalValue,logTotalCurrency,createdOn,lastUpdatedOn,makerId,checkerId,wfStage,wfStatus) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+	]]>
+	</query>
+	<query name="update_orderitem">
+	<![CDATA[
+		update orderitem set HSNCode = ? where variant_id = ? AND quantity > dispatchedQty;
+	]]>
+	</query>
+	<query name="insert_mailNotificationHistory">
+	<![CDATA[
+		insert into mailNotificationHistory(contract_number, correlationId, url, input, output, `status`, `action`) values (?,?,?,?,?,?,?);
+	]]>
+	</query>
+	<query name="update_pendingMailNotification">
+	<![CDATA[
+		update pendingMailNotification set `status` = ? where correlationId = ?;
+	]]>
+	</query>
+	<query name="select_sellerentitynotificationtobeset">
+	<![CDATA[
+		select distinct entity as entity from sellerentitynotificationtobeset;
+	]]>
+	</query>
+	<query name="update_sellerentitynotificationtobeset">
+	<![CDATA[
+		update sellerentitynotificationtobeset set sellerNumber = ? ,email_id = ? , organizationName = ? where entity = ?;
+	]]>
+	</query>
+	<query name="select_ordernotification">
+	<![CDATA[
+		select contract_number, `url`, `input`, `action`, try_count from ordernotification where `status` <> ?;
+	]]>
+	</query>
+	<query name="insert_orderNotificationHistory">
+	<![CDATA[
+		insert into orderNotificationHistory(contract_number, url, input, output, `status`, `action`) values(?,?,?,?,?,?);
+	]]>
+	</query>
+	<query name="delete_ordernotification">
+	<![CDATA[
+		delete from orderNotification where contract_number = ? and action = ?;
+	]]>
+	</query>
+	<query name="select_shipmentnotification">
+	<![CDATA[
+		select shipment_number, `url`, `input`, `action`, `try_count` from shipmentnotification where `status` = ? and `is_esign_done` != ?
+	]]>
+	</query>
+	<query name="insert_invoiceHistory">
+	<![CDATA[
+		insert into invoiceHistory(shipment_number, url, input, output, `status`, `action`) values (?,?,?,?,?,?);
+	]]>
+	</query>
+	<query name="delete_shipmentnotification">
+	<![CDATA[
+		delete from shipmentNotification where shipment_number = ? AND `action` = ? AND `url` = ?
+	]]>
+	</query>
+	<query name="update_shipmentnotification">
+	<![CDATA[
+		update shipmentnotification set `status` = ?, output = ?, try_count = ? where shipment_number = ? and `action` = ? and `url` = ?
+	]]>
+	</query>
+	<query name="insert_pendingMailNotification">
+	<![CDATA[
+		insert into PendingMailNotification(contract_number, correlationId, url, input, output, `status`, `action`) values (?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="select_shipmentnotification_by_status">
+	<![CDATA[
+		select shipment_number, `url`, `input`, `output`, `status`, `action` from shipmentnotification where `status` = ?
+	]]>
+	</query>
+	<query name="select_shipmentnotification_by_shipment_number_and_action">
+	<![CDATA[
+		select shipment_number, `url`, `input`, `output`, `status`, `action` from shipmentnotification where shipment_number = ? and `action` = ?
+	]]>
+	</query>
+	<query name="update_shipmentnotification_by_shipment_number_and_action">
+	<![CDATA[
+		update shipmentnotification set `url` = ?, `input` = ?, output = ?, `status` = ? where shipment_number = ? and `action` = ?
+	]]>
+	</query>
+	<!-- GEMPST-445 -->>
+	<query name="select_sellerinvoicecount_by_unique_for_finencial_year">
+	<![CDATA[
+		SELECT shipment_number FROM seller s JOIN shipment sh ON s.contract_number = sh.contract_number WHERE s.organization_id = ? AND sh.sellerInvoiceNo = ? AND sh.invoiceDate >= ? AND sh.invoiceDate <= ? AND sh.parentShipmentNumber <> - 1 AND CASE
+        WHEN sh.service_accepted_data IS NULL THEN TRUE
+        WHEN sh.service_accepted_data = '{}' THEN TRUE
+        WHEN sh.service_accepted_data IS NOT NULL
+        THEN
+            JSON_VALUE(sh.service_accepted_data,'$.is_rejected') <> 'true'
+        ELSE TRUE
+		END LIMIT 1;
+	]]>
+	</query>
+	<query name="get_query_details">
+	<![CDATA[
+		select `query_id`, `auth_token`, `query`, `query_params`, `extra_params`, `additional_params`, `ds_name` from query_details where isActive = 'Y'
+	]]>
+	</query>
+	<query name="insert_ot_seller_amc_details">
+	<![CDATA[
+		insert into `ot_seller_amc_details`(`organization_id`, `payment_id`, transaction_status, `amc_fy`, `is_active`, `pan_number`) values (?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="update_ot_seller_amc_details">
+	<![CDATA[
+		update `ot_seller_amc_details` set `is_active` = ?, transaction_status = ? where `pan_number` = ? and  `payment_id` = ?
+	]]>
+	</query>
+	<query name="insert_ot_seller_amc_ledger_master">
+	<![CDATA[
+		insert into `ot_seller_amc_ledger_master`(`organization_id`, `contract_number`, `total_value`, `amc_fy`, `is_active`, `pan_number`) values (?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="update_ot_seller_amc_ledger_master">
+	<![CDATA[
+		update `ot_seller_amc_ledger_master` set is_active = ? where contract_number = ?
+	]]>
+	</query>
+	<query name="insert_order_payment_transaction">
+	<![CDATA[
+		insert into order_payment_transaction(payment_id,bill_number,contract_number,request_date,amount,buyer_id,cgst,sgst,igst,cess,amount_without_tax,percentage_charge,percentage_cgst,percentage_sgst,percentage_igst,percentage_cess,is_new_payment_structure,is_tc_applicable,is_amc_applicable,tc_details,TRANSACTION_STATUS,REQUEST_DATA,SELLER_ADDRESS,is_tds_applicable, tds_amount, check_status_time, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="select_order_payment_transaction">
+	<![CDATA[
+		select BANK_TRANSACTION_ID,AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,is_new_payment_structure,tc_details FROM ORDER_PAYMENT_TRANSACTION where PAYMENT_ID = ?
+	]]>
+	</query>
+	<query name="insert_ot_ledger_master">
+	<![CDATA[
+		insert into ot_ledger_master(organization_id, contract_number, contract_amount, transaction_type, transaction_charge, transaction_charge_without_tax, transaction_charge_cgst, transaction_charge_sgst, transaction_charge_igst, transaction_charge_cess, transaction_percentage_charge, transaction_percentage_cgst, transaction_percentage_sgst, transaction_percentage_igst, transaction_percentage_cess, challan_number,is_new_payment_structure,is_tc_applicable,is_amc_applicable,seller_data, pan_number, is_tds_applicable) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="update_service_billing_cycle_by_billing_cycle_id">
+	<![CDATA[
+		update service_billing_cycle set parent_shipment_id = ?, service_code = ?, seller_invoice_number = ?, gem_invoice_number = ?, 
+		invoice_date = ?, account_details = ?, billing_address = ?, shipment_at = ?, shipping_address = ?, 
+		freight_charges_value = ?, freight_charges_currency = ?, freight_charges_CGST_value = ?, freight_charges_CGST_currency = ?, 
+		freight_charges_SGST_value = ?, freight_charges_SGST_currency = ?, freight_charges_UTGST_value = ?, freight_charges_UTGST_currency = ?, 
+		freight_charges_IGST_value = ?, freight_charges_IGST_currency = ?, freight_charges_CESS_value = ?, freight_charges_CESS_currency = ?, 
+		freight_charges_GST_value =?, freight_charges_GST_currency = ?, 
+		pro_rata_amount_value = ?, pro_rata_amount_currency = ?, pro_rata_CGST_value = ?, pro_rata_CGST_currency = ?, 
+		pro_rata_SGST_value = ?, pro_rata_SGST_currency = ?, pro_rata_UTGST_value = ?, pro_rata_UTGST_currency = ?, 
+		pro_rata_IGST_value = ?, pro_rata_IGST_currency = ?, pro_rata_GST_value = ?, pro_rata_GST_currency = ?,
+		pro_rata_CESS_value = ?, pro_rata_CESS_currency = ?, 
+		other_charges_value = ?, other_charges_currency = ?, 
+		other_charges_remark = ?, wf_stage = ?, wf_status = ?, wf_action = ?, stage_caption = ?, status_caption = ?, 
+		invoice_pdf_url = ?, gstin = ?, isMinWageRequired = ?, min_wage = ?, 
+		crac_deduction_amount_value = ?, crac_deduction_amount_currency = ?,
+		additional_details = ?, seller_invoice_document_path = ?, seller_invoice_document_name = ? 
+		where billing_cycle_id = ? and is_active = 'Y'
+	]]>	
+	</query>
+	<query name="select_aggregate_cycle_count_by_billing_cycle_number">
+	<![CDATA[
+		SELECT COUNT(1) AS totalNoOfRecords FROM `service_aggregate_cycle` WHERE billing_cycle_id = ? AND wfStatus != ? and is_active = 'Y'
+	]]>
+	</query>
+	<query name="get_shipmentItem_by_parentshipmentNumberAndOrderItemId">
+	<![CDATA[
+		SELECT wfStatus,replacement_qty,rectification_qty,`order_item_id`,`quantity`,`dispatchedQty`,`receivedQty`,`acceptedQty`,`rejectedQty` FROM shipment AS s JOIN shipmentitem AS si ON s.shipment_number = si.shipment_number
+           WHERE s.parentShipmentNumber = ? AND `order_item_id` = ? AND s.invoice_type = ?
+	]]>
+	</query>
+	<query name="update_shipment_item_quantity">
+	<![CDATA[
+		UPDATE shipmentitem set replacement_qty=?, rectification_qty=?, supplementary_reason=?, acknowledgement=? where order_item_id=? and shipment_number=?
+	]]>
+	</query>
+	<query name="insert_order_delivery_slot_details">
+	<![CDATA[
+		INSERT INTO order_delivery_slot_details (`contract_number`,`order_item_id`,`consignee_arx_id`,`consignee_post_id`,`slot_id`,`quantity`,`min_delivery_date`,`max_delivery_date`,`isActive`) VALUES (?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="get_delivery_slot">
+	<![CDATA[
+		SELECT * FROM order_delivery_slot_details where isActive = ? and contract_number = ? order by id
+	]]>
+	</query>
+	<query name="select_aggregate_cycle_count_by_billing_cycle">
+	<![CDATA[
+		SELECT COUNT(1) AS totalNoOfRecords FROM `service_aggregate_cycle` WHERE billing_cycle_id = ? AND wfStatus in (?,?) and is_active = 'Y'
+	]]>
+	</query>
+	<query name="select_service_accepted_data_by_shipment_number">
+	<![CDATA[
+		SELECT service_accepted_data FROM shipment WHERE shipment_number = ?
+	]]>
+	</query>
+	<query name="insert_cm_seller_penalty_refund_details">
+	<![CDATA[
+		insert into cm_seller_penalty_refund_details(organization_id, reference_number, request_date, transaction_id, transaction_date, transaction_type, transaction_status, payment_status, payment_date, amount, reason, client_id ) values (?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="get_cm_seller_penalty_refund_details_by_orgId">
+	<![CDATA[
+		SELECT `organization_id`,`reference_number`,`request_date`,`transaction_id`,`transaction_date`,`transaction_type`,`transaction_status`,`payment_status`,`payment_date`,`amount`,`reason`,`client_id`,`is_active`,`createdOn`,`lastUpdatedOn` FROM `cm_seller_penalty_refund_details` where `organization_id` = ? AND `is_active` = 'Y'
+	]]>
+	</query>
+	<query name="update_cm_seller_penalty_refund_details">
+	<![CDATA[
+		UPDATE `cm_seller_penalty_refund_details` SET `reference_number` = ?,`request_date` = ?,`transaction_id` = ?,`transaction_date` = ?,`transaction_type` = ?,`transaction_status` = ?,`payment_status` = ?,
+		`payment_date` = ?,`amount` = ?,`reason` = ?,`client_id` = ? 
+		WHERE `organization_id` = ? and transaction_id = ?
+	]]>
+	</query>
+	<query name="select_seller_invoice_document_path_by_billing_cycle_id">
+	<![CDATA[
+		select seller_invoice_document_path from service_billing_cycle where billing_cycle_id= ? and is_active = 'Y'
+	]]>
+	</query>
+	<query name="update_ordernotification">
+	<![CDATA[
+		update ordernotification set try_count = ?,`output` = ?,`status` = ? where contract_number = ? and `action` = ?
+	]]>
+	</query>
+	<query name="select_additional_details_by_shipment_number">
+	<![CDATA[
+		select additional_details,invoiceDate from shipment where shipment_number = ?
+	]]>
+	</query>
+	<query name="select_shipment_by_shipment_number">
+	<![CDATA[
+		select invoiceDate,seller_invoice_document_path,sellerInvoiceNo from shipment where shipment_number = ?
+	]]>
+	</query>
+	<query name="update_esign_flag_by_shipment_number_shipmentnotification">
+	<![CDATA[
+		update shipmentnotification set is_esign_done = ? , input = ?  where shipment_number = ? and url = ? and action = ?
+	]]>
+	</query>
+	<query name="select_additional_details_by_billing_cycle_number">
+	<![CDATA[
+		select additional_details,invoice_date from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y'
+	]]>
+	</query>
+	<query name="update_esign_flag_by_billing_cycle_number_service_invoice_notification">
+	<![CDATA[
+		update service_invoice_notification set is_esign_done = ?, input = ? where billing_cycle_id = ? and url= ? and action = ?
+	]]>
+	</query>
+	<query name="select_service_billing_data_by_billing_cycle_id">
+	<![CDATA[
+		select invoice_date AS invoiceDate,seller_invoice_document_path,seller_invoice_number as sellerInvoiceNo from service_billing_cycle where billing_cycle_id = ? and is_active = 'Y'
+	]]>
+	</query>
+	<query name="insert_ict_payment_release_details">
+	<![CDATA[
+		insert into ict_payment_release_details (contract_number,shipment_number,request) values (?,?,?)
+	]]>
+	</query>
+	<query name="update_ict_payment_release_details">
+	<![CDATA[
+		update ict_payment_release_details set request = ?, response = ? where id = ?
+	]]>
+	</query>
+	<query name="select_shipment_item_by_contract_number">
+	<![CDATA[
+		select shipment_number,additional_details as additional_details from shipmentitem where shipment_number in (select shipment_number from shipment where contract_number = ? and consignee_arx_id = ? and parentShipmentNumber !='-1') and order_item_id = ?
+	]]>
+	</query>
+	<query name="insert_order_amendment_details">
+	<![CDATA[
+		insert into order_amendment_details(contract_number,mkp_reference_id,amendment_number,amendment_type,amendment_letter_url,amendment_initiated_by,amendment_initiated_date,additional_details,seller_accepted,buyer_request,seller_request) values (?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="update_shipment_item_with_delivery_date">
+	<![CDATA[
+		update shipmentitem set expected_delivery_date = ? where shipmentitem_id = ?
+	]]>
+	</query>
+	<query name="update_order_amendment_details_by_id">
+	<![CDATA[
+		update order_amendment_details set seller_accepted = ? where id = ? 
+	]]>
+	</query>
+	<query name="select_order_amendment_details_by_id">
+	<![CDATA[
+		select * from order_amendment_details where id = ? 
+	]]>
+	</query>
+	<query name="select_service_accepted_data_by_shipment_number_and_order_item_id">
+	<![CDATA[
+		select s.service_accepted_data as shipment_service_accepted_data,si.service_accepted_data as shipmentitem_service_accepted_data from shipment as s 
+        inner join shipmentitem as si on s.shipment_number = si.shipment_number where s.shipment_number = ? and order_item_id = ?
+	]]>
+	</query>
+	<query name="select_additional_details_by_shipment_item_id">
+	<![CDATA[
+		select additional_details from shipmentitem where shipmentitem_id = ?
+	]]>
+	</query>
+	<query name="update_order_amendment_details_rejection">
+	<![CDATA[
+		update order_amendment_details set reject_reason = ?, is_amendment_accepted_by_buyer = ? , buyer_response = ? where id = ? and contract_number = ?
+	]]>
+	</query>
+	<query name="update_order_amendment_details_acceptance">
+	<![CDATA[
+		update order_amendment_details set mkp_reference_id = ?,amendment_number = ?,amendment_letter_url=?,buyer_response = ?,is_amendment_accepted_by_buyer = ? where contract_number =? and id = ?
+	]]>
+	</query>
+	<query name="insert_ot_seller_tds_ledger_master">
+	<![CDATA[
+		INSERT INTO `ot_seller_tds_ledger_master` (`organization_id`, `pan_number`, `reference_number`,`base_tc_amount`,`tc_accumulation`,`tds_amount`,
+		`is_threshold_transaction`,`payment_id`,`is_tds_applicable`,`transaction_status`,`tds_fy`,`is_active`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="insert_ot_seller_tds_details">
+	<![CDATA[
+		INSERT INTO `ot_seller_tds_details` (`organization_id`, `pan_number`, `current_tc_accumulation`,`last_tc_accumulation`,`is_threshold_passed`,`tds_fy`,`is_active`)	VALUES (?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="select_ot_seller_tds_details">
+	<![CDATA[
+		SELECT id, current_tc_accumulation, last_tc_accumulation, is_threshold_passed from ot_seller_tds_details where pan_number = ? and tds_fy = ? and is_active = ?
+	]]>
+	</query>
+	<query name="select_accumulated_tc_ot_seller_tds_ledger_master">
+	<![CDATA[
+		SELECT sum(base_tc_amount) as accumulatedTcAmount from ot_seller_tds_ledger_master where pan_number = ? and tds_fy = ? and is_active = ? and transaction_status in (?,?) and is_threshold_transaction = ?
+	]]>
+	</query>
+	<query name="update_ot_seller_tds_ledger_master">
+	<![CDATA[
+		UPDATE `ot_seller_tds_ledger_master` SET `organization_id` = ?, `pan_number` = ?, `reference_number` = ?, `base_tc_amount` = ?, `tc_accumulation` = ?, `tds_amount` = ?, `is_threshold_transaction` = ?,
+		 `payment_id` = ?, `is_tds_applicable` = ?, `transaction_status` = ?, `tds_fy` = ?, `is_active` = ? WHERE `id` = ?
+	]]>
+	</query>
+	<query name="update_ot_seller_tds_details">
+	<![CDATA[
+		update `ot_seller_tds_details` set `organization_id` = ?, `pan_number` = ? ,`current_tc_accumulation` = ?,`last_tc_accumulation` = ?,`is_threshold_passed` = ?,
+		`tds_fy` = ?,`is_active` = ? WHERE `id` = ?
+	]]>
+	</query>
+	<query name="select_ot_seller_tds_details_for_update">
+	<![CDATA[
+		select * from ot_seller_tds_details where pan_number = ? and tds_fy = ? and is_active = ? for update
+	]]>
+	</query>
+	<query name="select_ot_seller_tds_ledger_master_for_update">
+	<![CDATA[
+		select * from ot_seller_tds_ledger_master where is_active = ? and payment_id = ? for update
+	]]>
+	</query>
+	<query name="select_ot_seller_amc_ledger_master_count">
+	<![CDATA[
+		select count(1) as recordCount from ot_seller_amc_ledger_master where contract_number = ?
+	]]>
+	</query>
+	<query name="select_ot_seller_tds_ledger_master_quater_details">
+	<![CDATA[
+		select a.reference_number, a.tds_certificate_document_path , opt.invoice_number from ot_seller_tds_ledger_master a inner join order_payment_transaction opt on opt.payment_id = a.PAYMENT_ID where a.organization_id = ? and month(a.createdOn) between ? and ? and a.transaction_status=? and a.tds_fy = ? and a.is_tds_applicable = ? and a.is_active = ?
+	]]>
+	</query>
+	<query name="select_tds_certificate_document_path_by_contract_number">
+	<![CDATA[
+		select tds_certificate_document_path from ot_seller_tds_ledger_master where reference_number = ?
+	]]>
+	</query>
+	<query name="select_tds_certificate_document_path_by_oem_subscription_details_id">
+	<![CDATA[
+		select tds_certificate_document_path from oem_payment_transaction where oem_subscription_details_id = ?
+	]]>
+	</query>
+	<query name="update_delivery_slots">
+	<![CDATA[
+		UPDATE `order_delivery_slot_details` SET `min_delivery_date` = ?,`max_delivery_date`=? WHERE `slot_id` = ? AND `consignee_post_id`=? AND `contract_number` = ?
+	]]>
+	</query>
+	<query name="tds_document_upload_row_count_check">
+	<![CDATA[
+		select count(1) as rowCount from ot_seller_tds_ledger_master where date(createdOn) < date_sub(date_add(makedate(YEAR(curdate() - interval 1 quarter), 1), interval quarter(curdate() - interval 1 quarter) quarter), interval 1 quarter) and tds_certificate_document_path is null and organization_id = ? and is_active = ? and is_tds_applicable = ? and transaction_status = ?
+	]]>
+	</query>
+	<query name="select_tc_tds_cumulation">
+	<![CDATA[
+		SELECT SUM(a.base_tc_amount) as tc_amount, SUM(a.tds_amount) as tds_amount FROM ot_seller_tds_ledger_master a inner join `order` b on b.contract_number = a.reference_number 
+		WHERE b.pan_number = ? AND b.createOn >= ? and b.createOn <= ? and a.TRANSACTION_STATUS = ?
+	]]>
+	</query>
+	<query name="select_pending_transaction_count">
+	<![CDATA[
+		select count(1) as pendingRecordCount from order_payment_transaction where CONTRACT_NUMBER = ? and TRANSACTION_STATUS = ?
+	]]>
+	</query>
+	<query name = "select_cron_status_count">
+	<![CDATA[
+		SELECT COUNT(1) as totalNoOfRecords FROM `cron_status` WHERE cron_name = ? AND is_active = ?
+	]]>
+	</query>
+	<query name = "insert_cron_status">
+	<![CDATA[
+		INSERT INTO `cron_status`(`cron_name`, `cron_status`,`is_active`) VALUES (?,?,?)
+	]]>
+	</query>
+	<query name = "update_cron_status">
+	<![CDATA[
+		UPDATE `cron_status` SET `cron_status` = ? ,`is_active` = ? WHERE `cron_name` = ?
+	]]>
+	</query>
+	<query name = "select_tds_fy_ot_seller_tds_ledger_master">
+	<![CDATA[
+		select distinct tds_fy from ot_seller_tds_ledger_master where tds_certificate_document_path is null and organization_id= ? and transaction_status= ? and is_tds_applicable= ? and is_active= ? order BY tds_fy desc;
+	]]>
+	</query>
+	
+	<!--GEMFMT-1878-->
+	<query name = "select_tds_fy_oem_seller_dashboard_tds">
+	<![CDATA[
+		select distinct financial_year from oem_payment_transaction where tds_certificate_document_path is null and BUYER_ID= ? and TRANSACTION_STATUS= ? and REQUEST_DATE>= ? and financial_year is not null order BY financial_year;
+	]]>
+	</query>
+	
+	<query name = "select_invoice_number_and_subscription_type_for_oem_tds">
+	<![CDATA[
+		SELECT a.invoice_number,b.subscription_type,a.tds_certificate_document_path, a.oem_subscription_details_id FROM oem_payment_transaction a JOIN oem_subscription_details b 
+		WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND a.BUYER_ID=? AND a.TRANSACTION_STATUS=? AND a.REQUEST_DATE>=? AND a.financial_year=?;		
+	]]>
+	</query>
+	
+	<!-- START Changes for Integration with India Post - GEMFMT-1804 -->
+	<query name="insert_india_post_booking">
+	<![CDATA[
+		INSERT INTO `india_post_booking` (`contract_number`, `shipment_number`, `gemInvoiceNo`, `request_id`, `article_id`, `organization_id`, `booking_type` , `booking_data`, `bookingCreationDate`, `lastUpdatedOn`) VALUES (?,?,?,?,?,?,?,?,?,?);
+	]]>
+	</query>
+	
+	<query name="cancel_india_post_booking">
+	<![CDATA[
+		UPDATE `india_post_booking` set `booking_status`=?, `bookingCancellationDate`=?, `bookingCancellationMode`=?, `lastUpdatedOn`=? where `article_id`=?
+	]]>
+	</query>
+	
+	<query name="select_india_post_booking">
+	<![CDATA[
+		select `contract_number`, `gemInvoiceNo`, `article_id`, `organization_id`, `booking_status`, `booking_data`, `label`, `bookingCancellationMode` from `india_post_booking` where `organization_id`=?  ORDER BY bookingCreationDate DESC
+	]]>
+	</query>
+	
+	<query name="update_india_post_label">
+	<![CDATA[
+		UPDATE `india_post_booking` set `label`=?, `lastUpdatedOn`=? where `article_id`=?
+	]]>
+	</query>
+	
+	<query name="select_india_post_booking_for_auto_cancellation">
+	<![CDATA[
+		SELECT `article_id` FROM `india_post_booking` where (`booking_status` is null || `booking_status` = '') AND (DATE(NOW()) - INTERVAL 30 DAY) >= DATE(`bookingCreationDate`);
+	]]>
+	</query>
+	
+	<query name="update_india_post_data">
+	<![CDATA[
+		UPDATE `india_post_booking` set `booking_status`=? where `article_id`=?
+	]]>
+	</query>
+	
+		<!-- START GEMFMT-2049/2167 -->
+	<query name="insert_india_post_tracking_data">
+	<![CDATA[
+		INSERT INTO `india_post_tracking` (`article_id`, `tracking_data`) VALUES(?,?);
+	]]>
+	</query>
+	<!-- END GEMFMT-2049 -->
+	
+	<!-- END Changes for Integration with India Post - GEMFMT-1804 -->
+		<!-- start Changes for Integration with E-invoice - GEMFMT-1805 -->
+	<query name="insert_einvoice">
+	<![CDATA[
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
+	]]>
+	</query>
+	<query name="insert_epbg_einvoice">
+	<![CDATA[
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,CHALLAN_NUMBER,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
+	]]>
+	</query>
+	<query name="insert_into_esign_transaction_log">
+	<![CDATA[
+		INSERT INTO esign_transaction_log (transaction_id, request_id, input_esign_request, output_esign_request, redirection_url, method, `status`) VALUES (?,?,?,?,?,?,?); 
+	]]>
+	</query>
+	<query name="update_esign_transaction_log">
+	<![CDATA[
+		update esign_transaction_log set input_esign_response = ?, output_esign_response = ?, `status` = ?, try_count = ? where transaction_id = ? and request_id = ?
+	]]>
+	</query>
+	<!-- GEMFMT-1924 -->
+	<query name="get_epbg_tds_details">
+	<![CDATA[
+		select distinct a.challan_number, a.gem_challan_number, c.invoice_number, b.tds_certificate_document_path from ot_challan_master a inner join ot_seller_tds_ledger_master b on b.payment_id = a.challan_number inner join ot_payment_transaction c on c.PAYMENT_ID = a.PAYMENT_ID 
+		where b.tds_fy = ? and b.organization_id = ? and month(b.createdOn) between ? and ? and b.is_tds_applicable = ? and b.is_active = ?
+	]]>
+	</query>
+	<query name="select_epbg_tds_fy">
+	<![CDATA[
+		SELECT DISTINCT a.tds_fy FROM ot_seller_tds_ledger_master a inner JOIN ot_challan_master b on a.payment_id = b.challan_number where a.tds_certificate_document_path is null AND a.organization_id= ? AND a.is_active= ? order BY a.tds_fy
+	]]>
+	</query>
+	<query name="select_epbg_tds_certificate_document_path_by_payment_id">
+	<![CDATA[
+		select tds_certificate_document_path from ot_seller_tds_ledger_master where payment_id = ?
+	]]>
+	</query>
+	<query name="get_order_amendment_details_by_ordernumber">
+	<![CDATA[
+		select * from order_amendment_details  where contract_number = ? 
+	]]>
+	</query>
+	<query name="get_oem_payment_recipt_details">
+	<![CDATA[
+		select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE, PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS, tds_amount, DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE`, tan_number FROM OEM_PAYMENT_TRANSACTION a LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id  where a.PAYMENT_ID = ?
+	]]>
+	</query>
+	<query name="select_consignee_details_by_arx_id">
+	<![CDATA[
+		SELECT contract_number FROM consignee where consignee_arx_id = ?;
+	]]>
+	</query>
+	<query name="get_oem_subscription_details">
+	<![CDATA[
+		SELECT a.subscription_type,a.subscription_categories,a.subscription_amount,a.subscription_start_date,a.subscription_end_date,a.isActive,a.payment_id,a.transaction_charges,a.wfStage,a.wfStatus,b.REQUEST_DATE,b.tds_certificate_document_path FROM oem_subscription_details a INNER JOIN  oem_payment_transaction b on a.payment_id = b.payment_id where a.arx_seller_id=? AND a.isActive=? ORDER BY a.subscription_end_date;
+	]]>
+	</query>
+	<query name="tds_document_upload_check_for_oem">
+	<![CDATA[
+		SELECT a.invoice_number FROM oem_payment_transaction a JOIN oem_subscription_details b WHERE a.oem_subscription_details_id = b.oem_subscription_details_id AND a.tds_certificate_document_path IS NULL AND a.BUYER_ID = ? AND a.TRANSACTION_STATUS = ? AND a.tds_amount <> 0 AND a.tan_number IS NOT NULL AND b.isActive=? LIMIT 1;
+	]]>
+	</query>
+	<query name="insert_oem_einvoice">
+	<![CDATA[
+		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,OEM_SUBSCRIPTION_ID,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
+	]]>
+	</query>
+	<query name="select_contract_number_challan_number_for_amc">
+	<![CDATA[
+		select b.contract_number, c.challan_number from ot_seller_amc_details a left join order_payment_transaction b on b.PAYMENT_ID = a.PAYMENT_ID left join ot_challan_master c on c.challan_number = a.PAYMENT_ID where a.pan_number = ? and a.amc_fy = ? and a.is_active = ? and a.transaction_status = ?
+	]]>
+	</query>
+	<query name="select_order_total_for_currentFinancialYear">
+	<![CDATA[
+		select sum(total_value) as totalAmount from `ot_seller_amc_ledger_master` where pan_number = ? and amc_fy = ? and is_active = ?
+	]]>
+	</query>
+	<!-- START GEMFMT-2084 -->
+	<query name="insert_esign_pdf_validation_history">
+	<![CDATA[ 
+		INSERT INTO `esign_pdf_validation_history`(`filename`, `filepath`, `is_valid`, `is_deleted`, `error_msg`) 
+		VALUES (?,?,?,?,?)
+	]]>
+	</query>
+	<query name="update_esign_pdf_validation_history">
+	<![CDATA[ 
+		UPDATE `esign_pdf_validation_history` SET `is_deleted` = ?, `error_msg` = ?, `try_count` = ? WHERE `id` = ? 
+	]]>
+	</query>
+	<!-- END GEMFMT-2084 -->
+	<!-- END GEMFMT-2049 -->
+	<!-- GEMFMT-1793 -->
+	<query name="select_epbg_details_for_admin">
+	<![CDATA[
+		SELECT a.payment_id, a.challan_number, d.gem_challan_number, a.amount, a.amount_without_tax, a.percentage_charge, a.cgst, a.sgst, a.igst, a.request_date, a.transaction_date, a.bank_transaction_id, a.invoice_number, a.seller_address, a.tan_number, SUM(b.tds_amount) AS tds_amount, b.tds_certificate_document_path, c.ACK_NO, c.ACK_DATE, c.IRN_NO FROM ot_payment_transaction a LEFT JOIN ot_seller_tds_ledger_master b ON a.challan_number=b.payment_id LEFT JOIN transaction_einvoice c ON a.payment_id = c.PAYMENT_ID LEFT JOIN ot_challan_master d ON a.challan_number = d.challan_number
+	]]>
+	</query>
+	<!-- START GEMFMT-1945 -->
+	<query name="oem_subscription_payment_details">
+	<![CDATA[
+	SELECT A.PAYMENT_ID,A.oem_subscription_details_id,A.REQUEST_DATE,A.BANK_TRANSACTION_ID,A.AMOUNT,A.TRANSACTION_DATE, A.CGST, A.SGST, A.IGST, A.invoice_number,A.SELLER_ADDRESS,A.TRANSACTION_STATUS,A.tds_amount,A.tds_certificate_document_path,A.tan_number,B.subscription_start_date,B.subscription_end_date,B.arx_seller_id,C.IRN_NO,C.ACK_NO,C.ACK_DATE FROM oem_payment_transaction A 
+        LEFT JOIN oem_subscription_details B 
+        ON A.PAYMENT_ID = B.payment_id 
+        LEFT JOIN 
+        transaction_einvoice C 
+        ON B.payment_id = C.PAYMENT_ID
+	]]>
+	</query>
+	<!-- END GEMFMT-1945 -->
+	<query name="select_active_bulletin_notification_for_mobile_app">
+	<![CDATA[
+		SELECT BULLETIN_MSG FROM CT_BULLETIN_MB WHERE BULLETIN_ENABLED_IND ='Y' AND (BULLETIN_FROMDATE IS NULL OR DATE(BULLETIN_FROMDATE) <= DATE(NOW())) AND (BULLETIN_TODATE IS NULL OR DATE(BULLETIN_TODATE) >= DATE(NOW()))
+	AND LANGUAGE = ? AND BULLETIN_TITLE= ? ORDER BY BULLETIN_ID DESC
+	]]>
+	</query>
+	<!-- Start GEMFMT-2131 -->
+	<query name="select_previous_subscription_end_date">
+	<![CDATA[
+	SELECT subscription_end_date FROM oem_subscription_details WHERE arx_seller_id=? AND isActive=? ORDER BY oem_subscription_details_id;
+	]]>
+	</query>
+	<!-- END GEMFMT-2131 -->
+	<query name="select_regenerated_invoice">
+	<![CDATA[
+		SELECT transaction_id, request_id FROM esign_transaction_log WHERE request_id = ? AND `status`= ? ;
+	]]>
+	</query>
+	<query name="update_esign_transaction_log_status">
+	<![CDATA[
+		UPDATE esign_transaction_log SET `status` = ? WHERE transaction_id = ? AND request_id = ? ;
+	]]>
+	</query>
+	<query name="select_mail_parameters">
+	<![CDATA[
+		SELECT shipment_number, contract_number, gemInvoiceNo FROM shipment WHERE shipment_number = ?; 	
+	]]>
+	</query>
+	<!-- GEMFMT-1793 -->
+	
+	<query name="select_prc_crac_details_by_invoice_number">
+	<![CDATA[
+		select s.sellerInvoiceNo, s.prc_id, s.crac_id, sum(si.receivedQty) as receivedQty, sum(si.rejectedQty) as rejectedQty from shipment s 
+		inner join shipmentitem si on si.shipment_number = s.shipment_number where s.sellerInvoiceNo = ? and s.contract_number = ? group by s.crac_id;
+	]]>
+	</query>
+	
+	<query name="select_payment_details_check_payment_status">
+	<![CDATA[
+		select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS, check_status_time FROM ORDER_PAYMENT_TRANSACTION WHERE PAYMENT_ID = ?
+	]]>
+	</query>
+	<query name="update_check_status_date">
+	<![CDATA[
+		update ORDER_PAYMENT_TRANSACTION set check_status_time = ? where payment_id = ?	
+	]]>
+	</query>
+	<query name="select_pending_order_payment_transaction">
+	<![CDATA[
+		select payment_id from order_payment_transaction where (transaction_status = ? or transaction_status = ? or transaction_status = ?) and contract_number = ? 	
+	]]>
+	</query>
+	<query name="select_cancellation_request_initiated">
+	<![CDATA[
+			SELECT contract_number FROM `order` WHERE wfStatus= ?  AND wfAction= ? AND offering_type= ?
+            AND cancellation_request_by_buyer_date < DATE_SUB(NOW(), INTERVAL 24 HOUR);
+	]]>
+	</query>
+	<!--GEMFMT-1787 -->
+	<query name="select_shipment_by_contract_number">
+	<![CDATA[
+		SELECT shipment_number, totalvalue, service_accepted_data FROM shipment WHERE contract_number = ? AND consignee_arx_id = ?;
+	]]>
+	</query>
+	<query name = "select_oem_subscription_details_by_arx_id">
+	<![CDATA[
+			select subscription_type, subscription_start_date, subscription_end_date, invoice_number, amount, a.oem_subscription_details_id from oem_subscription_details a inner join oem_payment_transaction b on a.PAYMENT_ID = b.PAYMENT_ID
+			  where TRANSACTION_STATUS= ? and arx_seller_id= ? order by a.createOn desc limit 5;
+	]]>
+	</query>
+	<query name="select_additional_details_by_contract_number_by_order_item_id">
+	<![CDATA[
+		select s.additional_details, s.shipment_number from shipment s inner join shipmentitem si on si.shipment_number = s.shipment_number where s.contract_number = ?
+		 and s.consignee_arx_id = ? and s.parentShipmentNumber != '-1' and si.order_item_id in (
+	]]>
+	</query>
+	<query name="insert_ot_payment_transaction">
+	<![CDATA[
+		insert into ot_payment_transaction(payment_id, bill_number, challan_number, request_date, amount, buyer_id, cgst, sgst, igst, cess, amount_without_tax, percentage_charge, percentage_cgst, percentage_sgst, percentage_igst, percentage_cess, transaction_status, 
+		request_data, seller_address, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="insert_oem_payment_transaction">
+	<![CDATA[
+		insert into oem_payment_transaction(payment_id, bill_number, oem_subscription_details_id, request_date, amount, buyer_id, cgst, sgst, igst, cess, amount_without_tax, percentage_charge, percentage_cgst, percentage_sgst, percentage_igst, percentage_cess, transaction_status,  
+		request_data, seller_address, tds_amount, financial_year, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	]]>
+	</query>
+	<query name="tds_applicable_on_invoice_check">
+	<![CDATA[
+		SELECT invoice_number FROM oem_payment_transaction WHERE oem_subscription_details_id = ? AND TRANSACTION_STATUS = ? AND tds_amount <> 0 LIMIT 1; 
+	]]>
+	</query>
+	<query name="select_orders_pending_payment">
+	<![CDATA[
+		SELECT contract_number , wfStatus FROM `order` WHERE createOn >= ? AND  createOn < ? AND wfStatus = ?;
+	]]>
+	</query>
+	<query name="select_shipmentnotification_by_shipmentnumber">
+	<![CDATA[
+		select shipment_number, `url`, `input`, `action` from shipmentnotification where `shipment_number` = ? and `is_esign_done` = ?
+	]]>
+	</query>
+	<query name="select_service_invoice_notification_by_billing_cycle_id">
+	<![CDATA[
+		select billing_cycle_id, url, input , action from service_invoice_notification  where billing_cycle_id = ? and `is_esign_done` = ? 
+	]]>
+	</query>
+	<!-- START changes for E-Invoice functionality - GEMFMT-2667 -->
+	<query name="select_duplicate_irn_einvoice">
+	<![CDATA[
+		SELECT `PAYMENT_ID`, `STATUS`, `EINVOICE_RESPONSE_DATA`, `CONTRACT_NUMBER`, `CHALLAN_NUMBER`, `OEM_SUBSCRIPTION_ID` AS OEM_SUBSCRIPTION_DETAILS_ID FROM transaction_einvoice where `STATUS` in (?, ?, ?) LIMIT ?
+	]]>
+	</query>
+	<query name="update_duplicate_irn_einvoice_transaction_success">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET EINVOICE_RESPONSE_DATA = ?,`EINVOICE_STATUS` = ?,`ACK_NO`= ?,`ACK_DATE` = ?,`IRN_NO`= ?,`SIGNED_QR_CODE` = ?, STATUS = ? WHERE `PAYMENT_ID` = ?
+	]]>
+	</query>
+	<query name="update_duplicate_irn_einvoice_transaction_failure">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET EINVOICE_RESPONSE_DATA = ?, STATUS = ? WHERE `PAYMENT_ID` = ?
+	]]>
+	</query>
+	<query name="select_order_payment_details_einvoice_irn">
+	<![CDATA[
+		select PAYMENT_ID, is_amc_applicable, is_tc_applicable from order_payment_transaction where PAYMENT_ID = ?;
+	]]>
+	</query>
+	 <!-- END changes for E-Invoice functionality - GEMFMT-2667 -->
+</queries>

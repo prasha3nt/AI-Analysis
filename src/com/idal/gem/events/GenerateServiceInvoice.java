@@ -73,7 +73,13 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 		}
 
 		String fileName = String.valueOf(pServiceBillingcycle.getBilling_cycle_id()) + ".pdf";
-		String filePath = ConfigReader.getProperty("ServiceInvoiceFilePath");
+		String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+		Calendar calendar = new GregorianCalendar();
+		calendar.setTime(pServiceBillingcycle.getInvoice_date());
+		String year = String.valueOf(calendar.get(Calendar.YEAR));
+		//int lYear = Calendar.getInstance().get(Calendar.YEAR);
+		String lFilePath = ConfigReader.getProperty("nasServiceInvoiceFilePath");
+		String filePath = basePath+year+lFilePath;
 		String templatePath = ConfigReader.getProperty("ServiceInvoiceTemplatePath");
 
 		try {
@@ -166,6 +172,8 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 							: "");
 			// add gem logo path in invoiceTemplateJson
 			templateData.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+			// add akam logo path in invoiceTemplateJson
+			templateData.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
 			// setting empty string to any json value of billing address.
 			if (!lBillingAddress.has("building"))
 				lBillingAddress.put("building", "");
@@ -300,6 +308,13 @@ public class GenerateServiceInvoice implements IWorkflowEvent {
 			lTotalAmountDue = lProRataAmount.subtract(lCracDeductionAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			templateData.put("total_amount_due", lTotalAmountDue.toString());
 			// total_amount_due end
+			/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+			String gstInvoiceOwner = "Buyer";
+			if(null != pOrder && null != pOrder.getOtherDetails()) {
+				gstInvoiceOwner = pOrder.getOtherDetails().getGstInvoiceOwner();
+			}
+			templateData.put("gstInvoiceOwner", gstInvoiceOwner);
+			/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 			dataMap.put("invoiceTemplate", templateData);
 		} catch (Exception exception) {
 			logger.fatal("Exception in creating template data for service Invoice :: ", exception);

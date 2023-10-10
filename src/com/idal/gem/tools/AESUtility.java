@@ -25,6 +25,9 @@ import javax.crypto.spec.SecretKeySpec;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.exception.SystemException;
+
 /**
  * 
  * @author amit1.k
@@ -38,44 +41,74 @@ public class AESUtility {
 	private AESUtility() {
 		/* Private Constructor will prevent the instantiation of this class directly */
 	}
+	
+	private static final String FMT_SECRET_KEY = ConfigReader.getProperty("FMT_SECRET_KEY");
+	private static final String CONTRACT_DOWNLOAD_SECRET_KEY = ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY");
 
-	private static SecretKey secretKey;
-	private static byte[] key;
-
-	public static String doEncrypt(String pStringToEncrypt, String pSecret) {
+	public static String doEncrypt(String pStringToEncrypt, String pSecret) throws SystemException {
 		try {
-			setKey(pSecret);
-			Cipher lCipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
+			SecretKey secretKey = setKey(pSecret);
+			Cipher lCipher = Cipher.getInstance(WorkflowConstants.AES_CIPHER);
 			lCipher.init(Cipher.ENCRYPT_MODE, secretKey);
-			return Base64.getEncoder().encodeToString(lCipher.doFinal(pStringToEncrypt.getBytes("UTF-8")));
+			String lEncryptedString = Base64.getEncoder().encodeToString(lCipher.doFinal(pStringToEncrypt.getBytes("UTF-8")));
+			String lDecryptedString = doDecrypt(lEncryptedString, pSecret);
+			if(lDecryptedString.equalsIgnoreCase(pStringToEncrypt)) {
+				return lEncryptedString;
+			} else {
+				throw new SystemException("Error while encryption");
+			}
 		} catch (Exception e) {
 			logger.fatal("Exception in doEncrypt : ", e);
+			throw new SystemException("Error while encryption");
 		}
-		return null;
 	}
 
-	public static String doDecrypt(String pStringToDecrypt, String pSecret) {
+	public static String doDecrypt(String pStringToDecrypt, String pSecret) throws SystemException {
 		try {
-			setKey(pSecret);
-			Cipher lCipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
+			SecretKey secretKey = setKey(pSecret);
+			Cipher lCipher = Cipher.getInstance(WorkflowConstants.AES_CIPHER);
+			lCipher.init(Cipher.DECRYPT_MODE, secretKey);
+			return new String(lCipher.doFinal(Base64.getDecoder().decode(pStringToDecrypt)));
+		} catch (Exception e) {
+			try {
+				if(FMT_SECRET_KEY.equals(pSecret)) {
+					pSecret = CONTRACT_DOWNLOAD_SECRET_KEY;
+				}else {
+					pSecret = FMT_SECRET_KEY;
+				}
+				SecretKey secretKey = setKey(pSecret);
+				Cipher lCipherErr = Cipher.getInstance(WorkflowConstants.AES_CIPHER);
+				lCipherErr.init(Cipher.DECRYPT_MODE, secretKey);
+				return new String(lCipherErr.doFinal(Base64.getDecoder().decode(pStringToDecrypt)));
+			} catch (Exception e1) {
+				logger.fatal("Exception in doDecrypt : ", e1);
+				throw new SystemException("Error while decrypting");
+			}
+		}
+	}
+	
+	public static String doDecrypt(String pStringToDecrypt, SecretKey secretKey) throws SystemException {
+		try {
+			Cipher lCipher = Cipher.getInstance(WorkflowConstants.AES_CIPHER);
 			lCipher.init(Cipher.DECRYPT_MODE, secretKey);
 			return new String(lCipher.doFinal(Base64.getDecoder().decode(pStringToDecrypt)));
 		} catch (Exception e) {
 			logger.fatal("Exception in doDecrypt : ", e);
+			throw new SystemException("Error while decrypting");
 		}
-		return null;
 	}
 
-	public static void setKey(String pKey) {
+	public static SecretKey setKey(String pKey) throws SystemException {
 		MessageDigest messageDigest = null;
 		try {
-			key = pKey.getBytes("UTF-8");
+			byte[] key = pKey.getBytes("UTF-8");
 			messageDigest = MessageDigest.getInstance("SHA-1");
 			key = messageDigest.digest(key);
 			key = Arrays.copyOf(key, 16);
-			secretKey = new SecretKeySpec(key, "AES");
+			return new SecretKeySpec(key, "AES");
 		} catch (NoSuchAlgorithmException | UnsupportedEncodingException e) {
 			logger.fatal("Exception in setKey : ", e);
+			throw new SystemException("Error while creating secret key");
 		}
 	}
 
@@ -83,9 +116,9 @@ public class AESUtility {
 			throws UnsupportedEncodingException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException,
 			IllegalBlockSizeException, BadPaddingException {
 		SecretKey aeskey = new SecretKeySpec(key.getBytes("UTF-8"), "AES");
-		Cipher cipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
+		Cipher cipher = Cipher.getInstance(WorkflowConstants.AES_CIPHER);
 		cipher.init(Cipher.DECRYPT_MODE, aeskey);
-		final byte[] DECODES = Base64.getDecoder().decode(encryptedText);
-		return new String(cipher.doFinal(DECODES), "UTF-8");
+		final byte[] decodedString = Base64.getDecoder().decode(encryptedText);
+		return new String(cipher.doFinal(decodedString), "UTF-8");
 	}
 }

@@ -127,7 +127,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 
 						BigDecimal lTransactionCharge = new BigDecimal(lDataList.get(i).get("AMOUNT").toString());
 
-						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-YYYY");
+						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-yyyy");
 
 						try {
 							if (lDataList.get(i).get("TRANSACTION_DATE") != null) {
@@ -273,6 +273,7 @@ public class VerifyChallanPaymentStatus extends HttpServlet {
 						lChallanMaster.setWfAction("paymentSuccessful");
 						lChallanMaster.setChallanStatus(WorkflowConstants.GEM_CHALLAN_STATUS_CHALLAN_PAID);
 						lIEpbgService.updateChallanPaymentStatusByChallan(lChallanMaster);
+						lIEpbgService.insertChallanEinvoiceData(lChallanMaster);
 
 						MailNotificationUtility.epbgChallanPaymentStatusNotification(lMailDetailJson, lOrderStatus,
 								"EPBG-Challan-Payment");

@@ -13,6 +13,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -133,27 +134,43 @@ public class OrderAccepted implements IWorkflowEvent {
 					BigDecimal lRemainingInCurrentFy = lAmcLimit.subtract(new BigDecimal(lIRevenueService
 							.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(),lFinancialYear)));
 					// Rollback the orders from WFSC to WFSP
-					String lUpdateOrderQuery = "update `order` set wfStatus = ? where wfStatus = ? and pan_number = ? and is_slab_wise_tc_applicable = ? and totalValue >= ? and contract_number != ? and  date(createOn) between ? and ?";
-					List<String> lUpdateQueryParam = new ArrayList<>();
-					if (StringUtils.isNotBlank(lOrder.getSeller().getOrderTransactionEbgEnabled()) && lOrder.getSeller()
-							.getOrderTransactionEbgEnabled().equalsIgnoreCase((WorkflowConstants.GEM_YES))) {
-						lUpdateQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
-					} else {
-						lUpdateQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
-					}
-					lUpdateQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_CONFIRMATION);
-					lUpdateQueryParam.add(lOrder.getSeller().getPanNumber());
-					lUpdateQueryParam.add("Y");
-					lUpdateQueryParam.add(lRemainingInCurrentFy.toString());
-					lUpdateQueryParam.add(lOrder.getContract().getNumber());
+					String lSelectContractQuery = "SELECT contract_number FROM `order` where  createOn >= ? and createOn <= ? and wfStatus = ? and pan_number = ? and is_slab_wise_tc_applicable = ? and totalValue >= ? and contract_number != ? ";
+					List<String> lSelectQueryParam = new ArrayList<>();
 					String lFinancialYearWithDate = DateUtility.getFinancialYearFromDateWithDate(lOrder.getCreateOn());
 					String lFinancialYearDate[] = lFinancialYearWithDate.split("#");
-					lUpdateQueryParam.add(lFinancialYearDate[0]);
-					lUpdateQueryParam.add(lFinancialYearDate[1]);
+					lSelectQueryParam.add(lFinancialYearDate[0] + " 00:00:00");
+					lSelectQueryParam.add(lFinancialYearDate[1] + " 23:59:59");
+					lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_CONFIRMATION);
+					lSelectQueryParam.add(lOrder.getSeller().getPanNumber());
+					lSelectQueryParam.add("Y");
+					lSelectQueryParam.add(lRemainingInCurrentFy.toString());
+					lSelectQueryParam.add(lOrder.getContract().getNumber());			
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-					int noOfRowUpdated = lmDataAccessObject.executeUpdate(lUpdateOrderQuery, lUpdateQueryParam);
-					if (logger.isDebugEnabled())
-						logger.debug("Rollback the orders from WFSC to WFSP : noOfRowUpdated : " + noOfRowUpdated);
+					List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lSelectContractQuery.toString(), lSelectQueryParam);
+					if (lDataList != null && lDataList.size() > 0) {
+						List<List> itemDataAsArgumentList = new ArrayList<List>();
+						String lUpdateOrderQuery = "update `order` set wfStatus = ? where  contract_number = ? ";
+						for (int i = 0; i < lDataList.size(); i++) {
+							List<String> lUpdateQueryParam = new ArrayList<>();
+							try {
+								if (StringUtils.isNotBlank(lOrder.getSeller().getOrderTransactionEbgEnabled()) && lOrder.getSeller()
+										.getOrderTransactionEbgEnabled().equalsIgnoreCase((WorkflowConstants.GEM_YES))) {
+									lUpdateQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
+								} else {
+									lUpdateQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
+								}
+								lUpdateQueryParam.add(lDataList.get(i).get("contract_number").toString());
+								itemDataAsArgumentList.add(lUpdateQueryParam);
+							}catch(Exception ex) {
+								logger.fatal("Error while executing auto UpdateAndRouteOrder scheduler"+ lOrder.getNumber() , ex);
+							}
+						}
+						int[] numberOfitems = lmDataAccessObject.batchExecution(lUpdateOrderQuery, itemDataAsArgumentList);
+						if (logger.isDebugEnabled())
+							logger.debug("Rollback the orders from WFSC to WFSP : noOfRowUpdated : " + numberOfitems);
+					}
+					//int noOfRowUpdated = lmDataAccessObject.executeUpdate(lUpdateOrderQuery, lUpdateQueryParam);
+					
 				} catch (Exception ex) {
 					throw new SystemException("1222", ex);
 				}
@@ -255,13 +272,26 @@ public class OrderAccepted implements IWorkflowEvent {
 		Order orderFormEntity = (Order) pEntity;
 		String contractNumber = orderFormEntity.getContract().getNumber();
 		String reason = orderFormEntity.getSellerResponseOnCancellationRequest();
+		JSONObject lAdditionalDetails = null;
+		String sellerRemark="";
+		if (!StringUtils.isEmpty(orderFormEntity.getAdditionalDetails())) {
+			try {
+				lAdditionalDetails = new JSONObject(orderFormEntity.getAdditionalDetails());
+				sellerRemark=lAdditionalDetails.optString("seller_remark");
+			} catch (JSONException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
 		JSONObject inputJSON = new JSONObject();
 		try {
 			JSONObject payload = new JSONObject();
 			payload.put("contract_number", contractNumber);
 			payload.put("cancellation_response", "rejected");
 			payload.put("reason", reason);
-
+			if(!StringUtils.isEmpty(sellerRemark)) {
+				payload.put("rejection_remarks", sellerRemark);
+			}
 			inputJSON.put("payload", payload);
 			inputJSON.put("auth_token", ConfigReader.getProperty("INFI_AUTH_TOKEN"));
 

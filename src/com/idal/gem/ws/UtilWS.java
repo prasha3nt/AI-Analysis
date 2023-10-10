@@ -242,7 +242,6 @@ public class UtilWS {
 			IUtlityWS iUtlityWS = new UtilityWsImpl();
 			lResponse = iUtlityWS.updateGemInvoiceNumber(inputJson);
 		} catch (Exception exception) {
-			// logger.fatal("Exception in input in ");
 			try {
 				lResponse.put("Exception in Service class", exception);
 			} catch (JSONException jsonException2) {
@@ -461,4 +460,30 @@ public class UtilWS {
 	    }
 	    return lResponse.toString();
 	  }
+	
+	@POST
+	@Path("/activeDashboardNotifications")
+	public String activeDashboardNotifications(String pNotificationDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in activeDashboardNotifications : " + pNotificationDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		IUtlityWS iUtlityWS = new UtilityWsImpl();
+		try {
+			JSONObject inputJson = new JSONObject(pNotificationDetails);
+			lResponse = iUtlityWS.activeDashboardNotifications(inputJson);
+		} catch (Exception e) {
+			logger.fatal("Exception in activeDashboardNotifications : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Unable to Select Dashboard Notification");
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in activeDashboardNotifications : ", e1);
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Exiting in activeDashboardNotifications : " + lResponse);
+		}
+		return lResponse.toString();
+	}
 }

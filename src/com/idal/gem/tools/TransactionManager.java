@@ -121,8 +121,6 @@ public class TransactionManager {
 		String cmName = "DataManager:getTransaction";
 
 		try {
-			// ConfigurationManager confMngr = ConfigurationManager.getInstance();
-			// DBConfigurationDescriptor dbDesc = confMngr.getDBDescriptor();
 			String jndiName = "java:comp/UserTransaction";
 
 			InitialContext ic = new InitialContext();

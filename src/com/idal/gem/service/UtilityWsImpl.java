@@ -33,6 +33,7 @@ import org.json.JSONObject;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.database.DatabaseRequest;
 import com.idal.gem.entities.ChallanMaster;
 import com.idal.gem.entities.Duration;
@@ -51,6 +52,7 @@ import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.MailNotificationUtility;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.TransactionManager;
@@ -133,7 +135,6 @@ public class UtilityWsImpl implements IUtlityWS {
 				response.put(WorkflowConstants.RESPONSE_MESSAGE, exceptionList.getListException());
 			}
 			
-			//String queryUpdateOrderitemHSN = QueryHelper.getQueryByName("update_orderitem");
 			StringBuilder queryBuilder = new StringBuilder();
 			queryBuilder.append("update orderitem as OI1 set OI1.HSNCode = ? where OI1.");
 			queryBuilder.append(columnName);
@@ -429,7 +430,7 @@ public class UtilityWsImpl implements IUtlityWS {
 						IOrderService iOrderService = new OrderServiceImpl();
 						Order lDbOrder = iOrderService.getOrder(lContractNumber);
 						TransactionManager lTransactionManager = new TransactionManager();
-						if (lDbOrder != null && lDbOrder.getWfStage().equals("OrderPlaced") && lDbOrder.getWfStatus().equals("WaitingForSellerPayment")) {
+						if (lDbOrder != null && lDbOrder.getWfStatus().equals("WaitingForSellerPayment")) {
 							Date lDateTransactionDate = new Date();
 							Long lCurrentTimeInMillSeconds = lDateTransactionDate.getTime();
 							String lPaymentId = lCurrentTimeInMillSeconds.toString();
@@ -437,7 +438,9 @@ public class UtilityWsImpl implements IUtlityWS {
 							String lBuyerId = lDbOrder.getBuyer().getArxUserId();
 							JSONObject lSellerAddressJson = lRequest.getJSONObject("seller_address");
 							String lState = lSellerAddressJson.optString("state", "");
-							JSONObject lTransactionChargeDetails = iOrderService.getTaxPercentage(lContractNumber, lState);
+							String lTanNumber = lRequest.optString("tan_no");
+							boolean isTdsApplicable = StringUtils.isNotBlank(lTanNumber);
+							JSONObject lTransactionChargeDetails = iOrderService.getTaxPercentage(lContractNumber, lState, isTdsApplicable);
 							BigDecimal lBigDecimalTransactionCharge = new BigDecimal(lTransactionChargeDetails.get("TOTAL_TRANSACTION_CHARGE").toString());
 							int lReceiptNumber = iOrderService.getOrderPaymentReceiptNumber();
 							Calendar now = Calendar.getInstance();
@@ -513,7 +516,7 @@ public class UtilityWsImpl implements IUtlityWS {
 									if (lNumberOfRowUpdated == 1) {
 										GenerateEpbgPaymentReceipt lGenerateEpbgPaymentReceipt = new GenerateEpbgPaymentReceipt();
 										lDbChallanMaster.setWfAction("paymentSuccessful");
-										boolean isPdfGenerated = lGenerateEpbgPaymentReceipt.generateEpbgPaymentReceipt(lDbChallanMaster);//execute(lDbOrder);
+										boolean isPdfGenerated = lGenerateEpbgPaymentReceipt.generateEpbgPaymentReceipt(lDbChallanMaster);
 										if (isPdfGenerated) {
 											logger.debug("Payment receipt generated for challan number " + lChallanNumber + " successfully");
 											lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -1277,9 +1280,9 @@ public class UtilityWsImpl implements IUtlityWS {
 			if (StringUtils.isNotBlank(pInputDetails)) {
 				JSONObject lReuqestJson = new JSONObject(pInputDetails);
 				if (lReuqestJson.has("queryId") && StringUtils.isNotBlank(lReuqestJson.getString("queryId"))) {
-					if (lReuqestJson.has("authToken") && StringUtils.isNotBlank(lReuqestJson.getString("authToken"))) {
+					if (lReuqestJson.has(LiteralConstants.AUTHTOKEN) && StringUtils.isNotBlank(lReuqestJson.getString(LiteralConstants.AUTHTOKEN))) {
 						String lQueryId = lReuqestJson.getString("queryId");
-						String lAuthToken = lReuqestJson.getString("authToken");
+						String lAuthToken = lReuqestJson.getString(LiteralConstants.AUTHTOKEN);
 						String lQueryDetails = ConfigReader.getQueryDetailsProperty(lQueryId + "##" + lAuthToken);
 						if (StringUtils.isNotBlank(lQueryDetails)) {
 							String[] lQueryDetailsArray = lQueryDetails.split("##");
@@ -2007,10 +2010,6 @@ public class UtilityWsImpl implements IUtlityWS {
 								lLogEndDate = lAggregateEndDate;
 								lServiceLog.setAggregate_cycle_id(Integer.parseInt(lCurrentAggregateCycleId));
 							}
-							/*if (lAggregateEndDate.after(lLogStartDate) && (lAggregateEndDate.after(lLogEndDate))
-									|| lAggregateEndDate.equals(lLogEndDate)) {
-								lServiceLog.setAggregate_cycle_id(Integer.parseInt(lCurrentAggregateCycleId));
-							} else {*/
 								StringBuilder lDateWiseAggregateQuery = new StringBuilder();
 								lDateWiseAggregateQuery.append("select aggregate_cycle_id, aggregate_cycle_end_date ");
 								lDateWiseAggregateQuery.append("from service_aggregate_cycle ");
@@ -2037,14 +2036,8 @@ public class UtilityWsImpl implements IUtlityWS {
 									if (lLogEndDate.after(lAggregateCycleEndDate)) {
 										lServiceLog.setEnd_date(lAggregateCycleEndDate);
 									}
-								}/* else if (lContractAndOrderItemWiseAggregateCycleIdMap
-										.get(String.valueOf(lLoggingMap.get("contract_number")) + "##"
-												+ String.valueOf(lLoggingMap.get("order_item_id"))) != null) {
-									lServiceLog.setAggregate_cycle_id(lContractAndOrderItemWiseAggregateCycleIdMap
-											.get(String.valueOf(lLoggingMap.get("contract_number")) + "##"
-													+ String.valueOf(lLoggingMap.get("order_item_id"))));// get from parent
-								} */else {
-									//lServiceLog.setAggregate_cycle_id(Integer.parseInt(lCurrentAggregateCycleId));
+								}
+								else {
 									continue;
 								}
 //							}
@@ -2185,5 +2178,88 @@ public class UtilityWsImpl implements IUtlityWS {
 		}
 
 		return lReturnMap;
+	}
+	@Override
+	public Map<String, Object> retrieveClientResponse(JSONObject requestJson, String responseCode,
+			String responseMessage) throws JSONException {
+
+		String message = responseMessage;
+		String code = responseCode;
+		
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in UtilityWsImpl retrieveClientResponse - Request :: " + requestJson);
+		}
+		final ClientResponse clientResponse = WebServiceUtil.getClientResponse(
+				ConfigReader.getProperty("MH_EINVOICE_URL"), requestJson.toString(),
+				MediaType.APPLICATION_JSON);
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in UtilityWsImpl retrieveClientResponse - Response :: " + clientResponse);
+		}
+
+		Map<String, Object> responseMap = new HashMap<>();
+		if (null != clientResponse && clientResponse.getStatus() == Status.OK.getStatusCode()) {
+			code = WorkflowConstants.SUCCESS;
+
+			JSONObject responseJson = new JSONObject(clientResponse.getEntity(String.class));
+
+			if (null != responseJson && responseJson.has(WorkflowConstants.MH_RESPONSE)
+					&& null != responseJson.get(WorkflowConstants.MH_RESPONSE)) {
+				JSONObject responseJsonObject = (JSONObject) responseJson.get(WorkflowConstants.MH_RESPONSE);
+				if (responseJsonObject.has(WorkflowConstants.MH_EXT_SYS_RESPONSE)) {
+					responseMap.put(WorkflowConstants.RESPONSE, responseJsonObject
+							.get(WorkflowConstants.MH_EXT_SYS_RESPONSE));
+				}
+			}
+		} else {
+			message = WorkflowConstants.ERR_INCORRECT_INVALID_INPUT;
+		}
+
+		responseMap.put(WorkflowConstants.RESPONSE_CODE, code);
+		responseMap.put(WorkflowConstants.RESPONSE_MESSAGE, message);
+		return responseMap;
+	}
+	
+	@Override
+	public JSONObject activeDashboardNotifications(JSONObject inputJson) throws JSONException{
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in activeDashboardNotifications : inputJson : " + inputJson);
+		}
+		JSONObject lResponse = new JSONObject();
+		List<JSONObject> lListArray =new ArrayList();
+		try {
+			
+			LMDataAccessObject lLmDataAccessObject = new LMDataAccessObject();
+			String lLanguageType = inputJson.optString("LANGUAGE", "en_us");
+			List<String> lQueryParams = new ArrayList<String>();
+			lQueryParams.add(lLanguageType);
+			lQueryParams.add("DASHBOARDNOTF");
+			String lBulletinQuery = QueryHelper.getQueryByName("select_active_bulletin_notification_for_mobile_app");
+			List<HashMap<String, Object>> lDataList = lLmDataAccessObject.fetchValues(lBulletinQuery, lQueryParams);
+			
+			
+			
+			if (StringUtils.isNotEmpty(lDataList)) {
+				
+				for (HashMap<String, Object> datalist: lDataList)
+				{
+				JSONObject lJsonObj	=new JSONObject();
+				lJsonObj.put("BULLETIN_MSG", datalist.get("BULLETIN_MSG"));
+				lListArray.add(lJsonObj);
+				}
+				lResponse.put("data",lListArray);
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.SUCCESS);
+			}else {
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.SUCCESS);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Data Found");
+			}
+			
+		} catch (Exception e) {
+			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("Exiting in activeDashboardNotifications : lResponse: " + lResponse);
+		}
+		return lResponse;
 	}
 }

@@ -8,6 +8,7 @@
  */
 package com.idal.gem.tools;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.Iterator;
 
@@ -155,4 +156,32 @@ public class JSONUtility {
 		getConsumableUnitDataWithdefaultValue(array);
 		System.out.println(getSellerEnteredDataFromLogParams(pString, WorkflowConstants.CONSUMABLE_UNIT, 0, new Date()));
 	}
+	
+	@SuppressWarnings("unchecked")
+	public static void clear(JSONObject pInputJSON) {
+		for(Iterator<String> keys = pInputJSON.keys(); keys.hasNext();) {
+			pInputJSON.remove(keys.next());
+		}
+	}
+	
+	public static JSONObject getEmptyJSONObject() {
+		return new JSONObject();
+	}
+		
+	public static JSONObject convertStringToJson(String pInput) throws JSONException {
+		return new JSONObject(pInput);
+	}
+	
+	public static boolean isValueBlank(JSONObject pInput, String pKey) {
+		return "".equalsIgnoreCase(pInput.optString(pKey, "")) || pInput.isNull(pKey);
+	}
+	
+	public static JSONObject convertAmountAndCurrencyToJson(BigDecimal pValue, String pCurrency) throws JSONException {
+		JSONObject lJsonResult = new JSONObject();
+		lJsonResult.put("value", pValue);
+		lJsonResult.put("currency", pCurrency);
+		
+		return lJsonResult;
+	}
+	
 }

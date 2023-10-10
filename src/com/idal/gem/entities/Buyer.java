@@ -50,7 +50,7 @@ public class Buyer implements Serializable {
 	private Contract contract;
 	@SerializedName("buyer_rating")
 	private BuyerRating buyerRating;
-
+	private String isCpse;
 	
 	public String getDepartmentName() {
 		return departmentName;
@@ -252,15 +252,25 @@ public class Buyer implements Serializable {
 		this.contract = contract;
 	}
 
+	public String getIsCpse() {
+		return isCpse;
+	}
+
+	public void setIsCpse(String isCpse) {
+		this.isCpse = isCpse;
+	}
+
 	@Override
 	public String toString() {
-		return "Buyer [" + " ARX User Id :" + arx_user_id + " Post :" + post_id + " Name :" + name + " Nickname : "
-				+ nickName + " Phone Number : " + mobile + " Status : " + status + " Zip : " + zip + " Email : " + email
-				+ " Landline : " + landline + " Country : " + country + " State : " + state + " Address : " + address
-				+ " Landmark : " + landmark + " City : " + city + " Organization Name : " + organizationName
-				+ " Department : " + departmentName + " GSTIN : " + gstin + " Bank Account No : " + bankAccountNo
-				+ " IFSC Code : " + IFSCCode + " Bank Name : " + bankName + " Buyer Parent Id : " + buyerParentId
-				+ " contract : " + contract + " buyerRating : " + buyerRating + " buyerDesignation: " + buyerDesignation + "]";
+		return "Buyer [arx_user_id=" + arx_user_id + ", post_id=" + post_id + ", name=" + name + ", nickName="
+				+ nickName + ", mobile=" + mobile + ", status=" + status + ", zip=" + zip + ", email=" + email
+				+ ", landline=" + landline + ", country=" + country + ", state=" + state + ", address=" + address
+				+ ", landmark=" + landmark + ", city=" + city + ", organizationName=" + organizationName
+				+ ", departmentName=" + departmentName + ", buyerMinistry=" + buyerMinistry + ", buyerOfficeZone="
+				+ buyerOfficeZone + ", gstin=" + gstin + ", bankAccountNo=" + bankAccountNo + ", IFSCCode=" + IFSCCode
+				+ ", bankName=" + bankName + ", buyerParentId=" + buyerParentId + ", buyerDesignation="
+				+ buyerDesignation + ", contract=" + contract + ", buyerRating=" + buyerRating + ", isCpse=" + isCpse
+				+ "]";
 	}
 
 	public String getBuyerDesignation() {

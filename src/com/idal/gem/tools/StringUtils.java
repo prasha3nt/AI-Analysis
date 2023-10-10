@@ -18,7 +18,10 @@ import java.util.Calendar;
 import java.util.Collection;
 import java.util.Date;
 import java.util.GregorianCalendar;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.StringTokenizer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -81,8 +84,9 @@ public class StringUtils {
 						jsonAmount.addProperty("value", pAmount.getValue().toString());
 					else
 						jsonAmount.addProperty("value", "0.0");
-					jsonAmount.addProperty("currency", pAmount.getCurrency());
-
+					if (pAmount != null) {
+						jsonAmount.addProperty("currency", pAmount.getCurrency());
+					}
 					return jsonAmount;
 				}
 			};
@@ -107,8 +111,6 @@ public class StringUtils {
 			ServiceLog[] mcArray = lgson.fromJson(pEntityJson, ServiceLog[].class);
 			lEntity = Arrays.asList(mcArray);
 
-			// Type pType = new TypeToken<List<ServiceLog>>(){}.getType();
-			// lEntity = lgson.fromJson(pEntityJson, pType);
 
 		} catch (Exception exception) {
 			logger.fatal("Exception while converting json to entity " + exception);
@@ -127,8 +129,6 @@ public class StringUtils {
 			ConsumableUnitData[] mcArray = lgson.fromJson(pEntityJson, ConsumableUnitData[].class);
 			lEntity = Arrays.asList(mcArray);
 
-			// Type pType = new TypeToken<List<ServiceLog>>(){}.getType();
-			// lEntity = lgson.fromJson(pEntityJson, pType);
 
 		} catch (Exception exception) {
 			logger.fatal("Exception while converting json to entity " + exception);
@@ -155,7 +155,6 @@ public class StringUtils {
 		if (value != null && !value.equals("")) {
 			try {
 				strEscapeHTML = StringEscapeUtils.escapeHtml(value);
-				// System.out.println("strEscapeHTML: "+strEscapeHTML);
 			} catch (Exception e) {
 			}
 		}
@@ -168,7 +167,6 @@ public class StringUtils {
 		if (value != null && !value.equals("")) {
 			try {
 				strUnEscapeHTML = StringEscapeUtils.unescapeHtml(value);
-				// System.out.println("strEscapeHTML: "+strEscapeHTML);
 			} catch (Exception e) {
 			}
 		}
@@ -179,8 +177,7 @@ public class StringUtils {
 		if (pDate != null) {
 			String pattern = "yyyy-MM-dd'T'HH:mm:ss";
 			SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
-			String lStrDate = simpleDateFormat.format(pDate);
-			return lStrDate;
+			return simpleDateFormat.format(pDate);
 		} else {
 			return null;
 		}
@@ -189,8 +186,7 @@ public class StringUtils {
 	public static String getDateAsString(Date pDate, String pPattern) {
 		if (pDate != null && StringUtils.isNotBlank(pPattern)) {
 			SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pPattern);
-			String lStrDate = simpleDateFormat.format(pDate);
-			return lStrDate;
+			return simpleDateFormat.format(pDate);
 		} else {
 			return null;
 		}
@@ -396,4 +392,97 @@ public class StringUtils {
 	public static String getMaskedvalue(String pInput) {
 		return org.apache.commons.lang.StringUtils.repeat("X", pInput.length());
 	}
+
+	/**
+	 * Method to return equivalent operator for a filter operator
+	 * @param pFilterOperator
+	 * @return operator
+	 * @throws SystemException
+	 */
+	public static String getOperator(final String pFilterOperator) throws SystemException {
+		String lOperator;
+		switch (pFilterOperator.toLowerCase(Locale.ENGLISH)) {
+		case "equals":
+			lOperator = "=";
+			break;
+		case "contains":
+			lOperator = "like";
+			break;
+		case "less_than_or_equal":
+			lOperator = "<=";
+			break;
+		case "greater_than_or_equal":
+			lOperator = ">=";
+			break;
+		default:
+			throw new SystemException("Invalid operator!!!");
+		}
+		return lOperator;
+	}
+	
+	/**
+	 * Method to return input string with left side padding of specified size 
+	 * @param pInput
+	 * @param pSize
+	 * @return padded string
+	 */
+	public static String addLeftPadding(final String pInput, final int pSize, final String pCharacter) {
+		return org.apache.commons.lang.StringUtils.leftPad(pInput, pInput.length() + pSize, pCharacter);
+	}
+	
+	/**
+	 * Method to return input string with right side padding of specified size 
+	 * @param pInput
+	 * @param pSize
+	 * @return padded string
+	 */
+	public static String addRightPadding(final String pInput, final int pSize, final String pCharacter) {
+		return org.apache.commons.lang.StringUtils.rightPad(pInput, pInput.length() + pSize, pCharacter);
+	}
+	
+	/**
+	 * Method to return input string with left and right 
+	 * side padding of specified size 
+	 * @param pInput
+	 * @param left
+	 * @param right
+	 * @return left and right padded string
+	 */
+	public static String addLeftAndRightPadding(final String pInput, final int left, final int right, final String pCharacter) {
+		return addLeftPadding(addRightPadding(pInput, right, pCharacter), left, pCharacter); 
+	}
+	
+	public static Map<String, String> getQueryMap(String pQuery) {
+		int lIndex = pQuery.indexOf('?');
+		String lQueryParams = pQuery.substring(lIndex + 1);
+		String[] lParams = lQueryParams.split("&");
+		Map<String, String> lMap = new HashMap<>();
+		for (String lParam : lParams) {
+			String[] p = lParam.split("=");
+			String name = p[0];
+			if (p.length > 1) {
+				String value = p[1];
+				lMap.put(name, value);
+			}
+		}
+		return lMap;
+	}
+	
+	public static String getCheckedValue(final Map<String, Object> pResultRow, final String pKey) {
+		final Object lObj = pResultRow.get(pKey);
+		String lValue = null; 
+		if(lObj != null) {
+			lValue = lObj.toString();
+		}
+		return lValue; 
+	}
+
+	/* START changes for E-Invoice functionality - GEMFMT-2301 */
+	public static String subString(String input, int beginIndex, int endIndex) {
+		if(StringUtils.isNotBlank(input) && input.length() > endIndex) {
+			input = input.substring(beginIndex, endIndex);
+		}
+		return input;
+	}
+	/* END changes for E-Invoice functionality - GEMFMT-2301 */
 }

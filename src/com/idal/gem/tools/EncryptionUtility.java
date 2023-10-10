@@ -8,9 +8,18 @@
  */
 package com.idal.gem.tools;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Random;
 
@@ -18,6 +27,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.exception.SystemException;
 
 /**
@@ -62,9 +72,9 @@ public class EncryptionUtility {
 		SystemException systemExceptionObj = new SystemException("200", "");
 		// set as sequence
 		String paymentType = "PAYMENT_MODE";
-		String requestType = "REQUEST_TYPE";
-		String clientId = "CLIENT_ID";
-		String timeStamp = "TIMESTAMP";
+		String requestType = LiteralConstants.REQUEST_TYPE;
+		String clientId = LiteralConstants.CLIENT_ID;
+		String timeStamp = LiteralConstants.TIMESTAMP;
 		String userId = "USER_ID";
 		String gemUid = "GEM_UID";
 		String pChecksum = "9871a0a1f6402120a09adbe9ca80950942cd3da7179f2858f6ece0ba4c533cb6";
@@ -141,7 +151,6 @@ public class EncryptionUtility {
 
 	public static String removeSpecialChar(String message) {
 		if (message != null) {
-			// $contName = html_entity_decode(message);
 			message = message.replace("-", " ");
 			message = message.replace("&#x29;", " ");
 			message = message.replace("&#x28;", " ");
@@ -149,7 +158,7 @@ public class EncryptionUtility {
 			message = message.replace("&#X28;", " ");
 			message = message.replace("&#039;", " ");
 			message = message.replace("&amp;", " ");
-			message = message.replace("&", "and");
+			message = message.replace("&", LiteralConstants.AND);
 			message = message.replace("(", " ");
 			message = message.replace(")", "");
 			message = message.replace(".", "");
@@ -169,10 +178,10 @@ public class EncryptionUtility {
 		return message;
 	}
 
-	public static String randomStr(String startStr) {
+	public static String randomStr(String startStr) throws NoSuchAlgorithmException {
 		char[] characters = "abcdefghijklmnopqrstuvwxyz0123456789".toCharArray();
 		final int lenth = characters.length - 1;
-		Random r = new Random();
+		Random r = SecureRandom.getInstanceStrong();
 		String str = startStr;
 		for (int i = 0; i < 50; i++) {
 			int nextInt = r.nextInt(lenth);
@@ -185,7 +194,7 @@ public class EncryptionUtility {
 		String lEncodedString = null;
 		try {
 			if (StringUtils.isNotBlank(pStringToEncode)) {
-				lEncodedString = new String(Base64.getEncoder().encode(pStringToEncode.getBytes("UTF8")));
+				lEncodedString = new String(Base64.getEncoder().encode(pStringToEncode.getBytes(LiteralConstants.UTF8)));
 			}
 		} catch (UnsupportedEncodingException e) {
 			logger.fatal("Exception in doBase64Encode : ", e);
@@ -197,7 +206,7 @@ public class EncryptionUtility {
 		String lDecodedString = null;
 		try {
 			if (StringUtils.isNotBlank(pStringToDecode)) {
-				lDecodedString = new String(Base64.getDecoder().decode(pStringToDecode.getBytes("UTF8")));
+				lDecodedString = new String(Base64.getDecoder().decode(pStringToDecode.getBytes(LiteralConstants.UTF8)));
 			}
 		} catch (UnsupportedEncodingException e) {
 			logger.fatal("Exception in doBase64Decode : ", e);
@@ -209,4 +218,35 @@ public class EncryptionUtility {
 		String sha256Hash = generateSHA256(pCheckSumInputString);
 		return sha256Hash;
 	}
+	
+	public static String getSha256HashFromFilePath(String filePath) throws Exception {
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Enter method getSha256HashFromFilePath :: %s" + filePath);
+		}
+		byte[] hash = null;
+		StringBuilder builderInvoice = new StringBuilder();
+		String lHexDecimalString = "";
+		MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
+        hash = sha256.digest(getByteData(filePath));
+        for (byte b : hash) {
+        	builderInvoice.append(String.format("%02x", b));
+        }
+        String outputFilePathHash = builderInvoice.toString();
+        byte[] outputSHA256HexString = outputFilePathHash.getBytes();
+        lHexDecimalString = EncryptionUtility.doBase64Encode(outputFilePathHash);
+
+		
+		return lHexDecimalString;
+	}
+	
+	private static byte[] getByteData(String filePath) {
+		try {
+		    Path path = Paths.get(filePath);
+		    return Files.readAllBytes(path);
+		} catch (Exception e) {
+		    e.printStackTrace();
+		    return null;
+		}
+		}
 }

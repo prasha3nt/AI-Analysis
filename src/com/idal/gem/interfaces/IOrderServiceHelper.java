@@ -48,4 +48,22 @@ public interface IOrderServiceHelper {
 	public Response getTdsCertificate(String pContractNumber);
 
 	public void rollBackOrders(Order pOrder, LMDataAccessObject pLMDataAccessObject) throws Exception;
+
+	public JSONObject getFyTdsDetails(String pRequestData);
+
+	public JSONObject isSellerAmcPending(String pRequestData);
+
+	public JSONObject checkPaymentStatus(String pOrderDetails) throws JSONException;
+	
+	/* START changes for E-Invoice functionality - GEMFMT-2301 */
+	public JSONObject fetchStateCode(String pOrderDetails);
+	/* END changes for E-Invoice functionality - GEMFMT-2301 */
+
+	public Response generatePaymentReceiptPDF(String contractNumber);
+	
+	public JSONObject servicePaymentStatus(String pOrderPaymentDetails) throws SystemException, JSONException;
+	
+	public JSONObject orderTransactionStatus(String pContractNumber) throws JSONException;
+	
+	public JSONObject transactionChargesPendingOrders(String pRequest) throws JSONException;
 }

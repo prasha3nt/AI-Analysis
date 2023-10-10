@@ -40,7 +40,7 @@ import com.polaris.tools.LMDataAccessObject;
  * @version 1.0
  * Servlet implementation class ExpireServiceOrder
  */
-@WebServlet("/ExpireServiceOrder")
+@WebServlet("/ExpireServiceOrder1")
 public class ExpireServiceOrder extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	private static final Logger logger = LogManager.getLogger(ExpireServiceOrder.class.getName());
@@ -78,8 +78,7 @@ public class ExpireServiceOrder extends HttpServlet {
 		StringBuilder lStrQuery = new StringBuilder();
 		lStrQuery.append("select contract_number,wfStage,wfStatus,project from `order` ");
 		lStrQuery.append("where wfStage= ? AND wfStatus in (?) AND buying_mode not in (?, ?, ?, ?) AND ");
-		lStrQuery.append(
-				"`order`.totalValue <= ? AND CURDATE() >= date(`start_date`) AND `offering_type` = 'services' ");
+		lStrQuery.append("`order`.totalValue <= ? AND AND payment_id = '-1' AND CURDATE() >= date(`start_date`) AND `offering_type` = 'services' ");
 		lStrQuery.append(" UNION ");
 		lStrQuery.append("select contract_number,wfStage,wfStatus,project from `order` ");
 		lStrQuery.append("where wfStage= ? AND wfStatus in (?) AND buying_mode not in (?, ?, ?, ?) ");

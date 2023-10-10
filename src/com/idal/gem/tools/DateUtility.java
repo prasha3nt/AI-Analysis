@@ -8,8 +8,11 @@
  */
 package com.idal.gem.tools;
 
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.IsoFields;
 import java.util.Calendar;
 import java.util.Date;
@@ -299,7 +302,9 @@ public class DateUtility {
 	
 	public static String getFinancialYearFromDateWithoutDate(Date pDate) {
 		Calendar lCal = Calendar.getInstance();
-		lCal.setTime(pDate);
+		if(null != pDate) {
+			lCal.setTime(pDate);
+		}
 		if (lCal.get(Calendar.MONTH) < Calendar.APRIL) {
 			return String.valueOf(lCal.get(Calendar.YEAR) - 1) + "-" + String.valueOf(lCal.get(Calendar.YEAR));
 		} else {
@@ -310,7 +315,9 @@ public class DateUtility {
 	public static String getFinancialYearFromDateWithDate(Date pDate) {
 		StringBuilder lFinancialYear = new StringBuilder();
 		Calendar lCal = Calendar.getInstance();
-		lCal.setTime(pDate);
+		if(null != pDate) {
+			lCal.setTime(pDate);
+		}
 		if (lCal.get(Calendar.MONTH) < Calendar.APRIL) {
 			lFinancialYear.append(lCal.get(Calendar.YEAR) - 1).append("-04-01").append("#").append(lCal.get(Calendar.YEAR)).append("-03-31");
 		} else {
@@ -340,7 +347,42 @@ public class DateUtility {
 		}
 		return new String[] {};
 	}
+	
+	public static String getTimeFromDate(Date pDate) {
+		String lTime = null;
+		if (pDate!= null) {
+			SimpleDateFormat simpleDateFormat = new SimpleDateFormat ("hh:mm aa");
+			lTime = simpleDateFormat.format(pDate);
+		} 
+		return lTime;
+	}
+	
+	public static boolean isValidDate(String input) {
+		DateTimeFormatter dateFormatter = DateTimeFormatter.BASIC_ISO_DATE;
+		try {
+			LocalDate.parse(input, dateFormatter);
+		} catch(DateTimeParseException e) {
+			return false;
+		}
+		return true;
+	}
+	
+	public static boolean isValidDate(Date input) {
+		Calendar lCal = Calendar.getInstance();
+		lCal.setTime(input);
+		String lYear = String.valueOf(lCal.get(Calendar.YEAR));
+		return lYear.length() == 4;
+	}
 
+	public static boolean isValidDate(String pInput, String pFormat) {
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern(pFormat);
+        try {
+            LocalDate.parse(pInput, dateFormatter);
+        } catch(DateTimeParseException e) {
+            return false;
+        }
+        return true;
+    }
 	public static void main(String... strings) {
 		Date pDate = new Date();
 		System.out.println(getWeekStartDate(pDate));
@@ -352,4 +394,5 @@ public class DateUtility {
 		System.out.println(getEndDateByUnit(pDate, "Month"));
 		System.out.println(getEndDateByDuration(pDate, new Duration("month", 2), true));
 	}
+	
 }

@@ -68,7 +68,6 @@ public class JEXLUtil {
 		boolean lResult = true;
 		try {
 			JexlContext context = buildJEXLContext(pWFEntity);
-			// JexlEngine jexl = new JexlBuilder().create();
 			String jexlExp = pWorkflowConfig.getExpression();
 			if (pWorkflowConfig.getRuleType().equalsIgnoreCase("expression")) {
 				JexlExpression e = ENGINE.createExpression(jexlExp);
@@ -105,11 +104,6 @@ public class JEXLUtil {
 	}
 
 	public static void main(String[] args) throws SystemException {
-		//WFEntity lead = new WFEntity();
-		//lead.setWfAction("CreateSales");
-		//lead.setWfStage(1);
-		//lead.setWfStatus(1);
-		//lead.setAREA("vasai");
 
 		WorkflowConfig lWorkflowConfig = new WorkflowConfig();
 		lWorkflowConfig.setExpression(
@@ -126,8 +120,6 @@ public class JEXLUtil {
 
 		boolean lResult = lWFService.route(null);
 		System.out.println("Result " + lResult);
-		//System.out.println("Stage : " + lead.getWfStage() + " ---> Status : " + lead.getWfStatus());
-
 	}
 
 }

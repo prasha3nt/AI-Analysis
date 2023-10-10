@@ -217,18 +217,6 @@ public class WorkflowService {
 				throw new SystemException("387", "Workflow  Config not found");
 			}
 
-			// excution of entry beans
-			/*
-			 * if (lWorkflowConfig.getEntryBean() != null &&
-			 * !(lWorkflowConfig.getEntryBean().equals(""))) { String[]
-			 * lEntryBeanArray = lWorkflowConfig.getEntryBean().split(",");
-			 * 
-			 * for (String lBean : lEntryBeanArray) { IWorkflowEvent
-			 * lWorkflowEvent = (IWorkflowEvent)
-			 * ServiceUtil.getInstance().getBean(lBean);
-			 * lWorkflowEvent.execute(pWFEntity); } } // end
-			 */
-
 			lResult = JEXLUtil.getInstance().evaluateWorkflowRule(pWFEntity, lWorkflowConfig);
 			if (lWorkflowConfig.getRuleType().equalsIgnoreCase("expression")) {
 				if (lResult) {

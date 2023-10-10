@@ -8,6 +8,8 @@
  */
 package com.idal.gem.interfaces;
 
+import java.math.BigDecimal;
+
 import javax.ws.rs.core.Response;
 
 import org.json.JSONException;
@@ -39,6 +41,8 @@ public interface IShipmentService {
 	public JSONObject shipmentAccepted(Shipment pShipment) throws SystemException, JSONException;
 
 	public JSONObject shipmentPayment(String pOrderPaymentDetails) throws SystemException, JSONException;
+	
+	public Response generateInvoicePdf(String pShipmentNumber);
 
 	public JSONObject generateDuplicateInvoice(Shipment pShipment);
 
@@ -49,6 +53,8 @@ public interface IShipmentService {
 	public JSONObject checkPrcCracByShipment(String pShipmentDetails);
 
 	public Response getSellerTaxInvoice(String pShipmentNumber);
+	
+	public Response generateDispatchSlipPdf(String pShipmentNumber);
 
 	public Response getSellerDeliveryProof(String pShipmentNumber);
 
@@ -78,4 +84,14 @@ public interface IShipmentService {
 	public JSONObject generateDuplicateDispatchSlip(String pShipmentNumber);
 
 	public Response getPVCDocument(String pShipmentItemId);
+
+	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws JSONException;
+	
+	//GEMFMT-2148
+	public JSONObject isMaxBaseTotalCostReached(String pInputJson) throws JSONException, SystemException;
+
+	// GEMFMT-1787
+	public JSONObject isMaxInvoiceAmountReached(String pInputJson) throws JSONException, SystemException;
+	
+	public JSONObject pushEbillStatus(String pRequest) throws JSONException;
 }

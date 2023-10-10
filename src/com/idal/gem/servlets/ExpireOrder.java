@@ -40,7 +40,7 @@ import com.polaris.tools.LMDataAccessObject;
  * @version 1.0 Servlet implementation class ExpireOrder
  * 
  */
-@WebServlet("/ExpireOrder")
+@WebServlet("/ExpireOrder1")
 public class ExpireOrder extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	private static final Logger logger = LogManager.getLogger(ExpireOrder.class.getName());
@@ -83,12 +83,12 @@ public class ExpireOrder extends HttpServlet {
 		StringBuilder lStrQuery = new StringBuilder();
 		lStrQuery.append("select contract_number,wfStage,wfStatus,project from `order` ");
 		lStrQuery.append("where wfStage= ? AND wfStatus in (?) AND buying_mode not in (?, ?, ?, ?) AND `order`.totalValue <= ? ");
-		lStrQuery.append("AND date(createOn) < ? AND createOn <= now() - INTERVAL ");
+		lStrQuery.append("AND payment_id = '-1' AND date(createOn) < ? AND createOn <= now() - INTERVAL ");
 		lStrQuery.append(lOrderExpireDuration);
 		lStrQuery.append(" UNION ");
 		lStrQuery.append("select contract_number,wfStage,wfStatus,project from `order` ");
 		lStrQuery.append("where wfStage= ? AND wfStatus in (?) AND buying_mode not in (?, ?, ?, ?) AND `order`.totalValue <= ? ");
-		lStrQuery.append("AND date(createOn) >= ? AND createOn <= now() - INTERVAL ");
+		lStrQuery.append("AND payment_id = '-1' AND date(createOn) >= ? AND createOn <= now() - INTERVAL ");
 		lStrQuery.append(lOrderExpireDurationAfterSpecificDate);
 		lStrQuery.append(" UNION ");
 		lStrQuery.append("select contract_number,wfStage,wfStatus,project from `order` ");

@@ -102,7 +102,19 @@ public class Order extends WFEntity {
 	private boolean isAmendment;
 	private String panNumber;
 	private String isSellerAmcPending;
-
+	private boolean isStatusUpdateTransaction = false;
+	private String buyerFlag;
+	private String reason;
+	private String freightIntesive = "N";
+	/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+	@SerializedName("other_details")
+	private OtherDetails otherDetails;
+	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+	//GEMFMT-1787
+	private boolean isUberInvoice = false;
+	@SerializedName("delivery_instructions")
+	private String deliveryInstructions;
+	private Date cancellationAcceptanceDate;
 	public int getDdoId() {
 		return ddoId;
 	}
@@ -707,6 +719,58 @@ public class Order extends WFEntity {
 		this.isSellerAmcPending = isSellerAmcPending;
 	}
 	
+	public boolean isStatusUpdateTransaction() {
+		return isStatusUpdateTransaction;
+	}
+
+	public void setStatusUpdateTransaction(boolean isStatusUpdateTransaction) {
+		this.isStatusUpdateTransaction = isStatusUpdateTransaction;
+	}
+
+	public String getBuyerFlag() {
+		return buyerFlag;
+	}
+
+	public void setBuyerFlag(String buyerFlag) {
+		this.buyerFlag = buyerFlag;
+	}
+
+	public String getReason() {
+		return reason;
+	}
+
+	public void setReason(String reason) {
+		this.reason = reason;
+	}
+	
+
+	public String getFreightIntesive() {
+		return freightIntesive;
+	}
+
+	public void setFreightIntesive(String freightIntesive) {
+		this.freightIntesive = freightIntesive;
+	}
+
+	/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+	public OtherDetails getOtherDetails() {
+		return otherDetails;
+	}
+
+	public void setOtherDetails(OtherDetails otherDetails) {
+		this.otherDetails = otherDetails;
+	}
+	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+	// GEMFMT-1787 starts
+		public boolean isUberInvoice() {
+			return isUberInvoice;
+		}
+
+		public void setUberInvoice(boolean isUberInvoice) {
+			this.isUberInvoice = isUberInvoice;
+		}
+		// GEMFMT-1787 ends
+	
 	public static String getCommaSepString(List<String> list) {
 		StringBuffer str = new StringBuffer("");
 		if (list != null) {
@@ -721,6 +785,20 @@ public class Order extends WFEntity {
 		return str.toString();
 	}
 
+	public String getDeliveryInstructions() {
+		return deliveryInstructions;
+	}
+
+	public void setDeliveryInstructions(String deliveryInstructions) {
+		this.deliveryInstructions = deliveryInstructions;
+	}
+	public Date getCancellationAcceptanceDate() {
+		return cancellationAcceptanceDate;
+	}
+
+	public void setCancellationAcceptanceDate(Date cancellationAcceptanceDate) {
+		this.cancellationAcceptanceDate = cancellationAcceptanceDate;
+	}
 	@Override
 	public String toString() {
 		return "Order [number=" + number + ", confirmed_at=" + confirmed_at + ", status=" + status + ", email=" + email
@@ -754,7 +832,10 @@ public class Order extends WFEntity {
 				+ isGenerateServiceInvoice + ", additionalDetails=" + additionalDetails + ", isEsignDone=" + isEsignDone
 				+ ", orderAmendmentDetails=" + orderAmendmentDetails + ", showFrieghtItensiveOption="
 				+ showFrieghtItensiveOption + ", isAmendment=" + isAmendment + ", panNumber=" + panNumber
-				+ ", isSellerAmcPending=" + isSellerAmcPending + "]";
+				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
+				+ isStatusUpdateTransaction + ", buyerFlag=" + buyerFlag + ", reason=" + reason + ", freightIntesive="
+				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" 
+				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate + "]";
 	}
 
 }
