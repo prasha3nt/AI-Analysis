@@ -140,7 +140,10 @@ public class OemServiceImpl implements IOemService {
 							final int indexOfT = lSubsciptionStartDateStr.indexOf("T");
 							final LocalDate lSubsciptionStartDate = LocalDate
 									.parse(lSubsciptionStartDateStr.substring(0, indexOfT));
-							final int lQuarter = lSubsciptionStartDate.get(IsoFields.QUARTER_OF_YEAR);
+							int lQuarter = lSubsciptionStartDate.get(IsoFields.QUARTER_OF_YEAR);
+							if(lQuarter == 4) {
+								lQuarter = 0;
+							}
 							final Month lMonth = Month.of((lQuarter + 1) * 3);
 							final Month lFirstMonthOfQtr = lMonth.firstMonthOfQuarter();
 							final LocalDate lTdsAlertStartDate = LocalDate
