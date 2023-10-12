@@ -193,6 +193,7 @@ public class GenerateOemSubscriptionPaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("is_oem_invoice", Boolean.TRUE.toString());
 				invoiceTemplateJson.put("tan_number", lTanNumber);
 				//GEMFMT-2746
+				invoiceTemplateJson.put("isNewEinvoice", Boolean.FALSE.toString());
 				invoiceTemplateJson.put("state_code", lStateCode);
 				invoiceTemplateJson.put("state", lState);
 				invoiceTemplateJson.put("subscription_start_date", lSubscriptionStartDate);
