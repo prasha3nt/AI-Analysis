@@ -1258,5 +1258,15 @@
 		SELECT a.contract_number,a.arx_seller_id, a.pan_number, a.createOn FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.wfStatus = ? AND a.createOn >= ? AND DATEDIFF(now(), a.createOn)
 	]]>
 	</query>
+	<query name="update_payment_details">
+	<![CDATA[
+		update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ?
+	]]>
+	</query>
+	<query name="update_payment_double_verification_status">
+	<![CDATA[
+		update order_payment_transaction set BANK_TRANSACTION_ID = ? ,VERIFICATION_REQUEST_DATE = ? , VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ?
+	]]>
+	</query>
 	<!-- GEMFMT-2746 ends  -->
 	</queries>

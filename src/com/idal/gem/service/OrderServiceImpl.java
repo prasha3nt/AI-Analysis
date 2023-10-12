@@ -6448,8 +6448,11 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(dateRequest));
 			lOrderPaymentTransactionParamList.add(pTanNumber);
 			//GEMFMT-2746
-			lOrderPaymentTransactionParamList.add(lGemRecieptNumber);
-
+			if (lOrder.isNewEinvoice()) {
+				lOrderPaymentTransactionParamList.add(lGemRecieptNumber);
+			} else {
+				lOrderPaymentTransactionParamList.add(WorkflowConstants.EMPTY_STRING);
+			}
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction,
 					lOrderPaymentTransactionParamList);
 			if (lQueryStatus != 1)
@@ -6577,31 +6580,42 @@ public class OrderServiceImpl implements IOrderService {
 				mailDetails.put("payment_date", lStrTransactionDate);
 				mailDetails.put("amount_in_inr", lAmountPaid);
 				
-				//GEMFMT-2746
-//				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-//					int lReceiptNumber = getOrderPaymentReceiptNumber();
-//					Calendar now = Calendar.getInstance();
-//					int year = now.get(Calendar.YEAR);
-//					String yearInString = String.valueOf(year);
-//					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
-//				}
-				//GEMFMT-2746
-				String lStrInsertPaymentTransaction = "update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ? where payment_id = ?";
+				//GEMFMT-2746 start
+				StringBuilder lStrInsertPaymentTransaction = new StringBuilder(
+						QueryHelper.getQueryByName("update_payment_details"));
+				Order lOrder = this.getOrder(lOrderId);
+				String lGemReceiptNumber = null;
+				if (lPaymentStatus.equalsIgnoreCase("Success")) {
+					if (lOrder.isNewEinvoice()) {
+						lStrInsertPaymentTransaction.append(" where payment_id = ?");
+					} else {
+						int lReceiptNumber = getOrderPaymentReceiptNumber();
+						Calendar now = Calendar.getInstance();
+						int year = now.get(Calendar.YEAR);
+						String yearInString = String.valueOf(year);
+						lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+						lStrInsertPaymentTransaction.append(" , invoice_number = ? where payment_id = ?");
+					}
+				}
+				//GEMFMT-2746 ends
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 				lOrderPaymentTransactionParamList.add(lBankReferenceId);
 				lOrderPaymentTransactionParamList.add(lPaymentGatewayName);
 				lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateTransactionDate));
 				lOrderPaymentTransactionParamList.add(lJsonResponseData.toString());
 				lOrderPaymentTransactionParamList.add(lPaymentStatus);
+				if(!lOrder.isNewEinvoice()){
+					lOrderPaymentTransactionParamList.add(lGemReceiptNumber);
+				}
 				lOrderPaymentTransactionParamList.add(lBillNumber);
 
-				int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction,
+				int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction.toString(),
 						lOrderPaymentTransactionParamList);
 				if (lQueryStatus != 1)
 					throw new SystemException("1000", "Unable to update payment transaction");
 				IRevenueService lIRevenueService = new RevenueServiceImpl();
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-					Order lOrder = this.getOrder(lOrderId);
+					
 					lOrder.setWfAction(WfActionConstants.paymentSuccessful);
 					lOrder.setPaymentId(lBillNumber);
 					lOrder.setPaymentTransactionCharge(new BigDecimal(lAmountPaid));
@@ -6630,7 +6644,6 @@ public class OrderServiceImpl implements IOrderService {
 						|| lPaymentStatus.equalsIgnoreCase("Cancelled") || lPaymentStatus.equalsIgnoreCase("Invalid")
 						|| lPaymentStatus.equalsIgnoreCase("Unsuccessful")
 						|| lPaymentStatus.equalsIgnoreCase("Fraud")) {
-					Order lOrder = this.getOrder(lOrderId);
 					lOrder.setWfAction("paymentFailed");
 					lOrder.setPaymentId(lBillNumber);
 					JSONObject lOrderPaymentResponse = this.updateOrderPaymentStatus(lOrder);
