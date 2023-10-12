@@ -457,16 +457,31 @@
 						Received a sum of Rs.${invoiceTemplate.totalAmount} from ${invoiceTemplate.billingAddress.name} online through Payment gateway.
 					</td>
 			</tr>
-			<tr style="height:20px;border:1px solid transparent !important;">
-				<td class="max"  colspan="16">
-					<b>THIS IS SYSTEM GENERATED INVOICE AND DOES NOT REQUIRE SIGNATURES</b>
-				</td>
-			</tr>
+			<#if invoiceTemplate.is_oem_invoice?? && invoiceTemplate.is_oem_invoice == "true">
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						<b>THIS IS SYSTEM GENERATED INVOICE</b>
+					</td>
+				</tr>
+			<#else>
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						<b>THIS IS SYSTEM GENERATED INVOICE AND DOES NOT REQUIRE SIGNATURES</b>
+					</td>
+				</tr>
+			</#if>
 			<tr style="height:20px;border:1px solid transparent !important;">
 				<td class="max"  colspan="16">
 					Note : <br />TDS under Income Tax Act deducted by recipient of services as above, needs to be deposited in Government's A/c corresponding to GeM's PAN i.e. AAGCG8384A with in the stipulated timelines as per Income Tax Act, 1961.
 				</td>
 			</tr>
+			<#if invoiceTemplate.is_oem_invoice?? && invoiceTemplate.is_oem_invoice == "true">
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16" style="text-align: right;">
+						<b>FOR GOVERNMENT E-MARKETPLACE <br />AUTHORISED SIGNATORY</b>
+					</td>
+				</tr>
+			</#if>
 			</tbody>
 		</table>
 	</body>
