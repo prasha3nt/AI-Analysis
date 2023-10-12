@@ -6448,7 +6448,7 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(dateRequest));
 			lOrderPaymentTransactionParamList.add(pTanNumber);
 			//GEMFMT-2746
-			if (lOrder.isNewEinvoice()) {
+			if (lOrder.isEinvoiceGenerated()) {
 				lOrderPaymentTransactionParamList.add(lGemRecieptNumber);
 			} else {
 				lOrderPaymentTransactionParamList.add(WorkflowConstants.EMPTY_STRING);
@@ -6586,7 +6586,7 @@ public class OrderServiceImpl implements IOrderService {
 				Order lOrder = this.getOrder(lOrderId);
 				String lGemReceiptNumber = null;
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-					if (lOrder.isNewEinvoice()) {
+					if (lOrder.isEinvoiceGenerated()) {
 						lStrInsertPaymentTransaction.append(" where payment_id = ?");
 					} else {
 						int lReceiptNumber = getOrderPaymentReceiptNumber();
@@ -6604,7 +6604,7 @@ public class OrderServiceImpl implements IOrderService {
 				lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateTransactionDate));
 				lOrderPaymentTransactionParamList.add(lJsonResponseData.toString());
 				lOrderPaymentTransactionParamList.add(lPaymentStatus);
-				if(!lOrder.isNewEinvoice()){
+				if(!lOrder.isEinvoiceGenerated()){
 					lOrderPaymentTransactionParamList.add(lGemReceiptNumber);
 				}
 				lOrderPaymentTransactionParamList.add(lBillNumber);

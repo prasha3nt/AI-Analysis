@@ -242,11 +242,11 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 	}
 
 	public int updatePaymentDoubleVerificationStatus(String pBankReferenceId, JSONObject pRequest, JSONObject pResponse,
-			String pOrderStatus, String pPaymentId, String pReceiptNumber, boolean pIsNewEinvoice) throws SystemException, SQLException {
+			String pOrderStatus, String pPaymentId, String pReceiptNumber, boolean pIsEinvoiceGenerated) throws SystemException, SQLException {
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 		//GEMFMT-2746
 		StringBuilder lStrQueryUpdateSuccessTransaction = new StringBuilder(QueryHelper.getQueryByName("update_payment_double_verification_status"));
-		if(pIsNewEinvoice) {
+		if(pIsEinvoiceGenerated) {
 			lStrQueryUpdateSuccessTransaction.append("  where PAYMENT_ID = ?");
 		} else {
 			lStrQueryUpdateSuccessTransaction.append(", invoice_number = ?  where PAYMENT_ID = ?");
@@ -258,7 +258,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		lOrderPaymentTransactionParamList.add(""); 
 		lOrderPaymentTransactionParamList.add(pOrderStatus);
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
-		if(!pIsNewEinvoice) {
+		if(!pIsEinvoiceGenerated) {
 			lOrderPaymentTransactionParamList.add(pReceiptNumber);
 		}
 		lOrderPaymentTransactionParamList.add(pPaymentId);
@@ -280,7 +280,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 					IOrderService lIOrderService = new OrderServiceImpl();
 					Order lOrder = lIOrderService.getOrder(pOrderid);
 					int result = this.updatePaymentDoubleVerificationStatus("", pRequest, lJsonResponse, "Failure",
-							pPaymentId, lGemReceiptNumber, lOrder.isNewEinvoice());
+							pPaymentId, lGemReceiptNumber, lOrder.isEinvoiceGenerated());
 					if (result == 0) {
 						throw new SystemException("Exception while updating order payment transaction status");
 					}
@@ -319,7 +319,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 						String yearInString = String.valueOf(year);
 						lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
 						int result = this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest,
-								lJsonResponse, lOrderStatus, pPaymentId, lGemReceiptNumber, lOrder.isNewEinvoice());
+								lJsonResponse, lOrderStatus, pPaymentId, lGemReceiptNumber, lOrder.isEinvoiceGenerated());
 						if (result == 0) {
 							throw new SystemException("Exception while updating order payment transaction status");
 						}
@@ -335,7 +335,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 						lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
 					} else if (lOrderStatus.equalsIgnoreCase("Failure")) {
 						int result = this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest,
-								lJsonResponse, lOrderStatus, pPaymentId, lGemReceiptNumber, lOrder.isNewEinvoice());
+								lJsonResponse, lOrderStatus, pPaymentId, lGemReceiptNumber, lOrder.isEinvoiceGenerated());
 						if (result == 0) {
 							throw new SystemException("Exception while updating order payment transaction status");
 						}
@@ -363,7 +363,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 									lFinancialYear);
 						}
 						this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
-								lOrderStatus, pPaymentId, lGemReceiptNumber, lOrder.isNewEinvoice());
+								lOrderStatus, pPaymentId, lGemReceiptNumber, lOrder.isEinvoiceGenerated());
 
 					}
 				} else {
