@@ -24,6 +24,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.ErrorMessageConstants;
 import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ConsumableUnitData;
 import com.idal.gem.entities.Order;
@@ -1733,7 +1734,7 @@ public String orderTransactionStatus(String pContractNumber) {
 					LOGGER.fatal("Exception in generateEInvoice :: ", ex);
 					try {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.EINVOICE_ERROR);
 					} catch (JSONException e) {
 						LOGGER.fatal("JSONException in generateEInvoice ", e);
 					}

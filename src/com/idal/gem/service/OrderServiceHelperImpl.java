@@ -1831,9 +1831,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		JSONObject lResponse = new JSONObject();
 		JSONObject lRequest = new JSONObject(pRequest);
 		JSONObject lSellerAddress = new JSONObject(lRequest.getString("completeAddress"));
-		String lState = lSellerAddress.optString("state", "");
-		String lTanNumber = lRequest.getString("tanNumber");
-		String lContractNumber = lRequest.getString("contractNumber");
+		String lState = lSellerAddress.optString(WorkflowConstants.STATE, "");
+		String lTanNumber = lRequest.getString(LiteralConstants.TAN_NUM);
+		String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
 		boolean lIsTdsApplicable = StringUtils.isNotBlank(lTanNumber);
 		Date lCreationDate = new Date();
 		Date dateRequest = new Date();
@@ -2034,8 +2034,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String lAckNo = null;
 			String lAckDate = null;
 			String lIrnNo = null;
-			String lStatus = null;
+			String lStatus = LiteralConstants.FAILURE;
 			String lSignedQRCode = null;
+			String lEinvoiceStatus = null;
 			JSONObject responseJson = new JSONObject();
 			
 			String responseCode = WorkflowConstants.SUCCESS;
@@ -2054,8 +2055,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lIrnNo = responseJson.getString("Irn");
 					lAckNo = responseJson.getString("AckNo");
 					lAckDate = responseJson.getString("AckDt");
-					lStatus = responseJson.getString("Status");
+					lEinvoiceStatus = responseJson.getString("Status");
 					lSignedQRCode = responseJson.getString("SignedQRCode");
+					lStatus = LiteralConstants.SUCCESS;
 				}
 			}
 			
@@ -2066,7 +2068,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if (lResult) {
 				this.insertNewTransactionEinvoiceData(lPaymentId, lContractNumber, lmDataAccessObject, lCreationDate,
 						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
-						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus,
+						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus, lEinvoiceStatus,
 						lSignedQRCode, lFinancialYear, lGemReceiptNumber);
 					
 					JSONObject lOrderAdditionalDetails = lOrder.getAdditionalDetails()!= null ? new JSONObject(lOrder.getAdditionalDetails()) : new JSONObject();
@@ -2088,7 +2090,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error ocured while creating Einvoice");
 			}
-			
 
 		} catch (Exception ex) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -2101,7 +2102,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	public JSONObject insertNewTransactionEinvoiceData(final String pPaymentId, final String pContractNumber,
 			final LMDataAccessObject pLMDataAccessObject,final Date pCreationDate, final String pSellerDetails, final String pBuyerDetails,
 			final String pTransactionChargeDetails, final String pEinvoiceRequest, final String pEinvoiceResponse,
-			final String pAckNo, final String pAckDate, final String pIrnNo, final String pStatus,
+			final String pAckNo, final String pAckDate, final String pIrnNo, final String pStatus, final String pEInvoiceStatus,
 			final String pSignedQR, final String pFinancialYear, final String lGemReceiptNumber) throws JSONException, SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in insertNewTransactionEinvoiceData : pOrder : %s",
 				pContractNumber);
@@ -2111,7 +2112,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			final List<Object> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pPaymentId);
 			lQueryParams.add(pContractNumber);
-			lQueryParams.add("");
+			lQueryParams.add(WorkflowConstants.EMPTY_STRING);
 			lQueryParams.add(pCreationDate);
 			lQueryParams.add(pSellerDetails);
 			lQueryParams.add(pBuyerDetails);
@@ -2121,6 +2122,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lQueryParams.add(pAckNo);
 			lQueryParams.add(pAckDate);
 			lQueryParams.add(pIrnNo);
+			lQueryParams.add(pEInvoiceStatus);
 			lQueryParams.add(pStatus);
 			lQueryParams.add(pSignedQR);
 			lQueryParams.add(pFinancialYear);

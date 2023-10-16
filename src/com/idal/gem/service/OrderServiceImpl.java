@@ -5742,6 +5742,7 @@ public class OrderServiceImpl implements IOrderService {
 		LocalDate lOrderCreationDate = null != lOrder.getCreateOn() ? lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
 		
 		IRevenueService lIRevenueService = new RevenueServiceImpl();
+		if(!lOrder.isEinvoiceGenerated()) {
 		if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 						|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
 				&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N")) {
@@ -6081,6 +6082,9 @@ public class OrderServiceImpl implements IOrderService {
 				lTdsAndTransactionChargeCumulation.get(LiteralConstants.TDS_AMOUNT_1).setScale(2, BigDecimal.ROUND_HALF_EVEN));
 		lPercentage.put("cumulative_tc_amount",
 				lTdsAndTransactionChargeCumulation.get("tc_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
+		} else {
+			lPercentage = lIRevenueService.getTaxPercentageAfterEinvoice(pContractNumber);
+		}
 
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getTaxPercentage : lPercentage : %s", lPercentage.toString());
 

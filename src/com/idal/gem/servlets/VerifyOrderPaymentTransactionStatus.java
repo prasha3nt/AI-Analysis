@@ -313,11 +313,13 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 					Order lOrder = lIOrderService.getOrder(lOrderId);
 					String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 					if (lOrderStatus.equalsIgnoreCase("Success")) {
-						int lReceiptNumber = lIOrderService.getOrderPaymentReceiptNumber();
-						Calendar now = Calendar.getInstance();
-						int year = now.get(Calendar.YEAR);
-						String yearInString = String.valueOf(year);
-						lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+						if (!lOrder.isEinvoiceGenerated()) {
+							int lReceiptNumber = lIOrderService.getOrderPaymentReceiptNumber();
+							Calendar now = Calendar.getInstance();
+							int year = now.get(Calendar.YEAR);
+							String yearInString = String.valueOf(year);
+							lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+						}
 						int result = this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest,
 								lJsonResponse, lOrderStatus, pPaymentId, lGemReceiptNumber, lOrder.isEinvoiceGenerated());
 						if (result == 0) {

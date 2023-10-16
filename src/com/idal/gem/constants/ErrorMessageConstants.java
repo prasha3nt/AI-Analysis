@@ -5,6 +5,7 @@ public class ErrorMessageConstants {
 	public static final String COPY_FILE_ERR_MSG = "Error While copying file";
 	public static final String INVALID_AUTH_TOKEN_MSG = "Invalid auth_token";	
 	public static final String INVALID_REQUEST = "Invalid Request";
+	public static final String EINVOICE_ERROR = "Unable to generate Einvoice";
 	
 	private ErrorMessageConstants() {
 	    throw new IllegalStateException("ErrorMessageConstants class!!");

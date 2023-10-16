@@ -829,6 +829,7 @@ public class LiteralConstants {
     public static final String NAS_EINVOICE_STORAGE_PATH = "NAS_EINVOICE_STORAGE_PATH";
     public static final String DEFAULT_GSTIN = "default_gstin";
     public static final String IS_GSTIN_VERIFIED = "is_gstin_verified";
+    public static final String TAN_NUM = "tanNumber";
     /* END changes for E-Invoice functionality - GEMFMT-2667 */
 	private LiteralConstants() {
 

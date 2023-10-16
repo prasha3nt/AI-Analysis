@@ -1131,4 +1131,19 @@ public class RevenueServiceImpl implements IRevenueService {
 		
 		return lResult;
 	}
+	
+	public JSONObject getTaxPercentageAfterEinvoice(final String pContractNumber)
+			throws SystemException, JSONException {
+		JSONObject lResult = new JSONObject();
+		final String lEinvoiceTransactionCharge = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(pContractNumber);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lEinvoiceTransactionCharge,
+				lQueryParams);
+		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
+			lResult = new JSONObject(lDataList.get(0).get("TRANSACTION_DETAILS").toString());
+		}
+		return lResult;
+	}
 }

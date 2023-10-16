@@ -71,4 +71,6 @@ public interface IRevenueService {
 	public Map<String, Object> isEinvoiceCreatedForAmc(String panNumber, String lFinancialYear, String pContractNumber) throws SystemException;
 	
 	public boolean isNewEinvoiceApplicable(String pContractNumber, String pCutoffDate) throws SystemException;
+	
+	public JSONObject getTaxPercentageAfterEinvoice(String pContractNumber) throws SystemException, JSONException;
 }
