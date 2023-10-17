@@ -3405,7 +3405,8 @@ public class EpbgServiceImpl implements IEpbgService {
 			String lAckNo = null;
 			String lAckDate = null;
 			String lIrnNo = null;
-			String lStatus = null;
+			String lStatus = LiteralConstants.FAILURE;
+			String lEinvoiceStatus = null;
 			String lSignedQRCode = null;
 			JSONObject responseJson = new JSONObject();
 			
@@ -3425,8 +3426,9 @@ public class EpbgServiceImpl implements IEpbgService {
 					lIrnNo = responseJson.getString("Irn");
 					lAckNo = responseJson.getString("AckNo");
 					lAckDate = responseJson.getString("AckDt");
-					lStatus = responseJson.getString("Status");
+					lEinvoiceStatus = responseJson.getString("Status");
 					lSignedQRCode = responseJson.getString("SignedQRCode");
+					lStatus = LiteralConstants.SUCCESS;
 				}
 			}
 			lTransactionChargeDetails.put("tanNumber", lTanNumber);
@@ -3438,7 +3440,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			if (lResult) {
 				this.insertNewTransactionEinvoiceData(lPaymentId, lChallanNumber, lmDataAccessObject, lCreationDate,
 						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
-						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus,
+						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus,lEinvoiceStatus,
 						lSignedQRCode,lGemReceiptNumber);
 				lChallanmaster.setIsEinvoiceGenerated("Y");
 				this.updateChallan(lChallanmaster);
@@ -3461,7 +3463,7 @@ public class EpbgServiceImpl implements IEpbgService {
 	public JSONObject insertNewTransactionEinvoiceData(final String pPaymentId, final String lChallanNumber,
 			final LMDataAccessObject pLMDataAccessObject,final Date pCreationDate, final String pSellerDetails, final String pBuyerDetails,
 			final String pTransactionChargeDetails, final String pEinvoiceRequest, final String pEinvoiceResponse,
-			final String pAckNo, final String pAckDate, final String pIrnNo, final String pStatus,
+			final String pAckNo, final String pAckDate, final String pIrnNo, final String pStatus,final String pEInvoiceStatus,
 			final String pSignedQR,final String pGemReceiptNumber) throws JSONException, SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in insertNewTransactionEinvoiceData : pOrder : %s",
 				lChallanNumber);
@@ -3481,6 +3483,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			lQueryParams.add(pAckNo);
 			lQueryParams.add(pAckDate);
 			lQueryParams.add(pIrnNo);
+			lQueryParams.add(pEInvoiceStatus);
 			lQueryParams.add(pStatus);
 			lQueryParams.add(pSignedQR);
 			lQueryParams.add(" ");
