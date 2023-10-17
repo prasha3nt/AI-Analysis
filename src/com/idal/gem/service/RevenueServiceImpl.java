@@ -1142,7 +1142,8 @@ public class RevenueServiceImpl implements IRevenueService {
 		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lEinvoiceTransactionCharge,
 				lQueryParams);
 		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
-			lResult = new JSONObject(lDataList.get(0).get("TRANSACTION_DETAILS").toString());
+			lResult.put("TRANSACTION_DETAILS", lDataList.get(0).get("TRANSACTION_DETAILS").toString());
+			lResult.put("INVOICE_NUMBER", lDataList.get(0).get("INVOICE_NUMBER").toString());
 		}
 		return lResult;
 	}

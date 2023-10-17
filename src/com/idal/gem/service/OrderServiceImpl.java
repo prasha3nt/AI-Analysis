@@ -6083,7 +6083,7 @@ public class OrderServiceImpl implements IOrderService {
 		lPercentage.put("cumulative_tc_amount",
 				lTdsAndTransactionChargeCumulation.get("tc_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
 		} else {
-			lPercentage = lIRevenueService.getTaxPercentageAfterEinvoice(pContractNumber);
+			lPercentage = new JSONObject(lIRevenueService.getTaxPercentageAfterEinvoice(pContractNumber).optString("TRANSACTION_DETAILS"));
 		}
 
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getTaxPercentage : lPercentage : %s", lPercentage.toString());
@@ -6275,6 +6275,7 @@ public class OrderServiceImpl implements IOrderService {
 		TransactionManager lTransactionManager = new TransactionManager();
 		try {
 			JSONObject lRequestData = new JSONObject();
+			JSONObject lPercentage = new JSONObject();
 			Order lOrder = this.getOrder(pContractNumber);
 			String lState = pAddress.optString("state", "");
 			boolean isTdsApplicable = StringUtils.isNotBlank(pTanNumber);
@@ -6283,15 +6284,10 @@ public class OrderServiceImpl implements IOrderService {
 			String lGemRecieptNumber = null;
 			JSONObject lTransactionChargeDetails = null;
 			if (lOrder.isNewEinvoice() && lOrder.isEinvoiceGenerated()) {
-				String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
-				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				List<String> lQueryParam = new ArrayList<>();
-				lQueryParam.add(lOrder.getNumber());
-				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
-				if (StringUtils.isNotEmpty(lDataList)) {
-					lTransactionChargeDetails = new JSONObject(lDataList.get(0).get("TRANSACTION_DETAILS").toString());
-					lInvoiceNumber = lDataList.get(0).get("INVOICE_NUMBER").toString();
-				}
+				IRevenueService lIRevenueService = new RevenueServiceImpl();
+				lPercentage = lIRevenueService.getTaxPercentageAfterEinvoice(pContractNumber);
+				lTransactionChargeDetails = new JSONObject(lPercentage.optString("TRANSACTION_DETAILS"));
+				lInvoiceNumber = lPercentage.optString("INVOICE_NUMBER");
 				String[] lInvoiceNumberArray = lInvoiceNumber.split("-");
 				lGemRecieptNumber = "GEMR-" + lInvoiceNumberArray[1] + "-" + lInvoiceNumberArray[2];
 			} else {
