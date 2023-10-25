@@ -174,9 +174,18 @@ public class GenerateEinvoice extends HttpServlet {
 						BigDecimal lTransactionCharge = null;
 						BigDecimal lTotalTransactionCharge = null;
 						BigDecimal lEinvoiceTotalTransactionCharge = new BigDecimal("0.00");
+						
+						/* START changes EINVOICE_MH_INTERFACE_NAME FOR E-Invoice functionality - GEMFMT-2814 */
+						/*
+						 * if(interfaceName == "MH_GSTN_INVOICE_ALL") { this.interfaceName =
+						 * "MH_GSTN_NEW_INVOICE_ALL"; }
+						 */
+						/* START changes for E-Invoice functionality - GEMFMT-2814 */
 
 						ArrayList<JSONObject> eInvoiceItemArray = new ArrayList<>();
-						if (lIsNewPaymentStructure.equalsIgnoreCase("Y")) {
+						
+						/* Adding changes for lIsNewPaymentStructure == N for E-Invoice functionality - GEMFMT-2814 */
+						if (lIsNewPaymentStructure.equalsIgnoreCase("Y") || lIsNewPaymentStructure.equalsIgnoreCase("N")) {
 							JSONObject lNetTransactionDetails = lTcDetailsJson.getJSONObject("net_transaction_details");
 							if (lIsTcApplicable.equalsIgnoreCase("Y")) {
 								JSONObject lOrderTcDetailsJson = lTcDetailsJson
