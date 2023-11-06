@@ -185,7 +185,7 @@ public class GenerateEinvoice extends HttpServlet {
 						ArrayList<JSONObject> eInvoiceItemArray = new ArrayList<>();
 						
 						/* Adding changes for lIsNewPaymentStructure == N for E-Invoice functionality - GEMFMT-2814 */
-						if (lIsNewPaymentStructure.equalsIgnoreCase("Y") || lIsNewPaymentStructure.equalsIgnoreCase("N")) {
+						if (lIsNewPaymentStructure.equalsIgnoreCase("Y")) {
 							JSONObject lNetTransactionDetails = lTcDetailsJson.getJSONObject("net_transaction_details");
 							if (lIsTcApplicable.equalsIgnoreCase("Y")) {
 								JSONObject lOrderTcDetailsJson = lTcDetailsJson
@@ -270,6 +270,26 @@ public class GenerateEinvoice extends HttpServlet {
 										new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
 												.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 								eInvoiceItemArray.add(eInvoiceItemJson);
+							} else if (lIsNewPaymentStructure.equalsIgnoreCase("N") ) {
+								
+								String lTransactionDate = "";
+								String lGemReceiptNumber = "";
+								if( (lDataList.get(i).get("TRANSACTION_DATE")) != null) {
+									
+									lTransactionDate = lDataList.get(i).get("TRANSACTION_DATE").toString();
+								}
+								if( (lDataList.get(i).get("INVOICE_NUMBER")) != null) {
+									lGemReceiptNumber = lDataList.get(i).get("INVOICE_NUMBER").toString();
+									
+								}
+								JSONObject lDocDetails = new JSONObject();
+								lDocDetails.put("Typ", "INV");
+								lDocDetails.put("No", lGemReceiptNumber);
+								lDocDetails.put("Dt", lTransactionDate);
+
+								lGstinInfo.put("ItemList", eInvoiceItemArray);
+								lGstinInfo.put("DocDtls", lDocDetails);
+								lMhInvoiceObject.put("gstn_info", lGstinInfo);
 							}
 							JSONObject lValueDetails = new JSONObject();
 							lValueDetails.put("AssVal",
