@@ -87,7 +87,7 @@ public class GenerateEinvoice extends HttpServlet {
 		try {
 			StringBuilder lPercentageQuery = new StringBuilder();
 			lPercentageQuery.append(
-					"SELECT e.`PAYMENT_ID`,e.contract_number,e.SELLER_DETAILS,AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d/%m/%Y') AS TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,e.payment_id FROM transaction_einvoice e INNER JOIN ORDER_PAYMENT_TRANSACTION opt ON e.`PAYMENT_ID` = opt.`PAYMENT_ID`  where e.status = ? LIMIT 200");
+					"SELECT e.`PAYMENT_ID`,e.contract_number,e.SELLER_DETAILS,AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d/%m/%Y') AS TRANSACTION_DATE,opt.`INVOICE_NUMBER`,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,e.payment_id FROM transaction_einvoice e INNER JOIN ORDER_PAYMENT_TRANSACTION opt ON e.`PAYMENT_ID` = opt.`PAYMENT_ID`  where e.status = ? LIMIT 200");
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(WorkflowConstants.NEW);
@@ -185,7 +185,7 @@ public class GenerateEinvoice extends HttpServlet {
 						ArrayList<JSONObject> eInvoiceItemArray = new ArrayList<>();
 						
 						/* Adding changes for lIsNewPaymentStructure == N for E-Invoice functionality - GEMFMT-2814 */
-						if (lIsNewPaymentStructure.equalsIgnoreCase("Y") || lIsNewPaymentStructure.equalsIgnoreCase("N")) {
+						if (lIsNewPaymentStructure.equalsIgnoreCase("Y")) {
 							JSONObject lNetTransactionDetails = lTcDetailsJson.getJSONObject("net_transaction_details");
 							if (lIsTcApplicable.equalsIgnoreCase("Y")) {
 								JSONObject lOrderTcDetailsJson = lTcDetailsJson
@@ -295,6 +295,26 @@ public class GenerateEinvoice extends HttpServlet {
 
 							lGstinInfo.put("ItemList", eInvoiceItemArray);
 							lGstinInfo.put("ValDtls", lValueDetails);
+							lGstinInfo.put("DocDtls", lDocDetails);
+							lMhInvoiceObject.put("gstn_info", lGstinInfo);
+						} else if (lIsNewPaymentStructure.equalsIgnoreCase("N") ) {
+
+							String lTransactionDate = "";
+							String lGemReceiptNumber = "";
+							if( (lDataList.get(i).get("TRANSACTION_DATE")) != null) {
+
+								lTransactionDate = lDataList.get(i).get("TRANSACTION_DATE").toString();
+							}
+							if( (lDataList.get(i).get("INVOICE_NUMBER")) != null) {
+								lGemReceiptNumber = lDataList.get(i).get("INVOICE_NUMBER").toString();
+
+							}
+							JSONObject lDocDetails = new JSONObject();
+							lDocDetails.put("Typ", "INV");
+							lDocDetails.put("No", lGemReceiptNumber);
+							lDocDetails.put("Dt", lTransactionDate);
+
+							lGstinInfo.put("ItemList", eInvoiceItemArray);
 							lGstinInfo.put("DocDtls", lDocDetails);
 							lMhInvoiceObject.put("gstn_info", lGstinInfo);
 						}
