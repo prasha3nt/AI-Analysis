@@ -1269,4 +1269,23 @@
 	]]>
 	</query>
 	<!-- GEMFMT-2746 ends  -->
+	
+	<!-- GEMPRODSUP-831 ends  -->
+	<query name="insert_gst_details">
+	<![CDATA[
+		INSERT INTO `gst_details`(`CONTRACT_NUMBER`,`GST_AMOUNT`,`totalValue`) VALUES (?,?,?);
+	]]>
+	</query>
+	 <query name="select_gst_details">
+	<![CDATA[
+		SELECT CONTRACT_NUMBER, GST_AMOUNT, totalValue FROM gst_details WHERE CONTRACT_NUMBER = ?;
+	]]>
+	</query>
+	<query name="update_gst_details">
+	<![CDATA[
+		update gst_details set GST_AMOUNT = ? where CONTRACT_NUMBER = ?;
+	]]>
+	</query>
+	<!-- GEMPRODSUP-831 ends  -->
+	
 	</queries>

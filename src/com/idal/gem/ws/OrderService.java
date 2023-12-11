@@ -1800,4 +1800,36 @@ public String orderTransactionStatus(String pContractNumber) {
 			return lResponse.toString();
 		}
 	//GEMFMT-2746 ends
+		
+		//GEMPRODSUP-831 starts
+		@POST
+		@Path("/gstData")
+		public String gstData(String pOrderDetails) throws JSONException {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in captureGST with value %s", pOrderDetails);
+			
+			JSONObject lJsonObject = new JSONObject(pOrderDetails);
+			String pContractNumber = lJsonObject.getString("contractNumber");
+			LoggerUtility.printDebugLog(LOGGER, "ContractNumber %s", pContractNumber);
+			double gstAmount =  lJsonObject.getDouble("gstValue");
+			LoggerUtility.printDebugLog(LOGGER, "gstAmount %s", gstAmount);
+			JSONObject lResponse = new JSONObject();
+			if (pContractNumber != null) {
+				try {
+					IOrderService lOrderService = new OrderServiceImpl();
+					lResponse = lOrderService.gstData(pContractNumber, gstAmount);
+					LoggerUtility.printDebugLog(LOGGER, "lResponse %s", lResponse);
+				} catch (Exception syex) {
+					LOGGER.fatal("SystemException in captureGST :: ", syex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService captureGST " + e.getMessage());
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving captureGST %s", lResponse);
+			return lResponse.toString();
+		}
+		//GEMPRODSUP-831 ends
 	}

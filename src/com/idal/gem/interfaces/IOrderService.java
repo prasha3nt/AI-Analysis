@@ -10,6 +10,7 @@ package com.idal.gem.interfaces;
 
 import java.io.FileOutputStream;
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.util.Date;
 import java.util.List;
 
@@ -145,5 +146,7 @@ public interface IOrderService {
 	public JSONObject initiatedPartialCancellation(String pRequest) throws JSONException;
 
 	public JSONObject responcePartialCancellationByBuyer(String pRequest) throws JSONException;
+	
+	public JSONObject gstData(String pContractNumber, double GSTvalue) throws SystemException, JSONException, SQLException;
 
 }
