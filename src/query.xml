@@ -1281,11 +1281,6 @@
 		SELECT CONTRACT_NUMBER, GST_AMOUNT, totalValue FROM gst_details WHERE CONTRACT_NUMBER = ?;
 	]]>
 	</query>
-	<query name="update_gst_details">
-	<![CDATA[
-		update gst_details set GST_AMOUNT = ? where CONTRACT_NUMBER = ?;
-	]]>
-	</query>
 	<!-- GEMPRODSUP-831 ends  -->
 	
 	</queries>

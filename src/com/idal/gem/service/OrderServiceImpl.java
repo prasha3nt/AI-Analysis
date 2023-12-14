@@ -73,6 +73,7 @@ import com.idal.gem.entities.Document;
 import com.idal.gem.entities.Duration;
 import com.idal.gem.entities.Freight;
 import com.idal.gem.entities.Frequency;
+import com.idal.gem.entities.GSTDetails;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderAmendmentDetails;
 import com.idal.gem.entities.OrderDeliverySlotDetails;
@@ -9665,12 +9666,9 @@ public class OrderServiceImpl implements IOrderService {
 				BigDecimal IOrderValue = pOrder.getTotal().getValue();
 				
 				if(IOrderNumber != null && Gstval != null){
-					String lgstQuery = QueryHelper.getQueryByName("select_gst_details");
-					List<String> llgstQueryInputParam = new ArrayList<>();
-					llgstQueryInputParam.add(IOrderNumber);
 					
-					List<HashMap<String, Object>> lgstData = lmDataAccessObject.fetchValues(lgstQuery, llgstQueryInputParam);
-					if (StringUtils.isNotEmpty(lgstData)) {
+					String lgstData = getGSTData(IOrderNumber).toString();
+					if ((lgstData.length()> 2)) {
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "GST value already saved");
 						LoggerUtility.printDebugLog(LOGGER, "lgstData: %s already found",lgstData);
 					} else {
@@ -9711,6 +9709,28 @@ public class OrderServiceImpl implements IOrderService {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 		}
 
+		return lResponse;
+	}
+	
+	public JSONObject getGSTData(String contractNumber) throws SystemException, JSONException {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getOrder :: contractNumber :: " + contractNumber);
+		}
+		JSONObject lResponse = new JSONObject();
+		GSTDetails gstdetails = new GSTDetails();
+		if(contractNumber != null){
+			String lgstQuery = QueryHelper.getQueryByName("select_gst_details");
+			List<String> llgstQueryInputParam = new ArrayList<>();
+			llgstQueryInputParam.add(contractNumber);
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();			
+			List<HashMap<String, Object>> lgstData = lmDataAccessObject.fetchValues(lgstQuery, llgstQueryInputParam);
+			
+			if (StringUtils.isNotEmpty(lgstData)) {
+				String contractnum = lgstData.get(0).toString();
+				gstdetails.setContract_number(lgstData.get(0).toString());
+				lResponse.put("contract_number",contractnum);
+			}
+		}
 		return lResponse;
 	}
 }

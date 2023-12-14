@@ -1832,4 +1832,46 @@ public String orderTransactionStatus(String pContractNumber) {
 			return lResponse.toString();
 		}
 		//GEMPRODSUP-831 ends
+		
+		@POST
+		@Path("/getGSTData")
+		public String getGSTData(String pOrderDetails) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getGSTData :: pOrderDetails :: %s", pOrderDetails);
+			JSONObject lResponse = new JSONObject();
+			if (pOrderDetails != null) {
+				try {
+					IOrderService lOrderService = new OrderServiceImpl();
+					JSONObject lJsonObject = new JSONObject(pOrderDetails);
+					String pContractNumber = lJsonObject.getString("contractNumber");
+					Order lOrder = null;
+					if (pContractNumber != null)
+						lResponse = lOrderService.getGSTData(pContractNumber);
+					 else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order id not found");
+					}
+
+				} catch (SystemException syex) {
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService getGSTData " + e.getMessage());
+					}
+
+					LOGGER.fatal("SystemException in OrderService getOrder :: ", syex);
+				} catch (Exception ex) {
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService getGSTData " + e.getMessage());
+					}
+
+					LOGGER.fatal("Exception in getGSTData :: ", ex);
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving getGSTData :: response :: ");
+			return lResponse.toString();
+		}
 	}

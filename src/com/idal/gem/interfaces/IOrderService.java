@@ -12,6 +12,7 @@ import java.io.FileOutputStream;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 
 import org.json.JSONArray;
@@ -20,6 +21,7 @@ import org.json.JSONObject;
 
 import com.idal.gem.entities.Buyer;
 import com.idal.gem.entities.ConsumableUnitData;
+import com.idal.gem.entities.GSTDetails;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderItem;
 import com.idal.gem.entities.ServiceAggregateCycle;
@@ -148,5 +150,7 @@ public interface IOrderService {
 	public JSONObject responcePartialCancellationByBuyer(String pRequest) throws JSONException;
 	
 	public JSONObject gstData(String pContractNumber, double GSTvalue) throws SystemException, JSONException, SQLException;
+
+	public JSONObject getGSTData(String contractNumber) throws SystemException, JSONException, SQLException;
 
 }
