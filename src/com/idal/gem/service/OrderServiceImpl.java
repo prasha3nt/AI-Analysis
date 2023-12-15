@@ -9673,7 +9673,7 @@ public class OrderServiceImpl implements IOrderService {
 						LoggerUtility.printDebugLog(LOGGER, "lgstData: %s already found",lgstData);
 					} else {
 						LoggerUtility.printDebugLog(LOGGER, "Contract number:: pContractNumber: %s found",IOrderNumber);
-						BigDecimal ICalculatedGstval = IOrderValue.multiply(new BigDecimal(0.28));
+						BigDecimal ICalculatedGstval = IOrderValue.multiply(new BigDecimal(0.2188));
 
 						if (Gstval.compareTo(ICalculatedGstval) == -1 || Gstval.compareTo(ICalculatedGstval) == 0) {
 							String linsertgstdata = QueryHelper.getQueryByName("insert_gst_details");
@@ -9692,8 +9692,8 @@ public class OrderServiceImpl implements IOrderService {
 							}							
 						}
 						else {
-							LOGGER.debug("GST value entered more than order value");
-							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Entered GST value more than order value");
+							LOGGER.debug("Enter correct GST value");
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Enter correct GST value");
 						}					
 					}
 				} else if(IOrderNumber == null ) {
