@@ -118,6 +118,7 @@ import com.polaris.tools.LMDataAccessObject;
 import com.polaris.tools.WebServiceUtil;
 import com.sun.jersey.api.client.ClientResponse;
 import com.sun.jersey.api.client.ClientResponse.Status;
+import com.idal.gem.entities.GSTDetails;
 
 /**
  * 
@@ -8953,4 +8954,89 @@ public class OrderServiceImpl implements IOrderService {
 		}
 		return response;
 	}
+	
+	//GEMPRODSUP-831 starts
+		@Override
+		public JSONObject gstData(String pContractNumber, double GSTvalue)
+				throws SystemException, JSONException, SQLException {
+			LoggerUtility.printDebugLog(LOGGER, "Entering captureGST:: pContractNumber: %s :: gstAmount:: %s",pContractNumber, GSTvalue);
+			JSONObject lResponse = new JSONObject();
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			
+			try {
+				Order pOrder = fetchOrderfromDB(pContractNumber);
+				BigDecimal Gstval = new BigDecimal(GSTvalue).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				
+				if (pOrder != null) {
+					String IOrderNumber = pOrder.getContract().getNumber();
+					BigDecimal IOrderValue = pOrder.getTotal().getValue();
+					
+					if(IOrderNumber != null && Gstval != null){
+						
+						String lgstData = getGSTData(IOrderNumber).toString();
+						if ((lgstData.length()> 2)) {
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "GST value already saved");
+							LoggerUtility.printDebugLog(LOGGER, "lgstData: %s already found",lgstData);
+						} else {
+							LoggerUtility.printDebugLog(LOGGER, "Contract number:: pContractNumber: %s found",IOrderNumber);
+							BigDecimal ICalculatedGstval = IOrderValue.multiply(new BigDecimal(0.2188));
+							if (Gstval.compareTo(ICalculatedGstval) == -1 || Gstval.compareTo(ICalculatedGstval) == 0) {
+								String linsertgstdata = QueryHelper.getQueryByName("insert_gst_details");
+								List lInputParamList = new ArrayList<>();
+								lInputParamList.add(pContractNumber);
+								lInputParamList.add(Gstval);
+								lInputParamList.add(IOrderValue);
+								
+								int lUpdateOrderItem = lmDataAccessObject.executeUpdate(linsertgstdata, lInputParamList);
+								
+								if (lUpdateOrderItem == 0)
+									throw new SystemException("924", "");
+								else {
+									LOGGER.debug("GST value updated successfully",lUpdateOrderItem);
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								}							
+							}
+							else {
+								LOGGER.debug("Enter correct GST value");
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Enter correct GST value");
+							}					
+						}
+					} else if(IOrderNumber == null ) {
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order id not found");
+						LoggerUtility.printDebugLog(LOGGER, "Order id:: pContractNumber: %s not found in getOrder details ",IOrderNumber);
+						
+					} 	else if(Gstval == null){
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Please enter GST value");						
+					}		
+				}
+				
+			} catch (Exception e) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			}
+			return lResponse;
+		}
+		
+		public JSONObject getGSTData(String contractNumber) throws SystemException, JSONException {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Entering in getOrder :: contractNumber :: " + contractNumber);
+			}
+			JSONObject lResponse = new JSONObject();
+			GSTDetails gstdetails = new GSTDetails();
+			if(contractNumber != null){
+				String lgstQuery = QueryHelper.getQueryByName("select_gst_details");
+				List<String> llgstQueryInputParam = new ArrayList<>();
+				llgstQueryInputParam.add(contractNumber);
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();			
+				List<HashMap<String, Object>> lgstData = lmDataAccessObject.fetchValues(lgstQuery, llgstQueryInputParam);
+				
+				if (StringUtils.isNotEmpty(lgstData)) {
+					String contractnum = lgstData.get(0).toString();
+					gstdetails.setContract_number(lgstData.get(0).toString());
+					lResponse.put("contract_number",contractnum);
+				}
+			}
+			return lResponse;
+		}
+		
+		//GEMPRODSUP-831 ends
 }

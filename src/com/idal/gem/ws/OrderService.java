@@ -1584,4 +1584,77 @@ public String orderTransactionStatus(String pContractNumber) {
 	LoggerUtility.printDebugLog(LOGGER, "leaving orderTransactionStatus :: lResponse :: %s", lResponse);
 	return lResponse.toString();
 }
+
+		//GEMPRODSUP-831 starts
+		@POST
+		@Path("/gstData")
+		public String gstData(String pOrderDetails) throws JSONException {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in captureGST with value %s", pOrderDetails);
+			
+			JSONObject lJsonObject = new JSONObject(pOrderDetails);
+			String pContractNumber = lJsonObject.getString("contractNumber");
+			LoggerUtility.printDebugLog(LOGGER, "ContractNumber %s", pContractNumber);
+			double gstAmount =  lJsonObject.getDouble("gstValue");
+			LoggerUtility.printDebugLog(LOGGER, "gstAmount %s", gstAmount);
+			JSONObject lResponse = new JSONObject();
+			if (pContractNumber != null) {
+				try {
+					IOrderService lOrderService = new OrderServiceImpl();
+					lResponse = lOrderService.gstData(pContractNumber, gstAmount);
+					LoggerUtility.printDebugLog(LOGGER, "lResponse %s", lResponse);
+				} catch (Exception syex) {
+					LOGGER.fatal("SystemException in captureGST :: ", syex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService captureGST " + e.getMessage());
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving captureGST %s", lResponse);
+			return lResponse.toString();
+		}
+		
+		
+		@POST
+		@Path("/getGSTData")
+		public String getGSTData(String pOrderDetails) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getGSTData :: pOrderDetails :: %s", pOrderDetails);
+			JSONObject lResponse = new JSONObject();
+			if (pOrderDetails != null) {
+				try {
+					IOrderService lOrderService = new OrderServiceImpl();
+					JSONObject lJsonObject = new JSONObject(pOrderDetails);
+					String pContractNumber = lJsonObject.getString("contractNumber");
+					Order lOrder = null;
+					if (pContractNumber != null)
+						lResponse = lOrderService.getGSTData(pContractNumber);
+					 else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order id not found");
+					}
+				} catch (SystemException syex) {
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService getGSTData " + e.getMessage());
+					}
+					LOGGER.fatal("SystemException in OrderService getOrder :: ", syex);
+				} catch (Exception ex) {
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService getGSTData " + e.getMessage());
+					}
+					LOGGER.fatal("Exception in getGSTData :: ", ex);
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving getGSTData :: response :: ");
+			return lResponse.toString();
+		}
+		//GEMPRODSUP-831 ends
+
 }
