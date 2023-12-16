@@ -25,6 +25,8 @@ import com.idal.gem.entities.ServiceAggregateCycle;
 import com.idal.gem.entities.ServiceBillingCycle;
 import com.idal.gem.entities.ServiceLog;
 import com.idal.gem.exception.SystemException;
+import java.util.HashMap;
+import java.sql.SQLException;
 
 /**
  * 
@@ -141,5 +143,9 @@ public interface IOrderService {
 	public JSONObject getContractPreview(String pOrderNumber);
 	
 	public JSONObject updateAndRouteOrder(Order pOrder) throws SystemException, JSONException;
+	
+	public JSONObject gstData(String pContractNumber, double GSTvalue) throws SystemException, JSONException, SQLException;
+
+	public JSONObject getGSTData(String contractNumber) throws SystemException, JSONException, SQLException;
 
 }
