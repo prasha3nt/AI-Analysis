@@ -9650,6 +9650,7 @@ public class OrderServiceImpl implements IOrderService {
 		return lResponse;
 	}
 
+	//GEMPRODSUP-831 starts
 	@Override
 	public JSONObject gstData(String pContractNumber, double GSTvalue)
 			throws SystemException, JSONException, SQLException {
@@ -9664,6 +9665,7 @@ public class OrderServiceImpl implements IOrderService {
 			if (pOrder != null) {
 				String IOrderNumber = pOrder.getContract().getNumber();
 				BigDecimal IOrderValue = pOrder.getTotal().getValue();
+				String ICreatedBy = pOrder.getSeller().getArx_seller_id();
 				
 				if(IOrderNumber != null && Gstval != null){
 					
@@ -9674,13 +9676,14 @@ public class OrderServiceImpl implements IOrderService {
 					} else {
 						LoggerUtility.printDebugLog(LOGGER, "Contract number:: pContractNumber: %s found",IOrderNumber);
 						BigDecimal ICalculatedGstval = IOrderValue.multiply(new BigDecimal(0.2188));
-
 						if (Gstval.compareTo(ICalculatedGstval) == -1 || Gstval.compareTo(ICalculatedGstval) == 0) {
 							String linsertgstdata = QueryHelper.getQueryByName("insert_gst_details");
 							List lInputParamList = new ArrayList<>();
 							lInputParamList.add(pContractNumber);
 							lInputParamList.add(Gstval);
 							lInputParamList.add(IOrderValue);
+							lInputParamList.add(1);
+							lInputParamList.add(ICreatedBy);
 							
 							int lUpdateOrderItem = lmDataAccessObject.executeUpdate(linsertgstdata, lInputParamList);
 							
@@ -9708,7 +9711,6 @@ public class OrderServiceImpl implements IOrderService {
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 		}
-
 		return lResponse;
 	}
 	
@@ -9733,4 +9735,6 @@ public class OrderServiceImpl implements IOrderService {
 		}
 		return lResponse;
 	}
+	
+	//GEMPRODSUP-831 ends
 }

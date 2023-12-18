@@ -1273,12 +1273,12 @@
 	<!-- GEMPRODSUP-831 ends  -->
 	<query name="insert_gst_details">
 	<![CDATA[
-		INSERT INTO `gst_details`(`CONTRACT_NUMBER`,`GST_AMOUNT`,`totalValue`) VALUES (?,?,?);
+		INSERT INTO `gst_details_capturing`(`CONTRACT_NUMBER`,`GST_AMOUNT`,`totalValue`,`status_gst`,`created_by`) VALUES (?,?,?,?,?);
 	]]>
 	</query>
 	 <query name="select_gst_details">
 	<![CDATA[
-		SELECT CONTRACT_NUMBER, GST_AMOUNT, totalValue FROM gst_details WHERE CONTRACT_NUMBER = ?;
+		SELECT CONTRACT_NUMBER, GST_AMOUNT, totalValue FROM gst_details_capturing WHERE CONTRACT_NUMBER = ?;
 	]]>
 	</query>
 	<!-- GEMPRODSUP-831 ends  -->
