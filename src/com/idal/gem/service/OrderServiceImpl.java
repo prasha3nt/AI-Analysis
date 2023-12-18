@@ -8970,6 +8970,7 @@ public class OrderServiceImpl implements IOrderService {
 				if (pOrder != null) {
 					String IOrderNumber = pOrder.getContract().getNumber();
 					BigDecimal IOrderValue = pOrder.getTotal().getValue();
+					String ICreatedBy = pOrder.getSeller().getArx_seller_id();
 					
 					if(IOrderNumber != null && Gstval != null){
 						
@@ -8986,6 +8987,8 @@ public class OrderServiceImpl implements IOrderService {
 								lInputParamList.add(pContractNumber);
 								lInputParamList.add(Gstval);
 								lInputParamList.add(IOrderValue);
+								lInputParamList.add(1);
+								lInputParamList.add(ICreatedBy);
 								
 								int lUpdateOrderItem = lmDataAccessObject.executeUpdate(linsertgstdata, lInputParamList);
 								
