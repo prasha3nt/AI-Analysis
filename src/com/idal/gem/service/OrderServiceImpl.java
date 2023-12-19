@@ -9675,8 +9675,14 @@ public class OrderServiceImpl implements IOrderService {
 						LoggerUtility.printDebugLog(LOGGER, "lgstData: %s already found",lgstData);
 					} else {
 						LoggerUtility.printDebugLog(LOGGER, "Contract number:: pContractNumber: %s found",IOrderNumber);
-						BigDecimal ICalculatedGstval = IOrderValue.multiply(new BigDecimal(0.2188));
-						if (Gstval.compareTo(ICalculatedGstval) == -1 || Gstval.compareTo(ICalculatedGstval) == 0) {
+						BigDecimal ICalculatedGstmaxval = IOrderValue.multiply(new BigDecimal(0.2188));
+						BigDecimal ICalculatedGstminval = IOrderValue.multiply(new BigDecimal(0.0476));
+ 
+						if (Gstval.compareTo(BigDecimal.ZERO) == 0
+								|| (Gstval.compareTo(ICalculatedGstminval) == 1
+										&& Gstval.compareTo(ICalculatedGstmaxval) == -1)
+								|| Gstval.compareTo(ICalculatedGstmaxval) == 0
+								|| Gstval.compareTo(ICalculatedGstminval) == 0) {
 							String linsertgstdata = QueryHelper.getQueryByName("insert_gst_details");
 							List lInputParamList = new ArrayList<>();
 							lInputParamList.add(pContractNumber);
