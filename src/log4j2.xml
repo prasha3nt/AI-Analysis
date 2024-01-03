@@ -8,7 +8,7 @@
 		filePattern="${sys:gemws.logpath}/gemws-%d{MM-dd-yyyy-HH-mm-ss}.log"
 		ignoreExceptions="false">
 		<PatternLayout pattern="%d | %5p | [%t] | %c:%M(%L) | %m %n" />
-		<SizeBasedTriggeringPolicy size="10MB" />
+		<SizeBasedTriggeringPolicy size="200MB" />
 
 
 	</RollingFile>
