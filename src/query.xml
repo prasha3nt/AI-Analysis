@@ -1059,6 +1059,16 @@
 		select billing_cycle_id, url, input , action from service_invoice_notification  where billing_cycle_id = ? and `is_esign_done` = ? 
 	]]>
 	</query>
+	<query name="insert_partial_order_tracking">
+	<![CDATA[
+		insert into order_partial_closure_tracking (id,contract_number,url,input) values (?,?,?,?) 
+	]]>
+	</query>
+	<query name="update_partial_order_tracking">
+	<![CDATA[
+		update order_partial_closure_tracking set output = ?, status = ?  where id = ? and contract_number = ? 
+	]]>
+	</query>	
 	<!-- START changes for E-Invoice functionality - GEMFMT-2667 -->
 	<query name="select_duplicate_irn_einvoice">
 	<![CDATA[
