@@ -1656,5 +1656,64 @@ public String orderTransactionStatus(String pContractNumber) {
 			return lResponse.toString();
 		}
 		//GEMPRODSUP-831 ends
+		
+		//Nesl epbg
+		
+		@POST
+		@Path("/verifyNeslEpbg")
+		public String verifyNeslEpbg(String pOrderDetails) throws JSONException {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in verifyNeslEpbg with value %s", pOrderDetails);
+			
+			JSONObject lJsonObject = new JSONObject(pOrderDetails);
+			String bgRefNo = lJsonObject.getString("bgRefNo");
+			String pContractNumber = lJsonObject.getString("contractNumber");
+			JSONObject lResponse = new JSONObject();
+			if (bgRefNo != null) {
+				try {
+					EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
+					lResponse = epbgServiceImpl.verifyNeslEpbg(pContractNumber, bgRefNo);
+					LoggerUtility.printDebugLog(LOGGER, "lResponse %s", lResponse);
+				} catch (Exception syex) {
+					LOGGER.fatal("SystemException in verifyNeslEpbg :: ", syex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService verifyNeslEpbg " + e.getMessage());
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving verifyNeslEpbg %s", lResponse);
+			return lResponse.toString();
+		}
+		
+		@POST
+		@Path("/downloaduinepbg")
+		public String downloadUinEpbg(String pOrderDetails) throws JSONException {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in downloadUinEpbg with value %s", pOrderDetails);
+			
+			JSONObject lJsonObject = new JSONObject(pOrderDetails);
+			String pUinNumber = lJsonObject.getString("uinNo");
+			String pContractNumber = lJsonObject.getString("contractNumber");
+			JSONObject lResponse = new JSONObject();
+			if (pUinNumber != null) {
+				try {
+					IOrderService lOrderService = new OrderServiceImpl();
+					//lResponse = lOrderService.verifyNeslEpbg(pUinNumber, pContractNumber);
+					LoggerUtility.printDebugLog(LOGGER, "lResponse %s", lResponse);
+				} catch (Exception syex) {
+					LOGGER.fatal("SystemException in downloadUinEpbg :: ", syex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService downloadUinEpbg " + e.getMessage());
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving downloadUinEpbg %s", lResponse);
+			return lResponse.toString();
+		}
+		
 
 }
