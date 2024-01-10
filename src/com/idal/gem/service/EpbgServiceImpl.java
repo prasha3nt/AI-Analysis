@@ -4024,7 +4024,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			
 			
 			try {
-					String interfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
+					String interfaceName = ConfigReader.getProperty("NESL_MH_INTERFACE_NAME");
 					  
 					  JSONObject lMhNeslEpbgObject = new JSONObject();
 					  lMhNeslEpbgObject.put("InterfaceName", interfaceName);
