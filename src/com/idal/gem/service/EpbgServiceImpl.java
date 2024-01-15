@@ -1079,6 +1079,7 @@ public class EpbgServiceImpl implements IEpbgService {
 	public JSONObject bidEpbgIntimitation(String pContractNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in bidEpbgIntimitation with contract_number  :: %s",
 				pContractNumber);
+		System.out.printf("Entering in bidEpbgIntimitation with contract_number  :: %s", pContractNumber);
 		TransactionManager transactionManager = new TransactionManager();
 
 		OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
@@ -1149,12 +1150,15 @@ public class EpbgServiceImpl implements IEpbgService {
 							requestData.put("bid_number", bidNumber);
 
 							LoggerUtility.printDebugLog(LOGGER, "Request For Bid EPBG to bidplus system :: %s", requestData);
+							System.out.printf("Request For Bid EPBG to bidplus system :: %s", requestData);
+
 							String response = WebServiceUtil.getResponse(url, requestData.toString(),
 									WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON,
 									WorkflowConstants.REQUEST_TYPE_POST);
 
 							if (response != null) {
 								LoggerUtility.printDebugLog(LOGGER, "Request For Bid EPBG to bidplus response :: %s", response);
+								System.out.printf("Request For Bid EPBG to bidplus response :: %s", response);
 								JSONObject responseObject = new JSONObject(response);
 								if (responseObject != null) {
 									if (responseObject.has("response_status") && responseObject.get("response_status")
