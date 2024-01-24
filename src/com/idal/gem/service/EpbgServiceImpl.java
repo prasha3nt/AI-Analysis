@@ -1178,11 +1178,13 @@ public class EpbgServiceImpl implements IEpbgService {
 								sellerInfo = epdgDetails.getJSONObject("seller_regno");
 							}
 							
-							if(epdgDetails.getString("uin_no") != null)  {
-								uin_no = epdgDetails.getString("uin_no");
-								sellerInfo.put("mobile", mobile);
-								sellerInfo.put("email", email);
-								sellerInfo.put("bg_expire_date", bgExpireDate);
+							if(epdgDetails.has("uin_no"))  {
+								if(!epdgDetails.getString("uin_no").isEmpty() && epdgDetails.getString("uin_no") != null) {
+									uin_no = epdgDetails.getString("uin_no");
+									sellerInfo.put("mobile", mobile);
+									sellerInfo.put("email", email);
+									sellerInfo.put("bg_expire_date", bgExpireDate);									
+								}								
 							}
 
 							BigDecimal orderTotalAmount = lOrder.getTotal().getValue();
@@ -4034,7 +4036,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					  String responseMessage = null; 
 					  IUtlityWS iUtlityWS = new UtilityWsImpl(); 
 					  Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhNeslEpbgObject, responseCode, responseMessage);
-					  //LoggerUtility.printDebugLog(LOGGER, "NESL response from MH %s" , responseMap);
+					  LoggerUtility.printDebugLog(LOGGER, "NESL response from MH %s" , responseMap);
 					  JSONObject document_details = null; 
 					  JSONObject loan_details = null;
 					  JSONObject seller_details = null;
