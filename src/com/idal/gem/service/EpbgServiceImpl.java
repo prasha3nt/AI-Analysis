@@ -4029,8 +4029,11 @@ public class EpbgServiceImpl implements IEpbgService {
 					String interfaceName = ConfigReader.getProperty("NESL_MH_INTERFACE_NAME");
 					  
 					  JSONObject lMhNeslEpbgObject = new JSONObject();
-					  lMhNeslEpbgObject.put("InterfaceName", interfaceName);
-					  lMhNeslEpbgObject.put("bgRefNo", bgRefNo);
+					  lMhNeslEpbgObject.put("INTERFACENAME", interfaceName);
+					  lMhNeslEpbgObject.put("txn_id", "testing");
+					  lMhNeslEpbgObject.put("ebg_ref_no", bgRefNo);
+					  lMhNeslEpbgObject.put("retrieval_type", "lastrecord");
+					  lMhNeslEpbgObject.put("dde_sbmtr_txnid", "");
 					  
 					  String responseCode = WorkflowConstants.SUCCESS; 
 					  String responseMessage = null; 
