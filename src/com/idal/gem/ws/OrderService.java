@@ -955,8 +955,9 @@ public class OrderService {
 		try {
 			JSONObject inputObject = new JSONObject(input);
 			String contractNumber = inputObject.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
+			String uinNumber = inputObject.getString("uin_no");
 			EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
-			lRsponse = epbgServiceImpl.getIssuerBankdetails(contractNumber);
+			lRsponse = epbgServiceImpl.getIssuerBankdetails(contractNumber, uinNumber);
 		} catch (JSONException jsonException) {
 			LOGGER.fatal("Exception in input json which is comming from UI :: ", input);
 			try {

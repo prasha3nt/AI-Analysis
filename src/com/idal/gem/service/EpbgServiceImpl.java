@@ -1485,11 +1485,14 @@ public class EpbgServiceImpl implements IEpbgService {
 		return lResponse;
 	}
 
-	public JSONObject getIssuerBankdetails(String contractNumber) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getIssuerBankdetails with contract Number :: %s",
-				contractNumber);
+	public JSONObject getIssuerBankdetails(String contractNumber, String uinNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering captureGST:: pContractNumber: %s :: uinNumber:: %s",contractNumber, uinNumber);
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(contractNumber)) {
+			if(StringUtils.isNotBlank(uinNumber)) {
+				lResponse = getNeslEpbgIssuingBankDetails(contractNumber);
+			}
+			else {
 			String query = "select * from bt_issuer_bank where contract_number = ?";
 			List<String> queryParams = new ArrayList<>();
 			queryParams.add(contractNumber);
@@ -1532,6 +1535,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				} catch (JSONException jsonException) {
 
 				}
+			  }
 			}
 		}
 		return lResponse;
@@ -4054,7 +4058,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					  String bg_challan_no = "";
 					  String issue_bnk_doc_trnsctn_id = "";
 					  String issue_bnk_doc_trnsctn_date = "";
-					 
+					  
 					  if (null != responseMap) { 
 						  responseJson =  responseMap.containsKey(WorkflowConstants.RESPONSE) ? new JSONObject(
 								  		  responseMap.get(WorkflowConstants.RESPONSE).toString()) : responseJson; 
