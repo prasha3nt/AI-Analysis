@@ -1905,31 +1905,43 @@ public String orderTransactionStatus(String pContractNumber) {
 			return lResponse.toString();
 		}
 		
+		@GET
+		@Produces("application/pdf")
+		@Path("/neslepbgpdf/{contractNumber}")
+		public Response getNeslVerifiedEpbgPdf(@PathParam(WorkflowConstants.CONTRACT_NUMBER) String pContractNumber) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in neslepbgpdf : contractNumber : %s", pContractNumber);
+			try {
+				EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
+				return epbgServiceImpl.getNeslVerifiedEpbgPdf(pContractNumber);
+			} catch (Exception e) {
+				LOGGER.fatal("Exception in neslepbgpdf : ", e);
+				ResponseBuilder lResponse = Response.serverError();
+				return lResponse.build();
+			}
+		}
+		
 		@POST
-		@Path("/downloaduinepbg")
-		public String downloadUinEpbg(String pOrderDetails) throws JSONException {
-			LoggerUtility.printDebugLog(LOGGER, "Entering in downloadUinEpbg with value %s", pOrderDetails);
-			
-			JSONObject lJsonObject = new JSONObject(pOrderDetails);
-			String pUinNumber = lJsonObject.getString("uinNo");
-			String pContractNumber = lJsonObject.getString("contractNumber");
+		@Path("/getNeslEpbgIssuingBankDetails")
+		public String getNeslEpbgIssuingBankDetails(String pOrderDetails) throws JSONException {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getNeslEpbgIssuingBankDetails with value %s", pOrderDetails);
 			JSONObject lResponse = new JSONObject();
-			if (pUinNumber != null) {
+			JSONObject lJsonObject = new JSONObject(pOrderDetails);
+			String pContractNumber = lJsonObject.getString("contractNumber");
+			if (pContractNumber != null) {
 				try {
-					IOrderService lOrderService = new OrderServiceImpl();
-					//lResponse = lOrderService.verifyNeslEpbg(pUinNumber, pContractNumber);
-					LoggerUtility.printDebugLog(LOGGER, "lResponse %s", lResponse);
-				} catch (Exception syex) {
-					LOGGER.fatal("SystemException in downloadUinEpbg :: ", syex);
+					EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
+					lResponse = epbgServiceImpl.getNeslEpbgIssuingBankDetails(pContractNumber);
+				} catch (Exception ex) {
+					LOGGER.fatal("SystemException in getNeslEpbgIssuingBankDetails :: ", ex);
 					try {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 					} catch (JSONException e) {
-						LOGGER.fatal("JSONException in OrderService downloadUinEpbg " + e.getMessage());
+						LOGGER.fatal("JSONException in OrderService getNeslEpbgIssuingBankDetails " + e.getMessage());
 					}
 				}
 			}
-			LoggerUtility.printDebugLog(LOGGER, "leaving downloadUinEpbg %s", lResponse);
+			LoggerUtility.printDebugLog(LOGGER, "leaving getNeslEpbgIssuingBankDetails %s", lResponse);
 			return lResponse.toString();
 		}
 	}

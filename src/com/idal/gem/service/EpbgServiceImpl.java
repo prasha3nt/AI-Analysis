@@ -37,11 +37,13 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.google.gson.JsonObject;
 import com.idal.gem.constants.ErrorMessageConstants;
 import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.ChallanMaster;
+import com.idal.gem.entities.GSTDetails;
 import com.idal.gem.entities.LedgerMaster;
 import com.idal.gem.entities.LedgerRollup;
 import com.idal.gem.entities.Order;
@@ -4054,8 +4056,8 @@ public class EpbgServiceImpl implements IEpbgService {
 					  String issue_bnk_doc_trnsctn_date = "";
 					 
 					  if (null != responseMap) { 
-						  responseJson =  responseMap.containsKey(WorkflowConstants.RESPONSE) ? (JSONObject)
-								  		  responseMap.get(WorkflowConstants.RESPONSE) : responseJson; 
+						  responseJson =  responseMap.containsKey(WorkflowConstants.RESPONSE) ? new JSONObject(
+								  		  responseMap.get(WorkflowConstants.RESPONSE).toString()) : responseJson; 
 						  }
 						 
 					  
@@ -4067,7 +4069,7 @@ public class EpbgServiceImpl implements IEpbgService {
 								  bg_ref_no = loan_details.getString("loanno"); 
 								  bg_amount = loan_details.getString("snctnamt"); 
 								  bg_expire_date = loan_details.getString("expiry_date"); 
-								  bg_challan_no = loan_details.getString("contractrefno");
+								  bg_challan_no = loan_details.optString("contractrefno");
 							  }
 							  if(responseJson.has("documentdtls")) {
 								  document_details = responseJson.getJSONArray("documentdtls").getJSONObject(0);
@@ -4118,7 +4120,7 @@ public class EpbgServiceImpl implements IEpbgService {
 								  if (!lDir.exists()) 
 									  lDir.mkdirs(); 
 								  
-								  String fileName = "DOC_" + pContractNumber; 
+								  String fileName = "DOCPBG_NESL" + pContractNumber; 
 								  lFilePath.append(fileName);
 								  lFilePath.append(".pdf"); 
 								  lFileOutputStream = new FileOutputStream(lFilePath.toString());// need // to // confirm
@@ -4198,6 +4200,122 @@ public class EpbgServiceImpl implements IEpbgService {
 			}
 		}
 		
+		return lResponse;
+	}
+	
+	public Response getNeslVerifiedEpbgPdf(String lContractNumber) {
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("Entering in getNeslVerifiedEpbgPdf : contractNumber :: " + lContractNumber);
+
+		ResponseBuilder lResponse;
+		if (StringUtils.isNotBlank(lContractNumber)) {
+			try {
+				String pContractNumber=AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lContractNumber), 
+						ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				String epbgDocumentQuery = "select nesl_epbg_request_document_path from ot_seller_epbg_nesl_master where contract_number = ?";
+				List<String> epbgDocumentQueryParam = new ArrayList<>();
+				epbgDocumentQueryParam.add(pContractNumber);
+				List<HashMap<String, Object>> neslEpbgDocumentDataList = lmDataAccessObject.fetchValues(epbgDocumentQuery,
+						epbgDocumentQueryParam);
+				if (StringUtils.isNotEmpty(neslEpbgDocumentDataList)) {
+					HashMap<String, Object> epbgDocumentData = neslEpbgDocumentDataList.get(0);
+					String lNeslEpbgRequestDocPath = epbgDocumentData.get("nesl_epbg_request_document_path").toString();
+					if (StringUtils.isNotBlank(lNeslEpbgRequestDocPath)) {
+						File lPdfFile = new File(lNeslEpbgRequestDocPath);
+						boolean isFileExists = lPdfFile.exists();
+						if (isFileExists) {
+							lResponse = Response.ok((Object) lPdfFile);
+							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+							return lResponse.build();
+						}
+					}
+				} else {
+					IOrderService lIOrderService = new OrderServiceImpl();
+					Order lOrder = lIOrderService.getOrder(pContractNumber);
+					if (lOrder != null && !lOrder.getAmendment().getAmended_purchase_number().equalsIgnoreCase("-1")) {
+						pContractNumber = lOrder.getAmendment().getAmended_purchase_number();
+					}
+					List<String> lepbgDocumentQueryParam = new ArrayList<>();
+					lepbgDocumentQueryParam.add(pContractNumber);
+					List<HashMap<String, Object>> lNeslEpbgDocumentDataList = lmDataAccessObject
+							.fetchValues(epbgDocumentQuery, lepbgDocumentQueryParam);
+					if (StringUtils.isNotEmpty(lNeslEpbgDocumentDataList)) {
+						HashMap<String, Object> epbgDocumentData = lNeslEpbgDocumentDataList.get(0);
+						String lEpbgRequestDocPath = epbgDocumentData.get("nesl_epbg_request_document_path").toString();
+						if (StringUtils.isNotBlank(lEpbgRequestDocPath)) {
+							File lPdfFile = new File(lEpbgRequestDocPath);
+							boolean isFileExists = lPdfFile.exists();
+							if (isFileExists) {
+								lResponse = Response.ok((Object) lPdfFile);
+								lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+								return lResponse.build();
+							}
+						}
+					}
+				}
+			} catch (Exception e) {
+				LOGGER.fatal("Exception in getNeslVerifiedEpbgPdf :: ", e);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			}
+		}
+		lResponse = Response.status(404);
+		return lResponse.build();
+	}
+	
+	public JSONObject getNeslEpbgIssuingBankDetails(String contractNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getNeslEpbgIssuingBankDetails with contract Number :: %s",
+				contractNumber);
+		JSONObject lResponse = new JSONObject();
+		if (StringUtils.isNotBlank(contractNumber)) {
+			String query = "select * from ot_seller_epbg_nesl_master where contract_number = ?";
+			List<String> queryParams = new ArrayList<>();
+			queryParams.add(contractNumber);
+			try {
+				LMDataAccessObject accessObject = new LMDataAccessObject();
+				List<HashMap<String, Object>> result = accessObject.fetchValues(query, queryParams);
+				HashMap<String, Object> resultRow = null;
+				if (result != null && !result.isEmpty()) {
+					resultRow = result.get(0);
+				} else {
+					IOrderService lIOrderService = new OrderServiceImpl();
+					Order lOrder = lIOrderService.getOrder(contractNumber);
+					if (lOrder != null && !lOrder.getAmendment().getAmended_purchase_number().equalsIgnoreCase("-1")) {
+						contractNumber = lOrder.getAmendment().getAmended_purchase_number();
+						List<String> lQueryParams = new ArrayList<>();
+						lQueryParams.add(contractNumber);
+						List<HashMap<String, Object>> lResult = accessObject.fetchValues(query, lQueryParams);
+						resultRow = lResult.get(0);
+					}
+				}
+				JSONObject neslIssuerBankData = new JSONObject();
+				JSONObject issuerBankInfo = new JSONObject();
+				neslIssuerBankData.put(WorkflowConstants.DB_CONTRACT_NUMBER, resultRow.get(WorkflowConstants.DB_CONTRACT_NUMBER).toString());
+				issuerBankInfo = new JSONObject( resultRow.get("issuing_bank_details").toString());
+				neslIssuerBankData.put("issuing_bank_name", issuerBankInfo.get("name"));
+				neslIssuerBankData.put("issuer_bank_email", issuerBankInfo.get("emlid").toString());
+				neslIssuerBankData.put("issuer_bank_contractNo", issuerBankInfo.get("cntctno").toString());
+				neslIssuerBankData.put("issuer_bank_address", issuerBankInfo.get("reg_addr").toString());
+				neslIssuerBankData.put("bg_ref_no", resultRow.get("bg_ref_no").toString());
+				neslIssuerBankData.put("bg_expire_date", resultRow.get("bg_expire_date").toString());
+				neslIssuerBankData.put("issuing_bnk_doc_trnsctn_id", resultRow.get("issuing_bnk_doc_trnsctn_id").toString());
+				neslIssuerBankData.put("issuing_bnk_doc_trnsctn_date", resultRow.get("issuing_bnk_doc_trnsctn_date").toString());
+				neslIssuerBankData.put("bg_amount", resultRow.get("bg_amount").toString());
+
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Get data successfully ");
+				lResponse.put(LiteralConstants.DATA, neslIssuerBankData);
+			} catch (Exception exception) {
+				LOGGER.fatal("Invalid input, invalid contract number from issuer bank contract number");
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input data || Contract Number");
+				} catch (JSONException jsonException) {
+
+				}
+			}
+		}
 		return lResponse;
 	}
 	// Nesl ends
