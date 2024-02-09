@@ -1286,8 +1286,8 @@
 	<!-- Nesl starts  -->
 	<query name="insert_nesl_epbg">
 	<![CDATA[
-		INSERT INTO ot_seller_epbg_nesl_master (contract_number, request_data, response_data, buyer_details, seller_details, issuing_bank_details, bg_ref_no, bg_amount, bg_expire_date,
-		bg_challan_no, issuing_bnk_doc_trnsctn_id, issuing_bnk_doc_trnsctn_date, nesl_epbg_request_document_path) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?);
+		INSERT INTO ot_seller_nesl_epbg_details (contract_number, request_data, response_data, buyer_details, seller_details, issuing_bank_details, bg_ref_no, bg_amount, bg_expire_date,
+		bg_challan_no, issuing_bnk_doc_trnsctn_id, issuing_bnk_doc_trnsctn_date, nesl_epbg_request_document_path,created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?);
 	]]>
 	</query>
 	<!-- Nesl ends  -->

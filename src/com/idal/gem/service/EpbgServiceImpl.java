@@ -8,9 +8,11 @@
  */
 package com.idal.gem.service;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.FileReader;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -1486,7 +1488,7 @@ public class EpbgServiceImpl implements IEpbgService {
 	}
 
 	public JSONObject getIssuerBankdetails(String contractNumber, String uinNumber) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering captureGST:: pContractNumber: %s :: uinNumber:: %s",contractNumber, uinNumber);
+		LoggerUtility.printDebugLog(LOGGER, "Entering getIssuerBankdetails:: pContractNumber: %s :: uinNumber:: %s",contractNumber, uinNumber);
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(contractNumber)) {
 			if(StringUtils.isNotBlank(uinNumber)) {
@@ -4030,8 +4032,13 @@ public class EpbgServiceImpl implements IEpbgService {
 		
 		if (StringUtils.isNotBlank(pContractNumber) && StringUtils.isNotBlank(bgRefNo)) {
 			
-			
 			try {
+					OrderServiceImpl orderServiceImple = new OrderServiceImpl();
+					Order lDbOrder = orderServiceImple.getOrder(pContractNumber);
+					String ICreatedBy = "";
+					if(lDbOrder!=null) {
+						ICreatedBy = lDbOrder.getSeller().getArx_seller_id();
+					}
 					String interfaceName = ConfigReader.getProperty("NESL_MH_INTERFACE_NAME");
 					  
 					  JSONObject lMhNeslEpbgObject = new JSONObject();
@@ -4058,7 +4065,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					  String bg_challan_no = "";
 					  String issue_bnk_doc_trnsctn_id = "";
 					  String issue_bnk_doc_trnsctn_date = "";
-					  
+					 
 					  if (null != responseMap) { 
 						  responseJson =  responseMap.containsKey(WorkflowConstants.RESPONSE) ? new JSONObject(
 								  		  responseMap.get(WorkflowConstants.RESPONSE).toString()) : responseJson; 
@@ -4149,6 +4156,7 @@ public class EpbgServiceImpl implements IEpbgService {
 									queryParams.add(issue_bnk_doc_trnsctn_id);
 									queryParams.add(issue_bnk_doc_trnsctn_date);
 									queryParams.add(lFilePath.toString());
+									queryParams.add(ICreatedBy);
 
 									int rowInserted = accessObject
 											.executeUpdate(queryInsertBidEpbgTransaction, queryParams);
@@ -4217,7 +4225,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				String pContractNumber=AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(lContractNumber), 
 						ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				String epbgDocumentQuery = "select nesl_epbg_request_document_path from ot_seller_epbg_nesl_master where contract_number = ?";
+				String epbgDocumentQuery = "select nesl_epbg_request_document_path from ot_seller_nesl_epbg_details where contract_number = ?";
 				List<String> epbgDocumentQueryParam = new ArrayList<>();
 				epbgDocumentQueryParam.add(pContractNumber);
 				List<HashMap<String, Object>> neslEpbgDocumentDataList = lmDataAccessObject.fetchValues(epbgDocumentQuery,
@@ -4273,7 +4281,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				contractNumber);
 		JSONObject lResponse = new JSONObject();
 		if (StringUtils.isNotBlank(contractNumber)) {
-			String query = "select * from ot_seller_epbg_nesl_master where contract_number = ?";
+			String query = "select contract_number,issuing_bank_details,bg_ref_no,bg_expire_date,issuing_bnk_doc_trnsctn_id,issuing_bnk_doc_trnsctn_date,bg_amount from ot_seller_nesl_epbg_details where contract_number = ?";
 			List<String> queryParams = new ArrayList<>();
 			queryParams.add(contractNumber);
 			try {
