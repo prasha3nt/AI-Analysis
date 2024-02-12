@@ -1204,6 +1204,7 @@ public class EpbgServiceImpl implements IEpbgService {
 							requestData.put("bid_number", bidNumber);
 							if(!uin_no.isEmpty() && uin_no != null) {
 								requestData.put("uin_no", uin_no);
+								requestData.put("bg_ref_no", lContractNumber);
 							}
 
 							LoggerUtility.printDebugLog(LOGGER, "Request For Bid EPBG to bidplus system :: %s", requestData);
