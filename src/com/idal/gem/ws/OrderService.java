@@ -955,8 +955,9 @@ public class OrderService {
 		try {
 			JSONObject inputObject = new JSONObject(input);
 			String contractNumber = inputObject.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
+			String uinNumber = inputObject.getString("uin_no");
 			EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
-			lRsponse = epbgServiceImpl.getIssuerBankdetails(contractNumber);
+			lRsponse = epbgServiceImpl.getIssuerBankdetails(contractNumber, uinNumber);
 		} catch (JSONException jsonException) {
 			LOGGER.fatal("Exception in input json which is comming from UI :: ", input);
 			try {
@@ -1872,6 +1873,76 @@ public String orderTransactionStatus(String pContractNumber) {
 				}
 			}
 			LoggerUtility.printDebugLog(LOGGER, "leaving getGSTData :: response :: ");
+			return lResponse.toString();
+		}
+		
+		//Nesl epbg
+		
+		@POST
+		@Path("/verifyNeslEpbg")
+		public String verifyNeslEpbg(String pOrderDetails) throws JSONException {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in verifyNeslEpbg with value %s", pOrderDetails);
+			
+			JSONObject lJsonObject = new JSONObject(pOrderDetails);
+			String bgRefNo = lJsonObject.getString("bgRefNo");
+			String pContractNumber = lJsonObject.getString("contractNumber");
+			JSONObject lResponse = new JSONObject();
+			if (bgRefNo != null) {
+				try {
+					EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
+					lResponse = epbgServiceImpl.verifyNeslEpbg(pContractNumber, bgRefNo);
+					LoggerUtility.printDebugLog(LOGGER, "lResponse %s", lResponse);
+				} catch (Exception syex) {
+					LOGGER.fatal("SystemException in verifyNeslEpbg :: ", syex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService verifyNeslEpbg " + e.getMessage());
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving verifyNeslEpbg %s", lResponse);
+			return lResponse.toString();
+		}
+		
+		@GET
+		@Produces("application/pdf")
+		@Path("/neslepbgpdf/{contractNumber}")
+		public Response getNeslVerifiedEpbgPdf(@PathParam(WorkflowConstants.CONTRACT_NUMBER) String pContractNumber) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in neslepbgpdf : contractNumber : %s", pContractNumber);
+			try {
+				EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
+				return epbgServiceImpl.getNeslVerifiedEpbgPdf(pContractNumber);
+			} catch (Exception e) {
+				LOGGER.fatal("Exception in neslepbgpdf : ", e);
+				ResponseBuilder lResponse = Response.serverError();
+				return lResponse.build();
+			}
+		}
+		
+		@POST
+		@Path("/getNeslEpbgIssuingBankDetails")
+		public String getNeslEpbgIssuingBankDetails(String pOrderDetails) throws JSONException {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getNeslEpbgIssuingBankDetails with value %s", pOrderDetails);
+			JSONObject lResponse = new JSONObject();
+			JSONObject lJsonObject = new JSONObject(pOrderDetails);
+			String pContractNumber = lJsonObject.getString("contractNumber");
+			if (pContractNumber != null) {
+				try {
+					EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
+					lResponse = epbgServiceImpl.getNeslEpbgIssuingBankDetails(pContractNumber);
+				} catch (Exception ex) {
+					LOGGER.fatal("SystemException in getNeslEpbgIssuingBankDetails :: ", ex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService getNeslEpbgIssuingBankDetails " + e.getMessage());
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving getNeslEpbgIssuingBankDetails %s", lResponse);
 			return lResponse.toString();
 		}
 	}
