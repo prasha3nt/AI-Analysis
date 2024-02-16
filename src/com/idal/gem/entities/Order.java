@@ -125,6 +125,9 @@ public class Order extends WFEntity {
 	private boolean isTransactionChargesPaid = false;
 
 	private String ContractCreatedForAmcEinvoice;
+	
+	//Sahay
+	private JsonElement payment_authority_details;
 
 	@SerializedName("delivery_instructions")
 	private String deliveryInstructions;
@@ -792,6 +795,18 @@ public class Order extends WFEntity {
 	}
 	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 	
+	// sahay changes
+	
+	public JsonElement getPayment_authority_details() {
+		return payment_authority_details;
+	}
+
+	public void setPayment_authority_details(JsonElement payment_authority_details) {
+		this.payment_authority_details = payment_authority_details;
+	}
+	
+	
+	
 	public static String getCommaSepString(List<String> list) {
 		StringBuffer str = new StringBuffer("");
 		if (list != null) {
@@ -915,7 +930,8 @@ public class Order extends WFEntity {
 				+ cancellationAcceptanceDate + ", deliveryInstructions=" + deliveryInstructions
 				+ ", isPartialOrderEligible=" + isPartialOrderEligible + ", isNewEinvoice=" + isNewEinvoice
 				+ ", isEinvoiceGenerated=" + isEinvoiceGenerated + ", ContractCreatedForAmcEinvoice="
-				+ ContractCreatedForAmcEinvoice + ", isTransactionChargesPaid=" + isTransactionChargesPaid +"]";
+				+ ContractCreatedForAmcEinvoice + ", isTransactionChargesPaid=" + isTransactionChargesPaid 
+				+ ", payment_authority_details=" + payment_authority_details +"]";
 	}
 
 }

@@ -279,6 +279,7 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderParamList.add(pOrder.getInstructions() != null ? pOrder.getInstructions().toString() : "");
 			lOrderParamList.add(pOrder.getTotal().getValue());
 			lOrderParamList.add(pOrder.getTotal().getCurrency());
+			
 			if (pOrder.getFreightChargesLimit() != null) {
 				lOrderParamList.add(
 						pOrder.getFreightChargesLimit().getValue() != null ? pOrder.getFreightChargesLimit().getValue()
@@ -443,6 +444,10 @@ public class OrderServiceImpl implements IOrderService {
 			//GEMFMT-2627 ends
 			lOrderParamList.add(lAdditionalDetails.toString());
 			//aditional Details related to spliting		
+			//Sahay 
+			lOrderParamList.add(pOrder.getPayment_authority_details().toString());
+			// Add version at order level
+			
 			lOrderParamList.add("{}");
 			lOrderParamList.add("");
 
@@ -2022,6 +2027,12 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					lOrder.setAllowSlotInvoicing(lDeliverySlotDetails.size() > 0);
 
+					//sahay
+					if(StringUtils.isNotBlank(lResultSet.getString("payment_authority_details"))) {
+						lOrder.setPayment_authority_details(new JsonParser().parse(lResultSet.getString("payment_authority_details")));
+						
+					}
+					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
 					lSeller.setName(lResultSet.getString("seller_name"));
@@ -3199,6 +3210,15 @@ public class OrderServiceImpl implements IOrderService {
 							lOrder.setNewEinvoice(true);
 						}
 					}
+					
+					//sahay
+					if(StringUtils.isNotBlank(lResultSet.getString("payment_authority_details"))) {
+						lOrder.setPayment_authority_details(new JsonParser().parse(lResultSet.getString("payment_authority_details")));
+						
+					}
+					
+					
+					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
 					lSeller.setName(lResultSet.getString("seller_name"));

@@ -830,6 +830,10 @@ public class LiteralConstants {
     public static final String DEFAULT_GSTIN = "default_gstin";
     public static final String IS_GSTIN_VERIFIED = "is_gstin_verified";
     public static final String TAN_NUM = "tanNumber";
+    
+    //sahay changes
+	public static final String Payment_authority_details = "payment_authority_details";
+
     /* END changes for E-Invoice functionality - GEMFMT-2667 */
 	private LiteralConstants() {
 
