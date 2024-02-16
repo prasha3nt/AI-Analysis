@@ -4164,7 +4164,24 @@ public class EpbgServiceImpl implements IEpbgService {
 
 									if (rowInserted == 1) {
 										
+										String status = WorkflowConstants.BID_EPBG_VERIFIED_STATUS;
+										String queryToUpdateStatus = "update bid_epbg_transaction set epbg_transaction_status = ?, "
+												+ "epbg_transaction_message = ? where contract_number = ?";
+										List<String> queryParamsUpdateStatus = new ArrayList<>();
+										queryParamsUpdateStatus.add(status);
+										queryParamsUpdateStatus.add("Verified From NeSL");
+										queryParamsUpdateStatus.add(pContractNumber);
+										LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+										lmDataAccessObject.executeUpdate(queryToUpdateStatus, queryParamsUpdateStatus);
+										
+										Order lOrder = orderServiceImple.getOrder(pContractNumber);
+										lOrder.setIsBidEpbgEnable(status);
+										orderServiceImple.updateOrder(lOrder);
 										transactionManager.commit();
+										if (LOGGER.isDebugEnabled())
+											LOGGER.debug("Contract Number :- " + lOrder.getContract().getNumber()
+													+ ", Old Bid ePBG Status = " + lOrder.getIsBidEpbgEnable()
+													+ ", New Status :- " + status);
 										
 										String queryUpdateEpbgDetails = "update `order` set is_bidEpbg_issuer_Detail_filled = ? where contract_number = ?";
 										List updateQueryParams = new ArrayList<>();
