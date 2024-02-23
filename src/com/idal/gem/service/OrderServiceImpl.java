@@ -5926,16 +5926,16 @@ public class OrderServiceImpl implements IOrderService {
 			if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) {
 				JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
 				
-				/* START changes for GEMOMSUP-6607 */
-				if (lTenderDetails.has("start_date") && null != lTenderDetails.get("start_date") 
-						&& StringUtils.isNotBlank(lTenderDetails.getString("start_date"))) {
-					LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("start_date"))
+				/* START changes for GEMOMSUP-6607 */ /* START changes for GEMPRODSUP-6171 */
+				if (lTenderDetails.has("tech_open_date") && null != lTenderDetails.get("tech_open_date") 
+						&& StringUtils.isNotBlank(lTenderDetails.getString("tech_open_date"))) {
+					LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("tech_open_date"))
 							.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 					lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lPublishDate));
 				} else {
 					lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
 				}
-				/* END changes for GEMOMSUP-6607 */
+				/* END changes for GEMOMSUP-6607 *//* END changes for GEMPRODSUP-6171 */
 			} else {
 				lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
 			}
@@ -6112,16 +6112,16 @@ public class OrderServiceImpl implements IOrderService {
 		return lPercentage;
 	}
 
-	private String getFYForTcRule(LocalDate pDateToBeCompared) {
+	private String getFYForTcRule(LocalDate pDateToBeCompared) /* tech_open_date*/ {
 		LocalDate lNewTransactionChargeRuleCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("NEW_TRANSACTION_CHARGE_CUTOFF"))
 				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 		LocalDate lRevenuePloicyV4CutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("REVENUE_POLICY_V1.4_CUTOFF"))
 				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 		String lFinancialYear = "2020-2021";
-		if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lRevenuePloicyV4CutOffDate)
+		if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lRevenuePloicyV4CutOffDate) /*2023-07-28*/
 				|| pDateToBeCompared.equals(lRevenuePloicyV4CutOffDate))) {
 			lFinancialYear = "2023-2024";
-		} else if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lNewTransactionChargeRuleCutOffDate)
+		} else if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lNewTransactionChargeRuleCutOffDate) /*2022-04-01*/
 				|| pDateToBeCompared.equals(lNewTransactionChargeRuleCutOffDate))) {
 			lFinancialYear = "2022-2023";
 		} 
