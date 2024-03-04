@@ -221,9 +221,11 @@ public class OemService {
 	@Path("/getOemFyTdsdetails")
 	public String getOemFyTdsdetails(String pRequestData) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemFyTdsdetails with value %s", pRequestData);
+		System.out.printf("Entering in getOemFyTdsdetails with value %s", pRequestData);
 		IOemService lIOemService = new OemServiceImpl();
 		JSONObject lResponse = lIOemService.getOemFyTdsDetails(pRequestData);
 		LoggerUtility.printDebugLog(LOGGER, "leaving getOemUploadTdsdetails with resposen: %s", lResponse);
+		System.out.printf("leaving getOemUploadTdsdetails with resposen: %s", lResponse);
 		return lResponse.toString();
 	}
 
