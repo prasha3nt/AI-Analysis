@@ -68,6 +68,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lIsTcApplicable = lResultRow.get("is_tc_applicable").toString().equalsIgnoreCase("Y") ? "Y" : "N";
 				String lIsAmcApplicable = lResultRow.get("is_amc_applicable").toString().equalsIgnoreCase("Y") ? "Y" : "N";
 				String lStrTcDetails = lResultRow.get("tc_details").toString();
+				String lTransactionDate = "";
 				String lGemReceiptNumber = lResultRow.get("INVOICE_NUMBER").toString();
 				String lStrSellerAddress = lResultRow.get("SELLER_ADDRESS").toString();
 				String lIsTdsApplicable = lResultRow.get("is_tds_applicable") != null
