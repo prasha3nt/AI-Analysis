@@ -94,6 +94,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 					 lAckDate = lResultRow.get("ACK_DATE").toString();
 					 lTransactionDate = lResultRow.get("ACK_DATE").toString();
 				 } else {
+					 Date lCurrentDate = new Date();
 					 lTransactionDate = StringUtils.getDateAsString(lCurrentDate, "dd-MM-yyyy");
 				 }
 				 if(lResultRow.get("SIGNED_QR_CODE") !=null) {
