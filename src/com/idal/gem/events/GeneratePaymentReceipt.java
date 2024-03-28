@@ -68,7 +68,6 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lIsTcApplicable = lResultRow.get("is_tc_applicable").toString().equalsIgnoreCase("Y") ? "Y" : "N";
 				String lIsAmcApplicable = lResultRow.get("is_amc_applicable").toString().equalsIgnoreCase("Y") ? "Y" : "N";
 				String lStrTcDetails = lResultRow.get("tc_details").toString();
-				String lTransactionDate = lResultRow.get("TRANSACTION_DATE").toString();
 				String lGemReceiptNumber = lResultRow.get("INVOICE_NUMBER").toString();
 				String lStrSellerAddress = lResultRow.get("SELLER_ADDRESS").toString();
 				String lIsTdsApplicable = lResultRow.get("is_tds_applicable") != null
@@ -87,10 +86,15 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				  lIrnNumber = lResultRow.get("IRN_NO").toString();
 				  lIsEinvoiceApplicable = "Y";
 				 }
+				 
 				 if(lResultRow.get("ACK_NO") !=null)
 					 lAckNumber = lResultRow.get("ACK_NO").toString();
-				 if(lResultRow.get("ACK_DATE") !=null)
+				 if(lResultRow.get("ACK_DATE") !=null) {
 					 lAckDate = lResultRow.get("ACK_DATE").toString();
+					 lTransactionDate = lResultRow.get("ACK_DATE").toString();
+				 } else {
+					 lTransactionDate = StringUtils.getDateAsString(lCurrentDate, "dd-MM-yyyy");
+				 }
 				 if(lResultRow.get("SIGNED_QR_CODE") !=null) {
 					 lQrCode = lResultRow.get("SIGNED_QR_CODE").toString();
 					 String lQRCodeFilePathString = null;
