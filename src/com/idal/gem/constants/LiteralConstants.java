@@ -827,6 +827,15 @@ public class LiteralConstants {
     public static final String PAYMENT_STATUS_FAILURE_RETRY_LIMIT = "PAYMENT_STATUS_FAILURE_RETRY_LIMIT";
     public static final String SHIPMENT_NOTIFICATION_INPROGRESS_RETRY_LIMIT = "SHIPMENT_NOTIFICATION_INPROGRESS_RETRY_LIMIT";
     /* END changes for E-Invoice functionality - GEMFMT-2667 */
+    
+    /* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+    public static final String IS_GSTIN_VERIFIED = "is_gstin_verified";
+    public static final String TAN_NUM = "tanNumber";
+    public static final String EINVOICE_TEMPLATE_PATH = "EINVOICE_TEMPLATE_PATH";
+    public static final String NAS_EINVOICE_STORAGE_PATH = "NAS_EINVOICE_STORAGE_PATH";
+    public static final String DEFAULT_GSTIN = "default_gstin";
+    /* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+    
 	private LiteralConstants() {
 
 	}

@@ -57,6 +57,7 @@ import com.google.gson.JsonSerializer;
 import com.google.gson.reflect.TypeToken;
 import com.idal.gem.constants.DatePatternConstants;
 import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.Amendment;
@@ -1965,6 +1966,8 @@ public class OrderServiceImpl implements IOrderService {
 							lOrder.setOtherDetails(lOtherDetails);
 						}
 						/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+						if(lOrderAdditionalDetails.has("isEinvoiceGenerated"))
+							lOrder.setEinvoiceGenerated(lOrderAdditionalDetails.optBoolean("isEinvoiceGenerated", false));
 					}
 					//spliting changes start
 					lOrder.setAllowSlotInvoicing(lDeliverySlotDetails.size() > 0);
@@ -5624,13 +5627,22 @@ public class OrderServiceImpl implements IOrderService {
 			lTotalInCurrentFy = lTotalInCurrentFy.add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(),
 					lFinancialYear);
+			//Start changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 
 			if (!isSellerPaidAmc) {
-				Map<String, Object> lResult = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);
-				 boolean isSellerAmcPending = (boolean) lResult.get("result");
-				if (isSellerAmcPending) {
-					String lMessage = "You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with Order no %s"
+				Map<String, Object> lResult ;
+				String lMessage = null;
+				if(lOrder.isNewEinvoice()) {
+					lResult = lIRevenueService.isEinvoiceCreatedForAmc(lOrder.getSeller().getPanNumber(), lFinancialYear, pContractNumber);
+					lMessage = "You cannot initiate AMC payment for this order since you have already created Einvoice for AMC payment for this Financial Year with Order no %s"
+							+ "  Please complete the payment for the order.";
+				} else {
+					lResult = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);
+					lMessage = "You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with Order no %s"
 							+ "  Please wait for the Payment confirmation from the bank. In case you have not completed the previous AMC payment initiated via NEFT/ RTGS,"
 							+ " please cancel the Payment Transaction for that Order";
+				}
+				 boolean isSellerAmcPending = (boolean) lResult.get("result");
+				if (isSellerAmcPending) {
 					if(lResult.get(LiteralConstants.CONTRACT_NUMBER) != null) {
 						lMessage = String.format(lMessage, lResult.get(LiteralConstants.CONTRACT_NUMBER).toString());
 					} else if(lResult.get(LiteralConstants.CHALLAN_NUMBER) != null) {
@@ -5992,10 +6004,33 @@ public class OrderServiceImpl implements IOrderService {
 			} else if (!JSONUtility.isSuccessResponse(lResponse)) {
 				throw new SystemException("1224", "Error while updating order payment status");
 			}
-			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful"))){
+			
+			/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897
+			   Added && !pOrder.isNewEinvoice()  */
+			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful") && !pOrder.isNewEinvoice())){
 				IRevenueService lIRevenueService =  new RevenueServiceImpl();
 				lIRevenueService.insertTransactionEinvoiceData(pOrder,lmDataAccessObject);
 			}
+			
+			/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+			if(pOrder.isNewEinvoice()) {
+				String lQueryToUpdate = QueryHelper.getQueryByName("update_einvoice_reference_paymentid");
+				List<Object> updateQueryParams = new ArrayList<>();
+				updateQueryParams.add(pOrder.getPaymentId());
+				updateQueryParams.add(pOrder.getNumber());
+				
+				int lQueryStatus = lmDataAccessObject.executeUpdate(lQueryToUpdate, updateQueryParams);
+				if (lQueryStatus != 1)
+					throw new SystemException("1000", "Unable to update einvoice refernce paymentid");
+				if (JSONUtility.isSuccessResponse(lResponse)
+						&& pOrder.getWfAction().equals(WfActionConstants.paymentSuccessful)) {
+					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+					lOrderServiceHelper.updateOrderAdditionalDetails(pOrder, "isTransactionChargesPaid", true);
+					GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
+					generatePaymentReceipt.execute(pOrder);
+				}
+			}
+			/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 		} catch (Exception e) {
 			LOGGER.fatal("Error while updating order payment status", e);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -6016,7 +6051,28 @@ public class OrderServiceImpl implements IOrderService {
 			Order lOrder = this.getOrder(pContractNumber);
 			String lState = pAddress.optString("state", "");
 			boolean isTdsApplicable = StringUtils.isNotBlank(pTanNumber);
-			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState, isTdsApplicable);
+			
+			//GEMPRODSUP-11897-AutoEinvoice-revenue-policy starts
+			String lInvoiceNumber = null;
+			String lGemRecieptNumber = null;
+			JSONObject lTransactionChargeDetails = null;
+			if (lOrder.isNewEinvoice() && lOrder.isEinvoiceGenerated()) {
+				String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<String> lQueryParam = new ArrayList<>();
+				lQueryParam.add(lOrder.getNumber());
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+				if (StringUtils.isNotEmpty(lDataList)) {
+					lTransactionChargeDetails = new JSONObject(lDataList.get(0).get("TRANSACTION_DETAILS").toString());
+					lInvoiceNumber = lDataList.get(0).get("INVOICE_NUMBER").toString();
+				}
+				String[] lInvoiceNumberArray = lInvoiceNumber.split("-");
+				lGemRecieptNumber = "GEMR-" + lInvoiceNumberArray[1] + "-" + lInvoiceNumberArray[2];
+			}else {
+				lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState, isTdsApplicable);
+			}
+			//GEMPRODSUP-11897-AutoEinvoice-revenue-policy END
+			
 			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
 					lTransactionChargeDetails.get("net_payable_amount").toString());
 			Date dateRequest = new Date();
@@ -6170,6 +6226,16 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderPaymentTransactionParamList.add(lSellerTdsLedgerMaster.getTdsAmount());
 			lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(dateRequest));
 			lOrderPaymentTransactionParamList.add(pTanNumber);
+			
+			//GEMPRODSUP-11897-AutoEinvoice-revenue-policy Start
+			 if (lOrder.isEinvoiceGenerated()) {
+				 lOrderPaymentTransactionParamList.add(lGemRecieptNumber);
+			 }else {
+				 lOrderPaymentTransactionParamList.add(WorkflowConstants.EMPTY_STRING);
+			 }
+			
+			// GEMPRODSUP-11897-AutoEinvoice-revenue-policy End
+
 
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction,
 					lOrderPaymentTransactionParamList);
@@ -6246,7 +6312,9 @@ public class OrderServiceImpl implements IOrderService {
 				String lPaymentGatewayName = "";
 				String lOrderId = "";
 				String lResponseAuthenticationToken = "";
-				String lGemReceiptNumber = "";
+				/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+				//String lGemReceiptNumber = "";
+				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 				if (lJsonResponseData.has("trans_date")) {
 					try {
 						lStrTransactionDate = lJsonResponseData.getString("trans_date");
@@ -6297,23 +6365,27 @@ public class OrderServiceImpl implements IOrderService {
 				mailDetails.put("gem_reference_number", lBillNumber);
 				mailDetails.put("payment_date", lStrTransactionDate);
 				mailDetails.put("amount_in_inr", lAmountPaid);
+				
+				/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+			//	if (lPaymentStatus.equalsIgnoreCase("Success")) {
+			//		int lReceiptNumber = getOrderPaymentReceiptNumber();
+			//		Calendar now = Calendar.getInstance();
+			//		int year = now.get(Calendar.YEAR);
+			//		String yearInString = String.valueOf(year);
+			//		lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+			//	}
+				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 
-				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-					int lReceiptNumber = getOrderPaymentReceiptNumber();
-					Calendar now = Calendar.getInstance();
-					int year = now.get(Calendar.YEAR);
-					String yearInString = String.valueOf(year);
-					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
-				}
-
-				String lStrInsertPaymentTransaction = "update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ? , invoice_number = ? where payment_id = ?";
+				String lStrInsertPaymentTransaction = "update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ?  where payment_id = ?";
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 				lOrderPaymentTransactionParamList.add(lBankReferenceId);
 				lOrderPaymentTransactionParamList.add(lPaymentGatewayName);
 				lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateTransactionDate));
 				lOrderPaymentTransactionParamList.add(lJsonResponseData.toString());
 				lOrderPaymentTransactionParamList.add(lPaymentStatus);
-				lOrderPaymentTransactionParamList.add(lGemReceiptNumber);
+				/* START changes for AutoEinvoice-revenue-policy - GEMPRODSUP-11897 */
+				//lOrderPaymentTransactionParamList.add(lGemReceiptNumber);
+				/* END changes for AutoEinvoice-revenue-policy - GEMPRODSUP-11897 */
 				lOrderPaymentTransactionParamList.add(lBillNumber);
 
 				int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction,
@@ -8188,14 +8260,14 @@ public class OrderServiceImpl implements IOrderService {
 							+ lQueryPaymentTransaction
 							+ ") A INNER JOIN seller B ON A.contract_number = B.contract_number INNER JOIN `order` C ON A.contract_number = C.contract_number "
 							+ "LEFT JOIN `ot_seller_tds_ledger_master` D ON A.payment_id =  D.`payment_id`"
-							+ "LEFT JOIN transaction_einvoice E ON A.payment_id = E.payment_id";
+							+ "LEFT JOIN transaction_einvoice E ON (A.payment_id = E.PAYMENT_ID OR A.payment_id = E.REFERNCE_PAYMENT_ID)";
 				} else {
 					lStrQueryPaymentData = "SELECT A.*,  E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  B.organization_id,  B.organization_name,  B.seller_GSTIN,  B.seller_state,  C.totalValue,  D.tds_amount,  D.tds_certificate_document_path "
 							+ "from ( " +lQueryPaymentTransaction + " limit " + start + "," + noOfRec +") A "
 							+ "INNER JOIN seller B ON A.contract_number = B.contract_number "
 							+ "INNER JOIN `order` C ON A.contract_number = C.contract_number "
 							+ "LEFT JOIN ot_seller_tds_ledger_master D ON A.payment_id = D.payment_id "
-							+ "LEFT JOIN transaction_einvoice E ON A.payment_id = E.payment_id";
+							+ "LEFT JOIN transaction_einvoice E ON (A.payment_id = E.PAYMENT_ID OR A.payment_id = E.REFERNCE_PAYMENT_ID )";
 				}
 				List lParamList = new ArrayList();
 				List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lStrQueryPaymentData,
@@ -9311,4 +9383,38 @@ public class OrderServiceImpl implements IOrderService {
 		}
 		
 		//GEMPRODSUP-831 ends
+		
+		/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+		@Override
+		public int getOrderPaymentReceiptNumberforAutoEinvoice() throws Exception {
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Entering in getOrderPaymentReceiptNumberforAutoEinvoice");
+
+			int lReceiptNumber = 0;
+			String lSelectReceiptNumberForUpdateQuery = "select `value` from configproperties where `key` = ? FOR UPDATE";// QueryHelper.getQueryByName("select_receipt_number_forupdate");
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List lInputParamList = new ArrayList();
+			lInputParamList.add("GEM_PAYMENT_INVOICE_NUMBER");
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lSelectReceiptNumberForUpdateQuery,
+					lInputParamList);
+			if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null && lDataList.get(0).get("value") != null) {
+				lReceiptNumber = Integer.parseInt(lDataList.get(0).get("value").toString());
+				if (LOGGER.isDebugEnabled())
+					LOGGER.debug("lReceiptNumber : " + lReceiptNumber);
+				String lUpdateReceiptNumberQuery = "update configproperties set `value` = ? where `key` = ? limit 1";
+				List lInputParamReceiptNumbeList = new ArrayList();
+				lReceiptNumber += 1;
+				lInputParamReceiptNumbeList.add("" + lReceiptNumber);
+				lInputParamReceiptNumbeList.add("GEM_PAYMENT_INVOICE_NUMBER");
+				LMDataAccessObject lAccessObject = new LMDataAccessObject();
+				int lResult = lAccessObject.executeUpdate(lUpdateReceiptNumberQuery, lInputParamReceiptNumbeList);
+				if (lResult != 1)
+					throw new SystemException("925", "");
+			}
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Leaving getOrderPaymentReceiptNumberforAutoEinvoice : lReceiptNumber : " + lReceiptNumber);
+
+			return lReceiptNumber;
+		}
+		/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 }

@@ -151,5 +151,9 @@ public interface IOrderService {
 	public JSONObject gstData(String pContractNumber, double GSTvalue) throws SystemException, JSONException, SQLException;
 	
 	public JSONObject getGSTData(String contractNumber) throws SystemException, JSONException, SQLException;
+	
+	/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+	public int getOrderPaymentReceiptNumberforAutoEinvoice() throws Exception;
+	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 
 }
