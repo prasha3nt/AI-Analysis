@@ -494,7 +494,7 @@
 	</query>
 	<query name="insert_order_payment_transaction">
 	<![CDATA[
-		insert into order_payment_transaction(payment_id,bill_number,contract_number,request_date,amount,buyer_id,cgst,sgst,igst,cess,amount_without_tax,percentage_charge,percentage_cgst,percentage_sgst,percentage_igst,percentage_cess,is_new_payment_structure,is_tc_applicable,is_amc_applicable,tc_details,TRANSACTION_STATUS,REQUEST_DATA,SELLER_ADDRESS,is_tds_applicable, tds_amount, check_status_time, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		insert into order_payment_transaction(payment_id,bill_number,contract_number,request_date,amount,buyer_id,cgst,sgst,igst,cess,amount_without_tax,percentage_charge,percentage_cgst,percentage_sgst,percentage_igst,percentage_cess,is_new_payment_structure,is_tc_applicable,is_amc_applicable,tc_details,TRANSACTION_STATUS,REQUEST_DATA,SELLER_ADDRESS,is_tds_applicable, tds_amount, check_status_time, tan_number, invoice_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	<query name="select_order_payment_transaction">
@@ -1103,4 +1103,28 @@
 	]]>
 	</query>
 	<!-- Nesl ends  -->
+	
+	<!-- START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
+	<query name="select_orders_with_pending_einvoice">
+	<![CDATA[
+			SELECT a.contract_number,a.arx_seller_id, a.pan_number, a.createOn FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.organization_id NOT IN (select distinct organization_id from `ot_challan_master`) and  wfStage IN ('OrderAccepted','OrderPlaced') and wfStatus IN ('WaitingForSellerPayment','WaitingForPaymentConfirmation') and wfAction NOT IN ('bidEpbgInitiated','bidEpbgStatusPending','paymentSuccessful', 'cancelOrder') and (createOn) >= '2023-04-01 00:00:00' AND (createOn) <= '2024-03-31 23:59:59' AND DATEDIFF(now(), a.createOn)
+		]]>
+	</query>
+	<!-- START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
+	<query name="insert_einvoice_new">
+	<![CDATA[
+			INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CHALLAN_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`BUYER_DETAILS`,`TRANSACTION_DETAILS`,`EINVOICE_REQUEST_DATA`,`EINVOICE_RESPONSE_DATA`,`ACK_NO`,`ACK_DATE`,`IRN_NO`,`EINVOICE_STATUS`,`STATUS`,`SIGNED_QR_CODE`,`Financial_Year`,`INVOICE_NUMBER`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		]]>
+	</query>
+	<query name="update_order_additional_details">
+	<![CDATA[
+			update `order` set additional_details = ? where contract_number = ?
+		]]>
+	</query>
+	<query name="select_contract_number_amc_einvoice_generated">
+	<![CDATA[
+		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ?;
+	]]>
+	</query>
+	<!-- END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 </queries>

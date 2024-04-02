@@ -1597,4 +1597,20 @@ public class MailNotificationUtility {
 				LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
 			}
 		}
+		
+		/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+		public static void sendMailForAutoEinvoiceGenerated (String pOrderId, String pGstin) {
+			try {
+				LoggerUtility.printDebugLog(LOGGER, "Entering in module for sending notification to sendMailForAutoEinvoiceGenerated %s" , pOrderId);
+				JSONObject payLoadData = new JSONObject();
+				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+				Order lOrder = orderServiceImpl.getOrder(pOrderId);
+				payLoadData.put(LiteralConstants.ORDER_ID, pOrderId);
+				payLoadData.put(LiteralConstants.DEFAULT_GSTIN, pGstin);
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER), MailEventConstants.AUTO_EINVOICE_GENERATED_EVENT_ID, "autoEinvoiceGenerated", pOrderId);
+			} catch (Exception e) {
+				LOGGER.fatal("Exception in sendMailForAutoEinvoiceGenerated: ", e);
+			}
+		}
+		/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 }

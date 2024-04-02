@@ -1096,4 +1096,26 @@ public class RevenueServiceImpl implements IRevenueService {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving isPendingTransactionPresent : lResult : %s", String.valueOf(lResult));
 		return lResult;
 	}
+	
+	/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+	public Map<String, Object> isEinvoiceCreatedForAmc(final String pPanNumber, final String pFinancialYear, final String pContractNumber) throws SystemException {
+		final Map<String, Object> lResult = new HashMap<>();
+		lResult.put(LiteralConstants.RESULT, false);
+		final String lAmcEinvoiceQuery = QueryHelper.getQueryByName("select_contract_number_amc_einvoice_generated");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(pPanNumber);
+		lQueryParams.add(pFinancialYear);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAmcEinvoiceQuery, lQueryParams);
+		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null
+				&& lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER) != null && !pContractNumber.equals(lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER))) {
+					lResult.put(LiteralConstants.CONTRACT_NUMBER, lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER));
+					lResult.put(LiteralConstants.RESULT,true);	
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isEinvoiceCreatedForAmc : isEinvoiceCreatedForAmc : %s", lResult);
+		return lResult;
+	}
+	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+	
+	
 }

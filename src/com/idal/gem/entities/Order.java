@@ -115,6 +115,13 @@ public class Order extends WFEntity {
 	@SerializedName("delivery_instructions")
 	private String deliveryInstructions;
 	private Date cancellationAcceptanceDate;
+	
+	//GEMPRODSUP-11897 
+	private boolean isNewEinvoice = false;
+	private boolean isEinvoiceGenerated = false;
+	private String ContractCreatedForAmcEinvoice;
+
+	
 	public int getDdoId() {
 		return ddoId;
 	}
@@ -799,6 +806,41 @@ public class Order extends WFEntity {
 	public void setCancellationAcceptanceDate(Date cancellationAcceptanceDate) {
 		this.cancellationAcceptanceDate = cancellationAcceptanceDate;
 	}
+	
+	public boolean isPartialOrderEligible() {
+		return isPartialOrderEligible;
+	}
+
+	public void setPartialOrderEligible(boolean isPartialOrderEligible) {
+		this.isPartialOrderEligible = isPartialOrderEligible;
+	}
+	
+	//GEMPRODSUP-11897 starts
+	public boolean isNewEinvoice() {
+		return isNewEinvoice;
+	}
+
+	public void setNewEinvoice(boolean isNewEinvoice) {
+		this.isNewEinvoice = isNewEinvoice;
+	}
+	
+	public boolean isEinvoiceGenerated() {
+		return isEinvoiceGenerated;
+	}
+
+	public void setEinvoiceGenerated(boolean isEinvoiceGenerated) {
+		this.isEinvoiceGenerated = isEinvoiceGenerated;
+	}
+	
+	public String getContractCreatedForAmcEinvoice() {
+		return ContractCreatedForAmcEinvoice;
+	}
+
+	public void setContractCreatedForAmcEinvoice(String contractCreatedForAmcEinvoice) {
+		ContractCreatedForAmcEinvoice = contractCreatedForAmcEinvoice;
+	}
+	//GEMPRODSUP-11897 ends
+	
 	@Override
 	public String toString() {
 		return "Order [number=" + number + ", confirmed_at=" + confirmed_at + ", status=" + status + ", email=" + email

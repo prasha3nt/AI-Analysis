@@ -1729,5 +1729,16 @@ public String orderTransactionStatus(String pContractNumber) {
 		}
 		
 		//Nesl epbg end
+		
+		/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+		@GET
+		@Produces("application/pdf")
+		@Path("/eInvoice/{contractNumber}")
+		public Response einvoicePdfDwonload(@PathParam(WorkflowConstants.CONTRACT_NUMBER) String contractNumber) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in einvoicePdfDwonload for %s", contractNumber);
+			IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+			return lOrderServiceHelper.einvoicePdfDwonload(contractNumber);
+		}
+		/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 
 }
