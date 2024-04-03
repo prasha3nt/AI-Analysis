@@ -571,7 +571,7 @@ public class OrderServiceImpl implements IOrderService {
 					LOGGER.debug("Inside ::: " + WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES + " : TPAPI : "
 							+ TPAPI);
 					String TP = WebServiceUtil.getResponse(TPAPI, "", "", WorkflowConstants.REQUEST_TYPE_GET);
-//					logger.debug("TP : " + TP);
+/*	3Apr  */    LOGGER.debug("TP : " + TP);
 					itemRowDataAsArgument.add(TP);// 57
 
 					JSONObject lLogParams = new JSONObject();
@@ -583,11 +583,14 @@ public class OrderServiceImpl implements IOrderService {
 					int logging_frequency_value = 0;
 					String logging_frequency_unit = "";
 					JSONObject tpapi_json = new JSONObject(TP);
+/*	3Apr  */	    LOGGER.debug("tpapi_json : " + tpapi_json);
 					if (tpapi_json != null && tpapi_json.has("result")) {
 						JSONObject result = tpapi_json.getJSONObject("result");
+/*	3Apr  */			LOGGER.debug("JSONObject result : " + result);
 						boolean isFulfilmentRequired = false;
 						if (result.has("specifications")) {
 							JSONObject specifications = result.getJSONObject("specifications");
+/* 3Apr */					LOGGER.debug("JSONObject specifications : " + specifications);
 							if (specifications.has("is_fulfilment_required")) {
 								itemRowDataAsArgument
 										.add(String.valueOf(specifications.get("is_fulfilment_required")) != null
