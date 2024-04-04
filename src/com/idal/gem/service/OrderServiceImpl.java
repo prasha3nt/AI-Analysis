@@ -951,7 +951,7 @@ public class OrderServiceImpl implements IOrderService {
 					if (itemInput.getAddonPrice() != null)
 						lAdditionalDetailsJson.put("addon_price", new JSONObject(itemInput.getAddonPrice().toString()));
 					lShipmentItem.add(lAdditionalDetailsJson.toString());
-					lShipmentItem.add("{}");
+//					lShipmentItem.add("{}");
 					lListShipmentItem.add(lShipmentItem);
 
 					if (StringUtils.isNotBlank(lOrderItemWiseLogLevelMap.get(itemInput.getItemId()))
