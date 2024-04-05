@@ -2309,12 +2309,17 @@ public class OrderServiceImpl implements IOrderService {
 					if (lOrder.getOffering_type().equals(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)
 							&& StringUtils.isNotBlank(lResultSet.getString("technical_params"))) {
 						JSONObject lTpJson = new JSONObject(lResultSet.getString("technical_params"));
+						System.out.println("technical_paramsFMT" + lTpJson ); 
 						if (lTpJson != null && lTpJson.has("result")) {
 							JSONObject lResult = lTpJson.getJSONObject("result");
+							System.out.println("result from technical_PARAMS" + lResult ); 
 							if (lResult.has("specifications")) {
 								JSONObject specifications = lResult.getJSONObject("specifications");
+								System.out.println("Specifications from TPARAM" + specifications ); 
 								if (specifications.has("invoicing_params") && !specifications.isNull("invoicing_params") ) {
 									JSONObject invoicingParam = specifications.getJSONObject("invoicing_params");
+									System.out.println("Invoicing_params from TPARAM" + invoicingParam ); 
+
 									if (invoicingParam.has("invoice_type") && !invoicingParam.isNull("invoice_type") ) {
 										JSONObject invoiceType = invoicingParam.getJSONObject("invoice_type");
 										lOrder.setInvoiceType(invoiceType.getString("val"));
