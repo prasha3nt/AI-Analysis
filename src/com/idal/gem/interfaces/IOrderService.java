@@ -149,7 +149,7 @@ public interface IOrderService {
 	public JSONObject getGSTData(String contractNumber) throws SystemException, JSONException, SQLException;
 	
 	/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
-	public int getOrderPaymentReceiptNumberforAutoEinvoice() throws Exception;
+	public String getOrderPaymentReceiptNumberforAutoEinvoice() throws Exception;
 	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 
 }

@@ -9128,35 +9128,36 @@ public class OrderServiceImpl implements IOrderService {
 		
 		/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 		@Override
-		public int getOrderPaymentReceiptNumberforAutoEinvoice() throws Exception {
+		public String getOrderPaymentReceiptNumberforAutoEinvoice() throws Exception {
 			if (LOGGER.isDebugEnabled())
 				LOGGER.debug("Entering in getOrderPaymentReceiptNumberforAutoEinvoice");
 
-			int lReceiptNumber = 0;
 			String lSelectReceiptNumberForUpdateQuery = "select `value` from configproperties where `key` = ? FOR UPDATE";// QueryHelper.getQueryByName("select_receipt_number_forupdate");
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			List lInputParamList = new ArrayList();
-			lInputParamList.add("GEM_PAYMENT_INVOICE_NUMBER");
+			lInputParamList.add("GEM_PAYMENT_EINVOICE_NUMBER");
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lSelectReceiptNumberForUpdateQuery,
 					lInputParamList);
+			String formatUpdatedlReceiptNumber ="";
 			if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null && lDataList.get(0).get("value") != null) {
-				lReceiptNumber = Integer.parseInt(lDataList.get(0).get("value").toString());
+				int lReceiptNumber = Integer.parseInt(lDataList.get(0).get("value").toString());
 				if (LOGGER.isDebugEnabled())
 					LOGGER.debug("lReceiptNumber : " + lReceiptNumber);
 				String lUpdateReceiptNumberQuery = "update configproperties set `value` = ? where `key` = ? limit 1";
 				List lInputParamReceiptNumbeList = new ArrayList();
-				lReceiptNumber += 1;
-				lInputParamReceiptNumbeList.add("" + lReceiptNumber);
-				lInputParamReceiptNumbeList.add("GEM_PAYMENT_INVOICE_NUMBER");
+				int updatedlReceiptNumber =lReceiptNumber+ 1;
+				formatUpdatedlReceiptNumber = String.format("%06d",updatedlReceiptNumber);
+				lInputParamReceiptNumbeList.add("" + formatUpdatedlReceiptNumber);
+				lInputParamReceiptNumbeList.add("GEM_PAYMENT_EINVOICE_NUMBER");
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				int lResult = lAccessObject.executeUpdate(lUpdateReceiptNumberQuery, lInputParamReceiptNumbeList);
 				if (lResult != 1)
 					throw new SystemException("925", "");
 			}
 			if (LOGGER.isDebugEnabled())
-				LOGGER.debug("Leaving getOrderPaymentReceiptNumberforAutoEinvoice : lReceiptNumber : " + lReceiptNumber);
+				LOGGER.debug("Leaving getOrderPaymentReceiptNumberforAutoEinvoice : lReceiptNumber : " + formatUpdatedlReceiptNumber);
 
-			return lReceiptNumber;
+			return formatUpdatedlReceiptNumber;
 		}
 		/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 }
