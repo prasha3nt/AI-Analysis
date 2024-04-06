@@ -1517,11 +1517,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			IOrderService lOrderService = new OrderServiceImpl();
 			Order lOrder = lOrderService.getOrder(lContractNumber);
 			
-			int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumberforAutoEinvoice();
+			String lReceiptNumber = lOrderService.getOrderPaymentReceiptNumberforAutoEinvoice();
 			Calendar now = Calendar.getInstance();
 			int year = now.get(Calendar.YEAR);
 			String yearInString = String.valueOf(year);
-			lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+			lGemReceiptNumber = "GEM-CRJ24-" + lReceiptNumber;
 			
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 			JSONObject lTransactionChargeDetails = lOrderService.getTaxPercentage(lContractNumber, lState, lIsTdsApplicable);
@@ -1713,6 +1713,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String responseMessage = null;
 			if (!lIsBuyerGstinMissing) {
 				IUtlityWS iUtlityWS = new UtilityWsImpl();
+				
 				Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
 						responseCode, responseMessage);
 				if (null != responseMap) {
@@ -1721,15 +1722,15 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							: responseJson;
 				}
 				
-			/*
-			 * try{ File f = new
-			 * File("C:\\Users\\2651281\\git\\gem-fulfillment-api\\file.json"); if
-			 * (f.exists()){ InputStream is = new
-			 * FileInputStream("C:\\Users\\2651281\\git\\gem-fulfillment-api\\file.json");
-			 * String jsonTxt = IOUtils.toString(is, "UTF-8"); responseJson = new
-			 * JSONObject(jsonTxt); } }catch (Exception e) {}
-			 */
-				
+				/*
+				  try{ File f = new
+				  File("C:\\Users\\2651281\\git\\gem-fulfillment-api\\file.json"); if
+				  (f.exists()){ InputStream is = new
+				  FileInputStream("C:\\Users\\2651281\\git\\gem-fulfillment-api\\file.json");
+				  String jsonTxt = IOUtils.toString(is, "UTF-8"); responseJson = new
+				  JSONObject(jsonTxt); } }catch (Exception e) {}
+				 
+				*/
  
 				if (responseJson != null && responseJson.has("Irn")) {
 					lIrnNo = responseJson.getString("Irn");
@@ -1747,7 +1748,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
 						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus, lEinvoiceStatus,
 						lSignedQRCode, lFinancialYear, lGemReceiptNumber);
-					JSONObject lOrderAdditionalDetails = lOrder.getAdditionalDetails()!= null ? new JSONObject(lOrder.getAdditionalDetails()) : new JSONObject();
+					JSONObject lOrderAdditionalDetails = lOrder.getAdditionalDetails()!= null && !(lOrder.getAdditionalDetails().isEmpty())? new JSONObject(lOrder.getAdditionalDetails()) : new JSONObject();
 					lOrderAdditionalDetails.put("isEinvoiceGenerated", true);
 					String lUpdateQueryForAdditionalDetails = QueryHelper
 							.getQueryByName("update_order_additional_details");
@@ -1846,9 +1847,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				String lQrCode = "";
 				String lIsEinvoiceApplicable = "false";
 				
-				LocalDateTime invoiceDate = LocalDateTime.parse("2024-03-31T17:10:10");
-				DateTimeFormatter IFormateDate = DateTimeFormatter.ofPattern("dd-MMM-yyyy"); //  dd-MMM-yyyy HH:mm:ss i.e 31-Mar-2024 17:10:10
-				lAckDate = invoiceDate.format(IFormateDate).toString();
+				
 				
  
 				JSONObject invoiceTemplateJson = new JSONObject();
@@ -1860,11 +1859,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					if (StringUtils.isNotBlank(pMhResonse.optString("AckNo"))) {
 						lAckNumber = pMhResonse.optString("AckNo");
 					}
-				//	if (StringUtils.isNotBlank(pMhResonse.optString("AckDt"))) {
-				//		Date lAckDatePattern=StringUtils.getDateFromString(pMhResonse.optString("AckDt"),"yyyy-MM-dd HH:mm:ss");
-				//		SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
-				//		lAckDate = lFormatter.format(lAckDatePattern);
-				//	}
+					if (StringUtils.isNotBlank(pMhResonse.optString("AckDt"))) {
+						Date lAckDatePattern=StringUtils.getDateFromString(pMhResonse.optString("AckDt"),"yyyy-MM-dd HH:mm:ss");
+						SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
+						lAckDate = lFormatter.format(lAckDatePattern);
+					}
 				}
 				if (StringUtils.isNotBlank(pMhResonse.optString("SignedQRCode"))) {
 					lQrCode = pMhResonse.optString("SignedQRCode");
@@ -2027,10 +2026,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					billingAddress.put("gstin", lJsonSellerAddress.optString("gstin", "-"));
 					billingAddress.put("name", pOrder.getSeller().getOrganizationName());
 				}
-				SimpleDateFormat lParser = new SimpleDateFormat("EEE MMM d HH:mm:ss zzz yyyy");
-				Date lInvoiceDate = lParser.parse(pCreationDate.toString()); // "31-03-2024";
-				SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
-				String lInvoiceFormattedDate = lFormatter.format(lInvoiceDate);
+				
+				String lInvoiceDatelInvoiceDate = "";
+				LocalDateTime invoiceDate = LocalDateTime.parse("2024-03-31T17:10:10");
+				DateTimeFormatter IFormateDate = DateTimeFormatter.ofPattern("dd-MMM-yyyy"); //  dd-MMM-yyyy HH:mm:ss i.e 31-Mar-2024 17:10:10
+				lInvoiceDatelInvoiceDate = invoiceDate.format(IFormateDate).toString();
+				LoggerUtility.printDebugLog(LOGGER, "Invoice Date :: lAckDate :: %s", lInvoiceDatelInvoiceDate);
+				
 				String lDecodingPanNumber = EncryptionUtility.doBase64Decode(AESUtility.doDecrypt(pOrder.getPanNumber()
 						,ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY)));
 				invoiceTemplateJson.put("isNewPaymentStructure", lIsNewPaymentStructure);
@@ -2045,7 +2047,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				invoiceTemplateJson.put("challanNumber", "");
 				invoiceTemplateJson.put("oemSubscriptionDetailsId", "");
 				invoiceTemplateJson.put("orderTotalValue", pOrder.getTotal().getValue());
-				invoiceTemplateJson.put("invoiceDate", lInvoiceFormattedDate);
+				invoiceTemplateJson.put("invoiceDate", lInvoiceDatelInvoiceDate);
 				invoiceTemplateJson.put(WorkflowConstants.BILLING_ADDRESS, billingAddress);
 				invoiceTemplateJson.put("amountWithoutTax", lTransactionCharge);
 				invoiceTemplateJson.put("percentageCharge", lPercentageCharge);

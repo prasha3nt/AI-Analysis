@@ -36,6 +36,7 @@ import com.idal.gem.service.RevenueServiceImpl;
 import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
@@ -188,7 +189,7 @@ public class GenerateAutoEinvoice extends HttpServlet {
 											lBuyerGstin);
 								}
 							}
-						}
+						} 
 					} catch (Exception ex) {
 						LOGGER.fatal("Error while generateAutoEinvoice - ", ex);
 					}
