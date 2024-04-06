@@ -1126,5 +1126,11 @@
 		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ?;
 	]]>
 	</query>
+	
+	<query name="update_einvoice_reference_paymentid">
+	<![CDATA[
+		update transaction_einvoice set REFERNCE_PAYMENT_ID = ? where CONTRACT_NUMBER = ?;
+	]]>
+	</query>
 	<!-- END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 </queries>

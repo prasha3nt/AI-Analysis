@@ -6135,9 +6135,10 @@ public class OrderServiceImpl implements IOrderService {
 			lPayload.put("billing_tel",pAddress.optString("mobileNo", ""));
 			lPayload.put("billing_email",pAddress.optString("emailId", ""));
 			lPayload.put("product_info", "GEM-TRANSACTION-CHARGES");
-			//CCAvenue
-//			lPayload.put("request_type","OF");
-//			lPayload.put("seller_name",lOrder.getSeller().getOrganizationName());
+			//CCAvenue Uncommented for UAT 
+			lPayload.put("request_type","OF");
+			lPayload.put("seller_name",lOrder.getSeller().getOrganizationName());
+			//commented for Prod
 //			lPayload.put("request_ip","-");			
 			lRequestData.put("payload",lPayload);
 	 		lTransactionManager.begin();
