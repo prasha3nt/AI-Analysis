@@ -1117,5 +1117,19 @@ public class RevenueServiceImpl implements IRevenueService {
 	}
 	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 	
-	
+	public boolean isNewEinvoiceApplicable(final String pContractNumber, final String pCutoffDate) throws SystemException {
+		boolean lResult = true;
+		final String lIsNewEinvoiceQuery = QueryHelper.getQueryByName("select_orders_with_pending_payment");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(pContractNumber);
+		lQueryParams.add(pCutoffDate);
+		lQueryParams.add(LiteralConstants.PENDING);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lIsNewEinvoiceQuery, lQueryParams);
+		if(lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
+			lResult = false;
+		}
+		
+		return lResult;
+	}
 }

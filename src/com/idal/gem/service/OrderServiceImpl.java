@@ -1838,6 +1838,11 @@ public class OrderServiceImpl implements IOrderService {
 		LocalDate lInvoiceEncryptionCutOffDate = StringUtils
 				.getDateFromString(ConfigReader.getProperty("INVOICE_ENCRYPTION_CUTOFF")).toInstant()
 				.atZone(ZoneId.systemDefault()).toLocalDate();
+		//GEMPRODSUP-11897-GenerateAutoEinvoice-revenue-policy
+		LocalDate lEInvoiceCutOffDate = StringUtils
+				.getDateFromString(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE")).toInstant()
+				.atZone(ZoneId.systemDefault()).toLocalDate();
+		// eND GEMPRODSUP-11897-GenerateAutoEinvoice-revenue-policy
 		try {
 			Date lDispatchSlipStartDate = StringUtils
 					.getDateFromString(ConfigReader.getProperty("DISPATCH_SLIP_START_DATE"));
@@ -2865,7 +2870,15 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setDisplayGenerateInvoice(true);
 				}
 				if(null != lOrderCreatedOn) {
+				//GEMPRODSUP-11897-revenue	
 				lOrder.setDisplayGenerateInvoiceText(lOrderCreatedOn.compareTo(lInvoiceCutOffDate) >= 0);
+				if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+					lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
+							lEInvoiceCutOffDate.toString()));
+				} else {
+					lOrder.setNewEinvoice(true);
+				}
+				// END GEMPRODSUP-11897-revenue	
 				}
 				if (lExpectedDeliveryDate != null && (null != lOrderCreatedOn && lOrderCreatedOn.compareTo(lSupplementaryInvoiceStart) >= 0)) {
 					lOrder.setDisplaySupplementaryInvoice(lCurrentDate.compareTo(lExpectedDeliveryDate) <= 0);
@@ -2913,6 +2926,12 @@ public class OrderServiceImpl implements IOrderService {
 		HashMap<String, OrderItem> lOrderItems = new HashMap<>();
 		String lFmtSecretKey = ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY);
 		StringBuilder lStrBuilderQuery = new StringBuilder();
+		//Start GEMPRODSUP-11897-revenue-policy
+		LocalDate lEInvoiceCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"))
+				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+		LocalDate lOrderCreatedOn = null;
+		//END GEMPRODSUP-11897-revenue-policy
+		
 		try {
 			lStrBuilderQuery.append("select  A.*,B.*,C.*,D.*,A.additional_details as order_additional_details,A.start_date as order_start_date, A.end_date as order_end_date,A.totalValue as orderTotalValue,A.offering_type as orderOfferingType,B.offering_type as itemOfferingType,"
 							+ "A.version as order_version,B.version as order_item_version,A.totalCurrency as orderTotalCurrency,B.totalValue as itemTotalValue,B.totalCurrency as itemTotalCurrency,"
@@ -3026,8 +3045,26 @@ public class OrderServiceImpl implements IOrderService {
 									.isSellerAmcPending(lOrder.getPanNumber(),
 											DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()))
 									.get("result") ? "YES" : "NO");
-					lOrder.setAdditionalDetails(lResultSet.getString("order_additional_details"));
+					//GEMPRODSUP-11897-AutoEinvoice-revenue-policy
+					lOrder.setAdditionalDetails(lResultSet.getString("additional_details"));
+					
+					
 					lOrder.setBuyerCancellationrequestDate((lResultSet.getTimestamp("cancellation_request_by_buyer_date")));
+					if (StringUtils.isNotBlank(lResultSet.getString("additional_details"))) {
+						JSONObject lOrderAdditionalDetails = new JSONObject(lResultSet.getString("additional_details"));
+						if(lOrderAdditionalDetails.has("isEinvoiceGenerated"))
+							lOrder.setEinvoiceGenerated(lOrderAdditionalDetails.optBoolean("isEinvoiceGenerated", false));
+					}
+					if(null != lOrder.getCreateOn()) {
+						//GEMFMT-2746
+						lOrderCreatedOn = lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+						if (!lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+							lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
+									lEInvoiceCutOffDate.toString()));
+						} else {
+							lOrder.setNewEinvoice(true);
+						}
+					}
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
 					lSeller.setName(lResultSet.getString("seller_name"));

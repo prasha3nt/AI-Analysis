@@ -69,5 +69,8 @@ public interface IRevenueService {
 	
 	/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 	public Map<String, Object> isEinvoiceCreatedForAmc(String panNumber, String lFinancialYear, String pContractNumber) throws SystemException;
+	
+	public boolean isNewEinvoiceApplicable (String pContractNumber, String pCutoffDate) throws SystemException;
+
 	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 }

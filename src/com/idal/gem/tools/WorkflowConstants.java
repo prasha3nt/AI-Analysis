@@ -677,6 +677,8 @@ public class WorkflowConstants {
 	public static final String WFSTATUS_WAITING_FOR_PARTIAL_CLOSURE= "WaitingForPartialClosure";
 	public static final String WFACTION_PARTIAL_REQUEST_ACCEPTED_BY_SELLER = "partialRequestAcceptedBySeller";
 	public static final String WFACTION_PARTIAL_REQUEST_REJECTED_BY_SELLER = "partialRequestRejectedBySeller";
+	public static final String WFSTATUS_WAITING_FOR_SELLER_ACTION = "WaitingForSellerAction";
+	public static final	String ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION = "WaitingForPaymentConfirmation";
 	private WorkflowConstants() {
 
 	}
