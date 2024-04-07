@@ -23,6 +23,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
@@ -78,7 +79,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lIsTcApplicable = lResultRow.get("is_tc_applicable").toString().equalsIgnoreCase("Y") ? "Y" : "N";
 				String lIsAmcApplicable = lResultRow.get("is_amc_applicable").toString().equalsIgnoreCase("Y") ? "Y" : "N";
 				String lStrTcDetails = lResultRow.get("tc_details").toString();
-				String lTransactionDate = "";
+				String lTransactionDate = lResultRow.get("TRANSACTION_DATE").toString();
 				String lGemReceiptNumber = lResultRow.get("INVOICE_NUMBER").toString();
 				String lStrSellerAddress = lResultRow.get("SELLER_ADDRESS").toString();
 				String lIsTdsApplicable = lResultRow.get("is_tds_applicable") != null
@@ -145,12 +146,8 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 					 if(lResultRow.get("ACK_NO") != null)
 						 lAckNumber = lResultRow.get("ACK_NO").toString();
 					 if(lResultRow.get("ACK_DATE") != null) {
-						 lAckDate = lResultRow.get("ACK_DATE").toString();
-						 lTransactionDate = lResultRow.get("ACK_DATE").toString();
-					 } else {
-						 Date lCurrentDate = new Date();
-						 lTransactionDate = StringUtils.getDateAsString(lCurrentDate, "dd-MMM-yyyy");
-					 }
+						 lAckDate = lResultRow.get(LiteralConstants.ACK_DATE).toString();
+					 } 
 					 if(lResultRow.get("SIGNED_QR_CODE") != null) {
 						 lQrCode = lResultRow.get("SIGNED_QR_CODE").toString();
 						 String lQRCodeFilePathString = null;
@@ -184,6 +181,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 							invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
 					 }
 				}else {
+					LoggerUtility.printDebugLog(LOGGER,"inside else condition :: WFEntity:: %s");
 					invoiceTemplateJson.put("mode_of_payment",
 							lResultRow.get("PAYMENT_GATEWAY_NAME") != null
 									? lResultRow.get("PAYMENT_GATEWAY_NAME").toString()
@@ -193,8 +191,10 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 									? lResultRow.get("BANK_TRANSACTION_ID").toString()
 									: "");
 					invoiceTemplateJson.put("einvoice_number", lResultRow.get("EINVOICE_NUMBER").toString());
+					LoggerUtility.printDebugLog(LOGGER,"inside else condition before parser :: lCreationDate:: %s");
 					SimpleDateFormat lParser = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
 					Date lCreationDate = lParser.parse(lResultRow.get("CREATION_DATE").toString());
+					LoggerUtility.printDebugLog(LOGGER,"inside else condition After parser :: lCreationDate:: %s", lCreationDate);
 					SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 					String lEinvoiceFormattedDate = lFormatter.format(lCreationDate);
 					invoiceTemplateJson.put("einvoice_date", lEinvoiceFormattedDate);
@@ -202,6 +202,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				// END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 				 
 				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
+				LoggerUtility.printDebugLog(LOGGER,"Ouside else condition After parser :: lTransactionDate:: %s", lTransactionDate);
 				Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lDateTransactionDate);
