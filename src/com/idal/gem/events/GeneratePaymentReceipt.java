@@ -197,7 +197,9 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 					System.out.println("inside else condition After parser lCreationDate" + lCreationDate);
 					SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 					String lEinvoiceFormattedDate = lFormatter.format(lCreationDate);
+					
 					invoiceTemplateJson.put("einvoice_date", lEinvoiceFormattedDate);
+					lTransactionDate = "2024-03-31 00:00:00";
 				}
 				// END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 				 
