@@ -181,7 +181,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 							invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
 					 }
 				}else {
-					LoggerUtility.printDebugLog(LOGGER,"inside else condition :: WFEntity:: %s");
+					System.out.println("inside else condition");
 					invoiceTemplateJson.put("mode_of_payment",
 							lResultRow.get("PAYMENT_GATEWAY_NAME") != null
 									? lResultRow.get("PAYMENT_GATEWAY_NAME").toString()
@@ -191,10 +191,10 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 									? lResultRow.get("BANK_TRANSACTION_ID").toString()
 									: "");
 					invoiceTemplateJson.put("einvoice_number", lResultRow.get("EINVOICE_NUMBER").toString());
-					LoggerUtility.printDebugLog(LOGGER,"inside else condition before parser :: lCreationDate:: %s");
+					System.out.println("inside else condition before parser");
 					SimpleDateFormat lParser = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
 					Date lCreationDate = lParser.parse(lResultRow.get("CREATION_DATE").toString());
-					LoggerUtility.printDebugLog(LOGGER,"inside else condition After parser :: lCreationDate:: %s", lCreationDate);
+					System.out.println("inside else condition After parser lCreationDate" + lCreationDate);
 					SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 					String lEinvoiceFormattedDate = lFormatter.format(lCreationDate);
 					invoiceTemplateJson.put("einvoice_date", lEinvoiceFormattedDate);
@@ -202,7 +202,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				// END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 				 
 				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
-				LoggerUtility.printDebugLog(LOGGER,"Ouside else condition After parser :: lTransactionDate:: %s", lTransactionDate);
+				System.out.println("Ouside else condition After parser lTransactionDate" + lTransactionDate);
 				Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lDateTransactionDate);
