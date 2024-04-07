@@ -6359,6 +6359,7 @@ public class OrderServiceImpl implements IOrderService {
 				//String lGemReceiptNumber = "";
 				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 				if (lJsonResponseData.has("trans_date")) {
+					LoggerUtility.printDebugLog(LOGGER, "Inside trans_date");
 					try {
 						lStrTransactionDate = lJsonResponseData.getString("trans_date");
 						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
@@ -6425,7 +6426,9 @@ public class OrderServiceImpl implements IOrderService {
 				Order lOrder = this.getOrder(lOrderId);
 				String lGemReceiptNumber = null;
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
+					LoggerUtility.printDebugLog(LOGGER, "Inside Success- %s", lPaymentStatus);
 					if (lOrder.isEinvoiceGenerated()) {
+						LoggerUtility.printDebugLog(LOGGER, "Invoice isEinvoiceGenerated Already");
 						lStrInsertPaymentTransaction.append(" where payment_id = ?");
 					} else {
 						int lReceiptNumber = getOrderPaymentReceiptNumber();
@@ -6434,6 +6437,7 @@ public class OrderServiceImpl implements IOrderService {
 						String yearInString = String.valueOf(year);
 						lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
 						lStrInsertPaymentTransaction.append(" , invoice_number = ? where payment_id = ?");
+						LoggerUtility.printDebugLog(LOGGER, "Invoice not generate ");
 					}
 				}
 				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
@@ -6447,9 +6451,10 @@ public class OrderServiceImpl implements IOrderService {
 				//lOrderPaymentTransactionParamList.add(lGemReceiptNumber);
 				/* END changes for AutoEinvoice-revenue-policy - GEMPRODSUP-11897 */
 				lOrderPaymentTransactionParamList.add(lBillNumber);
-
+					
 				int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction.toString()  ,
 						lOrderPaymentTransactionParamList);
+				LoggerUtility.printDebugLog(LOGGER, "Query execute ");
 				if (lQueryStatus != 1)
 					throw new SystemException("1000", "Unable to update payment transaction");
 				IRevenueService lIRevenueService = new RevenueServiceImpl();
