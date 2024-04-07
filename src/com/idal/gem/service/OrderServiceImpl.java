@@ -6362,7 +6362,7 @@ public class OrderServiceImpl implements IOrderService {
 					LoggerUtility.printDebugLog(LOGGER, "Inside trans_date");
 					try {
 						lStrTransactionDate = lJsonResponseData.getString("trans_date");
-						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd/MM/yyyy");
 						lDateTransactionDate = lTransactionDateFormat.parse(lStrTransactionDate);
 					} catch (Exception e) {
 						LOGGER.fatal("OrderTransactionDataParseIssue", e);
