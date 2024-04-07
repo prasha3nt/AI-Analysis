@@ -1116,6 +1116,11 @@
 			INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CHALLAN_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`BUYER_DETAILS`,`TRANSACTION_DETAILS`,`EINVOICE_REQUEST_DATA`,`EINVOICE_RESPONSE_DATA`,`ACK_NO`,`ACK_DATE`,`IRN_NO`,`EINVOICE_STATUS`,`STATUS`,`SIGNED_QR_CODE`,`Financial_Year`,`INVOICE_NUMBER`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 		]]>
 	</query>
+	<query name="select_einvoice_transaction_details">
+	<![CDATA[
+		SELECT CONTRACT_NUMBER, TRANSACTION_DETAILS, INVOICE_NUMBER FROM transaction_einvoice WHERE CONTRACT_NUMBER = ?;
+	]]>
+	</query>
 	<query name="update_order_additional_details">
 	<![CDATA[
 			update `order` set additional_details = ? where contract_number = ?
