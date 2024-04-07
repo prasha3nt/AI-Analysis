@@ -6417,9 +6417,26 @@ public class OrderServiceImpl implements IOrderService {
 			//		String yearInString = String.valueOf(year);
 			//		lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
 			//	}
-				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+				
 
-				String lStrInsertPaymentTransaction = "update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ?  where payment_id = ?";
+				
+				StringBuilder lStrInsertPaymentTransaction = new StringBuilder(
+										QueryHelper.getQueryByName("update_payment_details"));
+				Order lOrder = this.getOrder(lOrderId);
+				String lGemReceiptNumber = null;
+				if (lPaymentStatus.equalsIgnoreCase("Success")) {
+					if (lOrder.isEinvoiceGenerated()) {
+						lStrInsertPaymentTransaction.append(" where payment_id = ?");
+					} else {
+						int lReceiptNumber = getOrderPaymentReceiptNumber();
+						Calendar now = Calendar.getInstance();
+						int year = now.get(Calendar.YEAR);
+						String yearInString = String.valueOf(year);
+						lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+						lStrInsertPaymentTransaction.append(" , invoice_number = ? where payment_id = ?");
+					}
+				}
+				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 				lOrderPaymentTransactionParamList.add(lBankReferenceId);
 				lOrderPaymentTransactionParamList.add(lPaymentGatewayName);

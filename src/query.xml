@@ -1152,5 +1152,15 @@
 		SELECT PAYMENT_ID, CONTRACT_NUMBER FROM order_payment_transaction WHERE CONTRACT_NUMBER = ? AND REQUEST_DATE <= ? AND TRANSACTION_STATUS = ?;
 	]]>
 	</query>
+	<query name="update_payment_details">
+	<![CDATA[
+		update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ?
+	]]>
+	</query>
+	<query name="update_payment_double_verification_status">
+	<![CDATA[
+		update order_payment_transaction set BANK_TRANSACTION_ID = ? ,VERIFICATION_REQUEST_DATE = ? , VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ?
+	]]>
+	</query>
 	<!-- END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 </queries>
