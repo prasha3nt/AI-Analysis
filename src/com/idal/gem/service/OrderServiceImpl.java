@@ -6189,10 +6189,10 @@ public class OrderServiceImpl implements IOrderService {
 
 			BigDecimal lTdsTransactionCharge;
 			if (lTransactionChargeDetails.has("net_transaction_details")) {
-				lTdsTransactionCharge = (BigDecimal) lTransactionChargeDetails.optJSONObject("net_transaction_details")
-						.get("TRANSACTION_CHARGE");
+				lTdsTransactionCharge = new BigDecimal (lTransactionChargeDetails.optJSONObject("net_transaction_details")
+						.get("TRANSACTION_CHARGE").toString());
 			} else {
-				lTdsTransactionCharge = (BigDecimal) lTransactionChargeDetails.get("TRANSACTION_CHARGE");
+				lTdsTransactionCharge = new BigDecimal (lTransactionChargeDetails.get("TRANSACTION_CHARGE").toString());
 			}
 
 			IRevenueService lIRevenueService = new RevenueServiceImpl();
