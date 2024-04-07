@@ -6441,13 +6441,12 @@ public class OrderServiceImpl implements IOrderService {
 				/* END changes for AutoEinvoice-revenue-policy - GEMPRODSUP-11897 */
 				lOrderPaymentTransactionParamList.add(lBillNumber);
 
-				int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction,
+				int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction.toString()  ,
 						lOrderPaymentTransactionParamList);
 				if (lQueryStatus != 1)
 					throw new SystemException("1000", "Unable to update payment transaction");
 				IRevenueService lIRevenueService = new RevenueServiceImpl();
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-					Order lOrder = this.getOrder(lOrderId);
 					lOrder.setWfAction("paymentSuccessful");
 					lOrder.setPaymentId(lBillNumber);
 					lOrder.setPaymentTransactionCharge(new BigDecimal(lAmountPaid));
@@ -6475,7 +6474,6 @@ public class OrderServiceImpl implements IOrderService {
 						|| lPaymentStatus.equalsIgnoreCase("Cancelled") || lPaymentStatus.equalsIgnoreCase("Invalid")
 						|| lPaymentStatus.equalsIgnoreCase("Unsuccessful")
 						|| lPaymentStatus.equalsIgnoreCase("Fraud")) {
-					Order lOrder = this.getOrder(lOrderId);
 					lOrder.setWfAction("paymentFailed");
 					lOrder.setPaymentId(lBillNumber);
 					JSONObject lOrderPaymentResponse = this.updateOrderPaymentStatus(lOrder);
