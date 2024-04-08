@@ -1826,18 +1826,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			boolean lResult = false;
 			try {
 				String lIsNewPaymentStructure = pTransactionChargesDetails.get("is_new_payment_structure").toString()
-						.equalsIgnoreCase("true") ? "Y" : "N";
+						.equalsIgnoreCase("true") ? "true" : "false";
 				String lIsTcApplicable = pTransactionChargesDetails.get("is_tc_applicable").toString().equalsIgnoreCase("true")
-						? "Y"
-						: "N";
+						? "true"
+						: "false";
 				String lIsAmcApplicable = pTransactionChargesDetails.get("is_amc_applicable").toString().equalsIgnoreCase("true")
-						? "Y"
-						: "N";
+						? "true"
+						: "false";
 				String lGemReceiptNumber = pGemReceiptNumber;
 				String lIsTdsApplicable = pTransactionChargesDetails.get("is_tds_applicable").toString().equalsIgnoreCase("true")
-						? "Y"
-						: "N";
-				BigDecimal lTdsAmount = lIsTdsApplicable.equalsIgnoreCase("Y")
+						? "true"
+						: "false";
+				BigDecimal lTdsAmount = lIsTdsApplicable.equalsIgnoreCase("true")
 						? new BigDecimal(pTransactionChargesDetails.optString("TDS_AMOUNT"))
 						: null;
 				String lTanNumber = pTanNo;
@@ -1845,7 +1845,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				String lAckNumber = "";
 				String lAckDate = "";
 				String lQrCode = "";
-				String lIsEinvoiceApplicable = "N";
+				String lIsEinvoiceApplicable = "false";
 				
 				
 				
@@ -1854,7 +1854,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				if (pMhResonse != null ) {
 					if (StringUtils.isNotBlank(pMhResonse.optString("Irn"))) {
 						lIrnNumber = pMhResonse.optString("Irn");
-						lIsEinvoiceApplicable = "Y";
+						lIsEinvoiceApplicable = "true";
 					}
 					if (StringUtils.isNotBlank(pMhResonse.optString("AckNo"))) {
 						lAckNumber = pMhResonse.optString("AckNo");
@@ -1924,7 +1924,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				BigDecimal lTotalTransactionCharge = null;
 				BigDecimal lGrandTotal = new BigDecimal("0.00");
 				BigDecimal lNetTransactionCharge = new BigDecimal(pTransactionChargesDetails.get("net_payable_amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				if (lIsNewPaymentStructure.equalsIgnoreCase("N")) {
+				if (lIsNewPaymentStructure.equalsIgnoreCase("false")) {
 					lPercentageCharge = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
 					lPercentageCGST = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_CSGT").toString()).multiply(lHundread).setScale(2);
 					lPercentageSGST= new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2);
@@ -1936,8 +1936,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lIGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lCESS = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lTotalTransactionCharge = lNetTransactionCharge;
-				} else if (lIsNewPaymentStructure.equalsIgnoreCase("Y")) {
-					if (lIsTcApplicable.equalsIgnoreCase("Y")) {
+				} else if (lIsNewPaymentStructure.equalsIgnoreCase("true")) {
+					if (lIsTcApplicable.equalsIgnoreCase("true")) {
 						JSONObject lOrderTcDetailsJson = pTransactionChargesDetails.getJSONObject("order_transaction_details");
 						lPercentageCharge = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
 						lPercentageCGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CSGT").toString()).multiply(lHundread).setScale(2);
@@ -1949,7 +1949,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						lCESS = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-						if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
+						if (lIsAmcApplicable.equalsIgnoreCase("true")) {
 							lTotalTransactionCharge = new BigDecimal(
 									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
 									.setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -1967,7 +1967,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						}
 						lGrandTotal = lTotalTransactionCharge;
 					}
-					if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
+					if (lIsAmcApplicable.equalsIgnoreCase("true")) {
 						JSONObject lSellerAmcDetailsJson = pTransactionChargesDetails.getJSONObject("seller_amc_transaction_details");
 						JSONObject lSellerAmcTc = new JSONObject();
 						lSellerAmcTc.put("percentageCGST", new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CSGT").toString()).multiply(lHundread).setScale(2));
