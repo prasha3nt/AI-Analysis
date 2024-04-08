@@ -2879,7 +2879,7 @@ public class OrderServiceImpl implements IOrderService {
 				if(null != lOrderCreatedOn) {
 				//GEMPRODSUP-11897-revenue	
 				lOrder.setDisplayGenerateInvoiceText(lOrderCreatedOn.compareTo(lInvoiceCutOffDate) >= 0);
-				if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+				if (!lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
 					lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
 							lEInvoiceCutOffDate.toString()));
 				} else {
