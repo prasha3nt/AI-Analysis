@@ -6420,6 +6420,7 @@ public class OrderServiceImpl implements IOrderService {
 										QueryHelper.getQueryByName("update_payment_details"));
 				Order lOrder = this.getOrder(lOrderId);
 				String lGemReceiptNumber = null;
+				LoggerUtility.printDebugLog(LOGGER, "Outside Success- %s", lPaymentStatus);
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
 					LoggerUtility.printDebugLog(LOGGER, "Inside Success- %s", lPaymentStatus);
 					if (lOrder.isEinvoiceGenerated()) {
