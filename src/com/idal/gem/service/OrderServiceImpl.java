@@ -6435,6 +6435,15 @@ public class OrderServiceImpl implements IOrderService {
 						lStrInsertPaymentTransaction.append(" , invoice_number = ? where payment_id = ?");
 						LoggerUtility.printDebugLog(LOGGER, "Invoice not generate ");
 					}
+				} else {
+					if (lOrder.isEinvoiceGenerated()) {
+						LoggerUtility.printDebugLog(LOGGER, "else if payment not success isEinvoiceGenerated  -%s", lPaymentStatus);
+						lStrInsertPaymentTransaction.append(" where payment_id = ?");
+					} else {
+						lStrInsertPaymentTransaction.append(" , invoice_number = ? where payment_id = ?");
+						LoggerUtility.printDebugLog(LOGGER, "else if payment not success -%s", lPaymentStatus);
+					}
+					
 				}
 				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
