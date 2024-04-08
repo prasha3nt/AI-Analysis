@@ -6451,7 +6451,9 @@ public class OrderServiceImpl implements IOrderService {
 				lOrderPaymentTransactionParamList.add(lJsonResponseData.toString());
 				lOrderPaymentTransactionParamList.add(lPaymentStatus);
 				/* START changes for AutoEinvoice-revenue-policy - GEMPRODSUP-11897 */
-				//lOrderPaymentTransactionParamList.add(lGemReceiptNumber);
+				if(!lOrder.isEinvoiceGenerated()){
+					lOrderPaymentTransactionParamList.add(lGemReceiptNumber);
+				}
 				/* END changes for AutoEinvoice-revenue-policy - GEMPRODSUP-11897 */
 				lOrderPaymentTransactionParamList.add(lBillNumber);
 					
