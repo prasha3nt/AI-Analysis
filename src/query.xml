@@ -1141,6 +1141,11 @@
 		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ?;
 	]]>
 	</query>
+	<query name="select_contract_number_transaction_einvoice_generated">
+	<![CDATA[
+		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ? AND a.contract_number = ?;
+	]]>
+	</query>
 	
 	<query name="update_einvoice_reference_paymentid">
 	<![CDATA[

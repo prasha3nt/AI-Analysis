@@ -118,10 +118,9 @@ public class GenerateAutoEinvoice extends HttpServlet {
 						IRevenueService lIRevenueService = new RevenueServiceImpl();
 						boolean lIsSellerPaidAmc = lIRevenueService
 								.isSellerPaidAmc(lDataList.get(i).get("pan_number").toString(), lFinancialYear);
-						Map<String, Object> lResult = lIRevenueService.isEinvoiceCreatedForAmc(
+						Map<String, Object> lResult = lIRevenueService.isTransactionEinvoiceCreated(
 								lDataList.get(i).get("pan_number").toString(), lFinancialYear,
 								lDataList.get(i).get("contract_number").toString());
-						//if ((!lIsSellerPaidAmc && !(boolean) lResult.get("result"))) {
 						if ((!(boolean) lResult.get("result"))) {
 							lContractNumber = lDataList.get(i).get("contract_number").toString();
 							lArxSellerId = lDataList.get(i).get("arx_seller_id").toString();
