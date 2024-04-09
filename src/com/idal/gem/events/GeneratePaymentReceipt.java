@@ -96,47 +96,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				 String lQrCode = "";
 				 String lIsEinvoiceApplicable = "N";
 					JSONObject invoiceTemplateJson = new JSONObject();
-				 if(lResultRow.get("IRN_NO") !=null) {
-				  lIrnNumber = lResultRow.get("IRN_NO").toString();
-				  lIsEinvoiceApplicable = "Y";
-				 }
-				 if(lResultRow.get("ACK_NO") !=null)
-					 lAckNumber = lResultRow.get("ACK_NO").toString();
-				 if(lResultRow.get("ACK_DATE") !=null)
-					 lAckDate = lResultRow.get("ACK_DATE").toString();
-				 if(lResultRow.get("SIGNED_QR_CODE") !=null) {
-					 lQrCode = lResultRow.get("SIGNED_QR_CODE").toString();
-					 String lQRCodeFilePathString = null;
-						StringBuilder lQRCodeText = new StringBuilder();
-						lQRCodeText.append(lQrCode);
-						String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
-						String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-						int lYear = Calendar.getInstance().get(Calendar.YEAR);
-						String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
-						String lQRCodeFileName = lPaymentId;
-						String lQRCodeFileType = "png";
-						StringBuilder lQRCodeFilePath = new StringBuilder();
-						lQRCodeFilePath.append(lQRCodeFileStoragePath);
-						lQRCodeFilePath.append(lYear);
-						lQRCodeFilePath.append(File.separator);
-						lQRCodeFilePath.append("einvoice");
-						lQRCodeFilePath.append(File.separator);						
-						lQRCodeFilePath.append(lQRCodeFileName);
-						lQRCodeFilePath.append(File.separator);
-						File lQRCodeDirPath = new File(lQRCodeFilePath.toString());
-						if (!lQRCodeDirPath.exists())
-							lQRCodeDirPath.mkdirs();
-						lQRCodeFilePath.append(lQRCodeFileName);
-						lQRCodeFilePath.append(".");
-						lQRCodeFilePath.append(lQRCodeFileType);
-						lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
-						File lQRCodeFile = new File(lQRCodeFilePath.toString());
-						QRCodeUtility.createQRImage(lQRCodeFile, lQRCodeText.toString(),250, lQRCodeFileType);
-					// QRCode end
-					// add QRCode in invoiceTemplate JSON
-						invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
-				 }
-				 JSONObject invoiceTemplateJson = new JSONObject();
+			
 				 
 				// START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 				if (!lOrder.isNewEinvoice()) {
