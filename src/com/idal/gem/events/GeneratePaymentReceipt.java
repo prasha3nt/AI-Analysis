@@ -81,7 +81,6 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lStrTcDetails = lResultRow.get("tc_details").toString();
 				String lTransactionDate = lResultRow.get("TRANSACTION_DATE").toString();
 				String lNewEInvoiceDate = "31-Mar-2024";
-				System.out.println("Printing TRANSACTION_DATE and  " + lTransactionDate);
 				String lGemReceiptNumber = lResultRow.get("INVOICE_NUMBER").toString();
 				String lStrSellerAddress = lResultRow.get("SELLER_ADDRESS").toString();
 				String lIsTdsApplicable = lResultRow.get("is_tds_applicable") != null
@@ -143,7 +142,6 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 							invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
 					 }
 				}else {
-					System.out.println("inside else condition");
 					invoiceTemplateJson.put("mode_of_payment",
 							lResultRow.get("PAYMENT_GATEWAY_NAME") != null
 									? lResultRow.get("PAYMENT_GATEWAY_NAME").toString()
@@ -153,10 +151,8 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 									? lResultRow.get("BANK_TRANSACTION_ID").toString()
 									: "");
 					invoiceTemplateJson.put("einvoice_number", lResultRow.get("EINVOICE_NUMBER").toString());
-					System.out.println("inside else condition before parser");
 					SimpleDateFormat lParser = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
 					Date lCreationDate = lParser.parse(lResultRow.get("CREATION_DATE").toString());
-					System.out.println("inside else condition After parser lCreationDate" + lCreationDate);
 					SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 					String lEinvoiceFormattedDate = lFormatter.format(lCreationDate);
 					
@@ -166,7 +162,6 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				// END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 				 
 				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
-				System.out.println("Ouside else condition After parser lTransactionDate" + lTransactionDate);
 				Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
 				Calendar calendar = new GregorianCalendar();
 				calendar.setTime(lDateTransactionDate);

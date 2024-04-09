@@ -178,7 +178,6 @@ public class GenerateAutoEinvoice extends HttpServlet {
 								lFinalJsonObject.put("tanNumber", lFinalTanNumber != null ? lFinalTanNumber : "");
 								lFinalJsonObject.put("contractNumber", lContractNumber);
 								JSONObject lResponse = orderService.generateEInvoice(lFinalJsonObject.toString());
-								System.out.print(lResponse);
 								if (lResponse.getString(WorkflowConstants.RESPONSE_CODE)
 										.equalsIgnoreCase(WorkflowConstants.SUCCESS)) {
 									String lBuyerGstin = new JSONObject(lFinalAddress).optString("gstin", "-")
