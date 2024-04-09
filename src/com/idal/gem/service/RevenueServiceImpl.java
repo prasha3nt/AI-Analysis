@@ -1101,6 +1101,7 @@ public class RevenueServiceImpl implements IRevenueService {
 	public Map<String, Object> isEinvoiceCreatedForAmc(final String pPanNumber, final String pFinancialYear, final String pContractNumber) throws SystemException {
 		final Map<String, Object> lResult = new HashMap<>();
 		lResult.put(LiteralConstants.RESULT, false);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isEinvoiceCreatedForAmc : pPanNumber : %s : pFinancialYear : %s : pContractNumber : %s", pPanNumber, pFinancialYear, pContractNumber);
 		final String lAmcEinvoiceQuery = QueryHelper.getQueryByName("select_contract_number_amc_einvoice_generated");
 		final List<String> lQueryParams = new ArrayList<>();
 		lQueryParams.add(pPanNumber);

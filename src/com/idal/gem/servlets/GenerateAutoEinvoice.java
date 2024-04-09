@@ -101,6 +101,7 @@ public class GenerateAutoEinvoice extends HttpServlet {
 			lQueryParam.add(lAutoEinvoiceDetails.optString("AutoInvoiceDay"));
 			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lPercentageQuery.toString(),
 					lQueryParam);
+			LOGGER.fatal("Error while generateAutoEinvoice - ", lDataList.toString());
 			if (lDataList != null && !lDataList.isEmpty()) {
 				String lContractNumber = null;
 				String lArxSellerId = null;
@@ -120,7 +121,8 @@ public class GenerateAutoEinvoice extends HttpServlet {
 						Map<String, Object> lResult = lIRevenueService.isEinvoiceCreatedForAmc(
 								lDataList.get(i).get("pan_number").toString(), lFinancialYear,
 								lDataList.get(i).get("contract_number").toString());
-						if ((!lIsSellerPaidAmc && !(boolean) lResult.get("result"))) {
+						//if ((!lIsSellerPaidAmc && !(boolean) lResult.get("result"))) {
+						if ((!(boolean) lResult.get("result"))) {
 							lContractNumber = lDataList.get(i).get("contract_number").toString();
 							lArxSellerId = lDataList.get(i).get("arx_seller_id").toString();
 							JSONObject lJsonObject = ArxUtility.getUserDetailsByArxUserId(lArxSellerId);
