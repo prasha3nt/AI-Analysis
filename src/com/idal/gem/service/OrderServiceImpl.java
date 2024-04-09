@@ -6055,7 +6055,7 @@ public class OrderServiceImpl implements IOrderService {
 			}
 			
 			/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
-			if(pOrder.isNewEinvoice() && pOrder.isEinvoiceGenerated()) {
+			if(pOrder.isNewEinvoice()) {
 				String lQueryToUpdate = QueryHelper.getQueryByName("update_einvoice_reference_paymentid");
 				List<Object> updateQueryParams = new ArrayList<>();
 				updateQueryParams.add(pOrder.getPaymentId());
@@ -6301,6 +6301,7 @@ public class OrderServiceImpl implements IOrderService {
 			lResponse.put("data", lRequestData);
 			lResponse.put("payment_gateway_url", lPaymentGatewayURL);
 			lTransactionManager.commit();
+			LOGGER.fatal("Before Finally block" );
 		} catch (SystemException e) {
 			LOGGER.fatal("Error while inititating payment for contract_number" + pContractNumber, e);
 			try {
@@ -6319,6 +6320,7 @@ public class OrderServiceImpl implements IOrderService {
 			}
 		} finally {
 			lTransactionManager.rollback();
+			LOGGER.fatal("Inside finally Rollback done" );
 		}
 		return lResponse;
 	}
