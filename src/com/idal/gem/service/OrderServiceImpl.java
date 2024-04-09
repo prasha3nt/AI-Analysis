@@ -6356,9 +6356,8 @@ public class OrderServiceImpl implements IOrderService {
 				if (lJsonResponseData.has("trans_date")) {
 					LoggerUtility.printDebugLog(LOGGER, "Inside trans_date");
 					try {
-						lStrTransactionDate = "31/03/2024 10:58:53";
-						// lJsonResponseData.getString("trans_date");
-						
+						//lStrTransactionDate = "31/03/2024 10:58:53";
+						 lJsonResponseData.getString("trans_date");
 						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 						lDateTransactionDate = lTransactionDateFormat.parse(lStrTransactionDate);
 					} catch (Exception e) {
