@@ -807,13 +807,6 @@ public class Order extends WFEntity {
 		this.cancellationAcceptanceDate = cancellationAcceptanceDate;
 	}
 	
-	public boolean isPartialOrderEligible() {
-		return isPartialOrderEligible;
-	}
-
-	public void setPartialOrderEligible(boolean isPartialOrderEligible) {
-		this.isPartialOrderEligible = isPartialOrderEligible;
-	}
 	
 	//GEMPRODSUP-11897 starts
 	public boolean isNewEinvoice() {
