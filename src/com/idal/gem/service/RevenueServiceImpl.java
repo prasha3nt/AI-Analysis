@@ -1125,6 +1125,7 @@ public class RevenueServiceImpl implements IRevenueService {
 		final List<String> lQueryParams = new ArrayList<>();
 		lQueryParams.add(pPanNumber);
 		lQueryParams.add(pFinancialYear);
+		lQueryParams.add(pContractNumber);
 		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAmcEinvoiceQuery, lQueryParams);
 		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null
