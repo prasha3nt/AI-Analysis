@@ -3273,6 +3273,7 @@ public class OrderServiceImpl implements IOrderService {
 			pOrder.setWfStatus(lDBOrder.getWfStatus());
 			pOrder.setProject(lDBOrder.getProject());
 			WorkflowService lWFservice = WorkflowService.getInstance();
+			LOGGER.debug("update and route :: lWFservice :: " + lWFservice);
 			lWFservice.route(pOrder);
 			updateOrderTableAudit(lDBOrder);
 			response = updateOrder(pOrder);
