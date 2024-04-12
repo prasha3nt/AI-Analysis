@@ -1842,6 +1842,8 @@ public class OrderServiceImpl implements IOrderService {
 		LocalDate lEInvoiceCutOffDate = StringUtils
 				.getDateFromString(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE")).toInstant()
 				.atZone(ZoneId.systemDefault()).toLocalDate();
+		LocalDate lEInvoiceCutOfEndfDate = StringUtils.getDateFromString(ConfigReader.getProperty("EINVOICE_CUT_OFF_END_DATE"))
+				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 		// eND GEMPRODSUP-11897-GenerateAutoEinvoice-revenue-policy
 		try {
 			Date lDispatchSlipStartDate = StringUtils
@@ -2885,6 +2887,12 @@ public class OrderServiceImpl implements IOrderService {
 				} else {
 					lOrder.setNewEinvoice(true);
 				}
+				if(!(lOrderCreatedOn.compareTo(lEInvoiceCutOffDate) >= 0) || (lOrderCreatedOn.compareTo(lEInvoiceCutOfEndfDate) > 0)) {
+					if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)) {
+						lOrder.setNewEinvoice(false);
+					} 
+					
+				}
 				// END GEMPRODSUP-11897-revenue	
 				}
 				if (lExpectedDeliveryDate != null && (null != lOrderCreatedOn && lOrderCreatedOn.compareTo(lSupplementaryInvoiceStart) >= 0)) {
@@ -2935,6 +2943,8 @@ public class OrderServiceImpl implements IOrderService {
 		StringBuilder lStrBuilderQuery = new StringBuilder();
 		//Start GEMPRODSUP-11897-revenue-policy
 		LocalDate lEInvoiceCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"))
+				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+		LocalDate lEInvoiceCutOfEndfDate = StringUtils.getDateFromString(ConfigReader.getProperty("EINVOICE_CUT_OFF_END_DATE"))
 				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 		LocalDate lOrderCreatedOn = null;
 		//END GEMPRODSUP-11897-revenue-policy
@@ -3071,6 +3081,15 @@ public class OrderServiceImpl implements IOrderService {
 						} else {
 							lOrder.setNewEinvoice(true);
 						}
+						
+						//
+						if(!(lOrderCreatedOn.compareTo(lEInvoiceCutOffDate) >= 0) || (lOrderCreatedOn.compareTo(lEInvoiceCutOfEndfDate) > 0)) {
+							if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)) {
+								lOrder.setNewEinvoice(false);
+							} 
+							
+						}
+						
 					}
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
@@ -6049,12 +6068,14 @@ public class OrderServiceImpl implements IOrderService {
 			
 			/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897
 			   Added && !pOrder.isNewEinvoice()  */
-			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful") && !pOrder.isNewEinvoice())){
+			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")) && !pOrder.isNewEinvoice()){
 				IRevenueService lIRevenueService =  new RevenueServiceImpl();
 				lIRevenueService.insertTransactionEinvoiceData(pOrder,lmDataAccessObject);
 			}
 			
 			/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+			
+			LOGGER.debug("IsisNewEinvoice updateOrderPaymentStatus (order) :: " + pOrder.isNewEinvoice());
 			if(pOrder.isNewEinvoice()) {
 				String lQueryToUpdate = QueryHelper.getQueryByName("update_einvoice_reference_paymentid");
 				List<Object> updateQueryParams = new ArrayList<>();
