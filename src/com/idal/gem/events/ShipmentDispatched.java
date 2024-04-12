@@ -755,12 +755,14 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			int addedRow = lmDataAccessObject.executeUpdate(queryNofityDispatched, queryParam);
 			if (addedRow != 1) {
+				logger.info("Error in ShipmentDispatched Event");
 				throw new SystemException("305", new Throwable());
 			}
 			addedRow = shipmentNotificationInsertPayment(lJsonShipmentDispatch, lShipment.getNumber(),
 					lmDataAccessObject, queryNofityDispatched, lOrder.getSeller().getArx_seller_id(),
 					pEntity.getWfAction());
 			if (addedRow != 1) {
+				logger.info("Error in ShipmentDispatched Event");
 				throw new SystemException("305", new Throwable());
 			}
 		} catch (Exception e) {
