@@ -6492,10 +6492,13 @@ public class OrderServiceImpl implements IOrderService {
 					
 				int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction.toString()  ,
 						lOrderPaymentTransactionParamList);
+				LoggerUtility.printDebugLog(LOGGER, "lStrInsertPaymentTransaction -%s", lStrInsertPaymentTransaction.toString());
+				LoggerUtility.printDebugLog(LOGGER, "lOrderPaymentTransactionParamList -%s", lOrderPaymentTransactionParamList);
 				LoggerUtility.printDebugLog(LOGGER, "Query execute ");
 				if (lQueryStatus != 1)
 					throw new SystemException("1000", "Unable to update payment transaction");
 				IRevenueService lIRevenueService = new RevenueServiceImpl();
+				LOGGER.debug("lPaymentStatus ", lPaymentStatus);
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
 					lOrder.setWfAction("paymentSuccessful");
 					lOrder.setPaymentId(lBillNumber);
