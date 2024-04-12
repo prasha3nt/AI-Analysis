@@ -6068,6 +6068,7 @@ public class OrderServiceImpl implements IOrderService {
 			
 			/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897
 			   Added && !pOrder.isNewEinvoice()  */
+			LOGGER.debug("IsisNewEinvoice updateOrderPaymentStatus (order)  :: " + lResponse  + pOrder.getWfAction() + pOrder.isNewEinvoice());
 			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")) && !pOrder.isNewEinvoice()){
 				IRevenueService lIRevenueService =  new RevenueServiceImpl();
 				lIRevenueService.insertTransactionEinvoiceData(pOrder,lmDataAccessObject);
@@ -6085,6 +6086,7 @@ public class OrderServiceImpl implements IOrderService {
 				int lQueryStatus = lmDataAccessObject.executeUpdate(lQueryToUpdate, updateQueryParams);
 				if (lQueryStatus != 1)
 					throw new SystemException("1000", "Unable to update einvoice refernce paymentid");
+				LOGGER.debug("update_einvoice_reference_paymentid executed :: " + lQueryStatus + lResponse);
 				if (JSONUtility.isSuccessResponse(lResponse)
 						&& pOrder.getWfAction().equals(WfActionConstants.paymentSuccessful)) {
 					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
@@ -6563,7 +6565,9 @@ public class OrderServiceImpl implements IOrderService {
 		} finally {
 			lTransactionManager.rollback();
 		}
+		LOGGER.debug("Leaving UpdateORderPaymentStatus back to paymentResponse.jsp ", lResponse);
 		return lResponse;
+		
 	}
 
 	@Override

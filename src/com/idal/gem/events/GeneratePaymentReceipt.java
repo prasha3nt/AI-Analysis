@@ -53,6 +53,8 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 		try {
 			Order lOrder = (Order) pEntity;
 			String wfAction = lOrder.getWfAction();
+			LoggerUtility.printDebugLog(LOGGER,"Entering in GeneratePaymentReceipt execute :: lOrder.isNewEinvoice() :: %s ", lOrder.isNewEinvoice() , wfAction);
+			LoggerUtility.printDebugLog(LOGGER,"Entering in GeneratePaymentReceipt execute :: wfAction :: %s ", wfAction);
 			if (wfAction != null && wfAction.equalsIgnoreCase("paymentSuccessful")) {
 				String lPaymentId = lOrder.getPaymentId();
 				String lPercentageQuery = null;
