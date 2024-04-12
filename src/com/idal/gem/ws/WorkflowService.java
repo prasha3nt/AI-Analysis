@@ -266,6 +266,7 @@ public class WorkflowService {
 					if (lBeanName != null && !lBeanName.equals("")) {
 						if (lBeanIsSync != null && !lBeanIsSync.equals("") && lBeanIsSync.equalsIgnoreCase("Y")) {
 							IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance().getBean(lBeanName);
+							logger.debug("update and route :: lWorkflowEvent:: " + lWorkflowEvent);
 							lWorkflowEvent.execute(pWFEntity);
 						} else {
 							ArrayList<Object> message = new ArrayList<>();
