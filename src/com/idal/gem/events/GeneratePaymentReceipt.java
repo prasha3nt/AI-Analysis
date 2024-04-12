@@ -59,7 +59,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lPaymentId = lOrder.getPaymentId();
 				String lPercentageQuery = null;
 				// START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
-				if (!lOrder.isNewEinvoice()) {
+				if (lOrder.isNewEinvoice()) {
 					lPercentageQuery = "select a.*,b.tds_amount,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE` from "
 						+ "(select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,"
 						+ "INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,payment_id, tan_number FROM ORDER_PAYMENT_TRANSACTION where payment_id= ? )"
