@@ -331,6 +331,7 @@ public class GenerateEinvoice extends HttpServlet {
 						IUtlityWS iUtlityWS = new UtilityWsImpl();
 						Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
 								responseCode, responseMessage);
+						LoggerUtility.printDebugLog(LOGGER, "GenerateEinvoice : generateInvoice : MH Response : %s", responseMap);
 						JSONObject responseJson = null;
 						if (null != responseMap) {
 							responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
