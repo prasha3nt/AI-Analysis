@@ -338,8 +338,9 @@ public class GenerateEinvoice extends HttpServlet {
 									? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
 									: responseJson;
 						}
-
+						LoggerUtility.printDebugLog(LOGGER, "GenerateEinvoice : generateInvoice : MH Response responseJson : %s", responseJson);
 						if (responseJson != null) {
+							LoggerUtility.printDebugLog(LOGGER, "GenerateEinvoice : generateInvoice : Inside responseJson : %s", responseJson);	
 							if (responseJson.has("Irn")) {
 								String lIrn = responseJson.getString("Irn");
 								String lAckNo = responseJson.getString("AckNo");
@@ -352,11 +353,13 @@ public class GenerateEinvoice extends HttpServlet {
 								}
 
 							} else {
+								LoggerUtility.printDebugLog(LOGGER, "GenerateEinvoice : generateInvoice : Inside else responseJson : %s", responseJson);	
 								/* START changes for E-Invoice functionality - GEMFMT-2264 */
 								this.generateInvoice(lOrder, lMhInvoiceObject, responseJson, lPaymentId, GenerateEinvoiceHelper.irnFailureType(responseJson, WorkflowConstants.EMPTY_STRING)); /* Changes for E-Invoice functionality - GEMFMT-2667 */
 								/* END changes for E-Invoice functionality - GEMFMT-2264 */
 							}
 						}
+						LoggerUtility.printDebugLog(LOGGER, "GenerateEinvoice : generateInvoice : Outside responseJson : %s", responseJson);	
 					} catch (Exception ex) {
 						LOGGER.fatal("Error while verifying E-invoice - ", ex);
 					}
