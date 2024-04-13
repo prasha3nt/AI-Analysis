@@ -2891,6 +2891,8 @@ public class OrderServiceImpl implements IOrderService {
 				if(lOrderCreatedOn.isBefore(lEInvoiceCutOffDate) || lOrderCreatedOn.isAfter(lEInvoiceCutOfEndfDate)) {	
 					lOrder.setNewEinvoice(false);
 					
+				} else {
+					lOrder.setNewEinvoice(true);
 				}
 				
 				
@@ -3089,6 +3091,8 @@ public class OrderServiceImpl implements IOrderService {
 						if(lOrderCreatedOn.isBefore(lEInvoiceCutOffDate) || lOrderCreatedOn.isAfter(lEInvoiceCutOfEndfDate)) {	
 								lOrder.setNewEinvoice(false);
 						
+						} else {
+							lOrder.setNewEinvoice(true);
 						}
 						
 					}
@@ -6070,7 +6074,7 @@ public class OrderServiceImpl implements IOrderService {
 			/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897
 			   Added && !pOrder.isNewEinvoice()  */
 			LOGGER.debug("IsisNewEinvoice updateOrderPaymentStatus (order)  :: " + lResponse  + pOrder.getWfAction() + pOrder.isNewEinvoice());
-			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")) && !pOrder.isEinvoiceGenerated()){
+			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")) && !pOrder.isNewEinvoice()){
 				IRevenueService lIRevenueService =  new RevenueServiceImpl();
 				lIRevenueService.insertTransactionEinvoiceData(pOrder,lmDataAccessObject);
 			}

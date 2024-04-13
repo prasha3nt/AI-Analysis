@@ -59,17 +59,17 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lPaymentId = lOrder.getPaymentId();
 				String lPercentageQuery = null;
 				// START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
-				//if (!lOrder.isNewEinvoice()) {
+				if (!lOrder.isNewEinvoice()) {
 					lPercentageQuery = "select a.*,b.tds_amount,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE` from "
 						+ "(select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,"
 						+ "INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,payment_id, tan_number FROM ORDER_PAYMENT_TRANSACTION where payment_id= ? )"
 						+ " a left join ot_seller_tds_ledger_master b on b.payment_id = a.payment_id LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id ";
-			/*	} else {
+				} else {
 					lPercentageQuery = "select a.*,b.tds_amount,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE`, c.`INVOICE_NUMBER` as EINVOICE_NUMBER, c.CREATION_DATE from "
 							+ "(select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,"
 							+ "INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,payment_id, tan_number, PAYMENT_GATEWAY_NAME, BANK_TRANSACTION_ID FROM ORDER_PAYMENT_TRANSACTION where payment_id= ? )"
 							+ " a left join ot_seller_tds_ledger_master b on b.payment_id = a.payment_id LEFT JOIN `transaction_einvoice` c ON c.REFERNCE_PAYMENT_ID = a.payment_id ";
-				} */
+				} 
 				// END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<>();
@@ -100,7 +100,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				 JSONObject invoiceTemplateJson = new JSONObject();
 				 
 				// START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
-			//	if (!lOrder.isNewEinvoice()) {
+				if (!lOrder.isNewEinvoice()) {
 					 if(lResultRow.get("IRN_NO") != null) {
 					  lIrnNumber = lResultRow.get("IRN_NO").toString();
 					  lIsEinvoiceApplicable = "Y";
@@ -143,7 +143,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						// add QRCode in invoiceTemplate JSON
 							invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
 					 }
-			/*	}else {
+				}else {
 					System.out.println("inside else condition");
 					invoiceTemplateJson.put("mode_of_payment",
 							lResultRow.get("PAYMENT_GATEWAY_NAME") != null
@@ -163,7 +163,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 					
 					invoiceTemplateJson.put("einvoice_date", lEinvoiceFormattedDate);
 					//lTransactionDate = "2024-03-31 00:00:00";
-				} */
+				} 
 				// END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 				 
 				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
