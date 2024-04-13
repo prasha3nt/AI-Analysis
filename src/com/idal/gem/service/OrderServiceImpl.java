@@ -2881,18 +2881,20 @@ public class OrderServiceImpl implements IOrderService {
 				if(null != lOrderCreatedOn) {
 				//GEMPRODSUP-11897-revenue	
 				lOrder.setDisplayGenerateInvoiceText(lOrderCreatedOn.compareTo(lInvoiceCutOffDate) >= 0);
-				if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+			/*	if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
 					lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
 							lEInvoiceCutOffDate.toString()));
 				} else {
 					lOrder.setNewEinvoice(true);
-				}
-				if(!(lOrderCreatedOn.compareTo(lEInvoiceCutOffDate) >= 0) || (lOrderCreatedOn.compareTo(lEInvoiceCutOfEndfDate) > 0)) {
-					if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)) {
-						lOrder.setNewEinvoice(false);
-					} 
+				} */
+				//if((lOrderCreatedOn.compareTo(lEInvoiceCutOffDate) >= 0) && (lOrderCreatedOn.compareTo(lEInvoiceCutOfEndfDate) > 0)) {
+				if(lOrderCreatedOn.isBefore(lEInvoiceCutOffDate) || lOrderCreatedOn.isAfter(lEInvoiceCutOfEndfDate)) {	
+					lOrder.setNewEinvoice(false);
 					
 				}
+				
+				
+				
 				// END GEMPRODSUP-11897-revenue	
 				}
 				if (lExpectedDeliveryDate != null && (null != lOrderCreatedOn && lOrderCreatedOn.compareTo(lSupplementaryInvoiceStart) >= 0)) {
@@ -3075,7 +3077,7 @@ public class OrderServiceImpl implements IOrderService {
 					if(null != lOrder.getCreateOn()) {
 						//GEMFMT-2746
 						lOrderCreatedOn = lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-						if (!lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+						/*if (!lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
 							lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
 									lEInvoiceCutOffDate.toString()));
 						} else {
@@ -3083,11 +3085,10 @@ public class OrderServiceImpl implements IOrderService {
 						}
 						
 						//
-						if(!(lOrderCreatedOn.compareTo(lEInvoiceCutOffDate) >= 0) || (lOrderCreatedOn.compareTo(lEInvoiceCutOfEndfDate) > 0)) {
-							if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)) {
+						if(!(lOrderCreatedOn.compareTo(lEInvoiceCutOffDate) >= 0) || (lOrderCreatedOn.compareTo(lEInvoiceCutOfEndfDate) > 0)) { */
+						if(lOrderCreatedOn.isBefore(lEInvoiceCutOffDate) || lOrderCreatedOn.isAfter(lEInvoiceCutOfEndfDate)) {	
 								lOrder.setNewEinvoice(false);
-							} 
-							
+						
 						}
 						
 					}
@@ -6069,7 +6070,7 @@ public class OrderServiceImpl implements IOrderService {
 			/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897
 			   Added && !pOrder.isNewEinvoice()  */
 			LOGGER.debug("IsisNewEinvoice updateOrderPaymentStatus (order)  :: " + lResponse  + pOrder.getWfAction() + pOrder.isNewEinvoice());
-			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")) && !pOrder.isNewEinvoice()){
+			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")) && !pOrder.isEinvoiceGenerated()){
 				IRevenueService lIRevenueService =  new RevenueServiceImpl();
 				lIRevenueService.insertTransactionEinvoiceData(pOrder,lmDataAccessObject);
 			}
