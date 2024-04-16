@@ -2694,6 +2694,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		SystemException systemException = new SystemException("500", "");
 		TransactionManager lTransactionmanager = new TransactionManager();
 		final File lFile = new File(pShipment.getSeller_invoice_document_path());
+		LOGGER.info("Seller Invoice Document Path :: ",lFile);
 		if(!lFile.exists()) {
             LOGGER.fatal("ShipmentServiceImpl :: serviceShipmentDispatch:: File not present at :: Order_number() :: " +
                     pShipment.getOrder_number()+ " :: Seller_invoice_document_path :: " + pShipment.getSeller_invoice_document_path());
@@ -2790,6 +2791,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					JSONObject lQtyJsonObject = this.isMaxQuantityReached(pShipment.getOrder_number(),
 							lItem.getServiceMaxQty(), lItem.getInvoicingQuantityParams().getCode(),
 							lItem.getServiceSuppliedQty(), pShipment.getConsignee_arx_id(), lItem.getOrder_item_id());
+					LOGGER.info("Maximum Quantity Reached Output", lQtyJsonObject);
 					if (lQtyJsonObject != null && lQtyJsonObject.has("isMaxQuantityReached")
 							&& lQtyJsonObject.getBoolean("isMaxQuantityReached")) {
 						SystemException lSystemException = new SystemException("1237",
@@ -2805,6 +2807,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 							pShipment.getOrder_number(), lItem.getMaxTotalBaseCost().getValue(),
 							lItem.getTotalBaseCost().getValue(), pShipment.getConsignee_arx_id(),
 							lItem.getOrder_item_id());
+					LOGGER.info("Maximum Base Cost Reached Output", ltotalBaseCostJsonObject);
 					if (ltotalBaseCostJsonObject != null && ltotalBaseCostJsonObject.has("isMaxTotalBaseCostReached")
 							&& ltotalBaseCostJsonObject.getBoolean("isMaxTotalBaseCostReached")) {
 						String lServiceName = lItem.getTitle();
@@ -2820,6 +2823,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 						JSONObject lAddOnPriceObj = this.isMaxAddOnPriceReached(pShipment.getOrder_number(),
 								lItem.getServiceAddOn(), new JSONObject(lItem.getMaxAddonPrice()),
 								pShipment.getConsignee_arx_id(), lItem.getOrder_item_id());
+						LOGGER.info("Maximum AddOn Price Reached Output", lAddOnPriceObj);
 						if (lAddOnPriceObj != null && lAddOnPriceObj.has("isMaxAddOnPriceReached")
 								&& lAddOnPriceObj.getBoolean("isMaxAddOnPriceReached")) {
 							SystemException lSystemException = new SystemException("1239",
@@ -2837,6 +2841,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lExceptionResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lExceptionResponse.put("errorCodes", SystemException.getListException(systemException));
 				lExceptionResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Incorrect / incomplete input provided");
+				LOGGER.info("Incorrect Input Provided", lExceptionResponse);
 				return lExceptionResponse;
 			}
 
@@ -4179,12 +4184,14 @@ public class ShipmentServiceImpl implements IShipmentService {
 						if (lTotalBaseCostJsonObject != null) {
 							String lShipmentAcceptedDataQuery = QueryHelper.getQueryByName(
 									"select_service_accepted_data_by_shipment_number_and_order_item_id");
+							LOGGER.info("Shipment Accepted Query :: %s", lShipmentAcceptedDataQuery);
 							String lShipmentNumber = lDataList.get(i).get("shipment_number").toString();
 							List<String> lshipmentAccptedInputParam = new ArrayList<>();
 							lshipmentAccptedInputParam.add(lShipmentNumber);
 							lshipmentAccptedInputParam.add(pOrderItemId);
 							List<HashMap<String, Object>> lShipmentAcceptedData = lmDataAccessObject
 									.fetchValues(lShipmentAcceptedDataQuery, lshipmentAccptedInputParam);
+							LOGGER.info("Shipment Accepted Query Result :: ", lShipmentAcceptedData);
 							if (StringUtils.isNotEmpty(lShipmentAcceptedData)) {
 								if (lShipmentAcceptedData.get(0).get("shipment_service_accepted_data") != null) {
 									JSONObject lServiceShipmentAccepted = new JSONObject(lShipmentAcceptedData.get(0)
@@ -4251,6 +4258,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			try {
 				lResponse = this.fetchIsMaxBaseTotalCostReached(lOrderNumber, lMaxTotalBaseCost, lTotalBaseCost,
 						lConsigneeArxId, lOrderItemId);
+				LOGGER.info("Response :: ", lResponse);
 			} catch (Exception e) {
 				LOGGER.fatal("Excpetion in isMaxBaseTotalCostReached : ", e);
 				throw new SystemException("100", e);
