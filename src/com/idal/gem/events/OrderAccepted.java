@@ -183,6 +183,12 @@ public class OrderAccepted implements IWorkflowEvent {
 					&& lOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_ACCEPTED)
 					&& lOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_ACCEPTED)
 					&& lOrder.getAcceptanceDate() == null) {
+				
+				if(lOrder.getFreightIntesive()=="Y") {
+					
+					logger.debug("Entering in OrderAccepted execute for freight " +lOrder.getContract().getNumber() + "wfaction" + lOrder.getWfAction());
+					logger.debug("Entering in OrderAccepted execute for freight acceptance date  " + new Date());
+				}
 				lOrder.setAcceptanceDate(new Date());
 			}
 			lJsonInfiRequest.put("acceptance_date", StringUtils.getDateAsString(lOrder.getAcceptanceDate()));

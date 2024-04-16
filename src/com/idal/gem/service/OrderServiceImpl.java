@@ -3328,6 +3328,11 @@ public class OrderServiceImpl implements IOrderService {
 		Order lDBOrder = null;
 		try {
 			String lOrderNumber = pOrder.getContract().getNumber();
+			
+			if(pOrder.getFreightIntesive()=="Y") {
+				LOGGER.debug("Entering in updateAndRoute freight " + pOrder.getContract().getNumber());
+			}
+			
 			lDBOrder = fetchOrderfromDB(lOrderNumber);
 			pOrder.setWfStage(lDBOrder.getWfStage());
 			pOrder.setWfStatus(lDBOrder.getWfStatus());
@@ -3339,6 +3344,11 @@ public class OrderServiceImpl implements IOrderService {
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			response.put(WorkflowConstants.RESPONSE_MESSAGE, "Order modified successfully");
 			response.put("orderNo", pOrder.getNumber());
+			
+			if(pOrder.getFreightIntesive()=="Y") {
+				LOGGER.debug("Entering in updateAndRoute freight response " + response);
+			}
+			
 		} catch (Exception e) {
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			response.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
@@ -9020,6 +9030,10 @@ public class OrderServiceImpl implements IOrderService {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in UpdateAndRouteOrder : pOrder : %s", pOrder);
 		long start = System.currentTimeMillis();
 		LOGGER.fatal("UpdateAndRouteOrder started for order " + pOrder.getContract().getNumber());
+		
+		if(pOrder.getFreightIntesive()=="Y") {
+			LOGGER.debug("Entering in updateAndRouteOrder freight " + pOrder.getContract().getNumber());
+		}
 		JSONObject response = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
 		lTransactionManager.begin();
