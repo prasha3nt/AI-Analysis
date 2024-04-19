@@ -254,7 +254,7 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		//End GEMPRODSUP-11897-revenue-autoeinvoice
 		List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 		lOrderPaymentTransactionParamList.add(pBankReferenceId);
-		lOrderPaymentTransactionParamList.add(pReceiptNumber);
+	//	lOrderPaymentTransactionParamList.add(pReceiptNumber);
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
 		lOrderPaymentTransactionParamList.add(""); 
 		lOrderPaymentTransactionParamList.add(""); 
