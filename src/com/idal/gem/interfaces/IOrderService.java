@@ -152,5 +152,8 @@ public interface IOrderService {
 	public JSONObject gstData(String pContractNumber, double GSTvalue) throws SystemException, JSONException, SQLException;
 
 	public JSONObject getGSTData(String contractNumber) throws SystemException, JSONException, SQLException;
+	
+	public JSONObject cancelOrderPaymentByUser(String pContractNumber) throws SystemException, JSONException, SQLException;
+	
 
 }
