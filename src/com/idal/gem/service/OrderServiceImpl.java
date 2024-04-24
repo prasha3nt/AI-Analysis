@@ -6046,7 +6046,9 @@ public class OrderServiceImpl implements IOrderService {
 							.atZone(ZoneId.systemDefault()).toLocalDate();
 					if ((lRequestDate.isEqual(lTdsCutOffData) || lRequestDate.isAfter(lTdsCutOffData))
 							&& !((lRequestDate.isEqual(lTanCutOffDate) || lRequestDate.isAfter(lTanCutOffDate))
-									&& (lTanNumber == null || lTanNumber.isEmpty()) && lIsTdsApplicable.equalsIgnoreCase("0") )) {
+									&& (lTanNumber == null || lTanNumber.isEmpty()) &&
+									(lIsTdsApplicable.equalsIgnoreCase("0") || (lIsTdsApplicable.equalsIgnoreCase("1") &&
+											(lTanNumber == null || lTanNumber.isEmpty())) ))) {
 						if (pOrder.getWfAction().equals("paymentSuccessful")) {
 							lIRevenueService.sellerTdsTransactionStatusHandler(lDBOrder.getSeller().getOrganizationId(),
 									pOrder.getNumber(), "Success", pOrder.getPaymentId(), lDBOrder.getPanNumber(),
