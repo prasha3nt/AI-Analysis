@@ -6478,8 +6478,22 @@ public class OrderServiceImpl implements IOrderService {
 				lOrderPaymentTransactionParamList.add(lBankReferenceId);
 				lOrderPaymentTransactionParamList.add(lPaymentGatewayName);
 				lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateTransactionDate));
+//				updated for double verification presponse
+				if(lOrder.getPaymentId().isEmpty())
+				{
+					lOrderPaymentTransactionParamList.add(lJsonResponseData.toString());
+				}
+				else {
 				lOrderPaymentTransactionParamList.add(lJsonResponseData.toString());
-				lOrderPaymentTransactionParamList.add(lPaymentStatus);
+				}
+//				updated for double verification presponse end
+//				updated for double verification response
+				if(!lOrder.getPaymentId().isEmpty())
+				{
+					lOrderPaymentTransactionParamList.add(lPaymentStatus);
+				}
+//				updated for double verification response end
+				
 				/* START changes for AutoEinvoice-revenue-policy - GEMPRODSUP-11897 */
 				if(!lOrder.isEinvoiceGenerated()){
 					lOrderPaymentTransactionParamList.add(lGemReceiptNumber);
