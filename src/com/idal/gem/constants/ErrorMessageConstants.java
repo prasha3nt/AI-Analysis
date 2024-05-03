@@ -7,6 +7,10 @@ public class ErrorMessageConstants {
 	public static final String INVALID_REQUEST = "Invalid Request";
 	public static final String ESIGN_TRANSACTION_PENDING = "Transaction will be completed once your E-Mudhra registration is successful. Please check the E-Mudhra portal for further assistance.";
 	
+	/* START changes for GEMPRODSUP-RP*/
+	public static final String EINVOICE_ERROR = "Unable to generate Einvoice";
+	/* END changes for GEMPRODSUP-RP*/
+	
 	private ErrorMessageConstants() {
 	    throw new IllegalStateException("ErrorMessageConstants class!!");
 	  }

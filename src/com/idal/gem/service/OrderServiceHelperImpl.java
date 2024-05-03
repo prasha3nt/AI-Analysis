@@ -750,6 +750,40 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 	}
 	
+	/* START changes for GEMPRODSUP-RP */
+	@Override
+	public JSONObject validateOrderNumber(String pOrderNumber, String pEncodedOrderNumber) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in validateOrderNumber pOrderNumber : " + pOrderNumber + " pEncodedOrderNumber : " + pEncodedOrderNumber);
+		}
+		JSONObject lResponse = new JSONObject();
+		try {
+			String lDecryptedOrderNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pEncodedOrderNumber),
+					ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
+			if (lDecryptedOrderNumber != null && pOrderNumber.equals(lDecryptedOrderNumber)) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Cannot Proceed, Data tampered");
+			}
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in validateOrderNumber ::  " + e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in validateOrderNumber ::  " + e1);
+			}
+		}
+		
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving validateOrderNumber lResponse : " + lResponse);
+		}
+ 
+		return lResponse;
+	}	
+	/* End changes for GEMPRODSUP-RP */
+	
 
 	@Override
 	public JSONObject getQuaterlyTdsDetails(String pRequestData) {

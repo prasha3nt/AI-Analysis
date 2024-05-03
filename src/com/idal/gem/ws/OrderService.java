@@ -24,6 +24,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.ErrorMessageConstants;
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.ConsumableUnitData;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.ServiceAggregateCycle;
@@ -1372,6 +1374,39 @@ public class OrderService {
 		LoggerUtility.printDebugLog(LOGGER, "leaving cancelAmendmentRequest :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
+	
+	/* START changes for GEMPRODSUP-RP */
+	@POST
+	@Path("/validateOrderNumber")
+	public String validateOrderNumber(String pOrderDetailJson) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in validateOrderNumber with value %s", pOrderDetailJson);
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lOrderDetailJson = new JSONObject(pOrderDetailJson);
+			String lOrderNumber = lOrderDetailJson.getString(LiteralConstants.ORDER_NUMBER);
+			String lEncryptedOrderNumber = lOrderDetailJson.getString("encOrderNumber");
+			IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+			if (lOrderNumber != null && lEncryptedOrderNumber != null) {
+				lResponse = lOrderServiceHelper.validateOrderNumber(lOrderNumber, lEncryptedOrderNumber);
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid request.");
+			}
+ 
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in validateOrderNumber : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in validateOrderNumber : ", e1);
+			}
+ 
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving validateOrderNumber with response %s", lResponse.toString());
+		return lResponse.toString();
+	}
+	/* END changes for GEMPRODSUP-RP */	
 
 	@POST
 	@Path("/getQuaterlyTdsDetails")
@@ -1729,6 +1764,32 @@ public String orderTransactionStatus(String pContractNumber) {
 		}
 		
 		//Nesl epbg end
+		
+		/* START changes for GEMPRODSUP-RP*/
+		@POST
+		@Path("/generateEInvoice")
+		public String generateEInvoice(String pRequest) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in generateEInvoice :: pRequest :: %s", pRequest);
+			JSONObject lResponse = new JSONObject();
+			if (pRequest != null) {
+				try {
+					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+					lResponse = lOrderServiceHelper.generateEInvoice(pRequest);
+				} catch (Exception ex) {
+					LOGGER.fatal("Exception in generateEInvoice :: ", ex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.EINVOICE_ERROR);
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in generateEInvoice ", e);
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving generateEInvoice :: lResponse :: %s", lResponse);
+			return lResponse.toString();
+		}
+		/* END changes for GEMPRODSUP-RP*/
+		
 		
 		/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 		@GET

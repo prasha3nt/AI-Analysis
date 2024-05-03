@@ -2870,18 +2870,20 @@ public class OrderServiceImpl implements IOrderService {
 				if(null != lOrderCreatedOn) {
 				//GEMPRODSUP-11897-revenue	
 				lOrder.setDisplayGenerateInvoiceText(lOrderCreatedOn.compareTo(lInvoiceCutOffDate) >= 0);
-//				if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
-//					lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
-//							lEInvoiceCutOffDate.toString()));
-//				} else {
-//					lOrder.setNewEinvoice(true);
-//				}
+				if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+					lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
+						lEInvoiceCutOffDate.toString()));
+				} else {
+					lOrder.setNewEinvoice(true);
+				}
+				/*
 				if(lOrderCreatedOn.isBefore(lEInvoiceCutOffDate) || lOrderCreatedOn.isAfter(lEInvoiceCutOfEndfDate)) {	
 					lOrder.setNewEinvoice(false);
 					
 				} else {
 					lOrder.setNewEinvoice(true);
 				}
+				*/
 				
 				// END GEMPRODSUP-11897-revenue	
 				}
@@ -3065,12 +3067,13 @@ public class OrderServiceImpl implements IOrderService {
 					if(null != lOrder.getCreateOn()) {
 						//GEMFMT-2746
 						lOrderCreatedOn = lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-//						if (!lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
-//							lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
-//									lEInvoiceCutOffDate.toString()));
-//						} else {
-//							lOrder.setNewEinvoice(true);
-//						}
+						if (!lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+							lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
+									lEInvoiceCutOffDate.toString()));
+						} else {
+							lOrder.setNewEinvoice(true);
+						}
+						/*
 						if (lOrderCreatedOn.isBefore(lEInvoiceCutOffDate)
 								|| lOrderCreatedOn.isAfter(lEInvoiceCutOfEndfDate)) {
 							lOrder.setNewEinvoice(false);
@@ -3078,6 +3081,7 @@ public class OrderServiceImpl implements IOrderService {
 						} else {
 							lOrder.setNewEinvoice(true);
 						}
+						*/
 						
 					}
 					Seller lSeller = new Seller();

@@ -72,4 +72,8 @@ public interface IOrderServiceHelper {
 	public Response einvoicePdfDwonload(String pContractNumber);
 	public void updateOrderAdditionalDetails(Order pOrder, String pKey, Boolean pValue) throws SystemException;
 	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+	
+	/* START changes for GEMPRODSUP-RP */
+	public JSONObject validateOrderNumber (String pOrderNumber, String pEncodedOrderNumber);
+	/* End changes for GEMPRODSUP-RP */
 }
