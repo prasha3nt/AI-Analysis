@@ -2062,7 +2062,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				}
 				
 				String lInvoiceDatelInvoiceDate = "";
-				LocalDateTime invoiceDate = LocalDateTime.parse("2024-03-31T17:10:10");
+				//LocalDateTime invoiceDate = LocalDateTime.parse("2024-03-31T17:10:10");
+				LocalDateTime invoiceDate = LocalDateTime.parse(LocalDateTime.now().toString());
 				DateTimeFormatter IFormateDate = DateTimeFormatter.ofPattern("dd-MMM-yyyy"); //  dd-MMM-yyyy HH:mm:ss i.e 31-Mar-2024 17:10:10
 				lInvoiceDatelInvoiceDate = invoiceDate.format(IFormateDate).toString();
 				LoggerUtility.printDebugLog(LOGGER, "Invoice Date :: lAckDate :: %s", lInvoiceDatelInvoiceDate);
