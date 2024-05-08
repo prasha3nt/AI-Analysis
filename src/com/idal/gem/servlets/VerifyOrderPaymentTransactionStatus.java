@@ -276,7 +276,6 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 	public JSONObject processPaymentDVerification(String pResponse, String pPaymentId, String pOrderid, JSONObject pRequest,
 			String oldStatus) {
 		
-		LoggerUtility.printDebugLog(LOGGER, "processPaymentDVerification Response", pResponse);
 
 		TransactionManager lTransactionManager = new TransactionManager();
 		JSONObject lResponse = new JSONObject();
@@ -400,7 +399,6 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 	private void updateOrderPaymentTransactionStatus(final List<HashMap<String, Object>> pQueryResult,
 			LMDataAccessObject pDataAccessObject) throws SystemException, SQLException {
 		
-		LoggerUtility.printDebugLog(LOGGER, "updateOrderPaymentTransactionStatus %s");
 
 		final List<String> lPaymendIds = new ArrayList<>();
 		Object lPaymentId;

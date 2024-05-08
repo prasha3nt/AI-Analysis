@@ -80,7 +80,7 @@ public class AutoCancelOrderPaymentTransaction extends HttpServlet{
 						lContractNumber = lResultRow.get("CONTRACT_NUMBER").toString();
 						lOrderService.cancelOrderPayment(lContractNumber,true);
 						
-						LoggerUtility.printDebugLog(LOGGER, "Auto Cancellation for payment transactions older than 7 days end%s", lContractNumber);
+						LoggerUtility.printDebugLog(LOGGER, "Auto Cancellation for payment transactions older than 7 days end %s", lContractNumber);
 
 					}
 				}
