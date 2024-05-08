@@ -1551,11 +1551,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			IOrderService lOrderService = new OrderServiceImpl();
 			Order lOrder = lOrderService.getOrder(lContractNumber);
 			
+			/*
 			String lReceiptNumber = lOrderService.getOrderPaymentReceiptNumberforAutoEinvoice();
 			Calendar now = Calendar.getInstance();
 			int year = now.get(Calendar.YEAR);
 			String yearInString = String.valueOf(year);
-			lGemReceiptNumber = "GEM-CRJ24-" + lReceiptNumber;
+			lGemReceiptNumber = "GEM-CRJ24-" + lReceiptNumber;  */
+			
+			int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
+			Calendar now = Calendar.getInstance();
+			int year = now.get(Calendar.YEAR);
+			String yearInString = String.valueOf(year);
+			lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
 			
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 			JSONObject lTransactionChargeDetails = lOrderService.getTaxPercentage(lContractNumber, lState, lIsTdsApplicable);
@@ -2064,7 +2071,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				String lInvoiceDatelInvoiceDate = "";
 				//LocalDateTime invoiceDate = LocalDateTime.parse("2024-03-31T17:10:10");
 				LocalDateTime invoiceDate = LocalDateTime.parse(LocalDateTime.now().toString());
-				DateTimeFormatter IFormateDate = DateTimeFormatter.ofPattern("dd-MMM-yyyy"); //  dd-MMM-yyyy HH:mm:ss i.e 31-Mar-2024 17:10:10
+				DateTimeFormatter IFormateDate = DateTimeFormatter.ofPattern("dd-MMM-yyyy"); 
 				lInvoiceDatelInvoiceDate = invoiceDate.format(IFormateDate).toString();
 				LoggerUtility.printDebugLog(LOGGER, "Invoice Date :: lAckDate :: %s", lInvoiceDatelInvoiceDate);
 				

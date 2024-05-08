@@ -11,6 +11,8 @@ package com.idal.gem.events;
 import java.io.File;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -80,7 +82,11 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lIsAmcApplicable = lResultRow.get("is_amc_applicable").toString().equalsIgnoreCase("Y") ? "Y" : "N";
 				String lStrTcDetails = lResultRow.get("tc_details").toString();
 				String lTransactionDate = lResultRow.get("TRANSACTION_DATE").toString();
-				String lNewEInvoiceDate = "31-Mar-2024";
+				String lNewEInvoiceDate = "";
+				LocalDateTime invoiceDate = LocalDateTime.parse(LocalDateTime.now().toString());
+				DateTimeFormatter IFormateDate = DateTimeFormatter.ofPattern("dd-MMM-yyyy"); 
+				lNewEInvoiceDate = invoiceDate.format(IFormateDate).toString();
+				LoggerUtility.printDebugLog(LOGGER, "Invoice Date :: lAckDate :: %s", lNewEInvoiceDate);
 				String lGemReceiptNumber = lResultRow.get("INVOICE_NUMBER").toString();
 				String lStrSellerAddress = lResultRow.get("SELLER_ADDRESS").toString();
 				String lIsTdsApplicable = lResultRow.get("is_tds_applicable") != null
