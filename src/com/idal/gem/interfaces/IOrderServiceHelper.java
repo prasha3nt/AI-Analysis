@@ -75,5 +75,6 @@ public interface IOrderServiceHelper {
 	
 	/* START changes for GEMPRODSUP-RP */
 	public JSONObject validateOrderNumber (String pOrderNumber, String pEncodedOrderNumber);
+	public JSONObject getAddressAfterEinvoice(String pRequest) throws JSONException;
 	/* End changes for GEMPRODSUP-RP */
 }

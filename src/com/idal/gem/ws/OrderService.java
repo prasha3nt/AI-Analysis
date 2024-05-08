@@ -1801,5 +1801,31 @@ public String orderTransactionStatus(String pContractNumber) {
 			return lOrderServiceHelper.einvoicePdfDwonload(contractNumber);
 		}
 		/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+		
+		/* START changes for GEMPRODSUP-11897 */
+		@POST
+		@Path("/getAddressAfterEinvoice")
+		public String getAddressAfterEinvoice(String pRequest) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getAddressAfterEinvoice :: pRequest :: %s", pRequest);
+			JSONObject lResponse = new JSONObject();
+			if (pRequest != null) {
+				try {
+					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+					lResponse = lOrderServiceHelper.getAddressAfterEinvoice(pRequest);
+				} catch (Exception ex) {
+					LOGGER.fatal("Exception in getAddressAfterEinvoice :: ", ex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in getAddressAfterEinvoice ", e);
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving getAddressAfterEinvoice :: lResponse :: %s", lResponse);
+			return lResponse.toString();
+		}
+		
+		/* END changes GEMPRODSUP-RP */
 
 }

@@ -1157,5 +1157,10 @@
 		update order_payment_transaction set BANK_TRANSACTION_ID = ? ,VERIFICATION_REQUEST_DATE = ? , VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ?
 	]]>
 	</query>
+	<query name="select_address_transaction_einvoice">
+	<![CDATA[
+		SELECT a.BUYER_DETAILS,a.TRANSACTION_DETAILS FROM transaction_einvoice a  WHERE a.CONTRACT_NUMBER = ?  order by a.PAYMENT_ID desc;
+	]]>
+	</query>
 	<!-- END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 </queries>
