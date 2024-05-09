@@ -1107,7 +1107,7 @@
 	<!-- START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 	<query name="select_orders_with_pending_einvoice">
 	<![CDATA[
-			SELECT a.contract_number,a.arx_seller_id, a.pan_number, a.createOn FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.organization_id NOT IN (select distinct organization_id from `ot_challan_master`) and  wfStage IN ('OrderAccepted','OrderPlaced') and wfStatus IN ('WaitingForSellerPayment','WaitingForPaymentConfirmation') and (wfAction NOT IN ('bidEpbgInitiated','bidEpbgStatusPending','paymentSuccessful', 'cancelOrder') OR wfAction IS NULL) and (createOn) >= '2023-08-02 00:00:00' AND (createOn) <= '2024-03-31 23:59:59' AND DATEDIFF(now(), a.createOn)
+			SELECT a.contract_number,a.arx_seller_id, a.pan_number, a.createOn FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.organization_id NOT IN (select distinct organization_id from `ot_challan_master`) and  wfStage IN ('OrderAccepted','OrderPlaced') and wfStatus IN ('WaitingForSellerPayment','WaitingForPaymentConfirmation') and (wfAction NOT IN ('paymentSuccessful', 'cancelOrder') OR wfAction IS NULL) and (createOn) >= '2023-08-02 00:00:00'  AND DATEDIFF(now(), a.createOn)
 		]]>
 	</query>
 	<!-- START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->

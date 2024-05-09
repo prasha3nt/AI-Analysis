@@ -1613,4 +1613,32 @@ public class MailNotificationUtility {
 			}
 		}
 		/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+		
+		/* Start changes for GEMPRODSUP-RP */
+		public static void reminderMailForAMCTCPayment (String pOrderId) {
+			try {
+				LoggerUtility.printDebugLog(LOGGER, "Entering in module for sending notification to reminderMailForAMCTCPayment %s" , pOrderId);
+				JSONObject payLoadData = new JSONObject();
+				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+				Order lOrder = orderServiceImpl.getOrder(pOrderId);
+				payLoadData.put(LiteralConstants.ORDER_ID, pOrderId);
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER), MailEventConstants.REMINDER_FOR_PAYMENT_EVENT_ID, "ReminderForPayment", pOrderId);
+			} catch (Exception e) {
+				LOGGER.fatal("Exception in reminderMailForAMCTCPayment: ", e);
+			}
+		}
+		
+		public static void reminderMailForAutoEinvoiceGenerated (String pOrderId) {
+			try {
+				LoggerUtility.printDebugLog(LOGGER, "Entering in module for sending notification to reminderMailForAutoEinvoiceGenerated %s" , pOrderId);
+				JSONObject payLoadData = new JSONObject();
+				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+				Order lOrder = orderServiceImpl.getOrder(pOrderId);
+				payLoadData.put(LiteralConstants.ORDER_ID, pOrderId);
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER), MailEventConstants.REMINDER_AUTO_EINVOICE_GENERATED_EVENT_ID, "ReminderAutoEinvoiceGenerated", pOrderId);
+			} catch (Exception e) {
+				LOGGER.fatal("Exception in reminderMailForAutoEinvoiceGenerated: ", e);
+			}
+		}
+		/* END changes for GEMPRODSUP-RP */
 }
