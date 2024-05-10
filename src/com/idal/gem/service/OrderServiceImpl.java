@@ -1975,6 +1975,8 @@ public class OrderServiceImpl implements IOrderService {
 						/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 						if(lOrderAdditionalDetails.has("isEinvoiceGenerated"))
 							lOrder.setEinvoiceGenerated(lOrderAdditionalDetails.optBoolean("isEinvoiceGenerated", false));
+						else
+							lOrder.setEinvoiceGenerated(false);
 					}
 					//spliting changes start
 					lOrder.setAllowSlotInvoicing(lDeliverySlotDetails.size() > 0);
@@ -3063,6 +3065,8 @@ public class OrderServiceImpl implements IOrderService {
 						JSONObject lOrderAdditionalDetails = new JSONObject(lResultSet.getString("additional_details"));
 						if(lOrderAdditionalDetails.has("isEinvoiceGenerated"))
 							lOrder.setEinvoiceGenerated(lOrderAdditionalDetails.optBoolean("isEinvoiceGenerated", false));
+						else
+							lOrder.setEinvoiceGenerated(false);
 					}
 					if(null != lOrder.getCreateOn()) {
 						//GEMFMT-2746
