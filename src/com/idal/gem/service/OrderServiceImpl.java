@@ -1749,6 +1749,8 @@ public class OrderServiceImpl implements IOrderService {
 			String lContractNumber = pOrder.getContract().getNumber();
 			boolean isSellerRaiseCancellation = pOrder.isSellerRaiseCancellation();
 			lDbOrder = fetchOrderfromDB(lContractNumber);
+			LOGGER.debug("Enter in order lDbOrder.isEinvoiceGenerated() :: lDbOrder.isEinvoiceGenerated() " + lDbOrder.isEinvoiceGenerated());
+			
 			if (lDbOrder != null) {
 				/*
 				 * if (!lDbOrder.getAmendment().getAmended_purchase_number().equals("-1")) {
@@ -1973,12 +1975,18 @@ public class OrderServiceImpl implements IOrderService {
 							lOrder.setOtherDetails(lOtherDetails);
 						}
 						/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
-						if(lOrderAdditionalDetails.has("isEinvoiceGenerated"))
+						if(lOrderAdditionalDetails.has("isEinvoiceGenerated")) {
 							lOrder.setEinvoiceGenerated(lOrderAdditionalDetails.optBoolean("isEinvoiceGenerated", false));
-						else
+							LoggerUtility.printDebugLog(LOGGER, "FetchOrderFromDB Inside isEinvoiceGenerated true  ::lOrder :: %s", lOrder.isEinvoiceGenerated());
+						}
+						else {
 							lOrder.setEinvoiceGenerated(false);
+							LoggerUtility.printDebugLog(LOGGER, "FetchOrderFromDB Inside isEinvoiceGenerated false  ::lOrder :: %s", lOrder.isEinvoiceGenerated());
+						}
+						LoggerUtility.printDebugLog(LOGGER, "FetchOrderFromDB outside if else isEinvoiceGenerated ::lOrder :: %s", lOrder);
 					}
 					//spliting changes start
+					
 					lOrder.setAllowSlotInvoicing(lDeliverySlotDetails.size() > 0);
 
 					Seller lSeller = new Seller();
@@ -3063,10 +3071,15 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setBuyerCancellationrequestDate((lResultSet.getTimestamp("cancellation_request_by_buyer_date")));
 					if (StringUtils.isNotBlank(lResultSet.getString("additional_details"))) {
 						JSONObject lOrderAdditionalDetails = new JSONObject(lResultSet.getString("additional_details"));
-						if(lOrderAdditionalDetails.has("isEinvoiceGenerated"))
+						if(lOrderAdditionalDetails.has("isEinvoiceGenerated")) {
 							lOrder.setEinvoiceGenerated(lOrderAdditionalDetails.optBoolean("isEinvoiceGenerated", false));
-						else
+							LoggerUtility.printDebugLog(LOGGER, "Inside FetchordersFromDB isEinvoiceGenerated true  ::lOrder :: %s", lOrder.isEinvoiceGenerated());
+						}
+						else {
 							lOrder.setEinvoiceGenerated(false);
+							LoggerUtility.printDebugLog(LOGGER, "Inside FetchordersFromDB isEinvoiceGenerated false  ::lOrder :: %s", lOrder.isEinvoiceGenerated());
+						}
+						LoggerUtility.printDebugLog(LOGGER, " FetchordersFromDB outside if else isEinvoiceGenerated  ::lOrder :: %s", lOrder);
 					}
 					if(null != lOrder.getCreateOn()) {
 						//GEMFMT-2746
