@@ -1511,17 +1511,34 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		Date lCreationDate = new Date();
 		Date dateRequest = new Date();
 		Long lCurrentTimeInMillSeconds = dateRequest.getTime();
-		String lPaymentId = lCurrentTimeInMillSeconds.toString();
+		String lPaymentId = "";
 		String lGemReceiptNumber = null;
 		try {
 			IOrderService lOrderService = new OrderServiceImpl();
 			Order lOrder = lOrderService.getOrder(lContractNumber);
 			
+			String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
+			LMDataAccessObject lAccessObject = new LMDataAccessObject();
+			List<String> lQueryParamBackend = new ArrayList<>();
+			lQueryParamBackend.add(lContractNumber);
+			List<HashMap<String, Object>> lBackendDataResult = lAccessObject.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
+			
+			
 			String lReceiptNumber = lOrderService.getOrderPaymentReceiptNumberforAutoEinvoice();
 			Calendar now = Calendar.getInstance();
 			int year = now.get(Calendar.YEAR);
 			String yearInString = String.valueOf(year);
-			lGemReceiptNumber = "GEM-CRJ24-" + lReceiptNumber;
+			//lGemReceiptNumber = "GEM-CRJ24-" + lReceiptNumber;
+			
+			if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+				lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
+				lPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
+			} else {
+				lGemReceiptNumber = "GEM-CRJ24-" + lReceiptNumber;
+				lPaymentId = lCurrentTimeInMillSeconds.toString();
+			}
+			
+			
 			
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 			JSONObject lTransactionChargeDetails = lOrderService.getTaxPercentage(lContractNumber, lState, lIsTdsApplicable);
@@ -1712,15 +1729,17 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String responseCode = WorkflowConstants.SUCCESS;
 			String responseMessage = null;
 			if (!lIsBuyerGstinMissing) {
-				IUtlityWS iUtlityWS = new UtilityWsImpl();
+				IUtlityWS iUtlityWS = new UtilityWsImpl();			
 				
-				Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
+			/*	Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
 						responseCode, responseMessage);
+				
 				if (null != responseMap) {
 					responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
 							? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
 							: responseJson;
 				}
+			*/
 				
 				/*
 				  try{ File f = new

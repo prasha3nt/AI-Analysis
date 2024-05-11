@@ -1158,4 +1158,12 @@
 	]]>
 	</query>
 	<!-- END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
+	
+	<!-- Start changes for  GEMPRODSUP-invoice_backend -->
+	<query name="select_orders_backend_generated">
+	<![CDATA[
+		SELECT contract_number, payment_id, invoice_number FROM transaction_einvoice_by_backend WHERE CONTRACT_NUMBER = ?;
+	]]>
+	</query>
+	<!-- END changes for GEMPRODSUP-invoice_backend -->
 </queries>

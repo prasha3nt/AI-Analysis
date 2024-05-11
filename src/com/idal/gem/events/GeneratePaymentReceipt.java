@@ -33,6 +33,7 @@ import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.FileUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.QRCodeUtility;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
@@ -55,6 +56,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 			String wfAction = lOrder.getWfAction();
 			if (wfAction != null && wfAction.equalsIgnoreCase("paymentSuccessful")) {
 				String lPaymentId = lOrder.getPaymentId();
+				String lNewPaymentId = "";
 				String lPercentageQuery = null;
 				// START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 				if (!lOrder.isNewEinvoice()) {
@@ -81,7 +83,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lStrTcDetails = lResultRow.get("tc_details").toString();
 				String lTransactionDate = lResultRow.get("TRANSACTION_DATE").toString();
 				String lNewEInvoiceDate = "31-Mar-2024";
-				String lGemReceiptNumber = lResultRow.get("INVOICE_NUMBER").toString();
+				String lGemReceiptNumber = "";
 				String lStrSellerAddress = lResultRow.get("SELLER_ADDRESS").toString();
 				String lIsTdsApplicable = lResultRow.get("is_tds_applicable") != null
 						? lResultRow.get("is_tds_applicable").toString().equalsIgnoreCase("1") ? "Y": "N"
@@ -95,7 +97,22 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				 String lQrCode = "";
 				 String lIsEinvoiceApplicable = "N";
 					JSONObject invoiceTemplateJson = new JSONObject();
-			
+				
+				// START changes for invoice_backend -->
+				String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
+				LMDataAccessObject lAccessObject2 = new LMDataAccessObject();
+				List<String> lQueryParamBackend = new ArrayList<>();
+				lQueryParamBackend.add(lOrder.getContract().getNumber());
+				List<HashMap<String, Object>> lBackendDataResult = lAccessObject2.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
+				
+				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
+					lNewPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
+				} else {
+					lGemReceiptNumber = lResultRow.get("INVOICE_NUMBER").toString();
+					lNewPaymentId = lOrder.getPaymentId();
+				}
+				// END changes for invoice_backend -->
 				 
 				// START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 				if (!lOrder.isNewEinvoice()) {
@@ -118,7 +135,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 							String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
 							int lYear = Calendar.getInstance().get(Calendar.YEAR);
 							String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
-							String lQRCodeFileName = lPaymentId;
+							String lQRCodeFileName = lNewPaymentId;
 							String lQRCodeFileType = "png";
 							StringBuilder lQRCodeFilePath = new StringBuilder();
 							lQRCodeFilePath.append(lQRCodeFileStoragePath);
@@ -343,7 +360,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 
 				String lTemplateContent = FileUtility.applyTemplate(lInvoiceTemplatePath, "PAYMENT_CHARGES_INVOICE",
 						rootMap);
-				FileUtility.generatePDF(lTemplateContent, lInvoiceStoragePath, lPaymentId + ".pdf");
+				FileUtility.generatePDF(lTemplateContent, lInvoiceStoragePath, lNewPaymentId + ".pdf");
 			}
 		} catch (Exception e) {
 			throw new SystemException("923", e);
