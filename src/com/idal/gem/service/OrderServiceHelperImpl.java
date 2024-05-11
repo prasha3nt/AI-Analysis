@@ -1184,7 +1184,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				IOrderService lIOrderService = new OrderServiceImpl();
 				Order lOrder = lIOrderService.getOrderOrNull(contractNumber);
 				if (lOrder != null) {
+					String pdfFilePath = "";
+					String nasPdfFilePath = "";
 					String pdfstorepath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+					String pdfstorepathBackend = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH_BACKEND");
+					String lPdfstorepathBackend = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH_BACKEND");
 					String lPaymentId = lOrder.getPaymentId();
 					String lPercentageQuery = "select DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM ORDER_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
 					LMDataAccessObject lAccessObject = new LMDataAccessObject();
@@ -1192,6 +1196,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lQueryParam.add(lPaymentId);
 					List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
 							lQueryParam);
+					
+					String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
+					LMDataAccessObject lAccessObject2 = new LMDataAccessObject();
+					List<String> lQueryParamBackend = new ArrayList<>();
+					lQueryParamBackend.add(lOrder.getContract().getNumber());
+					List<HashMap<String, Object>> lBackendDataResult = lAccessObject2.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
+					
+					
 					if (lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
 						String lTransactionDate = lPercentageQueryResult.get(0).get("TRANSACTION_DATE").toString();
 						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
@@ -1203,11 +1215,31 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
 						String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 						String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+						
+						if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+							String lNewPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
+							
+							String lInvoiceStoragePath = basePath + year + lPdfstorepathBackend;
+							 pdfFilePath = pdfstorepathBackend + File.separator + year + File.separator + month
+									+ File.separator + day + File.separator + lNewPaymentId + ".pdf";
+							 nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
+									+ File.separator + day + File.separator + lNewPaymentId + ".pdf";
+							
+						} else {
+							String lInvoiceStoragePath = basePath + year + lPdfstorepath;
+							 pdfFilePath = pdfstorepath + File.separator + year + File.separator + month
+									+ File.separator + day + File.separator + lPaymentId + ".pdf";
+							 nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
+									+ File.separator + day + File.separator + lPaymentId + ".pdf";
+						}
+						
+						/*
 						String lInvoiceStoragePath = basePath + year + lPdfstorepath;
 						String pdfFilePath = pdfstorepath + File.separator + year + File.separator + month
 								+ File.separator + day + File.separator + lPaymentId + ".pdf";
 						String nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
 								+ File.separator + day + File.separator + lPaymentId + ".pdf";
+						*/
 						File pdfFile = new File(pdfFilePath);
 						boolean fileExists = pdfFile.exists();
 						File pdfFileNas = new File(nasPdfFilePath);
