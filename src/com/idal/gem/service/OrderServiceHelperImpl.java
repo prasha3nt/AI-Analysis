@@ -1756,7 +1756,24 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lGstinInfo.put("ValDtls", lValueDetails);
 				lGstinInfo.put("DocDtls", lDocDetails);
 				lMhInvoiceObject.put("gstn_info", lGstinInfo);
+			} else if (lIsNewPaymentStructure.equalsIgnoreCase("false")) {
+
+				SimpleDateFormat lParser = new SimpleDateFormat("EEE MMM d HH:mm:ss zzz yyyy");
+				Date lDateCreationDate = lParser.parse(lCreationDate.toString());
+				SimpleDateFormat lFormatter = new SimpleDateFormat("dd/MM/yyyy");
+				String lCreationFormattedDate = lFormatter.format(lDateCreationDate);
+				
+				JSONObject lDocDetails = new JSONObject();
+				lDocDetails.put("Typ", "INV");
+				lDocDetails.put("No", lGemReceiptNumber);
+				lDocDetails.put("Dt", lCreationFormattedDate);
+
+				lGstinInfo.put("ItemList", eInvoiceItemArray);
+				lGstinInfo.put("DocDtls", lDocDetails);
+				lMhInvoiceObject.put("gstn_info", lGstinInfo);
 			}
+			
+			
 			String lAckNo = null;
 			String lAckDate = null;
 			String lIrnNo = null;
