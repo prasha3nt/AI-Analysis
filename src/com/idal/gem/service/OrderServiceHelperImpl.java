@@ -1767,17 +1767,20 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String responseCode = WorkflowConstants.SUCCESS;
 			String responseMessage = null;
 			if (!lIsBuyerGstinMissing) {
-				IUtlityWS iUtlityWS = new UtilityWsImpl();			
+				IUtlityWS iUtlityWS = new UtilityWsImpl();		
 				
-			/*	Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
-						responseCode, responseMessage);
 				
-				if (null != responseMap) {
-					responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
-							? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
-							: responseJson;
+				if(!(lBackendDataResult != null && !lBackendDataResult.isEmpty())) {
+					Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
+							responseCode, responseMessage);
+					
+					if (null != responseMap) {
+						responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
+								? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
+								: responseJson;
+					}
+					LoggerUtility.printDebugLog(LOGGER, "Entering in MH Response Because no backend invoice is there ");
 				}
-			*/
 				
 				/*
 				  try{ File f = new
