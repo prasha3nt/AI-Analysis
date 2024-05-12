@@ -1210,14 +1210,17 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
 						Calendar calendar = new GregorianCalendar();
 						calendar.setTime(lDateTransactionDate);
-						String year = String.valueOf(calendar.get(Calendar.YEAR));
-						String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
-						String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
+						String year = "";
+						String month = "";
+						String day = "";
 						String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 						String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
 						
 						if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
 							String lNewPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
+							month = "5";
+							day = "11";
+							year = "2024";
 							
 							String lInvoiceStoragePath = basePath + year + lPdfstorepathBackend;
 							 pdfFilePath = pdfstorepathBackend + File.separator + year + File.separator + month
@@ -1226,6 +1229,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									+ File.separator + day + File.separator + lNewPaymentId + ".pdf";
 							
 						} else {
+							 month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
+							 day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
+							 year = String.valueOf(calendar.get(Calendar.YEAR));
 							String lInvoiceStoragePath = basePath + year + lPdfstorepath;
 							 pdfFilePath = pdfstorepath + File.separator + year + File.separator + month
 									+ File.separator + day + File.separator + lPaymentId + ".pdf";
