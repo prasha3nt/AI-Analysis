@@ -73,9 +73,7 @@ public class VerifyOrderPaymentTransactionStatusInProgress extends HttpServlet {
 			lmDataAccessObject.setConnection(lConnection);
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery.toString(), lQueryParam);
 			VerifyOrderPaymentTransactionStatus lVerifyOrderPaymentStatus = new VerifyOrderPaymentTransactionStatus();
-			LoggerUtility.printDebugLog(LOGGER, "lDataList %s", lDataList);
 			if (StringUtils.isNotEmpty(lDataList)) {
-				LoggerUtility.printDebugLog(LOGGER, "Inside IF");
 				for (HashMap<String, Object> lRow : lDataList) {
 					lVerifyOrderPaymentStatus.makeApiCall(lRow, lClientId, lClientToken, lUrlPaymentStatus);
 				}
