@@ -1218,6 +1218,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				IOrderService lIOrderService = new OrderServiceImpl();
 				Order lOrder = lIOrderService.getOrderOrNull(contractNumber);
 				if (lOrder != null) {
+					//GEMPRODSUP-16978 Start
+					String pdfFilePath = "";
+					String nasPdfFilePath = "";
+					String pdfstorepathBackend = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH_BACKEND");
+					String lPdfstorepathBackend = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH_BACKEND");
+					//GEMPRODSUP-16978 End
+
 					String pdfstorepath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 					String lPaymentId = lOrder.getPaymentId();
 					String lPercentageQuery = "select DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM ORDER_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
@@ -1226,22 +1233,56 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lQueryParam.add(lPaymentId);
 					List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
 							lQueryParam);
-					if (lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
+					
+					//GEMPRODSUP-16978 Start
+					String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
+						LMDataAccessObject lAccessObject2 = new LMDataAccessObject();
+						List<String> lQueryParamBackend = new ArrayList<>();
+						lQueryParamBackend.add(lOrder.getContract().getNumber());
+						List<HashMap<String, Object>> lBackendDataResult = lAccessObject2.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
+					//GEMPRODSUP-16978 End
+						
+						if (lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
 						String lTransactionDate = lPercentageQueryResult.get(0).get("TRANSACTION_DATE").toString();
 						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
 						Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
 						Calendar calendar = new GregorianCalendar();
 						calendar.setTime(lDateTransactionDate);
-						String year = String.valueOf(calendar.get(Calendar.YEAR));
-						String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
-						String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
 						String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 						String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-						String lInvoiceStoragePath = basePath + year + lPdfstorepath;
-						String pdfFilePath = pdfstorepath + File.separator + year + File.separator + month
-								+ File.separator + day + File.separator + lPaymentId + ".pdf";
-						String nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
-								+ File.separator + day + File.separator + lPaymentId + ".pdf";
+						//GEMPRODSUP-16978 Start
+						String year = "";
+						String month = "";
+						String day = "";
+						
+//						String lInvoiceStoragePath = basePath + year + lPdfstorepath;
+//						String pdfFilePath = pdfstorepath + File.separator + year + File.separator + month
+//								+ File.separator + day + File.separator + lPaymentId + ".pdf";
+//						String nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
+//								+ File.separator + day + File.separator + lPaymentId + ".pdf";
+						if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+							String lNewPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
+							month = "5";
+							day = "11";
+							year = "2024";
+							
+							String lInvoiceStoragePath = basePath + year + lPdfstorepathBackend;
+							 pdfFilePath = pdfstorepathBackend + File.separator + year + File.separator + month
+									+ File.separator + day + File.separator + lNewPaymentId + ".pdf";
+							 nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
+									+ File.separator + day + File.separator + lNewPaymentId + ".pdf";
+							
+						} else {
+							 month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
+							 day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
+							 year = String.valueOf(calendar.get(Calendar.YEAR));
+							String lInvoiceStoragePath = basePath + year + lPdfstorepath;
+							 pdfFilePath = pdfstorepath + File.separator + year + File.separator + month
+									+ File.separator + day + File.separator + lPaymentId + ".pdf";
+							 nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
+									+ File.separator + day + File.separator + lPaymentId + ".pdf";
+						}
+						//GEMPRODSUP-16978 End
 						File pdfFile = new File(pdfFilePath);
 						boolean fileExists = pdfFile.exists();
 						File pdfFileNas = new File(nasPdfFilePath);
@@ -1545,7 +1586,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		Date lCreationDate = new Date();
 		Date dateRequest = new Date();
 		Long lCurrentTimeInMillSeconds = dateRequest.getTime();
-		String lPaymentId = lCurrentTimeInMillSeconds.toString();
+		//GEMPRODSUP-16978 STart
+		String lPaymentId = "";
+		//GEMPRODSUP-16978 End
 		String lGemReceiptNumber = null;
 		try {
 			IOrderService lOrderService = new OrderServiceImpl();
@@ -1558,12 +1601,27 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String yearInString = String.valueOf(year);
 			lGemReceiptNumber = "GEM-CRJ24-" + lReceiptNumber;  */
 			
+			//GEMPRODSUP-16978 STart
+			String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
+			LMDataAccessObject lAccessObject = new LMDataAccessObject();
+			List<String> lQueryParamBackend = new ArrayList<>();
+			lQueryParamBackend.add(lContractNumber);
+			List<HashMap<String, Object>> lBackendDataResult = lAccessObject.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
+			//GEMPRODSUP-16978 End
+			
 			int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 			Calendar now = Calendar.getInstance();
 			int year = now.get(Calendar.YEAR);
 			String yearInString = String.valueOf(year);
-			lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
-			
+			//GEMPRODSUP-16978 STart
+			if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+				lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
+				lPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
+			} else {
+				lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+				lPaymentId = lCurrentTimeInMillSeconds.toString();
+			}
+			//GEMPRODSUP-16978 End
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 			JSONObject lTransactionChargeDetails = lOrderService.getTaxPercentage(lContractNumber, lState, lIsTdsApplicable);
 			String interfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
@@ -1742,7 +1800,20 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lGstinInfo.put("ValDtls", lValueDetails);
 				lGstinInfo.put("DocDtls", lDocDetails);
 				lMhInvoiceObject.put("gstn_info", lGstinInfo);
-			}
+			} else if (lIsNewPaymentStructure.equalsIgnoreCase("false")) {
+				SimpleDateFormat lParser = new SimpleDateFormat("EEE MMM d HH:mm:ss zzz yyyy");
+				Date lDateCreationDate = lParser.parse(lCreationDate.toString());
+				SimpleDateFormat lFormatter = new SimpleDateFormat("dd/MM/yyyy");
+				String lCreationFormattedDate = lFormatter.format(lDateCreationDate);
+				
+				JSONObject lDocDetails = new JSONObject();
+				lDocDetails.put("Typ", "INV");
+				lDocDetails.put("No", lGemReceiptNumber);
+				lDocDetails.put("Dt", lCreationFormattedDate);
+				lGstinInfo.put("ItemList", eInvoiceItemArray);
+				lGstinInfo.put("DocDtls", lDocDetails);
+				lMhInvoiceObject.put("gstn_info", lGstinInfo);
+ 			}
 			String lAckNo = null;
 			String lAckDate = null;
 			String lIrnNo = null;
@@ -1755,13 +1826,19 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if (!lIsBuyerGstinMissing) {
 				IUtlityWS iUtlityWS = new UtilityWsImpl();
 				
-				Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
-						responseCode, responseMessage);
-				if (null != responseMap) {
-					responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
-							? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
-							: responseJson;
+				//GEMPRODSUP-16978 STart
+				if(!(lBackendDataResult != null && !lBackendDataResult.isEmpty())) {
+					Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
+							responseCode, responseMessage);
+					
+					if (null != responseMap) {
+						responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
+								? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
+								: responseJson;
+					}
+					LoggerUtility.printDebugLog(LOGGER, "Entering in MH Response Because no backend invoice is there ");
 				}
+				//GEMPRODSUP-16978 End
 				
 				/*
 				  try{ File f = new
@@ -2162,6 +2239,15 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lQueryParam.add(pContractNumber);
 						List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
 								lQueryParam);
+						
+						// START changes for invoice_backend -->
+						String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
+						LMDataAccessObject lAccessObject2 = new LMDataAccessObject();
+						List<String> lQueryParamBackend = new ArrayList<>();
+						lQueryParamBackend.add(lOrder.getContract().getNumber());
+						List<HashMap<String, Object>> lBackendDataResult = lAccessObject2.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
+						
+						// END changes for invoice_backend -->
 						if (lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
 							String lPaymentId = lPercentageQueryResult.get(0).get("PAYMENT_ID").toString();
 							String lCreationDate = lPercentageQueryResult.get(0).get("CREATION_DATE").toString();
@@ -2169,14 +2255,36 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							Date lDateCreationDate = lCreationDateFormat.parse(lCreationDate);
 							Calendar calendar = new GregorianCalendar();
 							calendar.setTime(lDateCreationDate);
-							String year = String.valueOf(calendar.get(Calendar.YEAR));
-							String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
-							String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
+//							String year = String.valueOf(calendar.get(Calendar.YEAR));
+//							String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
+//							String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
+							String year = "";
+							String month = "";
+							String day = "";
+							String lPdfstorepathBackend = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH_BACKEND");
 							String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_EINVOICE_STORAGE_PATH);
 							String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
-							String lInvoiceStoragePath = basePath + year + lPdfstorepath;
-							String nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
-									+ File.separator + day + File.separator + lPaymentId + ".pdf";
+							String nasPdfFilePath = "";
+							if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+								String lNewPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
+								month = "5";
+								day = "11";
+								year = "2024";
+								String lInvoiceStoragePath = basePath + year + lPdfstorepathBackend;
+								nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
+										+ File.separator + day + File.separator + lNewPaymentId + ".pdf";
+								
+							} else {
+								year = String.valueOf(calendar.get(Calendar.YEAR));
+								month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
+								day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
+								String lInvoiceStoragePath = basePath + year + lPdfstorepath;
+								 nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
+										+ File.separator + day + File.separator + lPaymentId + ".pdf";
+								
+							}
+							
+							
 							File pdfFileNas = new File(nasPdfFilePath);
 							
 							lResponse = Response.ok((Object) pdfFileNas);
