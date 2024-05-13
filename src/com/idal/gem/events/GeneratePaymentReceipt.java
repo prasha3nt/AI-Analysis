@@ -79,13 +79,16 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lIsTcApplicable = lResultRow.get("is_tc_applicable").toString().equalsIgnoreCase("Y") ? "Y" : "N";
 				String lIsAmcApplicable = lResultRow.get("is_amc_applicable").toString().equalsIgnoreCase("Y") ? "Y" : "N";
 				String lStrTcDetails = lResultRow.get("tc_details").toString();
-				String lTransactionDate = lResultRow.get("TRANSACTION_DATE").toString();
+				String lTransactionDate = "";
 				String lGemReceiptNumber = lResultRow.get("INVOICE_NUMBER").toString();
 				String lStrSellerAddress = lResultRow.get("SELLER_ADDRESS").toString();
 				String lIsTdsApplicable = lResultRow.get("is_tds_applicable") != null
 						? lResultRow.get("is_tds_applicable").toString().equalsIgnoreCase("1") ? "Y": "N"
 						: "N";
-				BigDecimal lTdsAmount = lIsTdsApplicable.equalsIgnoreCase("Y") ? new BigDecimal(lResultRow.get(LiteralConstants.TDS_AMOUNT_1).toString()) : null;
+				BigDecimal lTdsAmount = (lResultRow.get("tan_number") != null && lIsTdsApplicable.equalsIgnoreCase("Y")) ? 
+						(lResultRow.get(lResultRow.get(LiteralConstants.TDS_AMOUNT_1)) !=null ? 
+								new BigDecimal(lResultRow.get(LiteralConstants.TDS_AMOUNT_1).toString()): null)
+						: null;
 				String lTanNumber = lResultRow.get("tan_number") != null ? lResultRow.get("tan_number").toString() : "";
 				//transaction e-invoice changes
 				 String lIrnNumber = "";
@@ -103,9 +106,14 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						if (lResultRow.get(LiteralConstants.ACK_NO) != null)
 							lAckNumber = lResultRow.get(LiteralConstants.ACK_NO).toString();
 						
-						if (lResultRow.get(LiteralConstants.ACK_DATE) != null)
-							lAckDate = lResultRow.get(LiteralConstants.ACK_DATE).toString();
-						
+						if(lResultRow.get("ACK_DATE") !=null) {
+							 lAckDate = lResultRow.get("ACK_DATE").toString();
+							 lTransactionDate = lResultRow.get("ACK_DATE").toString();
+						 } else {
+							 Date lCurrentDate = new Date();
+							 lTransactionDate = StringUtils.getDateAsString(lCurrentDate, "dd-MMM-yyyy");
+							 
+						 }
 						if (lResultRow.get(LiteralConstants.SIGNED_QR_CODE) != null) {
 							lQrCode = lResultRow.get(LiteralConstants.SIGNED_QR_CODE).toString();
 							String lQRCodeFilePathString = null;
