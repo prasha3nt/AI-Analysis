@@ -1217,6 +1217,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
 						
 						if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+							LoggerUtility.printDebugLog(LOGGER,"Inside generatePaymentReceiptPDF with Contract number from backend :: %s", lBackendDataResult.get(0).get("contract_number").toString());
+
 							String lNewPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
 							month = "5";
 							day = "11";
@@ -1569,6 +1571,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			//lGemReceiptNumber = "GEM-CRJ24-" + lReceiptNumber;
 			
 			if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+				LoggerUtility.printDebugLog(LOGGER,"Inside generateEInvoice with Contract number from backend :: %s", lBackendDataResult.get(0).get("contract_number").toString());
+
 				lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
 				lPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
 			} else {

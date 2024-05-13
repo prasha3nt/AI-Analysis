@@ -108,9 +108,12 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
 					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
 					lNewPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
+					LoggerUtility.printDebugLog(LOGGER,"Inside GeneratePaymentReceipt with Contract number from backend :: %s", lBackendDataResult.get(0).get("contract_number").toString());
 				} else {
 					lGemReceiptNumber = lResultRow.get("INVOICE_NUMBER").toString();
 					lNewPaymentId = lOrder.getPaymentId();
+					LoggerUtility.printDebugLog(LOGGER,"Inside GeneratePaymentReceipt without contract number from backend");
+
 				}
 				// END changes for invoice_backend -->
 				 
