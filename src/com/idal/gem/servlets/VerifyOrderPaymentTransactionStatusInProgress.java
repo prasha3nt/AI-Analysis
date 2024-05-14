@@ -64,7 +64,7 @@ public class VerifyOrderPaymentTransactionStatusInProgress extends HttpServlet {
 		//lQuery.append(ltimeFrame);
 		//GEMPRODSUP-17014 ends
 		
-		lQuery.append(")");
+		//lQuery.append(")");
 		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add("InProgress");
 		String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
