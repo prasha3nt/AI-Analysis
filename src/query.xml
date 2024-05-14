@@ -1149,7 +1149,7 @@
 	</query>
 	<query name="update_payment_details">
 	<![CDATA[
-		update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ?
+		update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ? , PREV_TRANSACTION_STATUS = ?
 	]]>
 	</query>
 	<query name="update_payment_double_verification_status">
