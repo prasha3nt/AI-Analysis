@@ -8416,6 +8416,8 @@ public class OrderServiceImpl implements IOrderService {
 	}
 
 	public JSONObject cancelOrderPayment(String pContractNumber, boolean pIsAutoCancelInitiated) {
+		LoggerUtility.printDebugLog(LOGGER, "starting cancelOrderPayment:: ");
+		LoggerUtility.printDebugLog(LOGGER, "pIsAutoCancelInitiated:: %s", pIsAutoCancelInitiated);
 		JSONObject lResponse = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
 		try {
