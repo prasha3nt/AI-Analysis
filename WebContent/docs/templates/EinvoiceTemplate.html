@@ -119,9 +119,12 @@
 								NA
 							</#if>
 							<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "">
+								<br />
+								TAN Number: ${invoiceTemplate.tan_number} 	
+						  	<#else>
 							<br />
-							TAN Number: ${invoiceTemplate.tan_number} 							
-							</#if>	
+								TAN Number: NA 
+						  	</#if>
 					</td>
 					<td class="max"  style="vertical-align: top;" colspan="10" rowspan="3">
 					Place of Supply:<#if invoiceTemplate.state_code?? && invoiceTemplate.state_code!="">${invoiceTemplate.state_code},
@@ -364,11 +367,19 @@
 						<b>THIS IS SYSTEM GENERATED INVOICE</b>
 					</td>
 				</tr>
+			<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "true">
 				<tr style="height:20px;border:1px solid transparent !important;">
 					<td class="max"  colspan="16">
 						<b>Note:</b> TDS under Income Tax Act deducted by recipient of service as above needs to be deposited on government's account corresponding to GeM's PAN i.e. AAGCG8384A within the stipulated timelines as per Income Tax Act, 1961.
 					</td>
 				</tr>
+			<#else>
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						<b>Note:</b> TDS under Income Tax Act is not deducted  as TAN is not updated on the profile of recipient of service.
+					</td>
+				</tr>
+			</#if>
 				<tr style="height:20px;border:1px solid transparent !important;">
 					<td class="max"  colspan="16" style="text-align: right;">
 						<b>FOR GOVERNMENT E-MARKETPLACE <br />AUTHORISED SIGNATORY</b>

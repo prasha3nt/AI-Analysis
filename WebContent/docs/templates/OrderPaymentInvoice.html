@@ -470,11 +470,19 @@
 					</td>
 				</tr>
 			</#if>
-			<tr style="height:20px;border:1px solid transparent !important;">
-				<td class="max"  colspan="16">
-					Note : <br />TDS under Income Tax Act deducted by recipient of services as above, needs to be deposited in Government's A/c corresponding to GeM's PAN i.e. AAGCG8384A with in the stipulated timelines as per Income Tax Act, 1961.
-				</td>
-			</tr>
+			<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "true">
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						Note : <br />TDS under Income Tax Act deducted by recipient of services as above, needs to be deposited in Government's A/c corresponding to GeM's PAN i.e. AAGCG8384A with in the stipulated timelines as per Income Tax Act, 1961.
+					</td>
+				</tr>
+			<#else>
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						<b>Note:</b> TDS under Income Tax Act is not deducted  as TAN is not updated on the profile of recipient of service.
+					</td>
+				</tr>
+			</#if>
 			<#if invoiceTemplate.is_oem_invoice?? && invoiceTemplate.is_oem_invoice == "true">
 				<tr style="height:20px;border:1px solid transparent !important;">
 					<td class="max"  colspan="16" style="text-align: right;">
