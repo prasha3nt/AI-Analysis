@@ -238,6 +238,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 					lIGST = new BigDecimal(lResultRow.get("IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lCESS = new BigDecimal(lResultRow.get("CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lTotalTransactionCharge = lNetTransactionCharge;
+					lGrandTotal = lTotalTransactionCharge;
 				} else if (lIsNewPaymentStructure.equalsIgnoreCase("Y")) {
 					if (lIsTcApplicable.equalsIgnoreCase("Y")) {
 						JSONObject lOrderTcDetailsJson = lTcDetailsJson.getJSONObject("order_transaction_details");
