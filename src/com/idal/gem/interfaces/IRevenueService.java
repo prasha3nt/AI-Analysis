@@ -74,4 +74,8 @@ public interface IRevenueService {
 	public boolean isNewEinvoiceApplicable (String pContractNumber, String pCutoffDate) throws SystemException;
 
 	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+	
+	/* Start changes for GEMPRODSUP-RP */
+	public JSONObject getTaxPercentageAfterEinvoice(String pContractNumber) throws SystemException, JSONException;
+	/* END changes for GEMPRODSUP-RP */
 }
