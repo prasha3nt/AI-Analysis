@@ -49,7 +49,8 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 
 	@Override
 	public void execute(WFEntity pEntity) throws SystemException {
-		LoggerUtility.printDebugLog(LOGGER,"Entering in GeneratePaymentReceipt execute :: WFEntity Details :: %s", pEntity.getWfAction());
+		LoggerUtility.printDebugLog(LOGGER, "Entering in GeneratePaymentReceipt execute :: WFEntity Details :: %s",
+				pEntity.getWfAction());
 		try {
 			Order lOrder = (Order) pEntity;
 			String wfAction = lOrder.getWfAction();
@@ -59,9 +60,9 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				// START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 				if (!lOrder.isNewEinvoice()) {
 					lPercentageQuery = "select a.*,b.tds_amount,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE` from "
-						+ "(select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,"
-						+ "INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,payment_id, tan_number FROM ORDER_PAYMENT_TRANSACTION where payment_id= ? )"
-						+ " a left join ot_seller_tds_ledger_master b on b.payment_id = a.payment_id LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id ";
+							+ "(select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,"
+							+ "INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,payment_id, tan_number FROM ORDER_PAYMENT_TRANSACTION where payment_id= ? )"
+							+ " a left join ot_seller_tds_ledger_master b on b.payment_id = a.payment_id LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id ";
 				} else {
 					lPercentageQuery = "select a.*,b.tds_amount,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE`, c.`INVOICE_NUMBER` as EINVOICE_NUMBER, c.CREATION_DATE from "
 							+ "(select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,"
@@ -75,73 +76,83 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
 						lQueryParam);
 				HashMap<String, Object> lResultRow = lPercentageQueryResult.get(0);
-				String lIsNewPaymentStructure = lResultRow.get("is_new_payment_structure").toString().equalsIgnoreCase("Y") ? "Y" : "N";
-				String lIsTcApplicable = lResultRow.get("is_tc_applicable").toString().equalsIgnoreCase("Y") ? "Y" : "N";
-				String lIsAmcApplicable = lResultRow.get("is_amc_applicable").toString().equalsIgnoreCase("Y") ? "Y" : "N";
+				String lIsNewPaymentStructure = lResultRow.get("is_new_payment_structure").toString()
+						.equalsIgnoreCase("Y") ? "Y" : "N";
+				String lIsTcApplicable = lResultRow.get("is_tc_applicable").toString().equalsIgnoreCase("Y") ? "Y"
+						: "N";
+				String lIsAmcApplicable = lResultRow.get("is_amc_applicable").toString().equalsIgnoreCase("Y") ? "Y"
+						: "N";
 				String lStrTcDetails = lResultRow.get("tc_details").toString();
 				String lTransactionDate = lResultRow.get("TRANSACTION_DATE").toString();
 				String lNewEInvoiceDate = "31-Mar-2024";
 				String lGemReceiptNumber = lResultRow.get("INVOICE_NUMBER").toString();
 				String lStrSellerAddress = lResultRow.get("SELLER_ADDRESS").toString();
 				String lIsTdsApplicable = lResultRow.get("is_tds_applicable") != null
-						? lResultRow.get("is_tds_applicable").toString().equalsIgnoreCase("1") ? "Y": "N"
+						? lResultRow.get("is_tds_applicable").toString().equalsIgnoreCase("1") ? "Y" : "N"
 						: "N";
-				BigDecimal lTdsAmount = lIsTdsApplicable.equalsIgnoreCase("Y") ? new BigDecimal(lResultRow.get("tds_amount").toString()) : null;
+				// BigDecimal lTdsAmount = lIsTdsApplicable.equalsIgnoreCase("Y") ? new
+				// BigDecimal(lResultRow.get("tds_amount").toString()) : null;
+				BigDecimal lTdsAmount = (lResultRow.get("tan_number") != null && lIsTdsApplicable.equalsIgnoreCase("Y"))
+						? (lResultRow.get(lResultRow.get("tds_amount")) != null
+								? new BigDecimal(lResultRow.get("tds_amount").toString())
+								: null)
+						: null;
+
 				String lTanNumber = lResultRow.get("tan_number") != null ? lResultRow.get("tan_number").toString() : "";
-				//transaction e-invoice changes
-				 String lIrnNumber = "";
-				 String lAckNumber = "";
-				 String lAckDate = "";
-				 String lQrCode = "";
-				 String lIsEinvoiceApplicable = "N";
-					JSONObject invoiceTemplateJson = new JSONObject();
-			
-				 
+				// transaction e-invoice changes
+				String lIrnNumber = "";
+				String lAckNumber = "";
+				String lAckDate = "";
+				String lQrCode = "";
+				String lIsEinvoiceApplicable = "N";
+				JSONObject invoiceTemplateJson = new JSONObject();
+
 				// START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 				if (!lOrder.isNewEinvoice()) {
-					 if(lResultRow.get("IRN_NO") != null) {
-					  lIrnNumber = lResultRow.get("IRN_NO").toString();
-					  lIsEinvoiceApplicable = "Y";
-					 }
-				 
-					 if(lResultRow.get("ACK_NO") != null)
-						 lAckNumber = lResultRow.get("ACK_NO").toString();
-					 if(lResultRow.get("ACK_DATE") != null) {
-						 lAckDate = lResultRow.get(LiteralConstants.ACK_DATE).toString();
-					 } 
-					 if(lResultRow.get("SIGNED_QR_CODE") != null) {
-						 lQrCode = lResultRow.get("SIGNED_QR_CODE").toString();
-						 String lQRCodeFilePathString = null;
-							StringBuilder lQRCodeText = new StringBuilder();
-							lQRCodeText.append(lQrCode);
-							String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
-							String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-							int lYear = Calendar.getInstance().get(Calendar.YEAR);
-							String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
-							String lQRCodeFileName = lPaymentId;
-							String lQRCodeFileType = "png";
-							StringBuilder lQRCodeFilePath = new StringBuilder();
-							lQRCodeFilePath.append(lQRCodeFileStoragePath);
-							lQRCodeFilePath.append(lYear);
-							lQRCodeFilePath.append(File.separator);
-							lQRCodeFilePath.append("einvoice");
-							lQRCodeFilePath.append(File.separator);						
-							lQRCodeFilePath.append(lQRCodeFileName);
-							lQRCodeFilePath.append(File.separator);
-							File lQRCodeDirPath = new File(lQRCodeFilePath.toString());
-							if (!lQRCodeDirPath.exists())
-								lQRCodeDirPath.mkdirs();
-							lQRCodeFilePath.append(lQRCodeFileName);
-							lQRCodeFilePath.append(".");
-							lQRCodeFilePath.append(lQRCodeFileType);
-							lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
-							File lQRCodeFile = new File(lQRCodeFilePath.toString());
-							QRCodeUtility.createQRImage(lQRCodeFile, lQRCodeText.toString(),250, lQRCodeFileType);
+					if (lResultRow.get("IRN_NO") != null) {
+						lIrnNumber = lResultRow.get("IRN_NO").toString();
+						lIsEinvoiceApplicable = "Y";
+					}
+
+					if (lResultRow.get("ACK_NO") != null)
+						lAckNumber = lResultRow.get("ACK_NO").toString();
+					if (lResultRow.get("ACK_DATE") != null) {
+						lAckDate = lResultRow.get(LiteralConstants.ACK_DATE).toString();
+					}
+					if (lResultRow.get("SIGNED_QR_CODE") != null) {
+						lQrCode = lResultRow.get("SIGNED_QR_CODE").toString();
+						String lQRCodeFilePathString = null;
+						StringBuilder lQRCodeText = new StringBuilder();
+						lQRCodeText.append(lQrCode);
+						String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
+						String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+						int lYear = Calendar.getInstance().get(Calendar.YEAR);
+						String lQRCodeFileStoragePath = basePath + lYear + lPdfstorepath;
+						String lQRCodeFileName = lPaymentId;
+						String lQRCodeFileType = "png";
+						StringBuilder lQRCodeFilePath = new StringBuilder();
+						lQRCodeFilePath.append(lQRCodeFileStoragePath);
+						lQRCodeFilePath.append(lYear);
+						lQRCodeFilePath.append(File.separator);
+						lQRCodeFilePath.append("einvoice");
+						lQRCodeFilePath.append(File.separator);
+						lQRCodeFilePath.append(lQRCodeFileName);
+						lQRCodeFilePath.append(File.separator);
+						File lQRCodeDirPath = new File(lQRCodeFilePath.toString());
+						if (!lQRCodeDirPath.exists())
+							lQRCodeDirPath.mkdirs();
+						lQRCodeFilePath.append(lQRCodeFileName);
+						lQRCodeFilePath.append(".");
+						lQRCodeFilePath.append(lQRCodeFileType);
+						lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
+						File lQRCodeFile = new File(lQRCodeFilePath.toString());
+						QRCodeUtility.createQRImage(lQRCodeFile, lQRCodeText.toString(), 250, lQRCodeFileType);
 						// QRCode end
 						// add QRCode in invoiceTemplate JSON
-							invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
-					 }
-				}else {
+						invoiceTemplateJson.put("qrCodePath",
+								lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
+					}
+				} else {
 					invoiceTemplateJson.put("mode_of_payment",
 							lResultRow.get("PAYMENT_GATEWAY_NAME") != null
 									? lResultRow.get("PAYMENT_GATEWAY_NAME").toString()
@@ -155,12 +166,12 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 					Date lCreationDate = lParser.parse(lResultRow.get("CREATION_DATE").toString());
 					SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 					String lEinvoiceFormattedDate = lFormatter.format(lCreationDate);
-					
+
 					invoiceTemplateJson.put("einvoice_date", lEinvoiceFormattedDate);
-					//lTransactionDate = "2024-03-31 00:00:00";
+					// lTransactionDate = "2024-03-31 00:00:00";
 				}
 				// END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
-				 
+
 				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
 				Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
 				Calendar calendar = new GregorianCalendar();
@@ -171,7 +182,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lInvoiceTemplatePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_TEMPLATE_PATH");
 				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-				String lInvoiceStoragePath = basePath+year+lPdfstorepath;				
+				String lInvoiceStoragePath = basePath + year + lPdfstorepath;
 				lInvoiceStoragePath = lInvoiceStoragePath + year + File.separator + month + File.separator + day
 						+ File.separator;
 				BigDecimal lHundread = new BigDecimal(100);
@@ -181,7 +192,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				}
 				BigDecimal lPercentageCharge = null;
 				BigDecimal lPercentageCGST = null;
-				BigDecimal lPercentageSGST= null;
+				BigDecimal lPercentageSGST = null;
 				BigDecimal lPercentageIGST = null;
 				BigDecimal lPercentageCESS = null;
 				BigDecimal lCGST = null;
@@ -191,14 +202,21 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				BigDecimal lTransactionCharge = null;
 				BigDecimal lTotalTransactionCharge = null;
 				BigDecimal lGrandTotal = new BigDecimal("0.00");
-				BigDecimal lNetTransactionCharge = new BigDecimal(lResultRow.get("AMOUNT").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lNetTransactionCharge = new BigDecimal(lResultRow.get("AMOUNT").toString()).setScale(2,
+						BigDecimal.ROUND_HALF_EVEN);
 				if (lIsNewPaymentStructure.equalsIgnoreCase("N")) {
-					lPercentageCharge = new BigDecimal(lResultRow.get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
-					lPercentageCGST = new BigDecimal(lResultRow.get("PERCENTAGE_CGST").toString()).multiply(lHundread).setScale(2);
-					lPercentageSGST= new BigDecimal(lResultRow.get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2);
-					lPercentageIGST = new BigDecimal(lResultRow.get("PERCENTAGE_IGST").toString()).multiply(lHundread).setScale(2);
-					lPercentageCESS = new BigDecimal(lResultRow.get("PERCENTAGE_CESS").toString()).multiply(lHundread).setScale(2);
-					lTransactionCharge = new BigDecimal(lResultRow.get("AMOUNT_WITHOUT_TAX").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lPercentageCharge = new BigDecimal(lResultRow.get("PERCENTAGE_CHARGE").toString())
+							.multiply(lHundread).setScale(2);
+					lPercentageCGST = new BigDecimal(lResultRow.get("PERCENTAGE_CGST").toString()).multiply(lHundread)
+							.setScale(2);
+					lPercentageSGST = new BigDecimal(lResultRow.get("PERCENTAGE_SGST").toString()).multiply(lHundread)
+							.setScale(2);
+					lPercentageIGST = new BigDecimal(lResultRow.get("PERCENTAGE_IGST").toString()).multiply(lHundread)
+							.setScale(2);
+					lPercentageCESS = new BigDecimal(lResultRow.get("PERCENTAGE_CESS").toString()).multiply(lHundread)
+							.setScale(2);
+					lTransactionCharge = new BigDecimal(lResultRow.get("AMOUNT_WITHOUT_TAX").toString()).setScale(2,
+							BigDecimal.ROUND_HALF_EVEN);
 					lCGST = new BigDecimal(lResultRow.get("CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lSGST = new BigDecimal(lResultRow.get("SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lIGST = new BigDecimal(lResultRow.get("IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -207,16 +225,26 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				} else if (lIsNewPaymentStructure.equalsIgnoreCase("Y")) {
 					if (lIsTcApplicable.equalsIgnoreCase("Y")) {
 						JSONObject lOrderTcDetailsJson = lTcDetailsJson.getJSONObject("order_transaction_details");
-						lPercentageCharge = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
-						lPercentageCGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CSGT").toString()).multiply(lHundread).setScale(2);
-						lPercentageSGST= new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2);
-						lPercentageIGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_IGST").toString()).multiply(lHundread).setScale(2);
-						lPercentageCESS = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CESS").toString()).multiply(lHundread).setScale(2);
-						lTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-						lCGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-						lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-						lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-						lCESS = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						lPercentageCharge = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CHARGE").toString())
+								.multiply(lHundread).setScale(2);
+						lPercentageCGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CSGT").toString())
+								.multiply(lHundread).setScale(2);
+						lPercentageSGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_SGST").toString())
+								.multiply(lHundread).setScale(2);
+						lPercentageIGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_IGST").toString())
+								.multiply(lHundread).setScale(2);
+						lPercentageCESS = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CESS").toString())
+								.multiply(lHundread).setScale(2);
+						lTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CHARGE").toString())
+								.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						lCGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2,
+								BigDecimal.ROUND_HALF_EVEN);
+						lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,
+								BigDecimal.ROUND_HALF_EVEN);
+						lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2,
+								BigDecimal.ROUND_HALF_EVEN);
+						lCESS = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2,
+								BigDecimal.ROUND_HALF_EVEN);
 						if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
 							lTotalTransactionCharge = new BigDecimal(
 									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
@@ -235,24 +263,47 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						}
 						lGrandTotal = lTotalTransactionCharge;
 					}
-					
+
 					if (lIsAmcApplicable.equalsIgnoreCase("Y")) {
-						JSONObject lSellerAmcDetailsJson = lTcDetailsJson.getJSONObject("seller_amc_transaction_details");
+						JSONObject lSellerAmcDetailsJson = lTcDetailsJson
+								.getJSONObject("seller_amc_transaction_details");
 						JSONObject lSellerAmcTc = new JSONObject();
-						lSellerAmcTc.put("percentageCGST", new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CSGT").toString()).multiply(lHundread).setScale(2));
-						lSellerAmcTc.put("percentageSGST", new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2));
-						lSellerAmcTc.put("percentageIGST", new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_IGST").toString()).multiply(lHundread).setScale(2));
-						lSellerAmcTc.put("percentageCESS", new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CESS").toString()).multiply(lHundread).setScale(2));
-						lSellerAmcTc.put("CGST", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
-						lSellerAmcTc.put("SGST", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
-						lSellerAmcTc.put("IGST", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
-						lSellerAmcTc.put("CESS", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
-						lSellerAmcTc.put("percentageCharge", new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2));
-						lSellerAmcTc.put("amountWithoutTax", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2));
-						lSellerAmcTc.put("totalTc", new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
+						lSellerAmcTc.put("percentageCGST",
+								new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CSGT").toString())
+										.multiply(lHundread).setScale(2));
+						lSellerAmcTc.put("percentageSGST",
+								new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_SGST").toString())
+										.multiply(lHundread).setScale(2));
+						lSellerAmcTc.put("percentageIGST",
+								new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_IGST").toString())
+										.multiply(lHundread).setScale(2));
+						lSellerAmcTc.put("percentageCESS",
+								new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CESS").toString())
+										.multiply(lHundread).setScale(2));
+						lSellerAmcTc.put("CGST",
+								new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2,
+										BigDecimal.ROUND_HALF_EVEN));
+						lSellerAmcTc.put("SGST",
+								new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,
+										BigDecimal.ROUND_HALF_EVEN));
+						lSellerAmcTc.put("IGST",
+								new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2,
+										BigDecimal.ROUND_HALF_EVEN));
+						lSellerAmcTc.put("CESS",
+								new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2,
+										BigDecimal.ROUND_HALF_EVEN));
+						lSellerAmcTc.put("percentageCharge",
+								new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CHARGE").toString())
+										.multiply(lHundread).setScale(2));
+						lSellerAmcTc.put("amountWithoutTax",
+								new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2));
+						lSellerAmcTc.put("totalTc",
+								new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
+										.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 						invoiceTemplateJson.put("sellerAmcTc", lSellerAmcTc);
-						lGrandTotal = lGrandTotal.add(new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
-								.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+						lGrandTotal = lGrandTotal
+								.add(new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
+										.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					}
 				}
 				JSONObject billingAddress = new JSONObject();
@@ -269,20 +320,22 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				} else {
 					JSONObject lJsonSellerAddress = new JSONObject(lStrSellerAddress);
 					StringBuilder address = new StringBuilder();
-					String flatDoorBlock = lJsonSellerAddress.optString("flatDoorBlock", WorkflowConstants.EMPTY_STRING);
-					if(org.apache.commons.lang.StringUtils.isNotBlank(flatDoorBlock)) {
+					String flatDoorBlock = lJsonSellerAddress.optString("flatDoorBlock",
+							WorkflowConstants.EMPTY_STRING);
+					if (org.apache.commons.lang.StringUtils.isNotBlank(flatDoorBlock)) {
 						address.append(flatDoorBlock).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
 					}
 					String building = lJsonSellerAddress.optString("building", WorkflowConstants.EMPTY_STRING);
-					if(org.apache.commons.lang.StringUtils.isNotBlank(building)) {
+					if (org.apache.commons.lang.StringUtils.isNotBlank(building)) {
 						address.append(building).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
 					}
-					String roadStreetPost = lJsonSellerAddress.optString("roadStreetPost", WorkflowConstants.EMPTY_STRING);
-					if(org.apache.commons.lang.StringUtils.isNotBlank(roadStreetPost)) {
+					String roadStreetPost = lJsonSellerAddress.optString("roadStreetPost",
+							WorkflowConstants.EMPTY_STRING);
+					if (org.apache.commons.lang.StringUtils.isNotBlank(roadStreetPost)) {
 						address.append(roadStreetPost).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
 					}
 					String areaLocality = lJsonSellerAddress.optString("areaLocality", WorkflowConstants.EMPTY_STRING);
-					if(org.apache.commons.lang.StringUtils.isNotBlank(areaLocality)) {
+					if (org.apache.commons.lang.StringUtils.isNotBlank(areaLocality)) {
 						address.append(areaLocality).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
 					}
 					billingAddress.put("address", address);
@@ -308,7 +361,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("challanNumber", "");
 				invoiceTemplateJson.put("oemSubscriptionDetailsId", "");
 				invoiceTemplateJson.put("orderTotalValue", lOrder.getTotal().getValue());
-				if(lOrder.isNewEinvoice()) {
+				if (lOrder.isNewEinvoice()) {
 					invoiceTemplateJson.put("invoiceDate", lNewEInvoiceDate);
 				} else {
 					invoiceTemplateJson.put("invoiceDate", lTransactionDate);
@@ -326,7 +379,8 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("CESS", lCESS);
 				invoiceTemplateJson.put("totalTc", lTotalTransactionCharge);
 				invoiceTemplateJson.put("totalAmount", lNetTransactionCharge);
-				invoiceTemplateJson.put("amc_fy", DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()));
+				invoiceTemplateJson.put("amc_fy",
+						DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()));
 				invoiceTemplateJson.put("isEinvoiceApplicable", lIsEinvoiceApplicable);
 				invoiceTemplateJson.put("ackNo", lAckNumber);
 				invoiceTemplateJson.put("irnNo", lIrnNumber);

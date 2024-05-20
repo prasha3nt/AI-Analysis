@@ -6476,7 +6476,7 @@ public class OrderServiceImpl implements IOrderService {
 					
 				}
 				
-				//double verification changes for success
+				//start changes for double verification for success GEMFMT-2823
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
 					JSONObject lPayData = getPaymentTransactionSuccess(lBillNumber);
 					String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
@@ -6491,23 +6491,28 @@ public class OrderServiceImpl implements IOrderService {
 					LoggerUtility.printDebugLog(LOGGER, "Payment Status %s", lPaymentStatus);
 					
 				}
-				//double verification changes for success end
+				//end changes for double verification for success GEMFMT-2823
 				//GEMFMT-2746 ends
 				
-				//double verification changes for failure start
+				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+				
+				//start changes for double verification for failure GEMFMT-2823
 				if (lPaymentStatus.equalsIgnoreCase("Failure")) {
 					
 					lPaymentStatusprev = "Failure";
 					lPaymentStatus="";
 				}
-				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+				//end changes for double verification for failure GEMFMT-2823
+				
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 				lOrderPaymentTransactionParamList.add(lBankReferenceId);
 				lOrderPaymentTransactionParamList.add(lPaymentGatewayName);
 				lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateTransactionDate));
 				lOrderPaymentTransactionParamList.add(lJsonResponseData.toString());
 				lOrderPaymentTransactionParamList.add(lPaymentStatus);
+				//start changes for double verification for failure GEMFMT-2823
 				lOrderPaymentTransactionParamList.add(lPaymentStatusprev);
+				//end changes for double verification for failure GEMFMT-2823
 				/* START changes for AutoEinvoice-revenue-policy - GEMPRODSUP-11897 */
 				if(!lOrder.isEinvoiceGenerated()){
 					lOrderPaymentTransactionParamList.add(lGemReceiptNumber);
@@ -8688,7 +8693,7 @@ public class OrderServiceImpl implements IOrderService {
 		}
 	}
 
-	//Double verification changes for success status
+	//start changes for double verification for success GEMFMT-2823
 		public JSONObject getPaymentTransactionSuccess(String pPaymentId) {
 			JSONObject lResponse = new JSONObject();
 			String lStrQuery = "select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS,is_amc_applicable FROM ORDER_PAYMENT_TRANSACTION WHERE PAYMENT_ID = ?";
@@ -8770,6 +8775,7 @@ public class OrderServiceImpl implements IOrderService {
 				return lResponse;
 			}
 		}
+		//end changes for double verification for success GEMFMT-2823
 		
 	private void postContractChangesRequested(Order pOrder) throws SystemException, JSONException {
 		if (LOGGER.isDebugEnabled()) {
