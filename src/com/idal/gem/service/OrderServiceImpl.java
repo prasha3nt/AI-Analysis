@@ -6480,11 +6480,11 @@ public class OrderServiceImpl implements IOrderService {
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
 					JSONObject lPayData = getPaymentTransactionSuccess(lBillNumber);
 					String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
-					LoggerUtility.printDebugLog(LOGGER, "Payment Status request %s", lPayData);
+					LoggerUtility.printDebugLog(LOGGER, "Payment Status request2 %s", lPayData);
 
 					String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lPayData.toString(),
 							WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
-					LoggerUtility.printDebugLog(LOGGER, "Payment Status response2 %s", lPaymentResponse);
+					LoggerUtility.printDebugLog(LOGGER, "Payment Status response3 %s", lPaymentResponse);
 
 					JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
 					lPaymentStatus = lJsonPaymentResponse.getString("payment_status");	
@@ -6500,7 +6500,7 @@ public class OrderServiceImpl implements IOrderService {
 				if (lPaymentStatus.equalsIgnoreCase("Failure")) {
 					
 					lPaymentStatusprev = "Failure";
-					lPaymentStatus="";
+					lPaymentStatus="Waiting";
 				}
 				//end changes for double verification for failure GEMFMT-2823
 				
