@@ -9,6 +9,10 @@
 package com.idal.gem.servlets;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -113,83 +117,103 @@ public class GenerateAutoEinvoice extends HttpServlet {
 				IOrderServiceHelper orderService = new OrderServiceHelperImpl();
 				for (int i = 0; i < lDataList.size(); i++) {
 					try {
-						String lFinancialYear = DateUtility
-								.getFinancialYearFromDateWithoutDate((Date) lDataList.get(i).get("createOn"));
-						IRevenueService lIRevenueService = new RevenueServiceImpl();
-						boolean lIsSellerPaidAmc = lIRevenueService
-								.isSellerPaidAmc(lDataList.get(i).get("pan_number").toString(), lFinancialYear);
-						Map<String, Object> lResult = lIRevenueService.isTransactionEinvoiceCreated(
-								lDataList.get(i).get("pan_number").toString(), lFinancialYear,
-								lDataList.get(i).get("contract_number").toString());
-						if ((!(boolean) lResult.get("result"))) {
-							lContractNumber = lDataList.get(i).get("contract_number").toString();
-							lArxSellerId = lDataList.get(i).get("arx_seller_id").toString();
-							JSONObject lJsonObject = ArxUtility.getUserDetailsByArxUserId(lArxSellerId);
-							if (lJsonObject.getString(WorkflowConstants.RESPONSE_CODE)
-									.equalsIgnoreCase(WorkflowConstants.SUCCESS)) {
-								lJsonObject = lJsonObject.getJSONObject(LiteralConstants.ARX_DATA);
-								JSONArray lEntityDetails = lJsonObject.getJSONArray("entityDetails");
-								JSONObject lEntity = lEntityDetails.optJSONObject(0).getJSONObject("entityEnv");
-								String lAddressDetails = lEntity.getString("ADDRESS_DETAIL");
-								JSONArray lJsonArrAddress = new JSONArray(lAddressDetails);
-								String lTanNumber = lEntity.optString("tans");
-								for (int k = 0; k < lJsonArrAddress.length(); k++) {
-									JSONObject lAddressJson = new JSONObject(lJsonArrAddress.get(k).toString());
-									if (lAddressJson.has(LiteralConstants.STATUS)
-											&& lAddressJson.get(LiteralConstants.STATUS).equals("active")
-											&& lAddressJson.has("typeOfAddress")
-											&& lAddressJson.get("typeOfAddress").equals("Registered")) {
-										lRegisterdAddress = lAddressJson.toString();
-										if (lAddressJson.has(LiteralConstants.IS_GSTIN_VERIFIED) && lAddressJson
-												.get(LiteralConstants.IS_GSTIN_VERIFIED).equals("true")) {
-											lFinalAddress = lAddressJson.toString();
-										}
-										break;
-									}
-									if (Boolean.TRUE.equals(!lIsGstinAddCaptured
-											&& lAddressJson.has(LiteralConstants.STATUS)
-											&& lAddressJson.get(LiteralConstants.STATUS).equals("active")
-											&& lAddressJson.has(LiteralConstants.IS_GSTIN_VERIFIED)
-											&& lAddressJson.get(LiteralConstants.IS_GSTIN_VERIFIED).equals("true"))) {
-										lGstinVerfiedAddress = lAddressJson.toString();
-										lIsGstinAddCaptured = true;
-									}
-								}
-								if (!StringUtils.isNotBlank(lFinalAddress)) {
-									lFinalAddress = Boolean.TRUE.equals(lIsGstinAddCaptured) ? lGstinVerfiedAddress
-											: lRegisterdAddress;
-								}
-
-								if (!lTanNumber.isEmpty()) {
-									JSONArray lJsonTan = new JSONArray(lTanNumber);
-									for (int j = 0; j < lJsonTan.length(); j++) {
-										JSONObject lTanJson = new JSONObject(lJsonTan.get(j).toString());
-										if (lTanJson.has(LiteralConstants.STATUS)
-												&& lTanJson.getString(LiteralConstants.STATUS).equals("active")
-												&& lTanJson.has("verification_status")
-												&& lTanJson.getString("verification_status").equals("verified")) {
-											lFinalTanNumber = lTanJson.getString("number");
+						
+						Date AcceptanceDate =  (Date)lDataList.get(i).get("acceptanceDate");
+						Boolean isAutoEinvoiceApplicable = false;
+						
+						if(AcceptanceDate != null) {
+							LocalDate acceptanceDate = AcceptanceDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+							//DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+							//String acceptanceDate =  StringUtils.getDateAsString(((Date)lDataList.get(i).get("acceptanceDate")), "yyyy-MM-dd HH:mm:ss");
+							//LocalDate newDate = LocalDate.parse(acceptanceDate,formatter);
+							//LocalDate IAcceptanceDate = LocalDate.parse(acceptanceDate, formatter);
+							LocalDate IEInvoiceApplicableDate = acceptanceDate.plusDays(6);
+							LocalDate ICurrentDate = LocalDate.parse(LocalDate.now().toString());
+							
+							isAutoEinvoiceApplicable = ICurrentDate.compareTo(IEInvoiceApplicableDate) >= 0;
+							
+						}
+						if(isAutoEinvoiceApplicable || (AcceptanceDate == null && !isAutoEinvoiceApplicable)) {
+							
+							String lFinancialYear = DateUtility
+									.getFinancialYearFromDateWithoutDate((Date) lDataList.get(i).get("createOn"));
+							IRevenueService lIRevenueService = new RevenueServiceImpl();
+							boolean lIsSellerPaidAmc = lIRevenueService
+									.isSellerPaidAmc(lDataList.get(i).get("pan_number").toString(), lFinancialYear);
+							Map<String, Object> lResult = lIRevenueService.isTransactionEinvoiceCreated(
+									lDataList.get(i).get("pan_number").toString(), lFinancialYear,
+									lDataList.get(i).get("contract_number").toString());
+							if ((!(boolean) lResult.get("result"))) {
+								lContractNumber = lDataList.get(i).get("contract_number").toString();
+								lArxSellerId = lDataList.get(i).get("arx_seller_id").toString();
+								JSONObject lJsonObject = ArxUtility.getUserDetailsByArxUserId(lArxSellerId);
+								if (lJsonObject.getString(WorkflowConstants.RESPONSE_CODE)
+										.equalsIgnoreCase(WorkflowConstants.SUCCESS)) {
+									lJsonObject = lJsonObject.getJSONObject(LiteralConstants.ARX_DATA);
+									JSONArray lEntityDetails = lJsonObject.getJSONArray("entityDetails");
+									JSONObject lEntity = lEntityDetails.optJSONObject(0).getJSONObject("entityEnv");
+									String lAddressDetails = lEntity.getString("ADDRESS_DETAIL");
+									JSONArray lJsonArrAddress = new JSONArray(lAddressDetails);
+									String lTanNumber = lEntity.optString("tans");
+									for (int k = 0; k < lJsonArrAddress.length(); k++) {
+										JSONObject lAddressJson = new JSONObject(lJsonArrAddress.get(k).toString());
+										if (lAddressJson.has(LiteralConstants.STATUS)
+												&& lAddressJson.get(LiteralConstants.STATUS).equals("active")
+												&& lAddressJson.has("typeOfAddress")
+												&& lAddressJson.get("typeOfAddress").equals("Registered")) {
+											lRegisterdAddress = lAddressJson.toString();
+											if (lAddressJson.has(LiteralConstants.IS_GSTIN_VERIFIED) && lAddressJson
+													.get(LiteralConstants.IS_GSTIN_VERIFIED).equals("true")) {
+												lFinalAddress = lAddressJson.toString();
+											}
 											break;
 										}
+										if (Boolean.TRUE.equals(!lIsGstinAddCaptured
+												&& lAddressJson.has(LiteralConstants.STATUS)
+												&& lAddressJson.get(LiteralConstants.STATUS).equals("active")
+												&& lAddressJson.has(LiteralConstants.IS_GSTIN_VERIFIED)
+												&& lAddressJson.get(LiteralConstants.IS_GSTIN_VERIFIED).equals("true"))) {
+											lGstinVerfiedAddress = lAddressJson.toString();
+											lIsGstinAddCaptured = true;
+										}
 									}
-								}
-								JSONObject lFinalJsonObject = new JSONObject();
-								lFinalJsonObject.put("completeAddress", lFinalAddress);
-								lFinalJsonObject.put("tanNumber", lFinalTanNumber != null ? lFinalTanNumber : "");
-								lFinalJsonObject.put("contractNumber", lContractNumber);
-								JSONObject lResponse = orderService.generateEInvoice(lFinalJsonObject.toString());
-								if (lResponse.getString(WorkflowConstants.RESPONSE_CODE)
-										.equalsIgnoreCase(WorkflowConstants.SUCCESS)) {
-									String lBuyerGstin = new JSONObject(lFinalAddress).optString("gstin", "-")
-											.toUpperCase();
-									if (StringUtils.isEmpty(lBuyerGstin)) {
-										lBuyerGstin = "-";
+									if (!StringUtils.isNotBlank(lFinalAddress)) {
+										lFinalAddress = Boolean.TRUE.equals(lIsGstinAddCaptured) ? lGstinVerfiedAddress
+												: lRegisterdAddress;
 									}
-									MailNotificationUtility.sendMailForAutoEinvoiceGenerated(lContractNumber,
-											lBuyerGstin);
+
+									if (!lTanNumber.isEmpty()) {
+										JSONArray lJsonTan = new JSONArray(lTanNumber);
+										for (int j = 0; j < lJsonTan.length(); j++) {
+											JSONObject lTanJson = new JSONObject(lJsonTan.get(j).toString());
+											if (lTanJson.has(LiteralConstants.STATUS)
+													&& lTanJson.getString(LiteralConstants.STATUS).equals("active")
+													&& lTanJson.has("verification_status")
+													&& lTanJson.getString("verification_status").equals("verified")) {
+												lFinalTanNumber = lTanJson.getString("number");
+												break;
+											}
+										}
+									}
+									JSONObject lFinalJsonObject = new JSONObject();
+									lFinalJsonObject.put("completeAddress", lFinalAddress);
+									lFinalJsonObject.put("tanNumber", lFinalTanNumber != null ? lFinalTanNumber : "");
+									lFinalJsonObject.put("contractNumber", lContractNumber);
+									JSONObject lResponse = orderService.generateEInvoice(lFinalJsonObject.toString());
+									if (lResponse.getString(WorkflowConstants.RESPONSE_CODE)
+											.equalsIgnoreCase(WorkflowConstants.SUCCESS)) {
+										String lBuyerGstin = new JSONObject(lFinalAddress).optString("gstin", "-")
+												.toUpperCase();
+										if (StringUtils.isEmpty(lBuyerGstin)) {
+											lBuyerGstin = "-";
+										}
+										MailNotificationUtility.sendMailForAutoEinvoiceGenerated(lContractNumber,
+												lBuyerGstin);
+									}
 								}
 							}
-						} 
+						}
+						 
 					} catch (Exception ex) {
 						LOGGER.fatal("Error while generateAutoEinvoice - ", ex);
 					}
@@ -200,6 +224,5 @@ public class GenerateAutoEinvoice extends HttpServlet {
 			LOGGER.fatal("Error while generateAutoEinvoice - ", ex);
 		}
 	}
-
 }
 	
