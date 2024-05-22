@@ -9775,7 +9775,7 @@ public class OrderServiceImpl implements IOrderService {
 		TransactionManager lTransactionManager = new TransactionManager();
 		try 
 		{
-			LoggerUtility.printDebugLog(LOGGER, "Starting Cancellation for payment transaction");
+			LoggerUtility.printDebugLog(LOGGER, "Starting Cancellation for payment transaction %s",pContractNumber);
 			StringBuilder lQuery = new StringBuilder();
 			Order lOrder = null;
 			lQuery.append("select PAYMENT_ID,CONTRACT_NUMBER,TRANSACTION_DATE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE CONTRACT_NUMBER = ? ");
@@ -9789,10 +9789,11 @@ public class OrderServiceImpl implements IOrderService {
 			lConnection = ServiceUtil.getInstance().getConnection();
 			lmDataAccessObject.setConnection(lConnection);
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery.toString(), lQueryParam);
+			int lsize = lDataList.size();
 			String lTransactionStatus = null;
 			if (StringUtils.isNotEmpty(lDataList)) {
-			if (lDataList.get(0).get("TRANSACTION_STATUS") != null)
-				lTransactionStatus = lDataList.get(0).get("TRANSACTION_STATUS").toString();
+			if (lDataList.get(lsize-1).get("TRANSACTION_STATUS") != null)
+				lTransactionStatus = lDataList.get(lsize-1).get("TRANSACTION_STATUS").toString();
 			}
 			else {
 				throw new SystemException("1224",
@@ -9800,7 +9801,7 @@ public class OrderServiceImpl implements IOrderService {
 			}
             if (lOrder != null) {
 				String lPaymentId = lOrder.getPaymentId();				
-				if(lTransactionStatus.equalsIgnoreCase("Pending") || lTransactionStatus.equalsIgnoreCase("InProgress")) 
+				if(lTransactionStatus.equalsIgnoreCase("InProgress")) 
 				{
 				JSONObject lPayloadData = getPaymentTransaction(lPaymentId);
 				String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
@@ -9808,18 +9809,19 @@ public class OrderServiceImpl implements IOrderService {
 
 				String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lPayloadData.toString(),
 						WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
-				LoggerUtility.printDebugLog(LOGGER, "Payment Status response2 %s", lPaymentResponse);
+		        LoggerUtility.printDebugLog(LOGGER, "Payment Status response2 %s", lPaymentResponse);
 
 				JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
-				String lStrOrderCancelStatus = lJsonPaymentResponse.getString("order_cancel_status");
-				String lStrOrderCancelRemarks = lJsonPaymentResponse.getString("order_cancel_remarks");
+		      String lStrOrderCancelStatus = lJsonPaymentResponse.getString("order_cancel_status");
+			  String lStrOrderCancelRemarks = lJsonPaymentResponse.getString("order_cancel_remarks");
 				if (lStrOrderCancelStatus.equalsIgnoreCase("Successfully Cancelled")) {
 					lOrder.setWfAction("paymentFailed");
 					LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 					String lStrQueryUpdateSuccessTransaction = "update order_payment_transaction set VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ?  where PAYMENT_ID = ?";
 					List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 					lOrderPaymentTransactionParamList.add(lPayloadData.toString()); // pRequest.toString()
-					lOrderPaymentTransactionParamList.add(lPaymentResponse); // pResponse.toString()
+					//lOrderPaymentTransactionParamList.add(lPaymentResponse); // pResponse.toString()
+					lOrderPaymentTransactionParamList.add(" "); 
 					lOrderPaymentTransactionParamList.add("Cancelled");
 					lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
 					lOrderPaymentTransactionParamList.add(lPaymentId);
@@ -9869,7 +9871,7 @@ public class OrderServiceImpl implements IOrderService {
 							  }
 								String lQuery2 = "select REQUEST_DATE, is_tds_applicable, tan_number from order_payment_transaction where payment_id = ?";
 								List<String> lQueryParam2 = new ArrayList<>();
-								lQueryParam.add(lPaymentId);
+								lQueryParam2.add(lPaymentId);
 								List<HashMap<String, Object>> lDataList2 = lMDataAccessObject.fetchValues(lQuery2,
 										lQueryParam2);
 								if (StringUtils.isNotEmpty(lDataList2)) {
@@ -9898,16 +9900,19 @@ public class OrderServiceImpl implements IOrderService {
 								}
 							}
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lStrOrderCancelRemarks);
+							//lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lStrOrderCancelRemarks);
 						} else {
 							throw new SystemException("100", "Unable to cancel the order");
 						}
 					}
 				} else if (lStrOrderCancelStatus.equalsIgnoreCase("Cancel Failed")) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lStrOrderCancelRemarks);
+					//lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lStrOrderCancelRemarks);
 				}
-	}
+	         }else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Please retry after 15 mins");
+				}
 			
 }                lTransactionManager.commit();
             

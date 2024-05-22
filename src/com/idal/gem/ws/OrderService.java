@@ -1954,9 +1954,9 @@ public String orderTransactionStatus(String pContractNumber) {
 			JSONObject lResponse = new JSONObject();
 			if (StringUtils.isNotBlank(pOrderDetails)) {
 				try {
+					IOrderService lOrderService = new OrderServiceImpl();
 					JSONObject lJsonObject = new JSONObject(pOrderDetails);
 					String lContractNumber = lJsonObject.getString("contract_number");
-					IOrderService lOrderService = new OrderServiceImpl();
 					lResponse = lOrderService.cancelOrderPaymentByUser(lContractNumber);
 				} catch (Exception e1) {
 					LOGGER.fatal("Exception in cancelOrderPaymentByUser : ", e1);
