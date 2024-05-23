@@ -1983,6 +1983,12 @@ public class OrderServiceImpl implements IOrderService {
 							lOrder.setEinvoiceGenerated(false);
 							LoggerUtility.printDebugLog(LOGGER, "FetchOrderFromDB Inside isEinvoiceGenerated false  ::lOrder :: %s", lOrder.isEinvoiceGenerated());
 						}
+						if(lOrderAdditionalDetails.has("isTransactionChargesPaid")) {
+							lOrder.setTransactionChargesPaid(lOrderAdditionalDetails.optBoolean("isTransactionChargesPaid", false));
+						}
+						else {
+							lOrder.setTransactionChargesPaid(false);
+						}
 						LoggerUtility.printDebugLog(LOGGER, "FetchOrderFromDB outside if else isEinvoiceGenerated ::lOrder :: %s", lOrder);
 					}
 					//spliting changes start

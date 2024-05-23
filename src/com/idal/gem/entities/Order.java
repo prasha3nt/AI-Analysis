@@ -120,6 +120,7 @@ public class Order extends WFEntity {
 	private boolean isNewEinvoice = false;
 	private boolean isEinvoiceGenerated = false;
 	private String ContractCreatedForAmcEinvoice;
+	private boolean isTransactionChargesPaid = false;
 
 	
 	public int getDdoId() {
@@ -832,6 +833,15 @@ public class Order extends WFEntity {
 	public void setContractCreatedForAmcEinvoice(String contractCreatedForAmcEinvoice) {
 		ContractCreatedForAmcEinvoice = contractCreatedForAmcEinvoice;
 	}
+	
+	public boolean isTransactionChargesPaid() {
+		return isTransactionChargesPaid;
+	}
+
+	public void setTransactionChargesPaid(boolean isTransactionChargesPaid) {
+		this.isTransactionChargesPaid = isTransactionChargesPaid;
+	}
+	
 	//GEMPRODSUP-11897 ends
 	
 	@Override
@@ -870,7 +880,7 @@ public class Order extends WFEntity {
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
 				+ isStatusUpdateTransaction + ", buyerFlag=" + buyerFlag + ", reason=" + reason + ", freightIntesive="
 				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" 
-				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate + "]";
+				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isTransactionChargesPaid=" + isTransactionChargesPaid + "]";
 	}
 
 }
