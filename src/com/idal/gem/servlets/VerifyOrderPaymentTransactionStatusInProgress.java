@@ -55,16 +55,16 @@ public class VerifyOrderPaymentTransactionStatusInProgress extends HttpServlet {
 	}
 
 	private void verifyPaymentStatusInProgress() {
-		LoggerUtility.printDebugLog(LOGGER, "Starting verify order  transaction status in progress");
+		LoggerUtility.printDebugLog(LOGGER, "Starting verify order transaction status in progress");
 		StringBuilder lQuery = new StringBuilder();
 		//GEMPRODSUP-17014 starts query change
-		//String ltimeFrame = ConfigReader.getProperty("PAYMENT_AUTO_CANCEL_TIME_FRAME");
+		//String lTimeFrame = ConfigReader.getProperty("PAYMENT_AUTO_CANCEL_TIME_FRAME");
 		//lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ?) AND MODIFIEDON <= now() - INTERVAL 30 MINUTE and REQUEST_DATE >= date(NOW() - INTERVAL ");
-		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ?) limit 20");
-		//lQuery.append(ltimeFrame);
-		//GEMPRODSUP-17014 ends
-		
+		//lQuery.append(lTimeFrame);
 		//lQuery.append(")");
+		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ?) limit 100");
+
+		//GEMPRODSUP-17014 ends
 		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add("InProgress");
 		String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
