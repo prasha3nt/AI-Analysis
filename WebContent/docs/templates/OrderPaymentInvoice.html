@@ -410,7 +410,7 @@
 					</td>
 				</tr>
 		<!--	<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y"> -->
-				<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "" && invoiceTemplate.tdsAmount?? && invoiceTemplate.tdsAmount != -1 && invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y">
+				<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "" && invoiceTemplate.tdsAmount?? && invoiceTemplate.tdsAmount != "-1" && invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y">
 				<tr style="height:20px;">
 				<#assign colSpanValue = 13>
 					<td class="max" colspan=${colSpanValue}>
@@ -422,7 +422,7 @@
 				</tr>
 				</#if>
 		<!--	<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y"> -->
-				<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "" && invoiceTemplate.tdsAmount?? && invoiceTemplate.tdsAmount != -1 && invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y">
+				<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "" && invoiceTemplate.tdsAmount?? && invoiceTemplate.tdsAmount != "-1" && invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y">
 				<tr style="height:20px;">
 				<#assign colSpanValue = 13>
 					<td class="max" colspan=${colSpanValue}>
