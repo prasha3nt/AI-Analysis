@@ -104,11 +104,13 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lIsTdsApplicable = lResultRow.get("is_tds_applicable") != null
 						? lResultRow.get("is_tds_applicable").toString().equalsIgnoreCase("1") ? "Y": "N"
 						: "N";
+				//GEMPRODSUP-17014 tan null check start
 				//BigDecimal lTdsAmount = lIsTdsApplicable.equalsIgnoreCase("Y") ? new BigDecimal(lResultRow.get("tds_amount").toString()) : null;
 				BigDecimal lTdsAmount = (lResultRow.get("tan_number") != null && lIsTdsApplicable.equalsIgnoreCase("Y")) ?
 						(lResultRow.get(lResultRow.get("tds_amount")) !=null ?
-								new BigDecimal(lResultRow.get("tds_amount").toString()): null): null;	
+								new BigDecimal(lResultRow.get("tds_amount").toString()): new BigDecimal("-1")): new BigDecimal("-1");	
 				String lTanNumber = lResultRow.get("tan_number") != null ? lResultRow.get("tan_number").toString() : "";
+				//GEMPRODSUP-17014 tan null check end
 				//transaction e-invoice changes
 				 String lIrnNumber = "";
 				 String lAckNumber = "";

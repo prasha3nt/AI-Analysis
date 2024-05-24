@@ -56,14 +56,15 @@ public class VerifyOrderPaymentTransactionStatusInProgress extends HttpServlet {
 	private void verifyPaymentStatusInProgress() {
 		LoggerUtility.printDebugLog(LOGGER, "Starting verify order  transaction status in progress");
 		StringBuilder lQuery = new StringBuilder();
+		//GEMPRODSUP-17014 start
 		//String lTimeFrame = ConfigReader.getProperty("PAYMENT_AUTO_CANCEL_TIME_FRAME");
 		//lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ?) AND MODIFIEDON <= now() - INTERVAL 30 MINUTE and REQUEST_DATE >= date(NOW() - INTERVAL ");
 		//lQuery.append(lTimeFrame);
 		//lQuery.append(")");
-		lQuery.append("select PAYMENT_ID, CONTRACT_NUMBER, tan_number,transaction_status,is_tds_applicable,tds_amount FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ?) and is_tds_applicable=1 and tan_number NOT IN (?) and tds_amount is not null");
+		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ?) limit 100");
 		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add("InProgress");
-		lQueryParam.add(" ");
+		//GEMPRODSUP-17014 end
 		String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
 		String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
 		String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
