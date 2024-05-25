@@ -1226,6 +1226,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					//GEMPRODSUP-16978 End
 
 					String pdfstorepath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+					String pdfstorepathBackend = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH_BACKEND");
+					String lPdfstorepathBackend = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH_BACKEND");
 					String lPaymentId = lOrder.getPaymentId();
 					String lPercentageQuery = "select DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM ORDER_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
 					LMDataAccessObject lAccessObject = new LMDataAccessObject();
@@ -1824,7 +1826,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String responseCode = WorkflowConstants.SUCCESS;
 			String responseMessage = null;
 			if (!lIsBuyerGstinMissing) {
-				IUtlityWS iUtlityWS = new UtilityWsImpl();
+				IUtlityWS iUtlityWS = new UtilityWsImpl();		
 				
 				//GEMPRODSUP-16978 STart
 				if(!(lBackendDataResult != null && !lBackendDataResult.isEmpty())) {

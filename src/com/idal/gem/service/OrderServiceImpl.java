@@ -8613,6 +8613,8 @@ public class OrderServiceImpl implements IOrderService {
 	}
 
 	public JSONObject cancelOrderPayment(String pContractNumber, boolean pIsAutoCancelInitiated) {
+		LoggerUtility.printDebugLog(LOGGER, "starting cancelOrderPayment:: ");
+		LoggerUtility.printDebugLog(LOGGER, "pIsAutoCancelInitiated:: %s", pIsAutoCancelInitiated);
 		JSONObject lResponse = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
 		try {
@@ -8632,6 +8634,8 @@ public class OrderServiceImpl implements IOrderService {
 				JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
 				String lStrOrderCancelStatus = lJsonPaymentResponse.getString("order_cancel_status");
 				String lStrOrderCancelRemarks = lJsonPaymentResponse.getString("order_cancel_remarks");
+				LoggerUtility.printDebugLog(LOGGER, "lStrOrderCancelStatus %s", lStrOrderCancelStatus);
+				LoggerUtility.printDebugLog(LOGGER, "lStrOrderCancelStatus %s", lStrOrderCancelRemarks);
 				if (lStrOrderCancelStatus.equalsIgnoreCase("Successfully Cancelled")) {
 					lOrder.setWfAction("paymentFailed");
 					LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
@@ -8724,6 +8728,7 @@ public class OrderServiceImpl implements IOrderService {
 							}
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lStrOrderCancelRemarks);
+							
 						} else {
 							throw new SystemException("100", "Unable to cancel the order");
 						}
@@ -8753,6 +8758,8 @@ public class OrderServiceImpl implements IOrderService {
 		} finally {
 			lTransactionManager.rollback();
 		}
+		LoggerUtility.printDebugLog(LOGGER, "cancelOrderPayment response %s", lResponse);
+
 		return lResponse;
 	}
 

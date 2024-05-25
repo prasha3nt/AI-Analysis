@@ -243,6 +243,8 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 
 	public int updatePaymentDoubleVerificationStatus(String pBankReferenceId, JSONObject pRequest, JSONObject pResponse,
 			String pOrderStatus, String pPaymentId, String pReceiptNumber, boolean pIsEinvoiceGenerated) throws SystemException, SQLException {
+		
+		LoggerUtility.printDebugLog(LOGGER, "updatePaymentDoubleVerificationStatus");
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 		//GEMPRODSUP-11897-revenue-autoeinvoice
 		StringBuilder lStrQueryUpdateSuccessTransaction = new StringBuilder(QueryHelper.getQueryByName("update_payment_double_verification_status"));
@@ -266,11 +268,15 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 		}
 		//END GEMPRODSUP-11897-revenue-autoeinvoice
 		lOrderPaymentTransactionParamList.add(pPaymentId);
+		LoggerUtility.printDebugLog(LOGGER, "updatePaymentDoubleVerificationStatus paramlist %s", lOrderPaymentTransactionParamList);
+		
 		return lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction.toString(), lOrderPaymentTransactionParamList);
 	}
 
 	public JSONObject processPaymentDVerification(String pResponse, String pPaymentId, String pOrderid, JSONObject pRequest,
 			String oldStatus) {
+		
+
 		TransactionManager lTransactionManager = new TransactionManager();
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -372,7 +378,9 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 							this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest, lJsonResponse,
 									lOrderStatus, pPaymentId, lGemReceiptNumber, lOrder.isEinvoiceGenerated());
 	 
-					}
+							LoggerUtility.printDebugLog(LOGGER, "processPaymentDVerification response %s", lResponse);
+
+						}
 				} else {
 					LOGGER.fatal(String.format("Error while verifying checksum - %s  ----- %s", pRequest.toString(),
 							pResponse));
@@ -390,6 +398,8 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 
 	private void updateOrderPaymentTransactionStatus(final List<HashMap<String, Object>> pQueryResult,
 			LMDataAccessObject pDataAccessObject) throws SystemException, SQLException {
+		
+
 		final List<String> lPaymendIds = new ArrayList<>();
 		Object lPaymentId;
 		for (final HashMap<String, Object> lResultRow : pQueryResult) {
@@ -409,6 +419,9 @@ public class VerifyOrderPaymentTransactionStatus extends HttpServlet {
 			if (lResult == 0) {
 				throw new SystemException("Exception while order payment transaction");
 			}
+			
+			LoggerUtility.printDebugLog(LOGGER, "updateOrderPaymentTransactionStatus lResult %s", lResult);
+
 		}
 	}
 }

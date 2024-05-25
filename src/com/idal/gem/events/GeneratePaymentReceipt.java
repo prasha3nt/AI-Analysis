@@ -39,6 +39,7 @@ import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.FileUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.QRCodeUtility;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.idal.gem.tools.QueryHelper;
