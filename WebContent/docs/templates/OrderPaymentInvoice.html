@@ -32,27 +32,10 @@
 						<img src=${invoiceTemplate.akamLogoPath} alt="Azadi Ka Amrit Mahotsav" align = "right"/>
 					</td>
 					<td class="max" style="font-family:Calibri;text-align:right;font-size:18px;color:#000000;" colspan="10">
-					<#if invoiceTemplate.isNewEinvoice?? && invoiceTemplate.isNewEinvoice != "" && invoiceTemplate.isNewEinvoice == "true">
-						Payment Receipt
-					<#else>
 						Tax Invoice
-					</#if>
 					</td>
 					
 				</tr>
-				<#if invoiceTemplate.isNewEinvoice?? && invoiceTemplate.isNewEinvoice != "" && invoiceTemplate.isNewEinvoice == "true">
-				<tr style="height:20px;">		
-					<td class="max" style="text-align:left;" colspan="10">
-						Receipt Number: ${invoiceTemplate.invoiceNumber}
-						<br />
-						Receipt Date : ${invoiceTemplate.invoiceDate}
-						<br />
-						Mode of Payment : ${invoiceTemplate.mode_of_payment}
-						<br />
-						Bank Transaction Id : ${invoiceTemplate.bank_transaction_id}
-					</td>
-				</tr>
-				<#else>
 				<tr style="height:20px;">		
 					<td class="max" style="text-align:right;" colspan="10">
 						Invoice Number: ${invoiceTemplate.invoiceNumber}
@@ -64,7 +47,6 @@
 						Invoice Date : ${invoiceTemplate.invoiceDate}
 					</td>
 				</tr>
-				</#if>
 				<tr style="height:20px;">
 					<td class="max"  colspan="6" rowspan="4">
 						GOVERNMENT EMARKETPLACE			
@@ -76,22 +58,7 @@
 						GSTIN : 07AAGCG8384A1ZL			
 						<br />	
 					</td>
-					<#if invoiceTemplate.isNewEinvoice?? && invoiceTemplate.isNewEinvoice != "" && invoiceTemplate.isNewEinvoice == "true">
-						<td class="max"  colspan="10" rowspan="4">
-						 Invoice Number: ${invoiceTemplate.einvoice_number}
-						 <br />
-						 Invoice Date: ${invoiceTemplate.einvoice_date}
-						  <br />
-						  <#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "">
-							<br />
-							TAN Number: ${invoiceTemplate.tan_number} 	
-						  <#else>
-							<br />
-							TAN Number: NA 
-						  </#if>
-					   </td>		
-					<#else>
-						<#if invoiceTemplate.isEinvoiceApplicable?? && invoiceTemplate.isEinvoiceApplicable != "" && invoiceTemplate.isEinvoiceApplicable == "Y">
+					<#if invoiceTemplate.isEinvoiceApplicable?? && invoiceTemplate.isEinvoiceApplicable != "" && invoiceTemplate.isEinvoiceApplicable == "Y">
 						<td class="max"  colspan="10" rowspan="4">
 						 IRN: ${invoiceTemplate.irnNo}
 						 <br />
@@ -99,11 +66,10 @@
 						  <br />
 						  ACK Date: ${invoiceTemplate.ackDate}
 					   </td>		
-						<#else>
+					<#else>
 						<td class="max"  colspan="10" rowspan="4">
 						&nbsp;
 					   </td>
-					</#if>
 					</#if>
 
 				</tr>
@@ -121,54 +87,11 @@
 						&nbsp;
 					</td>
 				</tr>
-				<#if invoiceTemplate.oemSubscriptionDetailsId?? && invoiceTemplate.oemSubscriptionDetailsId!="">
-					<tr style="height:41px;">
-					<td class="max"  colspan="6" rowspan="3">
-						<#assign addr=invoiceTemplate.billingAddress?eval>
-							Billing Address: ${invoiceTemplate.billingAddress.name}
-							<br />
-							<#if addr.address?? && addr.address!="">
-								${invoiceTemplate.billingAddress.address}
-							</#if>
-								<br />
-							<#if addr.city?? && addr.city!="">
-								${invoiceTemplate.billingAddress.city},
-							</#if>
-							<#if addr.state?? && addr.state!="">
-								${invoiceTemplate.billingAddress.state},
-							</#if>
-							<#if addr.country?? && addr.country!="">
-								${invoiceTemplate.billingAddress.country}
-							</#if>
-							<br />
-							<#if addr.zip?? && addr.zip!="">
-								${invoiceTemplate.billingAddress.zip}
-							</#if>
-								<br />
-							<#if addr.email?? && addr.email!="">
-								${invoiceTemplate.billingAddress.email}
-							</#if>
-								<br />
-							GSTIN: <#if addr.gstin?? && addr.gstin!="">${invoiceTemplate.billingAddress.gstin} 
-							<#else>
-								NA
-							</#if>
-							<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "">
-							<br />
-							TAN Number: ${invoiceTemplate.tan_number} 							
-							</#if>	
+				<tr style="height:20px;">
+					<td class="max"  colspan="16">
+						Received a sum of Rs.${invoiceTemplate.totalAmount}  from ${invoiceTemplate.billingAddress.name} online through Payment gateway
 					</td>
-					<td class="max"  style="vertical-align: top;" colspan="10" rowspan="3">
-					Place of Supply:<#if invoiceTemplate.state_code?? && invoiceTemplate.state_code!="">${invoiceTemplate.state_code},
-					</#if>
-					<#if invoiceTemplate.state?? && invoiceTemplate.state!="">
-					${invoiceTemplate.state}
-					</#if>
-					<br />
-					Whether the Tax is payable on RCM: No
-					</td>
-					</tr>
-				<#else>
+				</tr>
 				<tr style="height:41px;">
 					<td class="max"  colspan="16" rowspan="3">
 						<#assign addr=invoiceTemplate.billingAddress?eval>
@@ -196,18 +119,13 @@
 								${invoiceTemplate.billingAddress.email}
 							</#if>
 								<br />
-							GSTIN: <#if addr.gstin?? && addr.gstin!="">
-								${invoiceTemplate.billingAddress.gstin} 
-							<#else>
-								NA
-							</#if>
-							<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "" && invoiceTemplate.isNewEinvoice?? && invoiceTemplate.isNewEinvoice != "" && invoiceTemplate.isNewEinvoice == "false">
+							GSTIN: <#if addr.gstin?? && addr.gstin!="">${invoiceTemplate.billingAddress.gstin} </#if>
+							<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "">
 							<br />
 							TAN Number: ${invoiceTemplate.tan_number} 							
-							</#if>
+							</#if>	
 					</td>
 				</tr>
-				</#if>
 				<tr style="height:0px;width:0px;border:1px solid transparent !important;">
 					<td colspan="16" style="border:1px solid transparent !important;"> &nbsp; </td>
 				</tr>
@@ -303,7 +221,7 @@
 							<#elseif invoiceTemplate.challanNumber?? && invoiceTemplate.challanNumber!=""> 
 								Transaction charges for Challan No ${invoiceTemplate.challanNumber}
 							<#elseif invoiceTemplate.oemSubscriptionDetailsId?? && invoiceTemplate.oemSubscriptionDetailsId!=""> 
-								Subscription charges for Business Cockpit for the period ${invoiceTemplate.subscription_start_date} - ${invoiceTemplate.subscription_end_date}
+								Subscription charges for Business Cockpit
 							</#if>
 						</td>
 						<td class="max" >
@@ -391,38 +309,18 @@
 						<b>${invoiceTemplate.grandTotal}</b>
 					</td>
 				</tr>
+				<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y" && invoiceTemplate.tdsAmount?? && invoiceTemplate.tdsAmount != ""  >
 				<tr style="height:20px;">
 				<#assign colSpanValue = 13>
 					<td class="max" colspan=${colSpanValue}>
-						<b>Total Amount Paid (In INR)</b>
-					</td>
-					<td class="max">
-						<b>${invoiceTemplate.grandTotal}</b>
-					</td>
-				</tr>
-				<tr style="height:20px;">
-				<#assign colSpanValue = 13>
-					<td class="max" colspan=${colSpanValue}>
-						<b>Balance</b>
-					</td>
-					<td class="max">
-						<b>0.00</b>
-					</td>
-				</tr>
-		<!--	<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y"> -->
-				<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "" && invoiceTemplate.tdsAmount?? && invoiceTemplate.tdsAmount != "-1" && invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y">
-				<tr style="height:20px;">
-				<#assign colSpanValue = 13>
-					<td class="max" colspan=${colSpanValue}>
-						<b>TDS under Income Tax Act deducted by recipient of service & deposited in Favour of GeM @2%</b>
+						<b>TDS under Income Tax Act, to be deducted by buyer & deposited in Favour of GeM @2%</b>
 					</td>
 					<td class="max">
 						<b>${invoiceTemplate.tdsAmount}</b>
 					</td>
 				</tr>
 				</#if>
-		<!--	<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y"> -->
-				<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "" && invoiceTemplate.tdsAmount?? && invoiceTemplate.tdsAmount != "-1" && invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y">
+				<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y">
 				<tr style="height:20px;">
 				<#assign colSpanValue = 13>
 					<td class="max" colspan=${colSpanValue}>
@@ -454,45 +352,11 @@
 					</td>
 				</tr>
 			</#if>
-			<tr style="height:20px;border:1px solid transparent !important;">
-					<td class="max"  colspan="16">
-						Received a sum of Rs.${invoiceTemplate.totalAmount} from ${invoiceTemplate.billingAddress.name} online through Payment gateway.
-					</td>
-			</tr>
-			<#if invoiceTemplate.is_oem_invoice?? && invoiceTemplate.is_oem_invoice == "true">
 				<tr style="height:20px;border:1px solid transparent !important;">
 					<td class="max"  colspan="16">
-						<b>THIS IS SYSTEM GENERATED INVOICE</b>
+						<b>THIS IS SYSTEM GENERATED INVOICE AND DOES NOT REQUIRE SIGNATURES</b>
 					</td>
 				</tr>
-			<#else>
-				<tr style="height:20px;border:1px solid transparent !important;">
-					<td class="max"  colspan="16">
-						<b>THIS IS SYSTEM GENERATED DOCUMENT AND DOES NOT REQUIRE SIGNATURES</b>
-					</td>
-				</tr>
-			</#if>
-			<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "true"
-			&& invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "" >
-				<tr style="height:20px;border:1px solid transparent !important;">
-					<td class="max"  colspan="16">
-						Note : <br />TDS under Income Tax Act deducted by recipient of services as above, needs to be deposited in Government's A/c corresponding to GeM's PAN i.e. AAGCG8384A with in the stipulated timelines as per Income Tax Act, 1961.
-					</td>
-				</tr>
-			<#elseif invoiceTemplate.tan_number?? && invoiceTemplate.tan_number == "">
-				<tr style="height:20px;border:1px solid transparent !important;">
-					<td class="max"  colspan="16">
-						<b>Note:</b> TDS under Income Tax Act is not deducted  as TAN is not updated on the profile of recipient of service.
-					</td>
-				</tr>
-			</#if>
-			<#if invoiceTemplate.is_oem_invoice?? && invoiceTemplate.is_oem_invoice == "true">
-				<tr style="height:20px;border:1px solid transparent !important;">
-					<td class="max"  colspan="16" style="text-align: right;">
-						<b>FOR GOVERNMENT E-MARKETPLACE <br />AUTHORISED SIGNATORY</b>
-					</td>
-				</tr>
-			</#if>
 			</tbody>
 		</table>
 	</body>

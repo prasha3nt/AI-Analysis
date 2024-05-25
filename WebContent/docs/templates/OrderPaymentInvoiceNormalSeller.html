@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Payment Receipt</title>
+		<style>
+		table,td,tr,th{
+			border-collapse : collapse;
+			font-size : 13px;
+			border:1px solid;
+			border-left-color:#000000;
+			border-right-color:#000000;
+			border-top-color:#000000;
+			border-bottom-color:#000000;
+		}
+		td.max{
+			max-width:130px;
+		}
+		tr{
+			max-width:900px !important;
+		}
+		tr.header td{
+			font-weight :bold;
+		}
+		</style>
+	</head>
+	<body style="max-width:900px !important;margin:auto;">
+		<table cellspacing="0" border="1" style="max-width:900px !important;">
+			<tbody style="border: 1px solid transparent;">
+				<tr style="height:31px;">
+					<td class="max"  colspan="6" rowspan="2">
+						<img alt='GEM Logo'  src="${invoiceTemplate.gemImageLogoPath}" />
+						<img src=${invoiceTemplate.akamLogoPath} alt="Azadi Ka Amrit Mahotsav" align = "right"/>
+					</td>
+					<td class="max" style="font-family:Calibri;text-align:right;font-size:18px;color:#000000;" colspan="10">
+					<#if invoiceTemplate.isNewEinvoice?? && invoiceTemplate.isNewEinvoice != "" && invoiceTemplate.isNewEinvoice == "true">
+						Payment Receipt
+					<#else>
+						Tax Invoice
+					</#if>
+					</td>
+					
+				</tr>
+				<#if invoiceTemplate.isNewEinvoice?? && invoiceTemplate.isNewEinvoice != "" && invoiceTemplate.isNewEinvoice == "true">
+				<tr style="height:20px;">		
+					<td class="max" style="text-align:left;" colspan="10">
+						Receipt Number: ${invoiceTemplate.invoiceNumber}
+						<br />
+						Receipt Date : ${invoiceTemplate.invoiceDate}
+						<br />
+						Mode of Payment : ${invoiceTemplate.mode_of_payment}
+						<br />
+						Bank Transaction Id : ${invoiceTemplate.bank_transaction_id}
+					</td>
+				</tr>
+				<#else>
+				<tr style="height:20px;">		
+					<td class="max" style="text-align:right;" colspan="10">
+						Invoice Number: ${invoiceTemplate.invoiceNumber}
+					</td>
+				</tr>
+				<tr style="height:20px;">
+					<td class="max"  colspan="6" ></td>		
+					<td class="max" style="text-align:right;" colspan="10">
+						Invoice Date : ${invoiceTemplate.invoiceDate}
+					</td>
+				</tr>
+				</#if>
+				<tr style="height:20px;">
+					<td class="max"  colspan="6" rowspan="4">
+						GOVERNMENT EMARKETPLACE			
+						<br />
+						5, JEEVAN TARA BUILDING, SANSAD MARG, NEW DELHI,			
+						<br />
+						Central Delhi, Delhi, 110001			
+						<br />
+						GSTIN : 07AAGCG8384A1ZL			
+						<br />	
+					</td>
+					<#if invoiceTemplate.isNewEinvoice?? && invoiceTemplate.isNewEinvoice != "" && invoiceTemplate.isNewEinvoice == "true">
+						<td class="max"  colspan="10" rowspan="4">
+						 Invoice Number: ${invoiceTemplate.einvoice_number}
+						 <br />
+						 Invoice Date: ${invoiceTemplate.einvoice_date}
+						  <br />
+						  <#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "">
+							<br />
+							TAN Number: ${invoiceTemplate.tan_number} 	
+						  <#else>
+							<br />
+							TAN Number: NA 
+						  </#if>
+					   </td>		
+					<#else>
+						<#if invoiceTemplate.isEinvoiceApplicable?? && invoiceTemplate.isEinvoiceApplicable != "" && invoiceTemplate.isEinvoiceApplicable == "Y">
+						<td class="max"  colspan="10" rowspan="4">
+						 IRN: ${invoiceTemplate.irnNo}
+						 <br />
+						 ACK No: ${invoiceTemplate.ackNo}
+						  <br />
+						  ACK Date: ${invoiceTemplate.ackDate}
+					   </td>		
+						<#else>
+						<td class="max"  colspan="10" rowspan="4">
+						&nbsp;
+					   </td>
+					</#if>
+					</#if>
+
+				</tr>
+				<tr style="height:0px;width:0px;border:1px solid transparent !important;">
+					<td colspan="16" style="border:1px solid transparent !important;"> &nbsp; </td> 
+				</tr>
+				<tr style="height:0px;width:0px;border:1px solid transparent !important;">
+					<td colspan="16" style="border:1px solid transparent !important;"> &nbsp; </td> 
+				</tr>
+				<tr style="height:0px;width:0px;border:1px solid transparent !important;">
+					<td colspan="16" style="border:1px solid transparent !important;"> &nbsp; </td> 						
+				</tr>
+				<tr style="height:20px;">
+					<td class="max"  colspan="16">
+						&nbsp;
+					</td>
+				</tr>
+				<#if invoiceTemplate.oemSubscriptionDetailsId?? && invoiceTemplate.oemSubscriptionDetailsId!="">
+					<tr style="height:41px;">
+					<td class="max"  colspan="6" rowspan="3">
+						<#assign addr=invoiceTemplate.billingAddress?eval>
+							Billing Address: ${invoiceTemplate.billingAddress.name}
+							<br />
+							<#if addr.address?? && addr.address!="">
+								${invoiceTemplate.billingAddress.address}
+							</#if>
+								<br />
+							<#if addr.city?? && addr.city!="">
+								${invoiceTemplate.billingAddress.city},
+							</#if>
+							<#if addr.state?? && addr.state!="">
+								${invoiceTemplate.billingAddress.state},
+							</#if>
+							<#if addr.country?? && addr.country!="">
+								${invoiceTemplate.billingAddress.country}
+							</#if>
+							<br />
+							<#if addr.zip?? && addr.zip!="">
+								${invoiceTemplate.billingAddress.zip}
+							</#if>
+								<br />
+							<#if addr.email?? && addr.email!="">
+								${invoiceTemplate.billingAddress.email}
+							</#if>
+								<br />
+							GSTIN: <#if addr.gstin?? && addr.gstin!="">${invoiceTemplate.billingAddress.gstin} 
+							<#else>
+								NA
+							</#if>
+							<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "">
+							<br />
+							TAN Number: ${invoiceTemplate.tan_number} 							
+							</#if>	
+					</td>
+					<td class="max"  style="vertical-align: top;" colspan="10" rowspan="3">
+					Place of Supply:<#if invoiceTemplate.state_code?? && invoiceTemplate.state_code!="">${invoiceTemplate.state_code},
+					</#if>
+					<#if invoiceTemplate.state?? && invoiceTemplate.state!="">
+					${invoiceTemplate.state}
+					</#if>
+					<br />
+					Whether the Tax is payable on RCM: No
+					</td>
+					</tr>
+				<#else>
+				<tr style="height:41px;">
+					<td class="max"  colspan="16" rowspan="3">
+						<#assign addr=invoiceTemplate.billingAddress?eval>
+							Billing Address: ${invoiceTemplate.billingAddress.name}
+							<br />
+							<#if addr.address?? && addr.address!="">
+								${invoiceTemplate.billingAddress.address}
+							</#if>
+								<br />
+							<#if addr.city?? && addr.city!="">
+								${invoiceTemplate.billingAddress.city},
+							</#if>
+							<#if addr.state?? && addr.state!="">
+								${invoiceTemplate.billingAddress.state},
+							</#if>
+							<#if addr.country?? && addr.country!="">
+								${invoiceTemplate.billingAddress.country}
+							</#if>
+							<br />
+							<#if addr.zip?? && addr.zip!="">
+								${invoiceTemplate.billingAddress.zip}
+							</#if>
+								<br />
+							<#if addr.email?? && addr.email!="">
+								${invoiceTemplate.billingAddress.email}
+							</#if>
+								<br />
+							GSTIN: <#if addr.gstin?? && addr.gstin!="">
+								${invoiceTemplate.billingAddress.gstin} 
+							<#else>
+								NA
+							</#if>
+							<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "" && invoiceTemplate.isNewEinvoice?? && invoiceTemplate.isNewEinvoice != "" && invoiceTemplate.isNewEinvoice == "false">
+							<br />
+							TAN Number: ${invoiceTemplate.tan_number} 							
+							</#if>
+					</td>
+				</tr>
+				</#if>
+				<tr style="height:0px;width:0px;border:1px solid transparent !important;">
+					<td colspan="16" style="border:1px solid transparent !important;"> &nbsp; </td>
+				</tr>
+				<tr style="height:0px;width:0px;border:1px solid transparent !important;">
+					<td colspan="16" style="border:1px solid transparent !important;"> &nbsp; </td>
+				</tr>
+				<tr style="height:20px;">
+					<td class="max" >
+						&nbsp;
+					</td>
+					<td class="max" colspan="3">
+						&nbsp;
+					</td>
+					<td class="max" >
+						&nbsp;
+					</td>
+					<td class="max" >
+						&nbsp;
+					</td>
+					<td class="max" >
+						&nbsp;
+					</td>
+					<td class="max" colspan="2">
+						&nbsp;
+					</td>
+					<td class="max" colspan="2">
+						&nbsp;
+					</td>
+					<td class="max" colspan="2">
+						&nbsp;
+					</td>
+					<td class="max" >
+						&nbsp;
+					</td>
+				</tr>
+				<tr style="height:20px;">
+					<td class="max" style="text-align:center;" rowspan="2">
+						S.No
+					</td>
+					<td class="max" style="text-align:center;" colspan="3" rowspan="2">
+						Description
+					</td>
+					<td class="max" style="text-align:center;" rowspan="2">
+						Quantity
+					</td>
+					<td class="max" style="text-align:center;" rowspan="2">
+						SAC code
+					</td>
+					<td class="max" style="text-align:center;" rowspan="2">
+						Taxable Amount
+					</td>
+					<td class="max" style="text-align:center;" colspan="2">
+						CGST
+					</td>
+					<td class="max" style="text-align:center;" colspan="2">
+						SGST
+					</td>
+					<td class="max" style="text-align:center;" colspan="2">
+						IGST
+					</td>
+					<td class="max" style="font-family:Calibri;font-size:11px;color:#000000;" rowspan="2">
+						Total Amount (In INR)
+					</td>
+				</tr>
+				<tr style="height:20px;">
+					<td class="max" >
+						%
+					</td>
+					<td class="max" >
+						Amount
+					</td>
+					<td class="max" >
+						%
+					</td>
+					<td class="max" >
+						Amount
+					</td>
+					<td class="max" >
+						%
+					</td>
+					<td class="max" >
+						Amount
+					</td>
+				</tr>
+				<#if invoiceTemplate.isNewPaymentStructure?? && invoiceTemplate.isNewPaymentStructure!="" && (invoiceTemplate.isNewPaymentStructure=="N" || (invoiceTemplate.isNewPaymentStructure=="Y" && invoiceTemplate.isTcApplicable=="Y"))>
+					<tr style="height:47px;">
+						<td class="max" >
+							1
+						</td>
+						<td class="max"  colspan=3>
+							<#if invoiceTemplate.contractNumber?? && invoiceTemplate.contractNumber!="">
+								Transaction charges for Order No ${invoiceTemplate.contractNumber}
+							<#elseif invoiceTemplate.challanNumber?? && invoiceTemplate.challanNumber!=""> 
+								Transaction charges for Challan No ${invoiceTemplate.challanNumber}
+							<#elseif invoiceTemplate.oemSubscriptionDetailsId?? && invoiceTemplate.oemSubscriptionDetailsId!=""> 
+								Subscription charges for Business Cockpit for the period ${invoiceTemplate.subscription_start_date} - ${invoiceTemplate.subscription_end_date}
+							</#if>
+						</td>
+						<td class="max" >
+							1
+						</td>
+						<td class="max" >
+							998599
+						</td>
+						<td class="max" >
+							${invoiceTemplate.amountWithoutTax}
+						</td>
+						<td class="max" >
+							${invoiceTemplate.percentageCGST}
+						</td>
+						<td class="max" >
+							${invoiceTemplate.CGST}
+						</td>
+						<td class="max" >
+							${invoiceTemplate.percentageSGST}
+						</td>
+						<td class="max" >
+							${invoiceTemplate.SGST}
+						</td>
+						<td class="max" >
+							${invoiceTemplate.percentageIGST}
+						</td>
+						<td class="max" >
+							${invoiceTemplate.IGST}
+						</td>
+						<td class="max" style="font-family:Calibri;font-size:11px;color:#000000;">
+							${invoiceTemplate.totalTc}
+						</td>
+					</tr>
+				</#if>
+				<#if invoiceTemplate.isNewPaymentStructure?? && invoiceTemplate.isNewPaymentStructure!="" && invoiceTemplate.isNewPaymentStructure=="Y" && invoiceTemplate.isAmcApplicable?? && invoiceTemplate.isAmcApplicable!="" && invoiceTemplate.isAmcApplicable=="Y">
+					<tr style="height:47px;">
+						<td class="max" >
+							<#if invoiceTemplate.isTcApplicable?? && invoiceTemplate.isTcApplicable!="" && invoiceTemplate.isTcApplicable=="Y">
+								2
+							<#else>
+								1
+							</#if>
+						</td>
+						<td class="max"  colspan=3>
+							Annual Milestone charges for FY ${invoiceTemplate.amc_fy}
+						</td>
+						<td class="max" >
+							1
+						</td>
+						<td class="max" >
+							998599
+						</td>
+						<td class="max" >
+							${invoiceTemplate.sellerAmcTc.amountWithoutTax}
+						</td>
+						<td class="max" >
+							${invoiceTemplate.sellerAmcTc.percentageCGST}
+						</td>
+						<td class="max" >
+							${invoiceTemplate.sellerAmcTc.CGST}
+						</td>
+						<td class="max" >
+							${invoiceTemplate.sellerAmcTc.percentageSGST}
+						</td>
+						<td class="max" >
+							${invoiceTemplate.sellerAmcTc.SGST}
+						</td>
+						<td class="max" >
+							${invoiceTemplate.sellerAmcTc.percentageIGST}
+						</td>
+						<td class="max" >
+							${invoiceTemplate.sellerAmcTc.IGST}
+						</td>
+						<td class="max" style="font-family:Calibri;font-size:11px;color:#000000;">
+							${invoiceTemplate.sellerAmcTc.totalTc}
+						</td>
+					</tr>
+				</#if>
+				<tr style="height:20px;">
+				<#assign colSpanValue = 13>
+					<td class="max" colspan=${colSpanValue}>
+						<b>Total Amount Payable (In INR)</b>
+					</td>
+					<td class="max">
+						<b>${invoiceTemplate.grandTotal}</b>
+					</td>
+				</tr>
+				<tr style="height:20px;">
+				<#assign colSpanValue = 13>
+					<td class="max" colspan=${colSpanValue}>
+						<b>Total Amount Paid (In INR)</b>
+					</td>
+					<td class="max">
+						<b>${invoiceTemplate.grandTotal}</b>
+					</td>
+				</tr>
+				<tr style="height:20px;">
+				<#assign colSpanValue = 13>
+					<td class="max" colspan=${colSpanValue}>
+						<b>Balance</b>
+					</td>
+					<td class="max">
+						<b>0.00</b>
+					</td>
+				</tr>
+				<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable !="" && invoiceTemplate.isTdsApplicable=="Y" && invoiceTemplate.tdsAmount?? && invoiceTemplate.tdsAmount != ""  >
+				<tr style="height:20px;">
+				<#assign colSpanValue = 13>
+					<td class="max" colspan=${colSpanValue}>
+						<b>TDS under Income Tax Act deducted by recipient of service & deposited in Favour of GeM @2%</b>
+					</td>
+					<td class="max">
+						<b>${invoiceTemplate.tdsAmount}</b>
+					</td>
+				</tr>
+				</#if>
+		    	<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y"> 
+				<tr style="height:20px;">
+				<#assign colSpanValue = 13>
+					<td class="max" colspan=${colSpanValue}>
+						<b>Net Amount Payable After TDS deduction (In INR)</b>
+					</td>
+					<td class="max">
+						<b>${invoiceTemplate.totalAmount}</b>
+					</td>
+				</tr>
+				</#if>
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						&nbsp;
+					</td>
+				</tr>
+				<tr> 
+						<#if invoiceTemplate.isEinvoiceApplicable?? && invoiceTemplate.isEinvoiceApplicable != "" && invoiceTemplate.isEinvoiceApplicable == "Y">
+							<#if invoiceTemplate.qrCodePath?? && invoiceTemplate.qrCodePath!="">
+							<td class="max"  colspan="16" align="center"><img alt='QR Code' src=${invoiceTemplate.qrCodePath}/></td>
+							</#if>
+					</#if>
+			</tr>
+			<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y" && invoiceTemplate.is_oem_invoice?? && invoiceTemplate.is_oem_invoice == "true">
+			<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						TDS deducted as mentioned on the invoice refers to TDS amount deducted under Income Tax Act 1961 which needs to be deducted by the OEM 
+						& to be deposited by the OEM in favour of Government e-Marketplace (GeM) to the Income Tax Department
+					</td>
+				</tr>
+			</#if>
+			<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						Received a sum of Rs.${invoiceTemplate.totalAmount} from ${invoiceTemplate.billingAddress.name} online through Payment gateway.
+					</td>
+			</tr>
+			<#if invoiceTemplate.is_oem_invoice?? && invoiceTemplate.is_oem_invoice == "true">
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						<b>THIS IS SYSTEM GENERATED INVOICE</b>
+					</td>
+				</tr>
+			<#else>
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						<b>THIS IS SYSTEM GENERATED DOCUMENT AND DOES NOT REQUIRE SIGNATURES</b>
+					</td>
+				</tr>
+			</#if>
+			<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "true" && invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "" >
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						Note : <br />TDS under Income Tax Act deducted by recipient of services as above, needs to be deposited in Government's A/c corresponding to GeM's PAN i.e. AAGCG8384A with in the stipulated timelines as per Income Tax Act, 1961.
+					</td>
+				</tr>
+			<#elseif invoiceTemplate.tan_number?? && invoiceTemplate.tan_number == "">
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16">
+						<b>Note:</b> TDS under Income Tax Act is not deducted  as TAN is not updated on the profile of recipient of service.
+					</td>
+				</tr>
+			</#if>
+			<#if invoiceTemplate.is_oem_invoice?? && invoiceTemplate.is_oem_invoice == "true">
+				<tr style="height:20px;border:1px solid transparent !important;">
+					<td class="max"  colspan="16" style="text-align: right;">
+						<b>FOR GOVERNMENT E-MARKETPLACE <br />AUTHORISED SIGNATORY</b>
+					</td>
+				</tr>
+			</#if>
+			</tbody>
+		</table>
+	</body>
+</html>
