@@ -77,6 +77,7 @@ public class VerifyOrderPaymentTransactionStatusInProgress extends HttpServlet {
 			VerifyOrderPaymentTransactionStatus lVerifyOrderPaymentStatus = new VerifyOrderPaymentTransactionStatus();
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for (HashMap<String, Object> lRow : lDataList) {
+					LoggerUtility.printDebugLog(LOGGER, "lRow:: ",lRow);
 					lVerifyOrderPaymentStatus.makeApiCall(lRow, lClientId, lClientToken, lUrlPaymentStatus);
 				}
 			}
