@@ -309,7 +309,7 @@
 						<b>${invoiceTemplate.grandTotal}</b>
 					</td>
 				</tr>
-				<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y" && invoiceTemplate.tdsAmount?? && invoiceTemplate.tdsAmount != ""  >
+				<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y" >
 				<tr style="height:20px;">
 				<#assign colSpanValue = 13>
 					<td class="max" colspan=${colSpanValue}>
