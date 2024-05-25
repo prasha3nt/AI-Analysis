@@ -2893,6 +2893,19 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setNewEinvoice(true);
 				}
 				/*
+				if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+					if(lOrderCreatedOn.isBefore(lEInvoiceCutOffDate) 
+							|| ( lOrderCreatedOn.isAfter(lEInvoiceCutOffDate) 
+									&& lOrderCreatedOn.isBefore(lEInvoiceCutOfEndfDate) ) ) {	
+						lOrder.setNewEinvoice(false);
+					} else {
+						lOrder.setNewEinvoice(true);
+					}
+				} else {
+					lOrder.setNewEinvoice(true);
+				}
+				*/
+				/*
 				if(lOrderCreatedOn.isBefore(lEInvoiceCutOffDate) || lOrderCreatedOn.isAfter(lEInvoiceCutOfEndfDate)) {	
 					lOrder.setNewEinvoice(false);
 					
@@ -3090,9 +3103,9 @@ public class OrderServiceImpl implements IOrderService {
 					if(null != lOrder.getCreateOn()) {
 						//GEMFMT-2746
 						lOrderCreatedOn = lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-						if (!lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+						if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
 							lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
-									lEInvoiceCutOffDate.toString()));
+								lEInvoiceCutOffDate.toString()));
 						} else {
 							lOrder.setNewEinvoice(true);
 						}
