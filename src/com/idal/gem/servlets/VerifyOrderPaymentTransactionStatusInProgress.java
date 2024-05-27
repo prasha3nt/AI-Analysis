@@ -63,10 +63,10 @@ public class VerifyOrderPaymentTransactionStatusInProgress extends HttpServlet {
 		//lQuery.append(lTimeFrame);
 		//lQuery.append(")");
 		String lLimit = ConfigReader.getProperty("INPROGRESS_CRON_LIMIT");
-		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ?) order by MODIFIEDON desc limit ?");
+		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ?) order by MODIFIEDON desc limit ");
+		lQuery.append(lLimit);
 		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add("InProgress");
-		lQueryParam.add(lLimit);
 		//GEMPRODSUP-17014 end
 		String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
 		String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
