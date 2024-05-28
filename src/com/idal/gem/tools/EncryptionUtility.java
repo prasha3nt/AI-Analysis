@@ -234,9 +234,14 @@ public class EncryptionUtility {
         	builderInvoice.append(String.format("%02x", b));
         }
         String outputFilePathHash = builderInvoice.toString();
+        if (logger.isDebugEnabled()) {
+			logger.debug("SHA256 Hash after getting hash of pdf file :: %s " + outputFilePathHash);
+		}
         byte[] outputSHA256HexString = outputFilePathHash.getBytes();
         lHexDecimalString = EncryptionUtility.doBase64Encode(outputFilePathHash);
-
+        if (logger.isDebugEnabled()) {
+			logger.debug("After doing Base64 Encoding of the hash :: %s " + lHexDecimalString);
+		}
 		
 		return lHexDecimalString;
 	}
