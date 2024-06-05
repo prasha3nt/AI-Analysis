@@ -151,5 +151,9 @@ public interface IOrderService {
 	/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 	public String getOrderPaymentReceiptNumberforAutoEinvoice() throws Exception;
 	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
-
+	
+	/* START changes for Cancel Button Functionality-GEMFMT-2818 */
+	public JSONObject cancelOrderPaymentByUser(String pContractNumber) throws SystemException, JSONException, SQLException;
+	/* END changes for Cancel Button Functionality-GEMFMT-2818 */
+	
 }
