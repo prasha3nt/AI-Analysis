@@ -6266,13 +6266,13 @@ public class OrderServiceImpl implements IOrderService {
 			
 			/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897
 			   Added && !pOrder.isNewEinvoice()  */
-			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")) && !pOrder.isNewEinvoice()){
+			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")) && !pOrder.isEinvoiceGenerated()){
 				IRevenueService lIRevenueService =  new RevenueServiceImpl();
 				lIRevenueService.insertTransactionEinvoiceData(pOrder,lmDataAccessObject);
 			}
 			
 			/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
-			if(pOrder.isNewEinvoice()) {
+			if(pOrder.isEinvoiceGenerated()) {
 				String lQueryToUpdate = QueryHelper.getQueryByName("update_einvoice_reference_paymentid");
 				List<Object> updateQueryParams = new ArrayList<>();
 				updateQueryParams.add(pOrder.getPaymentId());
@@ -6315,7 +6315,7 @@ public class OrderServiceImpl implements IOrderService {
 			String lInvoiceNumber = null;
 			String lGemRecieptNumber = null;
 			JSONObject lTransactionChargeDetails = null;
-			if (lOrder.isNewEinvoice() && lOrder.isEinvoiceGenerated()) {
+			if (lOrder.isEinvoiceGenerated()) {
 				String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<>();
