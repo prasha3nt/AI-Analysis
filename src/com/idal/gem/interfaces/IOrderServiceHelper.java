@@ -74,6 +74,8 @@ public interface IOrderServiceHelper {
 	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 	
 	// GEMPRODSUP-16353 (Revenue Policy (Pending Chages) Admin)
+	//Start
 	public JSONObject getTransactionEinvoiceDetails(String pOrderDetails) throws SystemException, JSONException;
+	//END
 	
 }

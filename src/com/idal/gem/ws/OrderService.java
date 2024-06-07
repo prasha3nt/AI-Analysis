@@ -1587,6 +1587,7 @@ public String orderTransactionStatus(String pContractNumber) {
 }
 
 // GEMPRODSUP-16353 (Revenue Policy (Pending Chages) Admin)
+//Start
 @POST
 @Path("/getTransactionEinvoiceDetails")
 public String getTransactionEinvoiceDetails(String pOrderDetails) {
@@ -1610,6 +1611,7 @@ public String getTransactionEinvoiceDetails(String pOrderDetails) {
 	LoggerUtility.printDebugLog(LOGGER, "leaving getTransactionEinvoiceDetails %s", lResponse);
 	return lResponse.toString();
 }
+//GEMPRODSUP-16353 - END
 
 		//GEMPRODSUP-831 starts
 		@POST
