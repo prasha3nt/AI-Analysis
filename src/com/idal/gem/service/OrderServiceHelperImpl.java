@@ -2507,7 +2507,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		JSONObject response = new JSONObject();
 		JSONObject inputObj = null;
 		JSONArray filterObj = null;
-		StringBuilder lQueryCountEinvoiceTransaction = new StringBuilder("SELECT * from `order` where JSON_EXTRACT(additional_details,'$.isEinvoiceGenerated')=TRUE");
+		//StringBuilder lQueryCountEinvoiceTransaction = new StringBuilder("SELECT * from `order` where JSON_EXTRACT(additional_details,'$.isEinvoiceGenerated')=TRUE");
+		StringBuilder lQueryCountEinvoiceTransaction = new StringBuilder("SELECT * from `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, \"$.isEinvoiceGenerated\")=TRUE ELSE null END");
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		if (pInputDetails != null) {
 			try {
