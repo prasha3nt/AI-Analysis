@@ -445,6 +445,10 @@ public class OrderServiceImpl implements IOrderService {
 			lAdditionalDetails.put("delivery_instructions",lDeliveryInstructions);
 			lOrderParamList.add(lAdditionalDetails.toString());
 			// aditional Details related to spliting
+			
+			//start changes GeMPRODSUP-831 GST capture
+			lOrderParamList.add("False");
+			//end changes GeMPRODSUP-831 GST capture
 
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertOrder, lOrderParamList);
 			if (lQueryStatus == 0) {
@@ -1995,6 +1999,10 @@ public class OrderServiceImpl implements IOrderService {
 					//spliting changes start
 					
 					lOrder.setAllowSlotInvoicing(lDeliverySlotDetails.size() > 0);
+					//start changes GeMPRODSUP-831 GST capture
+
+					lOrder.setGSTAMTEntered(lResultSet.getString("is_gstamt_entered"));
+					//end changes GeMPRODSUP-831 GST capture
 
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
@@ -3121,6 +3129,26 @@ public class OrderServiceImpl implements IOrderService {
 						*/
 						
 					}
+//start changes GeMPRODSUP-831 GST capture
+					
+					if(lResultSet.getString("is_gstamt_entered")!="True") {
+						
+						JSONObject lOrderList = getGSTData(lResultSet.getString("contract_number"));
+						if(lOrderList.has("contract_number")) {
+							lOrder.setGSTAMTEntered("True");
+						}
+						else {
+							lOrder.setGSTAMTEntered("False");
+						}
+						
+					}
+					
+					else {
+						lOrder.setGSTAMTEntered(lResultSet.getString("is_gstamt_entered"));
+					}
+
+					//end changes GeMPRODSUP-831 GST capture
+					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
 					lSeller.setName(lResultSet.getString("seller_name"));
@@ -9387,6 +9415,14 @@ public class OrderServiceImpl implements IOrderService {
 								if (lUpdateOrderItem == 0)
 									throw new SystemException("924", "");
 								else {
+									//start changes GeMPRODSUP-831 GST capture
+									String lQueryToUpdate = QueryHelper.getQueryByName("updateGSTFlag");
+									List<Object> updateQueryParams = new ArrayList<>();
+									updateQueryParams.add("True");
+									updateQueryParams.add(pContractNumber);
+									
+									int lQueryStatus = lmDataAccessObject.executeUpdate(lQueryToUpdate, updateQueryParams);
+									//end changes GeMPRODSUP-831 GST capture
 									LOGGER.debug("GST value updated successfully",lUpdateOrderItem);
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								}							
