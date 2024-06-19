@@ -2431,11 +2431,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		JSONObject response = new JSONObject();
 		JSONObject inputObj = null;
 		JSONArray filterObj = null;
-		// StringBuilder lQueryCountEinvoiceTransaction = new StringBuilder("SELECT *
-		// from `order` where
-		// JSON_EXTRACT(additional_details,'$.isEinvoiceGenerated')=TRUE");
-		StringBuilder lQueryCountEinvoiceTransaction = new StringBuilder(
-				"SELECT * from `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, \"$.isEinvoiceGenerated\")=TRUE ELSE null END");
+		
+		StringBuilder lQueryCountEinvoiceTransaction = new StringBuilder("SELECT * from `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, \"$.isEinvoiceGenerated\")=TRUE ELSE null END");
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		if (pInputDetails != null) {
 			try {
@@ -2470,9 +2467,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						+ "E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS" + " from ( "
 						+ lQueryCountEinvoiceTransaction + " limit " + start + "," + noOfRec + ") A "
 						+ " INNER JOIN `order` C ON A.contract_number = C.contract_number"
-						+ " LEFT JOIN transaction_einvoice E ON A.contract_number = E.contract_number WHERE  E.REFERNCE_PAYMENT_ID IS NULL"
-						+ " AND (E.CREATION_DATE>=" + "'" + startDate + "'" + " AND E.CREATION_DATE<=" + "'" + endDate
-						+ "'" + ")";
+						+ " LEFT JOIN transaction_einvoice E ON A.contract_number = E.contract_number WHERE " 
+						+ "E.CREATION_DATE>=" + "'" + startDate + "'" + " AND E.CREATION_DATE<=" + "'" + endDate+"'";
 				List lParamList = new ArrayList();
 				List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lStrQueryPaymentData,
 						lParamList);
