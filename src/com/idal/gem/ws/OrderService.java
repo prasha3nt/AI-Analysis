@@ -1829,7 +1829,7 @@ public String orderTransactionStatus(String pContractNumber) {
 		/* END changes GEMPRODSUP-RP */
 
 		/**
-		 * GEMPRODSUP-16353 Revenue Policy (Pending Chages) Admi - Start
+		 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - Start
 		 * @param pOrderDetails
 		 * @return
 		 */
@@ -1857,7 +1857,7 @@ public String orderTransactionStatus(String pContractNumber) {
 			return lResponse.toString();
 		}
 		/**
-		 * GEMPRODSUP-16353 Revenue Policy (Pending Chages) Admi - End
+		 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - End
 		 * @param pOrderDetails
 		 * @return
 		 */

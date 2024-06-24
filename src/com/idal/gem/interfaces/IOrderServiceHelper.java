@@ -79,12 +79,10 @@ public interface IOrderServiceHelper {
 	/* End changes for GEMPRODSUP-RP */
 	
 	/**
-	 * GEMPRODSUP-16353 Revenue Policy (Pending Chages) Admi - Start
-	 * @param pOrderDetails
+	 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - Start
 	 */
 	public JSONObject getTransactionEinvoiceDetails(String pOrderDetails) throws SystemException, JSONException;
 	/**
-	 * GEMPRODSUP-16353 Revenue Policy (Pending Chages) Admi - End
-	 * @param pOrderDetails 
+	 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - End
 	 */
 }
