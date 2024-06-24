@@ -9414,19 +9414,21 @@ public class OrderServiceImpl implements IOrderService {
 								if (lUpdateOrderItem == 0)
 									throw new SystemException("924", "");
 								else {
+									
+									//start changes GeMPRODSUP-831 GST capture
+									String lQueryToUpdate = QueryHelper.getQueryByName("updateGSTFlag");
+									List<Object> updateQueryParams = new ArrayList<>();
+									updateQueryParams.add("True");
+									updateQueryParams.add(pContractNumber);
+									
+									int lQueryStatus = lmDataAccessObject.executeUpdate(lQueryToUpdate, updateQueryParams);
+									//end changes GeMPRODSUP-831 GST capture
+									
 									LOGGER.debug("GST value updated successfully",lUpdateOrderItem);
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								}							
 							}
 							else {
-								//start changes GeMPRODSUP-831 GST capture
-								String lQueryToUpdate = QueryHelper.getQueryByName("updateGSTFlag");
-								List<Object> updateQueryParams = new ArrayList<>();
-								updateQueryParams.add("True");
-								updateQueryParams.add(pContractNumber);
-								
-								int lQueryStatus = lmDataAccessObject.executeUpdate(lQueryToUpdate, updateQueryParams);
-								//end changes GeMPRODSUP-831 GST capture
 								
 								LOGGER.debug("Enter correct GST value");
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Enter correct GST value");
