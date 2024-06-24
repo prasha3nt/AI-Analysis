@@ -1859,4 +1859,37 @@ public String orderTransactionStatus(String pContractNumber) {
 		
 		/* END changes for Cancel Button Functionality-GEMFMT-2818 */
 
+		/**
+		 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - Start
+		 * @param pOrderDetails
+		 * @return
+		 */
+		@POST
+		@Path("/getTransactionEinvoiceDetails")
+		public String getTransactionEinvoiceDetails(String pOrderDetails) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getTransactionEinvoiceDetails with value %s", pOrderDetails); 
+			
+			JSONObject lResponse = new JSONObject();
+			if (pOrderDetails != null) {
+				try {
+					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+					lResponse = lOrderServiceHelper.getTransactionEinvoiceDetails(pOrderDetails);
+				} catch (Exception syex) {
+					LOGGER.fatal("SystemException in getTransactionEinvoiceDetails :: ", syex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService getTransactionEinvoiceDetails " + e.getMessage());
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving getTransactionEinvoiceDetails %s", lResponse);
+			return lResponse.toString();
+		}
+		/**
+		 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - End
+		 * @param pOrderDetails
+		 * @return
+		 */
 }
