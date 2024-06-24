@@ -121,6 +121,20 @@ public class Order extends WFEntity {
 	private boolean isEinvoiceGenerated = false;
 	private String ContractCreatedForAmcEinvoice;
 	private boolean isTransactionChargesPaid = false;
+	
+	// start changes GeMPRODSUP-831 GST capture
+		private String isGSTAMTEntered = "False";
+
+		public String isGSTAMTEntered() {
+			return isGSTAMTEntered;
+		}
+
+		public void setGSTAMTEntered(String isGSTAMTEntered) {
+			this.isGSTAMTEntered = isGSTAMTEntered;
+		}
+
+	// end changes GeMPRODSUP-831 GST capture
+	
 
 	
 	public int getDdoId() {
