@@ -2399,7 +2399,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						        +"E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS"
 								+ " from ( " +lQueryCountEinvoiceTransaction + " limit " + start + "," + noOfRec +") A "
 								+ " INNER JOIN `order` C ON A.contract_number = C.contract_number"
-								+ " LEFT JOIN transaction_einvoice E ON A.contract_number = E.contract_number "
+								+ " LEFT JOIN transaction_einvoice E ON A.contract_number = E.contract_number WHERE "
 								+ " E.CREATION_DATE>="+"'"+startDate+"'"+ " AND E.CREATION_DATE<="+"'"+endDate+"'";
 					List lParamList = new ArrayList();
 					List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lStrQueryPaymentData,
