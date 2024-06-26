@@ -2469,7 +2469,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								lData.put(LiteralConstants.ACK_DATE, lAckDate);					
 								lData.put(LiteralConstants.TAN_NO, lTanNumber);
 								lData.put("EInvoice_url", ConfigReader.getProperty("FulfilmentBaseURL")
-										+ "fds?contract_number=" + lContractNumber);
+										+ "fds?einvoice_contract_number=" + lContractNumber);
 								lOrderData.put(lData);
 							} catch (Exception e) {
 								LOGGER.fatal("Error while adding data to jsonarray", e);
