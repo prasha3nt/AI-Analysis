@@ -37,6 +37,7 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import java.time.LocalDateTime;
 
 import javax.ws.rs.core.MediaType;
 
@@ -445,6 +446,10 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderParamList.add(lAdditionalDetails.toString());
 			// aditional Details related to spliting
 
+			//start changes GeMPRODSUP-831 GST capture
+			lOrderParamList.add("False");
+			//end changes GeMPRODSUP-831 GST capture
+			
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertOrder, lOrderParamList);
 			if (lQueryStatus == 0) {
 				SystemException excOrdertable = new SystemException("901", "");
@@ -1994,7 +1999,10 @@ public class OrderServiceImpl implements IOrderService {
 					//spliting changes start
 					
 					lOrder.setAllowSlotInvoicing(lDeliverySlotDetails.size() > 0);
-
+					//start changes GeMPRODSUP-831 GST capture
+					lOrder.setGSTAMTEntered(lResultSet.getString("is_gstamt_entered"));
+					//end changes GeMPRODSUP-831 GST capture
+					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
 					lSeller.setName(lResultSet.getString("seller_name"));
@@ -3120,6 +3128,26 @@ public class OrderServiceImpl implements IOrderService {
 						*/
 						
 					}
+                   //start changes GeMPRODSUP-831 GST capture
+					
+					if(lResultSet.getString("is_gstamt_entered")!="True") {
+						
+						JSONObject lOrderList = getGSTData(lResultSet.getString("contract_number"));
+						if(lOrderList.has("contract_number")) {
+							lOrder.setGSTAMTEntered("True");
+						}
+						else {
+							lOrder.setGSTAMTEntered("False");
+						}
+						
+					}
+					
+					else {
+						lOrder.setGSTAMTEntered(lResultSet.getString("is_gstamt_entered"));
+					}
+
+					//end changes GeMPRODSUP-831 GST capture
+					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
 					lSeller.setName(lResultSet.getString("seller_name"));
@@ -9386,11 +9414,22 @@ public class OrderServiceImpl implements IOrderService {
 								if (lUpdateOrderItem == 0)
 									throw new SystemException("924", "");
 								else {
+									
+									//start changes GeMPRODSUP-831 GST capture
+									String lQueryToUpdate = QueryHelper.getQueryByName("updateGSTFlag");
+									List<Object> updateQueryParams = new ArrayList<>();
+									updateQueryParams.add("True");
+									updateQueryParams.add(pContractNumber);
+									
+									int lQueryStatus = lmDataAccessObject.executeUpdate(lQueryToUpdate, updateQueryParams);
+									//end changes GeMPRODSUP-831 GST capture
+									
 									LOGGER.debug("GST value updated successfully",lUpdateOrderItem);
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								}							
 							}
 							else {
+								
 								LOGGER.debug("Enter correct GST value");
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Enter correct GST value");
 							}					
@@ -9468,4 +9507,210 @@ public class OrderServiceImpl implements IOrderService {
 			return formatUpdatedlReceiptNumber;
 		}
 		/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+		
+		/* START changes for Cancel Button Functionality-GEMFMT-2818 */
+
+		public JSONObject cancelOrderPaymentByUser(String pContractNumber) {
+
+			JSONObject lResponse = new JSONObject();
+			TransactionManager lTransactionManager = new TransactionManager();
+			try {
+				LoggerUtility.printDebugLog(LOGGER, "Starting Cancellation for payment transaction %s", pContractNumber);
+				StringBuilder lQuery = new StringBuilder();
+				Order lOrder = null;
+				lQuery.append(
+						"select PAYMENT_ID,CONTRACT_NUMBER,REQUEST_DATE,TRANSACTION_DATE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE CONTRACT_NUMBER = ? ");
+				List<String> lQueryParam = new ArrayList<>();
+				if (pContractNumber != null) {
+					lOrder = getOrder(pContractNumber);
+					lQueryParam.add(pContractNumber);
+				}
+				Connection lConnection = null;
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				lConnection = ServiceUtil.getInstance().getConnection();
+				lmDataAccessObject.setConnection(lConnection);
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery.toString(), lQueryParam);
+				int lsize = lDataList.size();
+				String lTransactionStatus = null;
+				LocalDateTime lRequestDate2 = null;
+				if (StringUtils.isNotEmpty(lDataList)) {
+					if (lDataList.get(lsize - 1).get("TRANSACTION_STATUS") != null) {
+						lTransactionStatus = lDataList.get(lsize - 1).get("TRANSACTION_STATUS").toString();
+						lRequestDate2 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+								.parse(lDataList.get(0).get("REQUEST_DATE").toString()).toInstant()
+								.atZone(ZoneId.systemDefault()).toLocalDateTime();
+					}
+
+				} else {
+					throw new SystemException("1224",
+							"Unable to find transaction status record for payment id " + lOrder.getPaymentId());
+				}
+				if (lOrder != null) {
+					String lPaymentId = lOrder.getPaymentId();
+					String cancelcutofftime = ConfigReader.getProperty("CANCEL_CUTOFF_TIME");
+					long cancelcutoff = Long.parseLong(cancelcutofftime);
+					if (lRequestDate2.isBefore(LocalDateTime.now().minusMinutes(cancelcutoff))) {
+
+						if (lTransactionStatus.equalsIgnoreCase("InProgress") || lTransactionStatus.equalsIgnoreCase("Pending")) {
+							JSONObject lPayloadData = getPaymentTransaction(lPaymentId);
+							String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
+							LoggerUtility.printDebugLog(LOGGER, "Payment Status request %s", lPayloadData);
+
+							String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lPayloadData.toString(),
+									WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
+							LoggerUtility.printDebugLog(LOGGER, "Payment Status response2 %s", lPaymentResponse);
+
+							JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
+							String lStrOrderCancelStatus = lJsonPaymentResponse.getString("order_cancel_status");
+							String lStrOrderCancelRemarks = lJsonPaymentResponse.getString("order_cancel_remarks");
+							if (lStrOrderCancelStatus.equalsIgnoreCase("Successfully Cancelled")) {
+								lOrder.setWfAction("paymentFailed");
+								LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+								String lStrQueryUpdateSuccessTransaction = "update order_payment_transaction set VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ?  where PAYMENT_ID = ?";
+								List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
+								lOrderPaymentTransactionParamList.add(lPayloadData.toString()); // pRequest.toString()
+								// lOrderPaymentTransactionParamList.add(lPaymentResponse); //
+								// pResponse.toString()
+								lOrderPaymentTransactionParamList.add(" ");
+								lOrderPaymentTransactionParamList.add("Cancelled");
+								lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
+								lOrderPaymentTransactionParamList.add(lPaymentId);
+								int lResult = lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction,
+										lOrderPaymentTransactionParamList);
+								if (lResult == 1) {
+									JSONObject lJsonResponse = updateAndRoute(lOrder);
+									if (lJsonResponse.has(WorkflowConstants.RESPONSE_CODE) && lJsonResponse
+											.get(WorkflowConstants.RESPONSE_CODE).equals(WorkflowConstants.SUCCESS)) {
+										if (lOrder.getWfAction().equals("paymentFailed")) {
+											IRevenueService lIRevenueService = new RevenueServiceImpl();
+											if (lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
+												boolean isSellerPaidAmc = lIRevenueService
+														.isSellerPaidAmc(lOrder.getSeller().getPanNumber(), DateUtility
+																.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()));
+												if (!isSellerPaidAmc
+														&& StringUtils
+																.isNotBlank(lPayloadData.getString("is_amc_applicable"))
+														&& lPayloadData.getString("is_amc_applicable")
+																.equalsIgnoreCase("Y")) {
+													SellerAmcDetails lSellerAmcDetails = new SellerAmcDetails();
+													lSellerAmcDetails.setOrgId(lOrder.getSeller().getOrganizationId());
+													lSellerAmcDetails.setPanNumber(lOrder.getSeller().getPanNumber());
+													lSellerAmcDetails.setPaymentId(lPaymentId);
+													lSellerAmcDetails.setTransactionStatus("Failure");
+													lSellerAmcDetails.setIsActive("N");
+													try {
+														BigDecimal lAmcLimit = new BigDecimal(
+																ConfigReader.getProperty("AMC_LIMIT"));
+														BigDecimal lRemainingInCurrentFy = lAmcLimit
+																.subtract(new BigDecimal(lIRevenueService
+																		.getOrderTotalForCurrentFinancialYear(
+																				lOrder.getSeller().getPanNumber(),
+																				DateUtility
+																						.getFinancialYearFromDateWithoutDate(
+																								lOrder.getCreateOn()))));
+														// Rollback the orders from WFSP/WFEC to WFSC/OA
+														List<String> lSelectQueryParam = new ArrayList<>();
+														lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
+														lSelectQueryParam
+																.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
+														lSelectQueryParam.add(lOrder.getSeller().getPanNumber());
+														lSelectQueryParam.add("Y");
+														lSelectQueryParam.add(lRemainingInCurrentFy.toString());
+														IOrderServiceHelper orderServiceHelper = new OrderServiceHelperImpl();
+														orderServiceHelper.rollBackOrders(lSelectQueryParam, false,
+																DateUtility.getFinancialYearFromDateWithDate(
+																		lOrder.getCreateOn()));
+
+													} catch (Exception ex) {
+														throw new SystemException("1221", ex);
+													}
+													lIRevenueService.updateSellerAmcDetails(lSellerAmcDetails);
+												}
+											}
+											String lQuery2 = "select REQUEST_DATE, is_tds_applicable, tan_number from order_payment_transaction where payment_id = ?";
+											List<String> lQueryParam2 = new ArrayList<>();
+											lQueryParam2.add(lPaymentId);
+											List<HashMap<String, Object>> lDataList2 = lMDataAccessObject
+													.fetchValues(lQuery2, lQueryParam2);
+											if (StringUtils.isNotEmpty(lDataList2)) {
+												LocalDate lRequestDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+														.parse(lDataList2.get(0).get("REQUEST_DATE").toString()).toInstant()
+														.atZone(ZoneId.systemDefault()).toLocalDate();
+												LocalDate lTdsCutOffData = StringUtils
+														.getDateFromString(ConfigReader.getProperty("TDS_CUT_OFF_DATE"))
+														.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+												String lIsTdsApplicable = lDataList2.get(0).get("is_tds_applicable")
+														.toString();
+												String lTanNumber = lDataList2.get(0).get("tan_number") == null ? ""
+														: lDataList2.get(0).get("tan_number").toString();
+												LocalDate lTanCutOffDate = StringUtils
+														.getDateFromString(ConfigReader.getProperty("TAN_CUTOFF_DATE"))
+														.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+												if ((lRequestDate.isEqual(lTdsCutOffData)
+														|| lRequestDate.isAfter(lTdsCutOffData))
+														&& !((lRequestDate.isEqual(lTanCutOffDate)
+																|| lRequestDate.isAfter(lTanCutOffDate))
+																&& (lTanNumber == null || lTanNumber.isEmpty())
+																&& lIsTdsApplicable.equalsIgnoreCase("0"))) {
+													lIRevenueService.sellerTdsTransactionStatusHandler(
+															lOrder.getSeller().getOrganizationId(), lOrder.getNumber(),
+															"Failure", lPaymentId, lOrder.getPanNumber(),
+															DateUtility.getFinancialYearFromDateWithoutDate(
+																	lOrder.getCreateOn()));
+												}
+											} else {
+												throw new SystemException("1224",
+														"Unable to find record for payment id " + lOrder.getPaymentId());
+											}
+										}
+										lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+									} else {
+										throw new SystemException("100", "Unable to cancel the order");
+									}
+								}
+							} 
+							else if (lStrOrderCancelStatus.equalsIgnoreCase("Cancel Failed") && lStrOrderCancelRemarks.equalsIgnoreCase("Params are not matching with system.")) {
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"It seems like your transaction status is Success/Failure, Please click on Check Latest Status Button to check latest status");
+								
+							}
+							
+							else if (lStrOrderCancelStatus.equalsIgnoreCase("Cancel Failed")) {
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							}
+						} else {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Please retry after 15 mins");
+						}
+					} else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+								"Please wait for "+ cancelcutofftime + " minutes after transaction request to cancel transaction");
+					}
+				}
+				lTransactionManager.commit();
+
+			} catch (SystemException e) {
+				LOGGER.fatal("Error while cancelling payment for contract_number" + pContractNumber, e);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+				} catch (JSONException e1) {
+
+				}
+			} catch (Exception e) {
+				LOGGER.fatal("Error while cancelling payment for contract_number" + pContractNumber, e);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+				} catch (JSONException e1) {
+
+				}
+			} finally {
+				lTransactionManager.rollback();
+			}
+			return lResponse;
+		}
+
+		/* END changes for Cancel Button Functionality-GEMFMT-2818 */
 }
