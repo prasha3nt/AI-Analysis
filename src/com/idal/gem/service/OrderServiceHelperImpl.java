@@ -2470,6 +2470,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								lData.put(LiteralConstants.TAN_NO, lTanNumber);
 								lData.put("EInvoice_url", ConfigReader.getProperty("FulfilmentBaseURL")
 										+ "fds?einvoice_contract_number=" + lContractNumber);
+								lData.put("PaymentRecipt_url", ConfigReader.getProperty("FulfilmentBaseURL")
+										+ "fds?contractNumber=" + lContractNumber);
 								lOrderData.put(lData);
 							} catch (Exception e) {
 								LOGGER.fatal("Error while adding data to jsonarray", e);
