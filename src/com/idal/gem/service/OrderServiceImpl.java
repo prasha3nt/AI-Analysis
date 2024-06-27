@@ -8508,13 +8508,13 @@ public class OrderServiceImpl implements IOrderService {
 				String lStrQueryPaymentData = "";
 
 				if (noOfRec.equalsIgnoreCase("-1")) {
-					lStrQueryPaymentData = "SELECT A.*, E.ACK_NO, E.ACK_DATE, E.IRN_NO, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,C.totalValue,D.`tds_amount`, D.`tds_certificate_document_path` from ( "
+					lStrQueryPaymentData = "SELECT A.*, E.ACK_NO, E.ACK_DATE, E.IRN_NO, E.INVOICE_NUMBER,E.CREATION_DATE, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,C.totalValue,D.`tds_amount`, D.`tds_certificate_document_path` from ( "
 							+ lQueryPaymentTransaction
 							+ ") A INNER JOIN seller B ON A.contract_number = B.contract_number INNER JOIN `order` C ON A.contract_number = C.contract_number "
 							+ "LEFT JOIN `ot_seller_tds_ledger_master` D ON A.payment_id =  D.`payment_id`"
 							+ "LEFT JOIN transaction_einvoice E ON (A.payment_id = E.PAYMENT_ID OR A.payment_id = E.REFERNCE_PAYMENT_ID)";
 				} else {
-					lStrQueryPaymentData = "SELECT A.*,  E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  B.organization_id,  B.organization_name,  B.seller_GSTIN,  B.seller_state,  C.totalValue,  D.tds_amount,  D.tds_certificate_document_path "
+					lStrQueryPaymentData = "SELECT A.*,  E.ACK_NO,  E.ACK_DATE,  E.IRN_NO, E.INVOICE_NUMBER,E.CREATION_DATE,  B.organization_id,  B.organization_name,  B.seller_GSTIN,  B.seller_state,  C.totalValue,  D.tds_amount,  D.tds_certificate_document_path "
 							+ "from ( " +lQueryPaymentTransaction + " limit " + start + "," + noOfRec +") A "
 							+ "INNER JOIN seller B ON A.contract_number = B.contract_number "
 							+ "INNER JOIN `order` C ON A.contract_number = C.contract_number "
@@ -8549,7 +8549,11 @@ public class OrderServiceImpl implements IOrderService {
 						String lInvoiceNumber = (String) item.get("invoice_number");
 						String lInvoiceReferenceNumber = (String) item.get("IRN_NO");
 						String lAckNo = (String) item.get("ACK_NO");
-						Date lAckDate = (Date) item.get("ACK_DATE");						
+						Date lAckDate = (Date) item.get("ACK_DATE");
+						String tan = (String)item.get("tan_number");
+						String EInvoiceNumber = (String) item.get("INVOICE_NUMBER");
+						Date lDateEinvoice = (Date) item.get("CREATION_DATE");
+						String lEinvoiceDate = StringUtils.getDateAsString(lDateEinvoice);
 						String lTdsAmount = "";
 						if (item.get("tds_amount") != null)
 							lTdsAmount = (String) item.get("tds_amount");
@@ -8577,7 +8581,16 @@ public class OrderServiceImpl implements IOrderService {
 							lData.put("ACK_DATE", lAckDate);					
 							lData.put("Invoice_url", ConfigReader.getProperty("FulfilmentBaseURL")
 									+ "fds?contractNumber=" + lContractNumber);
+							if(!EInvoiceNumber.isEmpty()) {
+								lData.put("EInvoice_url", ConfigReader.getProperty("FulfilmentBaseURL")
+										+ "fds?einvoice_contract_number=" + lContractNumber);
+							}else {
+								lData.put("EInvoice_url","");
+							}
+							lData.put("EInvoice_number", EInvoiceNumber);
+							lData.put("EInvoiceDate", lEinvoiceDate);
 							lData.put("contract_total_value", lContractAmount);
+							lData.put("tanNo", tan);
 							if (item.get("tds_amount") != null)
 								lData.put("tds_amount", lTdsAmount);
 							if (item.get("tds_certificate_document_path") != null)
