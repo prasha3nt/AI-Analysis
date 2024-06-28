@@ -1610,16 +1610,16 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			List<HashMap<String, Object>> lBackendDataResult = lAccessObject.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
 			//GEMPRODSUP-16978 End
 			
-			int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
+		//	int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 			Calendar now = Calendar.getInstance();
 			int year = now.get(Calendar.YEAR);
 			String yearInString = String.valueOf(year);
 			//GEMPRODSUP-16978 STart
 			if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
-				lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
+		//		lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
 				lPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
 			} else {
-				lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+		//		lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
 				lPaymentId = lCurrentTimeInMillSeconds.toString();
 			}
 			//GEMPRODSUP-16978 End
@@ -1790,6 +1790,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				 * yearInString + "-" + lReceiptNumber;
 				 */
 				
+				int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
+				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
+				} else {
+					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+				}
 				
 				JSONObject lDocDetails = new JSONObject();
 				lDocDetails.put("Typ", "INV");
@@ -1809,6 +1815,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				Date lDateCreationDate = lParser.parse(lCreationDate.toString());
 				SimpleDateFormat lFormatter = new SimpleDateFormat("dd/MM/yyyy");
 				String lCreationFormattedDate = lFormatter.format(lDateCreationDate);
+				int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
+				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
+				} else {
+					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+				}
 				
 				
 				JSONObject lDocDetails = new JSONObject();
