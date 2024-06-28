@@ -1590,8 +1590,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		String lPaymentId = "";
 		//GEMPRODSUP-16978 End
 		String lGemReceiptNumber = null;
-
-		TransactionManager lTransactionManager = new TransactionManager();
 		
 		try {
 			IOrderService lOrderService = new OrderServiceImpl();
@@ -1612,18 +1610,19 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			List<HashMap<String, Object>> lBackendDataResult = lAccessObject.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
 			//GEMPRODSUP-16978 End
 			
-			//Start bug/Counter changes
+			int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 			Calendar now = Calendar.getInstance();
 			int year = now.get(Calendar.YEAR);
 			String yearInString = String.valueOf(year);
 			//GEMPRODSUP-16978 STart
 			if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+				lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
 				lPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
 			} else {
+				lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
 				lPaymentId = lCurrentTimeInMillSeconds.toString();
 			}
 			//GEMPRODSUP-16978 End
-			//End bug/Counter changes
 			
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 			JSONObject lTransactionChargeDetails = lOrderService.getTaxPercentage(lContractNumber, lState, lIsTdsApplicable);
@@ -1791,15 +1790,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				 * yearInString + "-" + lReceiptNumber;
 				 */
 				
-				//Start bug/Counter changes
-				lTransactionManager.begin();
-				int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
-				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
-					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
-				} else {
-					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
-				}
-				// End bug/Counter changes
 				
 				JSONObject lDocDetails = new JSONObject();
 				lDocDetails.put("Typ", "INV");
@@ -1820,15 +1810,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				SimpleDateFormat lFormatter = new SimpleDateFormat("dd/MM/yyyy");
 				String lCreationFormattedDate = lFormatter.format(lDateCreationDate);
 				
-				//Start bug/Counter changes
-				lTransactionManager.begin();
-				int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
-				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
-					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
-				} else {
-					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
-				}
-				// End bug/Counter changes
 				
 				JSONObject lDocDetails = new JSONObject();
 				lDocDetails.put("Typ", "INV");
@@ -1898,17 +1879,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
 						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus, lEinvoiceStatus,
 						lSignedQRCode, lFinancialYear, lGemReceiptNumber);
-					JSONObject lOrderAdditionalDetails = lOrder.getAdditionalDetails()!= null && !(lOrder.getAdditionalDetails().isEmpty())? new JSONObject(lOrder.getAdditionalDetails()) : new JSONObject();
-					lOrderAdditionalDetails.put("isEinvoiceGenerated", true);
-					String lUpdateQueryForAdditionalDetails = QueryHelper
-							.getQueryByName("update_order_additional_details");
-					List<String> lQueryParams = new ArrayList<>();
-					lQueryParams.add(lOrderAdditionalDetails.toString());
-					lQueryParams.add(lContractNumber);
-					int lRowUpdated = lmDataAccessObject.executeUpdate(lUpdateQueryForAdditionalDetails, lQueryParams);
-					if (lRowUpdated == 0) {
-						throw new SystemException("Unable to update order additional details : " + lContractNumber);
-					}
 					this.updateOrderAdditionalDetails(lOrder, "isEinvoiceGenerated", true);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "E-invoice generated successfully");
@@ -1916,15 +1886,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error ocured while creating Einvoice");
 			}
-			
-			lTransactionManager.commit();
  
 		} catch (Exception ex) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
-		} finally {
-			lTransactionManager.rollback();
-		}
+		} 
 		
 		LoggerUtility.printDebugLog(LOGGER, "leaving generateEInvoice :: lResponse :: %s", lResponse);
 		return lResponse;
