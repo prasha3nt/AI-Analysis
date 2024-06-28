@@ -8428,6 +8428,7 @@ public class OrderServiceImpl implements IOrderService {
 		JSONObject response = new JSONObject();
 		JSONObject inputObj = null;
 		JSONArray filterObj = null;
+		
 		StringBuilder lQueryPaymentTransaction = new StringBuilder("select * from `order_payment_transaction` ");
 		StringBuilder lQueryCountPaymentTransaction = new StringBuilder("select * from `order_payment_transaction` ");
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -8499,6 +8500,8 @@ public class OrderServiceImpl implements IOrderService {
 				JSONArray lOrderData = new JSONArray();
 				if (StringUtils.isNotEmpty(listResult)) {
 					listResult.forEach(item -> {
+						String lTransactionCharges = null;
+						
 						String lContractNumber = (String) item.get("CONTRACT_NUMBER");
 						String lOrganizationId = (String) item.get("organization_id");
 						String lOrganizationName = (String) item.get("organization_name");
@@ -8527,6 +8530,8 @@ public class OrderServiceImpl implements IOrderService {
 						Date lDateEinvoice = (Date) item.get("CREATION_DATE");
 						String lEinvoiceDate = StringUtils.getDateAsString(lDateEinvoice);
 						String lTdsAmount = "";
+						String lParcentageCharges=(String)item.get("PERCENTAGE_CHARGE");
+						
 						if (item.get("tds_amount") != null)
 							lTdsAmount = (String) item.get("tds_amount");
 						JSONObject lData = new JSONObject();
@@ -8562,6 +8567,7 @@ public class OrderServiceImpl implements IOrderService {
 							lData.put("EInvoice_number", EInvoiceNumber);
 							lData.put("EInvoiceDate", lEinvoiceDate);
 							lData.put("contract_total_value", lContractAmount);
+							lData.put("ParcentageCharges", lParcentageCharges);
 							lData.put("tanNo", tan);
 							if (item.get("tds_amount") != null)
 								lData.put("tds_amount", lTdsAmount);

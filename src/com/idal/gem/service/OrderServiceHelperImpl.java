@@ -2395,10 +2395,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					String lStrQueryPaymentData = "";
 
 					
-						lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  E.BUYER_DETAILS,"
+						lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  E.BUYER_DETAILS, D.AMOUNT, D.CGST, "
+								+ "D.IGST, D.SGST, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,"
 						        +"E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS"
 								+ " from ( " +lQueryCountEinvoiceTransaction + " limit " + start + "," + noOfRec +") A "
+								+ "INNER JOIN seller B ON A.contract_number = B.contract_number "
 								+ " INNER JOIN `order` C ON A.contract_number = C.contract_number"
+								+ " LEFT JOIN order_payment_transaction D ON A.contract_number = D.contract_number "
 								+ " LEFT JOIN transaction_einvoice E ON A.contract_number = E.contract_number WHERE "
 								+ " E.CREATION_DATE>="+"'"+startDate+"'"+ " AND E.CREATION_DATE<="+"'"+endDate+"'";
 					List lParamList = new ArrayList();
@@ -2409,34 +2412,28 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						listResult.forEach(item -> {
 							String lContractNumber = (String) item.get("contract_number");
 							String lOrganizationId = (String) item.get("organization_id");
+							String lOrganizationName = (String) item.get("organization_name");
+							String lSellerGstin = (String) item.get("seller_GSTIN");
+							String lSellerState = (String) item.get("seller_state");
 							String lContractAmount = (String) item.get("totalValue");
 							Date lDateRequestDate = (Date) item.get("createOn");
 							String lRequestDate = StringUtils.getDateAsString(lDateRequestDate);
-							String lTransactionCharges = null;
+							String lTransactionCharges = (String) item.get("AMOUNT");;
 							String lParcentageCharges = null;
-							String lCgst =null;
-							String lSgst =null;
-							String lIgst =null;
+							String lCgst = (String) item.get("CGST");
+							String lSgst = (String) item.get("SGST");
+							String lIgst = (String) item.get("IGST");
 							String lTanNumber =null;
-							String lOrganizationName=null;
-							String lSellerGstin =null;
-							String lSellerState =null;
 							try {
 								if(item.get("TRANSACTION_DETAILS")!=null) {
 								JSONObject lTransactionDetailsObject=new JSONObject(item.get("TRANSACTION_DETAILS").toString());
-								lTransactionCharges=lTransactionDetailsObject.getString("TRANSACTION_CHARGE");
+								//lTransactionCharges=lTransactionDetailsObject.getString("TRANSACTION_CHARGE");
 								lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
-								lCgst=lTransactionDetailsObject.getString("TRANSACTION_CGST");
-								lSgst=lTransactionDetailsObject.getString("TRANSACTION_SGST");
-								lIgst=lTransactionDetailsObject.getString("PERCENTAGE_IGST");
+								//lCgst=lTransactionDetailsObject.getString("TRANSACTION_CGST");
+								//lSgst=lTransactionDetailsObject.getString("TRANSACTION_SGST");
+								//lIgst=lTransactionDetailsObject.getString("PERCENTAGE_IGST");
 								if(lTransactionDetailsObject.has("tanNumber") && lTransactionDetailsObject.getString("tanNumber")!=null)
 								lTanNumber=lTransactionDetailsObject.getString("tanNumber");
-								}
-								if(item.get("BUYER_DETAILS")!=null) {
-								JSONObject lSellerDetails=new JSONObject(item.get("BUYER_DETAILS").toString());
-								lOrganizationName=lSellerDetails.getString("name");
-								lSellerGstin=lSellerDetails.getString("gstin");
-								lSellerState=lSellerDetails.getString("state");
 								}
 							} catch (JSONException e1) {
 								LOGGER.fatal("Error while TRANSACTION_DETAILS adding to jsonarray", e1);
