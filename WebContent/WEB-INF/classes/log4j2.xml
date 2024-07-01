@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+<Appenders>
+	<Console name="STDOUT" target="SYSTEM_OUT">
+		<PatternLayout pattern="%m%n" />
+	</Console>
+	<RollingFile name="wf" fileName="${sys:gemws.logpath}/gemws.log"
+		filePattern="${sys:gemws.logpath}/gemws-%d{MM-dd-yyyy-HH-mm-ss}.log"
+		ignoreExceptions="false">
+		<PatternLayout pattern="%d | %5p | [%t] | %c:%M(%L) | %m %n" />
+		<SizeBasedTriggeringPolicy size="10MB" />
+
+
+	</RollingFile>
+</Appenders>
+<Loggers>
+	<Root level="debug">
+		<AppenderRef ref="wf" />
+		
+		<!-- 
+
+		<AppenderRef ref="STDOUT"/> <AppenderRef ref="STDOUT"/> <AppenderRef 
+			ref="STDOUT"/> <AppenderRef ref="bankemi"/> <AppenderRef ref="default"/> -->
+	</Root>
+</Loggers>
+</Configuration>
