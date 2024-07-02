@@ -33,9 +33,12 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.entities.Order;
+import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.service.OrderServiceHelperImpl;
+import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.service.RevenueServiceImpl;
 import com.idal.gem.tools.ArxUtility;
 import com.idal.gem.tools.ConfigReader;
@@ -202,6 +205,13 @@ public class GenerateAutoEinvoice extends HttpServlet {
 									JSONObject lResponse = orderService.generateEInvoice(lFinalJsonObject.toString());
 									if (lResponse.getString(WorkflowConstants.RESPONSE_CODE)
 											.equalsIgnoreCase(WorkflowConstants.SUCCESS)) {
+										//Start bug/Counter changes
+										IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+										IOrderService lOrderService = new OrderServiceImpl();
+										Order lOrder = lOrderService.getOrder(lContractNumber);
+										lOrder.setNumber(lContractNumber); 
+										lOrderServiceHelper.updateOrderAdditionalDetails(lOrder, "isAutoEinvoiceGenerated", true);
+										//End bug/Counter changes
 										String lBuyerGstin = new JSONObject(lFinalAddress).optString("gstin", "-")
 												.toUpperCase();
 										if (StringUtils.isEmpty(lBuyerGstin)) {

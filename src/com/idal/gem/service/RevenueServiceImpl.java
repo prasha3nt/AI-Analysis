@@ -1045,6 +1045,16 @@ public class RevenueServiceImpl implements IRevenueService {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in insertTransactionEinvoiceData : pOrder : %s", pOrder);
 		final JSONObject lResponse = new JSONObject();
 		try {
+			
+			final String dataFromEinvoiceQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+			final List<Object> lQueryParamEinvoice = new ArrayList<>();
+			final LMDataAccessObject lmDataObj = new LMDataAccessObject();
+			lQueryParamEinvoice.add(pOrder.getNumber());
+			final List<HashMap<String, Object>> EinvoiceDataList = lmDataObj.fetchValues(dataFromEinvoiceQuery, lQueryParamEinvoice);
+
+
+			if(EinvoiceDataList == null || EinvoiceDataList.isEmpty()) {
+			
 			final String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("insert_einvoice");
 			final String lSellerDetails = ConfigReader.getProperty("invoice_seller_details");
 			final List<Object> lQueryParams = new ArrayList<>();
@@ -1058,6 +1068,7 @@ public class RevenueServiceImpl implements IRevenueService {
 				throw new SystemException("Unable to insert Transaction E-invoice details : " + pOrder);
 			}
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+			}
 		} catch (SystemException | SQLException e) {
 			LOGGER.fatal("Exception in insertTransactionEinvoiceData : ", e);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
