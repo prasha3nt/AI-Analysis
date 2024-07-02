@@ -2396,7 +2396,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 					
 						lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  E.BUYER_DETAILS, D.AMOUNT, D.CGST, "
-								+ "D.IGST, D.SGST, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,"
+								+ "D.IGST, D.SGST, D.tds_amount, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,"
 						        +"E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS"
 								+ " from ( " +lQueryCountEinvoiceTransaction + " limit " + start + "," + noOfRec +") A "
 								+ "INNER JOIN seller B ON A.contract_number = B.contract_number "
@@ -2424,16 +2424,22 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							String lSgst = (String) item.get("SGST");
 							String lIgst = (String) item.get("IGST");
 							String lTanNumber =null;
+							String tds_Amt = (String) item.get("tds_amount");
+							String amc_Amt = null;
+							String payable_Amt = null;
 							try {
 								if(item.get("TRANSACTION_DETAILS")!=null) {
 								JSONObject lTransactionDetailsObject=new JSONObject(item.get("TRANSACTION_DETAILS").toString());
-								//lTransactionCharges=lTransactionDetailsObject.getString("TRANSACTION_CHARGE");
+								if(lTransactionDetailsObject.get("is_amc_applicable").toString().equals("true")) {
+									if(lTransactionDetailsObject.get("seller_amc_transaction_details")!=null) {
+										JSONObject seller_amc_TransactionObject=new JSONObject(lTransactionDetailsObject.get("seller_amc_transaction_details").toString());
+										amc_Amt = seller_amc_TransactionObject.getString("TOTAL_TRANSACTION_CHARGE");
+									}
+								}
+								payable_Amt = lTransactionDetailsObject.getString("net_payable_amount");
 								lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
-								//lCgst=lTransactionDetailsObject.getString("TRANSACTION_CGST");
-								//lSgst=lTransactionDetailsObject.getString("TRANSACTION_SGST");
-								//lIgst=lTransactionDetailsObject.getString("PERCENTAGE_IGST");
 								if(lTransactionDetailsObject.has("tanNumber") && lTransactionDetailsObject.getString("tanNumber")!=null)
-								lTanNumber=lTransactionDetailsObject.getString("tanNumber");
+									lTanNumber=lTransactionDetailsObject.getString("tanNumber");
 								}
 							} catch (JSONException e1) {
 								LOGGER.fatal("Error while TRANSACTION_DETAILS adding to jsonarray", e1);
@@ -2465,6 +2471,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								lData.put(LiteralConstants.ACK_NO, lAckNo);
 								lData.put(LiteralConstants.ACK_DATE, lAckDate);					
 								lData.put(LiteralConstants.TAN_NO, lTanNumber);
+								lData.put("TDS_Amount", tds_Amt);
+								lData.put("AMC_Amount", amc_Amt);
+								lData.put("payable_Amount", payable_Amt);
 								lData.put("EInvoice_url", ConfigReader.getProperty("FulfilmentBaseURL")
 										+ "fds?einvoice_contract_number=" + lContractNumber);
 								lData.put("PaymentRecipt_url", ConfigReader.getProperty("FulfilmentBaseURL")
