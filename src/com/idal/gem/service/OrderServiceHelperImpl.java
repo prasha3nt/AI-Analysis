@@ -2397,7 +2397,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					
 						lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  E.BUYER_DETAILS, D.AMOUNT, D.AMOUNT_WITHOUT_TAX, D.CGST, "
 								+ "D.IGST, D.SGST, D.tds_amount, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,"
-						        +"E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS"
+						        +"E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS, E.SELLER_DETAILS"
 								+ " from ( " +lQueryCountEinvoiceTransaction + " limit " + start + "," + noOfRec +") A "
 								+ "INNER JOIN seller B ON A.contract_number = B.contract_number "
 								+ " INNER JOIN `order` C ON A.contract_number = C.contract_number"
@@ -2413,7 +2413,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							String lContractNumber = (String) item.get("contract_number");
 							String lOrganizationId = (String) item.get("organization_id");
 							String lOrganizationName = (String) item.get("organization_name");
-							String lSellerGstin = (String) item.get("seller_GSTIN");
+							//String lSellerGstin = (String) item.get("seller_GSTIN");
+							String lSellerGstin = null;
 							String lSellerState = (String) item.get("seller_state");
 							String lContractAmount = (String) item.get("totalValue");
 							Date lDateRequestDate = (Date) item.get("createOn");
@@ -2449,6 +2450,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									lIgst = seller_tc_TransactionObject.getString("TRANSACTION_IGST");
 									lSgst = seller_tc_TransactionObject.getString("TRANSACTION_SGST");
 								}
+								if(item.get("SELLER_DETAILS")!=null) {
+									JSONObject sellerDetailsObject=new JSONObject(item.get("SELLER_DETAILS").toString());
+									lSellerGstin = sellerDetailsObject.getString("Gstin");
+								}
+								
 								payable_Amt = lTransactionDetailsObject.getString("net_payable_amount");
 								lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
 								if(lTransactionDetailsObject.has("tanNumber") && lTransactionDetailsObject.getString("tanNumber")!=null)
