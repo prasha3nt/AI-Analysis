@@ -2433,11 +2433,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							String lContractAmount = (String) item.get("totalValue");
 							Date lDateRequestDate = (Date) item.get("createOn");
 							String lRequestDate = StringUtils.getDateAsString(lDateRequestDate);
-							String lTransactionCharges = (String) item.get("AMOUNT_WITHOUT_TAX");
+							String lTransactionCharges = null;
 							String lParcentageCharges = null;
-							String lCgst = (String) item.get("CGST");
-							String lSgst = (String) item.get("SGST");
-							String lIgst = (String) item.get("IGST");
+							String lCgst = null;
+							String lSgst = null;
+							String lIgst = null;
 							String lTanNumber =null;
 							String tds_Amt = (String) item.get("tds_amount");
 							String amc_Amt = null;
@@ -2456,6 +2456,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 										amc_IGST = seller_amc_TransactionObject.getString("TRANSACTION_IGST");
 										amc_SGST = seller_amc_TransactionObject.getString("TRANSACTION_SGST");
 									}
+								}
+								if(lTransactionDetailsObject.get("is_tc_applicable").toString().equals("true")) {
+									JSONObject seller_tc_TransactionObject=new JSONObject(lTransactionDetailsObject.get("order_transaction_details").toString());
+									lTransactionCharges = seller_tc_TransactionObject.getString("TRANSACTION_CHARGE");
+									lCgst = seller_tc_TransactionObject.getString("TRANSACTION_CGST");
+									lIgst = seller_tc_TransactionObject.getString("TRANSACTION_IGST");
+									lSgst = seller_tc_TransactionObject.getString("TRANSACTION_SGST");
 								}
 								payable_Amt = lTransactionDetailsObject.getString("net_payable_amount");
 								lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
