@@ -2395,7 +2395,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					String lStrQueryPaymentData = "";
 
 					
-						lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  E.BUYER_DETAILS, D.AMOUNT, D.CGST, "
+						lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  E.BUYER_DETAILS, D.AMOUNT, D.AMOUNT_WITHOUT_TAX, D.CGST, "
 								+ "D.IGST, D.SGST, D.tds_amount, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,"
 						        +"E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS"
 								+ " from ( " +lQueryCountEinvoiceTransaction + " limit " + start + "," + noOfRec +") A "
@@ -2418,7 +2418,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							String lContractAmount = (String) item.get("totalValue");
 							Date lDateRequestDate = (Date) item.get("createOn");
 							String lRequestDate = StringUtils.getDateAsString(lDateRequestDate);
-							String lTransactionCharges = (String) item.get("AMOUNT");;
+							String lTransactionCharges = (String) item.get("AMOUNT_WITHOUT_TAX");
 							String lParcentageCharges = null;
 							String lCgst = (String) item.get("CGST");
 							String lSgst = (String) item.get("SGST");
@@ -2426,6 +2426,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							String lTanNumber =null;
 							String tds_Amt = (String) item.get("tds_amount");
 							String amc_Amt = null;
+							String amc_CGST = null;
+							String amc_IGST = null;
+							String amc_SGST = null;
 							String payable_Amt = null;
 							try {
 								if(item.get("TRANSACTION_DETAILS")!=null) {
@@ -2433,7 +2436,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								if(lTransactionDetailsObject.get("is_amc_applicable").toString().equals("true")) {
 									if(lTransactionDetailsObject.get("seller_amc_transaction_details")!=null) {
 										JSONObject seller_amc_TransactionObject=new JSONObject(lTransactionDetailsObject.get("seller_amc_transaction_details").toString());
-										amc_Amt = seller_amc_TransactionObject.getString("TOTAL_TRANSACTION_CHARGE");
+										amc_Amt = seller_amc_TransactionObject.getString("TRANSACTION_CHARGE");
+										amc_CGST = seller_amc_TransactionObject.getString("TRANSACTION_CGST");
+										amc_IGST = seller_amc_TransactionObject.getString("TRANSACTION_IGST");
+										amc_SGST = seller_amc_TransactionObject.getString("TRANSACTION_SGST");
 									}
 								}
 								payable_Amt = lTransactionDetailsObject.getString("net_payable_amount");
@@ -2473,6 +2479,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								lData.put(LiteralConstants.TAN_NO, lTanNumber);
 								lData.put("TDS_Amount", tds_Amt);
 								lData.put("AMC_Amount", amc_Amt);
+								lData.put("AMC_CGST", amc_CGST);
+								lData.put("AMC_IGST", amc_IGST);
+								lData.put("AMC_SGST", amc_SGST);
 								lData.put("payable_Amount", payable_Amt);
 								lData.put("EInvoice_url", ConfigReader.getProperty("FulfilmentBaseURL")
 										+ "fds?einvoice_contract_number=" + lContractNumber);
