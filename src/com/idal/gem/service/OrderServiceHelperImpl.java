@@ -2413,7 +2413,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							String lContractNumber = (String) item.get("contract_number");
 							String lOrganizationId = (String) item.get("organization_id");
 							String lOrganizationName = (String) item.get("organization_name");
-							//String lSellerGstin = (String) item.get("seller_GSTIN");
 							String lSellerGstin = null;
 							String lSellerState = (String) item.get("seller_state");
 							String lContractAmount = (String) item.get("totalValue");
