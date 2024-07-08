@@ -216,7 +216,8 @@ public class WorkflowService {
 				logger.fatal("lWPK : " + lWPK);
 				throw new SystemException("387", "Workflow  Config not found");
 			}
-
+			
+			logger.debug("pWFEntity : " + pWFEntity + "  : pWorkflowConfig :  " + lWorkflowConfig);
 			lResult = JEXLUtil.getInstance().evaluateWorkflowRule(pWFEntity, lWorkflowConfig);
 			if (lWorkflowConfig.getRuleType().equalsIgnoreCase("expression")) {
 				if (lResult) {

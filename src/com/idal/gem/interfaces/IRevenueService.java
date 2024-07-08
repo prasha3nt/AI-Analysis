@@ -66,4 +66,16 @@ public interface IRevenueService {
 			throws JSONException, SystemException;
 	
 	public boolean isPendingTransactionPresent(String pContractNumber) throws SystemException;
+	
+	/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+	public Map<String, Object> isEinvoiceCreatedForAmc(String panNumber, String lFinancialYear, String pContractNumber) throws SystemException;
+	public Map<String, Object> isTransactionEinvoiceCreated(String panNumber, String lFinancialYear, String pContractNumber) throws SystemException;
+	
+	public boolean isNewEinvoiceApplicable (String pContractNumber, String pCutoffDate) throws SystemException;
+
+	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+	
+	/* Start changes for GEMPRODSUP-RP */
+	public JSONObject getTaxPercentageAfterEinvoice(String pContractNumber) throws SystemException, JSONException;
+	/* END changes for GEMPRODSUP-RP */
 }

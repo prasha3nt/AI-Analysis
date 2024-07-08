@@ -1045,6 +1045,14 @@ public class RevenueServiceImpl implements IRevenueService {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in insertTransactionEinvoiceData : pOrder : %s", pOrder);
 		final JSONObject lResponse = new JSONObject();
 		try {
+			final String dataFromEinvoiceQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+			final List<Object> lQueryParamEinvoice = new ArrayList<>();
+			final LMDataAccessObject lmDataObj = new LMDataAccessObject();
+			lQueryParamEinvoice.add(pOrder.getNumber());
+			final List<HashMap<String, Object>> EinvoiceDataList = lmDataObj.fetchValues(dataFromEinvoiceQuery, lQueryParamEinvoice);
+
+
+			if(EinvoiceDataList == null || EinvoiceDataList.isEmpty()) {
 			final String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("insert_einvoice");
 			final String lSellerDetails = ConfigReader.getProperty("invoice_seller_details");
 			final List<Object> lQueryParams = new ArrayList<>();
@@ -1058,6 +1066,7 @@ public class RevenueServiceImpl implements IRevenueService {
 				throw new SystemException("Unable to insert Transaction E-invoice details : " + pOrder);
 			}
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+			}
 		} catch (SystemException | SQLException e) {
 			LOGGER.fatal("Exception in insertTransactionEinvoiceData : ", e);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -1096,4 +1105,80 @@ public class RevenueServiceImpl implements IRevenueService {
 		LoggerUtility.printDebugLog(LOGGER, "Leaving isPendingTransactionPresent : lResult : %s", String.valueOf(lResult));
 		return lResult;
 	}
+	
+	/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+	public Map<String, Object> isEinvoiceCreatedForAmc(final String pPanNumber, final String pFinancialYear, final String pContractNumber) throws SystemException {
+		final Map<String, Object> lResult = new HashMap<>();
+		lResult.put(LiteralConstants.RESULT, false);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isEinvoiceCreatedForAmc : pPanNumber : %s : pFinancialYear : %s : pContractNumber : %s", pPanNumber, pFinancialYear, pContractNumber);
+		final String lAmcEinvoiceQuery = QueryHelper.getQueryByName("select_contract_number_amc_einvoice_generated");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(pPanNumber);
+		lQueryParams.add(pFinancialYear);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAmcEinvoiceQuery, lQueryParams);
+		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null
+				&& lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER) != null && !pContractNumber.equals(lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER))) {
+					lResult.put(LiteralConstants.CONTRACT_NUMBER, lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER));
+					lResult.put(LiteralConstants.RESULT,true);	
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isEinvoiceCreatedForAmc : isEinvoiceCreatedForAmc : %s", lResult);
+		return lResult;
+	}
+	
+	public Map<String, Object> isTransactionEinvoiceCreated(final String pPanNumber, final String pFinancialYear, final String pContractNumber) throws SystemException {
+		final Map<String, Object> lResult = new HashMap<>();
+		lResult.put(LiteralConstants.RESULT, false);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isTransactionEinvoiceCreated : pPanNumber : %s : pFinancialYear : %s : pContractNumber : %s", pPanNumber, pFinancialYear, pContractNumber);
+		final String lAmcEinvoiceQuery = QueryHelper.getQueryByName("select_contract_number_transaction_einvoice_generated");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(pPanNumber);
+		lQueryParams.add(pFinancialYear);
+		lQueryParams.add(pContractNumber);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAmcEinvoiceQuery, lQueryParams);
+		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null
+				&& lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER) != null && !pContractNumber.equals(lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER))) {
+					lResult.put(LiteralConstants.CONTRACT_NUMBER, lDataList.get(0).get(LiteralConstants.CONTRACT_NUMBER));
+					lResult.put(LiteralConstants.RESULT,true);	
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isTransactionEinvoiceCreated : isEinvoiceCreatedForAmc : %s", lResult);
+		return lResult;
+	}
+	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+	
+	public boolean isNewEinvoiceApplicable(final String pContractNumber, final String pCutoffDate) throws SystemException {
+		boolean lResult = true;
+		final String lIsNewEinvoiceQuery = QueryHelper.getQueryByName("select_orders_with_pending_payment");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(pContractNumber);
+		lQueryParams.add(pCutoffDate);
+		lQueryParams.add(LiteralConstants.PENDING);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lIsNewEinvoiceQuery, lQueryParams);
+		if(lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
+			lResult = false;
+		}
+		
+		return lResult;
+	}
+	
+	/* END changes for GEMPRODSUP-RP */
+	public JSONObject getTaxPercentageAfterEinvoice(final String pContractNumber)
+			throws SystemException, JSONException {
+		JSONObject lResult = new JSONObject();
+		final String lEinvoiceTransactionCharge = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(pContractNumber);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lEinvoiceTransactionCharge,
+				lQueryParams);
+		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
+			lResult.put("TRANSACTION_DETAILS", lDataList.get(0).get("TRANSACTION_DETAILS").toString());
+			lResult.put("INVOICE_NUMBER", lDataList.get(0).get("INVOICE_NUMBER").toString());
+		}
+		return lResult;
+	}
+	/* END changes for GEMPRODSUP-RP */
+	
 }

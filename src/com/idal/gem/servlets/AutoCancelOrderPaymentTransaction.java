@@ -79,6 +79,8 @@ public class AutoCancelOrderPaymentTransaction extends HttpServlet{
 					if(lResultRow.containsKey("CONTRACT_NUMBER") && lResultRow.get("CONTRACT_NUMBER") != null) {
 						lContractNumber = lResultRow.get("CONTRACT_NUMBER").toString();
 						lOrderService.cancelOrderPayment(lContractNumber,true);
+						
+
 					}
 				}
 			}

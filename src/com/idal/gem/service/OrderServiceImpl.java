@@ -37,6 +37,7 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import java.time.LocalDateTime;
 
 import javax.ws.rs.core.MediaType;
 
@@ -57,6 +58,7 @@ import com.google.gson.JsonSerializer;
 import com.google.gson.reflect.TypeToken;
 import com.idal.gem.constants.DatePatternConstants;
 import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.constants.WfActionConstants;
 import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.constants.WfStatusConstants;
 import com.idal.gem.entities.Amendment;
@@ -72,6 +74,7 @@ import com.idal.gem.entities.Document;
 import com.idal.gem.entities.Duration;
 import com.idal.gem.entities.Freight;
 import com.idal.gem.entities.Frequency;
+import com.idal.gem.entities.GSTDetails;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderAmendmentDetails;
 import com.idal.gem.entities.OrderDeliverySlotDetails;
@@ -118,7 +121,6 @@ import com.polaris.tools.LMDataAccessObject;
 import com.polaris.tools.WebServiceUtil;
 import com.sun.jersey.api.client.ClientResponse;
 import com.sun.jersey.api.client.ClientResponse.Status;
-import com.idal.gem.entities.GSTDetails;
 
 /**
  * 
@@ -444,6 +446,10 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderParamList.add(lAdditionalDetails.toString());
 			// aditional Details related to spliting
 
+			//start changes GeMPRODSUP-831 GST capture
+			lOrderParamList.add("False");
+			//end changes GeMPRODSUP-831 GST capture
+			
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertOrder, lOrderParamList);
 			if (lQueryStatus == 0) {
 				SystemException excOrdertable = new SystemException("901", "");
@@ -1096,7 +1102,7 @@ public class OrderServiceImpl implements IOrderService {
 		}
 		if (pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) {
 			pOrder.setIsSlabWiseTcApplicable("N");
-			pOrder.setIsTcOrAmcPaymentRequired("N");
+			pOrder.setIsTcOrAmcPaymentRequired("Y");
 		} else if (pIsSellerExemptedForTc.equalsIgnoreCase("No") && !lIRevenueService.isExemptedFromTc(pOrder)
 				&& (lAmendedOrder == null || lAmendedOrder.getCreateOn().after(pAmcStartDate))
 				&& (null != pOrder.getCreateOn() && pOrder.getCreateOn().after(pAmcStartDate))
@@ -1748,6 +1754,8 @@ public class OrderServiceImpl implements IOrderService {
 			String lContractNumber = pOrder.getContract().getNumber();
 			boolean isSellerRaiseCancellation = pOrder.isSellerRaiseCancellation();
 			lDbOrder = fetchOrderfromDB(lContractNumber);
+			LOGGER.debug("Enter in order lDbOrder.isEinvoiceGenerated() :: lDbOrder.isEinvoiceGenerated() " + lDbOrder.isEinvoiceGenerated());
+			
 			if (lDbOrder != null) {
 				/*
 				 * if (!lDbOrder.getAmendment().getAmended_purchase_number().equals("-1")) {
@@ -1837,6 +1845,13 @@ public class OrderServiceImpl implements IOrderService {
 		LocalDate lInvoiceEncryptionCutOffDate = StringUtils
 				.getDateFromString(ConfigReader.getProperty("INVOICE_ENCRYPTION_CUTOFF")).toInstant()
 				.atZone(ZoneId.systemDefault()).toLocalDate();
+		//GEMPRODSUP-11897-GenerateAutoEinvoice-revenue-policy
+		LocalDate lEInvoiceCutOffDate = StringUtils
+				.getDateFromString(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE")).toInstant()
+				.atZone(ZoneId.systemDefault()).toLocalDate();
+		LocalDate lEInvoiceCutOfEndfDate = StringUtils.getDateFromString(ConfigReader.getProperty("EINVOICE_CUT_OFF_END_DATE"))
+				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+		// eND GEMPRODSUP-11897-GenerateAutoEinvoice-revenue-policy
 		try {
 			Date lDispatchSlipStartDate = StringUtils
 					.getDateFromString(ConfigReader.getProperty("DISPATCH_SLIP_START_DATE"));
@@ -1965,10 +1980,29 @@ public class OrderServiceImpl implements IOrderService {
 							lOrder.setOtherDetails(lOtherDetails);
 						}
 						/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+						if(lOrderAdditionalDetails.has("isEinvoiceGenerated")) {
+							lOrder.setEinvoiceGenerated(lOrderAdditionalDetails.optBoolean("isEinvoiceGenerated", false));
+							LoggerUtility.printDebugLog(LOGGER, "FetchOrderFromDB Inside isEinvoiceGenerated true  ::lOrder :: %s", lOrder.isEinvoiceGenerated());
+						}
+						else {
+							lOrder.setEinvoiceGenerated(false);
+							LoggerUtility.printDebugLog(LOGGER, "FetchOrderFromDB Inside isEinvoiceGenerated false  ::lOrder :: %s", lOrder.isEinvoiceGenerated());
+						}
+						if(lOrderAdditionalDetails.has("isTransactionChargesPaid")) {
+							lOrder.setTransactionChargesPaid(lOrderAdditionalDetails.optBoolean("isTransactionChargesPaid", false));
+						}
+						else {
+							lOrder.setTransactionChargesPaid(false);
+						}
+						LoggerUtility.printDebugLog(LOGGER, "FetchOrderFromDB outside if else isEinvoiceGenerated ::lOrder :: %s", lOrder);
 					}
 					//spliting changes start
+					
 					lOrder.setAllowSlotInvoicing(lDeliverySlotDetails.size() > 0);
-
+					//start changes GeMPRODSUP-831 GST capture
+					lOrder.setGSTAMTEntered(lResultSet.getString("is_gstamt_entered"));
+					//end changes GeMPRODSUP-831 GST capture
+					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
 					lSeller.setName(lResultSet.getString("seller_name"));
@@ -2312,6 +2346,7 @@ public class OrderServiceImpl implements IOrderService {
 								JSONObject specifications = lResult.getJSONObject("specifications");
 								if (specifications.has("invoicing_params") && !specifications.isNull("invoicing_params") ) {
 									JSONObject invoicingParam = specifications.getJSONObject("invoicing_params");
+
 									if (invoicingParam.has("invoice_type") && !invoicingParam.isNull("invoice_type") ) {
 										JSONObject invoiceType = invoicingParam.getJSONObject("invoice_type");
 										lOrder.setInvoiceType(invoiceType.getString("val"));
@@ -2864,7 +2899,37 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setDisplayGenerateInvoice(true);
 				}
 				if(null != lOrderCreatedOn) {
+				//GEMPRODSUP-11897-revenue	
 				lOrder.setDisplayGenerateInvoiceText(lOrderCreatedOn.compareTo(lInvoiceCutOffDate) >= 0);
+				if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+					lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
+						lEInvoiceCutOffDate.toString()));
+				} else {
+					lOrder.setNewEinvoice(true);
+				}
+				/*
+				if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+					if(lOrderCreatedOn.isBefore(lEInvoiceCutOffDate) 
+							|| ( lOrderCreatedOn.isAfter(lEInvoiceCutOffDate) 
+									&& lOrderCreatedOn.isBefore(lEInvoiceCutOfEndfDate) ) ) {	
+						lOrder.setNewEinvoice(false);
+					} else {
+						lOrder.setNewEinvoice(true);
+					}
+				} else {
+					lOrder.setNewEinvoice(true);
+				}
+				*/
+				/*
+				if(lOrderCreatedOn.isBefore(lEInvoiceCutOffDate) || lOrderCreatedOn.isAfter(lEInvoiceCutOfEndfDate)) {	
+					lOrder.setNewEinvoice(false);
+					
+				} else {
+					lOrder.setNewEinvoice(true);
+				}
+				*/
+				
+				// END GEMPRODSUP-11897-revenue	
 				}
 				if (lExpectedDeliveryDate != null && (null != lOrderCreatedOn && lOrderCreatedOn.compareTo(lSupplementaryInvoiceStart) >= 0)) {
 					lOrder.setDisplaySupplementaryInvoice(lCurrentDate.compareTo(lExpectedDeliveryDate) <= 0);
@@ -2912,6 +2977,14 @@ public class OrderServiceImpl implements IOrderService {
 		HashMap<String, OrderItem> lOrderItems = new HashMap<>();
 		String lFmtSecretKey = ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY);
 		StringBuilder lStrBuilderQuery = new StringBuilder();
+		//Start GEMPRODSUP-11897-revenue-policy
+		LocalDate lEInvoiceCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"))
+				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+		LocalDate lEInvoiceCutOfEndfDate = StringUtils.getDateFromString(ConfigReader.getProperty("EINVOICE_CUT_OFF_END_DATE"))
+				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+		LocalDate lOrderCreatedOn = null;
+		//END GEMPRODSUP-11897-revenue-policy
+		
 		try {
 			lStrBuilderQuery.append("select  A.*,B.*,C.*,D.*,A.additional_details as order_additional_details,A.start_date as order_start_date, A.end_date as order_end_date,A.totalValue as orderTotalValue,A.offering_type as orderOfferingType,B.offering_type as itemOfferingType,"
 							+ "A.version as order_version,B.version as order_item_version,A.totalCurrency as orderTotalCurrency,B.totalValue as itemTotalValue,B.totalCurrency as itemTotalCurrency,"
@@ -3025,8 +3098,63 @@ public class OrderServiceImpl implements IOrderService {
 									.isSellerAmcPending(lOrder.getPanNumber(),
 											DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()))
 									.get("result") ? "YES" : "NO");
-					lOrder.setAdditionalDetails(lResultSet.getString("order_additional_details"));
+					//GEMPRODSUP-11897-AutoEinvoice-revenue-policy
+					lOrder.setAdditionalDetails(lResultSet.getString("additional_details"));
+					
+					
 					lOrder.setBuyerCancellationrequestDate((lResultSet.getTimestamp("cancellation_request_by_buyer_date")));
+					if (StringUtils.isNotBlank(lResultSet.getString("additional_details"))) {
+						JSONObject lOrderAdditionalDetails = new JSONObject(lResultSet.getString("additional_details"));
+						if(lOrderAdditionalDetails.has("isEinvoiceGenerated")) {
+							lOrder.setEinvoiceGenerated(lOrderAdditionalDetails.optBoolean("isEinvoiceGenerated", false));
+							LoggerUtility.printDebugLog(LOGGER, "Inside FetchordersFromDB isEinvoiceGenerated true  ::lOrder :: %s", lOrder.isEinvoiceGenerated());
+						}
+						else {
+							lOrder.setEinvoiceGenerated(false);
+							LoggerUtility.printDebugLog(LOGGER, "Inside FetchordersFromDB isEinvoiceGenerated false  ::lOrder :: %s", lOrder.isEinvoiceGenerated());
+						}
+						LoggerUtility.printDebugLog(LOGGER, " FetchordersFromDB outside if else isEinvoiceGenerated  ::lOrder :: %s", lOrder);
+					}
+					if(null != lOrder.getCreateOn()) {
+						//GEMFMT-2746
+						lOrderCreatedOn = lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+						if (lOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+							lOrder.setNewEinvoice(new RevenueServiceImpl().isNewEinvoiceApplicable(lOrder.getNumber(),
+								lEInvoiceCutOffDate.toString()));
+						} else {
+							lOrder.setNewEinvoice(true);
+						}
+						/*
+						if (lOrderCreatedOn.isBefore(lEInvoiceCutOffDate)
+								|| lOrderCreatedOn.isAfter(lEInvoiceCutOfEndfDate)) {
+							lOrder.setNewEinvoice(false);
+
+						} else {
+							lOrder.setNewEinvoice(true);
+						}
+						*/
+						
+					}
+                   //start changes GeMPRODSUP-831 GST capture
+					
+					if(lResultSet.getString("is_gstamt_entered")!="True") {
+						
+						JSONObject lOrderList = getGSTData(lResultSet.getString("contract_number"));
+						if(lOrderList.has("contract_number")) {
+							lOrder.setGSTAMTEntered("True");
+						}
+						else {
+							lOrder.setGSTAMTEntered("False");
+						}
+						
+					}
+					
+					else {
+						lOrder.setGSTAMTEntered(lResultSet.getString("is_gstamt_entered"));
+					}
+
+					//end changes GeMPRODSUP-831 GST capture
+					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
 					lSeller.setName(lResultSet.getString("seller_name"));
@@ -3275,6 +3403,11 @@ public class OrderServiceImpl implements IOrderService {
 		Order lDBOrder = null;
 		try {
 			String lOrderNumber = pOrder.getContract().getNumber();
+			
+			if(pOrder.getFreightIntesive()=="Y") {
+				LOGGER.debug("Entering in updateAndRoute freight " + pOrder.getContract().getNumber());
+			}
+			
 			lDBOrder = fetchOrderfromDB(lOrderNumber);
 			pOrder.setWfStage(lDBOrder.getWfStage());
 			pOrder.setWfStatus(lDBOrder.getWfStatus());
@@ -3286,6 +3419,11 @@ public class OrderServiceImpl implements IOrderService {
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			response.put(WorkflowConstants.RESPONSE_MESSAGE, "Order modified successfully");
 			response.put("orderNo", pOrder.getNumber());
+			
+			if(pOrder.getFreightIntesive()=="Y") {
+				LOGGER.debug("Entering in updateAndRoute freight response " + response);
+			}
+			
 		} catch (Exception e) {
 			response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			response.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
@@ -5515,252 +5653,68 @@ public class OrderServiceImpl implements IOrderService {
 		LocalDate lOrderCreationDate = null != lOrder.getCreateOn() ? lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
 		
 		IRevenueService lIRevenueService = new RevenueServiceImpl();
-		if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
-						|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
-				&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N")) {
-			if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
-				throw new SystemException("A transaction is already inititated for the order. Kindly retry after 15 mins");
-			}
-			String pOfferingType = lOrder.getOffering_type();
-			String lRuleType = "INTERSTATE";
-			String lTransactionCutChargeLimit = ConfigReader.getProperty("transactionCutChargeLimit");
-			BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO);
-			if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && (lOrder.getAmendment()
-					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE) || lOrder.getAmendment()
-					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE) || lOrder.getAmendment()
-					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_CONTRACT_EXTENSION))) {
-				Order lDbOrder = this.getOrder(lOrder.getAmendment().getAmended_purchase_number());
-				if (lDbOrder != null) {
-					lPreviousTotal = lDbOrder.getTotal().getValue();
-				}
-				if (lPreviousTotal.compareTo(new BigDecimal(lTransactionCutChargeLimit)) == -1) {
-					lAmount = lAmount.add(lPreviousTotal);
-				}
-			}
-			if (pState != null && (pState.equalsIgnoreCase("Delhi") || pState.equalsIgnoreCase("New Delhi")))
-				lRuleType = "INTRASTATE";
-
-			String lPercentageQuery = "SELECT RULE_ID,MIN_AMOUNT,MAX_AMOUNT,TRANSACTION_CHARGES_PERCENTAGE,CGST,SGST,IGST,CESS,OFFERING_TYPE FROM ORDER_PAYMENT_TRANSACTION_CHARGES_RULE WHERE OFFERING_TYPE = ? AND ? >=  MIN_AMOUNT AND ? <= MAX_AMOUNT AND RULE_TYPE = ? AND IS_NEW_RULE = ?";
-
-			LMDataAccessObject lAccessObject = new LMDataAccessObject();
-			List<String> lQueryParam = new ArrayList<>();
-			lQueryParam.add(pOfferingType);
-			lQueryParam.add(lAmount.toString());
-			lQueryParam.add(lAmount.toString());
-			lQueryParam.add(lRuleType);
-			lQueryParam.add("N");
-			List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
-					lQueryParam);
-
-			BigDecimal lPercentageCharge = new BigDecimal(
-					lPercentageQueryResult.get(0).get("TRANSACTION_CHARGES_PERCENTAGE").toString());
-			BigDecimal lPercentageCGST = new BigDecimal(lPercentageQueryResult.get(0).get("CGST").toString());
-			BigDecimal lPercentageSGST= new BigDecimal(lPercentageQueryResult.get(0).get("SGST").toString());
-			BigDecimal lPercentageIGST = new BigDecimal(lPercentageQueryResult.get(0).get("IGST").toString());
-			BigDecimal lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString());
-
-			BigDecimal lTransactionCharge = lAmount.multiply(lPercentageCharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-
-			BigDecimal lCGST = lTransactionCharge.multiply(lPercentageCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-			BigDecimal lSGST = lTransactionCharge.multiply(lPercentageSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-			BigDecimal lIGST = lTransactionCharge.multiply(lPercentageIGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-			BigDecimal lCESS = lTransactionCharge.multiply(lPercentageCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-
-			BigDecimal lNetTransactionCharge = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST).add(lCESS)
-					.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-
-			lPercentage.put("PERCENTAGE_CHARGE", lPercentageCharge);
-			lPercentage.put("PERCENTAGE_CSGT", lPercentageCGST);
-			lPercentage.put("PERCENTAGE_SGST", lPercentageSGST);
-			lPercentage.put("PERCENTAGE_IGST", lPercentageIGST);
-			lPercentage.put("PERCENTAGE_CESS", lPercentageCESS);
-			lPercentage.put("TRANSACTION_CHARGE", lTransactionCharge);
-			lPercentage.put("TOTAL_TRANSACTION_CHARGE", lNetTransactionCharge);
-			lPercentage.put("TRANSACTION_CGST", lCGST);
-			lPercentage.put("TRANSACTION_SGST", lSGST);
-			lPercentage.put("TRANSACTION_IGST", lIGST);
-			lPercentage.put("TRANSACTION_CESS", lCESS);
-			lPercentage.put("tc_payable_order_value", lOrderValue);
-			lPercentage.put("order_value", lOrderValue);
-			lPercentage.put("net_payable_amount", lNetTransactionCharge);
-			lPercentage.put("is_tc_applicable", true);
-			lPercentage.put("is_amc_applicable", false);
-			lPercentage.put("is_new_payment_structure", false);
-		} else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
-						|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
-				&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
-			if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
-				throw new SystemException("A transaction is already inititated for the order. Kindly retry after 15 mins");
-			}
-			boolean isAmcRequired = false;
-			boolean isTcRequired = false;
-			BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT")).setScale(2,
-					BigDecimal.ROUND_HALF_EVEN);
-			BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"))
-					.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-			lAmount = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-			BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2,
-					BigDecimal.ROUND_HALF_EVEN);
-			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService
-					.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(), lFinancialYear));
-
-			if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && (lOrder.getAmendment()
-					.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE)
-					|| lOrder.getAmendment().getAmendment_type()
-							.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE)
-					|| lOrder.getAmendment().getAmendment_type()
-							.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_CONTRACT_EXTENSION))) {
-				Order lDbOrder = this.getOrder(lOrder.getAmendment().getAmended_purchase_number());
-				if (lDbOrder != null && lDbOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
-					lPreviousTotal = lDbOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					if (lPreviousTotal.compareTo(lTcLimitForFy) == -1) {
-						lAmount = lOrder.getTotal().getValue().add(lPreviousTotal).setScale(2,
-								BigDecimal.ROUND_HALF_EVEN);
-						lTotalInCurrentFy = lTotalInCurrentFy.subtract(lPreviousTotal).setScale(2,
-								BigDecimal.ROUND_HALF_EVEN);
-					}
-				}
-			}
-			lTotalInCurrentFy = lTotalInCurrentFy.add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(),
-					lFinancialYear);
-			if (!isSellerPaidAmc) {
-				Map<String, Object> lResult = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);
-				 boolean isSellerAmcPending = (boolean) lResult.get("result");
-				if (isSellerAmcPending) {
-					String lMessage = "You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with Order no %s"
-							+ "  Please wait for the Payment confirmation from the bank. In case you have not completed the previous AMC payment initiated via NEFT/ RTGS,"
-							+ " please cancel the Payment Transaction for that Order";
-					if(lResult.get(LiteralConstants.CONTRACT_NUMBER) != null) {
-						lMessage = String.format(lMessage, lResult.get(LiteralConstants.CONTRACT_NUMBER).toString());
-					} else if(lResult.get(LiteralConstants.CHALLAN_NUMBER) != null) {
-						lMessage = String.format(lMessage, lResult.get(LiteralConstants.CHALLAN_NUMBER).toString());						
-					}
-					
-					throw new SystemException("1001", lMessage);
-				}
-				BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				if (lTotalInCurrentFy.compareTo(lAmcLimit) >= 0) {
-					isAmcRequired = true;
-				}
-				if (lTotalInCurrentFy.compareTo(lAmcAndTcTotalLimit) >= 0) {
-					isTcRequired = true;
-					lAmount = lTotalInCurrentFy.subtract(lAmcLimit).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				}
-			} else {
-				isTcRequired = true;
-				//lAmount = lOrder.getTotal().getValue();
-			}
-			
-			/*boolean isDuplicateTrsanction = lIRevenueService.isTransactionInitiated(pContractNumber);
-			if(isDuplicateTrsanction) {
-				throw new SystemException("258", "Transaction already initiated for the current contract"); 
-			}*/
-			
-			Map<String, Object> lRequestMap = new HashMap<>();
-			String lRuleType = "INTERSTATE";
-			if (pState != null && (pState.equalsIgnoreCase("Delhi") || pState.equalsIgnoreCase("New Delhi"))) {
-				lRuleType = "INTRASTATE";
-			}
-			String lOfferingType = lOrder.getOffering_type();
-			if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) {
-				JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
+		if(!lOrder.isEinvoiceGenerated()) {
+			if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+							|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
+					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N")) {
+			if(!((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+					) 
+					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") 
+					&& (lOrder.getSeller().getIsCpse().equalsIgnoreCase("1") 
+					&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") ))) {
+				LoggerUtility.printDebugLog(LOGGER, "Inside Limited to Not Restricted CPSE for IsSellerCpse : %s :: IsBuyerCpse %s", lOrder.getSeller().getIsCpse(), lOrder.getBuyer().getIsCpse());
 				
-				/* START changes for GEMOMSUP-6607 */
-				if (lTenderDetails.has("start_date") && null != lTenderDetails.get("start_date") 
-						&& StringUtils.isNotBlank(lTenderDetails.getString("start_date"))) {
-					LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("start_date"))
-							.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-					lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lPublishDate));
-				} else {
-					lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
+				if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
+					throw new SystemException("A transaction is already inititated for the order. Kindly retry after 15 mins");
 				}
-				/* END changes for GEMOMSUP-6607 */
-			} else {
-				lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
-			}
-			lRequestMap.put("isAmcRequired", isAmcRequired);
-			lRequestMap.put("amcAmount", lAmcLimit.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-			lRequestMap.put("isTcRequired", isTcRequired);
-			lRequestMap.put("tcAmount", lAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-			lRequestMap.put("offeringType", lOfferingType);
-			lRequestMap.put("ruleType", lRuleType);
-			JSONObject lTransactionChargesJson  = lIRevenueService.getAmcAndTransactionChargeDetails(lRequestMap);
-			if (JSONUtility.isSuccessResponse(lTransactionChargesJson)) {
-				JSONArray lSlabWiseTcDetails = lTransactionChargesJson.getJSONArray("slab_wise_transaction_details");
-				JSONObject lOrderWiseTcDetails = lTransactionChargesJson
-						.getJSONObject("order_wise_transaction_details");
-				JSONObject lNetTcDetails = lOrderWiseTcDetails.getJSONObject("net_transaction_details");
-				BigDecimal lNetPaybelAmount = new BigDecimal(lNetTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString());
-				if (lTransactionChargesJson.getBoolean("is_tc_applicable")) {
-					JSONObject lOrderTcDetails = lOrderWiseTcDetails.getJSONObject("order_transaction_details");
-					lPercentage.put("PERCENTAGE_CHARGE", lOrderTcDetails.get("PERCENTAGE_CHARGE").toString());
-					lPercentage.put("PERCENTAGE_CSGT", lOrderTcDetails.get("PERCENTAGE_CSGT").toString());
-					lPercentage.put("PERCENTAGE_SGST", lOrderTcDetails.get("PERCENTAGE_SGST").toString());
-					lPercentage.put("PERCENTAGE_IGST", lOrderTcDetails.get("PERCENTAGE_IGST").toString());
-					lPercentage.put("PERCENTAGE_CESS", lOrderTcDetails.get("PERCENTAGE_CESS").toString());
-					lPercentage.put("TRANSACTION_CHARGE", lOrderTcDetails.get("TRANSACTION_CHARGE").toString());
-					lPercentage.put("TOTAL_TRANSACTION_CHARGE",
-							lOrderTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString());
-					lPercentage.put("TRANSACTION_CGST", lOrderTcDetails.get("TRANSACTION_CGST").toString());
-					lPercentage.put("TRANSACTION_SGST", lOrderTcDetails.get("TRANSACTION_SGST").toString());
-					lPercentage.put("TRANSACTION_IGST", lOrderTcDetails.get("TRANSACTION_IGST").toString());
-					lPercentage.put("TRANSACTION_CESS", lOrderTcDetails.get("TRANSACTION_CESS").toString());
-					lPercentage.put("tc_payable_order_value", lOrderTcDetails.get("MAX_AMOUNT").toString());
-					lPercentage.put("order_value", lOrderValue);
-					lPercentage.put("order_transaction_details", lOrderTcDetails);
+				String pOfferingType = lOrder.getOffering_type();
+				String lRuleType = "INTERSTATE";
+				String lTransactionCutChargeLimit = ConfigReader.getProperty("transactionCutChargeLimit");
+				BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO);
+				if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && (lOrder.getAmendment()
+						.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE) || lOrder.getAmendment()
+						.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE) || lOrder.getAmendment()
+						.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_CONTRACT_EXTENSION))) {
+					Order lDbOrder = this.getOrder(lOrder.getAmendment().getAmended_purchase_number());
+					if (lDbOrder != null) {
+						lPreviousTotal = lDbOrder.getTotal().getValue();
+					}
+					if (lPreviousTotal.compareTo(new BigDecimal(lTransactionCutChargeLimit)) == -1) {
+						lAmount = lAmount.add(lPreviousTotal);
+					}
 				}
-				if (lTransactionChargesJson.getBoolean("is_amc_applicable")) {
-					lPercentage.put("seller_amc_transaction_details",
-							lOrderWiseTcDetails.getJSONObject("seller_amc_transaction_details"));
-				}
-				lPercentage.put("is_tc_applicable", lTransactionChargesJson.getBoolean("is_tc_applicable"));
-				lPercentage.put("is_amc_applicable", lTransactionChargesJson.getBoolean("is_amc_applicable"));
-				lPercentage.put("slab_wise_transaction_details", lSlabWiseTcDetails);
-				lPercentage.put("net_transaction_details", lNetTcDetails);
-				lPercentage.put("net_payable_amount", lNetPaybelAmount);
-				lPercentage.put("is_new_payment_structure", true);
-			}
-		} else if (lOrder.getWfStatus().equals("WaitingForPaymentConfirmation")
-				|| (lOrder.getWfStatus().equals("WaitingForSellerConfirmation"))) {
-			String lPaymentId = lOrder.getPaymentId(); 
-			String lPercentageQuery = QueryHelper.getQueryByName("select_order_payment_transaction");
-			LMDataAccessObject lAccessObject = new LMDataAccessObject();
-			List<String> lQueryParam = new ArrayList<>();
-			lQueryParam.add(lPaymentId);
-			List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
-					lQueryParam);
-			String lBankTransactionId = "";
-			if (lPercentageQueryResult.get(0).get("BANK_TRANSACTION_ID") != null) {
-				lBankTransactionId = lPercentageQueryResult.get(0).get("BANK_TRANSACTION_ID").toString();
-			}
-			if (lPercentageQueryResult.get(0).get("is_new_payment_structure") != null
-					&& lPercentageQueryResult.get(0).get("is_new_payment_structure").toString().equalsIgnoreCase("Y")) {
-				lPercentage = new JSONObject(lPercentageQueryResult.get(0).get("tc_details").toString());
-			} else {
+				if (pState != null && (pState.equalsIgnoreCase("Delhi") || pState.equalsIgnoreCase("New Delhi")))
+					lRuleType = "INTRASTATE";
+	
+				String lPercentageQuery = "SELECT RULE_ID,MIN_AMOUNT,MAX_AMOUNT,TRANSACTION_CHARGES_PERCENTAGE,CGST,SGST,IGST,CESS,OFFERING_TYPE FROM ORDER_PAYMENT_TRANSACTION_CHARGES_RULE WHERE OFFERING_TYPE = ? AND ? >=  MIN_AMOUNT AND ? <= MAX_AMOUNT AND RULE_TYPE = ? AND IS_NEW_RULE = ?";
+	
+				LMDataAccessObject lAccessObject = new LMDataAccessObject();
+				List<String> lQueryParam = new ArrayList<>();
+				lQueryParam.add(pOfferingType);
+				lQueryParam.add(lAmount.toString());
+				lQueryParam.add(lAmount.toString());
+				lQueryParam.add(lRuleType);
+				lQueryParam.add("N");
+				List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
+						lQueryParam);
+	
 				BigDecimal lPercentageCharge = new BigDecimal(
-						lPercentageQueryResult.get(0).get("PERCENTAGE_CHARGE").toString());
-				BigDecimal lPercentageCGST = new BigDecimal(
-						lPercentageQueryResult.get(0).get("PERCENTAGE_CGST").toString());
-				BigDecimal lPercentageSGST = new BigDecimal(
-						lPercentageQueryResult.get(0).get("PERCENTAGE_SGST").toString());
-				BigDecimal lPercentageIGST = new BigDecimal(
-						lPercentageQueryResult.get(0).get("PERCENTAGE_IGST").toString());
-				BigDecimal lPercentageCESS = new BigDecimal(
-						lPercentageQueryResult.get(0).get("PERCENTAGE_CESS").toString());
-				BigDecimal lTransactionCharge = new BigDecimal(
-						lPercentageQueryResult.get(0).get("AMOUNT_WITHOUT_TAX").toString());
-				BigDecimal lCGST = new BigDecimal(lPercentageQueryResult.get(0).get("CGST").toString()).setScale(2,
-						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lSGST = new BigDecimal(lPercentageQueryResult.get(0).get("SGST").toString()).setScale(2,
-						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lIGST = new BigDecimal(lPercentageQueryResult.get(0).get("IGST").toString()).setScale(2,
-						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString()).setScale(2,
-						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lNetTransactionCharge = new BigDecimal(
-						lPercentageQueryResult.get(0).get("AMOUNT").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-
+						lPercentageQueryResult.get(0).get("TRANSACTION_CHARGES_PERCENTAGE").toString());
+				BigDecimal lPercentageCGST = new BigDecimal(lPercentageQueryResult.get(0).get("CGST").toString());
+				BigDecimal lPercentageSGST= new BigDecimal(lPercentageQueryResult.get(0).get("SGST").toString());
+				BigDecimal lPercentageIGST = new BigDecimal(lPercentageQueryResult.get(0).get("IGST").toString());
+				BigDecimal lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString());
+	
+				BigDecimal lTransactionCharge = lAmount.multiply(lPercentageCharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+	
+				BigDecimal lCGST = lTransactionCharge.multiply(lPercentageCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lSGST = lTransactionCharge.multiply(lPercentageSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lIGST = lTransactionCharge.multiply(lPercentageIGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lCESS = lTransactionCharge.multiply(lPercentageCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+	
+				BigDecimal lNetTransactionCharge = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST).add(lCESS)
+						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+	
 				lPercentage.put("PERCENTAGE_CHARGE", lPercentageCharge);
 				lPercentage.put("PERCENTAGE_CSGT", lPercentageCGST);
 				lPercentage.put("PERCENTAGE_SGST", lPercentageSGST);
@@ -5778,73 +5732,423 @@ public class OrderServiceImpl implements IOrderService {
 				lPercentage.put("is_tc_applicable", true);
 				lPercentage.put("is_amc_applicable", false);
 				lPercentage.put("is_new_payment_structure", false);
-			}
-			lTdsTransactionAmount = new BigDecimal(lPercentageQueryResult.get(0).get("AMOUNT_WITHOUT_TAX").toString())
-					.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-			lPercentage.put("BANK_TRANSACTION_ID", lBankTransactionId);
-		}
-
-
-		if (lPercentage.length() != 0 && isTdsApplicable) {
-			if (lTdsTransactionAmount.compareTo(new BigDecimal(WorkflowConstants.GEM_ZERO)) == 0) {
-				if (lPercentage.has("net_transaction_details")) {
-					lTdsTransactionAmount = (BigDecimal) lPercentage.optJSONObject("net_transaction_details")
-							.get("TRANSACTION_CHARGE");
-				} else {
-					lTdsTransactionAmount = (BigDecimal) lPercentage.get("TRANSACTION_CHARGE");
-				}
-			}
-			lTdsTransactionAmount = lTdsTransactionAmount.setScale(2,BigDecimal.ROUND_HALF_EVEN);
-			SellerTdsLedgerMaster lSellerTdsLedgerMaster = lIRevenueService.sellerTdsLedgerMaster(
-					lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionAmount,
-					lOrder.getPanNumber(), false, null, lFinancialYear, false);
-			lPercentage.put("is_tds_applicable", lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1"));
-			/* START changes for GEMFMT-2705 */
-			if(!lPercentage.has("TDS_AMOUNT")) {
-				lPercentage.put("TDS_AMOUNT",
-						lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
-			}
-			/* END changes for GEMFMT-2705 */
-			lPercentage.put("is_threshold_transaction", lSellerTdsLedgerMaster.getIsThresholdTransaction());
-			
-			if (lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1")
-					&& !(lOrder.getWfStatus().equals("WaitingForPaymentConfirmation")
-							|| lOrder.getWfStatus().equals("WaitingForSellerConfirmation"))) {
-				BigDecimal lNetPayableAmount = new BigDecimal(lPercentage.getString("net_payable_amount"))
-						.subtract(lSellerTdsLedgerMaster.getTdsAmount()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				lPercentage.put("net_payable_amount", lNetPayableAmount);
-				JSONObject lNetTransactionDetails = lPercentage.optJSONObject("net_transaction_details");
-				// START changes for GEMFMT-2705
-				if (lNetTransactionDetails != null) {
-					if (!lNetTransactionDetails.has("TDS_AMOUNT")) {
-						lNetTransactionDetails.put("TDS_AMOUNT",
-								lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
-					}
-					lNetTransactionDetails.put("TOTAL_TRANSACTION_CHARGE", lNetPayableAmount);
-					lPercentage.put("net_transaction_details", lNetTransactionDetails);
-				}
-
-				JSONObject lOrderTransactionDetails = lPercentage.optJSONObject("order_transaction_details");
-				if (lOrderTransactionDetails != null) {
-					if (!lOrderTransactionDetails.has("TDS_AMOUNT")) {
-						lOrderTransactionDetails.put("TDS_AMOUNT",
-								lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
-					}
-					lPercentage.put("order_transaction_details", lOrderTransactionDetails);
-				}
-			}
-		} else {
-			lPercentage.put("is_tds_applicable", false);
-		}
-		
-		String lFinancialYearWithDate = DateUtility.getFinancialYearFromDateWithDate(lOrder.getCreateOn());
-		Map<String, BigDecimal> lTdsAndTransactionChargeCumulation = lIRevenueService
-				.cumulativeTransactionAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYearWithDate);
 				
-		lPercentage.put("cumulative_tds_amount",
-				lTdsAndTransactionChargeCumulation.get("tds_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
-		lPercentage.put("cumulative_tc_amount",
-				lTdsAndTransactionChargeCumulation.get("tc_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
+				
+			} else if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+					) 
+					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") 
+					&& (lOrder.getSeller().getIsCpse().equalsIgnoreCase("1") 
+					&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") )) {
+						
+					LoggerUtility.printDebugLog(LOGGER, "Inside Limited to Restricted CPSE for IsSellerCpse : %s :: IsBuyerCpse %s", lOrder.getSeller().getIsCpse(), lOrder.getBuyer().getIsCpse());
+						if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
+							throw new SystemException("A transaction is already inititated for the order. Kindly retry after 15 mins");
+						}
+						boolean isAmcRequired = false;
+						boolean isTcRequired = false;
+						BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT")).setScale(2,
+								BigDecimal.ROUND_HALF_EVEN);
+						BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"))
+								.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						lAmount = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2,
+								BigDecimal.ROUND_HALF_EVEN);
+						BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService
+								.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(), lFinancialYear));
+			
+						if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && (lOrder.getAmendment()
+								.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE)
+								|| lOrder.getAmendment().getAmendment_type()
+										.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE)
+								|| lOrder.getAmendment().getAmendment_type()
+										.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_CONTRACT_EXTENSION))) {
+							Order lDbOrder = this.getOrder(lOrder.getAmendment().getAmended_purchase_number());
+							if (lDbOrder != null && lDbOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
+								lPreviousTotal = lDbOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+								if (lPreviousTotal.compareTo(lTcLimitForFy) == -1) {
+									lAmount = lOrder.getTotal().getValue().add(lPreviousTotal).setScale(2,
+											BigDecimal.ROUND_HALF_EVEN);
+									lTotalInCurrentFy = lTotalInCurrentFy.subtract(lPreviousTotal).setScale(2,
+											BigDecimal.ROUND_HALF_EVEN);
+								}
+							}
+						}
+						lTotalInCurrentFy = lTotalInCurrentFy.add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(),
+								lFinancialYear);
+						//Start changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 
+						if (!isSellerPaidAmc) {
+							Map<String, Object> lResult ;
+							String lMessage = null;
+							if(lOrder.isNewEinvoice()) {
+								lResult = lIRevenueService.isEinvoiceCreatedForAmc(lOrder.getSeller().getPanNumber(), lFinancialYear, pContractNumber);
+								lMessage = "You cannot initiate AMC payment for this order since you have already created Einvoice for AMC payment for this Financial Year with Order no %s"
+										+ "  Please complete the payment for the order.";
+							} else {
+								lResult = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);
+								lMessage = "You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with Order no %s"
+										+ "  Please wait for the Payment confirmation from the bank. In case you have not completed the previous AMC payment initiated via NEFT/ RTGS,"
+										+ " please cancel the Payment Transaction for that Order";
+							}
+							 boolean isSellerAmcPending = (boolean) lResult.get("result");
+							if (isSellerAmcPending) {
+								if(lResult.get(LiteralConstants.CONTRACT_NUMBER) != null) {
+									lMessage = String.format(lMessage, lResult.get(LiteralConstants.CONTRACT_NUMBER).toString());
+								} else if(lResult.get(LiteralConstants.CHALLAN_NUMBER) != null) {
+									lMessage = String.format(lMessage, lResult.get(LiteralConstants.CHALLAN_NUMBER).toString());						
+								}
+								
+								throw new SystemException("1001", lMessage);
+							}
+							BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+							if (lTotalInCurrentFy.compareTo(lAmcLimit) >= 0) {
+								isAmcRequired = true;
+							}
+						} 
+						
+						/*boolean isDuplicateTrsanction = lIRevenueService.isTransactionInitiated(pContractNumber);
+						if(isDuplicateTrsanction) {
+							throw new SystemException("258", "Transaction already initiated for the current contract"); 
+						}*/
+						
+						Map<String, Object> lRequestMap = new HashMap<>();
+						String lRuleType = "INTERSTATE";
+						if (pState != null && (pState.equalsIgnoreCase("Delhi") || pState.equalsIgnoreCase("New Delhi"))) {
+							lRuleType = "INTRASTATE";
+						}
+						String lOfferingType = lOrder.getOffering_type();
+						if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) {
+							JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
+							
+							/* START changes for GEMOMSUP-6607 */ /* START Changes for GEMPRODSUP-6171*/
+							if (lTenderDetails.has("tech_open_date") && null != lTenderDetails.get("tech_open_date") 
+									&& StringUtils.isNotBlank(lTenderDetails.getString("tech_open_date"))) {
+								LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("tech_open_date"))
+										.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+								lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lPublishDate));
+							} else {
+								lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
+							}
+							/* END changes for GEMOMSUP-6607 */ /* END Changes for GEMPRODSUP-6171*/
+						} else {
+							lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
+						}
+						lRequestMap.put("isAmcRequired", isAmcRequired);
+						lRequestMap.put("amcAmount", lAmcLimit.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+						lRequestMap.put("isTcRequired", isTcRequired);
+						lRequestMap.put("tcAmount", lAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+						lRequestMap.put("offeringType", lOfferingType);
+						lRequestMap.put("ruleType", lRuleType);
+						JSONObject lTransactionChargesJson  = lIRevenueService.getAmcAndTransactionChargeDetails(lRequestMap);
+						if (JSONUtility.isSuccessResponse(lTransactionChargesJson)) {
+							JSONArray lSlabWiseTcDetails = lTransactionChargesJson.getJSONArray("slab_wise_transaction_details");
+							JSONObject lOrderWiseTcDetails = lTransactionChargesJson
+									.getJSONObject("order_wise_transaction_details");
+							JSONObject lNetTcDetails = lOrderWiseTcDetails.getJSONObject("net_transaction_details");
+							BigDecimal lNetPaybelAmount = new BigDecimal(lNetTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString());
+							if (lTransactionChargesJson.getBoolean("is_tc_applicable")) {
+								JSONObject lOrderTcDetails = lOrderWiseTcDetails.getJSONObject("order_transaction_details");
+								lPercentage.put("PERCENTAGE_CHARGE", lOrderTcDetails.get("PERCENTAGE_CHARGE").toString());
+								lPercentage.put("PERCENTAGE_CSGT", lOrderTcDetails.get("PERCENTAGE_CSGT").toString());
+								lPercentage.put("PERCENTAGE_SGST", lOrderTcDetails.get("PERCENTAGE_SGST").toString());
+								lPercentage.put("PERCENTAGE_IGST", lOrderTcDetails.get("PERCENTAGE_IGST").toString());
+								lPercentage.put("PERCENTAGE_CESS", lOrderTcDetails.get("PERCENTAGE_CESS").toString());
+								lPercentage.put("TRANSACTION_CHARGE", lOrderTcDetails.get("TRANSACTION_CHARGE").toString());
+								lPercentage.put("TOTAL_TRANSACTION_CHARGE",
+										lOrderTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString());
+								lPercentage.put("TRANSACTION_CGST", lOrderTcDetails.get("TRANSACTION_CGST").toString());
+								lPercentage.put("TRANSACTION_SGST", lOrderTcDetails.get("TRANSACTION_SGST").toString());
+								lPercentage.put("TRANSACTION_IGST", lOrderTcDetails.get("TRANSACTION_IGST").toString());
+								lPercentage.put("TRANSACTION_CESS", lOrderTcDetails.get("TRANSACTION_CESS").toString());
+								lPercentage.put("tc_payable_order_value", lOrderTcDetails.get("MAX_AMOUNT").toString());
+								lPercentage.put("order_value", lOrderValue);
+								lPercentage.put("order_transaction_details", lOrderTcDetails);
+							}
+							if (lTransactionChargesJson.getBoolean("is_amc_applicable")) {
+								lPercentage.put("seller_amc_transaction_details",
+										lOrderWiseTcDetails.getJSONObject("seller_amc_transaction_details"));
+							}
+							lPercentage.put("is_tc_applicable", lTransactionChargesJson.getBoolean("is_tc_applicable"));
+							lPercentage.put("is_amc_applicable", lTransactionChargesJson.getBoolean("is_amc_applicable"));
+							lPercentage.put("slab_wise_transaction_details", lSlabWiseTcDetails);
+							lPercentage.put("net_transaction_details", lNetTcDetails);
+							lPercentage.put("net_payable_amount", lNetPaybelAmount);
+							lPercentage.put("is_new_payment_structure", true);
+						}
+						
+					}
+			
+			}  else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+							|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
+					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
+				if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
+					throw new SystemException("A transaction is already inititated for the order. Kindly retry after 15 mins");
+				}
+				boolean isAmcRequired = false;
+				boolean isTcRequired = false;
+				BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT")).setScale(2,
+						BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"))
+						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				lAmount = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2,
+						BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService
+						.getOrderTotalForCurrentFinancialYear(lOrder.getSeller().getPanNumber(), lFinancialYear));
+	
+				if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && (lOrder.getAmendment()
+						.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE)
+						|| lOrder.getAmendment().getAmendment_type()
+								.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE)
+						|| lOrder.getAmendment().getAmendment_type()
+								.equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_CONTRACT_EXTENSION))) {
+					Order lDbOrder = this.getOrder(lOrder.getAmendment().getAmended_purchase_number());
+					if (lDbOrder != null && lDbOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
+						lPreviousTotal = lDbOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						if (lPreviousTotal.compareTo(lTcLimitForFy) == -1) {
+							lAmount = lOrder.getTotal().getValue().add(lPreviousTotal).setScale(2,
+									BigDecimal.ROUND_HALF_EVEN);
+							lTotalInCurrentFy = lTotalInCurrentFy.subtract(lPreviousTotal).setScale(2,
+									BigDecimal.ROUND_HALF_EVEN);
+						}
+					}
+				}
+				lTotalInCurrentFy = lTotalInCurrentFy.add(lAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(),
+						lFinancialYear);
+				//Start changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 
+				if (!isSellerPaidAmc) {
+					Map<String, Object> lResult ;
+					String lMessage = null;
+					if(lOrder.isNewEinvoice()) {
+						lResult = lIRevenueService.isEinvoiceCreatedForAmc(lOrder.getSeller().getPanNumber(), lFinancialYear, pContractNumber);
+						lMessage = "You cannot initiate AMC payment for this order since you have already created Einvoice for AMC payment for this Financial Year with Order no %s"
+								+ "  Please complete the payment for the order.";
+					} else {
+						lResult = lIRevenueService.isSellerAmcPending(lOrder.getSeller().getPanNumber(), lFinancialYear);
+						lMessage = "You cannot initiate AMC payment for this order since you have already initiated AMC payment for this Financial Year with Order no %s"
+								+ "  Please wait for the Payment confirmation from the bank. In case you have not completed the previous AMC payment initiated via NEFT/ RTGS,"
+								+ " please cancel the Payment Transaction for that Order";
+					}
+					 boolean isSellerAmcPending = (boolean) lResult.get("result");
+					if (isSellerAmcPending) {
+						if(lResult.get(LiteralConstants.CONTRACT_NUMBER) != null) {
+							lMessage = String.format(lMessage, lResult.get(LiteralConstants.CONTRACT_NUMBER).toString());
+						} else if(lResult.get(LiteralConstants.CHALLAN_NUMBER) != null) {
+							lMessage = String.format(lMessage, lResult.get(LiteralConstants.CHALLAN_NUMBER).toString());						
+						}
+						
+						throw new SystemException("1001", lMessage);
+					}
+					BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					if (lTotalInCurrentFy.compareTo(lAmcLimit) >= 0) {
+						isAmcRequired = true;
+					}
+					if (lTotalInCurrentFy.compareTo(lAmcAndTcTotalLimit) >= 0) {
+						isTcRequired = true;
+						lAmount = lTotalInCurrentFy.subtract(lAmcLimit).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					}
+				} else {
+					isTcRequired = true;
+					//lAmount = lOrder.getTotal().getValue();
+				}
+				
+				/*boolean isDuplicateTrsanction = lIRevenueService.isTransactionInitiated(pContractNumber);
+				if(isDuplicateTrsanction) {
+					throw new SystemException("258", "Transaction already initiated for the current contract"); 
+				}*/
+				
+				Map<String, Object> lRequestMap = new HashMap<>();
+				String lRuleType = "INTERSTATE";
+				if (pState != null && (pState.equalsIgnoreCase("Delhi") || pState.equalsIgnoreCase("New Delhi"))) {
+					lRuleType = "INTRASTATE";
+				}
+				String lOfferingType = lOrder.getOffering_type();
+				if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) {
+					JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
+					
+					/* START changes for GEMOMSUP-6607 */
+					if (lTenderDetails.has("start_date") && null != lTenderDetails.get("start_date") 
+							&& StringUtils.isNotBlank(lTenderDetails.getString("start_date"))) {
+						LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("start_date"))
+								.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+						lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lPublishDate));
+					} else {
+						lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
+					}
+					/* END changes for GEMOMSUP-6607 */
+				} else {
+					lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
+				}
+				lRequestMap.put("isAmcRequired", isAmcRequired);
+				lRequestMap.put("amcAmount", lAmcLimit.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+				lRequestMap.put("isTcRequired", isTcRequired);
+				lRequestMap.put("tcAmount", lAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+				lRequestMap.put("offeringType", lOfferingType);
+				lRequestMap.put("ruleType", lRuleType);
+				JSONObject lTransactionChargesJson  = lIRevenueService.getAmcAndTransactionChargeDetails(lRequestMap);
+				if (JSONUtility.isSuccessResponse(lTransactionChargesJson)) {
+					JSONArray lSlabWiseTcDetails = lTransactionChargesJson.getJSONArray("slab_wise_transaction_details");
+					JSONObject lOrderWiseTcDetails = lTransactionChargesJson
+							.getJSONObject("order_wise_transaction_details");
+					JSONObject lNetTcDetails = lOrderWiseTcDetails.getJSONObject("net_transaction_details");
+					BigDecimal lNetPaybelAmount = new BigDecimal(lNetTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString());
+					if (lTransactionChargesJson.getBoolean("is_tc_applicable")) {
+						JSONObject lOrderTcDetails = lOrderWiseTcDetails.getJSONObject("order_transaction_details");
+						lPercentage.put("PERCENTAGE_CHARGE", lOrderTcDetails.get("PERCENTAGE_CHARGE").toString());
+						lPercentage.put("PERCENTAGE_CSGT", lOrderTcDetails.get("PERCENTAGE_CSGT").toString());
+						lPercentage.put("PERCENTAGE_SGST", lOrderTcDetails.get("PERCENTAGE_SGST").toString());
+						lPercentage.put("PERCENTAGE_IGST", lOrderTcDetails.get("PERCENTAGE_IGST").toString());
+						lPercentage.put("PERCENTAGE_CESS", lOrderTcDetails.get("PERCENTAGE_CESS").toString());
+						lPercentage.put("TRANSACTION_CHARGE", lOrderTcDetails.get("TRANSACTION_CHARGE").toString());
+						lPercentage.put("TOTAL_TRANSACTION_CHARGE",
+								lOrderTcDetails.get("TOTAL_TRANSACTION_CHARGE").toString());
+						lPercentage.put("TRANSACTION_CGST", lOrderTcDetails.get("TRANSACTION_CGST").toString());
+						lPercentage.put("TRANSACTION_SGST", lOrderTcDetails.get("TRANSACTION_SGST").toString());
+						lPercentage.put("TRANSACTION_IGST", lOrderTcDetails.get("TRANSACTION_IGST").toString());
+						lPercentage.put("TRANSACTION_CESS", lOrderTcDetails.get("TRANSACTION_CESS").toString());
+						lPercentage.put("tc_payable_order_value", lOrderTcDetails.get("MAX_AMOUNT").toString());
+						lPercentage.put("order_value", lOrderValue);
+						lPercentage.put("order_transaction_details", lOrderTcDetails);
+					}
+					if (lTransactionChargesJson.getBoolean("is_amc_applicable")) {
+						lPercentage.put("seller_amc_transaction_details",
+								lOrderWiseTcDetails.getJSONObject("seller_amc_transaction_details"));
+					}
+					lPercentage.put("is_tc_applicable", lTransactionChargesJson.getBoolean("is_tc_applicable"));
+					lPercentage.put("is_amc_applicable", lTransactionChargesJson.getBoolean("is_amc_applicable"));
+					lPercentage.put("slab_wise_transaction_details", lSlabWiseTcDetails);
+					lPercentage.put("net_transaction_details", lNetTcDetails);
+					lPercentage.put("net_payable_amount", lNetPaybelAmount);
+					lPercentage.put("is_new_payment_structure", true);
+				}
+			} else if (lOrder.getWfStatus().equals("WaitingForPaymentConfirmation")
+					|| (lOrder.getWfStatus().equals("WaitingForSellerConfirmation"))) {
+				String lPaymentId = lOrder.getPaymentId(); 
+				String lPercentageQuery = QueryHelper.getQueryByName("select_order_payment_transaction");
+				LMDataAccessObject lAccessObject = new LMDataAccessObject();
+				List<String> lQueryParam = new ArrayList<>();
+				lQueryParam.add(lPaymentId);
+				List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
+						lQueryParam);
+				String lBankTransactionId = "";
+				if (lPercentageQueryResult.get(0).get("BANK_TRANSACTION_ID") != null) {
+					lBankTransactionId = lPercentageQueryResult.get(0).get("BANK_TRANSACTION_ID").toString();
+				}
+				if (lPercentageQueryResult.get(0).get("is_new_payment_structure") != null
+						&& lPercentageQueryResult.get(0).get("is_new_payment_structure").toString().equalsIgnoreCase("Y")) {
+					lPercentage = new JSONObject(lPercentageQueryResult.get(0).get("tc_details").toString());
+				} else {
+					BigDecimal lPercentageCharge = new BigDecimal(
+							lPercentageQueryResult.get(0).get("PERCENTAGE_CHARGE").toString());
+					BigDecimal lPercentageCGST = new BigDecimal(
+							lPercentageQueryResult.get(0).get("PERCENTAGE_CGST").toString());
+					BigDecimal lPercentageSGST = new BigDecimal(
+							lPercentageQueryResult.get(0).get("PERCENTAGE_SGST").toString());
+					BigDecimal lPercentageIGST = new BigDecimal(
+							lPercentageQueryResult.get(0).get("PERCENTAGE_IGST").toString());
+					BigDecimal lPercentageCESS = new BigDecimal(
+							lPercentageQueryResult.get(0).get("PERCENTAGE_CESS").toString());
+					BigDecimal lTransactionCharge = new BigDecimal(
+							lPercentageQueryResult.get(0).get("AMOUNT_WITHOUT_TAX").toString());
+					BigDecimal lCGST = new BigDecimal(lPercentageQueryResult.get(0).get("CGST").toString()).setScale(2,
+							BigDecimal.ROUND_HALF_EVEN);
+					BigDecimal lSGST = new BigDecimal(lPercentageQueryResult.get(0).get("SGST").toString()).setScale(2,
+							BigDecimal.ROUND_HALF_EVEN);
+					BigDecimal lIGST = new BigDecimal(lPercentageQueryResult.get(0).get("IGST").toString()).setScale(2,
+							BigDecimal.ROUND_HALF_EVEN);
+					BigDecimal lCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString()).setScale(2,
+							BigDecimal.ROUND_HALF_EVEN);
+					BigDecimal lNetTransactionCharge = new BigDecimal(
+							lPercentageQueryResult.get(0).get("AMOUNT").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+	
+					lPercentage.put("PERCENTAGE_CHARGE", lPercentageCharge);
+					lPercentage.put("PERCENTAGE_CSGT", lPercentageCGST);
+					lPercentage.put("PERCENTAGE_SGST", lPercentageSGST);
+					lPercentage.put("PERCENTAGE_IGST", lPercentageIGST);
+					lPercentage.put("PERCENTAGE_CESS", lPercentageCESS);
+					lPercentage.put("TRANSACTION_CHARGE", lTransactionCharge);
+					lPercentage.put("TOTAL_TRANSACTION_CHARGE", lNetTransactionCharge);
+					lPercentage.put("TRANSACTION_CGST", lCGST);
+					lPercentage.put("TRANSACTION_SGST", lSGST);
+					lPercentage.put("TRANSACTION_IGST", lIGST);
+					lPercentage.put("TRANSACTION_CESS", lCESS);
+					lPercentage.put("tc_payable_order_value", lOrderValue);
+					lPercentage.put("order_value", lOrderValue);
+					lPercentage.put("net_payable_amount", lNetTransactionCharge);
+					lPercentage.put("is_tc_applicable", true);
+					lPercentage.put("is_amc_applicable", false);
+					lPercentage.put("is_new_payment_structure", false);
+				}
+				lTdsTransactionAmount = new BigDecimal(lPercentageQueryResult.get(0).get("AMOUNT_WITHOUT_TAX").toString())
+						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				lPercentage.put("BANK_TRANSACTION_ID", lBankTransactionId);
+			}
+	
+	
+			if (lPercentage.length() != 0 && isTdsApplicable) {
+				if (lTdsTransactionAmount.compareTo(new BigDecimal(WorkflowConstants.GEM_ZERO)) == 0) {
+					if (lPercentage.has("net_transaction_details")) {
+						lTdsTransactionAmount = (BigDecimal) lPercentage.optJSONObject("net_transaction_details")
+								.get("TRANSACTION_CHARGE");
+					} else {
+						lTdsTransactionAmount = (BigDecimal) lPercentage.get("TRANSACTION_CHARGE");
+					}
+				}
+				lTdsTransactionAmount = lTdsTransactionAmount.setScale(2,BigDecimal.ROUND_HALF_EVEN);
+				SellerTdsLedgerMaster lSellerTdsLedgerMaster = lIRevenueService.sellerTdsLedgerMaster(
+						lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionAmount,
+						lOrder.getPanNumber(), false, null, lFinancialYear, false);
+				lPercentage.put("is_tds_applicable", lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1"));
+				/* START changes for GEMFMT-2705 */
+				if(!lPercentage.has("TDS_AMOUNT")) {
+					lPercentage.put("TDS_AMOUNT",
+							lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+				}
+				/* END changes for GEMFMT-2705 */
+				lPercentage.put("is_threshold_transaction", lSellerTdsLedgerMaster.getIsThresholdTransaction());
+				
+				if (lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1")
+						&& !(lOrder.getWfStatus().equals("WaitingForPaymentConfirmation")
+								|| lOrder.getWfStatus().equals("WaitingForSellerConfirmation"))) {
+					BigDecimal lNetPayableAmount = new BigDecimal(lPercentage.getString("net_payable_amount"))
+							.subtract(lSellerTdsLedgerMaster.getTdsAmount()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lPercentage.put("net_payable_amount", lNetPayableAmount);
+					JSONObject lNetTransactionDetails = lPercentage.optJSONObject("net_transaction_details");
+					// START changes for GEMFMT-2705
+					if (lNetTransactionDetails != null) {
+						if (!lNetTransactionDetails.has("TDS_AMOUNT")) {
+							lNetTransactionDetails.put("TDS_AMOUNT",
+									lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+						}
+						lNetTransactionDetails.put("TOTAL_TRANSACTION_CHARGE", lNetPayableAmount);
+						lPercentage.put("net_transaction_details", lNetTransactionDetails);
+					}
+	
+					JSONObject lOrderTransactionDetails = lPercentage.optJSONObject("order_transaction_details");
+					if (lOrderTransactionDetails != null) {
+						if (!lOrderTransactionDetails.has("TDS_AMOUNT")) {
+							lOrderTransactionDetails.put("TDS_AMOUNT",
+									lSellerTdsLedgerMaster.getTdsAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN));
+						}
+						lPercentage.put("order_transaction_details", lOrderTransactionDetails);
+					}
+				}
+			} else {
+				lPercentage.put("is_tds_applicable", false);
+			}
+			
+			String lFinancialYearWithDate = DateUtility.getFinancialYearFromDateWithDate(lOrder.getCreateOn());
+			Map<String, BigDecimal> lTdsAndTransactionChargeCumulation = lIRevenueService
+					.cumulativeTransactionAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYearWithDate);
+					
+			lPercentage.put("cumulative_tds_amount",
+					lTdsAndTransactionChargeCumulation.get("tds_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
+			lPercentage.put("cumulative_tc_amount",
+					lTdsAndTransactionChargeCumulation.get("tc_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
+		}else {
+			lPercentage = new JSONObject(lIRevenueService.getTaxPercentageAfterEinvoice(pContractNumber).optString("TRANSACTION_DETAILS"));
+		}
 	 
 		LoggerUtility.printDebugLog(LOGGER, "Leaving getTaxPercentage : lPercentage : %s", lPercentage.toString());
 
@@ -5974,7 +6278,9 @@ public class OrderServiceImpl implements IOrderService {
 							.atZone(ZoneId.systemDefault()).toLocalDate();
 					if ((lRequestDate.isEqual(lTdsCutOffData) || lRequestDate.isAfter(lTdsCutOffData))
 							&& !((lRequestDate.isEqual(lTanCutOffDate) || lRequestDate.isAfter(lTanCutOffDate))
-									&& (lTanNumber == null || lTanNumber.isEmpty()) && lIsTdsApplicable.equalsIgnoreCase("0") )) {
+									&& (lTanNumber == null || lTanNumber.isEmpty()) &&
+									(lIsTdsApplicable.equalsIgnoreCase("0") || (lIsTdsApplicable.equalsIgnoreCase("1") &&
+											(lTanNumber == null || lTanNumber.isEmpty())) ))) {
 						if (pOrder.getWfAction().equals("paymentSuccessful")) {
 							lIRevenueService.sellerTdsTransactionStatusHandler(lDBOrder.getSeller().getOrganizationId(),
 									pOrder.getNumber(), "Success", pOrder.getPaymentId(), lDBOrder.getPanNumber(),
@@ -5992,10 +6298,33 @@ public class OrderServiceImpl implements IOrderService {
 			} else if (!JSONUtility.isSuccessResponse(lResponse)) {
 				throw new SystemException("1224", "Error while updating order payment status");
 			}
-			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful"))){
+			
+			/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897
+			   Added && !pOrder.isNewEinvoice()  */
+			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")) && !pOrder.isEinvoiceGenerated()){
 				IRevenueService lIRevenueService =  new RevenueServiceImpl();
 				lIRevenueService.insertTransactionEinvoiceData(pOrder,lmDataAccessObject);
 			}
+			
+			/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+			if(pOrder.isEinvoiceGenerated()) {
+				String lQueryToUpdate = QueryHelper.getQueryByName("update_einvoice_reference_paymentid");
+				List<Object> updateQueryParams = new ArrayList<>();
+				updateQueryParams.add(pOrder.getPaymentId());
+				updateQueryParams.add(pOrder.getNumber());
+				
+				int lQueryStatus = lmDataAccessObject.executeUpdate(lQueryToUpdate, updateQueryParams);
+				if (lQueryStatus != 1)
+					throw new SystemException("1000", "Unable to update einvoice refernce paymentid");
+				if (JSONUtility.isSuccessResponse(lResponse)
+						&& pOrder.getWfAction().equals(WfActionConstants.paymentSuccessful)) {
+					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+					lOrderServiceHelper.updateOrderAdditionalDetails(pOrder, "isTransactionChargesPaid", true);
+					GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
+					generatePaymentReceipt.execute(pOrder);
+				}
+			}
+			/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 		} catch (Exception e) {
 			LOGGER.fatal("Error while updating order payment status", e);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -6016,7 +6345,28 @@ public class OrderServiceImpl implements IOrderService {
 			Order lOrder = this.getOrder(pContractNumber);
 			String lState = pAddress.optString("state", "");
 			boolean isTdsApplicable = StringUtils.isNotBlank(pTanNumber);
-			JSONObject lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState, isTdsApplicable);
+			
+			//GEMPRODSUP-11897-AutoEinvoice-revenue-policy starts
+			String lInvoiceNumber = null;
+			String lGemRecieptNumber = null;
+			JSONObject lTransactionChargeDetails = null;
+			if (lOrder.isEinvoiceGenerated()) {
+				String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<String> lQueryParam = new ArrayList<>();
+				lQueryParam.add(lOrder.getNumber());
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+				if (StringUtils.isNotEmpty(lDataList)) {
+					lTransactionChargeDetails = new JSONObject(lDataList.get(0).get("TRANSACTION_DETAILS").toString());
+					lInvoiceNumber = lDataList.get(0).get("INVOICE_NUMBER").toString();
+				}
+				String[] lInvoiceNumberArray = lInvoiceNumber.split("-");
+				lGemRecieptNumber = "GEMR-" + lInvoiceNumberArray[1] + "-" + lInvoiceNumberArray[2];
+			}else {
+				lTransactionChargeDetails = this.getTaxPercentage(pContractNumber, lState, isTdsApplicable);
+			}
+			//GEMPRODSUP-11897-AutoEinvoice-revenue-policy END
+			
 			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
 					lTransactionChargeDetails.get("net_payable_amount").toString());
 			Date dateRequest = new Date();
@@ -6081,19 +6431,20 @@ public class OrderServiceImpl implements IOrderService {
 			lPayload.put("billing_tel",pAddress.optString("mobileNo", ""));
 			lPayload.put("billing_email",pAddress.optString("emailId", ""));
 			lPayload.put("product_info", "GEM-TRANSACTION-CHARGES");
-			//CCAvenue
-//			lPayload.put("request_type","OF");
-//			lPayload.put("seller_name",lOrder.getSeller().getOrganizationName());
+			//CCAvenue Uncommented for UAT 
+			lPayload.put("request_type","OF");
+			lPayload.put("seller_name",lOrder.getSeller().getOrganizationName());
+			//commented for Prod
 //			lPayload.put("request_ip","-");			
 			lRequestData.put("payload",lPayload);
 	 		lTransactionManager.begin();
 
 			BigDecimal lTdsTransactionCharge;
 			if (lTransactionChargeDetails.has("net_transaction_details")) {
-				lTdsTransactionCharge = (BigDecimal) lTransactionChargeDetails.optJSONObject("net_transaction_details")
-						.get("TRANSACTION_CHARGE");
+				lTdsTransactionCharge = new BigDecimal (lTransactionChargeDetails.optJSONObject("net_transaction_details")
+						.get("TRANSACTION_CHARGE").toString());
 			} else {
-				lTdsTransactionCharge = (BigDecimal) lTransactionChargeDetails.get("TRANSACTION_CHARGE");
+				lTdsTransactionCharge = new BigDecimal (lTransactionChargeDetails.get("TRANSACTION_CHARGE").toString());
 			}
 
 			IRevenueService lIRevenueService = new RevenueServiceImpl();
@@ -6170,6 +6521,16 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderPaymentTransactionParamList.add(lSellerTdsLedgerMaster.getTdsAmount());
 			lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(dateRequest));
 			lOrderPaymentTransactionParamList.add(pTanNumber);
+			
+			//GEMPRODSUP-11897-AutoEinvoice-revenue-policy Start
+			 if (lOrder.isEinvoiceGenerated()) {
+				 lOrderPaymentTransactionParamList.add(lGemRecieptNumber);
+			 }else {
+				 lOrderPaymentTransactionParamList.add(WorkflowConstants.EMPTY_STRING);
+			 }
+			
+			// GEMPRODSUP-11897-AutoEinvoice-revenue-policy End
+
 
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction,
 					lOrderPaymentTransactionParamList);
@@ -6192,6 +6553,7 @@ public class OrderServiceImpl implements IOrderService {
 			lResponse.put("data", lRequestData);
 			lResponse.put("payment_gateway_url", lPaymentGatewayURL);
 			lTransactionManager.commit();
+			LOGGER.fatal("Before Finally block" );
 		} catch (SystemException e) {
 			LOGGER.fatal("Error while inititating payment for contract_number" + pContractNumber, e);
 			try {
@@ -6210,6 +6572,7 @@ public class OrderServiceImpl implements IOrderService {
 			}
 		} finally {
 			lTransactionManager.rollback();
+			LOGGER.fatal("Inside finally Rollback done" );
 		}
 		return lResponse;
 	}
@@ -6246,9 +6609,13 @@ public class OrderServiceImpl implements IOrderService {
 				String lPaymentGatewayName = "";
 				String lOrderId = "";
 				String lResponseAuthenticationToken = "";
-				String lGemReceiptNumber = "";
+				/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+				//String lGemReceiptNumber = "";
+				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 				if (lJsonResponseData.has("trans_date")) {
+					LoggerUtility.printDebugLog(LOGGER, "Inside trans_date");
 					try {
+						//lStrTransactionDate = "31/03/2024 10:58:53";
 						lStrTransactionDate = lJsonResponseData.getString("trans_date");
 						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 						lDateTransactionDate = lTransactionDateFormat.parse(lStrTransactionDate);
@@ -6297,32 +6664,68 @@ public class OrderServiceImpl implements IOrderService {
 				mailDetails.put("gem_reference_number", lBillNumber);
 				mailDetails.put("payment_date", lStrTransactionDate);
 				mailDetails.put("amount_in_inr", lAmountPaid);
+				
+				/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+			//	if (lPaymentStatus.equalsIgnoreCase("Success")) {
+			//		int lReceiptNumber = getOrderPaymentReceiptNumber();
+			//		Calendar now = Calendar.getInstance();
+			//		int year = now.get(Calendar.YEAR);
+			//		String yearInString = String.valueOf(year);
+			//		lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+			//	}
+				
 
+				
+				StringBuilder lStrInsertPaymentTransaction = new StringBuilder(
+										QueryHelper.getQueryByName("update_payment_details"));
+				Order lOrder = this.getOrder(lOrderId);
+				String lGemReceiptNumber = null;
+				LoggerUtility.printDebugLog(LOGGER, "Outside Success- %s", lPaymentStatus);
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-					int lReceiptNumber = getOrderPaymentReceiptNumber();
-					Calendar now = Calendar.getInstance();
-					int year = now.get(Calendar.YEAR);
-					String yearInString = String.valueOf(year);
-					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+					LoggerUtility.printDebugLog(LOGGER, "Inside Success- %s", lPaymentStatus);
+					if (lOrder.isEinvoiceGenerated()) {
+						LoggerUtility.printDebugLog(LOGGER, "Invoice isEinvoiceGenerated Already");
+						lStrInsertPaymentTransaction.append(" where payment_id = ?");
+					} else {
+						int lReceiptNumber = getOrderPaymentReceiptNumber();
+						Calendar now = Calendar.getInstance();
+						int year = now.get(Calendar.YEAR);
+						String yearInString = String.valueOf(year);
+						lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+						lStrInsertPaymentTransaction.append(" , invoice_number = ? where payment_id = ?");
+						LoggerUtility.printDebugLog(LOGGER, "Invoice not generate ");
+					}
+				} else {
+					if (lOrder.isEinvoiceGenerated()) {
+						LoggerUtility.printDebugLog(LOGGER, "else if payment not success isEinvoiceGenerated  -%s", lPaymentStatus);
+						lStrInsertPaymentTransaction.append(" where payment_id = ?");
+					} else {
+						lStrInsertPaymentTransaction.append(" , invoice_number = ? where payment_id = ?");
+						LoggerUtility.printDebugLog(LOGGER, "else if payment not success -%s", lPaymentStatus);
+					}
+					
 				}
-
-				String lStrInsertPaymentTransaction = "update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ? , invoice_number = ? where payment_id = ?";
+				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 				lOrderPaymentTransactionParamList.add(lBankReferenceId);
 				lOrderPaymentTransactionParamList.add(lPaymentGatewayName);
 				lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateTransactionDate));
 				lOrderPaymentTransactionParamList.add(lJsonResponseData.toString());
 				lOrderPaymentTransactionParamList.add(lPaymentStatus);
-				lOrderPaymentTransactionParamList.add(lGemReceiptNumber);
+				/* START changes for AutoEinvoice-revenue-policy - GEMPRODSUP-11897 */
+				if(!lOrder.isEinvoiceGenerated()){
+					lOrderPaymentTransactionParamList.add(lGemReceiptNumber);
+				}
+				/* END changes for AutoEinvoice-revenue-policy - GEMPRODSUP-11897 */
 				lOrderPaymentTransactionParamList.add(lBillNumber);
-
-				int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction,
+					
+				int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertPaymentTransaction.toString()  ,
 						lOrderPaymentTransactionParamList);
+				LoggerUtility.printDebugLog(LOGGER, "Query execute ");
 				if (lQueryStatus != 1)
 					throw new SystemException("1000", "Unable to update payment transaction");
 				IRevenueService lIRevenueService = new RevenueServiceImpl();
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-					Order lOrder = this.getOrder(lOrderId);
 					lOrder.setWfAction("paymentSuccessful");
 					lOrder.setPaymentId(lBillNumber);
 					lOrder.setPaymentTransactionCharge(new BigDecimal(lAmountPaid));
@@ -6350,7 +6753,6 @@ public class OrderServiceImpl implements IOrderService {
 						|| lPaymentStatus.equalsIgnoreCase("Cancelled") || lPaymentStatus.equalsIgnoreCase("Invalid")
 						|| lPaymentStatus.equalsIgnoreCase("Unsuccessful")
 						|| lPaymentStatus.equalsIgnoreCase("Fraud")) {
-					Order lOrder = this.getOrder(lOrderId);
 					lOrder.setWfAction("paymentFailed");
 					lOrder.setPaymentId(lBillNumber);
 					JSONObject lOrderPaymentResponse = this.updateOrderPaymentStatus(lOrder);
@@ -8132,6 +8534,7 @@ public class OrderServiceImpl implements IOrderService {
 		JSONObject response = new JSONObject();
 		JSONObject inputObj = null;
 		JSONArray filterObj = null;
+		
 		StringBuilder lQueryPaymentTransaction = new StringBuilder("select * from `order_payment_transaction` ");
 		StringBuilder lQueryCountPaymentTransaction = new StringBuilder("select * from `order_payment_transaction` ");
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -8184,18 +8587,18 @@ public class OrderServiceImpl implements IOrderService {
 				String lStrQueryPaymentData = "";
 
 				if (noOfRec.equalsIgnoreCase("-1")) {
-					lStrQueryPaymentData = "SELECT A.*, E.ACK_NO, E.ACK_DATE, E.IRN_NO, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,C.totalValue,D.`tds_amount`, D.`tds_certificate_document_path` from ( "
+					lStrQueryPaymentData = "SELECT A.*, E.ACK_NO, E.ACK_DATE, E.IRN_NO, E.INVOICE_NUMBER,E.CREATION_DATE, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,C.totalValue,D.`tds_amount`, D.`tds_certificate_document_path` from ( "
 							+ lQueryPaymentTransaction
 							+ ") A INNER JOIN seller B ON A.contract_number = B.contract_number INNER JOIN `order` C ON A.contract_number = C.contract_number "
 							+ "LEFT JOIN `ot_seller_tds_ledger_master` D ON A.payment_id =  D.`payment_id`"
-							+ "LEFT JOIN transaction_einvoice E ON A.payment_id = E.payment_id";
+							+ "LEFT JOIN transaction_einvoice E ON (A.payment_id = E.PAYMENT_ID OR A.payment_id = E.REFERNCE_PAYMENT_ID)";
 				} else {
-					lStrQueryPaymentData = "SELECT A.*,  E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  B.organization_id,  B.organization_name,  B.seller_GSTIN,  B.seller_state,  C.totalValue,  D.tds_amount,  D.tds_certificate_document_path "
+					lStrQueryPaymentData = "SELECT A.*,  E.ACK_NO,  E.ACK_DATE,  E.IRN_NO, E.INVOICE_NUMBER,E.CREATION_DATE,  B.organization_id,  B.organization_name,  B.seller_GSTIN,  B.seller_state,  C.totalValue,  D.tds_amount,  D.tds_certificate_document_path "
 							+ "from ( " +lQueryPaymentTransaction + " limit " + start + "," + noOfRec +") A "
 							+ "INNER JOIN seller B ON A.contract_number = B.contract_number "
 							+ "INNER JOIN `order` C ON A.contract_number = C.contract_number "
 							+ "LEFT JOIN ot_seller_tds_ledger_master D ON A.payment_id = D.payment_id "
-							+ "LEFT JOIN transaction_einvoice E ON A.payment_id = E.payment_id";
+							+ "LEFT JOIN transaction_einvoice E ON (A.payment_id = E.PAYMENT_ID OR A.payment_id = E.REFERNCE_PAYMENT_ID )";
 				}
 				List lParamList = new ArrayList();
 				List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lStrQueryPaymentData,
@@ -8203,6 +8606,8 @@ public class OrderServiceImpl implements IOrderService {
 				JSONArray lOrderData = new JSONArray();
 				if (StringUtils.isNotEmpty(listResult)) {
 					listResult.forEach(item -> {
+						String lTransactionCharges = null;
+						
 						String lContractNumber = (String) item.get("CONTRACT_NUMBER");
 						String lOrganizationId = (String) item.get("organization_id");
 						String lOrganizationName = (String) item.get("organization_name");
@@ -8225,8 +8630,14 @@ public class OrderServiceImpl implements IOrderService {
 						String lInvoiceNumber = (String) item.get("invoice_number");
 						String lInvoiceReferenceNumber = (String) item.get("IRN_NO");
 						String lAckNo = (String) item.get("ACK_NO");
-						Date lAckDate = (Date) item.get("ACK_DATE");						
+						Date lAckDate = (Date) item.get("ACK_DATE");
+						String tan = (String)item.get("tan_number");
+						String EInvoiceNumber = (String) item.get("INVOICE_NUMBER");
+						Date lDateEinvoice = (Date) item.get("CREATION_DATE");
+						String lEinvoiceDate = StringUtils.getDateAsString(lDateEinvoice);
 						String lTdsAmount = "";
+						String lParcentageCharges=(String)item.get("PERCENTAGE_CHARGE");
+						
 						if (item.get("tds_amount") != null)
 							lTdsAmount = (String) item.get("tds_amount");
 						JSONObject lData = new JSONObject();
@@ -8253,7 +8664,17 @@ public class OrderServiceImpl implements IOrderService {
 							lData.put("ACK_DATE", lAckDate);					
 							lData.put("Invoice_url", ConfigReader.getProperty("FulfilmentBaseURL")
 									+ "fds?contractNumber=" + lContractNumber);
+							if(!EInvoiceNumber.isEmpty()) {
+								lData.put("EInvoice_url", ConfigReader.getProperty("FulfilmentBaseURL")
+										+ "fds?einvoice_contract_number=" + lContractNumber);
+							}else {
+								lData.put("EInvoice_url","");
+							}
+							lData.put("EInvoice_number", EInvoiceNumber);
+							lData.put("EInvoiceDate", lEinvoiceDate);
 							lData.put("contract_total_value", lContractAmount);
+							lData.put("ParcentageCharges", lParcentageCharges);
+							lData.put("tanNo", tan);
 							if (item.get("tds_amount") != null)
 								lData.put("tds_amount", lTdsAmount);
 							if (item.get("tds_certificate_document_path") != null)
@@ -8317,6 +8738,8 @@ public class OrderServiceImpl implements IOrderService {
 	}
 
 	public JSONObject cancelOrderPayment(String pContractNumber, boolean pIsAutoCancelInitiated) {
+		LoggerUtility.printDebugLog(LOGGER, "starting cancelOrderPayment:: ");
+		LoggerUtility.printDebugLog(LOGGER, "pIsAutoCancelInitiated:: %s", pIsAutoCancelInitiated);
 		JSONObject lResponse = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
 		try {
@@ -8336,6 +8759,8 @@ public class OrderServiceImpl implements IOrderService {
 				JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
 				String lStrOrderCancelStatus = lJsonPaymentResponse.getString("order_cancel_status");
 				String lStrOrderCancelRemarks = lJsonPaymentResponse.getString("order_cancel_remarks");
+				LoggerUtility.printDebugLog(LOGGER, "lStrOrderCancelStatus %s", lStrOrderCancelStatus);
+				LoggerUtility.printDebugLog(LOGGER, "lStrOrderCancelStatus %s", lStrOrderCancelRemarks);
 				if (lStrOrderCancelStatus.equalsIgnoreCase("Successfully Cancelled")) {
 					lOrder.setWfAction("paymentFailed");
 					LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
@@ -8428,6 +8853,7 @@ public class OrderServiceImpl implements IOrderService {
 							}
 							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lStrOrderCancelRemarks);
+							
 						} else {
 							throw new SystemException("100", "Unable to cancel the order");
 						}
@@ -8457,6 +8883,8 @@ public class OrderServiceImpl implements IOrderService {
 		} finally {
 			lTransactionManager.rollback();
 		}
+		LoggerUtility.printDebugLog(LOGGER, "cancelOrderPayment response %s", lResponse);
+
 		return lResponse;
 	}
 
@@ -8933,6 +9361,10 @@ public class OrderServiceImpl implements IOrderService {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in UpdateAndRouteOrder : pOrder : %s", pOrder);
 		long start = System.currentTimeMillis();
 		LOGGER.fatal("UpdateAndRouteOrder started for order " + pOrder.getContract().getNumber());
+		
+		if(pOrder.getFreightIntesive()=="Y") {
+			LOGGER.debug("Entering in updateAndRouteOrder freight " + pOrder.getContract().getNumber());
+		}
 		JSONObject response = new JSONObject();
 		TransactionManager lTransactionManager = new TransactionManager();
 		lTransactionManager.begin();
@@ -9264,11 +9696,22 @@ public class OrderServiceImpl implements IOrderService {
 								if (lUpdateOrderItem == 0)
 									throw new SystemException("924", "");
 								else {
+									
+									//start changes GeMPRODSUP-831 GST capture
+									String lQueryToUpdate = QueryHelper.getQueryByName("updateGSTFlag");
+									List<Object> updateQueryParams = new ArrayList<>();
+									updateQueryParams.add("True");
+									updateQueryParams.add(pContractNumber);
+									
+									int lQueryStatus = lmDataAccessObject.executeUpdate(lQueryToUpdate, updateQueryParams);
+									//end changes GeMPRODSUP-831 GST capture
+									
 									LOGGER.debug("GST value updated successfully",lUpdateOrderItem);
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								}							
 							}
 							else {
+								
 								LOGGER.debug("Enter correct GST value");
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Enter correct GST value");
 							}					
@@ -9311,4 +9754,245 @@ public class OrderServiceImpl implements IOrderService {
 		}
 		
 		//GEMPRODSUP-831 ends
+		
+		/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+		@Override
+		public String getOrderPaymentReceiptNumberforAutoEinvoice() throws Exception {
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Entering in getOrderPaymentReceiptNumberforAutoEinvoice");
+
+			String lSelectReceiptNumberForUpdateQuery = "select `value` from configproperties where `key` = ? FOR UPDATE";// QueryHelper.getQueryByName("select_receipt_number_forupdate");
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List lInputParamList = new ArrayList();
+			lInputParamList.add("GEM_PAYMENT_EINVOICE_NUMBER");
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lSelectReceiptNumberForUpdateQuery,
+					lInputParamList);
+			String formatUpdatedlReceiptNumber ="";
+			if (StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null && lDataList.get(0).get("value") != null) {
+				int lReceiptNumber = Integer.parseInt(lDataList.get(0).get("value").toString());
+				if (LOGGER.isDebugEnabled())
+					LOGGER.debug("lReceiptNumber : " + lReceiptNumber);
+				String lUpdateReceiptNumberQuery = "update configproperties set `value` = ? where `key` = ? limit 1";
+				List lInputParamReceiptNumbeList = new ArrayList();
+				int updatedlReceiptNumber =lReceiptNumber+ 1;
+				formatUpdatedlReceiptNumber = String.format("%06d",updatedlReceiptNumber);
+				lInputParamReceiptNumbeList.add("" + formatUpdatedlReceiptNumber);
+				lInputParamReceiptNumbeList.add("GEM_PAYMENT_EINVOICE_NUMBER");
+				LMDataAccessObject lAccessObject = new LMDataAccessObject();
+				int lResult = lAccessObject.executeUpdate(lUpdateReceiptNumberQuery, lInputParamReceiptNumbeList);
+				if (lResult != 1)
+					throw new SystemException("925", "");
+			}
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Leaving getOrderPaymentReceiptNumberforAutoEinvoice : lReceiptNumber : " + formatUpdatedlReceiptNumber);
+
+			return formatUpdatedlReceiptNumber;
+		}
+		/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+		
+		/* START changes for Cancel Button Functionality-GEMFMT-2818 */
+
+		public JSONObject cancelOrderPaymentByUser(String pContractNumber) {
+
+			JSONObject lResponse = new JSONObject();
+			TransactionManager lTransactionManager = new TransactionManager();
+			try {
+				LoggerUtility.printDebugLog(LOGGER, "Starting Cancellation for payment transaction %s", pContractNumber);
+				StringBuilder lQuery = new StringBuilder();
+				Order lOrder = null;
+				lQuery.append(
+						"select PAYMENT_ID,CONTRACT_NUMBER,REQUEST_DATE,TRANSACTION_DATE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE CONTRACT_NUMBER = ? ");
+				List<String> lQueryParam = new ArrayList<>();
+				if (pContractNumber != null) {
+					lOrder = getOrder(pContractNumber);
+					lQueryParam.add(pContractNumber);
+				}
+				Connection lConnection = null;
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				lConnection = ServiceUtil.getInstance().getConnection();
+				lmDataAccessObject.setConnection(lConnection);
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery.toString(), lQueryParam);
+				int lsize = lDataList.size();
+				String lTransactionStatus = null;
+				LocalDateTime lRequestDate2 = null;
+				if (StringUtils.isNotEmpty(lDataList)) {
+					if (lDataList.get(lsize - 1).get("TRANSACTION_STATUS") != null) {
+						lTransactionStatus = lDataList.get(lsize - 1).get("TRANSACTION_STATUS").toString();
+						lRequestDate2 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+								.parse(lDataList.get(0).get("REQUEST_DATE").toString()).toInstant()
+								.atZone(ZoneId.systemDefault()).toLocalDateTime();
+					}
+
+				} else {
+					throw new SystemException("1224",
+							"Unable to find transaction status record for payment id " + lOrder.getPaymentId());
+				}
+				if (lOrder != null) {
+					String lPaymentId = lOrder.getPaymentId();
+					String cancelcutofftime = ConfigReader.getProperty("CANCEL_CUTOFF_TIME");
+					long cancelcutoff = Long.parseLong(cancelcutofftime);
+					if (lRequestDate2.isBefore(LocalDateTime.now().minusMinutes(cancelcutoff))) {
+
+						if (lTransactionStatus.equalsIgnoreCase("InProgress") || lTransactionStatus.equalsIgnoreCase("Pending")) {
+							JSONObject lPayloadData = getPaymentTransaction(lPaymentId);
+							String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
+							LoggerUtility.printDebugLog(LOGGER, "Payment Status request %s", lPayloadData);
+
+							String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lPayloadData.toString(),
+									WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
+							LoggerUtility.printDebugLog(LOGGER, "Payment Status response2 %s", lPaymentResponse);
+
+							JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
+							String lStrOrderCancelStatus = lJsonPaymentResponse.getString("order_cancel_status");
+							String lStrOrderCancelRemarks = lJsonPaymentResponse.getString("order_cancel_remarks");
+							if (lStrOrderCancelStatus.equalsIgnoreCase("Successfully Cancelled")) {
+								lOrder.setWfAction("paymentFailed");
+								LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+								String lStrQueryUpdateSuccessTransaction = "update order_payment_transaction set VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ?  where PAYMENT_ID = ?";
+								List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
+								lOrderPaymentTransactionParamList.add(lPayloadData.toString()); // pRequest.toString()
+								// lOrderPaymentTransactionParamList.add(lPaymentResponse); //
+								// pResponse.toString()
+								lOrderPaymentTransactionParamList.add(" ");
+								lOrderPaymentTransactionParamList.add("Cancelled");
+								lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
+								lOrderPaymentTransactionParamList.add(lPaymentId);
+								int lResult = lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction,
+										lOrderPaymentTransactionParamList);
+								if (lResult == 1) {
+									JSONObject lJsonResponse = updateAndRoute(lOrder);
+									if (lJsonResponse.has(WorkflowConstants.RESPONSE_CODE) && lJsonResponse
+											.get(WorkflowConstants.RESPONSE_CODE).equals(WorkflowConstants.SUCCESS)) {
+										if (lOrder.getWfAction().equals("paymentFailed")) {
+											IRevenueService lIRevenueService = new RevenueServiceImpl();
+											if (lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
+												boolean isSellerPaidAmc = lIRevenueService
+														.isSellerPaidAmc(lOrder.getSeller().getPanNumber(), DateUtility
+																.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()));
+												if (!isSellerPaidAmc
+														&& StringUtils
+																.isNotBlank(lPayloadData.getString("is_amc_applicable"))
+														&& lPayloadData.getString("is_amc_applicable")
+																.equalsIgnoreCase("Y")) {
+													SellerAmcDetails lSellerAmcDetails = new SellerAmcDetails();
+													lSellerAmcDetails.setOrgId(lOrder.getSeller().getOrganizationId());
+													lSellerAmcDetails.setPanNumber(lOrder.getSeller().getPanNumber());
+													lSellerAmcDetails.setPaymentId(lPaymentId);
+													lSellerAmcDetails.setTransactionStatus("Failure");
+													lSellerAmcDetails.setIsActive("N");
+													try {
+														BigDecimal lAmcLimit = new BigDecimal(
+																ConfigReader.getProperty("AMC_LIMIT"));
+														BigDecimal lRemainingInCurrentFy = lAmcLimit
+																.subtract(new BigDecimal(lIRevenueService
+																		.getOrderTotalForCurrentFinancialYear(
+																				lOrder.getSeller().getPanNumber(),
+																				DateUtility
+																						.getFinancialYearFromDateWithoutDate(
+																								lOrder.getCreateOn()))));
+														// Rollback the orders from WFSP/WFEC to WFSC/OA
+														List<String> lSelectQueryParam = new ArrayList<>();
+														lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
+														lSelectQueryParam
+																.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
+														lSelectQueryParam.add(lOrder.getSeller().getPanNumber());
+														lSelectQueryParam.add("Y");
+														lSelectQueryParam.add(lRemainingInCurrentFy.toString());
+														IOrderServiceHelper orderServiceHelper = new OrderServiceHelperImpl();
+														orderServiceHelper.rollBackOrders(lSelectQueryParam, false,
+																DateUtility.getFinancialYearFromDateWithDate(
+																		lOrder.getCreateOn()));
+
+													} catch (Exception ex) {
+														throw new SystemException("1221", ex);
+													}
+													lIRevenueService.updateSellerAmcDetails(lSellerAmcDetails);
+												}
+											}
+											String lQuery2 = "select REQUEST_DATE, is_tds_applicable, tan_number from order_payment_transaction where payment_id = ?";
+											List<String> lQueryParam2 = new ArrayList<>();
+											lQueryParam2.add(lPaymentId);
+											List<HashMap<String, Object>> lDataList2 = lMDataAccessObject
+													.fetchValues(lQuery2, lQueryParam2);
+											if (StringUtils.isNotEmpty(lDataList2)) {
+												LocalDate lRequestDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+														.parse(lDataList2.get(0).get("REQUEST_DATE").toString()).toInstant()
+														.atZone(ZoneId.systemDefault()).toLocalDate();
+												LocalDate lTdsCutOffData = StringUtils
+														.getDateFromString(ConfigReader.getProperty("TDS_CUT_OFF_DATE"))
+														.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+												String lIsTdsApplicable = lDataList2.get(0).get("is_tds_applicable")
+														.toString();
+												String lTanNumber = lDataList2.get(0).get("tan_number") == null ? ""
+														: lDataList2.get(0).get("tan_number").toString();
+												LocalDate lTanCutOffDate = StringUtils
+														.getDateFromString(ConfigReader.getProperty("TAN_CUTOFF_DATE"))
+														.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+												if ((lRequestDate.isEqual(lTdsCutOffData)
+														|| lRequestDate.isAfter(lTdsCutOffData))
+														&& !((lRequestDate.isEqual(lTanCutOffDate)
+																|| lRequestDate.isAfter(lTanCutOffDate))
+																&& (lTanNumber == null || lTanNumber.isEmpty())
+																&& lIsTdsApplicable.equalsIgnoreCase("0"))) {
+													lIRevenueService.sellerTdsTransactionStatusHandler(
+															lOrder.getSeller().getOrganizationId(), lOrder.getNumber(),
+															"Failure", lPaymentId, lOrder.getPanNumber(),
+															DateUtility.getFinancialYearFromDateWithoutDate(
+																	lOrder.getCreateOn()));
+												}
+											} else {
+												throw new SystemException("1224",
+														"Unable to find record for payment id " + lOrder.getPaymentId());
+											}
+										}
+										lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+									} else {
+										throw new SystemException("100", "Unable to cancel the order");
+									}
+								}
+							} 
+							else if (lStrOrderCancelStatus.equalsIgnoreCase("Cancel Failed") && lStrOrderCancelRemarks.equalsIgnoreCase("Params are not matching with system.")) {
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"It seems like your transaction status is Success/Failure, Please click on Check Latest Status Button to check latest status");
+								
+							}
+							
+							else if (lStrOrderCancelStatus.equalsIgnoreCase("Cancel Failed")) {
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							}
+						} else {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Please retry after 15 mins");
+						}
+					} else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+								"Please wait for "+ cancelcutofftime + " minutes after transaction request to cancel transaction");
+					}
+				}
+				lTransactionManager.commit();
+
+			} catch (SystemException e) {
+				LOGGER.fatal("Error while cancelling payment for contract_number" + pContractNumber, e);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+				} catch (JSONException e1) {
+
+				}
+			} catch (Exception e) {
+				LOGGER.fatal("Error while cancelling payment for contract_number" + pContractNumber, e);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+				} catch (JSONException e1) {
+
+				}
+			} finally {
+				lTransactionManager.rollback();
+			}
+			return lResponse;
+		}
+
+		/* END changes for Cancel Button Functionality-GEMFMT-2818 */
 }

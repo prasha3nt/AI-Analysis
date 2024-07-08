@@ -117,6 +117,28 @@ public class Order extends WFEntity {
 	@SerializedName("delivery_instructions")
 	private String deliveryInstructions;
 	private Date cancellationAcceptanceDate;
+	
+	//GEMPRODSUP-11897 
+	private boolean isNewEinvoice = false;
+	private boolean isEinvoiceGenerated = false;
+	private String ContractCreatedForAmcEinvoice;
+	private boolean isTransactionChargesPaid = false;
+	
+	// start changes GeMPRODSUP-831 GST capture
+		private String isGSTAMTEntered = "False";
+
+		public String isGSTAMTEntered() {
+			return isGSTAMTEntered;
+		}
+
+		public void setGSTAMTEntered(String isGSTAMTEntered) {
+			this.isGSTAMTEntered = isGSTAMTEntered;
+		}
+
+	// end changes GeMPRODSUP-831 GST capture
+	
+
+	
 	public int getDdoId() {
 		return ddoId;
 	}
@@ -846,7 +868,7 @@ public class Order extends WFEntity {
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
 				+ isStatusUpdateTransaction + ", buyerFlag=" + buyerFlag + ", reason=" + reason + ", freightIntesive="
 				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" 
-				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isPartialOrderEligible=" + isPartialOrderEligible + "]";
+				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isTransactionChargesPaid=" + isTransactionChargesPaid + "]";
 	}
 
 }

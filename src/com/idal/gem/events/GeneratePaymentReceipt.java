@@ -11,6 +11,10 @@ package com.idal.gem.events;
 import java.io.File;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -23,17 +27,22 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 
+import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
+import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IWorkflowEvent;
+import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.FileUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.QRCodeUtility;
+import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
+import com.idal.gem.tools.QueryHelper;
 import com.polaris.tools.LMDataAccessObject;
 
 /**
@@ -54,10 +63,27 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 			String wfAction = lOrder.getWfAction();
 			if (wfAction != null && wfAction.equalsIgnoreCase("paymentSuccessful")) {
 				String lPaymentId = lOrder.getPaymentId();
-				String lPercentageQuery = "select a.*,b.tds_amount,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE` from "
+				IOrderService orderservie = new OrderServiceImpl();
+				Order pOrder = orderservie.getOrder(lOrder.getContract().getNumber());				
+				
+				//GEMPRODSUP-16978 Start
+				String lNewPaymentId = "";
+				//GEMPRODSUP-16978 End
+
+				String lPercentageQuery = null;
+				// START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
+				if (!lOrder.isEinvoiceGenerated()) {
+					lPercentageQuery = "select a.*,b.tds_amount,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE` from "
 						+ "(select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,"
 						+ "INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,payment_id, tan_number FROM ORDER_PAYMENT_TRANSACTION where payment_id= ? )"
 						+ " a left join ot_seller_tds_ledger_master b on b.payment_id = a.payment_id LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id ";
+				} else {
+					lPercentageQuery = "select a.*,b.tds_amount,c.`INVOICE_NUMBER` as EINVOICE_NUMBER, c.CREATION_DATE from "
+							+ "(select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,"
+							+ "INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,payment_id, tan_number, PAYMENT_GATEWAY_NAME, BANK_TRANSACTION_ID FROM ORDER_PAYMENT_TRANSACTION where payment_id= ? )"
+							+ " a left join ot_seller_tds_ledger_master b on b.payment_id = a.payment_id LEFT JOIN `transaction_einvoice` c ON c.REFERNCE_PAYMENT_ID = a.payment_id ";
+				}
+				// END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 				LMDataAccessObject lAccessObject = new LMDataAccessObject();
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(lPaymentId);
@@ -69,60 +95,122 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String lIsAmcApplicable = lResultRow.get("is_amc_applicable").toString().equalsIgnoreCase("Y") ? "Y" : "N";
 				String lStrTcDetails = lResultRow.get("tc_details").toString();
 				String lTransactionDate = lResultRow.get("TRANSACTION_DATE").toString();
-				String lGemReceiptNumber = lResultRow.get("INVOICE_NUMBER").toString();
+				String lNewEInvoiceDate = "";
+				LocalDateTime invoiceDate = LocalDateTime.parse(LocalDateTime.now().toString());
+				DateTimeFormatter IFormateDate = DateTimeFormatter.ofPattern("dd-MMM-yyyy"); 
+				lNewEInvoiceDate = invoiceDate.format(IFormateDate).toString();
+				LoggerUtility.printDebugLog(LOGGER, "Invoice Date :: lAckDate :: %s", lNewEInvoiceDate);
+				
+				//GEMPRODSUP-16978 Start
+				String lGemReceiptNumber = "";
+//				String lGemReceiptNumber = lResultRow.get("INVOICE_NUMBER").toString();
+				
+				//GEMPRODSUP-16978 End
+
 				String lStrSellerAddress = lResultRow.get("SELLER_ADDRESS").toString();
 				String lIsTdsApplicable = lResultRow.get("is_tds_applicable") != null
 						? lResultRow.get("is_tds_applicable").toString().equalsIgnoreCase("1") ? "Y": "N"
 						: "N";
-				BigDecimal lTdsAmount = lIsTdsApplicable.equalsIgnoreCase("Y") ? new BigDecimal(lResultRow.get("tds_amount").toString()) : null;
+				//GEMPRODSUP-17014 tan null check start
+				//BigDecimal lTdsAmount = lIsTdsApplicable.equalsIgnoreCase("Y") ? new BigDecimal(lResultRow.get("tds_amount").toString()) : null;
+				/*
+				BigDecimal lTdsAmount = (lIsTdsApplicable.equalsIgnoreCase("Y") && lResultRow.get("tan_number") != null) ? 
+						lResultRow.get("tds_amount") != null ?  new BigDecimal(lResultRow.get("tds_amount").toString()) : null : null;
+				*/
+				BigDecimal lTdsAmount = (lResultRow.get("tan_number") != null && lIsTdsApplicable.equalsIgnoreCase("Y")) ?
+						(lResultRow.get("tds_amount") !=null ?
+								new BigDecimal(lResultRow.get("tds_amount").toString()): new BigDecimal("-1")): new BigDecimal("-1");
 				String lTanNumber = lResultRow.get("tan_number") != null ? lResultRow.get("tan_number").toString() : "";
+				//GEMPRODSUP-17014 tan null check end
 				//transaction e-invoice changes
 				 String lIrnNumber = "";
 				 String lAckNumber = "";
 				 String lAckDate = "";
 				 String lQrCode = "";
 				 String lIsEinvoiceApplicable = "N";
-					JSONObject invoiceTemplateJson = new JSONObject();
-				 if(lResultRow.get("IRN_NO") !=null) {
-				  lIrnNumber = lResultRow.get("IRN_NO").toString();
-				  lIsEinvoiceApplicable = "Y";
-				 }
-				 if(lResultRow.get("ACK_NO") !=null)
-					 lAckNumber = lResultRow.get("ACK_NO").toString();
-				 if(lResultRow.get("ACK_DATE") !=null)
-					 lAckDate = lResultRow.get("ACK_DATE").toString();
-				 if(lResultRow.get("SIGNED_QR_CODE") !=null) {
-					 lQrCode = lResultRow.get("SIGNED_QR_CODE").toString();
-					 String lQRCodeFilePathString = null;
-						StringBuilder lQRCodeText = new StringBuilder();
-						lQRCodeText.append(lQrCode);
-						String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
-						String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
-						int lYear = Calendar.getInstance().get(Calendar.YEAR);
-						String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
-						String lQRCodeFileName = lPaymentId;
-						String lQRCodeFileType = "png";
-						StringBuilder lQRCodeFilePath = new StringBuilder();
-						lQRCodeFilePath.append(lQRCodeFileStoragePath);
-						lQRCodeFilePath.append(lYear);
-						lQRCodeFilePath.append(File.separator);
-						lQRCodeFilePath.append("einvoice");
-						lQRCodeFilePath.append(File.separator);						
-						lQRCodeFilePath.append(lQRCodeFileName);
-						lQRCodeFilePath.append(File.separator);
-						File lQRCodeDirPath = new File(lQRCodeFilePath.toString());
-						if (!lQRCodeDirPath.exists())
-							lQRCodeDirPath.mkdirs();
-						lQRCodeFilePath.append(lQRCodeFileName);
-						lQRCodeFilePath.append(".");
-						lQRCodeFilePath.append(lQRCodeFileType);
-						lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
-						File lQRCodeFile = new File(lQRCodeFilePath.toString());
-						QRCodeUtility.createQRImage(lQRCodeFile, lQRCodeText.toString(),250, lQRCodeFileType);
-					// QRCode end
-					// add QRCode in invoiceTemplate JSON
-						invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
-				 }
+				 String lInvoiceTemplatePath = "";
+				 JSONObject invoiceTemplateJson = new JSONObject();
+				// START changes for invoice_backend GEMPRODSUP-16978 Start
+					
+				String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
+				LMDataAccessObject lAccessObject2 = new LMDataAccessObject();
+				List<String> lQueryParamBackend = new ArrayList<>();
+				lQueryParamBackend.add(lOrder.getContract().getNumber());
+				List<HashMap<String, Object>> lBackendDataResult = lAccessObject2.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
+				
+				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
+					lNewPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
+				} else {
+					lGemReceiptNumber = lResultRow.get("INVOICE_NUMBER").toString();
+					lNewPaymentId = lOrder.getPaymentId();
+				}
+				// END changes for invoice_backend GEMPRODSUP-16978 End-->
+				 
+				
+				// START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
+				if (!lOrder.isEinvoiceGenerated()) {
+					 if(lResultRow.get("IRN_NO") != null) {
+					  lIrnNumber = lResultRow.get("IRN_NO").toString();
+					  lIsEinvoiceApplicable = "Y";
+					 }
+				 
+					 if(lResultRow.get("ACK_NO") != null)
+						 lAckNumber = lResultRow.get("ACK_NO").toString();
+					 if(lResultRow.get("ACK_DATE") != null) {
+						 lAckDate = lResultRow.get(LiteralConstants.ACK_DATE).toString();
+					 } 
+					 if(lResultRow.get("SIGNED_QR_CODE") != null) {
+						 lQrCode = lResultRow.get("SIGNED_QR_CODE").toString();
+						 String lQRCodeFilePathString = null;
+							StringBuilder lQRCodeText = new StringBuilder();
+							lQRCodeText.append(lQrCode);
+							String lPdfstorepath = ConfigReader.getProperty("NAS_QR_CODE_STORAGE_PATH");
+							String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+							int lYear = Calendar.getInstance().get(Calendar.YEAR);
+							String lQRCodeFileStoragePath = basePath+lYear+lPdfstorepath;
+							String lQRCodeFileName = lNewPaymentId;
+							String lQRCodeFileType = "png";
+							StringBuilder lQRCodeFilePath = new StringBuilder();
+							lQRCodeFilePath.append(lQRCodeFileStoragePath);
+							lQRCodeFilePath.append(lYear);
+							lQRCodeFilePath.append(File.separator);
+							lQRCodeFilePath.append("einvoice");
+							lQRCodeFilePath.append(File.separator);						
+							lQRCodeFilePath.append(lQRCodeFileName);
+							lQRCodeFilePath.append(File.separator);
+							File lQRCodeDirPath = new File(lQRCodeFilePath.toString());
+							if (!lQRCodeDirPath.exists())
+								lQRCodeDirPath.mkdirs();
+							lQRCodeFilePath.append(lQRCodeFileName);
+							lQRCodeFilePath.append(".");
+							lQRCodeFilePath.append(lQRCodeFileType);
+							lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
+							File lQRCodeFile = new File(lQRCodeFilePath.toString());
+							QRCodeUtility.createQRImage(lQRCodeFile, lQRCodeText.toString(),250, lQRCodeFileType);
+						// QRCode end
+						// add QRCode in invoiceTemplate JSON
+							invoiceTemplateJson.put("qrCodePath", lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
+					 }
+				}else {
+					invoiceTemplateJson.put("mode_of_payment",
+							lResultRow.get("PAYMENT_GATEWAY_NAME") != null
+									? lResultRow.get("PAYMENT_GATEWAY_NAME").toString()
+									: "");
+					invoiceTemplateJson.put("bank_transaction_id",
+							lResultRow.get("BANK_TRANSACTION_ID") != null
+									? lResultRow.get("BANK_TRANSACTION_ID").toString()
+									: "");
+					invoiceTemplateJson.put("einvoice_number", lResultRow.get("EINVOICE_NUMBER").toString());
+					SimpleDateFormat lParser = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
+					Date lCreationDate = lParser.parse(lResultRow.get("CREATION_DATE").toString());
+					SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
+					String lEinvoiceFormattedDate = lFormatter.format(lCreationDate);
+					
+					invoiceTemplateJson.put("einvoice_date", lEinvoiceFormattedDate);
+					//lTransactionDate = "2024-03-31 00:00:00";
+				}
+				// END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 				 
 				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
 				Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
@@ -131,7 +219,30 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				String year = String.valueOf(calendar.get(Calendar.YEAR));
 				String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
 				String day = String.valueOf(calendar.get(Calendar.DATE));
-				String lInvoiceTemplatePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_TEMPLATE_PATH");
+				
+				LocalDate lOrderCreatedOn = null;
+				if(null != lOrder.getCreateOn()) {
+					lOrderCreatedOn = lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+				}
+				LocalDate lEInvoiceCutOffDate = StringUtils
+						.getDateFromString(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE")).toInstant()
+						.atZone(ZoneId.systemDefault()).toLocalDate();
+				LocalDate lEInvoiceCutOfLivefDate = StringUtils.getDateFromString(ConfigReader.getProperty("EINVOICE_CUT_OFF_LIVE_DATE"))
+						.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+				
+				if (pOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION)) {
+					if(lOrderCreatedOn.isBefore(lEInvoiceCutOffDate) 
+							|| ( lOrderCreatedOn.isAfter(lEInvoiceCutOffDate) 
+									&& lOrderCreatedOn.isBefore(lEInvoiceCutOfLivefDate) ) ) {	
+						lInvoiceTemplatePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_TEMPLATE_PATH");
+					} else {
+						lInvoiceTemplatePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_TEMPLATE_PATH_NORMAL_SELLER");
+					}
+				} else {
+						lInvoiceTemplatePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_TEMPLATE_PATH_NORMAL_SELLER");
+				}
+					
+				
 				String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 				String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
 				String lInvoiceStoragePath = basePath+year+lPdfstorepath;				
@@ -167,6 +278,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 					lIGST = new BigDecimal(lResultRow.get("IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lCESS = new BigDecimal(lResultRow.get("CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					lTotalTransactionCharge = lNetTransactionCharge;
+					lGrandTotal = lTotalTransactionCharge;
 				} else if (lIsNewPaymentStructure.equalsIgnoreCase("Y")) {
 					if (lIsTcApplicable.equalsIgnoreCase("Y")) {
 						JSONObject lOrderTcDetailsJson = lTcDetailsJson.getJSONObject("order_transaction_details");
@@ -271,7 +383,11 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("challanNumber", "");
 				invoiceTemplateJson.put("oemSubscriptionDetailsId", "");
 				invoiceTemplateJson.put("orderTotalValue", lOrder.getTotal().getValue());
-				invoiceTemplateJson.put("invoiceDate", lTransactionDate);
+				if(lOrder.isEinvoiceGenerated()) {
+					invoiceTemplateJson.put("invoiceDate", lNewEInvoiceDate);
+				} else {
+					invoiceTemplateJson.put("invoiceDate", lTransactionDate);
+				}
 				invoiceTemplateJson.put("billingAddress", billingAddress);
 				invoiceTemplateJson.put("amountWithoutTax", lTransactionCharge);
 				invoiceTemplateJson.put("percentageCharge", lPercentageCharge);
@@ -293,13 +409,16 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 				invoiceTemplateJson.put("grandTotal", lGrandTotal);
 				invoiceTemplateJson.put("is_oem_invoice", Boolean.FALSE.toString());
 				invoiceTemplateJson.put("tan_number", lTanNumber);
+				// START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
+				invoiceTemplateJson.put("isNewEinvoice", String.valueOf(lOrder.isEinvoiceGenerated()));
+				// END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
 				LoggerUtility.printDebugLog(LOGGER, "invoiceTemplateJson : %s", invoiceTemplateJson);
 				Map<String, Object> rootMap = new HashMap<>();
 				rootMap.put("invoiceTemplate", invoiceTemplateJson);
 
 				String lTemplateContent = FileUtility.applyTemplate(lInvoiceTemplatePath, "PAYMENT_CHARGES_INVOICE",
 						rootMap);
-				FileUtility.generatePDF(lTemplateContent, lInvoiceStoragePath, lPaymentId + ".pdf");
+				FileUtility.generatePDF(lTemplateContent, lInvoiceStoragePath, lNewPaymentId + ".pdf");
 			}
 		} catch (Exception e) {
 			throw new SystemException("923", e);

@@ -10,8 +10,8 @@
 		payAuthorityId,paymentFlag,acceptanceDate,expireDate,extensionDate,rejectedDate,rejectedReason,wfStage,wfStatus,wfAction,stageCaption,
 		statusCaption,project,createOn,lastUpdatedOn,makerId,checkerId,offering_type,start_date,end_date,tender_details,version,is_bid_epbg_enable,
 		is_bidEpbg_issuer_Detail_filled,amended_purchase_number, original_contract_url, service_start_date, is_treds_eligible,amendment_type,
-		is_slab_wise_tc_applicable,additional_details) 
-		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		is_slab_wise_tc_applicable,additional_details, is_gstamt_entered) 
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>	
 	
@@ -494,7 +494,7 @@
 	</query>
 	<query name="insert_order_payment_transaction">
 	<![CDATA[
-		insert into order_payment_transaction(payment_id,bill_number,contract_number,request_date,amount,buyer_id,cgst,sgst,igst,cess,amount_without_tax,percentage_charge,percentage_cgst,percentage_sgst,percentage_igst,percentage_cess,is_new_payment_structure,is_tc_applicable,is_amc_applicable,tc_details,TRANSACTION_STATUS,REQUEST_DATA,SELLER_ADDRESS,is_tds_applicable, tds_amount, check_status_time, tan_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		insert into order_payment_transaction(payment_id,bill_number,contract_number,request_date,amount,buyer_id,cgst,sgst,igst,cess,amount_without_tax,percentage_charge,percentage_cgst,percentage_sgst,percentage_igst,percentage_cess,is_new_payment_structure,is_tc_applicable,is_amc_applicable,tc_details,TRANSACTION_STATUS,REQUEST_DATA,SELLER_ADDRESS,is_tds_applicable, tds_amount, check_status_time, tan_number, invoice_number) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>
 	<query name="select_order_payment_transaction">
@@ -886,7 +886,7 @@
 	</query>
 	<query name="get_oem_payment_recipt_details">
 	<![CDATA[
-		select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE, PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS, tds_amount, DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,INVOICE_NUMBER,SELLER_ADDRESS,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE`, tan_number FROM OEM_PAYMENT_TRANSACTION a LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id  where a.PAYMENT_ID = ?
+		select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE, PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS, tds_amount, DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,a.INVOICE_NUMBER,SELLER_ADDRESS,c.`ACK_NO`,DATE_FORMAT(c.`ACK_DATE`,'%d-%b-%Y') as ACK_DATE,c.`IRN_NO`,c.`SIGNED_QR_CODE`, tan_number FROM OEM_PAYMENT_TRANSACTION a LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id  where a.PAYMENT_ID = ?
 	]]>
 	</query>
 	<query name="select_consignee_details_by_arx_id">
@@ -1113,4 +1113,80 @@
 	]]>
 	</query>
 	<!-- Nesl ends  -->
+	
+	<!-- START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
+	<query name="select_orders_with_pending_einvoice">
+	<![CDATA[
+			SELECT a.contract_number,a.arx_seller_id, a.pan_number, a.createOn, a.acceptanceDate FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.organization_id NOT IN (select distinct organization_id from `ot_challan_master`) and  wfStage IN ('OrderAccepted','OrderPlaced') and wfStatus IN ('WaitingForSellerPayment','WaitingForPaymentConfirmation') and (wfAction NOT IN ('paymentSuccessful', 'cancelOrder') OR wfAction IS NULL) and (createOn) >= '2023-08-02 00:00:00'  AND DATEDIFF(now(), a.createOn)
+		]]>
+	</query>
+	<!-- START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
+	<query name="insert_einvoice_new">
+	<![CDATA[
+			INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CHALLAN_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`BUYER_DETAILS`,`TRANSACTION_DETAILS`,`EINVOICE_REQUEST_DATA`,`EINVOICE_RESPONSE_DATA`,`ACK_NO`,`ACK_DATE`,`IRN_NO`,`EINVOICE_STATUS`,`STATUS`,`SIGNED_QR_CODE`,`Financial_Year`,`INVOICE_NUMBER`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		]]>
+	</query>
+	<query name="select_einvoice_transaction_details">
+	<![CDATA[
+		SELECT CONTRACT_NUMBER, TRANSACTION_DETAILS, INVOICE_NUMBER FROM transaction_einvoice WHERE CONTRACT_NUMBER = ?;
+	]]>
+	</query>
+	<query name="update_order_additional_details">
+	<![CDATA[
+			update `order` set additional_details = ? where contract_number = ?
+		]]>
+	</query>
+	<query name="select_contract_number_amc_einvoice_generated">
+	<![CDATA[
+		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ?;
+	]]>
+	</query>
+	<query name="select_contract_number_transaction_einvoice_generated">
+	<![CDATA[
+		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ? AND a.contract_number = ?;
+	]]>
+	</query>
+	
+	<query name="update_einvoice_reference_paymentid">
+	<![CDATA[
+		update transaction_einvoice set REFERNCE_PAYMENT_ID = ? where CONTRACT_NUMBER = ? LIMIT 1;
+	]]>
+	</query>
+	<query name="select_orders_with_pending_payment">
+	<![CDATA[
+		SELECT PAYMENT_ID, CONTRACT_NUMBER FROM order_payment_transaction WHERE CONTRACT_NUMBER = ? AND REQUEST_DATE <= ? AND TRANSACTION_STATUS = ?;
+	]]>
+	</query>
+	<query name="update_payment_details">
+	<![CDATA[
+		update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ?
+	]]>
+	</query>
+	<query name="update_payment_double_verification_status">
+	<![CDATA[
+		update order_payment_transaction set BANK_TRANSACTION_ID = ? ,VERIFICATION_REQUEST_DATE = ? , VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ?
+	]]>
+	</query>
+	<query name="select_address_transaction_einvoice">
+	<![CDATA[
+		SELECT a.BUYER_DETAILS,a.TRANSACTION_DETAILS FROM transaction_einvoice a  WHERE a.CONTRACT_NUMBER = ?  order by a.PAYMENT_ID desc;
+	]]>
+	</query>
+	<!-- END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
+	
+	<!-- Start changes for  GEMPRODSUP-invoice_backend GEMPRODSUP-16978 -->
+	<query name="select_orders_backend_generated">
+	<![CDATA[
+		SELECT contract_number, payment_id, invoice_number FROM transaction_einvoice_by_backend WHERE CONTRACT_NUMBER = ?;
+	]]>
+	</query>
+	<!-- END changes for GEMPRODSUP-invoice_backend  GEMPRODSUP-16978-->
+	
+	<!-- Start changes for  GEMPRODSUP-831 GST capture-->
+	<query name="updateGSTFlag">
+	<![CDATA[
+		UPDATE `order` set is_gstamt_entered = ? WHERE contract_number = ?;
+	]]>
+	</query>
+	<!-- END changes for  GEMPRODSUP-831 GST capture-->
 </queries>
