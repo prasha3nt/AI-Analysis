@@ -77,4 +77,14 @@ public interface IOrderServiceHelper {
 	public JSONObject validateOrderNumber (String pOrderNumber, String pEncodedOrderNumber);
 	public JSONObject getAddressAfterEinvoice(String pRequest) throws JSONException;
 	/* End changes for GEMPRODSUP-RP */
+	
+	/**
+	 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - Start
+	 */
+	public JSONObject getTransactionEinvoiceDetails(String pOrderDetails) throws SystemException, JSONException;
+	/**
+	 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - End
+	 */
+	
+	
 }
