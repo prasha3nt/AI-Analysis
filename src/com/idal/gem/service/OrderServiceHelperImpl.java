@@ -1790,10 +1790,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				 * yearInString + "-" + lReceiptNumber;
 				 */
 				
-				int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
+			//	int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
 					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
 				} else {
+					int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
 				}
 				
@@ -1815,10 +1816,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				Date lDateCreationDate = lParser.parse(lCreationDate.toString());
 				SimpleDateFormat lFormatter = new SimpleDateFormat("dd/MM/yyyy");
 				String lCreationFormattedDate = lFormatter.format(lDateCreationDate);
-				int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
+			//	int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
 					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
 				} else {
+					int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
 				}
 				
