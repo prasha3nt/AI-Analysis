@@ -10,6 +10,8 @@ package com.idal.gem.service;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -2397,7 +2399,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					
 						lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  E.BUYER_DETAILS, D.AMOUNT, D.AMOUNT_WITHOUT_TAX, D.CGST, "
 								+ "D.IGST, D.SGST, D.tds_amount, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,"
-						        +"E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS, E.SELLER_DETAILS"
+						        +"E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS, E.SELLER_DETAILS, E.EINVOICE_RESPONSE_DATA"
 								+ " from ( " +lQueryCountEinvoiceTransaction + " limit " + start + "," + noOfRec +") A "
 								+ "INNER JOIN seller B ON A.contract_number = B.contract_number "
 								+ " INNER JOIN `order` C ON A.contract_number = C.contract_number"
@@ -2430,6 +2432,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							String amc_IGST = null;
 							String amc_SGST = null;
 							String payable_Amt = null;
+							String gst_Response= "";
 							try {
 								if(item.get("TRANSACTION_DETAILS")!=null) {
 								JSONObject lTransactionDetailsObject=new JSONObject(item.get("TRANSACTION_DETAILS").toString());
@@ -2453,12 +2456,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									JSONObject sellerDetailsObject=new JSONObject(item.get("SELLER_DETAILS").toString());
 									lSellerGstin = sellerDetailsObject.getString("Gstin");
 								}
-								
+								gst_Response = (String) item.get("EINVOICE_RESPONSE_DATA");
 								payable_Amt = lTransactionDetailsObject.getString("net_payable_amount");
 								lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
 								if(lTransactionDetailsObject.has("tanNumber") && lTransactionDetailsObject.getString("tanNumber")!=null)
 									lTanNumber=lTransactionDetailsObject.getString("tanNumber");
 								}
+								
 							} catch (JSONException e1) {
 								LOGGER.fatal("Error while TRANSACTION_DETAILS adding to jsonarray", e1);
 							}
@@ -2467,7 +2471,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							String lInvoiceNumber = (String) item.get("INVOICE_NUMBER");
 							String lInvoiceReferenceNumber = (String) item.get(LiteralConstants.IRN_NO);
 							String lAckNo = (String) item.get(LiteralConstants.ACK_NO);
-							Date lAckDate = (Date) item.get(LiteralConstants.ACK_DATE);						
+							Date lAckDate = (Date) item.get(LiteralConstants.ACK_DATE);
+							
 							
 							JSONObject lData = new JSONObject();
 							try {
@@ -2494,11 +2499,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								lData.put("AMC_CGST", amc_CGST);
 								lData.put("AMC_IGST", amc_IGST);
 								lData.put("AMC_SGST", amc_SGST);
+								lData.put("gstResponse", gst_Response);
 								lData.put("payable_Amount", payable_Amt);
 								lData.put("EInvoice_url", ConfigReader.getProperty("FulfilmentBaseURL")
 										+ "fds?einvoice_contract_number=" + lContractNumber);
 								lData.put("PaymentRecipt_url", ConfigReader.getProperty("FulfilmentBaseURL")
 										+ "fds?contractNumber=" + lContractNumber);
+								
+								
 								lOrderData.put(lData);
 							} catch (Exception e) {
 								LOGGER.fatal("Error while adding data to jsonarray", e);
