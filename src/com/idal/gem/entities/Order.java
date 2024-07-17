@@ -122,6 +122,9 @@ public class Order extends WFEntity {
 	private String ContractCreatedForAmcEinvoice;
 	private boolean isTransactionChargesPaid = false;
 	
+	//sahay changes
+	private JsonElement payment_authority_details;
+	
 	// start changes GeMPRODSUP-831 GST capture
 		private String isGSTAMTEntered = "False";
 
@@ -858,6 +861,16 @@ public class Order extends WFEntity {
 	
 	//GEMPRODSUP-11897 ends
 	
+	//start changes for sahay
+	public JsonElement getPayment_authority_details() {
+		return payment_authority_details;
+	}
+
+	public void setPayment_authority_details(JsonElement payment_authority_details) {
+		this.payment_authority_details = payment_authority_details;
+	}
+	//End changes for sahay
+	
 	@Override
 	public String toString() {
 		return "Order [number=" + number + ", confirmed_at=" + confirmed_at + ", status=" + status + ", email=" + email
@@ -894,7 +907,9 @@ public class Order extends WFEntity {
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
 				+ isStatusUpdateTransaction + ", buyerFlag=" + buyerFlag + ", reason=" + reason + ", freightIntesive="
 				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" 
-				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isTransactionChargesPaid=" + isTransactionChargesPaid + "]";
+				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isTransactionChargesPaid=" + isTransactionChargesPaid + ", payment_authority_details=" + payment_authority_details +"]";
+
 	}
+
 
 }

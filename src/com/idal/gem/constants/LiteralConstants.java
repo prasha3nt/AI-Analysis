@@ -835,6 +835,10 @@ public class LiteralConstants {
     public static final String DEFAULT_GSTIN = "default_gstin";
     /* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
     
+    //Sahay changes
+    public static final String Payment_authority_details = "payment_authority_details";
+    
+    
 	private LiteralConstants() {
 
 	}
