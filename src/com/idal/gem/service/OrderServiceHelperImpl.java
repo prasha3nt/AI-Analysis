@@ -2398,7 +2398,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 					
 						lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  E.BUYER_DETAILS, D.AMOUNT, D.AMOUNT_WITHOUT_TAX, D.CGST, "
-								+ "D.IGST, D.SGST, D.tds_amount, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,"
+								+ "D.IGST, D.SGST, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,"
 						        +"E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS, E.SELLER_DETAILS, E.EINVOICE_RESPONSE_DATA"
 								+ " from ( " +lQueryCountEinvoiceTransaction + " limit " + start + "," + noOfRec +") A "
 								+ "INNER JOIN seller B ON A.contract_number = B.contract_number "
@@ -2426,7 +2426,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							String lSgst = null;
 							String lIgst = null;
 							String lTanNumber =null;
-							String tds_Amt = (String) item.get("tds_amount");
+							String tds_Amt = null;
 							String amc_Amt = null;
 							String amc_CGST = null;
 							String amc_IGST = null;
@@ -2436,6 +2436,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							try {
 								if(item.get("TRANSACTION_DETAILS")!=null) {
 								JSONObject lTransactionDetailsObject=new JSONObject(item.get("TRANSACTION_DETAILS").toString());
+								if(lTransactionDetailsObject.get("is_tds_applicable").toString().equals("true")) {
+									tds_Amt = (String) lTransactionDetailsObject.get("TDS_AMOUNT");
+								}
+								
 								if(lTransactionDetailsObject.get("is_amc_applicable").toString().equals("true")) {
 									if(lTransactionDetailsObject.get("seller_amc_transaction_details")!=null) {
 										JSONObject seller_amc_TransactionObject=new JSONObject(lTransactionDetailsObject.get("seller_amc_transaction_details").toString());
