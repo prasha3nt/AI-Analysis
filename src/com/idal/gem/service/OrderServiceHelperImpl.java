@@ -1796,8 +1796,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
 					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
 				} else {
+					synchronized (this) {
 					int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+					}
 				}
 				
 				JSONObject lDocDetails = new JSONObject();
@@ -1822,8 +1824,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
 					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
 				} else {
+					synchronized (this) {
 					int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+					}
 				}
 				
 				
