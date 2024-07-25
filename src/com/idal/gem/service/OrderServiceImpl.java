@@ -5977,16 +5977,16 @@ public class OrderServiceImpl implements IOrderService {
 				if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) {
 					JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
 					
-					/* START changes for GEMOMSUP-6607 */
-					if (lTenderDetails.has("start_date") && null != lTenderDetails.get("start_date") 
-							&& StringUtils.isNotBlank(lTenderDetails.getString("start_date"))) {
-						LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("start_date"))
+					/* START changes for GEMOMSUP-6607 */ /* START Changes for GEMPRODSUP-6171-1*/
+					if (lTenderDetails.has("tech_open_date") && null != lTenderDetails.get("tech_open_date") 
+							&& StringUtils.isNotBlank(lTenderDetails.getString("tech_open_date"))) {
+						LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("tech_open_date"))
 								.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 						lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lPublishDate));
 					} else {
 						lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
 					}
-					/* END changes for GEMOMSUP-6607 */
+					/* END changes for GEMOMSUP-6607 */ /* END Changes for GEMPRODSUP-6171-1*/
 				} else {
 					lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
 				}
