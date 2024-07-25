@@ -450,6 +450,10 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderParamList.add("False");
 			//end changes GeMPRODSUP-831 GST capture
 			
+			//Start sahay changes 
+			lOrderParamList.add(pOrder.getPayment_authority_details().toString());
+			//End sahay changes 
+			
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertOrder, lOrderParamList);
 			if (lQueryStatus == 0) {
 				SystemException excOrdertable = new SystemException("901", "");
@@ -2003,6 +2007,12 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setGSTAMTEntered(lResultSet.getString("is_gstamt_entered"));
 					//end changes GeMPRODSUP-831 GST capture
 					
+					//Satrt changes for Sahay
+					if(StringUtils.isNotBlank(lResultSet.getString("payment_authority_details"))) {
+						lOrder.setPayment_authority_details(new JsonParser().parse(lResultSet.getString("payment_authority_details")));	
+					}
+					//End changes for Sahay
+					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
 					lSeller.setName(lResultSet.getString("seller_name"));
@@ -3147,6 +3157,13 @@ public class OrderServiceImpl implements IOrderService {
 					}
 
 					//end changes GeMPRODSUP-831 GST capture
+					
+					//start changes for sahay
+					if(StringUtils.isNotBlank(lResultSet.getString("payment_authority_details"))) {
+						lOrder.setPayment_authority_details(new JsonParser().parse(lResultSet.getString("payment_authority_details")));
+						
+					}
+					//End changes for sahay
 					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
