@@ -6165,22 +6165,29 @@ public class OrderServiceImpl implements IOrderService {
 		return lPercentage;
 	}
 	
-	private String getFYForTcRule(LocalDate pDateToBeCompared) {
-		LocalDate lNewTransactionChargeRuleCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("NEW_TRANSACTION_CHARGE_CUTOFF"))
-				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-		LocalDate lRevenuePloicyV4CutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("REVENUE_POLICY_V1.4_CUTOFF"))
-				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-		String lFinancialYear = "2020-2021";
-		if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lRevenuePloicyV4CutOffDate)
-				|| pDateToBeCompared.equals(lRevenuePloicyV4CutOffDate))) {
-			lFinancialYear = "2023-2024";
-		} else if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lNewTransactionChargeRuleCutOffDate)
-				|| pDateToBeCompared.equals(lNewTransactionChargeRuleCutOffDate))) {
-			lFinancialYear = "2022-2023";
-		} 
-		return lFinancialYear;
-	}
-
+	//START Changes for GEMFMT-2834//
+		private String getFYForTcRule(LocalDate pDateToBeCompared) {
+			LocalDate lNewTransactionChargeRuleCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("NEW_TRANSACTION_CHARGE_CUTOFF"))
+					.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+			LocalDate lRevenuePloicyV4CutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("REVENUE_POLICY_V1.4_CUTOFF"))
+					.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+			LocalDate lRevenuePolicyV5CutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("REVENUE_POLICY_V1.5_CUTOFF"))
+					.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+			String lFinancialYear = "2020-2021";
+			if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lRevenuePolicyV5CutOffDate)
+					|| pDateToBeCompared.equals(lRevenuePolicyV5CutOffDate))) {
+				lFinancialYear = "2024-2025";
+			}
+			else if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lRevenuePloicyV4CutOffDate)
+					|| pDateToBeCompared.equals(lRevenuePloicyV4CutOffDate))) {
+				lFinancialYear = "2023-2024";
+			} else if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lNewTransactionChargeRuleCutOffDate)
+					|| pDateToBeCompared.equals(lNewTransactionChargeRuleCutOffDate))) {
+				lFinancialYear = "2022-2023";
+			} 
+			return lFinancialYear;
+		}
+		//END Changes for GEMFMT-2834//
 	public JSONObject updateOrderPaymentStatus(Order pOrder) throws SystemException, JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in Update Order Payment Status ::pOrder :: %s", pOrder);
 		JSONObject lResponse = new JSONObject();
