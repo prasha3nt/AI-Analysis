@@ -2458,7 +2458,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								if(item.get("TRANSACTION_DETAILS")!=null) {
 								JSONObject lTransactionDetailsObject=new JSONObject(item.get("TRANSACTION_DETAILS").toString());
 								if(lTransactionDetailsObject.get("is_tds_applicable").toString().equals("true")) {
-									tds_Amt = (String) lTransactionDetailsObject.get("TDS_AMOUNT");
+									tds_Amt = lTransactionDetailsObject.getString("TDS_AMOUNT");
 								}
 								
 								if(lTransactionDetailsObject.get("is_amc_applicable").toString().equals("true")) {
