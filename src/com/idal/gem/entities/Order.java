@@ -827,10 +827,41 @@ public class Order extends WFEntity {
 		this.cancellationAcceptanceDate = cancellationAcceptanceDate;
 	}
 	
+	//GEMPRODSUP-11897 starts
+	public boolean isNewEinvoice() {
+		return isNewEinvoice;
+	}
+
+	public void setNewEinvoice(boolean isNewEinvoice) {
+		this.isNewEinvoice = isNewEinvoice;
+	}
+
+	public boolean isEinvoiceGenerated() {
+		return isEinvoiceGenerated;
+	}
+
+	public void setEinvoiceGenerated(boolean isEinvoiceGenerated) {
+		this.isEinvoiceGenerated = isEinvoiceGenerated;
+	}
+
+	public String getContractCreatedForAmcEinvoice() {
+		return ContractCreatedForAmcEinvoice;
+	}
 	public boolean isPartialOrderEligible() {
 		return isPartialOrderEligible;
 	}
+	
+	public void setContractCreatedForAmcEinvoice(String contractCreatedForAmcEinvoice) {
+		ContractCreatedForAmcEinvoice = contractCreatedForAmcEinvoice;
+	}
 
+	public boolean isTransactionChargesPaid() {
+		return isTransactionChargesPaid;
+	}
+
+	public void setTransactionChargesPaid(boolean isTransactionChargesPaid) {
+		this.isTransactionChargesPaid = isTransactionChargesPaid;
+	}
 	public void setPartialOrderEligible(boolean isPartialOrderEligible) {
 		this.isPartialOrderEligible = isPartialOrderEligible;
 	}
