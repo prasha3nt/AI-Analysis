@@ -10,8 +10,8 @@
 		payAuthorityId,paymentFlag,acceptanceDate,expireDate,extensionDate,rejectedDate,rejectedReason,wfStage,wfStatus,wfAction,stageCaption,
 		statusCaption,project,createOn,lastUpdatedOn,makerId,checkerId,offering_type,start_date,end_date,tender_details,version,is_bid_epbg_enable,
 		is_bidEpbg_issuer_Detail_filled,amended_purchase_number, original_contract_url, service_start_date, is_treds_eligible,amendment_type,
-		is_slab_wise_tc_applicable,additional_details, is_gstamt_entered) 
-		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		is_slab_wise_tc_applicable,additional_details, is_gstamt_entered, payment_authority_details) 
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>	
 	
@@ -1157,11 +1157,13 @@
 		SELECT PAYMENT_ID, CONTRACT_NUMBER FROM order_payment_transaction WHERE CONTRACT_NUMBER = ? AND REQUEST_DATE <= ? AND TRANSACTION_STATUS = ?;
 	]]>
 	</query>
+	<!-- Start changes for  GEMFMT-2823-->
 	<query name="update_payment_details">
 	<![CDATA[
-		update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ?
+		update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ? , PREV_TRANSACTION_STATUS = ?
 	]]>
 	</query>
+	<!-- End changes for  GEMFMT-2823-->
 	<query name="update_payment_double_verification_status">
 	<![CDATA[
 		update order_payment_transaction set BANK_TRANSACTION_ID = ? ,VERIFICATION_REQUEST_DATE = ? , VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ?

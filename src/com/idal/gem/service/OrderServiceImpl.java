@@ -450,6 +450,10 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderParamList.add("False");
 			//end changes GeMPRODSUP-831 GST capture
 			
+			//Start sahay changes 
+			lOrderParamList.add(pOrder.getPayment_authority_details().toString());
+			//End sahay changes 
+			
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertOrder, lOrderParamList);
 			if (lQueryStatus == 0) {
 				SystemException excOrdertable = new SystemException("901", "");
@@ -2003,6 +2007,12 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setGSTAMTEntered(lResultSet.getString("is_gstamt_entered"));
 					//end changes GeMPRODSUP-831 GST capture
 					
+					//Satrt changes for Sahay
+					if(StringUtils.isNotBlank(lResultSet.getString("payment_authority_details"))) {
+						lOrder.setPayment_authority_details(new JsonParser().parse(lResultSet.getString("payment_authority_details")));	
+					}
+					//End changes for Sahay
+					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
 					lSeller.setName(lResultSet.getString("seller_name"));
@@ -3154,6 +3164,13 @@ public class OrderServiceImpl implements IOrderService {
 					}
 
 					//end changes GeMPRODSUP-831 GST capture
+					
+					//start changes for sahay
+					if(StringUtils.isNotBlank(lResultSet.getString("payment_authority_details"))) {
+						lOrder.setPayment_authority_details(new JsonParser().parse(lResultSet.getString("payment_authority_details")));
+						
+					}
+					//End changes for sahay
 					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
@@ -5967,16 +5984,16 @@ public class OrderServiceImpl implements IOrderService {
 				if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) {
 					JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
 					
-					/* START changes for GEMOMSUP-6607 */
-					if (lTenderDetails.has("start_date") && null != lTenderDetails.get("start_date") 
-							&& StringUtils.isNotBlank(lTenderDetails.getString("start_date"))) {
-						LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("start_date"))
+					/* START changes for GEMOMSUP-6607 */ /* START Changes for GEMPRODSUP-6171-1*/
+					if (lTenderDetails.has("tech_open_date") && null != lTenderDetails.get("tech_open_date") 
+							&& StringUtils.isNotBlank(lTenderDetails.getString("tech_open_date"))) {
+						LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("tech_open_date"))
 								.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 						lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lPublishDate));
 					} else {
 						lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
 					}
-					/* END changes for GEMOMSUP-6607 */
+					/* END changes for GEMOMSUP-6607 */ /* END Changes for GEMPRODSUP-6171-1*/
 				} else {
 					lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lOrderCreationDate));
 				}
@@ -6155,22 +6172,29 @@ public class OrderServiceImpl implements IOrderService {
 		return lPercentage;
 	}
 	
-	private String getFYForTcRule(LocalDate pDateToBeCompared) {
-		LocalDate lNewTransactionChargeRuleCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("NEW_TRANSACTION_CHARGE_CUTOFF"))
-				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-		LocalDate lRevenuePloicyV4CutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("REVENUE_POLICY_V1.4_CUTOFF"))
-				.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-		String lFinancialYear = "2020-2021";
-		if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lRevenuePloicyV4CutOffDate)
-				|| pDateToBeCompared.equals(lRevenuePloicyV4CutOffDate))) {
-			lFinancialYear = "2023-2024";
-		} else if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lNewTransactionChargeRuleCutOffDate)
-				|| pDateToBeCompared.equals(lNewTransactionChargeRuleCutOffDate))) {
-			lFinancialYear = "2022-2023";
-		} 
-		return lFinancialYear;
-	}
-
+	//START Changes for GEMFMT-2834//
+		private String getFYForTcRule(LocalDate pDateToBeCompared) {
+			LocalDate lNewTransactionChargeRuleCutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("NEW_TRANSACTION_CHARGE_CUTOFF"))
+					.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+			LocalDate lRevenuePloicyV4CutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("REVENUE_POLICY_V1.4_CUTOFF"))
+					.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+			LocalDate lRevenuePolicyV5CutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("REVENUE_POLICY_V1.5_CUTOFF"))
+					.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+			String lFinancialYear = "2020-2021";
+			if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lRevenuePolicyV5CutOffDate)
+					|| pDateToBeCompared.equals(lRevenuePolicyV5CutOffDate))) {
+				lFinancialYear = "2024-2025";
+			}
+			else if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lRevenuePloicyV4CutOffDate)
+					|| pDateToBeCompared.equals(lRevenuePloicyV4CutOffDate))) {
+				lFinancialYear = "2023-2024";
+			} else if (pDateToBeCompared != null && (pDateToBeCompared.isAfter(lNewTransactionChargeRuleCutOffDate)
+					|| pDateToBeCompared.equals(lNewTransactionChargeRuleCutOffDate))) {
+				lFinancialYear = "2022-2023";
+			} 
+			return lFinancialYear;
+		}
+		//END Changes for GEMFMT-2834//
 	public JSONObject updateOrderPaymentStatus(Order pOrder) throws SystemException, JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in Update Order Payment Status ::pOrder :: %s", pOrder);
 		JSONObject lResponse = new JSONObject();
@@ -6606,6 +6630,7 @@ public class OrderServiceImpl implements IOrderService {
 				String lAmountPaid = "";
 				String lBillNumber = "";
 				String lPaymentStatus = "";
+				String lPaymentStatusprev = "";
 				String lPaymentGatewayName = "";
 				String lOrderId = "";
 				String lResponseAuthenticationToken = "";
@@ -6706,12 +6731,41 @@ public class OrderServiceImpl implements IOrderService {
 					
 				}
 				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+				
+				//start changes for double verification for success GEMFMT-2823
+				if (lPaymentStatus.equalsIgnoreCase("Success")) {
+					JSONObject lPayData = getPaymentTransactionSuccess(lBillNumber);
+					String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
+					LoggerUtility.printDebugLog(LOGGER, "Payment Status request2 %s", lPayData);
+
+					String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lPayData.toString(),
+							WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
+					LoggerUtility.printDebugLog(LOGGER, "Payment Status response3 %s", lPaymentResponse);
+
+					JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
+					lPaymentStatus = lJsonPaymentResponse.getString("payment_status");	
+					LoggerUtility.printDebugLog(LOGGER, "Payment Status %s", lPaymentStatus);
+					
+				}
+				//end changes for double verification for success GEMFMT-2823
+				
+				//start changes for double verification for failure GEMFMT-2823
+				if (lPaymentStatus.equalsIgnoreCase("Failure")) {
+					
+					lPaymentStatusprev = "Failure";
+					lPaymentStatus="Waiting";
+				}
+				//end changes for double verification for failure GEMFMT-2823
+				
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 				lOrderPaymentTransactionParamList.add(lBankReferenceId);
 				lOrderPaymentTransactionParamList.add(lPaymentGatewayName);
 				lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(lDateTransactionDate));
 				lOrderPaymentTransactionParamList.add(lJsonResponseData.toString());
 				lOrderPaymentTransactionParamList.add(lPaymentStatus);
+				//start changes for double verification for failure GEMFMT-2823
+				lOrderPaymentTransactionParamList.add(lPaymentStatusprev);
+				//end changes for double verification for failure GEMFMT-2823
 				/* START changes for AutoEinvoice-revenue-policy - GEMPRODSUP-11897 */
 				if(!lOrder.isEinvoiceGenerated()){
 					lOrderPaymentTransactionParamList.add(lGemReceiptNumber);
@@ -9995,4 +10049,88 @@ public class OrderServiceImpl implements IOrderService {
 		}
 
 		/* END changes for Cancel Button Functionality-GEMFMT-2818 */
+		
+		//start changes for double verification for success GEMFMT-2823
+				public JSONObject getPaymentTransactionSuccess(String pPaymentId) {
+					JSONObject lResponse = new JSONObject();
+					String lStrQuery = "select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS,is_amc_applicable FROM ORDER_PAYMENT_TRANSACTION WHERE PAYMENT_ID = ?";
+					List<String> lQueryParam = new ArrayList<String>();
+					lQueryParam.add(pPaymentId);
+					Connection lConnection = null;
+					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					try {
+						lConnection = ServiceUtil.getInstance().getConnection();
+						lmDataAccessObject.setConnection(lConnection);
+						String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
+						String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
+						List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lStrQuery, lQueryParam);
+						String lBankTransactionId = "";
+						String lPaymentId = "";
+						String lBillNumber = "";
+						String lStrTransactionDate = "";
+						BigDecimal lTransactionCharge = null;
+						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MM-yyyy");
+
+						if (lDataList.get(0).get("BANK_TRANSACTION_ID") != null)
+							lBankTransactionId = lDataList.get(0).get("BANK_TRANSACTION_ID").toString();
+
+						if (lDataList.get(0).get("PAYMENT_ID") != null)
+							lPaymentId = lDataList.get(0).get("PAYMENT_ID").toString();
+
+						if (lDataList.get(0).get("BILL_NUMBER") != null)
+							lBillNumber = lDataList.get(0).get("BILL_NUMBER").toString();
+
+						lTransactionCharge = new BigDecimal(lDataList.get(0).get("AMOUNT").toString());
+						try {
+							if (lDataList.get(0).get("TRANSACTION_DATE") != null) {
+								Date lDateTransactionDate = (Date) lDataList.get(0).get("TRANSACTION_DATE");
+								lStrTransactionDate = lTransactionDateFormat.format(lDateTransactionDate);
+							}
+						} catch (Exception e) {
+
+						}
+						String lOrderId = lDataList.get(0).get("CONTRACT_NUMBER").toString();
+						String lPaymentStatus = lDataList.get(0).get("TRANSACTION_STATUS").toString();
+
+						String lRequestDate = String.valueOf(new Date().getTime());
+						StringBuilder lAuthenticationData = new StringBuilder();
+						lAuthenticationData.append(lPaymentId);
+						lAuthenticationData.append(":");
+						lAuthenticationData.append(lClientId);
+						lAuthenticationData.append(":");
+						lAuthenticationData.append(lBankTransactionId);
+						lAuthenticationData.append(":");
+						lAuthenticationData.append(lOrderId);
+						lAuthenticationData.append(":");
+						lAuthenticationData.append(lStrTransactionDate);
+						lAuthenticationData.append(":");
+						lAuthenticationData.append(lRequestDate);
+						lAuthenticationData.append(":");
+						lAuthenticationData.append(lBillNumber);
+						lAuthenticationData.append(":");
+						lAuthenticationData.append(lTransactionCharge.toPlainString());
+						lAuthenticationData.append(":");
+						lAuthenticationData.append(lClientToken);
+
+						String lAuthenticationToken = EncryptionUtility.generateMD5(lAuthenticationData.toString());
+
+						JSONObject lJsonData = new JSONObject();
+						lJsonData.put("client_id", lClientId);
+						lJsonData.put("bank_transaction_id", lBankTransactionId);
+						lJsonData.put("order_id", lOrderId);
+						lJsonData.put(LiteralConstants.TRANSACTION_DATE, lStrTransactionDate);
+						lJsonData.put("payment_id", lPaymentId);
+						lJsonData.put("request_date", lRequestDate);
+						lJsonData.put("bill_number", lBillNumber);
+						lJsonData.put(LiteralConstants.AMOUNT, lTransactionCharge.toPlainString());
+						lJsonData.put("authentication", lAuthenticationToken);
+						lJsonData.put("transaction_type", "double_verification");
+						
+
+						return lJsonData;
+					} catch (Exception e) {
+						return lResponse;
+					}
+				}
+				//end changes for double verification for success GEMFMT-2823
 }
