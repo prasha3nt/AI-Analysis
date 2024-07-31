@@ -121,6 +121,12 @@ public class GenerateAutoEinvoice extends HttpServlet {
 				for (int i = 0; i < lDataList.size(); i++) {
 					try {
 						
+						lFinalAddress = null;
+						lRegisterdAddress = null;
+						lGstinVerfiedAddress = null;
+						lFinalTanNumber = null;
+						lIsGstinAddCaptured = false;
+						
 						Date AcceptanceDate =  (Date)lDataList.get(i).get("acceptanceDate");
 						Boolean isAutoEinvoiceApplicable = false;
 						
