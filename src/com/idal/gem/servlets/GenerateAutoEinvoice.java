@@ -120,7 +120,14 @@ public class GenerateAutoEinvoice extends HttpServlet {
 				IOrderServiceHelper orderService = new OrderServiceHelperImpl();
 				for (int i = 0; i < lDataList.size(); i++) {
 					try {
+						//start changes for GEMFMT-2835
+						lFinalAddress = null;
+						lRegisterdAddress = null;
+						lGstinVerfiedAddress = null;
+						lFinalTanNumber = null;
+						lIsGstinAddCaptured = false;
 						
+						//end changes for GEMFMT-2835
 						Date AcceptanceDate =  (Date)lDataList.get(i).get("acceptanceDate");
 						Boolean isAutoEinvoiceApplicable = false;
 						
