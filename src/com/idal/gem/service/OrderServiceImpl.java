@@ -5815,9 +5815,9 @@ public class OrderServiceImpl implements IOrderService {
 							JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
 							
 							/* START changes for GEMOMSUP-6607 */
-							if (lTenderDetails.has("start_date") && null != lTenderDetails.get("start_date") 
-									&& StringUtils.isNotBlank(lTenderDetails.getString("start_date"))) {
-								LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("start_date"))
+							if (lTenderDetails.has("tech_open_date") && null != lTenderDetails.get("tech_open_date") 
+									&& StringUtils.isNotBlank(lTenderDetails.getString("tech_open_date"))) {
+								LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("tech_open_date"))
 										.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 								lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lPublishDate));
 							} else {
@@ -5962,9 +5962,9 @@ public class OrderServiceImpl implements IOrderService {
 					JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
 					
 					/* START changes for GEMOMSUP-6607 */
-					if (lTenderDetails.has("start_date") && null != lTenderDetails.get("start_date") 
-							&& StringUtils.isNotBlank(lTenderDetails.getString("start_date"))) {
-						LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("start_date"))
+					if (lTenderDetails.has("tech_open_date") && null != lTenderDetails.get("tech_open_date") 
+							&& StringUtils.isNotBlank(lTenderDetails.getString("tech_open_date"))) {
+						LocalDate lPublishDate = StringUtils.getDateFromString(lTenderDetails.getString("tech_open_date"))
 								.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 						lRequestMap.put(LiteralConstants.FINANCIAL_YEAR, this.getFYForTcRule(lPublishDate));
 					} else {
