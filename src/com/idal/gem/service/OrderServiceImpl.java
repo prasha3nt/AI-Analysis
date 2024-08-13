@@ -1097,7 +1097,7 @@ public class OrderServiceImpl implements IOrderService {
 		BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT"));
 		BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		try {
-			lTcLimitForFy = getTcCutoffLimit(pOrder.getNumber());
+			lTcLimitForFy = getTcCutoffLimit(pOrder.getContract().getNumber());
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in fetching cutOffLimit ", e);
 		}
@@ -9363,7 +9363,7 @@ public class OrderServiceImpl implements IOrderService {
 			lConnection = lServiceUtil.getConnection();
 			lMDataAccessObject.setConnection(lConnection);
 			Date lAmcStartDate = StringUtils.getDateFromString(ConfigReader.getProperty("AMC_START_DATE"));// "2020-04-01T00:00:00"
-			BigDecimal lTcLimitForFy = getTcCutoffLimit(pOrder.getNumber());
+			BigDecimal lTcLimitForFy = getTcCutoffLimit(pOrder.getContract().getNumber());
 			Seller lSeller = pOrder.getSeller();
 			Buyer lBuyer = pOrder.getBuyer();
 			this.setAmcTcFlags(pOrder, lSeller.getPanNumber(), lSeller.getIsCpse(), lBuyer.getIsCpse(), lAmcStartDate,
