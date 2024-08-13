@@ -608,9 +608,10 @@ public class OrderServiceImpl implements IOrderService {
 									lLogParams.put("log_sheet_params",
 											specifications.getJSONObject("log_sheet_params"));
 								}
-							} else {
-								throw new SystemException("100", "quantity_params are not defined.");
-							}
+							} /*
+								 * else { throw new SystemException("100", "quantity_params are not defined.");
+								 * }
+								 */
 							if (specifications.has("log_sheet_config")) {
 								JSONObject log_sheet_config = specifications.getJSONObject("log_sheet_config");
 								if (log_sheet_config.has("log_level")) {
@@ -939,6 +940,22 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					if (itemInput.getAddonPrice() != null)
 						lAdditionalDetailsJson.put("addon_price", new JSONObject(itemInput.getAddonPrice().toString()));
+					
+					// GEMFMT-2836 Excess Settlement STARTS
+					 
+					if (itemInput.getExcessSettlementDetails() != null) {  
+						JSONObject serviceParams = new JSONObject(itemInput.getService_params().toString());
+						JSONObject excessSettlement = new JSONObject(itemInput.getExcessSettlementDetails().toString());
+						Double lSetValue;
+						lSetValue = ((excessSettlement.getDouble("excess_settlement_percentage")) / 100)
+								* (serviceParams.getJSONObject("estimated_total").getDouble("value"));
+						
+						itemInput.getExcessSettlementDetails().getAsJsonObject().addProperty("excess_settlement_value", lSetValue);
+						lAdditionalDetailsJson.put("excess_settlement_details", new JSONObject(itemInput.getExcessSettlementDetails().toString()));
+					}
+									
+					// GEMFMT-2836 Excess Settlement Ends
+					
 					lShipmentItem.add(lAdditionalDetailsJson.toString());
 					lListShipmentItem.add(lShipmentItem);
 
@@ -2791,9 +2808,17 @@ public class OrderServiceImpl implements IOrderService {
 									additionalDetails.getJSONObject("total_base_cost").getString("currency"));
 							lShipmentItem.setTotalBaseCost(lTotalBaseCost);
 						}
+						
 						if (additionalDetails.has("addon_price"))
 							lShipmentItem.setAddonPrice(
 									new JsonParser().parse(additionalDetails.optString("addon_price", "")));
+						
+						//GEMFMT-2836 Excess Settlement starts
+						if (additionalDetails.has("excess_settlement_details")) {
+							lShipmentItem.setExcessSettlementDetails(
+									new JsonParser().parse(additionalDetails.optString("excess_settlement_details", "")));
+						}
+						//GEMFMT-2836 Excess Settlement ends
 					}
 					if (StringUtils.isNotBlank(lResultSet.getString("shipment_item_service_accepted_data"))) {
 						JSONObject lServiceShipmentItemAcceptedData = new JSONObject(

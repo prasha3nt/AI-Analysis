@@ -113,6 +113,8 @@ public class OrderItem extends Entity {
 	private BigDecimal totalBaseCost;
 	@SerializedName("addon_price")
 	private JsonElement addonPrice;
+	@SerializedName("excess_settlement_details")
+	private JsonElement excessSettlementDetails;
 	private Amount totalBaseCostMax;
 	@SerializedName("pvc_enable")
 	private JsonElement pvcEnable;
@@ -711,6 +713,15 @@ public class OrderItem extends Entity {
 	public void setAddonPrice(JsonElement addonPrice) {
 		this.addonPrice = addonPrice;
 	}
+	
+	public JsonElement getExcessSettlementDetails() {
+		return excessSettlementDetails;
+	}
+
+	public void setExcessSettlementDetails(JsonElement excessSettlementDetails) {
+		this.excessSettlementDetails = excessSettlementDetails;
+	}
+	
 
 	public Amount getTotalBaseCostMax() {
 		return totalBaseCostMax;
@@ -799,6 +810,6 @@ public class OrderItem extends Entity {
 				+ invoicingQuantityParams + ", paymentPlans=" + paymentPlans + ", isIctVariant=" + isIctVariant
 				+ ", totalBaseCost=" + totalBaseCost + ", addonPrice=" + addonPrice + ", totalBaseCostMax="
 				+ totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" + isPvcEnable + ", displayAddon="
-				+ displayAddon + ", tenderGstData=" + tenderGstData + ", bidAddonDisplay=" + bidAddonDisplay + ", isSpotHiringItem=" + isSpotHiringItem + "]";
+				+ displayAddon + ", tenderGstData=" + tenderGstData + ", bidAddonDisplay=" + bidAddonDisplay + ", isSpotHiringItem=" + isSpotHiringItem + ", excessSettlementDetails=" + excessSettlementDetails + "]";
 	}
 }

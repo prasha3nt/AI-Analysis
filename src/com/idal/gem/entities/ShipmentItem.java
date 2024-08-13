@@ -86,6 +86,8 @@ public class ShipmentItem extends Entity {
 	private Specification invoicingQuantityParams;
 	private String shipmentItemId;
 	private JsonElement addonPrice;
+	
+	private JsonElement excessSettlementDetails;
 	private Amount maxTotalBaseCost;
 	private String maxAddonPrice;
 	private boolean directFreightIntensive = true;
@@ -574,6 +576,13 @@ public class ShipmentItem extends Entity {
 		this.addonPrice = addonPrice;
 	}
 
+	public JsonElement getExcessSettlementDetails() {
+		return excessSettlementDetails;
+	}
+
+	public void setExcessSettlementDetails(JsonElement excessSettlementDetails) {
+		this.excessSettlementDetails = excessSettlementDetails;
+	}
 	public Amount getMaxTotalBaseCost() {
 		return maxTotalBaseCost;
 	}
@@ -674,6 +683,6 @@ public class ShipmentItem extends Entity {
 				+ maxTotalBaseCost + ", maxAddonPrice=" + maxAddonPrice + ", directFreightIntensive="
 				+ directFreightIntensive + ", pvcDocumentPath=" + pvcDocumentPath + ", pvcDocumentName="
 				+ pvcDocumentName + ", encryptedShipmentItemId=" + encryptedShipmentItemId + ", isOfflineItem="
-				+ isOfflineItem + ", uber=" + uber + "]";
+				+ isOfflineItem + ", uber=" + uber + ", excessSettlementDetails=" + excessSettlementDetails + "]";
 	}
 }
