@@ -946,6 +946,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Entering rollback orders from WFSC to WFSP/WFEC ");
 		}
+		IOrderService iOrderService = new OrderServiceImpl();
 		String lRollbackSelectQuery = "select contract_number, buying_mode from `order` where wfStatus in (?) and pan_number = ? "
 				+ "and is_slab_wise_tc_applicable = ? and totalValue >= ? and  date(createOn) between ? and ?";
 		
@@ -953,7 +954,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		lQueryParam.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION);
 		lQueryParam.add(pOrder.getSeller().getPanNumber());
 		lQueryParam.add("Y");
-		lQueryParam.add(new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT")).toString());
+		//lQueryParam.add(new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT")).toString());
+		//GEMFMT-2831
+		lQueryParam.add((iOrderService.getTcCutoffLimit(pOrder.getContract().getNumber())).toString());
+		//GEMFMT-2831
 		String lFinancialYearWithDate = DateUtility.getFinancialYearFromDateWithDate(pOrder.getCreateOn());
 		String lFinancialYearDate[] = lFinancialYearWithDate.split("#");
 		lQueryParam.add(lFinancialYearDate[0]);

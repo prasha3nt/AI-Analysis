@@ -864,7 +864,10 @@ public class EpbgServiceImpl implements IEpbgService {
 								lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 								lSelectQueryParam.add(lDbChallanMaster.getPanNumber());
 								lSelectQueryParam.add("Y");
-								lSelectQueryParam.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
+								//lSelectQueryParam.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
+								//GEMFMT-2831
+								lSelectQueryParam.add((iOrderService.getTcCutoffLimit(pContractNumber)).toString());
+								//GEMFMT-2831
 								lSelectQueryParam.add(lOrder.getContract().getNumber());
 
 								IOrderServiceHelper orderServiceHelper = new OrderServiceHelperImpl();

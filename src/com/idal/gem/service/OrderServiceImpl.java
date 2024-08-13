@@ -1090,7 +1090,16 @@ public class OrderServiceImpl implements IOrderService {
 				"Entering setAmcTcFlags:: contractNumber: %s :: pan_number:: %s ::isCpseSeller :: %s:: isCpseBuyer :: %s :: pIsSellerExemptedForTc:: %s",
 				pOrder.getNumber(), pSellerPanNumber, pIsCpseSeller, pIsCpseBuyer, pIsSellerExemptedForTc);
 		BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT"));
-		BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
+		//GEMFMT-2831
+		BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		try {
+			lTcLimitForFy = getTcCutoffLimit(pOrder.getContract().getNumber());
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in fetching cutOffLimit ", e);
+		}
+		//GEMFMT-2831
+		
+		//BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
 		String lFinancialYear = DateUtility.getFinancialYearWithoutDate();
 		IRevenueService lIRevenueService = new RevenueServiceImpl();
 		boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(pSellerPanNumber, lFinancialYear);
@@ -5646,6 +5655,15 @@ public class OrderServiceImpl implements IOrderService {
 		String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 		LocalDate lOrderCreationDate = null != lOrder.getCreateOn() ? lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
 		
+		   // Start Changes for GEMFMT-2831
+				BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				try {
+					lTcLimitForFy = getTcCutoffLimit(pContractNumber);
+				} catch (Exception e) {
+					LOGGER.fatal("Exception in fetching cutOffLimit ", e);
+				}
+				// End Changes for GEMFMT-2831
+		
 		IRevenueService lIRevenueService = new RevenueServiceImpl();
 		if(!lOrder.isEinvoiceGenerated()) {
 			if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
@@ -5742,8 +5760,8 @@ public class OrderServiceImpl implements IOrderService {
 						boolean isTcRequired = false;
 						BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT")).setScale(2,
 								BigDecimal.ROUND_HALF_EVEN);
-						BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"))
-								.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+//						BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"))
+//								.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						lAmount = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2,
 								BigDecimal.ROUND_HALF_EVEN);
@@ -5882,8 +5900,8 @@ public class OrderServiceImpl implements IOrderService {
 				boolean isTcRequired = false;
 				BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT")).setScale(2,
 						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"))
-						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+//				BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"))
+//						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lAmount = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2,
 						BigDecimal.ROUND_HALF_EVEN);
@@ -9307,6 +9325,7 @@ public class OrderServiceImpl implements IOrderService {
 			lConnection = lServiceUtil.getConnection();
 			lMDataAccessObject.setConnection(lConnection);
 			Date lAmcStartDate = StringUtils.getDateFromString(ConfigReader.getProperty("AMC_START_DATE"));// "2020-04-01T00:00:00"
+			BigDecimal lTcLimitForFy = getTcCutoffLimit(pOrder.getContract().getNumber());
 			Seller lSeller = pOrder.getSeller();
 			Buyer lBuyer = pOrder.getBuyer();
 			this.setAmcTcFlags(pOrder, lSeller.getPanNumber(), lSeller.getIsCpse(), lBuyer.getIsCpse(), lAmcStartDate,
@@ -9328,7 +9347,7 @@ public class OrderServiceImpl implements IOrderService {
 			}
 			
 			BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT"));
-			BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
+			//BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
 			BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			String lFinancialYear = DateUtility.getFinancialYearWithoutDate();
 			if(pOrder.getSeller().getPanNumber() != null || !pOrder.getSeller().getPanNumber().isEmpty()) {
@@ -9533,4 +9552,42 @@ public class OrderServiceImpl implements IOrderService {
 			return formatUpdatedlReceiptNumber;
 		}
 		/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+		
+		
+		             //Start Changes for GEMFMT-2831
+				      public BigDecimal getTcCutoffLimit (String pContractNumber) throws Exception
+						{
+							LoggerUtility.printDebugLog(LOGGER, "Entering in getTcCutOffLimit for contract_number : %s " ,pContractNumber);
+							BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+							
+						try {
+								Order lOrder = this.fetchOrderfromDB(pContractNumber);
+							 LocalDate lCompareToDate = null != lOrder.getCreateOn() ? lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
+							 if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) 
+							 {
+								JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
+								if (lTenderDetails.has("tech_open_date") && null != lTenderDetails.get("tech_open_date") 
+										&& StringUtils.isNotBlank(lTenderDetails.getString("tech_open_date"))) {
+									 lCompareToDate = StringUtils.getDateFromString(lTenderDetails.getString("tech_open_date"))
+											.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+									 } 
+							}
+							LocalDate lRevenuePolicyV5CutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("REVENUE_POLICY_V1.5_CUTOFF"))
+									.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+							
+							BigDecimal lOldTcLimit = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"))
+									.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+							BigDecimal lNewTcLimit = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT_NEW"))
+									.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+							 lTcLimitForFy = (lCompareToDate.isAfter(lRevenuePolicyV5CutOffDate) || lCompareToDate.equals(lRevenuePolicyV5CutOffDate)) ? lNewTcLimit : lOldTcLimit ;
+							 
+							}
+							catch ( Exception e)
+							{
+								LOGGER.fatal("Exception in fetching cutOffLimit ", e);
+							}
+						return lTcLimitForFy;
+							}
+						
+							//End Changes for GEMFMT-2831
 }

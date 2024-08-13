@@ -151,5 +151,9 @@ public interface IOrderService {
 	/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 	public String getOrderPaymentReceiptNumberforAutoEinvoice() throws Exception;
 	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+	
+	//GEMFMT-2831
+		public BigDecimal getTcCutoffLimit (String pContractNumber) throws Exception ;
+	//GEMFMT-2831
 
 }
