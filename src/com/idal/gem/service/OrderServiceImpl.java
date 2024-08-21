@@ -9749,6 +9749,8 @@ public class OrderServiceImpl implements IOrderService {
 											}
 										}
 										lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+										lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Transaction cancelled successfully");
+
 									} else {
 										throw new SystemException("100", "Unable to cancel the order");
 									}
