@@ -9604,11 +9604,13 @@ public class OrderServiceImpl implements IOrderService {
 				StringBuilder lQuery = new StringBuilder();
 				Order lOrder = null;
 				lQuery.append(
-						"select PAYMENT_ID,CONTRACT_NUMBER,REQUEST_DATE,TRANSACTION_DATE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE CONTRACT_NUMBER = ? ");
+						"select PAYMENT_ID,CONTRACT_NUMBER,REQUEST_DATE,TRANSACTION_DATE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE CONTRACT_NUMBER = ? and (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS =?) ");
 				List<String> lQueryParam = new ArrayList<>();
 				if (pContractNumber != null) {
 					lOrder = getOrder(pContractNumber);
 					lQueryParam.add(pContractNumber);
+					lQueryParam.add("InProgress");
+					lQueryParam.add("Pending");
 				}
 				Connection lConnection = null;
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
