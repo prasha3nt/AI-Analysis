@@ -454,6 +454,10 @@ public class OrderServiceImpl implements IOrderService {
 			lOrderParamList.add(pOrder.getPayment_authority_details().toString());
 			//End sahay changes 
 			
+			//Start changes for GEMMISC-100 
+			lOrderParamList.add(pOrder.getExtendedaftercontractenddate());
+			//End changes for GEMMISC-100 
+			
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertOrder, lOrderParamList);
 			if (lQueryStatus == 0) {
 				SystemException excOrdertable = new SystemException("901", "");
@@ -2017,6 +2021,10 @@ public class OrderServiceImpl implements IOrderService {
 						lOrder.setPayment_authority_details(new JsonParser().parse(lResultSet.getString("payment_authority_details")));	
 					}
 					//End changes for Sahay
+					
+					//start changes for GEMMISC-100
+					lOrder.setExtendedaftercontractenddate(lResultSet.getString("extended_after_contract_end_date"));;
+					//end changes for GEMMISC-100
 					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
