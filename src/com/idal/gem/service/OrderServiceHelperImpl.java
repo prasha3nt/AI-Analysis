@@ -21,6 +21,7 @@ import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import javax.ws.rs.core.Response;
@@ -1083,9 +1085,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						LocalDateTime lNow = LocalDateTime.now();
 						Duration lDuration = Duration.between(lCheckStatusLocalTime, lNow);
 					    long lTimeDifference = Math.abs(lDuration.toMinutes());
-						if(lTimeDifference < 5) {
-							String lInitiationTime = DateUtility.getTimeFromDate(lCheckStatusTime);
-							String lCheckTime = lInitiationTime + 5;
+					    if(lTimeDifference < 5) {
+							SimpleDateFormat simpleDateFormat = new SimpleDateFormat ("hh:mm aa");
+							String lInitiationTime = simpleDateFormat.format(lCheckStatusTime);
+							String lCheckTime = lInitiationTime + TimeUnit.MINUTES.toMillis(5);
 							lStatus = LiteralConstants.PENDING;
 							lResponse.put(LiteralConstants.PAYMENT_STATUS, lStatus);
 							throw new SystemException("Transaction initiated at " + lInitiationTime + ".Kindly recheck after " + lCheckTime);
