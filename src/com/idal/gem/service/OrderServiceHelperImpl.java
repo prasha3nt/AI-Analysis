@@ -1084,11 +1084,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						Duration lDuration = Duration.between(lCheckStatusLocalTime, lNow);
 					    long lTimeDifference = Math.abs(lDuration.toMinutes());
 						if(lTimeDifference < 5) {
-							String lInitiationTime = DateUtility.getTimeFromDate(lCheckStatusTime);
+							SimpleDateFormat simpleDateFormat = new SimpleDateFormat ("hh:mm aa");
+							String lInitiationTime = simpleDateFormat.format(lCheckStatusTime);
+							LocalDateTime lCheckTime = lCheckStatusTime.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().plusMinutes(5);
+							String lCheckTimeShow = simpleDateFormat.format(lCheckTime);
 							lStatus = LiteralConstants.PENDING;
 							lResponse.put(LiteralConstants.PAYMENT_STATUS, lStatus);
-							throw new SystemException("Transaction initiated at " + lInitiationTime + ". Kindly recheck after 5 Mins.");
-						}
+							throw new SystemException("Transaction initiated at " + lInitiationTime + ".Kindly recheck after " + lCheckTimeShow);
+							}
 					}
 					lQuery = QueryHelper.getQueryByName("update_check_status_date");
 					List<String> lQueryParam = new ArrayList<>();
