@@ -1085,9 +1085,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					    long lTimeDifference = Math.abs(lDuration.toMinutes());
 						if(lTimeDifference < 5) {
 							String lInitiationTime = DateUtility.getTimeFromDate(lCheckStatusTime);
+							String lCheckTime = lInitiationTime + 5;
 							lStatus = LiteralConstants.PENDING;
 							lResponse.put(LiteralConstants.PAYMENT_STATUS, lStatus);
-							throw new SystemException("Request initiated at " + lInitiationTime + ".Kindly recheck after 5 Mins.");
+							throw new SystemException("Transaction initiated at " + lInitiationTime + ".Kindly recheck after " + lCheckTime);
 						}
 					}
 					lQuery = QueryHelper.getQueryByName("update_check_status_date");
