@@ -155,5 +155,10 @@ public interface IOrderService {
 	//GEMFMT-2831
 		public BigDecimal getTcCutoffLimit (String pContractNumber) throws Exception ;
 	//GEMFMT-2831
+		
+	/* START changes for Cancel Button Functionality-GEMFMT-2818 */
+		public JSONObject cancelOrderPaymentByUser(String pContractNumber) throws SystemException, JSONException, SQLException;
+	/* END changes for Cancel Button Functionality-GEMFMT-2818 */
+		 
 
 }

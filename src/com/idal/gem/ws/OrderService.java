@@ -1861,4 +1861,36 @@ public String orderTransactionStatus(String pContractNumber) {
 		 * @param pOrderDetails
 		 * @return
 		 */
-}
+		
+		/* START changes for Cancel Button Functionality-GEMFMT-2818_NJ */
+				@POST
+				@Path("/cancelOrderPaymentByUser")
+				public String cancelOrderPaymentByUser(String pOrderDetails) {
+					LoggerUtility.printDebugLog(LOGGER, "Entering in cancelOrderPaymentByUser : cancelOrderPaymentByUser : %s", pOrderDetails);
+		
+					JSONObject lResponse = new JSONObject();
+					if (StringUtils.isNotBlank(pOrderDetails)) {
+						try {
+							IOrderService lOrderService = new OrderServiceImpl();
+							JSONObject lJsonObject = new JSONObject(pOrderDetails);
+							String lContractNumber = lJsonObject.getString("contract_number");
+							lResponse = lOrderService.cancelOrderPaymentByUser(lContractNumber);
+						} catch (Exception e1) {
+							LOGGER.fatal("Exception in cancelOrderPaymentByUser : ", e1);
+							try {
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e1.getMessage());
+							} catch (JSONException e2) {
+								LOGGER.fatal("JSONException in cancelOrderPaymentByUser : ", e2);
+							}
+						}
+					}
+		
+					LoggerUtility.printDebugLog(LOGGER, "Leaving cancelOrderPaymentByUser : lResponse : %s", lResponse);
+					return lResponse.toString();
+				}
+				
+				/* END changes for Cancel Button Functionality-GEMFMT-2818_NJ */
+		 
+		 }
+
