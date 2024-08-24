@@ -41,4 +41,8 @@ public class WfStatusConstants {
 	public static final String SUBSCRIPTION_PAID = "SubscriptionPaid";
 	public static final String SUBSCRIPTION_PAYMENT_CANCELLED = "SubscriptionPaymentCancelled";
 	public static final String SUBSCRIPTION_PAYMENT_FAILED = "SubscriptionPaymentFailed";
+	
+	//changes for GEMPRODSUP-8540 freight intensive order autoaccept
+	public static final String Blank = "";
+	
 }
