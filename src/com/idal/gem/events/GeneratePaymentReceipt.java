@@ -78,7 +78,7 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						+ "INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,payment_id, tan_number FROM ORDER_PAYMENT_TRANSACTION where payment_id= ? )"
 						+ " a left join ot_seller_tds_ledger_master b on b.payment_id = a.payment_id LEFT JOIN `transaction_einvoice` c ON c.payment_id = a.payment_id ";
 				} else {
-					lPercentageQuery = "select a.*,b.tds_amount,c.`INVOICE_NUMBER` as EINVOICE_NUMBER, c.CREATION_DATE from "
+					lPercentageQuery = "select a.*,b.tds_amount,JSON_EXTRACT(c.TRANSACTION_DETAILS, '$.TDS_AMOUNT') as TDS_AMT_TOTAL,c.`INVOICE_NUMBER` as EINVOICE_NUMBER, c.CREATION_DATE from "
 							+ "(select AMOUNT,CGST,SGST,IGST,CESS,AMOUNT_WITHOUT_TAX,PERCENTAGE_CHARGE,PERCENTAGE_CGST,PERCENTAGE_SGST,PERCENTAGE_IGST,PERCENTAGE_CESS,DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE,"
 							+ "INVOICE_NUMBER,SELLER_ADDRESS,is_new_payment_structure,is_tc_applicable,is_amc_applicable,is_tds_applicable,tc_details,payment_id, tan_number, PAYMENT_GATEWAY_NAME, BANK_TRANSACTION_ID FROM ORDER_PAYMENT_TRANSACTION where payment_id= ? )"
 							+ " a left join ot_seller_tds_ledger_master b on b.payment_id = a.payment_id LEFT JOIN `transaction_einvoice` c ON c.REFERNCE_PAYMENT_ID = a.payment_id ";
@@ -118,8 +118,8 @@ public class GeneratePaymentReceipt implements IWorkflowEvent {
 						lResultRow.get("tds_amount") != null ?  new BigDecimal(lResultRow.get("tds_amount").toString()) : null : null;
 				*/
 				BigDecimal lTdsAmount = (lResultRow.get("tan_number") != null && lIsTdsApplicable.equalsIgnoreCase("Y")) ?
-						(lResultRow.get("tds_amount") !=null ?
-								new BigDecimal(lResultRow.get("tds_amount").toString()): new BigDecimal("-1")): new BigDecimal("-1");
+						(lResultRow.get("TDS_AMT_TOTAL") !=null ?
+								new BigDecimal(lResultRow.get("TDS_AMT_TOTAL").toString()): new BigDecimal("-1")): new BigDecimal("-1");
 				String lTanNumber = lResultRow.get("tan_number") != null ? lResultRow.get("tan_number").toString() : "";
 				//GEMPRODSUP-17014 tan null check end
 				//transaction e-invoice changes

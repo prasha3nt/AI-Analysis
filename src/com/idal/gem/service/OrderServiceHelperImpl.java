@@ -1792,11 +1792,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				 * yearInString + "-" + lReceiptNumber;
 				 */
 				//Start bug Counter changes
-				int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
+				//int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
 					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
 				} else {
+					synchronized (this) {
+					int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+					}
 				}
 				//End bug Counter changes
 				
@@ -1820,11 +1823,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				String lCreationFormattedDate = lFormatter.format(lDateCreationDate);
 				
 				//Start bug Counter changes
-				int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
+				//int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
 					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
 				} else {
+					synchronized (this) {
+					int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+					}
 				}
 				//End bug Counter changes
 				
