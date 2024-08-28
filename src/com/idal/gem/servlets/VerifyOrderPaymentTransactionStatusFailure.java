@@ -289,7 +289,7 @@ public class VerifyOrderPaymentTransactionStatusFailure extends HttpServlet {
 				String lBankReferenceId = lJsonResponse.getString("order_bank_ref_no");
 				String lOrderId = lJsonResponse.getString("order_no");
 				String lAmount = lJsonResponse.getString("order_amt");
-				String lOrderStatus = lJsonResponse.getString("order_status");
+				String lOrderStatus = "Success"; // lJsonResponse.getString("order_status");
 				String lBillNumber = lJsonResponse.getString("order_bill_number");
 
 				JSONObject mailDetails = new JSONObject();

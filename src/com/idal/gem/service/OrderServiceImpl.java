@@ -6671,7 +6671,8 @@ public class OrderServiceImpl implements IOrderService {
 				if (lPayloadData.has("bill_number"))
 					lBillNumber = lPayloadData.getString("bill_number");
 				if (lPayloadData.has("payment_status"))
-					lPaymentStatus = lPayloadData.getString("payment_status");
+					lPaymentStatus = "Failure";
+					//lPaymentStatus = lPayloadData.getString("payment_status");
 				if (lPayloadData.has("paymentgateway_name"))
 					lPaymentGatewayName = lPayloadData.getString("paymentgateway_name");
 				if (lPayloadData.has("order_id"))
@@ -9612,11 +9613,13 @@ public class OrderServiceImpl implements IOrderService {
 				StringBuilder lQuery = new StringBuilder();
 				Order lOrder = null;
 				lQuery.append(
-						"select PAYMENT_ID,CONTRACT_NUMBER,REQUEST_DATE,TRANSACTION_DATE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE CONTRACT_NUMBER = ? ");
+						"select PAYMENT_ID,CONTRACT_NUMBER,REQUEST_DATE,TRANSACTION_DATE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE CONTRACT_NUMBER = ? and (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS =?) ");
 				List<String> lQueryParam = new ArrayList<>();
 				if (pContractNumber != null) {
 					lOrder = getOrder(pContractNumber);
 					lQueryParam.add(pContractNumber);
+					lQueryParam.add("InProgress");
+					lQueryParam.add("Pending");
 				}
 				Connection lConnection = null;
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -9757,6 +9760,8 @@ public class OrderServiceImpl implements IOrderService {
 											}
 										}
 										lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+										lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Transaction cancelled successfully");
+
 									} else {
 										throw new SystemException("100", "Unable to cancel the order");
 									}

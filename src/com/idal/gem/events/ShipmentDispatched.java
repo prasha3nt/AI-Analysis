@@ -265,6 +265,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				for (ShipmentItem lShipmentItem : lpShipmentItems) {
 					JSONObject lJsonItem = new JSONObject();
 					lJsonItem.put("order_item_id", lShipmentItem.getOrder_item_id());
+					lJsonItem.put("hsn_code", lShipmentItem.getHSNCode());
 					lJsonItem.put("quantity", lShipmentItem.getDispatchedQty());
 					String slotId = lShipmentItem.getDeliverySlotId() != null
 							&& StringUtils.isNotBlank(lShipmentItem.getDeliverySlotId())

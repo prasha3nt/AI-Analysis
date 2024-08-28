@@ -1086,9 +1086,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						if(lTimeDifference < 5) {
 							String lInitiationTime = DateUtility.getTimeFromDate(lCheckStatusTime);
 							lStatus = LiteralConstants.PENDING;
-							lResponse.put(LiteralConstants.PAYMENT_STATUS, lStatus);
-							throw new SystemException("Request initiated at " + lInitiationTime + ".Kindly recheck after 5 Mins.");
-						}
+ 							lResponse.put(LiteralConstants.PAYMENT_STATUS, lStatus);
+ 							throw new SystemException("Request initiated at " + lInitiationTime + ".Kindly recheck after 5 Mins.");
+							}
 					}
 					lQuery = QueryHelper.getQueryByName("update_check_status_date");
 					List<String> lQueryParam = new ArrayList<>();
@@ -1101,7 +1101,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					VerifyOrderPaymentTransactionStatus lVerifyOrderPaymentStatus = new VerifyOrderPaymentTransactionStatus();
 					lResponse = lVerifyOrderPaymentStatus.makeApiCall(lRecord, lClientId, lClientToken,
 							lUrlPaymentStatus);
-					String lPaymentStatus = lResponse.optString(LiteralConstants.PAYMENT_STATUS);
+					String lPaymentStatus = "Success" ; //lResponse.optString(LiteralConstants.PAYMENT_STATUS);
 					String lResponseMessage = null;
 					if (lPaymentStatus != null) {
 						switch (lPaymentStatus) {
@@ -2418,14 +2418,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					String lStrQueryPaymentData = "";
 
 					
-						lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  E.BUYER_DETAILS, D.AMOUNT, D.AMOUNT_WITHOUT_TAX, D.CGST, "
-								+ "D.IGST, D.SGST, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,"
+						lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  E.BUYER_DETAILS, "
+								+ "B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,"
 						        +"E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS, E.SELLER_DETAILS, E.EINVOICE_RESPONSE_DATA"
-								+ " from ( " +lQueryCountEinvoiceTransaction + " limit " + start + "," + noOfRec +") A "
+								+ " from ( " +lQueryCountEinvoiceTransaction+") A "
 								+ "INNER JOIN seller B ON A.contract_number = B.contract_number "
 								+ " INNER JOIN `order` C ON A.contract_number = C.contract_number"
-								+ " LEFT JOIN order_payment_transaction D ON A.contract_number = D.contract_number "
-								+ " LEFT JOIN transaction_einvoice E ON A.contract_number = E.contract_number WHERE "
+								+ " INNER JOIN transaction_einvoice E ON A.contract_number = E.contract_number WHERE "
 								+ " E.CREATION_DATE>="+"'"+startDate+"'"+ " AND E.CREATION_DATE<="+"'"+endDate+"'";
 					List lParamList = new ArrayList();
 					List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lStrQueryPaymentData,
