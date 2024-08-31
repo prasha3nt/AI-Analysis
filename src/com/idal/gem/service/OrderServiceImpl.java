@@ -192,6 +192,12 @@ public class OrderServiceImpl implements IOrderService {
 				pOrder.getAmendment().setOriginalContractUrl("-1");
 				pOrder.getAmendment().setAmendment_type("-1");
 				pOrder.getAmendment().setEncodedNumber("-1");
+				
+				//Start changes for GEMMISC-100 
+				pOrder.getAmendment().setExtended_after_contract_end_date("false");
+				//End changes for GEMMISC-100 
+				
+				
 			}
 			// PCM related changes end : amended_purchase_number, original_contract_url
 			String lStrInsertOrder = QueryHelper.getQueryByName("insert_order");
@@ -388,6 +394,7 @@ public class OrderServiceImpl implements IOrderService {
 			}
 			lOrderParamList.add(pOrder.getAmendment().getAmended_purchase_number());
 			lOrderParamList.add(pOrder.getAmendment().getOriginalContractUrl());
+			
 			lOrderParamList.add(StringUtils.getDateAsString(pOrder.getContract().getStart_date()));
 			lOrderParamList.add(pOrder.getIsTredsEligible());
 			lOrderParamList.add(pOrder.getAmendment().getAmendment_type());
@@ -455,8 +462,9 @@ public class OrderServiceImpl implements IOrderService {
 			//End sahay changes 
 			
 			//Start changes for GEMMISC-100 
-			lOrderParamList.add(pOrder.getExtendedaftercontractenddate());
+			lOrderParamList.add(pOrder.getAmendment().getExtended_after_contract_end_date());
 			//End changes for GEMMISC-100 
+			
 			
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertOrder, lOrderParamList);
 			if (lQueryStatus == 0) {
@@ -1970,6 +1978,11 @@ public class OrderServiceImpl implements IOrderService {
 							lAmendmentPurchaseNumber, ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"))));
 					lOrder.getAmendment().setOriginalContractUrl(lResultSet.getString("original_contract_url"));
 					lOrder.getAmendment().setAmendment_type(lResultSet.getString("amendment_type"));
+					
+					//start changes for GEMMISC-100
+					lOrder.getAmendment().setExtended_after_contract_end_date(lResultSet.getString("extended_after_contract_end_date"));;
+					//end changes for GEMMISC-100
+					
 					lOrder.setIsTredsEligible(lResultSet.getString("is_treds_eligible"));
 					lOrder.setIsSlabWiseTcApplicable(lResultSet.getString("is_slab_wise_tc_applicable"));
 					lOrder.setNewContractEndDate((lResultSet.getTimestamp("new_contract_end_date")));
@@ -2021,10 +2034,6 @@ public class OrderServiceImpl implements IOrderService {
 						lOrder.setPayment_authority_details(new JsonParser().parse(lResultSet.getString("payment_authority_details")));	
 					}
 					//End changes for Sahay
-					
-					//start changes for GEMMISC-100
-					lOrder.setExtendedaftercontractenddate(lResultSet.getString("extended_after_contract_end_date"));;
-					//end changes for GEMMISC-100
 					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
@@ -3096,6 +3105,11 @@ public class OrderServiceImpl implements IOrderService {
 							lAmendmentPurchaseNumber, ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"))));
 					lOrder.getAmendment().setOriginalContractUrl(lResultSet.getString("original_contract_url"));
 					lOrder.getAmendment().setAmendment_type(lResultSet.getString("amendment_type"));
+					
+					//start changes for GEMMISC-100
+					lOrder.getAmendment().setExtended_after_contract_end_date(lResultSet.getString("extended_after_contract_end_date"));;
+					//end changes for GEMMISC-100
+					
 					lOrder.setFreightChargesLimit(new Amount());
 					lOrder.getFreightChargesLimit().setValue(lResultSet.getBigDecimal("freightChargeslimitValue"));
 					lOrder.getFreightChargesLimit().setCurrency(lResultSet.getString("freightChargeslimitCurrency"));

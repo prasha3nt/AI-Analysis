@@ -125,9 +125,6 @@ public class Order extends WFEntity {
 	//sahay changes
 	private JsonElement payment_authority_details;
 	
-	// start changes GEMMISC-100
-	private String extended_after_contract_end_date = "False";
-	
 	// start changes GeMPRODSUP-831 GST capture
 		private String isGSTAMTEntered = "False";
 
@@ -874,18 +871,6 @@ public class Order extends WFEntity {
 	}
 	//End changes for sahay
 	
-	// start changes GEMMISC-100
-
-	
-	
-	public String getExtendedaftercontractenddate() {
-		return extended_after_contract_end_date;
-	}
-
-	public void setExtendedaftercontractenddate(String extended_after_contract_end_date) {
-		this.extended_after_contract_end_date = extended_after_contract_end_date;
-	}
-	// end changes GEMMISC-100
 
 	@Override
 	public String toString() {

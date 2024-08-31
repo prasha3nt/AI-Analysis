@@ -26,6 +26,9 @@ public class Amendment {
 	private String originalContractUrl = "-1";
 	private String amendment_type = "-1";
 	private String encodedNumber;
+	
+	// start changes GEMMISC-100
+	private String extended_after_contract_end_date = "false";
 
 	public String getAmended_purchase_number() {
 		return amended_purchase_number;
@@ -66,10 +69,21 @@ public class Amendment {
 	public void setEncodedNumber(String encodedNumber) {
 		this.encodedNumber = encodedNumber;
 	}
+	
+	
+
+	public String getExtended_after_contract_end_date() {
+		return extended_after_contract_end_date;
+	}
+
+	public void setExtended_after_contract_end_date(String extended_after_contract_end_date) {
+		this.extended_after_contract_end_date = extended_after_contract_end_date;
+	}
 
 	@Override
 	public String toString() {
 		return "Amendment [amended_purchase_number=" + amended_purchase_number + ", isAmended=" + isAmended
-				+ ", amendment_type=" + amendment_type + ", originalContractUrl=" + originalContractUrl + "]";
+				+ ", amendment_type=" + amendment_type + ", originalContractUrl=" + originalContractUrl + ", extended_after_contract_end_date=" + extended_after_contract_end_date +"]";
 	}
+	
 }
