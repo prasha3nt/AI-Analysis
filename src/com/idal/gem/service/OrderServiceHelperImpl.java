@@ -53,7 +53,9 @@ import com.idal.gem.constants.StageCaptionConstants;
 import com.idal.gem.constants.StatusCaptionConstants;
 import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.constants.WfStatusConstants;
+import com.idal.gem.entities.Buyer;
 import com.idal.gem.entities.Consignee;
+import com.idal.gem.entities.Contract;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.Seller;
 import com.idal.gem.entities.Shipment;
@@ -715,12 +717,39 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	@Override
 	public void rollBackOrders(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear) throws Exception {
 		StringBuilder lSelectOrderQuery = new StringBuilder();
+		// GEMFMT 2838 start
+		if(pSelectQueryParam.size()==7)
+		{
+			
+			String lOrderNumber = pSelectQueryParam.get(7);
+			OrderServiceImpl accessObject = new OrderServiceImpl();
+			Order lDBOrder = accessObject.getOrder(lOrderNumber);
+			Seller lSeller = lDBOrder.getSeller();
+            Buyer lBuyer = lDBOrder.getBuyer();
+            if(lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))
+            {
+            	lSelectOrderQuery.append(
+        				"select contract_number, buying_mode from `order` where wfStatus in (?, ?) and pan_number = ? and is_slab_wise_tc_applicable in (?, ?) and totalValue < ?");
+        		if (pIsContractNumberIncluded) {
+        			lSelectOrderQuery.append(" and contract_number != ?");
+        		}
+        		lSelectOrderQuery.append("and  date(createOn) between ? and ?");
+            }
+		}
+		// GEMFMT 2838 end
+		
+		else
+		{
 		lSelectOrderQuery.append(
 				"select contract_number, buying_mode from `order` where wfStatus in (?, ?) and pan_number = ? and is_slab_wise_tc_applicable = ? and totalValue < ?");
 		if (pIsContractNumberIncluded) {
 			lSelectOrderQuery.append(" and contract_number != ?");
 		}
 		lSelectOrderQuery.append("and  date(createOn) between ? and ?");
+	
+		}
+		
+		
 		
 		String lFinancialYearDate[] = pFinancialYear.split("#");
 		pSelectQueryParam.add(lFinancialYearDate[0]);

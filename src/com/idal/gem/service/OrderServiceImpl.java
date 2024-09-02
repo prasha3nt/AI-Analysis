@@ -23,6 +23,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -37,7 +38,6 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-import java.time.LocalDateTime;
 
 import javax.ws.rs.core.MediaType;
 
@@ -6228,7 +6228,11 @@ public class OrderServiceImpl implements IOrderService {
 			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")
 					|| pOrder.getWfAction().equals("paymentFailed"))) {
 				IRevenueService lIRevenueService = new RevenueServiceImpl();
-				if (lDBOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
+				//start GEMFMT-2838
+				Seller lSeller = pOrder.getSeller();
+                Buyer lBuyer = pOrder.getBuyer();
+                if (lDBOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") || (lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))) {
+                 //end GEMFMT-2838
 					boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lDBOrder.getSeller().getPanNumber(),
 							lFinancialYear);
 					if (!isSellerPaidAmc) {
@@ -6253,7 +6257,17 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
+										//GEMFMT 2838
+										if(lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))
+										{
+											lSelectQueryParam.add("N");
+											lSelectQueryParam.add("Y");
+										}
+										else
+										{
 										lSelectQueryParam.add("Y");
+										}
+										//end GEMFMT 2838
 										lSelectQueryParam
 												.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
 										lSelectQueryParam.add(lOrderNumber);
@@ -6279,7 +6293,17 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
+										//GEMFMT 2838
+										if(lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))
+										{
+											lSelectQueryParam.add("N");
+											lSelectQueryParam.add("Y");
+										}
+										else
+										{
 										lSelectQueryParam.add("Y");
+										}
+										//GEMFMT 2838 end
 										lSelectQueryParam.add(lRemainingInCurrentFy.toString());
 
 										orderServiceHelper.rollBackOrders(lSelectQueryParam, false,
@@ -6670,7 +6694,7 @@ public class OrderServiceImpl implements IOrderService {
 					lBillNumber = lPayloadData.getString("bill_number");
 				if (lPayloadData.has("payment_status"))
 					lPaymentStatus = "Failure";
-					//lPaymentStatus = lPayloadData.getString("payment_status");
+//					lPaymentStatus = lPayloadData.getString("payment_status");
 				if (lPayloadData.has("paymentgateway_name"))
 					lPaymentGatewayName = lPayloadData.getString("paymentgateway_name");
 				if (lPayloadData.has("order_id"))
@@ -6744,6 +6768,7 @@ public class OrderServiceImpl implements IOrderService {
 				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 				
 				//start changes for double verification for success GEMFMT-2823
+
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
 					JSONObject lPayData = getPaymentTransactionSuccess(lBillNumber);
 					String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
