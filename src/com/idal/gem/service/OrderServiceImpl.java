@@ -6257,23 +6257,28 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
-										//GEMFMT 2838
+										//Start GEMFMT-2838 CPSE
 										if(lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))
 										{
+											LoggerUtility.printDebugLog(LOGGER, "Entering in cpse rollback :: %s", pOrder);
 											lSelectQueryParam.add("N");
-											lSelectQueryParam.add("Y");
+											lSelectQueryParam.add(lOrderNumber);
+											orderServiceHelper.rollBackOrdersCPSE(lSelectQueryParam, true,
+													DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()), lOrderNumber);
+											LoggerUtility.printDebugLog(LOGGER, "exit in cpse rollback :: %s", pOrder);
 										}
+										//END GEMFMT-2838 CPSE
 										else
 										{
 										lSelectQueryParam.add("Y");
+										lSelectQueryParam.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
+								        lSelectQueryParam.add(lOrderNumber);
+								        
+								        orderServiceHelper.rollBackOrders(lSelectQueryParam, true,
+												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
 										}
 										//end GEMFMT 2838
-										lSelectQueryParam
-												.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
-										lSelectQueryParam.add(lOrderNumber);
-
-										orderServiceHelper.rollBackOrders(lSelectQueryParam, true,
-												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
+										
 
 									} catch (Exception ex) {
 										throw new SystemException("1221", ex);
