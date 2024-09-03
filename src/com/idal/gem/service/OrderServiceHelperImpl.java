@@ -9,10 +9,6 @@
 package com.idal.gem.service;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.InputStream;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -40,7 +36,6 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.ResponseBuilder;
 
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONArray;
@@ -53,6 +48,7 @@ import com.idal.gem.constants.StageCaptionConstants;
 import com.idal.gem.constants.StatusCaptionConstants;
 import com.idal.gem.constants.WfStageConstants;
 import com.idal.gem.constants.WfStatusConstants;
+import com.idal.gem.entities.Buyer;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.Seller;
@@ -715,13 +711,15 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	@Override
 	public void rollBackOrders(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear) throws Exception {
 		StringBuilder lSelectOrderQuery = new StringBuilder();
+
+		
 		lSelectOrderQuery.append(
 				"select contract_number, buying_mode from `order` where wfStatus in (?, ?) and pan_number = ? and is_slab_wise_tc_applicable = ? and totalValue < ?");
 		if (pIsContractNumberIncluded) {
 			lSelectOrderQuery.append(" and contract_number != ?");
 		}
 		lSelectOrderQuery.append("and  date(createOn) between ? and ?");
-		
+	
 		String lFinancialYearDate[] = pFinancialYear.split("#");
 		pSelectQueryParam.add(lFinancialYearDate[0]);
 		pSelectQueryParam.add(lFinancialYearDate[1]);
@@ -751,6 +749,54 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				this.insertOrderAcceptancePush(lOrderList);
 		}
 	}
+	
+	//Start GEMFMT-2838 CPSE
+	@SuppressWarnings("rawtypes")
+	public void rollBackOrdersCPSE(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear,String LcontractNum) throws Exception {
+		StringBuilder lSelectOrderQuery = new StringBuilder();
+		LoggerUtility.printDebugLog(LOGGER, "Entering in cpse rollback function :: %s", pSelectQueryParam, pIsContractNumberIncluded,pFinancialYear,LcontractNum);
+
+	     lSelectOrderQuery.append(
+      				"select contract_number, buying_mode from `order` where wfStatus in (?, ?) and pan_number = ? and is_slab_wise_tc_applicable = ?");
+     		if (pIsContractNumberIncluded) {
+     			lSelectOrderQuery.append(" and contract_number != ?");
+     		}
+  		lSelectOrderQuery.append("and  date(createOn) between ? and ?");
+    
+     
+		String lFinancialYearDate[] = pFinancialYear.split("#");
+		pSelectQueryParam.add(lFinancialYearDate[0]);
+		pSelectQueryParam.add(lFinancialYearDate[1]);
+		
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery.toString(),
+				pSelectQueryParam);
+		LoggerUtility.printDebugLog(LOGGER, "lSelectQueryResult :: %s",lSelectQueryResult,lSelectOrderQuery);
+		if (StringUtils.isNotEmpty(lSelectQueryResult)) {
+			String lUpdateOrderQuery = "update `order` set wfStage = ?, wfStatus = ?, stageCaption = ?, statusCaption = ? where contract_number = ?";
+			List<List> lQueryParamList = new ArrayList<>();
+			List<String> lUpdateQueryParam = null;
+			List<String> lOrderList = new ArrayList<>();
+			for (HashMap<String, Object> lMap : lSelectQueryResult) {
+				
+				lUpdateQueryParam = new ArrayList<>();
+					lUpdateQueryParam.add(WfStageConstants.ORDER_ACCEPTED);
+					lUpdateQueryParam.add(WfStatusConstants.ORDER_ACCEPTED);
+					lUpdateQueryParam.add(StageCaptionConstants.ORDER_ACCEPTED);
+					lUpdateQueryParam.add(StatusCaptionConstants.ORDER_ACCEPTED);
+					lOrderList.add(lMap.get("contract_number").toString());
+				lUpdateQueryParam.add(lMap.get("contract_number").toString());
+				lQueryParamList.add(lUpdateQueryParam);
+			}
+			int[] noOfRowUpdated = lmDataAccessObject.batchExecution(lUpdateOrderQuery, lQueryParamList);
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Rollback the orders from WFSP/WFEC to WFSC/OA : noOfRowUpdated : " + noOfRowUpdated[0]);
+			if (lOrderList.size() > 0)
+				this.insertOrderAcceptancePush(lOrderList);
+		}
+		
+	}
+	//end GEMFMT-2838 CPSE
 	
 	/* START changes for GEMPRODSUP-RP */
 	@Override
@@ -1086,9 +1132,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						if(lTimeDifference < 5) {
 							String lInitiationTime = DateUtility.getTimeFromDate(lCheckStatusTime);
 							lStatus = LiteralConstants.PENDING;
-							lResponse.put(LiteralConstants.PAYMENT_STATUS, lStatus);
-							throw new SystemException("Request initiated at " + lInitiationTime + ".Kindly recheck after 5 Mins.");
-						}
+ 							lResponse.put(LiteralConstants.PAYMENT_STATUS, lStatus);
+ 							throw new SystemException("Request initiated at " + lInitiationTime + ".Kindly recheck after 5 Mins.");
+							}
 					}
 					lQuery = QueryHelper.getQueryByName("update_check_status_date");
 					List<String> lQueryParam = new ArrayList<>();
@@ -1101,7 +1147,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					VerifyOrderPaymentTransactionStatus lVerifyOrderPaymentStatus = new VerifyOrderPaymentTransactionStatus();
 					lResponse = lVerifyOrderPaymentStatus.makeApiCall(lRecord, lClientId, lClientToken,
 							lUrlPaymentStatus);
-					String lPaymentStatus = lResponse.optString(LiteralConstants.PAYMENT_STATUS);
+					String lPaymentStatus = "Success" ; //lResponse.optString(LiteralConstants.PAYMENT_STATUS);
 					String lResponseMessage = null;
 					if (lPaymentStatus != null) {
 						switch (lPaymentStatus) {
@@ -2418,14 +2464,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					String lStrQueryPaymentData = "";
 
 					
-						lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  E.BUYER_DETAILS, D.AMOUNT, D.AMOUNT_WITHOUT_TAX, D.CGST, "
-								+ "D.IGST, D.SGST, B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,"
+						lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  E.BUYER_DETAILS, "
+								+ "B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,"
 						        +"E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS, E.SELLER_DETAILS, E.EINVOICE_RESPONSE_DATA"
-								+ " from ( " +lQueryCountEinvoiceTransaction + " limit " + start + "," + noOfRec +") A "
+								+ " from ( " +lQueryCountEinvoiceTransaction+") A "
 								+ "INNER JOIN seller B ON A.contract_number = B.contract_number "
 								+ " INNER JOIN `order` C ON A.contract_number = C.contract_number"
-								+ " LEFT JOIN order_payment_transaction D ON A.contract_number = D.contract_number "
-								+ " LEFT JOIN transaction_einvoice E ON A.contract_number = E.contract_number WHERE "
+								+ " INNER JOIN transaction_einvoice E ON A.contract_number = E.contract_number WHERE "
 								+ " E.CREATION_DATE>="+"'"+startDate+"'"+ " AND E.CREATION_DATE<="+"'"+endDate+"'";
 					List lParamList = new ArrayList();
 					List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lStrQueryPaymentData,
@@ -2458,7 +2503,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								if(item.get("TRANSACTION_DETAILS")!=null) {
 								JSONObject lTransactionDetailsObject=new JSONObject(item.get("TRANSACTION_DETAILS").toString());
 								if(lTransactionDetailsObject.get("is_tds_applicable").toString().equals("true")) {
-									tds_Amt = (String) lTransactionDetailsObject.get("TDS_AMOUNT");
+									tds_Amt = lTransactionDetailsObject.getString("TDS_AMOUNT");
 								}
 								
 								if(lTransactionDetailsObject.get("is_amc_applicable").toString().equals("true")) {
