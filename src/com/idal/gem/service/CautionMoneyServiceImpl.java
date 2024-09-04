@@ -150,8 +150,8 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				JSONObject lArxResponseJSON = ArxUtility.getUserDetailsByArxUserId(larxSellerId);
 				LocalDateTime lAccCreationLocalDate =  LocalDateTime.now();
 				if (JSONUtility.isSuccessResponse(lArxResponseJSON)) {
-					JSONObject lSellerAccCreationJson = lArxResponseJSON.getJSONObject(LiteralConstants.SELLER_ACCOUNT_CREATION_DATE);
-					long lSellerAccUnixTimestamp = lSellerAccCreationJson.getLong(LiteralConstants.SELLER_ACCOUNT_CREATION_DATE);
+					String lSellerAccCreationJson = lArxResponseJSON.optString(LiteralConstants.SELLER_ACCOUNT_CREATION_DATE);
+					long lSellerAccUnixTimestamp = Long.valueOf(lSellerAccCreationJson);
 					Date lAccCreationDate = new java.util.Date(lSellerAccUnixTimestamp*1000L);
 					lAccCreationLocalDate = lAccCreationDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();					
 				}
@@ -499,8 +499,8 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 							.getJSONArray(LiteralConstants.ENTITYDETAILS);
 					BigDecimal lSellerTurnOver = new BigDecimal(WorkflowConstants.GEM_ZERO);
 					//GEMMISC-834 starts
-					JSONObject lSellerAccCreationJson = lArxResponseJSON.getJSONObject(LiteralConstants.SELLER_ACCOUNT_CREATION_DATE);
-					long lSellerAccUnixTimestamp = lSellerAccCreationJson.getLong(LiteralConstants.SELLER_ACCOUNT_CREATION_DATE);
+					String lSellerAccCreationJson = lArxResponseJSON.optString(LiteralConstants.SELLER_ACCOUNT_CREATION_DATE);
+					long lSellerAccUnixTimestamp = Long.valueOf(lSellerAccCreationJson);
 					Date lAccCreationDate = new java.util.Date(lSellerAccUnixTimestamp*1000L);
 					lAccCreationLocalDate = lAccCreationDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();		
 					//GEMMISC-834 ENDS
