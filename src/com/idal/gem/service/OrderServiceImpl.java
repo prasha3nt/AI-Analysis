@@ -6703,7 +6703,7 @@ public class OrderServiceImpl implements IOrderService {
 				if (lPayloadData.has("bill_number"))
 					lBillNumber = lPayloadData.getString("bill_number");
 				if (lPayloadData.has("payment_status"))
-					lPaymentStatus = "Failure";
+					lPaymentStatus = "Success";
 //					lPaymentStatus = lPayloadData.getString("payment_status");
 				if (lPayloadData.has("paymentgateway_name"))
 					lPaymentGatewayName = lPayloadData.getString("paymentgateway_name");
@@ -6789,16 +6789,22 @@ public class OrderServiceImpl implements IOrderService {
 					LoggerUtility.printDebugLog(LOGGER, "Payment Status response3 %s", lPaymentResponse);
 
 					JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
-					lPaymentStatus = lJsonPaymentResponse.getString("payment_status");	
+					lPaymentStatus="Failure";
+					//lPaymentStatus = lJsonPaymentResponse.getString("payment_status");	
 					LoggerUtility.printDebugLog(LOGGER, "Payment Status %s", lPaymentStatus);
 					
 				}
 				//end changes for double verification for success GEMFMT-2823
 				
 				//start changes for double verification for failure GEMFMT-2823
-				if (lPaymentStatus.equalsIgnoreCase("Failure")) {
-					
+				
+				if (lPaymentStatus.equalsIgnoreCase("Failure"))  {
 					lPaymentStatusprev = "Failure";
+					lPaymentStatus="Waiting";
+				}
+				else if (lPaymentStatus.equalsIgnoreCase("Success"))
+				{
+					lPaymentStatusprev = "Success";
 					lPaymentStatus="Waiting";
 				}
 				//end changes for double verification for failure GEMFMT-2823
