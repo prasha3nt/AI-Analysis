@@ -6789,7 +6789,7 @@ public class OrderServiceImpl implements IOrderService {
 					LoggerUtility.printDebugLog(LOGGER, "Payment Status response3 %s", lPaymentResponse);
 
 					JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
-					lPaymentStatus="Failure";
+					lPaymentStatus="Success";
 					//lPaymentStatus = lJsonPaymentResponse.getString("payment_status");	
 					LoggerUtility.printDebugLog(LOGGER, "Payment Status %s", lPaymentStatus);
 					
