@@ -845,6 +845,11 @@ public class LiteralConstants {
     public static final String MAX_CAP_TRANSACTION_CHARGE_LIMIT = "MAX_CAP_TRANSACTION_CHARGE_LIMIT";
     public static final String TRANSACTION_CHARGE_AMT_CUTOFF = "TRANSACTION_CHARGE_AMT_CUTOFF";
     
+    //GEMMISC-834 
+    public static final String SELLER_ACCOUNT_CREATION_DATE = "userCreatedDate";
+    
+    
+    
     
 	private LiteralConstants() {
 
