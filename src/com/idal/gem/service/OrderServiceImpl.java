@@ -1110,14 +1110,8 @@ public class OrderServiceImpl implements IOrderService {
 			lAmendedOrder = this.getOrder(pOrder.getAmendment().getAmended_purchase_number());
 		}
 		if (pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) {
-			//start changes GEMFMT-2838
-			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(pSellerPanNumber, lFinancialYear)).add(pOrder.getTotal().getValue());
-			if((!isSellerPaidAmc) && (lTotalInCurrentFy.compareTo(lAmcLimit) > -1))
-			{
-				pOrder.setIsSlabWiseTcApplicable("N");
-				pOrder.setIsTcOrAmcPaymentRequired("Y");
-			}
-			//end changed GEMFMT-2838
+			pOrder.setIsSlabWiseTcApplicable("N");
+			pOrder.setIsTcOrAmcPaymentRequired("Y");
 		} else if (pIsSellerExemptedForTc.equalsIgnoreCase("No") && !lIRevenueService.isExemptedFromTc(pOrder)
 				&& (lAmendedOrder == null || lAmendedOrder.getCreateOn().after(pAmcStartDate))
 				&& (null != pOrder.getCreateOn() && pOrder.getCreateOn().after(pAmcStartDate))
@@ -6228,11 +6222,7 @@ public class OrderServiceImpl implements IOrderService {
 			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")
 					|| pOrder.getWfAction().equals("paymentFailed"))) {
 				IRevenueService lIRevenueService = new RevenueServiceImpl();
-				//start GEMFMT-2838
-				Seller lSeller = pOrder.getSeller();
-                Buyer lBuyer = pOrder.getBuyer();
-                if (lDBOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") || (lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))) {
-                 //end GEMFMT-2838
+				if (lDBOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
 					boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lDBOrder.getSeller().getPanNumber(),
 							lFinancialYear);
 					if (!isSellerPaidAmc) {
@@ -6257,28 +6247,13 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
-										//Start GEMFMT-2838 CPSE
-										if(lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))
-										{
-											LoggerUtility.printDebugLog(LOGGER, "Entering in cpse rollback :: %s", pOrder);
-											lSelectQueryParam.add("N");
-											lSelectQueryParam.add(lOrderNumber);
-											orderServiceHelper.rollBackOrdersCPSE(lSelectQueryParam, true,
-													DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()), lOrderNumber);
-											LoggerUtility.printDebugLog(LOGGER, "exit in cpse rollback :: %s", pOrder);
-										}
-										//END GEMFMT-2838 CPSE
-										else
-										{
 										lSelectQueryParam.add("Y");
-										lSelectQueryParam.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
-								        lSelectQueryParam.add(lOrderNumber);
-								        
-								        orderServiceHelper.rollBackOrders(lSelectQueryParam, true,
+										lSelectQueryParam
+												.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
+										lSelectQueryParam.add(lOrderNumber);
+
+										orderServiceHelper.rollBackOrders(lSelectQueryParam, true,
 												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
-										}
-										//end GEMFMT 2838
-										
 
 									} catch (Exception ex) {
 										throw new SystemException("1221", ex);
@@ -6298,17 +6273,7 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
-										//GEMFMT 2838
-										if(lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))
-										{
-											lSelectQueryParam.add("N");
-											lSelectQueryParam.add("Y");
-										}
-										else
-										{
 										lSelectQueryParam.add("Y");
-										}
-										//GEMFMT 2838 end
 										lSelectQueryParam.add(lRemainingInCurrentFy.toString());
 
 										orderServiceHelper.rollBackOrders(lSelectQueryParam, false,
@@ -6466,7 +6431,7 @@ public class OrderServiceImpl implements IOrderService {
 			//paymentid:clientid:request_date:token_no:amount:client_token:redirect_url:bank_ifsc_code:sbank_acc_no:sbank_acc_name:orderid
 
 			String lAuthenticationToken = EncryptionUtility.generateMD5(lAuthenticationData);
-
+            String lTransactionType = "TC-AMC";
 			lRequestData.put("client_id",lClientId);
 			lRequestData.put("payment_id",lPaymentId);
 			lRequestData.put("redirect_url",lRedirectURL);
@@ -6482,6 +6447,10 @@ public class OrderServiceImpl implements IOrderService {
 			lPayload.put("amount",lTransactionCharge);
 			lPayload.put("order_id",lOrderId);
 			lPayload.put("buyer_id",lBuyerId);
+			//START Changes GEMMISC-611
+			lPayload.put("invoice_number", lInvoiceNumber);
+			lPayload.put("txn_type",lTransactionType);
+			//END Changes GEMMISC-611
 			//CCAvenue
 			lPayload.put("billing_name",lOrder.getSeller().getOrganizationName().replace("'", ""));
 			String lAddress = pAddress.optString("flatDoorBlock", "") + pAddress.optString("building", "")
@@ -6699,7 +6668,7 @@ public class OrderServiceImpl implements IOrderService {
 					lBillNumber = lPayloadData.getString("bill_number");
 				if (lPayloadData.has("payment_status"))
 					lPaymentStatus = "Failure";
-//					lPaymentStatus = lPayloadData.getString("payment_status");
+					//lPaymentStatus = lPayloadData.getString("payment_status");
 				if (lPayloadData.has("paymentgateway_name"))
 					lPaymentGatewayName = lPayloadData.getString("paymentgateway_name");
 				if (lPayloadData.has("order_id"))
@@ -6773,7 +6742,6 @@ public class OrderServiceImpl implements IOrderService {
 				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 				
 				//start changes for double verification for success GEMFMT-2823
-
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
 					JSONObject lPayData = getPaymentTransactionSuccess(lBillNumber);
 					String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
