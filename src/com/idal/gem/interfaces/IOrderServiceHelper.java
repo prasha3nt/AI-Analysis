@@ -87,6 +87,6 @@ public interface IOrderServiceHelper {
 	 */
 
 	// start GEMFMT-2838 CPSE
-	public void rollBackOrdersCPSE(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear, String PContractNumber) throws Exception;
-	// End GEMFMT-2838 CPSE
+		public void rollBackOrdersCPSE(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear, String PContractNumber,String PanNumber) throws Exception;
+		// End GEMFMT-2838 CPSE
 }

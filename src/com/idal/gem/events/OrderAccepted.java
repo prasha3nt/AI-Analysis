@@ -147,15 +147,7 @@ public class OrderAccepted implements IWorkflowEvent {
 					lSelectQueryParam.add(lFinancialYearDate[1] + " 23::59");
 					lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_CONFIRMATION);
 					lSelectQueryParam.add(lOrder.getSeller().getPanNumber());
-					//GEMFMT-2838
-					if( lOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") )
-					{
-						lSelectQueryParam.add("N");
-					}
-					//GEMFMT-2838
-					else {
 					lSelectQueryParam.add("Y");
-					}
 					lSelectQueryParam.add(lRemainingInCurrentFy.toString());
 					lSelectQueryParam.add(lOrder.getContract().getNumber());			
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();

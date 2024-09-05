@@ -1090,7 +1090,7 @@ public class OrderServiceImpl implements IOrderService {
 	}
 
 	private void setAmcTcFlags(Order pOrder, String pSellerPanNumber, String pIsCpseSeller, String pIsCpseBuyer,
-			Date pAmcStartDate, String pIsSellerExemptedForTc) throws SystemException {
+			Date pAmcStartDate, String pIsSellerExemptedForTc) throws SystemException, JSONException, SQLException {
 		LoggerUtility.printDebugLog(LOGGER,
 				"Entering setAmcTcFlags:: contractNumber: %s :: pan_number:: %s ::isCpseSeller :: %s:: isCpseBuyer :: %s :: pIsSellerExemptedForTc:: %s",
 				pOrder.getNumber(), pSellerPanNumber, pIsCpseSeller, pIsCpseBuyer, pIsSellerExemptedForTc);
@@ -1113,8 +1113,30 @@ public class OrderServiceImpl implements IOrderService {
 			//start changes GEMFMT-2838
 			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(pSellerPanNumber, lFinancialYear)).add(pOrder.getTotal().getValue());
 			if((!isSellerPaidAmc) && (lTotalInCurrentFy.compareTo(lAmcLimit) > -1))
-			{
-				pOrder.setIsSlabWiseTcApplicable("N");
+			{ 
+				if (pOrder.getAdditionalDetails()!= null)
+				{
+				String queryToUpdateAMCFlags ="UPDATE `order` SET `is_slab_wise_tc_applicable` = ?,  additional_details = ? where contract_number = ?";
+						List<String> queryParamsUpdatecpse = new ArrayList<>();
+						queryParamsUpdatecpse.add("Y");
+						JSONObject additional_details = new JSONObject(pOrder.getAdditionalDetails().toString());
+						additional_details.put("isTcOrAmcPaymentRequired", "Y");
+			           
+						pOrder.setAdditionalDetails(additional_details.toString());
+						queryParamsUpdatecpse.add(additional_details.toString());
+						
+						queryParamsUpdatecpse.add(pOrder.getNumber());
+						LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+						int value=lmDataAccessObject.executeUpdate(queryToUpdateAMCFlags,queryParamsUpdatecpse);
+						LoggerUtility.printDebugLog(LOGGER,"Query Data/result :%s",queryToUpdateAMCFlags,queryParamsUpdatecpse,value);
+				        JSONObject lAdditionalDetails = new JSONObject();
+				        if(value==1)
+				        {
+				        	LoggerUtility.printDebugLog(LOGGER, "Data successfully added ");
+				        }
+				}
+				
+				pOrder.setIsSlabWiseTcApplicable("Y");
 				pOrder.setIsTcOrAmcPaymentRequired("Y");
 			}
 			//end changed GEMFMT-2838
@@ -5763,9 +5785,13 @@ public class OrderServiceImpl implements IOrderService {
 				lPercentage.put("is_new_payment_structure", false);
 				
 				
-			} else if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+			} 
+			
+			} 
+			// start GEMFMT 2838
+			else if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					) 
-					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") 
+					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") 
 					&& (lOrder.getSeller().getIsCpse().equalsIgnoreCase("1") 
 					&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") )) {
 						
@@ -5904,8 +5930,8 @@ public class OrderServiceImpl implements IOrderService {
 						}
 						
 					}
-			
-			}  else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+			// end 2838
+			else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 							|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
 				if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
@@ -6257,26 +6283,18 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
-										//Start GEMFMT-2838 CPSE
-										if(lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))
-										{
-											LoggerUtility.printDebugLog(LOGGER, "Entering in cpse rollback :: %s", pOrder);
-											lSelectQueryParam.add("N");
-											lSelectQueryParam.add(lOrderNumber);
-											orderServiceHelper.rollBackOrdersCPSE(lSelectQueryParam, true,
-													DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()), lOrderNumber);
-											LoggerUtility.printDebugLog(LOGGER, "exit in cpse rollback :: %s", pOrder);
-										}
-										//END GEMFMT-2838 CPSE
-										else
-										{
 										lSelectQueryParam.add("Y");
 										lSelectQueryParam.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
 								        lSelectQueryParam.add(lOrderNumber);
+								        //Start GEMFMT-2838 CPSE
+								        String Pan=lDBOrder.getSeller().getPanNumber();
+										orderServiceHelper.rollBackOrdersCPSE(lSelectQueryParam, true,
+												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()), lOrderNumber,Pan);
+										LoggerUtility.printDebugLog(LOGGER, "exit in cpse rollback :: %s", pOrder);
 								        
-								        orderServiceHelper.rollBackOrders(lSelectQueryParam, true,
-												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
-										}
+//								        orderServiceHelper.rollBackOrders(lSelectQueryParam, true,
+//												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
+//										}
 										//end GEMFMT 2838
 										
 
@@ -6298,18 +6316,8 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
-										//GEMFMT 2838
-										if(lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))
-										{
-											lSelectQueryParam.add("N");
-											lSelectQueryParam.add("Y");
-										}
-										else
-										{
 										lSelectQueryParam.add("Y");
-										}
-										//GEMFMT 2838 end
-										lSelectQueryParam.add(lRemainingInCurrentFy.toString());
+									    lSelectQueryParam.add(lRemainingInCurrentFy.toString());
 
 										orderServiceHelper.rollBackOrders(lSelectQueryParam, false,
 												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
