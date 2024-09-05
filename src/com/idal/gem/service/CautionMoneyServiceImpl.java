@@ -10,6 +10,7 @@ package com.idal.gem.service;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -152,8 +153,9 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				if (JSONUtility.isSuccessResponse(lArxResponseJSON)) {
 					String lSellerAccCreationJson = lArxResponseJSON.optString(LiteralConstants.SELLER_ACCOUNT_CREATION_DATE);
 					long lSellerAccUnixTimestamp = Long.valueOf(lSellerAccCreationJson);
-					Date lAccCreationDate = new java.util.Date(lSellerAccUnixTimestamp*1000L);
-					lAccCreationLocalDate = lAccCreationDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+					logger.debug("createAccount : lSellerAccUnixTimestamp : " + lSellerAccUnixTimestamp);
+					Instant instant = Instant.ofEpochMilli(lSellerAccUnixTimestamp);
+					lAccCreationLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDateTime();
 					logger.debug("createAccount : lAccCreationLocalDate : " + lAccCreationLocalDate.toString());
 				}
 				SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
@@ -507,8 +509,9 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 					//GEMMISC-834 starts
 					String lSellerAccCreationJson = lArxResponseJSON.optString(LiteralConstants.SELLER_ACCOUNT_CREATION_DATE);
 					long lSellerAccUnixTimestamp = Long.valueOf(lSellerAccCreationJson);
-					Date lAccCreationDate = new java.util.Date(lSellerAccUnixTimestamp*1000L);
-					lAccCreationLocalDate = lAccCreationDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+					logger.debug("getSellerThresholdLimitByArxId : lSellerAccUnixTimestamp : " + lSellerAccUnixTimestamp);
+					Instant instant = Instant.ofEpochMilli(lSellerAccUnixTimestamp);
+					lAccCreationLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDateTime();
 					logger.debug("getSellerThresholdLimitByArxId : lAccCreationLocalDate : " + lAccCreationLocalDate.toString());
 					//GEMMISC-834 ENDS
 					int lAssessmentYear = 0;
