@@ -1645,11 +1645,47 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		return lResponse;
 	}
 	
+	/*Started By 2503988*/
+	public boolean checkEInvoicePresent(String pRequest) throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s", pRequest);
+		JSONObject lRequest = new JSONObject(pRequest);
+		boolean result = false;
+		String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
+		String eInvoiceData = QueryHelper.getQueryByName("select_orders_EInvoice_present");
+		LMDataAccessObject lAccessObject = new LMDataAccessObject();
+		List<String> lQueryParamBackend = new ArrayList<>();
+		lQueryParamBackend.add(lContractNumber);
+		try {
+			List<HashMap<String, Object>> eInvoiceResult = lAccessObject.fetchValues(eInvoiceData.toString(), lQueryParamBackend);
+			
+			if(!eInvoiceResult.isEmpty() && eInvoiceResult.get(0).toString().equalsIgnoreCase("true")) {
+				result = true;
+				LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEeckInvoicePresent",lContractNumber);
+				return result;
+			}else {
+				LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEeckInvoicePresent",lContractNumber);
+				return result;
+			}
+		}catch (Exception e) {
+			LoggerUtility.printDebugLog(LOGGER,"Exception while Fetching the Data : ", e);
+			throw new SystemException("Exception while insertTransactionEinvoiceData : ", e);
+		}
+	}
+	
+	
+
 	/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 	@Override
 	public JSONObject generateEInvoice(String pRequest) throws JSONException, SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in generateEInvoice :: generateEInvoice :: %s", pRequest);
 		JSONObject lResponse = new JSONObject();
+		boolean eInvoiceCount = this.checkEInvoicePresent(pRequest);
+		if(eInvoiceCount) {
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Einvoice Already Exist");
+			LoggerUtility.printDebugLog(LOGGER, "leaving generateEInvoice :: lResponse :: %s", lResponse);
+			return lResponse;
+		}
 		JSONObject lRequest = new JSONObject(pRequest);
 		JSONObject lSellerAddress = new JSONObject(lRequest.getString("completeAddress"));
 		String lState = lSellerAddress.optString(WorkflowConstants.STATE, "");

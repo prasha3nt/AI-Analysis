@@ -1181,4 +1181,10 @@
 	]]>
 	</query>
 	<!-- END changes for  GEMPRODSUP-831 GST capture-->
+	
+	<query name="select_orders_EInvoice_present">
+	<![CDATA[
+		SELECT JSON_EXTRACT(additional_details,'$.isEinvoiceGenerated') FROM fmt_may_2024.order where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, "$.isEinvoiceGenerated")=TRUE ELSE null END and contract_number = ?;
+	]]>
+	</query>
 </queries>
