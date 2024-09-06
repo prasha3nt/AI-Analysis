@@ -743,8 +743,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lUpdateQueryParam.add(WfStatusConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(StageCaptionConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(StatusCaptionConstants.ORDER_ACCEPTED);
-					lOrderList.add(lMap.get("contract_number").toString());
-					lUpdateQueryParam.add(lMap.get("contract_number").toString());
+					lOrderList.add(pContractNumber);
+					lUpdateQueryParam.add(pContractNumber);
 					lQueryParamList.add(lUpdateQueryParam);
 				}
 				else {
@@ -802,8 +802,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lUpdateQueryParamdata.add(WfStatusConstants.ORDER_ACCEPTED);
 					lUpdateQueryParamdata.add(StageCaptionConstants.ORDER_ACCEPTED);
 					lUpdateQueryParamdata.add(StatusCaptionConstants.ORDER_ACCEPTED);
-						lOrderList.add(lMap.get("contract_number").toString());
-						lUpdateQueryParamdata.add(lMap.get("contract_number").toString());
+						lOrderList.add(pContractNumber);
+						lUpdateQueryParamdata.add(pContractNumber);
 					lQueryParamList.add(lUpdateQueryParamdata);
 					}
 					
