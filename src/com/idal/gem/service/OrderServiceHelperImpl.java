@@ -732,16 +732,26 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			List<List> lQueryParamList = new ArrayList<>();
 			List<String> lUpdateQueryParam = null;
 			List<String> lOrderList = new ArrayList<>();
+			//start change for GEMPRODSUP-22960 cancel
 			for (HashMap<String, Object> lMap : lSelectQueryResult) {
-				lUpdateQueryParam = new ArrayList<>();
+				String pContractNumber = lMap.get("contract_number").toString();
+				IOrderService lIOrderService = new OrderServiceImpl();
+				Order lOrder = lIOrderService.getOrder(pContractNumber);
+				if (!lOrder.isEinvoiceGenerated()) {
+					lUpdateQueryParam = new ArrayList<>();
 					lUpdateQueryParam.add(WfStageConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(WfStatusConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(StageCaptionConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(StatusCaptionConstants.ORDER_ACCEPTED);
 					lOrderList.add(lMap.get("contract_number").toString());
-				lUpdateQueryParam.add(lMap.get("contract_number").toString());
-				lQueryParamList.add(lUpdateQueryParam);
+					lUpdateQueryParam.add(lMap.get("contract_number").toString());
+					lQueryParamList.add(lUpdateQueryParam);
+				}
+				else {
+					LoggerUtility.printDebugLog(LOGGER, "Einvoice already generated will not autoaccept : %s", pContractNumber);
+				}
 			}
+			//end change for GEMPRODSUP-22960 cancel
 			int[] noOfRowUpdated = lmDataAccessObject.batchExecution(lUpdateOrderQuery, lQueryParamList);
 			if (LOGGER.isDebugEnabled())
 				LOGGER.debug("Rollback the orders from WFSP/WFEC to WFSC/OA : noOfRowUpdated : " + noOfRowUpdated[0]);
@@ -780,7 +790,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				List<List> lQueryParamList = new ArrayList<>();
 				List<String> lUpdateQueryParamdata = null;
 				List<String> lOrderList = new ArrayList<>();
+				//start change for GEMPRODSUP-22960 cancel
 				for (HashMap<String, Object> lMap : lSelectQueryResult) {
+					String pContractNumber = lMap.get("contract_number").toString();
+					IOrderService lIOrderService = new OrderServiceImpl();
+					Order lOrder = lIOrderService.getOrder(pContractNumber);
+					if (!lOrder.isEinvoiceGenerated()) {
 					
 					lUpdateQueryParamdata = new ArrayList<>();
 					lUpdateQueryParamdata.add(WfStageConstants.ORDER_ACCEPTED);
@@ -790,7 +805,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lOrderList.add(lMap.get("contract_number").toString());
 						lUpdateQueryParamdata.add(lMap.get("contract_number").toString());
 					lQueryParamList.add(lUpdateQueryParamdata);
+					}
+					
+					else {
+						LoggerUtility.printDebugLog(LOGGER, "Einvoice already generated will not autoaccept : %s", pContractNumber);
+					}
 				}
+				//end change for GEMPRODSUP-22960 cancel
 				int[] noOfRowUpdated = lmDataAccessObject.batchExecution(lUpdateOrderQuery, lQueryParamList);
 				LoggerUtility.printDebugLog(LOGGER, "Entering in cpse rollback CPSE function :: %s", lUpdateOrderQuery, lQueryParamList);
 				if (LOGGER.isDebugEnabled())
