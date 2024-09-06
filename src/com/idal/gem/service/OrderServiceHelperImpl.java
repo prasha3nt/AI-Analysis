@@ -1657,7 +1657,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		lQueryParamBackend.add(lContractNumber);
 		try {
 			List<HashMap<String, Object>> eInvoiceResult = lAccessObject.fetchValues(eInvoiceData.toString(), lQueryParamBackend);
-			
+			LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult",eInvoiceResult,eInvoiceData.toString(),lQueryParamBackend);
 			if(!eInvoiceResult.isEmpty() && eInvoiceResult.get(0).toString().equalsIgnoreCase("true")) {
 				result = true;
 				LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEeckInvoicePresent",lContractNumber);
