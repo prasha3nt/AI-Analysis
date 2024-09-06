@@ -6711,8 +6711,8 @@ public class OrderServiceImpl implements IOrderService {
 				if (lPayloadData.has("bill_number"))
 					lBillNumber = lPayloadData.getString("bill_number");
 				if (lPayloadData.has("payment_status"))
-					lPaymentStatus = "Success";
-//					lPaymentStatus = lPayloadData.getString("payment_status");
+//					lPaymentStatus = "Success";
+                    lPaymentStatus = lPayloadData.getString("payment_status");
 				if (lPayloadData.has("paymentgateway_name"))
 					lPaymentGatewayName = lPayloadData.getString("paymentgateway_name");
 				if (lPayloadData.has("order_id"))
@@ -6797,8 +6797,8 @@ public class OrderServiceImpl implements IOrderService {
 					LoggerUtility.printDebugLog(LOGGER, "Payment Status response3 %s", lPaymentResponse);
 
 					JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
-					lPaymentStatus="Success";
-					//lPaymentStatus = lJsonPaymentResponse.getString("payment_status");	
+//					lPaymentStatus="Success";
+					lPaymentStatus = lJsonPaymentResponse.getString("payment_status");	
 					LoggerUtility.printDebugLog(LOGGER, "Payment Status %s", lPaymentStatus);
 					
 				}
@@ -6810,11 +6810,11 @@ public class OrderServiceImpl implements IOrderService {
 					lPaymentStatusprev = "Failure";
 					lPaymentStatus="Waiting";
 				}
-				else if (lPaymentStatus.equalsIgnoreCase("Success"))
-				{
-					lPaymentStatusprev = "Success";
-					lPaymentStatus="Waiting";
-				}
+//				else if (lPaymentStatus.equalsIgnoreCase("Success"))
+//				{
+//					lPaymentStatusprev = "Success";
+//					lPaymentStatus="Waiting";
+//				}
 				//end changes for double verification for failure GEMFMT-2823
 				
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
