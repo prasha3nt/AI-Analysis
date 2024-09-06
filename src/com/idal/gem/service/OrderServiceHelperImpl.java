@@ -1658,17 +1658,21 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		try {
 			List<HashMap<String, Object>> eInvoiceResult = lAccessObject.fetchValues(eInvoiceData.toString(), lQueryParamBackend);
 			LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult",eInvoiceResult,eInvoiceData.toString(),lQueryParamBackend);
-			if(!eInvoiceResult.isEmpty() && eInvoiceResult.get(0).toString().equalsIgnoreCase("true")) {
-				result = true;
-				LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEeckInvoicePresent",lContractNumber);
-				return result;
-			}else {
-				LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEeckInvoicePresent",lContractNumber);
+			
+			if(CollectionUtils.isNotEmpty(eInvoiceResult) && eInvoiceResult.get(0).equals(Boolean.TRUE)) {
+				
+				LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEeckInvoicePresent with eInvoice exist ",lContractNumber);
+				return Boolean.TRUE.booleanValue();
+			}
+			else {
+				LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEeckInvoicePresent ",lContractNumber);
 				return result;
 			}
+				
 		}catch (Exception e) {
+			e.printStackTrace();
 			LoggerUtility.printDebugLog(LOGGER,"Exception while Fetching the Data : ", e);
-			throw new SystemException("Exception while insertTransactionEinvoiceData : ", e);
+			throw new SystemException("Exception while checkEInvoicePresent : ", e);
 		}
 	}
 	
