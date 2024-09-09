@@ -1645,36 +1645,48 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		return lResponse;
 	}
 	
-	/*Started By 2503988*/
+	/* Started By 2503988 */
 	public boolean checkEInvoicePresent(String pRequest) throws JSONException, SystemException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s", pRequest);
+		LoggerUtility.printDebugLog(LOGGER,
+				"Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s",
+				pRequest);
 		JSONObject lRequest = new JSONObject(pRequest);
-		boolean result = false;
+
 		String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
 		String eInvoiceData = QueryHelper.getQueryByName("select_orders_EInvoice_present");
 		LMDataAccessObject lAccessObject = new LMDataAccessObject();
 		List<String> lQueryParamBackend = new ArrayList<>();
 		lQueryParamBackend.add(lContractNumber);
 		try {
-			List<HashMap<String, Object>> eInvoiceResult = lAccessObject.fetchValues(eInvoiceData.toString(), lQueryParamBackend);
-			LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult",eInvoiceResult,eInvoiceData.toString(),lQueryParamBackend);
-			
-			/*
-			 * if(CollectionUtils.isNotEmpty(eInvoiceResult) &&
-			 * eInvoiceResult.get(0).equals(Boolean.TRUE)) {
-			 */
-			if(CollectionUtils.isNotEmpty(eInvoiceResult) && eInvoiceResult.get(0).get("isEinvoiceGenerated").toString().equalsIgnoreCase("true")) {	
-				LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEeckInvoicePresent with eInvoice exist ",lContractNumber);
-				return Boolean.TRUE.booleanValue();
+			List<HashMap<String, Object>> eInvoiceResult = lAccessObject.fetchValues(eInvoiceData.toString(),
+					lQueryParamBackend);
+			LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult", eInvoiceResult, eInvoiceData.toString(),
+					lQueryParamBackend);
+
+			if (CollectionUtils.isNotEmpty(eInvoiceResult)) {
+
+				HashMap<String, Object> hashMap = eInvoiceResult.get(0);
+				String isEinvoiceGenerated = hashMap.get("isEinvoiceGenerated").toString();
+				if (isEinvoiceGenerated.equalsIgnoreCase("true")) {
+
+					LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEInvoicePresent method having eInvoice exist ",
+							lContractNumber, " " + isEinvoiceGenerated);
+					return Boolean.TRUE.booleanValue();
+				} else {
+					LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEeckInvoicePresent method with eInvoice not exist ",
+							lContractNumber, " " + isEinvoiceGenerated);
+					return Boolean.FALSE.booleanValue();
+				}
+			} else {
+				LoggerUtility.printDebugLog(LOGGER,
+						"Leaving in checkEeckInvoicePresent having eInvoiceResult is empty - no record found for contract number ",
+						lContractNumber + " ", eInvoiceResult);
+				return Boolean.FALSE.booleanValue();
 			}
-			else {
-				LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEeckInvoicePresent ",eInvoiceResult.get(0).get("isEinvoiceGenerated").toString(),lContractNumber);
-				return result;
-			}
-				
-		}catch (Exception e) {
+
+		} catch (Exception e) {
 			e.printStackTrace();
-			LoggerUtility.printDebugLog(LOGGER,"Exception while Fetching the Data : ", e);
+			LoggerUtility.printDebugLog(LOGGER, "Exception while Fetching the Data : ", e);
 			throw new SystemException("Exception while checkEInvoicePresent : ", e);
 		}
 	}
