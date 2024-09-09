@@ -5762,7 +5762,7 @@ public class OrderServiceImpl implements IOrderService {
 			//start GEMFMT-2838
 			else if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					) 
-					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") 
+					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") 
 					&& (lOrder.getSeller().getIsCpse().equalsIgnoreCase("1") 
 					&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") )) {
 						
