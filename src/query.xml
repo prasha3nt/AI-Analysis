@@ -1184,7 +1184,7 @@
 	
 	<query name="select_orders_EInvoice_present">
 	<![CDATA[
-		SELECT JSON_EXTRACT(additional_details,'$.isEinvoiceGenerated') FROM `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, "$.isEinvoiceGenerated")=TRUE ELSE null END and contract_number = ?;
+	SELECT JSON_EXTRACT(additional_details,'$.isEinvoiceGenerated') as isEinvoiceGenerated FROM `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, "$.isEinvoiceGenerated")=TRUE ELSE null END and contract_number = ?;
 	]]>
 	</query>
 </queries>

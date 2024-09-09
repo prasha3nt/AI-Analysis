@@ -1668,8 +1668,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				
 				
 				HashMap<String, Object> hashMap = eInvoiceResult.get(0);
+				
+				
 				LoggerUtility.printDebugLog(LOGGER,"111");	
 				LoggerUtility.printDebugLog(LOGGER,"eInvoiceResult %s",eInvoiceResult.get(0));
+				
 				String isEinvoiceGenerated = hashMap.get("isEinvoiceGenerated").toString();
 				LoggerUtility.printDebugLog(LOGGER,"222");	
 				if (isEinvoiceGenerated.equalsIgnoreCase("true")) {
