@@ -1660,11 +1660,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		try {
 			List<HashMap<String, Object>> eInvoiceResult = lAccessObject.fetchValues(eInvoiceData.toString(),
 					lQueryParamBackend);
-			LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult", eInvoiceResult, eInvoiceData.toString(),
-					lQueryParamBackend);
+			LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult", eInvoiceResult);
 
 			if (CollectionUtils.isNotEmpty(eInvoiceResult)) {
-
+				LoggerUtility.printDebugLog(LOGGER, "Record found for contract number having eInvoice exist ",
+						lContractNumber, " " ,eInvoiceResult);
+				
 				HashMap<String, Object> hashMap = eInvoiceResult.get(0);
 				String isEinvoiceGenerated = hashMap.get("isEinvoiceGenerated").toString();
 				if (isEinvoiceGenerated.equalsIgnoreCase("true")) {
