@@ -1665,18 +1665,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if (CollectionUtils.isNotEmpty(eInvoiceResult)) {
 				LoggerUtility.printDebugLog(LOGGER, "Record found for contract number having eInvoice exist %s",
 						lContractNumber);
-				
-				
 				HashMap<String, Object> hashMap = eInvoiceResult.get(0);
-				
-				
-				LoggerUtility.printDebugLog(LOGGER,"111");	
 				LoggerUtility.printDebugLog(LOGGER,"eInvoiceResult %s",eInvoiceResult.get(0));
 				
 				String isEinvoiceGenerated = hashMap.get("isEinvoiceGenerated").toString();
-				LoggerUtility.printDebugLog(LOGGER,"222");	
 				if (isEinvoiceGenerated.equalsIgnoreCase("true")) {
-					LoggerUtility.printDebugLog(LOGGER,"333");	
 					LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEInvoicePresent method having eInvoice exist %s",
 							lContractNumber, " " + isEinvoiceGenerated);
 					return Boolean.TRUE.booleanValue();
