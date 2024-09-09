@@ -85,6 +85,8 @@ public interface IOrderServiceHelper {
 	/**
 	 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - End
 	 */
-	
+	//start GEMFMT-2838
+		public void rollBackOrdersCPSE(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear, String PContractNumber,String PanNumber) throws Exception;
+		//end GEMFMT-2838
 	
 }

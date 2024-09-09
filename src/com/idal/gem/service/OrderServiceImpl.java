@@ -1087,7 +1087,7 @@ public class OrderServiceImpl implements IOrderService {
 	}
 
 	private void setAmcTcFlags(Order pOrder, String pSellerPanNumber, String pIsCpseSeller, String pIsCpseBuyer,
-			Date pAmcStartDate, String pIsSellerExemptedForTc) throws SystemException {
+			Date pAmcStartDate, String pIsSellerExemptedForTc) throws SystemException, JSONException, SQLException {
 		LoggerUtility.printDebugLog(LOGGER,
 				"Entering setAmcTcFlags:: contractNumber: %s :: pan_number:: %s ::isCpseSeller :: %s:: isCpseBuyer :: %s :: pIsSellerExemptedForTc:: %s",
 				pOrder.getNumber(), pSellerPanNumber, pIsCpseSeller, pIsCpseBuyer, pIsSellerExemptedForTc);
@@ -1102,8 +1102,36 @@ public class OrderServiceImpl implements IOrderService {
 			lAmendedOrder = this.getOrder(pOrder.getAmendment().getAmended_purchase_number());
 		}
 		if (pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) {
-			pOrder.setIsSlabWiseTcApplicable("N");
-			pOrder.setIsTcOrAmcPaymentRequired("Y");
+			//start GEMFMT-2838
+			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(pSellerPanNumber, lFinancialYear)).add(pOrder.getTotal().getValue());
+			if((!isSellerPaidAmc) && (lTotalInCurrentFy.compareTo(lAmcLimit) > -1))
+			{
+				if (pOrder.getAdditionalDetails()!= null)
+				{
+				String queryToUpdateAMCFlags ="UPDATE `order` SET `is_slab_wise_tc_applicable` = ?,  additional_details = ? where contract_number = ?";
+						List<String> queryParamsUpdatecpse = new ArrayList<>();
+						queryParamsUpdatecpse.add("Y");
+						JSONObject additional_details = new JSONObject(pOrder.getAdditionalDetails().toString());
+						additional_details.put("isTcOrAmcPaymentRequired", "Y");
+			           
+						pOrder.setAdditionalDetails(additional_details.toString());
+						queryParamsUpdatecpse.add(additional_details.toString());
+						
+						queryParamsUpdatecpse.add(pOrder.getNumber());
+						LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+						int value=lmDataAccessObject.executeUpdate(queryToUpdateAMCFlags,queryParamsUpdatecpse);
+						LoggerUtility.printDebugLog(LOGGER,"Query Data/result :%s",queryToUpdateAMCFlags,queryParamsUpdatecpse,value);
+				        JSONObject lAdditionalDetails = new JSONObject();
+				        if(value==1)
+				        {
+				        	LoggerUtility.printDebugLog(LOGGER, "Data successfully added ");
+				        }
+				}
+				
+				pOrder.setIsSlabWiseTcApplicable("Y");
+				pOrder.setIsTcOrAmcPaymentRequired("Y");
+			}
+			//end GEMFMT-2838
 		} else if (pIsSellerExemptedForTc.equalsIgnoreCase("No") && !lIRevenueService.isExemptedFromTc(pOrder)
 				&& (lAmendedOrder == null || lAmendedOrder.getCreateOn().after(pAmcStartDate))
 				&& (null != pOrder.getCreateOn() && pOrder.getCreateOn().after(pAmcStartDate))
@@ -5730,7 +5758,9 @@ public class OrderServiceImpl implements IOrderService {
 				lPercentage.put("is_new_payment_structure", false);
 				
 				
-			} else if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+			}}
+			//start GEMFMT-2838
+			else if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					) 
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") 
 					&& (lOrder.getSeller().getIsCpse().equalsIgnoreCase("1") 
@@ -5873,8 +5903,9 @@ public class OrderServiceImpl implements IOrderService {
 						}
 						
 					}
+			//end GEMFMT-2838
 			
-			}  else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+			  else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 							|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
 				if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
@@ -6198,7 +6229,11 @@ public class OrderServiceImpl implements IOrderService {
 			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")
 					|| pOrder.getWfAction().equals("paymentFailed"))) {
 				IRevenueService lIRevenueService = new RevenueServiceImpl();
-				if (lDBOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
+				//start GEMFMT-2838
+				Seller lSeller = pOrder.getSeller();
+                Buyer lBuyer = pOrder.getBuyer();
+                if (lDBOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") || (lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))) {
+                	//end GEMFMT-2838
 					boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lDBOrder.getSeller().getPanNumber(),
 							lFinancialYear);
 					if (!isSellerPaidAmc) {
@@ -6227,9 +6262,18 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam
 												.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
 										lSelectQueryParam.add(lOrderNumber);
+										//start GEMFMT-2838
+								        String Pan=lDBOrder.getSeller().getPanNumber();
+										orderServiceHelper.rollBackOrdersCPSE(lSelectQueryParam, true,
+												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()), lOrderNumber,Pan);
+										LoggerUtility.printDebugLog(LOGGER, "exit in cpse rollback :: %s", pOrder);
+								        
+//								        orderServiceHelper.rollBackOrders(lSelectQueryParam, true,
+//												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
+//										}
+										//end GEMFMT-2838
 
-										orderServiceHelper.rollBackOrders(lSelectQueryParam, true,
-												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
+						
 
 									} catch (Exception ex) {
 										throw new SystemException("1221", ex);
