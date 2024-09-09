@@ -1660,34 +1660,38 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		try {
 			List<HashMap<String, Object>> eInvoiceResult = lAccessObject.fetchValues(eInvoiceData.toString(),
 					lQueryParamBackend);
-			LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult", eInvoiceResult);
+			LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult %s", eInvoiceResult);
 
 			if (CollectionUtils.isNotEmpty(eInvoiceResult)) {
-				LoggerUtility.printDebugLog(LOGGER, "Record found for contract number having eInvoice exist ",
-						lContractNumber, " " ,eInvoiceResult);
+				LoggerUtility.printDebugLog(LOGGER, "Record found for contract number having eInvoice exist %s",
+						lContractNumber);
+				
 				
 				HashMap<String, Object> hashMap = eInvoiceResult.get(0);
+				LoggerUtility.printDebugLog(LOGGER,"111");	
+				LoggerUtility.printDebugLog(LOGGER,"eInvoiceResult %s",eInvoiceResult.get(0));
 				String isEinvoiceGenerated = hashMap.get("isEinvoiceGenerated").toString();
+				LoggerUtility.printDebugLog(LOGGER,"222");	
 				if (isEinvoiceGenerated.equalsIgnoreCase("true")) {
-
-					LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEInvoicePresent method having eInvoice exist ",
+					LoggerUtility.printDebugLog(LOGGER,"333");	
+					LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEInvoicePresent method having eInvoice exist %s",
 							lContractNumber, " " + isEinvoiceGenerated);
 					return Boolean.TRUE.booleanValue();
 				} else {
-					LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEeckInvoicePresent method with eInvoice not exist ",
+					LoggerUtility.printDebugLog(LOGGER, "Leaving in checkEeckInvoicePresent method with eInvoice not exist %s",
 							lContractNumber, " " + isEinvoiceGenerated);
 					return Boolean.FALSE.booleanValue();
 				}
 			} else {
 				LoggerUtility.printDebugLog(LOGGER,
-						"Leaving in checkEeckInvoicePresent having eInvoiceResult is empty - no record found for contract number ",
+						"Leaving in checkEeckInvoicePresent having eInvoiceResult is empty - no record found for contract number %s",
 						lContractNumber + " ", eInvoiceResult);
 				return Boolean.FALSE.booleanValue();
 			}
 
 		} catch (Exception e) {
 			e.printStackTrace();
-			LoggerUtility.printDebugLog(LOGGER, "Exception while Fetching the Data : ", e);
+			LoggerUtility.printDebugLog(LOGGER, "Exception while Fetching the Data : %s", e);
 			throw new SystemException("Exception while checkEInvoicePresent : ", e);
 		}
 	}
