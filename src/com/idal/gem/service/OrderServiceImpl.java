@@ -1097,7 +1097,7 @@ public class OrderServiceImpl implements IOrderService {
 		BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT"));
 		BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		try {
-			lTcLimitForFy = getTcCutoffLimit(pOrder.getNumber());
+			lTcLimitForFy = getTcCutoffLimit(pOrder);
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in fetching cutOffLimit ", e);
 		}
@@ -5697,7 +5697,7 @@ public class OrderServiceImpl implements IOrderService {
 		// Start Changes for GEMFMT-2834
 		BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		try {
-			lTcLimitForFy = getTcCutoffLimit(pContractNumber);
+			lTcLimitForFy = getTcCutoffLimit(lOrder);
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in fetching cutOffLimit ", e);
 		}
@@ -9419,7 +9419,7 @@ public class OrderServiceImpl implements IOrderService {
 			lConnection = lServiceUtil.getConnection();
 			lMDataAccessObject.setConnection(lConnection);
 			Date lAmcStartDate = StringUtils.getDateFromString(ConfigReader.getProperty("AMC_START_DATE"));// "2020-04-01T00:00:00"
-			BigDecimal lTcLimitForFy = getTcCutoffLimit(pOrder.getNumber());
+			BigDecimal lTcLimitForFy = getTcCutoffLimit(pOrder);
 			Seller lSeller = pOrder.getSeller();
 			Buyer lBuyer = pOrder.getBuyer();
 			this.setAmcTcFlags(pOrder, lSeller.getPanNumber(), lSeller.getIsCpse(), lBuyer.getIsCpse(), lAmcStartDate,
@@ -9944,17 +9944,16 @@ public class OrderServiceImpl implements IOrderService {
 				//end changes for double verification for success GEMFMT-2823
 				
 				//Start Changes for GEMFMT-2834
-				public BigDecimal getTcCutoffLimit (String pContractNumber) throws Exception
+				public BigDecimal getTcCutoffLimit (Order pOrder) throws Exception
 				{
-					LoggerUtility.printDebugLog(LOGGER, "Entering in getTcCutOffLimit for contract_number : %s " ,pContractNumber);
+					LoggerUtility.printDebugLog(LOGGER, "Entering in getTcCutOffLimit for order : %s " ,pOrder);
 					BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					
 				try {
-						Order lOrder = this.fetchOrderfromDB(pContractNumber);
-					 LocalDate lCompareToDate = null != lOrder.getCreateOn() ? lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
-					 if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) 
+					 LocalDate lCompareToDate = null != pOrder.getCreateOn() ? pOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
+					 if (!"Direct".equalsIgnoreCase(pOrder.getBuying_mode())) 
 					 {
-						JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
+						JSONObject lTenderDetails = new JSONObject(pOrder.getTender_details().toString());
 						if (lTenderDetails.has("tech_open_date") && null != lTenderDetails.get("tech_open_date") 
 								&& StringUtils.isNotBlank(lTenderDetails.getString("tech_open_date"))) {
 							 lCompareToDate = StringUtils.getDateFromString(lTenderDetails.getString("tech_open_date"))
