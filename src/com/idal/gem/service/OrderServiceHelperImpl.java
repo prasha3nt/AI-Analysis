@@ -1648,7 +1648,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	}
 	
 	/**
-	 * 
+	 * Method checks whether the EInvoice already generated for the respective contract
+	 *  . 
 	 * @param pRequest
 	 * @return TRUE or FALSE
 	 * @throws JSONException
@@ -1659,7 +1660,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				"Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s",
 				pRequest);
 		JSONObject lRequest = new JSONObject(pRequest);
-
 		String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
 		String eInvoiceData = QueryHelper.getQueryByName("select_orders_EInvoice_present");
 		LMDataAccessObject lAccessObject = new LMDataAccessObject();
@@ -1694,7 +1694,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			}
 
 		} catch (Exception e) {
-			e.printStackTrace();
 			LoggerUtility.printDebugLog(LOGGER, "Exception while Fetching the Data : %s", e);
 			throw new SystemException("Exception while checkEInvoicePresent : ", e);
 		}
