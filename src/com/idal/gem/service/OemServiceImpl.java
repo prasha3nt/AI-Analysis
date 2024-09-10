@@ -1539,7 +1539,10 @@ public class OemServiceImpl implements IOemService {
 	@Override
 	public JSONObject getOemFyTdsDetails(String pRequestData) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getOemFyTdsDetails pRequestData : %s", pRequestData);
+<<<<<<< HEAD
 		System.out.printf("Entering in getOemFyTdsDetails pRequestData : %s", pRequestData);
+=======
+>>>>>>> preprod.gcc
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final JSONObject lRequest = new JSONObject(pRequestData);
@@ -1556,7 +1559,10 @@ public class OemServiceImpl implements IOemService {
 				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				final List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject
 						.fetchValues(lSelectOrderQuery, lInputParam);
+<<<<<<< HEAD
 				System.out.printf("TDS OEM Query result",lSelectQueryResult);
+=======
+>>>>>>> preprod.gcc
 				if (lSelectQueryResult != null) {
 					JSONObject lDataJson;
 					final JSONArray lData = new JSONArray();
@@ -1571,7 +1577,10 @@ public class OemServiceImpl implements IOemService {
 								.doEncrypt(lMap.get(LiteralConstants.OEM_SUBSCRIPTION_ID).toString(), FMT_SECRET_KEY));
 						lDataJson.put("oem_subscription_id_encrypt", lOemSubscriptionId);
 						lData.put(lDataJson);
+<<<<<<< HEAD
 						System.out.printf("TDS OEM Query response lData",lData);
+=======
+>>>>>>> preprod.gcc
 
 					}
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -1594,7 +1603,10 @@ public class OemServiceImpl implements IOemService {
 				LOGGER.fatal("JSONException in getOemFyTdsDetails ::  ", e1);
 			}
 		}
+<<<<<<< HEAD
 		
+=======
+>>>>>>> preprod.gcc
 		return lResponse;
 	}
 

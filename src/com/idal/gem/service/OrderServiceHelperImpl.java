@@ -20,7 +20,10 @@ import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+<<<<<<< HEAD
 import java.time.format.DateTimeFormatter;
+=======
+>>>>>>> preprod.gcc
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -38,7 +41,10 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.ResponseBuilder;
 
 import org.apache.commons.collections.CollectionUtils;
+<<<<<<< HEAD
 import org.apache.commons.io.IOUtils;
+=======
+>>>>>>> preprod.gcc
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONArray;
@@ -60,15 +66,22 @@ import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IShipmentService;
+<<<<<<< HEAD
 import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.interfaces.IWorkflowEvent;
 import com.idal.gem.servlets.GenerateEinvoiceHelper;
+=======
+import com.idal.gem.interfaces.IWorkflowEvent;
+>>>>>>> preprod.gcc
 import com.idal.gem.servlets.VerifyOrderPaymentTransactionStatus;
 import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.EncryptionUtility;
+<<<<<<< HEAD
 import com.idal.gem.tools.FileUtility;
+=======
+>>>>>>> preprod.gcc
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.QRCodeUtility;
@@ -1218,6 +1231,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				IOrderService lIOrderService = new OrderServiceImpl();
 				Order lOrder = lIOrderService.getOrderOrNull(contractNumber);
 				if (lOrder != null) {
+<<<<<<< HEAD
 					//GEMPRODSUP-16978 Start
 					String pdfFilePath = "";
 					String nasPdfFilePath = "";
@@ -1225,6 +1239,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					String lPdfstorepathBackend = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH_BACKEND");
 					//GEMPRODSUP-16978 End
 
+=======
+>>>>>>> preprod.gcc
 					String pdfstorepath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 					String lPaymentId = lOrder.getPaymentId();
 					String lPercentageQuery = "select DATE_FORMAT(TRANSACTION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM ORDER_PAYMENT_TRANSACTION where PAYMENT_ID = ?";
@@ -1233,6 +1249,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lQueryParam.add(lPaymentId);
 					List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
 							lQueryParam);
+<<<<<<< HEAD
 					
 					//GEMPRODSUP-16978 Start
 					String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
@@ -1243,11 +1260,15 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					//GEMPRODSUP-16978 End
 						
 						if (lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
+=======
+					if (lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
+>>>>>>> preprod.gcc
 						String lTransactionDate = lPercentageQueryResult.get(0).get("TRANSACTION_DATE").toString();
 						SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat("dd-MMM-yyyy");
 						Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
 						Calendar calendar = new GregorianCalendar();
 						calendar.setTime(lDateTransactionDate);
+<<<<<<< HEAD
 						String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
 						String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
 						//GEMPRODSUP-16978 Start
@@ -1283,6 +1304,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									+ File.separator + day + File.separator + lPaymentId + ".pdf";
 						}
 						//GEMPRODSUP-16978 End
+=======
+						String year = String.valueOf(calendar.get(Calendar.YEAR));
+						String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
+						String day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
+						String lPdfstorepath = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+						String basePath = ConfigReader.getProperty("NAS_FILE_STORE_BASE_PATH");
+						String lInvoiceStoragePath = basePath + year + lPdfstorepath;
+						String pdfFilePath = pdfstorepath + File.separator + year + File.separator + month
+								+ File.separator + day + File.separator + lPaymentId + ".pdf";
+						String nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
+								+ File.separator + day + File.separator + lPaymentId + ".pdf";
+>>>>>>> preprod.gcc
 						File pdfFile = new File(pdfFilePath);
 						boolean fileExists = pdfFile.exists();
 						File pdfFileNas = new File(nasPdfFilePath);
@@ -1571,6 +1604,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		LoggerUtility.printDebugLog(LOGGER, "Exit in orderTransactionStatus lResponse : %s", lResponse);
 		return lResponse;
 	}
+<<<<<<< HEAD
 	
 	/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 	@Override
@@ -2548,4 +2582,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	/**
 	* GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - Start
 	*/
+=======
+>>>>>>> preprod.gcc
 }

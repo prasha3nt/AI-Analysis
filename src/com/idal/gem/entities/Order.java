@@ -115,6 +115,7 @@ public class Order extends WFEntity {
 	@SerializedName("delivery_instructions")
 	private String deliveryInstructions;
 	private Date cancellationAcceptanceDate;
+<<<<<<< HEAD
 	
 	//GEMPRODSUP-11897 
 	private boolean isNewEinvoice = false;
@@ -123,6 +124,8 @@ public class Order extends WFEntity {
 	private boolean isTransactionChargesPaid = false;
 
 	
+=======
+>>>>>>> preprod.gcc
 	public int getDdoId() {
 		return ddoId;
 	}
@@ -807,6 +810,7 @@ public class Order extends WFEntity {
 	public void setCancellationAcceptanceDate(Date cancellationAcceptanceDate) {
 		this.cancellationAcceptanceDate = cancellationAcceptanceDate;
 	}
+<<<<<<< HEAD
 	
 	
 	//GEMPRODSUP-11897 starts
@@ -844,6 +848,8 @@ public class Order extends WFEntity {
 	
 	//GEMPRODSUP-11897 ends
 	
+=======
+>>>>>>> preprod.gcc
 	@Override
 	public String toString() {
 		return "Order [number=" + number + ", confirmed_at=" + confirmed_at + ", status=" + status + ", email=" + email
@@ -880,7 +886,11 @@ public class Order extends WFEntity {
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
 				+ isStatusUpdateTransaction + ", buyerFlag=" + buyerFlag + ", reason=" + reason + ", freightIntesive="
 				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" 
+<<<<<<< HEAD
 				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isTransactionChargesPaid=" + isTransactionChargesPaid + "]";
+=======
+				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate + "]";
+>>>>>>> preprod.gcc
 	}
 
 }

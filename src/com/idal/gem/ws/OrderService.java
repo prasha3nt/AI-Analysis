@@ -962,7 +962,11 @@ public class OrderService {
 			String contractNumber = inputObject.getString("contract_number");
 			String uinNumber = inputObject.getString("uin_no");
 			EpbgServiceImpl epbgServiceImpl = new EpbgServiceImpl();
+<<<<<<< HEAD
 			lRsponse = epbgServiceImpl.getIssuerBankdetails(contractNumber, uinNumber);
+=======
+			lRsponse = epbgServiceImpl.getIssuerBankdetails(contractNumber);
+>>>>>>> preprod.gcc
 		} catch (JSONException jsonException) {
 			LOGGER.fatal("Exception in input json which is comming from UI :: ", input);
 			try {
@@ -1374,6 +1378,7 @@ public class OrderService {
 		LoggerUtility.printDebugLog(LOGGER, "leaving cancelAmendmentRequest :: response :: %s", lResponse);
 		return lResponse.toString();
 	}
+<<<<<<< HEAD
 	
 	/* START changes for GEMPRODSUP-RP */
 	@POST
@@ -1407,6 +1412,8 @@ public class OrderService {
 		return lResponse.toString();
 	}
 	/* END changes for GEMPRODSUP-RP */	
+=======
+>>>>>>> preprod.gcc
 
 	@POST
 	@Path("/getQuaterlyTdsDetails")
@@ -1620,6 +1627,7 @@ public String orderTransactionStatus(String pContractNumber) {
 	LoggerUtility.printDebugLog(LOGGER, "leaving orderTransactionStatus :: lResponse :: %s", lResponse);
 	return lResponse.toString();
 }
+<<<<<<< HEAD
 
 		//GEMPRODSUP-831 starts
 		@POST
@@ -1861,4 +1869,6 @@ public String orderTransactionStatus(String pContractNumber) {
 		 * @param pOrderDetails
 		 * @return
 		 */
+=======
+>>>>>>> preprod.gcc
 }

@@ -270,7 +270,11 @@ public class GenerateEinvoice extends HttpServlet {
 										new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
 												.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 								eInvoiceItemArray.add(eInvoiceItemJson);
+<<<<<<< HEAD
 							}
+=======
+							} 
+>>>>>>> preprod.gcc
 							JSONObject lValueDetails = new JSONObject();
 							lValueDetails.put("AssVal",
 									new BigDecimal(lDataList.get(i).get("AMOUNT_WITHOUT_TAX").toString()).setScale(2,
@@ -298,16 +302,28 @@ public class GenerateEinvoice extends HttpServlet {
 							lGstinInfo.put("DocDtls", lDocDetails);
 							lMhInvoiceObject.put("gstn_info", lGstinInfo);
 						} else if (lIsNewPaymentStructure.equalsIgnoreCase("N") ) {
+<<<<<<< HEAD
 
 							String lTransactionDate = "";
 							String lGemReceiptNumber = "";
 							if( (lDataList.get(i).get("TRANSACTION_DATE")) != null) {
 
+=======
+							
+							String lTransactionDate = "";
+							String lGemReceiptNumber = "";
+							if( (lDataList.get(i).get("TRANSACTION_DATE")) != null) {
+								
+>>>>>>> preprod.gcc
 								lTransactionDate = lDataList.get(i).get("TRANSACTION_DATE").toString();
 							}
 							if( (lDataList.get(i).get("INVOICE_NUMBER")) != null) {
 								lGemReceiptNumber = lDataList.get(i).get("INVOICE_NUMBER").toString();
+<<<<<<< HEAD
 
+=======
+								
+>>>>>>> preprod.gcc
 							}
 							JSONObject lDocDetails = new JSONObject();
 							lDocDetails.put("Typ", "INV");

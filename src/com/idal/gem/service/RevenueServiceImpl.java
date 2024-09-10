@@ -1033,6 +1033,7 @@ public class RevenueServiceImpl implements IRevenueService {
 					if (lOrderItem.isSpotHiringItem()){
 						cabOrderAutoAcceptedCategories = true;
 						break;
+<<<<<<< HEAD
 			}
 		}
 		LoggerUtility.printDebugLog(LOGGER, "Leaving isCabOrderAutoAcceptedTc : %s", cabOrderAutoAcceptedCategories);
@@ -1172,4 +1173,69 @@ public class RevenueServiceImpl implements IRevenueService {
 	}
 	/* END changes for GEMPRODSUP-RP */
 	
+=======
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isCabOrderAutoAcceptedTc : %s", cabOrderAutoAcceptedCategories);
+		return cabOrderAutoAcceptedCategories;
+	}
+
+	@Override
+	public JSONObject insertTransactionEinvoiceData(final Order pOrder, final LMDataAccessObject pLMDataAccessObject)
+			throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in insertTransactionEinvoiceData : pOrder : %s", pOrder);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("insert_einvoice");
+			final String lSellerDetails = ConfigReader.getProperty("invoice_seller_details");
+			final List<Object> lQueryParams = new ArrayList<>();
+			lQueryParams.add(pOrder.getPaymentId());
+			lQueryParams.add(pOrder.getNumber());
+			lQueryParams.add(new Date());
+			lQueryParams.add(lSellerDetails);
+			lQueryParams.add("NEW");
+			final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
+			if (lResult == 0) {
+				throw new SystemException("Unable to insert Transaction E-invoice details : " + pOrder);
+			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+		} catch (SystemException | SQLException e) {
+			LOGGER.fatal("Exception in insertTransactionEinvoiceData : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			throw new SystemException("Exception while insertTransactionEinvoiceData : ", e);
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving insertTransactionEinvoiceData : insertTransactionEinvoiceData : %s", pOrder);
+		return lResponse;
+	}
+	
+	@Override
+	public boolean isPendingTransactionPresent(String pContractNumber) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isPendingTransactionPresent : pContractNumber : %s", pContractNumber);
+		boolean lResult = false;
+		try {
+			final String lQuery = QueryHelper.getQueryByName("select_pending_order_payment_transaction");
+			final LMDataAccessObject lmDataObj = new LMDataAccessObject();
+			final List<String> lQueryParams = new ArrayList<>();
+			lQueryParams.add(LiteralConstants.PENDING);
+			lQueryParams.add(LiteralConstants.INPROGRESS);
+			lQueryParams.add(LiteralConstants.SUCCESS);
+			lQueryParams.add(pContractNumber);
+			final List<HashMap<String, Object>> lDataList = lmDataObj.fetchValues(lQuery, lQueryParams);
+			if(lDataList != null && !lDataList.isEmpty()) {
+				for(HashMap<String, Object> lRow: lDataList) {
+					String lPaymentId = (String) lRow.get("payment_id");
+					if(lPaymentId != null && !lPaymentId.isEmpty()) {
+						lResult = true;
+						break;
+					}
+				}
+			}
+		} catch (SystemException e) {
+			LOGGER.fatal("Exception in isPendingTransactionPresent : ", e);
+			throw new SystemException("Exception in isPendingTransactionPresent: " + e.getMessage());
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving isPendingTransactionPresent : lResult : %s", String.valueOf(lResult));
+		return lResult;
+	}
+>>>>>>> preprod.gcc
 }

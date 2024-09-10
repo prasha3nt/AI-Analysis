@@ -94,12 +94,16 @@ public class RouteOrder extends HttpServlet {
 						lContractNumber = lDataList.get(i).get("contract_number").toString();
 						lOrder = orderServiceImpl.getOrder(lContractNumber);
 						if(null != lOrder) {
+<<<<<<< HEAD
 							orderServiceImpl.updateAndRouteOrder(lOrder);	
 							
 							if(lOrder.getFreightIntesive()=="Y") {
 								LOGGER.debug("Entering in Route Order for freight " +lOrder.getContract().getNumber() + "wfaction" + lOrder.getWfAction());
 								LOGGER.debug("Entering in Route Order status  " + lOrder.getWfStatus());
 							}
+=======
+							orderServiceImpl.updateAndRouteOrder(lOrder);							
+>>>>>>> preprod.gcc
 						}else {
 							throw new SystemException("UpdateAndRouteOrder scheduler : Received order value as null from getOrder " + lContractNumber);
 						}

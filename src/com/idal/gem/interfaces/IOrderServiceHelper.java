@@ -66,6 +66,7 @@ public interface IOrderServiceHelper {
 	public JSONObject orderTransactionStatus(String pContractNumber) throws JSONException;
 	
 	public JSONObject transactionChargesPendingOrders(String pRequest) throws JSONException;
+<<<<<<< HEAD
 	
 	/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 	public JSONObject generateEInvoice(String pRequest) throws JSONException, SystemException;
@@ -87,4 +88,6 @@ public interface IOrderServiceHelper {
 	 */
 	
 	
+=======
+>>>>>>> preprod.gcc
 }

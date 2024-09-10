@@ -309,7 +309,11 @@
 						<b>${invoiceTemplate.grandTotal}</b>
 					</td>
 				</tr>
+<<<<<<< HEAD
 				<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "" && invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y" >
+=======
+				<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y">
+>>>>>>> preprod.gcc
 				<tr style="height:20px;">
 				<#assign colSpanValue = 13>
 					<td class="max" colspan=${colSpanValue}>
@@ -320,7 +324,11 @@
 					</td>
 				</tr>
 				</#if>
+<<<<<<< HEAD
 				<#if invoiceTemplate.tan_number?? && invoiceTemplate.tan_number != "" && invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y">
+=======
+				<#if invoiceTemplate.isTdsApplicable?? && invoiceTemplate.isTdsApplicable != "" && invoiceTemplate.isTdsApplicable == "Y">
+>>>>>>> preprod.gcc
 				<tr style="height:20px;">
 				<#assign colSpanValue = 13>
 					<td class="max" colspan=${colSpanValue}>

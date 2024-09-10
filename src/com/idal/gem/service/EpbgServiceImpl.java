@@ -1080,7 +1080,10 @@ public class EpbgServiceImpl implements IEpbgService {
 	public JSONObject bidEpbgIntimitation(String pContractNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in bidEpbgIntimitation with contract_number  :: %s",
 				pContractNumber);
+<<<<<<< HEAD
 		System.out.printf("Entering in bidEpbgIntimitation with contract_number  :: %s", pContractNumber);
+=======
+>>>>>>> preprod.gcc
 		TransactionManager transactionManager = new TransactionManager();
 
 		OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
@@ -1127,6 +1130,7 @@ public class EpbgServiceImpl implements IEpbgService {
 							String bidNumber = tenderDetails.getString("bid_no");
 							String epbgPercentage = epdgDetails.getString("bg_percentage_required");
 							String advicoryBankId = epdgDetails.getString("buyer_advicory_bank_id");
+<<<<<<< HEAD
 							String mobile = lOrder.getSeller().getMobile();
 							String email = lOrder.getSeller().getEmail();
 							String bgExpireDate = "";
@@ -1139,6 +1143,8 @@ public class EpbgServiceImpl implements IEpbgService {
 							}
 								
 							String uin_no = "";	
+=======
+>>>>>>> preprod.gcc
 
 							JSONObject buyerInfo = null;
 							JSONObject sellerInfo = null;
@@ -1149,6 +1155,7 @@ public class EpbgServiceImpl implements IEpbgService {
 							if (epdgDetails.has("seller_regno")) {
 								sellerInfo = epdgDetails.getJSONObject("seller_regno");
 							}
+<<<<<<< HEAD
 							
 							if(epdgDetails.has("uin_no"))  {
 								if(!epdgDetails.getString("uin_no").isEmpty() && epdgDetails.getString("uin_no") != null) {
@@ -1158,6 +1165,8 @@ public class EpbgServiceImpl implements IEpbgService {
 									sellerInfo.put("bg_expire_date", bgExpireDate);									
 								}								
 							}
+=======
+>>>>>>> preprod.gcc
 
 							BigDecimal orderTotalAmount = lOrder.getTotal().getValue();
 							String contractStartDate = StringUtils.getDateAsString(lOrder.getCreateOn());
@@ -1170,6 +1179,7 @@ public class EpbgServiceImpl implements IEpbgService {
 							requestData.put("seller_info", sellerInfo.toString());
 							requestData.put("buyer_info", buyerInfo.toString());
 							requestData.put("bid_number", bidNumber);
+<<<<<<< HEAD
 							if(!uin_no.isEmpty() && uin_no != null) {
 								requestData.put("uin_no", uin_no);
 								requestData.put("contract_ref_number", lContractNumber);
@@ -1178,13 +1188,20 @@ public class EpbgServiceImpl implements IEpbgService {
 							LoggerUtility.printDebugLog(LOGGER, "Request For Bid EPBG to bidplus system :: %s", requestData);
 							System.out.printf("Request For Bid EPBG to bidplus system :: %s", requestData);
 
+=======
+
+							LoggerUtility.printDebugLog(LOGGER, "Request For Bid EPBG to bidplus system :: %s", requestData);
+>>>>>>> preprod.gcc
 							String response = WebServiceUtil.getResponse(url, requestData.toString(),
 									WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON,
 									WorkflowConstants.REQUEST_TYPE_POST);
 
 							if (response != null) {
 								LoggerUtility.printDebugLog(LOGGER, "Request For Bid EPBG to bidplus response :: %s", response);
+<<<<<<< HEAD
 								System.out.printf("Request For Bid EPBG to bidplus response :: %s", response);
+=======
+>>>>>>> preprod.gcc
 								JSONObject responseObject = new JSONObject(response);
 								if (responseObject != null) {
 									if (responseObject.has("response_status") && responseObject.get("response_status")
@@ -1459,6 +1476,7 @@ public class EpbgServiceImpl implements IEpbgService {
 		return lResponse;
 	}
 	
+<<<<<<< HEAD
 	public JSONObject getIssuerBankdetails(String contractNumber, String uinNumber) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getIssuerBankdetails with contract Number :: %s",
 				contractNumber, uinNumber);
@@ -1471,6 +1489,49 @@ public class EpbgServiceImpl implements IEpbgService {
 				String query = "select * from bt_issuer_bank where contract_number = ?";
 				List<String> queryParams = new ArrayList<>();
 				queryParams.add(contractNumber);
+=======
+	public JSONObject getIssuerBankdetails(String contractNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getIssuerBankdetails with contract Number :: %s",
+				contractNumber);
+		JSONObject lResponse = new JSONObject();
+		if (StringUtils.isNotBlank(contractNumber)) {
+			String query = "select * from bt_issuer_bank where contract_number = ?";
+			List<String> queryParams = new ArrayList<>();
+			queryParams.add(contractNumber);
+			try {
+				LMDataAccessObject accessObject = new LMDataAccessObject();
+				List<HashMap<String, Object>> result = accessObject.fetchValues(query, queryParams);
+				HashMap<String, Object> resultRow = null;
+				if (result != null && !result.isEmpty()) {
+					resultRow = result.get(0);
+				} else {
+					IOrderService lIOrderService = new OrderServiceImpl();
+					Order lOrder = lIOrderService.getOrder(contractNumber);
+					if (lOrder != null && !lOrder.getAmendment().getAmended_purchase_number().equalsIgnoreCase("-1")) {
+						contractNumber = lOrder.getAmendment().getAmended_purchase_number();
+						List<String> lQueryParams = new ArrayList<>();
+						lQueryParams.add(contractNumber);
+						List<HashMap<String, Object>> lResult = accessObject.fetchValues(query, lQueryParams);
+						resultRow = lResult.get(0);
+					}
+				}
+				JSONObject issuerBankData = new JSONObject();
+				issuerBankData.put("contract_number", resultRow.get("contract_number").toString());
+				issuerBankData.put("issuer_bank_name", resultRow.get("issuer_bank_name").toString());
+				issuerBankData.put("issuer_bank_branch", resultRow.get("issuer_bank_branch").toString());
+				issuerBankData.put("issuer_bank_IFSC", resultRow.get("issuer_bank_IFSC").toString());
+				issuerBankData.put("issuer_bank_manager_name", resultRow.get("issuer_bank_manager_name").toString());
+				issuerBankData.put("issuer_bank_manager_email", resultRow.get("issuer_bank_manager_email").toString());
+				issuerBankData.put("epbg_document_path", resultRow.get("epbg_document_path").toString());
+				issuerBankData.put("sfmc_document_path", resultRow.get("sfmc_documnet_path").toString());
+
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Get data successfully ");
+				lResponse.put("data", issuerBankData);
+				System.out.println("");
+			} catch (Exception exception) {
+				LOGGER.fatal("Invalid input, invalid contract number from issuer bank contract number");
+>>>>>>> preprod.gcc
 				try {
 					LMDataAccessObject accessObject = new LMDataAccessObject();
 					List<HashMap<String, Object>> result = accessObject.fetchValues(query, queryParams);
@@ -3221,6 +3282,7 @@ public class EpbgServiceImpl implements IEpbgService {
 		}
 		return lJsonArray;
 	}
+<<<<<<< HEAD
 	
 	// NeSL changes starts
 	public JSONObject verifyNeslEpbg(String pContractNumber, String bgRefNo) throws SystemException, JSONException {
@@ -3532,4 +3594,6 @@ public class EpbgServiceImpl implements IEpbgService {
 		return lResponse;
 	}
 	// Nesl  changes ends
+=======
+>>>>>>> preprod.gcc
 }	

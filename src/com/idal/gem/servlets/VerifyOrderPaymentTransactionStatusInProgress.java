@@ -16,7 +16,10 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+<<<<<<< HEAD
 import com.idal.gem.constants.LiteralConstants;
+=======
+>>>>>>> preprod.gcc
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.ServiceUtil;
@@ -57,6 +60,7 @@ public class VerifyOrderPaymentTransactionStatusInProgress extends HttpServlet {
 	private void verifyPaymentStatusInProgress() {
 		LoggerUtility.printDebugLog(LOGGER, "Starting verify order  transaction status in progress");
 		StringBuilder lQuery = new StringBuilder();
+<<<<<<< HEAD
 		//GEMPRODSUP-17014 start
 		//String lTimeFrame = ConfigReader.getProperty("PAYMENT_AUTO_CANCEL_TIME_FRAME");
 		//lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ?) AND MODIFIEDON <= now() - INTERVAL 30 MINUTE and REQUEST_DATE >= date(NOW() - INTERVAL ");
@@ -68,6 +72,14 @@ public class VerifyOrderPaymentTransactionStatusInProgress extends HttpServlet {
 		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add("InProgress");
 		//GEMPRODSUP-17014 end
+=======
+		String lTimeFrame = ConfigReader.getProperty("PAYMENT_AUTO_CANCEL_TIME_FRAME");
+		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (TRANSACTION_STATUS = ?) AND MODIFIEDON <= now() - INTERVAL 30 MINUTE and REQUEST_DATE >= date(NOW() - INTERVAL ");
+		lQuery.append(lTimeFrame);
+		lQuery.append(")");
+		List<String> lQueryParam = new ArrayList<>();
+		lQueryParam.add("InProgress");
+>>>>>>> preprod.gcc
 		String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
 		String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
 		String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");

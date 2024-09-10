@@ -143,6 +143,7 @@ public interface IOrderService {
 	public JSONObject getContractPreview(String pOrderNumber);
 	
 	public JSONObject updateAndRouteOrder(Order pOrder) throws SystemException, JSONException;
+<<<<<<< HEAD
 	
 	public JSONObject gstData(String pContractNumber, double GSTvalue) throws SystemException, JSONException, SQLException;
 	
@@ -151,5 +152,7 @@ public interface IOrderService {
 	/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 	public String getOrderPaymentReceiptNumberforAutoEinvoice() throws Exception;
 	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
+=======
+>>>>>>> preprod.gcc
 
 }

@@ -1597,6 +1597,7 @@ public class MailNotificationUtility {
 				LOGGER.fatal("Can't send notification as seller dont have any email id or a invalid emailID ", e);
 			}
 		}
+<<<<<<< HEAD
 		
 		/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 		public static void sendMailForAutoEinvoiceGenerated (String pOrderId, String pGstin) {
@@ -1641,4 +1642,6 @@ public class MailNotificationUtility {
 			}
 		}
 		/* END changes for GEMPRODSUP-RP */
+=======
+>>>>>>> preprod.gcc
 }
