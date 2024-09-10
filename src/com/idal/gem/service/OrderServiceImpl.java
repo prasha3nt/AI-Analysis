@@ -9974,6 +9974,7 @@ public class OrderServiceImpl implements IOrderService {
 					{
 						LOGGER.fatal("Exception in fetching cutOffLimit ", e);
 					}
+				LoggerUtility.printDebugLog(LOGGER, "Leaving getTcCutOffLimit with lTcLimitForFy : %s " ,lTcLimitForFy.toString());
 				return lTcLimitForFy;
 					}
 				
