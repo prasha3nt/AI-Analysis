@@ -956,7 +956,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		lQueryParam.add("Y");
 		//lQueryParam.add(new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT")).toString());
 		//GEMFMT-2831
-		lQueryParam.add((iOrderService.getTcCutoffLimit(pOrder.getContract().getNumber())).toString());
+		lQueryParam.add((iOrderService.getTcCutoffLimit(pOrder).toString()));
 		//GEMFMT-2831
 		String lFinancialYearWithDate = DateUtility.getFinancialYearFromDateWithDate(pOrder.getCreateOn());
 		String lFinancialYearDate[] = lFinancialYearWithDate.split("#");
@@ -1577,6 +1577,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	}
 	
 	/**
+	 * Method checks whether the EInvoice already generated for the respective contract.
 	 * 
 	 * @param pRequest
 	 * @return TRUE or FALSE
@@ -1623,7 +1624,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			}
 
 		} catch (Exception e) {
-			e.printStackTrace();
 			LoggerUtility.printDebugLog(LOGGER, "Exception while Fetching the Data : %s", e);
 			throw new SystemException("Exception while checkEInvoicePresent : ", e);
 		}

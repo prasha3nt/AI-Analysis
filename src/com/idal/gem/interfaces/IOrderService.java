@@ -153,7 +153,7 @@ public interface IOrderService {
 	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 	
 	//GEMFMT-2831
-		public BigDecimal getTcCutoffLimit (String pContractNumber) throws Exception ;
+		public BigDecimal getTcCutoffLimit (Order pOrder) throws Exception ;
 	//GEMFMT-2831
 		
 	/* START changes for Cancel Button Functionality-GEMFMT-2818 */

@@ -866,7 +866,7 @@ public class EpbgServiceImpl implements IEpbgService {
 								lSelectQueryParam.add("Y");
 								//lSelectQueryParam.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
 								//GEMFMT-2831
-								lSelectQueryParam.add((iOrderService.getTcCutoffLimit(pContractNumber)).toString());
+								lSelectQueryParam.add((iOrderService.getTcCutoffLimit(lOrder)).toString());
 								//GEMFMT-2831
 								lSelectQueryParam.add(lOrder.getContract().getNumber());
 
