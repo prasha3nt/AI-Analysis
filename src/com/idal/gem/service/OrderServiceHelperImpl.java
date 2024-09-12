@@ -750,6 +750,59 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 	}
 	
+	//Start GEMFMT-2838 CPSE
+			@SuppressWarnings("rawtypes")
+			public void rollBackOrdersCPSE(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear,String LcontractNum, String pan) throws Exception {
+				rollBackOrders(pSelectQueryParam, true,pFinancialYear);
+				StringBuilder lCPSESelectOrderQuery = new StringBuilder();
+			LoggerUtility.printDebugLog(LOGGER, "Entering in cpse rollback CPSE function :: %s", pSelectQueryParam, pIsContractNumberIncluded,pFinancialYear,LcontractNum);
+			    lCPSESelectOrderQuery.append(
+				"SELECT O.contract_number FROM `order` O JOIN buyer B ON O.contract_number = B.contract_number JOIN seller S ON O.contract_number =S.contract_number  and B.contract_number= S.contract_number  WHERE B.is_cpse = 1 AND S.is_cpse = 1 and  O.wfStatus in ('WaitingForSellerPayment','WaitingForEpbgConfirmation') and O.pan_number = ? and O.is_slab_wise_tc_applicable = 'Y'");
+		        if (pIsContractNumberIncluded) {
+			   lCPSESelectOrderQuery.append(" and O.contract_number != ?");
+		        }
+		       lCPSESelectOrderQuery.append(" and  date(createOn) between ? and ?");
+		     
+		     	List<String> lSelectQueryParam = new ArrayList<>();
+		     	lSelectQueryParam.add(pan);
+		     	lSelectQueryParam.add(LcontractNum);
+		     	
+				String lFinancialYearDate[] = pFinancialYear.split("#");
+				lSelectQueryParam.add(lFinancialYearDate[0]);
+				lSelectQueryParam.add(lFinancialYearDate[1]);
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lCPSESelectOrderQuery.toString(),
+						lSelectQueryParam);
+	 
+				LoggerUtility.printDebugLog(LOGGER, "lSelectQueryResult :: %s",lSelectQueryResult,lCPSESelectOrderQuery);
+				if (StringUtils.isNotEmpty(lSelectQueryResult)) {
+					String lUpdateOrderQuery = "update `order` set wfStage = ?, wfStatus = ?, stageCaption = ?, statusCaption = ? where contract_number = ?";
+					List<List> lQueryParamList = new ArrayList<>();
+					List<String> lUpdateQueryParamdata = null;
+					List<String> lOrderList = new ArrayList<>();
+					for (HashMap<String, Object> lMap : lSelectQueryResult) {
+						
+						lUpdateQueryParamdata = new ArrayList<>();
+						lUpdateQueryParamdata.add(WfStageConstants.ORDER_ACCEPTED);
+						lUpdateQueryParamdata.add(WfStatusConstants.ORDER_ACCEPTED);
+						lUpdateQueryParamdata.add(StageCaptionConstants.ORDER_ACCEPTED);
+						lUpdateQueryParamdata.add(StatusCaptionConstants.ORDER_ACCEPTED);
+						lOrderList.add(lMap.get("contract_number").toString());
+						lUpdateQueryParamdata.add(lMap.get("contract_number").toString());
+						lQueryParamList.add(lUpdateQueryParamdata);				
+						
+					}
+					int[] noOfRowUpdated = lmDataAccessObject.batchExecution(lUpdateOrderQuery, lQueryParamList);
+					LoggerUtility.printDebugLog(LOGGER, "Entering in cpse rollback CPSE function :: %s", lUpdateOrderQuery, lQueryParamList);
+					if (LOGGER.isDebugEnabled())
+						LOGGER.debug("Rollback the CPSE orders from WFSP/WFEC to WFSC/OA : noOfRowUpdated : " + noOfRowUpdated[0]);
+					if (lOrderList.size() > 0)
+						this.insertOrderAcceptancePush(lOrderList);
+				}
+				
+			}
+	//end GEMFMT-2838 CPSE
+	
 	/* START changes for GEMPRODSUP-RP */
 	@Override
 	public JSONObject validateOrderNumber(String pOrderNumber, String pEncodedOrderNumber) {
