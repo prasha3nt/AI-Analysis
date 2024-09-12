@@ -39,8 +39,9 @@ public interface IOrderServiceHelper {
 
 	public JSONObject cancelAmendmentRequest(String pAmendmentDetails) throws JSONException;
 
-	public void rollBackOrders(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear) throws Exception;
-	
+	public void rollBackOrders(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear)
+			throws Exception;
+
 	public JSONObject getQuaterlyTdsDetails(String pRequestData);
 
 	public JSONObject updateTdsCertificatePath(String pRequestData);
@@ -54,35 +55,43 @@ public interface IOrderServiceHelper {
 	public JSONObject isSellerAmcPending(String pRequestData);
 
 	public JSONObject checkPaymentStatus(String pOrderDetails) throws JSONException;
-	
+
 	/* START changes for E-Invoice functionality - GEMFMT-2301 */
 	public JSONObject fetchStateCode(String pOrderDetails);
 	/* END changes for E-Invoice functionality - GEMFMT-2301 */
 
 	public Response generatePaymentReceiptPDF(String contractNumber);
-	
+
 	public JSONObject servicePaymentStatus(String pOrderPaymentDetails) throws SystemException, JSONException;
-	
+
 	public JSONObject orderTransactionStatus(String pContractNumber) throws JSONException;
-	
+
 	public JSONObject transactionChargesPendingOrders(String pRequest) throws JSONException;
-	
+
 	/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 	public JSONObject generateEInvoice(String pRequest) throws JSONException, SystemException;
+
 	public Response einvoicePdfDwonload(String pContractNumber);
+
 	public void updateOrderAdditionalDetails(Order pOrder, String pKey, Boolean pValue) throws SystemException;
 	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
-	
+
 	/* START changes for GEMPRODSUP-RP */
-	public JSONObject validateOrderNumber (String pOrderNumber, String pEncodedOrderNumber);
+	public JSONObject validateOrderNumber(String pOrderNumber, String pEncodedOrderNumber);
+
 	public JSONObject getAddressAfterEinvoice(String pRequest) throws JSONException;
 	/* End changes for GEMPRODSUP-RP */
-	
+
 	/**
 	 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - Start
 	 */
 	public JSONObject getTransactionEinvoiceDetails(String pOrderDetails) throws SystemException, JSONException;
+
 	/**
 	 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - End
 	 */
+	// start GEMFMT-2838 CPSE
+	public void rollBackOrdersCPSE(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded,
+			String pFinancialYear, String PContractNumber, String PanNumber) throws Exception;
+	// End GEMFMT-2838 CPSE
 }
