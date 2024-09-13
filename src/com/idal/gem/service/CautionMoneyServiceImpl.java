@@ -666,7 +666,8 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				//GEMMISC-834 ENDS
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lThresholdQuery, lQueryParam);
-				
+				boolean isNotEmptylDataList = StringUtils.isNotEmpty(lDataList);
+				logger.debug("getSellerThresholdLimitByArxId : isNotEmptylDataList : " + isNotEmptylDataList);
 				if (StringUtils.isNotEmpty(lDataList)) {
 					logger.debug("getSellerThresholdLimitByArxId : THRESHOLD_LIMIT : " + lDataList.get(0).get(LiteralConstants.THRESHOLD_LIMIT).toString());
 					lResponse.put(LiteralConstants.THRESHOLD_LIMIT,
