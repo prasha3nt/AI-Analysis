@@ -645,6 +645,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Arx user id");
 			}
+			
 			if (JSONUtility.isSuccessResponse(lResponse) && lResponse.has("seller_turnover")) {
 				String lSellerTurnover = lResponse.getString("seller_turnover");
 				//GEMMISC-834 STARTS
@@ -665,7 +666,9 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				//GEMMISC-834 ENDS
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lThresholdQuery, lQueryParam);
+				
 				if (StringUtils.isNotEmpty(lDataList)) {
+					logger.debug("getSellerThresholdLimitByArxId : THRESHOLD_LIMIT : " + lDataList.get(0).get(LiteralConstants.THRESHOLD_LIMIT).toString());
 					lResponse.put(LiteralConstants.THRESHOLD_LIMIT,
 							lDataList.get(0).get(LiteralConstants.THRESHOLD_LIMIT).toString());
 				}
@@ -1018,6 +1021,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				if (lInputJson.has("arx_user_id") && StringUtils.isNotBlank(lInputJson.getString("arx_user_id"))) {
 					String lArxUserId = lInputJson.getString("arx_user_id");
 					JSONObject lSellerThresholdJson = this.getSellerThresholdLimitByArxId(lArxUserId);
+					logger.debug("recalculateThreshold : Json after getSellerThresholdLimitByArxId" + lSellerThresholdJson.toString());
 					if (JSONUtility.isSuccessResponse(lSellerThresholdJson)
 							&& lSellerThresholdJson.has("threshold_limit")
 							&& StringUtils.isNotBlank(lSellerThresholdJson.getString("threshold_limit"))) {
