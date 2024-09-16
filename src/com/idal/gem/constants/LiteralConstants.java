@@ -839,6 +839,10 @@ public class LiteralConstants {
     public static final String MAX_CAP_TRANSACTION_CHARGE_LIMIT = "MAX_CAP_TRANSACTION_CHARGE_LIMIT";
     public static final String TRANSACTION_CHARGE_AMT_CUTOFF = "TRANSACTION_CHARGE_AMT_CUTOFF";
     
+  //start Sahay changes GEMMISC-868
+    public static final String Payment_authority_details = "payment_authority_details";
+  //end Sahay changes GEMMISC-868
+    
 	private LiteralConstants() {
 
 	}

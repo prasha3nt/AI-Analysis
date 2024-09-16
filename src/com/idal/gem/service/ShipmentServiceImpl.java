@@ -79,7 +79,8 @@ import com.polaris.tools.WebServiceUtil;
 import com.sun.jersey.api.client.ClientResponse;
 import com.sun.jersey.api.client.ClientResponse.Status;
 
-/**
+/**lAuthToken.compareTo(lInputAuthToken
+ * 
  * 
  * @author amit1.k
  * @since 1.0
@@ -4417,7 +4418,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				if (lAuthToken.compareTo(lInputAuthToken) == 0) {
 					if (lJsonObject.has("payload")) {
 						JSONObject lContractJson = lJsonObject.getJSONObject("payload");
-						if (JSONUtility.isValueBlank(lContractJson, "contract_number")) {
+						if (!JSONUtility.isValueBlank(lContractJson, "contract_number")) {
 							String lContractNumber = lContractJson.getString("contract_number");
 							try {
 								IOrderService lOrderService = new OrderServiceImpl();
