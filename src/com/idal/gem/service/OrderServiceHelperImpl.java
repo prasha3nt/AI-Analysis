@@ -2612,9 +2612,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								}
 								if(item.get("BUYER_DETAILS")!=null) {
 									JSONObject sellerDetailsObject=new JSONObject(item.get("BUYER_DETAILS").toString());
-									if(sellerDetailsObject != null) {
-										lSellerGstin = sellerDetailsObject.getString("Gstin");
-									}									
+									lSellerGstin = sellerDetailsObject.getString("Gstin");
 								}
 							} catch (JSONException e1) {
 								LOGGER.fatal("Error while TRANSACTION_DETAILS adding to jsonarray", e1);
