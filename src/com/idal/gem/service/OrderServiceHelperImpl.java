@@ -2603,9 +2603,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									lIgst = seller_tc_TransactionObject.getString("TRANSACTION_IGST");
 									lSgst = seller_tc_TransactionObject.getString("TRANSACTION_SGST");
 								}
-								if(item.get("SELLER_DETAILS")!=null) {
-									JSONObject sellerDetailsObject=new JSONObject(item.get("SELLER_DETAILS").toString());
-									lSellerGstin = sellerDetailsObject.getString("Gstin");
+								if(item.get("BUYER_DETAILS")!=null) {
+									JSONObject sellerDetailsObject=new JSONObject(item.get("BUYER_DETAILS").toString());
+									if(sellerDetailsObject != null) {
+										lSellerGstin = sellerDetailsObject.getString("Gstin");
+									}									
 								}
 								gst_Response = (String) item.get("EINVOICE_RESPONSE_DATA");
 								payable_Amt = lTransactionDetailsObject.getString("net_payable_amount");
@@ -2613,7 +2615,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								if(lTransactionDetailsObject.has("tanNumber") && lTransactionDetailsObject.getString("tanNumber")!=null)
 									lTanNumber=lTransactionDetailsObject.getString("tanNumber");
 								}
-								
 							} catch (JSONException e1) {
 								LOGGER.fatal("Error while TRANSACTION_DETAILS adding to jsonarray", e1);
 							}
