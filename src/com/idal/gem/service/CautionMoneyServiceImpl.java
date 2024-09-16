@@ -143,7 +143,23 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				JSONObject lDataJSON = new JSONObject();
 				lDataJSON.put("sellerId", lInputJson.getString("seller_org_id"));
 				lDataJSON.put("mobileNo", lInputJson.getString("seller_contact_no"));
-				String lSellerThresholdLimit = ConfigReader.getProperty("CM_THRESHOLD_BASE_LIMIT");
+				//GEMMISC-834 starts
+				String larxSellerId = lInputJson.getString("arx_user_id");
+				JSONObject lArxResponseJSON = ArxUtility.getUserDetailsByArxUserId(larxSellerId);
+				LocalDateTime lAccCreationLocalDate =  LocalDateTime.now();
+				if (JSONUtility.isSuccessResponse(lArxResponseJSON)) {
+					String lSellerAccCreationJson = lArxResponseJSON.optString(LiteralConstants.SELLER_ACCOUNT_CREATION_DATE);
+					long lSellerAccUnixTimestamp = Long.valueOf(lSellerAccCreationJson);
+					Instant instant = Instant.ofEpochMilli(lSellerAccUnixTimestamp);
+					lAccCreationLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDateTime();
+				}
+				SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
+				Date lNewImplementedThresholdDate = simpleDateFormat.parse(ConfigReader.getProperty("CM_NEW_IMPLEMENTED_THRESHOLD_DATE_START"));
+				LocalDateTime lNewImplementedThresholdLocalDateTime = lNewImplementedThresholdDate.toInstant()
+						.atZone(ZoneId.systemDefault()).toLocalDateTime();
+				boolean isAfterYes = lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime);
+				String lSellerThresholdLimit = (lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)) ? ConfigReader.getProperty("CM_NEW_THRESHOLD_BASE_LIMIT") : ConfigReader.getProperty("CM_THRESHOLD_BASE_LIMIT");
+				//GEMMISC-834 ENDS
 				JSONObject lSellerThresholdJson = this
 						.getSellerThresholdLimitByArxId(lInputJson.getString("arx_user_id"));
 				if (JSONUtility.isSuccessResponse(lSellerThresholdJson) && lSellerThresholdJson.has("threshold_limit")
@@ -480,6 +496,12 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 					JSONArray lJsonEntityDetailsArray = lArxResponseJSON.getJSONObject(LiteralConstants.ARX_DATA)
 							.getJSONArray(LiteralConstants.ENTITYDETAILS);
 					BigDecimal lSellerTurnOver = new BigDecimal(WorkflowConstants.GEM_ZERO);
+					//GEMMISC-834 starts
+					String lSellerAccCreationJson = lArxResponseJSON.optString(LiteralConstants.SELLER_ACCOUNT_CREATION_DATE);
+					long lSellerAccUnixTimestamp = Long.valueOf(lSellerAccCreationJson);
+					Instant instant = Instant.ofEpochMilli(lSellerAccUnixTimestamp);
+					lAccCreationLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDateTime();
+					//GEMMISC-834 ENDS
 					int lAssessmentYear = 0;
 					for (int i = 0; i < lJsonEntityDetailsArray.length(); i++) {
 						JSONObject lEntityJson = lJsonEntityDetailsArray.getJSONObject(i);
@@ -613,12 +635,20 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			}
 			if (JSONUtility.isSuccessResponse(lResponse) && lResponse.has("seller_turnover")) {
 				String lSellerTurnover = lResponse.getString("seller_turnover");
-				String lThresholdQuery = "select threshold_limit from cm_turnover_wise_slab_rule where ? >= min_amount and ? < max_amount and is_active = ?";
-				// and slab_fy = ?";
+				//GEMMISC-834 STARTS
+				SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
+				Date lNewImplementedThresholdDate = simpleDateFormat.parse(ConfigReader.getProperty("CM_NEW_IMPLEMENTED_THRESHOLD_DATE_START"));
+				LocalDateTime lNewImplementedThresholdLocalDateTime = lNewImplementedThresholdDate.toInstant()
+						.atZone(ZoneId.systemDefault()).toLocalDateTime();
+				String slab_fy = (lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)) ? "2024-2025" : "2020-2021";
+				String lThresholdQuery = "select threshold_limit from cm_turnover_wise_slab_rule where ? >= min_amount and ? < max_amount and is_active = ? and slab_fy = ?";
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(lSellerTurnover);
 				lQueryParam.add(lSellerTurnover);
 				lQueryParam.add("Y");
+				lQueryParam.add(slab_fy);
+				//GEMMISC-834 ENDS
+			
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lThresholdQuery, lQueryParam);
 				if (StringUtils.isNotEmpty(lDataList)) {

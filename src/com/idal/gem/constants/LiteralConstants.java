@@ -835,13 +835,16 @@ public class LiteralConstants {
     public static final String DEFAULT_GSTIN = "default_gstin";
     /* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
     
-  //GEMFMT-2834
+    //GEMFMT-2834
     public static final String MAX_CAP_TRANSACTION_CHARGE_LIMIT = "MAX_CAP_TRANSACTION_CHARGE_LIMIT";
     public static final String TRANSACTION_CHARGE_AMT_CUTOFF = "TRANSACTION_CHARGE_AMT_CUTOFF";
     
-  //start Sahay changes GEMMISC-868
+    //start Sahay changes GEMMISC-868
     public static final String Payment_authority_details = "payment_authority_details";
-  //end Sahay changes GEMMISC-868
+    //end Sahay changes GEMMISC-868
+    
+    //GEMMISC-834 
+    public static final String SELLER_ACCOUNT_CREATION_DATE = "userCreatedDate";
     
 	private LiteralConstants() {
 
