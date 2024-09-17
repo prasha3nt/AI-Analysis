@@ -2696,6 +2696,83 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			return response;
 	}
 	/**
-	* GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - Start
+	* GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - End
 	*/
+		
+		
+	/**
+	 * GEMFMT-2837 - Dashboard for Pending invoices for Service Orders - Start
+	 * @throws SystemException 
+	 */
+	public JSONObject getPendingInvoiceData(String arxUserId) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER,"Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s",arxUserId);
+		JSONObject response = new JSONObject();
+		String lArxUserId;
+		JSONArray lOrderData = new JSONArray();
+	
+		LMDataAccessObject lAccessObject = new LMDataAccessObject();
+		try {
+			JSONObject lRequest = new JSONObject(arxUserId);
+			lArxUserId = lRequest.getString(WorkflowConstants.ARX_USER_ID);
+			String pendingInvoiceData = QueryHelper.getQueryByName("select_orders_Pending_Invoice_Data");
+			List<String> lQueryParamBackend = new ArrayList<>();
+			lQueryParamBackend.add(lArxUserId);
+			List<HashMap<String, Object>> pendingInvoiceResult = lAccessObject.fetchValues(pendingInvoiceData.toString(),
+					lQueryParamBackend);
+			LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult %s", pendingInvoiceResult);
+			if (StringUtils.isNotEmpty(pendingInvoiceResult)) {
+				
+				pendingInvoiceResult.forEach(item -> {
+					int invoice_RaisedAmt = 0;
+					int pending_Amt = 0;
+					String contract_number = (String) item.get("contract_number");
+					String billingCycle = (String) item.get("billing_cycle");
+					int contract_Amount = (int) item.get("order_value");
+					int invoice_Amount = (int) item.get("invoice_value");
+					for(int i = 1; i<= pendingInvoiceResult.size();i++) {
+						if(contract_number.equals(pendingInvoiceResult.get(i).get("contract_number"))){
+							invoice_RaisedAmt = invoice_RaisedAmt + invoice_Amount;
+						}
+					}
+					pending_Amt = contract_Amount - invoice_RaisedAmt;
+					JSONObject data = new JSONObject();
+					try {
+						data.put("contract_number", contract_number);
+						data.put("billingCycle", billingCycle);
+						data.put("contract_Amount", contract_Amount);
+						data.put("invoice_RaisedAmt", invoice_RaisedAmt);
+						data.put("pending_Amt", pending_Amt);
+						lOrderData.put(data);
+					} catch (JSONException e) {
+						LOGGER.info("Error while adding data to jsonarray", e);
+					}
+				});
+				response.put(LiteralConstants.DATA, lOrderData);
+				response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+			}else {
+				LoggerUtility.printDebugLog(LOGGER, "No Order Found : %s", arxUserId);
+				response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				response.put(WorkflowConstants.RESPONSE_MESSAGE, "No Order Found ");
+			}
+		} catch (JSONException jse) {
+			LOGGER.info("JSONException in getPendingInvoiceData ::", jse);
+			throw new SystemException("100", jse);
+		} catch (Exception jse) {
+			LOGGER.info("Exception in getPendingInvoiceData ::", jse);
+			throw new SystemException("100", jse);
+		} finally {
+			try {
+				if (lAccessObject.getConnection() != null) {
+					lAccessObject.getConnection().close();
+					lAccessObject.setConnection(null);
+				}
+			} catch (Exception e) {
+				LOGGER.info("JSONException in closing connnection ::", e);
+			}
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving getPendingInvoiceData :: response :: ", response);
+		}
+		return response;
+	}
 }
