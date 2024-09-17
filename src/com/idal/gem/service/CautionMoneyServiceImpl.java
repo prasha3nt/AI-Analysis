@@ -10,6 +10,9 @@ package com.idal.gem.service;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -489,6 +492,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			logger.debug("Entering in getSellerThresholdLimitByArxId : pArxUserId : " + pArxUserId);
 		}
 		JSONObject lResponse = new JSONObject();
+		LocalDateTime lAccCreationLocalDate = null;
 		try {
 			if (StringUtils.isNotBlank(pArxUserId)) {
 				JSONObject lArxResponseJSON = ArxUtility.getUserDetailsByArxUserId(pArxUserId);
