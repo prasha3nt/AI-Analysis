@@ -871,8 +871,6 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 					JSONObject lFinalDataJSON = new JSONObject();
 					lFinalDataJSON.put("request", lDataJSON);
 					lResponse.put("meta", lFinalDataJSON);
-					if (logger.isDebugEnabled())
-						logger.debug(" in createPenaltyRefundDetails row" + lResult.toString());
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid authToken");
