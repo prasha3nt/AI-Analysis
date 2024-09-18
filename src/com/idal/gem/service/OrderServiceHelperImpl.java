@@ -1570,13 +1570,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lIsDateValid = DateUtility.isValidDate(lDate, WorkflowConstants.DATE_FORMAT_1);
 			if(lIsDateValid) {
 				lStartTime.append(lDate);
-				lStartTime.append(" 00:00:00");
-				lEndTime.append(lDate);
-				lEndTime.append(" 23:59:59");
+				lStartTime.append(" 23:59:59");
+				/* Commented for GEMFMT-2840
+				 * lEndTime.append(lDate); lEndTime.append(" 23:59:59");
+				 */
 				String lOrdersPendingPayemntQuery = QueryHelper.getQueryByName("select_orders_pending_payment");
 				List<String> lInputParamas = new ArrayList<>();
 				lInputParamas.add(lStartTime.toString());
-				lInputParamas.add(lEndTime.toString());
+//				lInputParamas.add(lEndTime.toString());
 				
 				lInputParamas.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();

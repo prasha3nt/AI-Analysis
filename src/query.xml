@@ -1046,7 +1046,7 @@
 	</query>
 	<query name="select_orders_pending_payment">
 	<![CDATA[
-		SELECT contract_number , wfStatus FROM `order` WHERE createOn >= ? AND  createOn < ? AND wfStatus = ?;
+		SELECT contract_number , wfStatus FROM `order` WHERE createOn <= ? AND wfStatus = ?;
 	]]>
 	</query>
 	<query name="select_shipmentnotification_by_shipmentnumber">
