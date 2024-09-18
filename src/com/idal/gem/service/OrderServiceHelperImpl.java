@@ -319,27 +319,31 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		lQueryCount.append("select contract_number  from (");
 		lQueryCount.append(pQuery);
 		lQueryCount.append(") as A");
-		ResultSet lResultSet = null;
-		Connection lConnection = null;
+//		ResultSet lResultSet = null;
+//		Connection lConnection = null;
 		try {
-			lConnection = ServiceUtil.getInstance().getConnection();
-			PreparedStatement stmt = lConnection.prepareStatement(lQueryCount.toString());
-			lResultSet = stmt.executeQuery();
-			while (lResultSet.next()) {
-				noOfOrders.add("'"+lResultSet.getString("contract_number")+"'");
-			}
-		} catch (Exception e) {
-			throw new SystemException("100", e);
-		} finally {
-			try {
-				if (lConnection != null) {
-					lConnection.close();
-					lConnection = null;
+			try(Connection lConnection = ServiceUtil.getInstance().getConnection();
+			PreparedStatement stmt = lConnection.prepareStatement(lQueryCount.toString());)
+			{
+				try(ResultSet lResultSet = stmt.executeQuery();) {
+				while (lResultSet.next()) {
+					noOfOrders.add("'" + lResultSet.getString("contract_number") + "'");
 				}
-			} catch (SQLException e) {
-				LOGGER.fatal("Unable to close connection in Get NoOfRecords", e);
+				}
 			}
-		}
+		}catch (Exception e) {
+			throw new SystemException("100", e);
+		} 
+//		finally {
+//			try {
+//				if (lConnection != null) {
+//					lConnection.close();
+//					lConnection = null;
+//				}
+//			} catch (SQLException e) {
+//				LOGGER.fatal("Unable to close connection in Get NoOfRecords", e);
+//			}
+//		}
 		return noOfOrders;
 	}
 	private Map<String, String> amendmentJsonValidator(JSONObject pAmendmentDetailsJSON) throws JSONException {
