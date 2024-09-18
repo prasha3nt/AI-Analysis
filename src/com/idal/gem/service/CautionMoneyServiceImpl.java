@@ -563,8 +563,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 										.getString(LiteralConstants.MSME_VERIFICATION_DETAILS);
 								JSONObject lMsmeVerificationDetailsJson = new JSONObject(
 										lStringMsmeVerificationDetails);
-								if (lMsmeVerificationDetailsJson != null
-										&& lMsmeVerificationDetailsJson.has(LiteralConstants.GENDER)
+								if (lMsmeVerificationDetailsJson.has(LiteralConstants.GENDER)
 										&& StringUtils.isNotBlank(
 												lMsmeVerificationDetailsJson.getString(LiteralConstants.GENDER))
 										&& lMsmeVerificationDetailsJson.getString(LiteralConstants.GENDER)
@@ -573,8 +572,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 									break;
-								} else if (lMsmeVerificationDetailsJson != null
-										&& lMsmeVerificationDetailsJson.has(LiteralConstants.SOCIAL_CATEGORY)
+								} else if (lMsmeVerificationDetailsJson.has(LiteralConstants.SOCIAL_CATEGORY)
 										&& StringUtils.isNotBlank(lMsmeVerificationDetailsJson
 												.getString(LiteralConstants.SOCIAL_CATEGORY))
 										&& (lMsmeVerificationDetailsJson.getString(LiteralConstants.SOCIAL_CATEGORY)
