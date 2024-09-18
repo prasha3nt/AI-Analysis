@@ -1518,11 +1518,16 @@ public class OrderServiceImpl implements IOrderService {
 		                if (columnName.equals("organization_id") && StringUtils.isNotBlank(columnValue))
 		                    lOrganizationId = columnValue;
 		                String dataType = "String";
-		                if (jsonObj.has("dataType") && dataType.equalsIgnoreCase("String")) {
-		                    columnValue = "'" + columnValue + "'";
-		                } else {
-		                    columnValue = "'" + columnValue + "'";
-		                }
+		                
+		                //start vul fix
+		                columnValue = "'" + columnValue + "'";
+		                
+//		                if (jsonObj.has("dataType") && dataType.equalsIgnoreCase("String")) {
+//		                    columnValue = "'" + columnValue + "'";
+//		                } else {
+//		                    columnValue = "'" + columnValue + "'";
+//		                }
+		                //end vul fix
 		                if (columnName.equals("buying_mode") && columnValue.equals("'%RA%'")) {
 		                    operator = "IN";
 		                    columnValue = "('RA','softbid')";
@@ -2709,7 +2714,7 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					if (StringUtils.isNotBlank(lResultSet.getString("shipmentItemRejectedQty"))) {
 						lShipmentItem.setRejectedQty(lResultSet.getBigDecimal("shipmentItemRejectedQty"));
-						if (lResultSet.getBigDecimal("shipmentItemRejectedQty").compareTo(lZeroBigDecimal) == 1
+						if (lResultSet.getBigDecimal("shipmentItemRejectedQty").compareTo(lZeroBigDecimal) > 0
 								&& !StringUtils.isNotBlank(lShipmentItem.getAcknowledgement())) {
 							lShipmentItem.setShowFlag(true);
 							lShipment.setDisplayShipment(true);
@@ -2753,7 +2758,7 @@ public class OrderServiceImpl implements IOrderService {
 					totalPendingReplacementQty = totalPendingReplacementQty.add(notReceivedQty);
 					if (StringUtils.isNotBlank(lResultSet.getString("replacement_qty"))) {
 						lShipmentItem.setReplacementQty(lResultSet.getBigDecimal("replacement_qty"));
-						if (lResultSet.getBigDecimal("replacement_qty").compareTo(lZeroBigDecimal) == 1) {
+						if (lResultSet.getBigDecimal("replacement_qty").compareTo(lZeroBigDecimal) > 0) {
 							BigDecimal totalReplacementQty = getTotalInvoiceTypeQtyShipped(lShipment.getNumber(),
 									lShipmentItem.getOrder_item_id(), "REPLACEMENT");
 							BigDecimal remainingReplQty = lResultSet.getBigDecimal("replacement_qty")
@@ -2770,7 +2775,7 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					lShipment.setTotalReplPendingQty(totalPendingReplacementQty);
 					lShipmentItem.setPendingReplQty(lShipmentItem.getPendingReplQty().add(notReceivedQty));
-					if (totalPendingReplacementQty.compareTo(lZeroBigDecimal) == 1) {
+					if (totalPendingReplacementQty.compareTo(lZeroBigDecimal) > 0) {
 						lShipment.setDisplayReplInvoice(true);
 					} else {
 						lShipment.setDisplayReplInvoice(false);
@@ -2780,7 +2785,7 @@ public class OrderServiceImpl implements IOrderService {
 							: lZeroBigDecimal;
 					if (StringUtils.isNotBlank(lResultSet.getString("rectification_qty"))) {
 						lShipmentItem.setRectificationQty(lResultSet.getBigDecimal("rectification_qty"));
-						if (lResultSet.getBigDecimal("rectification_qty").compareTo(lZeroBigDecimal) == 1) {
+						if (lResultSet.getBigDecimal("rectification_qty").compareTo(lZeroBigDecimal) > 0) {
 							BigDecimal totalRectifQty = getTotalInvoiceTypeQtyShipped(lShipment.getNumber(),
 									lShipmentItem.getOrder_item_id(), "RECTIFICATION");
 							BigDecimal remainingRectifQty = lResultSet.getBigDecimal("rectification_qty")
@@ -2798,7 +2803,7 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					lShipment.setTotalRectifPendingQty(totalPendingRectificationQty);
 
-					if (totalPendingRectificationQty.compareTo(lZeroBigDecimal) == 1) {
+					if (totalPendingRectificationQty.compareTo(lZeroBigDecimal) > 0) {
 						lShipment.setDisplayRectifInvoice(true);
 					} else {
 						lShipment.setDisplayRectifInvoice(false);
@@ -2880,7 +2885,7 @@ public class OrderServiceImpl implements IOrderService {
 								List<OrderItem> lOrderItms = lOrder.getOrderItems();
 								if (lShipmentItm.getAcceptedQty() != null
 										&& lShipmentItm.getAcceptedQty()
-												.compareTo(new BigDecimal(WorkflowConstants.GEM_ZERO)) == 1
+												.compareTo(new BigDecimal(WorkflowConstants.GEM_ZERO)) > 0
 										&& !isAnyQuantityAccepted) {
 									isAnyQuantityAccepted = true;
 								}
@@ -3128,7 +3133,7 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.getFreightChargesLimit().setValue(lResultSet.getBigDecimal("freightChargeslimitValue"));
 					lOrder.getFreightChargesLimit().setCurrency(lResultSet.getString("freightChargeslimitCurrency"));
 					String lTransactionCutChargeLimit = ConfigReader.getProperty("transactionCutChargeLimit");
-					if (lOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1) {
+					if (lOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) > 10) {
 						lOrder.setRemainingExpireDuration("-1");
 					} else {
 						if(null != lOrder.getCreateOn()) {
