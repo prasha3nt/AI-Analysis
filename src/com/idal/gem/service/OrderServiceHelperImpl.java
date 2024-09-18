@@ -2618,7 +2618,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								LOGGER.fatal("Error while TRANSACTION_DETAILS adding to jsonarray", e1);
 							}
 							Date lDateEinvoice = (Date) item.get("CREATION_DATE");
-							String lEinvoiceDate = StringUtils.getDateAsString(lDateEinvoice);
+							//String lEinvoiceDate = StringUtils.getDateAsString(lDateEinvoice);
+							SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+							String lEinvoiceDate = dateFormat.format(lDateEinvoice);
 							String lInvoiceNumber = (String) item.get("INVOICE_NUMBER");
 							String lInvoiceReferenceNumber = (String) item.get(LiteralConstants.IRN_NO);
 							String lAckNo = (String) item.get(LiteralConstants.ACK_NO);
