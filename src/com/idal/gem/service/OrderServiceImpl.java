@@ -1482,11 +1482,17 @@ public class OrderServiceImpl implements IOrderService {
 		                if (columnName.equals("offering_type") && StringUtils.isNotBlank(columnValue))
 		                    columnName = "a.".concat(columnName);
 		                String dataType = "String";
-		                if (jsonObj.has("dataType") && dataType.equalsIgnoreCase("String")) {
-		                    columnValue = "'" + columnValue + "'";
-		                } else {
-		                    columnValue = "'" + columnValue + "'";
-		                }
+		                
+		                //start vul fix
+//		                if (jsonObj.has("dataType") && dataType.equalsIgnoreCase("String")) {
+//		                    columnValue = "'" + columnValue + "'";
+//		                } else {
+//		                    columnValue = "'" + columnValue + "'";
+//		                }
+		                
+		                columnValue = "'" + columnValue + "'";
+		                //end vul fix
+		                
 		                String connector = "";
 		                if (jsonObj.has("connector") && jsonObj.getString("connector") != null)
 		                    connector = jsonObj.getString("connector");
@@ -2584,8 +2590,9 @@ public class OrderServiceImpl implements IOrderService {
 						lShipment.setCracAmount(new Amount());
 						JSONObject lTotalAfterDeductionAmount = lServiceAcceptedData.getJSONObject("invoice")
 								.getJSONObject("total_after_deduction");
+						//fix vulnerability added valueOf
 						lShipment.getCracAmount()
-								.setValue(new BigDecimal(lTotalAfterDeductionAmount.getDouble("value")));
+								.setValue(BigDecimal.valueOf(lTotalAfterDeductionAmount.getDouble("value")));
 						lShipment.getCracAmount().setCurrency(lTotalAfterDeductionAmount.getString("currency"));
 						//GEMFMT-2702 start
 						lShipment.setClaimRefNo(lServiceAcceptedData.optString("claimRefNo"));
@@ -2815,8 +2822,12 @@ public class OrderServiceImpl implements IOrderService {
 						lShipmentItem.setShipmentItemId(additionalDetails.optString("shipmentItemId"));
 						if (additionalDetails.has("total_base_cost")) {
 							Amount lTotalBaseCost = new Amount();
-							lTotalBaseCost.setValue(new BigDecimal(
-									additionalDetails.getJSONObject("total_base_cost").getDouble("value")));
+							
+							//vulnerability fix added valueOf
+							
+							lTotalBaseCost.setValue(BigDecimal.valueOf(additionalDetails.getJSONObject("total_base_cost").getDouble("value")));
+//							lTotalBaseCost.setValue(new BigDecimal(
+//									additionalDetails.getJSONObject("total_base_cost").getDouble("value")));
 							lTotalBaseCost.setCurrency(
 									additionalDetails.getJSONObject("total_base_cost").getString("currency"));
 							lShipmentItem.setTotalBaseCost(lTotalBaseCost);
@@ -5720,7 +5731,8 @@ public class OrderServiceImpl implements IOrderService {
 					if (lDbOrder != null) {
 						lPreviousTotal = lDbOrder.getTotal().getValue();
 					}
-					if (lPreviousTotal.compareTo(new BigDecimal(lTransactionCutChargeLimit)) == -1) {
+					//fix vulnerability <0
+					if (lPreviousTotal.compareTo(new BigDecimal(lTransactionCutChargeLimit)) < 0) {
 						lAmount = lAmount.add(lPreviousTotal);
 					}
 				}
@@ -5808,7 +5820,8 @@ public class OrderServiceImpl implements IOrderService {
 							Order lDbOrder = this.getOrder(lOrder.getAmendment().getAmended_purchase_number());
 							if (lDbOrder != null && lDbOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
 								lPreviousTotal = lDbOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-								if (lPreviousTotal.compareTo(lTcLimitForFy) == -1) {
+								//fix vulnerability <0
+								if (lPreviousTotal.compareTo(lTcLimitForFy) < 0) {
 									lAmount = lOrder.getTotal().getValue().add(lPreviousTotal).setScale(2,
 											BigDecimal.ROUND_HALF_EVEN);
 									lTotalInCurrentFy = lTotalInCurrentFy.subtract(lPreviousTotal).setScale(2,
@@ -5949,7 +5962,8 @@ public class OrderServiceImpl implements IOrderService {
 					Order lDbOrder = this.getOrder(lOrder.getAmendment().getAmended_purchase_number());
 					if (lDbOrder != null && lDbOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
 						lPreviousTotal = lDbOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-						if (lPreviousTotal.compareTo(lTcLimitForFy) == -1) {
+						//fix vulnerability <0
+						if (lPreviousTotal.compareTo(lTcLimitForFy) < 0) {
 							lAmount = lOrder.getTotal().getValue().add(lPreviousTotal).setScale(2,
 									BigDecimal.ROUND_HALF_EVEN);
 							lTotalInCurrentFy = lTotalInCurrentFy.subtract(lPreviousTotal).setScale(2,
@@ -7107,7 +7121,11 @@ public class OrderServiceImpl implements IOrderService {
 							return lResponse;
 						}
 					}
-				} if (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == -1) {
+					
+				}
+				//fix vulnerability <0 
+				
+				if (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) < 0) {
 					// ------------------Case1
 					if (lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
 							&& (lDbOrder.getWfStatus()
@@ -7570,7 +7588,10 @@ public class OrderServiceImpl implements IOrderService {
 								"Buyer is not allowed to cancel the order in this stage.");
 						lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
 					}
-				} else if ((lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1)
+				}
+				//fix vulnerability >0
+				
+				else if ((lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) > 0)
 						|| lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 0) {
 					// --------------Case1 greater
 					// for goods
@@ -7898,7 +7919,9 @@ public class OrderServiceImpl implements IOrderService {
 		}
 		try {
 			String lTransactionCutChargeLimit = ConfigReader.getProperty("transactionCutChargeLimit");
-			if (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == -1) {
+			//fix vulnerability <0
+			
+			if (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) < 0) {
 				if (response.equals("Y")) {
 					lDbOrder.setSellerResponseOnCancellationRequest(
 							"order cancel due to cancellation raise by buyer and accepted by seller");
@@ -7988,8 +8011,11 @@ public class OrderServiceImpl implements IOrderService {
 					return lResponse;
 				 }
 				}
-			} else if ((lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 0)
-					|| (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1)) {
+			}
+			//fix vulnerability >0
+			
+			else if ((lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 0)
+					|| (lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) > 0)) {
 				if (response.equals("Y")) {
 					lDbOrder.setSellerResponseOnCancellationRequest(
 							"order cancel due to cancellation raise by buyer and accepted by seller");
@@ -9071,7 +9097,8 @@ public class OrderServiceImpl implements IOrderService {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "This order is not eligible of amendment");
 						lResponse.put("isEligibleForAmendment", "N");
-						if (orderAmount.compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1) {
+						//fix vulnerability >0
+						if (orderAmount.compareTo(new BigDecimal(lTransactionCutChargeLimit)) > 0) {
 							lResponse.put("isTransactionChargesPaid", "Y");
 						} else {
 							lResponse.put("isTransactionChargesPaid", "NA");
@@ -9080,7 +9107,10 @@ public class OrderServiceImpl implements IOrderService {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "This order is eligible of amendment");
 						lResponse.put("isEligibleForAmendment", "Y");
-						if (orderAmount.compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1) {
+						
+						//fix vulnerability >0
+						
+						if (orderAmount.compareTo(new BigDecimal(lTransactionCutChargeLimit)) > 0) {
 							if (wfStatus.equalsIgnoreCase("WaitingForSellerPayment")) {
 								lResponse.put("isTransactionChargesPaid", "N");
 							}
@@ -9406,8 +9436,8 @@ public class OrderServiceImpl implements IOrderService {
 					.getOrderTotalForCurrentFinancialYear(pOrder.getSeller().getPanNumber(), lFinancialYear))
 							.add(pOrder.getTotal().getValue());
 			if (!isSellerPaidAmc
-					&& ((lTotalInCurrentFy.compareTo(lAmcLimit) == 1 || lTotalInCurrentFy.compareTo(lAmcLimit) == 0)
-							|| (lTotalInCurrentFy.compareTo(lAmcAndTcTotalLimit) == 1
+					&& ((lTotalInCurrentFy.compareTo(lAmcLimit) >0 || lTotalInCurrentFy.compareTo(lAmcLimit) == 0)
+							|| (lTotalInCurrentFy.compareTo(lAmcAndTcTotalLimit) >0
 									|| lTotalInCurrentFy.compareTo(lAmcAndTcTotalLimit) == 0))
 					&& pOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
 					&& lIRevenueService.isCabOrderAutoAcceptedTc(pOrder)) {
@@ -9493,9 +9523,11 @@ public class OrderServiceImpl implements IOrderService {
 							BigDecimal ICalculatedGstmaxval = IOrderValue.multiply(new BigDecimal(0.2188));
 							BigDecimal ICalculatedGstminval = IOrderValue.multiply(new BigDecimal(0.0476));
 	 
+							//fix vulnerability 
+							
 							if (Gstval.compareTo(BigDecimal.ZERO) == 0
-									|| (Gstval.compareTo(ICalculatedGstminval) == 1
-											&& Gstval.compareTo(ICalculatedGstmaxval) == -1)
+									|| (Gstval.compareTo(ICalculatedGstminval) > 0
+											&& Gstval.compareTo(ICalculatedGstmaxval) < 0)
 									|| Gstval.compareTo(ICalculatedGstmaxval) == 0
 									|| Gstval.compareTo(ICalculatedGstminval) == 0) {
 								String linsertgstdata = QueryHelper.getQueryByName("insert_gst_details");
