@@ -1187,4 +1187,10 @@
 	SELECT JSON_EXTRACT(additional_details,'$.isEinvoiceGenerated') as isEinvoiceGenerated FROM `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, "$.isEinvoiceGenerated")=TRUE ELSE null END and contract_number = ?;
 	]]>
 	</query>
+	
+	<query name="select_orders_Pending_Invoice_Data">
+	<![CDATA[
+	Select A.contract_number,A.arx_seller_id,A.totalValue as order_value,B.billing_cycle, B.totalvalue as invoice_value from `order` A INNER JOIN shipment B ON A.contract_number=C.contract_number  where a.arx_seller_id = ?;
+	]]>
+	</query>
 </queries>
