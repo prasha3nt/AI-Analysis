@@ -679,6 +679,8 @@ public class WorkflowConstants {
 	public static final String WFACTION_PARTIAL_REQUEST_REJECTED_BY_SELLER = "partialRequestRejectedBySeller";
 	public static final String WFSTATUS_WAITING_FOR_SELLER_ACTION = "WaitingForSellerAction";
 	public static final	String ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION = "WaitingForPaymentConfirmation";
+	
+	public static final String ARX_USER_ID = "arx_seller_id"; 
 	private WorkflowConstants() {
 
 	}
