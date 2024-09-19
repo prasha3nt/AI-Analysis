@@ -654,7 +654,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				LocalDateTime lNewImplementedThresholdLocalDateTime = lNewImplementedThresholdDate.toInstant()
 						.atZone(ZoneId.systemDefault()).toLocalDateTime();
 				logger.debug("getSellerThresholdLimitByArxId : lNewImplementedThresholdLocalDateTime : " + lNewImplementedThresholdLocalDateTime.toString());
-				String slab_fy = (lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)) ? "2024-2025" : "2020-2021";
+				String slab_fy = (lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)) ? LiteralConstants.NEW_FINANCIAL_YEAR_SLAB : LiteralConstants.OLD_FINANCIAL_YEAR_SLAB;
 				logger.debug("getSellerThresholdLimitByArxId : slab_fy : " + slab_fy);
 				String lThresholdQuery = "select threshold_limit from cm_turnover_wise_slab_rule where ? >= min_amount and ? < max_amount and is_active = ? and slab_fy = ?";
 				List<String> lQueryParam = new ArrayList<>();
