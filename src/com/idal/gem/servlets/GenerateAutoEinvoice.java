@@ -203,9 +203,38 @@ public class GenerateAutoEinvoice extends HttpServlet {
 												break;
 											}
 										}
+									}			
+									
+									//start changes for GEMMISC-940
+									IOrderService lOrderService = new OrderServiceImpl();
+									Order lOrder = lOrderService.getOrder(lContractNumber);
+									
+									JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
+
+									if (lTenderDetails != null && lTenderDetails.has("registered_gstin") && lTenderDetails.get("registered_gstin") != null 
+										&& StringUtils.isNotBlank(lTenderDetails.getString("registered_gstin")) && lTenderDetails.has("registered_address") && lTenderDetails.get("registered_address") != null 
+												&& StringUtils.isNotBlank(lTenderDetails.getString("registered_address"))) {
+										
+										JSONObject tenderaddress = new JSONObject(lFinalAddress);
+										
+										tenderaddress.put("gstin", lTenderDetails.get("registered_gstin"));
+										JSONObject registeredaddressjson = new JSONObject(lTenderDetails.get("selected_registered_address").toString());
+										tenderaddress.put("flatDoorBlock", registeredaddressjson.get("flatDoorBlock"));
+										tenderaddress.put("roadStreetPost", registeredaddressjson.get("roadStreetPost"));
+										tenderaddress.put("areaLocality", registeredaddressjson.get("areaLocality"));
+										tenderaddress.put("townCityDistrict", registeredaddressjson.get("townCityDistrict"));
+										tenderaddress.put("state", registeredaddressjson.get("state"));
+										tenderaddress.put("pinCode", registeredaddressjson.get("pinCode"));
+										
+										lFinalAddress = tenderaddress.toString();
+									
 									}
+									
+									//start changes for GEMMISC-940
+  
 									JSONObject lFinalJsonObject = new JSONObject();
 									lFinalJsonObject.put("completeAddress", lFinalAddress);
+									LOGGER.debug("User lFinalAddress : " + lFinalAddress);
 									lFinalJsonObject.put("tanNumber", lFinalTanNumber != null ? lFinalTanNumber : "");
 									lFinalJsonObject.put("contractNumber", lContractNumber);
 									JSONObject lResponse = orderService.generateEInvoice(lFinalJsonObject.toString());
@@ -214,8 +243,6 @@ public class GenerateAutoEinvoice extends HttpServlet {
 										
 										//Start bug/Counter changes
 										IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
-										IOrderService lOrderService = new OrderServiceImpl();
-										Order lOrder = lOrderService.getOrder(lContractNumber);
 										lOrder.setNumber(lContractNumber); 
 										lOrderServiceHelper.updateOrderAdditionalDetails(lOrder, "isAutoEinvoiceGenerated", true);
 										//End bug/Counter changes
