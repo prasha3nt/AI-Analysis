@@ -230,7 +230,7 @@ public class GenerateAutoEinvoice extends HttpServlet {
 									
 									}
 									
-									//start changes for GEMMISC-940
+									//end changes for GEMMISC-940
   
 									JSONObject lFinalJsonObject = new JSONObject();
 									lFinalJsonObject.put("completeAddress", lFinalAddress);
@@ -243,8 +243,9 @@ public class GenerateAutoEinvoice extends HttpServlet {
 										
 										//Start bug/Counter changes
 										IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+										Order pOrder = lOrderService.getOrder(lContractNumber);
 										lOrder.setNumber(lContractNumber); 
-										lOrderServiceHelper.updateOrderAdditionalDetails(lOrder, "isAutoEinvoiceGenerated", true);
+										lOrderServiceHelper.updateOrderAdditionalDetails(pOrder, "isAutoEinvoiceGenerated", true);
 										//End bug/Counter changes
 										
 										String lBuyerGstin = new JSONObject(lFinalAddress).optString("gstin", "-")
