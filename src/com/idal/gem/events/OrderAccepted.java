@@ -172,7 +172,7 @@ public class OrderAccepted implements IWorkflowEvent {
 						}
 						int[] numberOfitems = lmDataAccessObject.batchExecution(lUpdateOrderQuery, itemDataAsArgumentList);
 						if (logger.isDebugEnabled())
-							logger.debug("Rollback the orders from WFSC to WFSP : noOfRowUpdated : " + numberOfitems);
+							logger.debug("Rollback the orders from WFSC to WFSP : noOfRowUpdated : " + numberOfitems.toString());
 					}
 					//int noOfRowUpdated = lmDataAccessObject.executeUpdate(lUpdateOrderQuery, lUpdateQueryParam);
 					
@@ -189,7 +189,7 @@ public class OrderAccepted implements IWorkflowEvent {
 					&& lOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_ACCEPTED)
 					&& lOrder.getAcceptanceDate() == null) {
 				
-				if(lOrder.getFreightIntesive()=="Y") {
+				if(lOrder.getFreightIntesive().equals("Y")) {
 					
 					logger.debug("Entering in OrderAccepted execute for freight " +lOrder.getContract().getNumber() + "wfaction" + lOrder.getWfAction());
 					logger.debug("Entering in OrderAccepted execute for freight acceptance date  " + new Date());
