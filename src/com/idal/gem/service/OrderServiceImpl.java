@@ -6492,7 +6492,7 @@ public class OrderServiceImpl implements IOrderService {
 			lPayload.put("order_id",lOrderId);
 			lPayload.put("buyer_id",lBuyerId);
 			//START Changes GEMMISC-611
-			lPayload.put("invoice_number", lInvoiceNumber);
+			lPayload.put("invoice_no", lInvoiceNumber);
 			lPayload.put("txn_type",lTransactionType);  
 			//END Changes GEMMISC-611
 			//CCAvenue
