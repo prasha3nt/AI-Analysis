@@ -2588,7 +2588,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								}
 								
 								if(lTransactionDetailsObject.get("is_amc_applicable").toString().equals("true")) {
-									if(lTransactionDetailsObject.get("seller_amc_transaction_details")!=null) {
+									if(lTransactionDetailsObject.toString().contains("seller_amc_transaction_details")) {
 										JSONObject seller_amc_TransactionObject=new JSONObject(lTransactionDetailsObject.get("seller_amc_transaction_details").toString());
 										amc_Amt = seller_amc_TransactionObject.getString("TRANSACTION_CHARGE");
 										amc_CGST = seller_amc_TransactionObject.getString("TRANSACTION_CGST");
@@ -2597,11 +2597,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									}
 								}
 								if(lTransactionDetailsObject.get("is_tc_applicable").toString().equals("true")) {
-									JSONObject seller_tc_TransactionObject=new JSONObject(lTransactionDetailsObject.get("order_transaction_details").toString());
-									lTransactionCharges = seller_tc_TransactionObject.getString("TRANSACTION_CHARGE");
-									lCgst = seller_tc_TransactionObject.getString("TRANSACTION_CGST");
-									lIgst = seller_tc_TransactionObject.getString("TRANSACTION_IGST");
-									lSgst = seller_tc_TransactionObject.getString("TRANSACTION_SGST");
+									if(lTransactionDetailsObject.toString().contains("order_transaction_details")) {
+										JSONObject seller_tc_TransactionObject=new JSONObject(lTransactionDetailsObject.get("order_transaction_details").toString());
+										lTransactionCharges = seller_tc_TransactionObject.getString("TRANSACTION_CHARGE");
+										lCgst = seller_tc_TransactionObject.getString("TRANSACTION_CGST");
+										lIgst = seller_tc_TransactionObject.getString("TRANSACTION_IGST");
+										lSgst = seller_tc_TransactionObject.getString("TRANSACTION_SGST");
+									}else {
+										lTransactionCharges = lTransactionDetailsObject.getString("TRANSACTION_CHARGE");
+										lCgst = lTransactionDetailsObject.getString("TRANSACTION_CGST");
+										lIgst = lTransactionDetailsObject.getString("TRANSACTION_IGST");
+										lSgst = lTransactionDetailsObject.getString("TRANSACTION_SGST");
+									}
 								}
 								
 								gst_Response = (String) item.get("EINVOICE_RESPONSE_DATA");
