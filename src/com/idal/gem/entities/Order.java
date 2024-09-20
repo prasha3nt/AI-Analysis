@@ -127,6 +127,8 @@ public class Order extends WFEntity {
 	//sahay changes
 	private JsonElement payment_authority_details;
 	
+	private Date sellerPartialCancellationRequestDate;
+	
 	// start changes GeMPRODSUP-831 GST capture
 		private String isGSTAMTEntered = "False";
 
@@ -878,6 +880,15 @@ public class Order extends WFEntity {
 	}
 	//End changes for sahay
 	
+	
+	public Date getSellerPartialCancellationRequestDate() {
+		return sellerPartialCancellationRequestDate;
+	}
+
+	public void setSellerPartialCancellationRequestDate(Date sellerPartialCancellationRequestDate) {
+		this.sellerPartialCancellationRequestDate = sellerPartialCancellationRequestDate;
+	}
+	
 	@Override
 	public String toString() {
 		return "Order [number=" + number + ", confirmed_at=" + confirmed_at + ", status=" + status + ", email=" + email
@@ -914,7 +925,7 @@ public class Order extends WFEntity {
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
 				+ isStatusUpdateTransaction + ", buyerFlag=" + buyerFlag + ", reason=" + reason + ", freightIntesive="
 				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" 
-				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isPartialOrderEligible=" + isPartialOrderEligible + ", isTransactionChargesPaid=" + isTransactionChargesPaid + ", payment_authority_details=" + payment_authority_details + "]";
+				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isPartialOrderEligible=" + isPartialOrderEligible + ", isTransactionChargesPaid=" + isTransactionChargesPaid + ", payment_authority_details=" + payment_authority_details + ", sellerPartialCancellationRequestDate=" + sellerPartialCancellationRequestDate + "]";
 	}
 
 

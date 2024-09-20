@@ -2,6 +2,7 @@ package com.idal.gem.servlets;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 
@@ -15,7 +16,10 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.idal.gem.constants.LiteralConstants;
+import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Order;
+import com.idal.gem.entities.Shipment;
+import com.idal.gem.entities.ShipmentItem;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.MailNotificationUtility;
@@ -24,7 +28,7 @@ import com.polaris.tools.LMDataAccessObject;
 
 /**
  * Servlet implementation class
- * NonResponsedCancellationRequestByBuyerForServiceOrder
+ * NonResponsedPartialRequestBySellerForProduct
  */
 @WebServlet("/NonResponsedPartialRequestByBuyerForProduct")
 public class NonResponsedPartialRequestByBuyerForProduct extends HttpServlet {
@@ -72,10 +76,24 @@ public class NonResponsedPartialRequestByBuyerForProduct extends HttpServlet {
 					queryParams);
 			for (HashMap<String, Object> data : orderList) {
 				String orderNumber = data.get(WorkflowConstants.DB_CONTRACT_NUMBER).toString();
-				//Order lDbOrder = orderServiceImpl.getOrder(orderNumber);
-				orderServiceImpl.orderCancellationSellerResponse(orderNumber, "Y",
-					"Auto accept request","");
+				Order lDbOrder = orderServiceImpl.getOrder(orderNumber);
+				List<Consignee> consigneesList = lDbOrder.getConsignees();
+				Date lMaxDeliveryDate = null;
+				for (Consignee consignee : consigneesList) {
+					Shipment parentShipment = consignee.getParentShipment();
+					List<ShipmentItem> parentShipmentItemList = parentShipment.getShipment_items();
+					for (ShipmentItem parentShipmentItem : parentShipmentItemList) {
+						Long itemExpectedDeliveryDate = parentShipmentItem.getExpected_delivery_date()
+								.getTime();
+						Long currentDateTime = new Date().getTime();
+						if (currentDateTime > itemExpectedDeliveryDate) {
+							orderServiceImpl.orderCancellationSellerResponse(orderNumber, "Y",
+									"Auto accept request","");
+						}
+
+						}
 				//MailNotificationUtility.autoAcceptOfBuyerCancellationRequest(lDbOrder);
+				}
 			}
 		} catch (Exception exception) {
 			logger.fatal("Exception in scheduler NonResponsedPartialRequestByBuyerForProduct", exception);
