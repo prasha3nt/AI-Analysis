@@ -244,7 +244,7 @@ public class GenerateAutoEinvoice extends HttpServlet {
 										//Start bug/Counter changes
 										IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
 										Order pOrder = lOrderService.getOrder(lContractNumber);
-										lOrder.setNumber(lContractNumber); 
+										pOrder.setNumber(lContractNumber); 
 										lOrderServiceHelper.updateOrderAdditionalDetails(pOrder, "isAutoEinvoiceGenerated", true);
 										//End bug/Counter changes
 										
