@@ -826,6 +826,7 @@ public class LiteralConstants {
     public static final String SIGNED_QRCODE = "SignedQRCode";
     public static final String N = "N";
     public static final String Y = "Y";
+    public static final String MSG_ORDER_MODIFIED_SUCCESSFULLY = "Order modified successfully";
     public static final String PAYMENT_STATUS_FAILURE_RETRY_LIMIT = "PAYMENT_STATUS_FAILURE_RETRY_LIMIT";
     public static final String SHIPMENT_NOTIFICATION_INPROGRESS_RETRY_LIMIT = "SHIPMENT_NOTIFICATION_INPROGRESS_RETRY_LIMIT";
     /* END changes for E-Invoice functionality - GEMFMT-2667 */
