@@ -2627,7 +2627,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							}
 							Date lDateEinvoice = (Date) item.get("CREATION_DATE");
 							//String lEinvoiceDate = StringUtils.getDateAsString(lDateEinvoice);
-							SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+							SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
 							String lEinvoiceDate = dateFormat.format(lDateEinvoice);
 							String lInvoiceNumber = (String) item.get("INVOICE_NUMBER");
 							String lInvoiceReferenceNumber = (String) item.get(LiteralConstants.IRN_NO);
