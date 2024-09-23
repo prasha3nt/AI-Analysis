@@ -321,10 +321,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		lQueryCount.append(") as A");
 		ResultSet lResultSet = null;
 		Connection lConnection = null;
-		PreparedStatement stmt = null;
 		try {
 			lConnection = ServiceUtil.getInstance().getConnection();
-			stmt = lConnection.prepareStatement(lQueryCount.toString());
+			PreparedStatement stmt = lConnection.prepareStatement(lQueryCount.toString());
 			lResultSet = stmt.executeQuery();
 			while (lResultSet.next()) {
 				noOfOrders.add("'"+lResultSet.getString("contract_number")+"'");
@@ -995,9 +994,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if (StringUtils.isNotEmpty(lDataList)) {
 				HashMap<String, Object> lResultRow = lDataList.get(0);
 				if (lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH) != null) {
-//					String lTDSRequestDocPath = lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH).toString();
-					if (StringUtils.isNotBlank(lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH).toString())) {
-						File lPdfFile = new File(lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH).toString());
+					String lTDSRequestDocPath = lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH).toString();
+					if (StringUtils.isNotBlank(lTDSRequestDocPath)) {
+						File lPdfFile = new File(lTDSRequestDocPath);
 						boolean isFileExists = lPdfFile.exists();
 						if (isFileExists) {
 							lResponse = Response.ok((Object) lPdfFile);
