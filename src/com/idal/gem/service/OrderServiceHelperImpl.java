@@ -2616,8 +2616,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							String lInvoiceReferenceNumber = (String) item.get(LiteralConstants.IRN_NO);
 							String lAckNo = (String) item.get(LiteralConstants.ACK_NO);
 							Date lAckDate = (Date) item.get(LiteralConstants.ACK_DATE);
-							
-							
 							JSONObject lData = new JSONObject();
 							try {
 								lData.put(WorkflowConstants.DB_CONTRACT_NUMBER, lContractNumber);
