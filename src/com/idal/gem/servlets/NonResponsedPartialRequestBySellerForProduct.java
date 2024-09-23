@@ -62,7 +62,7 @@ public class NonResponsedPartialRequestBySellerForProduct extends HttpServlet {
 		OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 		LMDataAccessObject accessObject = new LMDataAccessObject();
 		String pendingTimePeriod = ConfigReader
-				.getProperty("AutoComplatePartialRequestInDay");
+				.getProperty("AutoCompletePartialRequestInDays");
 		StringBuilder queryToGetOrders = new StringBuilder();
 		queryToGetOrders.append("select contract_number from `order` where wfStage = ? ");
 		queryToGetOrders.append("and wfStatus = ? and `offering_type` = 'goods' ");
