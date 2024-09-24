@@ -2596,7 +2596,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								}
 								
 								if(lTransactionDetailsObject.get("is_amc_applicable").toString().equals("true")) {
-									if(lTransactionDetailsObject.get("seller_amc_transaction_details")!=null) {
+									if(lTransactionDetailsObject.toString().contains("seller_amc_transaction_details")) {
 										JSONObject seller_amc_TransactionObject=new JSONObject(lTransactionDetailsObject.get("seller_amc_transaction_details").toString());
 										amc_Amt = seller_amc_TransactionObject.getString("TRANSACTION_CHARGE");
 										amc_CGST = seller_amc_TransactionObject.getString("TRANSACTION_CGST");
@@ -2605,28 +2605,37 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									}
 								}
 								if(lTransactionDetailsObject.get("is_tc_applicable").toString().equals("true")) {
-									JSONObject seller_tc_TransactionObject=new JSONObject(lTransactionDetailsObject.get("order_transaction_details").toString());
-									lTransactionCharges = seller_tc_TransactionObject.getString("TRANSACTION_CHARGE");
-									lCgst = seller_tc_TransactionObject.getString("TRANSACTION_CGST");
-									lIgst = seller_tc_TransactionObject.getString("TRANSACTION_IGST");
-									lSgst = seller_tc_TransactionObject.getString("TRANSACTION_SGST");
+									if(lTransactionDetailsObject.toString().contains("order_transaction_details")) {
+										JSONObject seller_tc_TransactionObject=new JSONObject(lTransactionDetailsObject.get("order_transaction_details").toString());
+										lTransactionCharges = seller_tc_TransactionObject.getString("TRANSACTION_CHARGE");
+										lCgst = seller_tc_TransactionObject.getString("TRANSACTION_CGST");
+										lIgst = seller_tc_TransactionObject.getString("TRANSACTION_IGST");
+										lSgst = seller_tc_TransactionObject.getString("TRANSACTION_SGST");
+									}else {
+										lTransactionCharges = lTransactionDetailsObject.getString("TRANSACTION_CHARGE");
+										lCgst = lTransactionDetailsObject.getString("TRANSACTION_CGST");
+										lIgst = lTransactionDetailsObject.getString("TRANSACTION_IGST");
+										lSgst = lTransactionDetailsObject.getString("TRANSACTION_SGST");
+									}
 								}
-								if(item.get("SELLER_DETAILS")!=null) {
-									JSONObject sellerDetailsObject=new JSONObject(item.get("SELLER_DETAILS").toString());
-									lSellerGstin = sellerDetailsObject.getString("Gstin");
-								}
+								
 								gst_Response = (String) item.get("EINVOICE_RESPONSE_DATA");
 								payable_Amt = lTransactionDetailsObject.getString("net_payable_amount");
 								lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
 								if(lTransactionDetailsObject.has("tanNumber") && lTransactionDetailsObject.getString("tanNumber")!=null)
 									lTanNumber=lTransactionDetailsObject.getString("tanNumber");
 								}
+								if(item.get("BUYER_DETAILS")!=null) {
+									JSONObject sellerDetailsObject=new JSONObject(item.get("BUYER_DETAILS").toString());
+									lSellerGstin = sellerDetailsObject.getString("gstin");
+								}
 								
 							} catch (JSONException e1) {
 								LOGGER.fatal("Error while TRANSACTION_DETAILS adding to jsonarray", e1);
 							}
 							Date lDateEinvoice = (Date) item.get("CREATION_DATE");
-							String lEinvoiceDate = StringUtils.getDateAsString(lDateEinvoice);
+							SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
+							String lEinvoiceDate = dateFormat.format(lDateEinvoice);
 							String lInvoiceNumber = (String) item.get("INVOICE_NUMBER");
 							String lInvoiceReferenceNumber = (String) item.get(LiteralConstants.IRN_NO);
 							String lAckNo = (String) item.get(LiteralConstants.ACK_NO);
