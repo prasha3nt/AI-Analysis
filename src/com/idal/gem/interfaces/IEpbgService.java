@@ -59,4 +59,11 @@ public interface IEpbgService {
 	public JSONObject getEpbgTdsFy(String pRequestData);
 	public Response getEpbgTdsCertificate(String pChallanNumber);
 	public JSONObject epbgDetailsForAdmin(String pRequestData);
+	
+	//GEMFMT-2842 starts
+	public JSONObject generateEpbgEInvoice(String pRequest) throws JSONException;
+	public Response getEpbgEinvoiceReceipt(String pChallanNumber);
+	public JSONObject getAddressAfterEPBGEinvoice(String pRequest) throws JSONException;
+	public JSONObject updateChallanPaymentStatusInTransactionEinvoice(ChallanMaster lChallanMaster) throws SystemException,JSONException;
+	//GEMFMT-2842 ends	
 }
