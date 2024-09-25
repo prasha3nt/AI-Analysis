@@ -128,6 +128,9 @@ public class Order extends WFEntity {
 	//start Sahay changes GEMMISC-868
 	private JsonElement payment_authority_details;
 	//end Sahay changes GEMMISC-868
+	
+	// GEMFMT-2845
+	private boolean has180DaysPassed;
 
 	public String isGSTAMTEntered() {
 		return isGSTAMTEntered;
@@ -867,6 +870,19 @@ public class Order extends WFEntity {
 	public void setPayment_authority_details(JsonElement payment_authority_details) {
 		this.payment_authority_details = payment_authority_details;
 	}
+	//End changes for sahay
+	
+	// GEMFMT-2845
+
+		public boolean getHas180DaysPassed() {
+		  return has180DaysPassed;
+		}
+
+		public void setHas180DaysPassed(boolean has180DaysPassed) {
+		  this.has180DaysPassed = has180DaysPassed;
+		}
+		
+		// GEMFMT-2845
 
 	@Override
 	public String toString() {
