@@ -144,6 +144,10 @@ public interface IOrderService {
 	
 	public JSONObject updateAndRouteOrder(Order pOrder) throws SystemException, JSONException;
 	
+	public JSONObject initiatedPartialCancellation(String pRequest) throws JSONException;
+
+	public JSONObject responsePartialCancellationByBuyer(String pRequest) throws JSONException;
+	
 	public JSONObject gstData(String pContractNumber, double GSTvalue) throws SystemException, JSONException, SQLException;
 	
 	public JSONObject getGSTData(String contractNumber) throws SystemException, JSONException, SQLException;
