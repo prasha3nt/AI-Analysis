@@ -208,10 +208,10 @@ public class OrderServiceImpl implements IOrderService {
 			pOrder.setLastUpdatedOn(new Date());
 
 			Buyer lBuyer = pOrder.getBuyer();
-			this.getUserDetails(lBuyer.getArxUserId(), this.getUserTicket(), lBuyer);
+			//this.getUserDetails(lBuyer.getArxUserId(), this.getUserTicket(), lBuyer);
 
 			Seller lSeller = pOrder.getSeller();
-			this.getUserDetails(lSeller.getArx_seller_id(), this.getUserTicket(), lSeller);
+			//this.getUserDetails(lSeller.getArx_seller_id(), this.getUserTicket(), lSeller);
 
 			IUtlityWS iUtlityWS = new UtilityWsImpl();
 			JSONObject lRequestJson = new JSONObject();
@@ -242,9 +242,7 @@ public class OrderServiceImpl implements IOrderService {
 				lSeller.setMobile(jsonSellerContractAddress.get("mobile").getAsString());
 			if (jsonSellerContractAddress.has("gstin") && !jsonSellerContractAddress.get("gstin").isJsonNull())
 				lSeller.setGSTIN(jsonSellerContractAddress.get("gstin").getAsString());
-			String lEncodedPanNumber = AESUtility.doEncrypt(
-					EncryptionUtility.doBase64Encode(lSeller.getPanNumber()),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+			String lEncodedPanNumber = lSeller.getPanNumber();
 			if (lEncodedPanNumber == null) {
 				throw new SystemException("Error while encrypting pan number");
 			}
@@ -822,10 +820,19 @@ public class OrderServiceImpl implements IOrderService {
 			
 			//Start GEMMISC-940 
 
-			sellerDataAsArgument.add(lSeller.getRegistered_gstin());
-			sellerDataAsArgument.add(lSeller.getRegistered_address());
-			sellerDataAsArgument.add(lSeller.getSelected_registered_address().toString());
-
+			if (lSeller.getRegistered_gstin() != null && lSeller.getRegistered_address() != null
+					&& lSeller.getSelected_registered_address() != null) {
+ 
+				sellerDataAsArgument.add(lSeller.getRegistered_gstin());
+				sellerDataAsArgument.add(lSeller.getRegistered_address());
+				sellerDataAsArgument.add(lSeller.getSelected_registered_address().toString());
+			}
+			
+			else {
+				sellerDataAsArgument.add(null);
+				sellerDataAsArgument.add(null);
+				sellerDataAsArgument.add(null);
+			}
 			//End GEMMISC-940
 
 			int numberOfSellerInsert = lMDataAccessObject.executeUpdate(lStrInsertSeller, sellerDataAsArgument);
