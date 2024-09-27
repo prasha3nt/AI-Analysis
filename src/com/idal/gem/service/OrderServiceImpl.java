@@ -208,10 +208,10 @@ public class OrderServiceImpl implements IOrderService {
 			pOrder.setLastUpdatedOn(new Date());
 
 			Buyer lBuyer = pOrder.getBuyer();
-			//this.getUserDetails(lBuyer.getArxUserId(), this.getUserTicket(), lBuyer);
+			this.getUserDetails(lBuyer.getArxUserId(), this.getUserTicket(), lBuyer);
 
 			Seller lSeller = pOrder.getSeller();
-			//this.getUserDetails(lSeller.getArx_seller_id(), this.getUserTicket(), lSeller);
+			this.getUserDetails(lSeller.getArx_seller_id(), this.getUserTicket(), lSeller);
 
 			IUtlityWS iUtlityWS = new UtilityWsImpl();
 			JSONObject lRequestJson = new JSONObject();
@@ -242,7 +242,9 @@ public class OrderServiceImpl implements IOrderService {
 				lSeller.setMobile(jsonSellerContractAddress.get("mobile").getAsString());
 			if (jsonSellerContractAddress.has("gstin") && !jsonSellerContractAddress.get("gstin").isJsonNull())
 				lSeller.setGSTIN(jsonSellerContractAddress.get("gstin").getAsString());
-			String lEncodedPanNumber = lSeller.getPanNumber();
+			String lEncodedPanNumber = AESUtility.doEncrypt(
+									EncryptionUtility.doBase64Encode(lSeller.getPanNumber()),
+								ConfigReader.getProperty("FMT_SECRET_KEY"));
 			if (lEncodedPanNumber == null) {
 				throw new SystemException("Error while encrypting pan number");
 			}
