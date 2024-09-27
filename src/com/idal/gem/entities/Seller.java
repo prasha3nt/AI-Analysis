@@ -56,7 +56,14 @@ public class Seller implements Serializable {
 	@SerializedName("is_pan_verified")
 	private String isPanVerified;
 	private String isCpse;
+	
+	//GEMMISC-940 start
+	private String registered_gstin;
+	private String registered_address;
+	private JsonElement selected_registered_address;
 
+	//GEMMISC-940 end
+	
 	public boolean isStartupVerified() {
 		return isStartupVerified;
 	}
@@ -289,6 +296,31 @@ public class Seller implements Serializable {
 		this.isCpse = isCpse;
 	}
 
+	//GEMMISC-940 start
+	public String getRegistered_gstin() {
+		return registered_gstin;
+	}
+
+	public void setRegistered_gstin(String registered_gstin) {
+		this.registered_gstin = registered_gstin;
+	}
+
+	public String getRegistered_address() {
+		return registered_address;
+	}
+
+	public void setRegistered_address(String registered_address) {
+		this.registered_address = registered_address;
+	}
+
+	public JsonElement getSelected_registered_address() {
+		return selected_registered_address;
+	}
+
+	public void setSelected_registered_address(JsonElement selected_registered_address) {
+		this.selected_registered_address = selected_registered_address;
+	}
+
 	@Override
 	public String toString() {
 		return "Seller [organizationId=" + organizationId + ", organizationName=" + organizationName
@@ -300,7 +332,10 @@ public class Seller implements Serializable {
 				+ ", orderTransactionEbgEnabled=" + orderTransactionEbgEnabled + ", isExemptedFromTransactionCharges="
 				+ isExemptedFromTransactionCharges + ", isStartupVerified=" + isStartupVerified + ", is_msme_verified="
 				+ is_msme_verified + ", secondarySellerDetails=" + secondarySellerDetails + ", panNumber=" + panNumber
-				+ ", isPanVerified=" + isPanVerified + ", isCpse=" + isCpse + "]";
+				+ ", isPanVerified=" + isPanVerified + ", isCpse=" + isCpse + ", registered_gstin=" + registered_gstin
+				+ ", registered_address=" + registered_address + ", selected_registered_address="
+				+ selected_registered_address + "]";
 	}
 
+	//GEMMISC-940 end
 }

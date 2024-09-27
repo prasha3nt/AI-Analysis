@@ -53,8 +53,8 @@
 	INSERT INTO seller(arx_seller_id,contract_number,seller_name,seller_nickName,seller_phone_number,seller_zip,seller_email,seller_landline,seller_country,
 	seller_state,seller_address,seller_landmark,seller_city,seller_bankAccountNo,seller_IFSCCode,seller_GSTIN,organization_id,organization_name,
 	order_transaction_ebg_enabled,is_exempted_from_transaction_charges,is_msme_verified,is_startup_verified,secondary_seller_details,pan_number,
-	is_pan_verified, is_cpse) 
-	VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	is_pan_verified, is_cpse, registered_gstin, registered_address, selected_registered_address) 
+	VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	
 	</query>
