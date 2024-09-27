@@ -58,9 +58,9 @@ public class Seller implements Serializable {
 	private String isCpse;
 	
 	//GEMMISC-940 start
-	private String registered_gstin = null;
-	private String registered_address = null;
-	private JsonElement selected_registered_address = null;
+	private String registered_gstin;
+	private String registered_address;
+	private JsonElement selected_registered_address;
 
 	//GEMMISC-940 end
 	

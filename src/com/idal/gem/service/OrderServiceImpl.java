@@ -821,16 +821,11 @@ public class OrderServiceImpl implements IOrderService {
 			sellerDataAsArgument.add(lSeller.getIsCpse());
 			
 			//Start GEMMISC-940 
-			
-			if (lSeller.getRegistered_gstin() != null && lSeller.getRegistered_address() != null
-					&& lSeller.getSelected_registered_address() != null) {
 
-				sellerDataAsArgument.add(lSeller.getRegistered_gstin());
-				sellerDataAsArgument.add(lSeller.getRegistered_address());
-				sellerDataAsArgument.add(lSeller.getSelected_registered_address().toString());
-			}
+			sellerDataAsArgument.add(lSeller.getRegistered_gstin());
+			sellerDataAsArgument.add(lSeller.getRegistered_address());
+			sellerDataAsArgument.add(lSeller.getSelected_registered_address().toString());
 
-			
 			//End GEMMISC-940
 
 			int numberOfSellerInsert = lMDataAccessObject.executeUpdate(lStrInsertSeller, sellerDataAsArgument);
