@@ -914,7 +914,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			StringBuilder lChallanQuery = new StringBuilder();
 			lChallanQuery.append("select organization_id, challan_number, challan_status, ");
-			lChallanQuery.append("challan_amount_without_tax, challan_amount, wfStage, wfStatus ");
+			lChallanQuery.append("challan_amount_without_tax, challan_amount, wfStage, wfStatus, is_einvoice_generated ");
 			lChallanQuery.append("from ot_challan_master where organization_id = ?");
 			List<String> lChallanQueryParam = new ArrayList<>();
 			lChallanQueryParam.add(pOrganizationId);
@@ -2751,7 +2751,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			lUpdateChallanQuery.append("organization_id=?, challan_status=?, epbg_challan_document_path=?, gem_challan_number = ?, ");
 			lUpdateChallanQuery.append("generated_date=?, payment_due_date=?, payment_id=?, transaction_charges=?, ");
 			lUpdateChallanQuery.append("challan_amount=?, challan_amount_without_tax=?, wfStage=?, wfStatus = ?, wfAction=?, ");
-			lUpdateChallanQuery.append("stageCaption=?, statusCaption=?, project=?, comments=?, is_amc_applicable=?, pan_number=? ");
+			lUpdateChallanQuery.append("stageCaption=?, statusCaption=?, project=?, comments=?, is_amc_applicable=?, pan_number=? ,is_einvoice_generated=? ");
 			lUpdateChallanQuery.append("where challan_number=?");
 			List lUpdatePram = new ArrayList();
 			lUpdatePram.add(pChallanMaster.getOrganizationId());
