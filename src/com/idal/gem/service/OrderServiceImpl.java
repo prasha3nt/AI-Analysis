@@ -820,6 +820,23 @@ public class OrderServiceImpl implements IOrderService {
 			sellerDataAsArgument.add(lSeller.getPanNumber());
 			sellerDataAsArgument.add(lSeller.getIsPanVerified());
 			sellerDataAsArgument.add(lSeller.getIsCpse());
+			
+			//Start GEMMISC-940 
+
+			if (lSeller.getRegistered_gstin() != null && lSeller.getRegistered_address() != null
+					&& lSeller.getSelected_registered_address() != null) {
+ 
+				sellerDataAsArgument.add(lSeller.getRegistered_gstin());
+				sellerDataAsArgument.add(lSeller.getRegistered_address());
+				sellerDataAsArgument.add(lSeller.getSelected_registered_address().toString());
+			}
+			
+			else {
+				sellerDataAsArgument.add(null);
+				sellerDataAsArgument.add(null);
+				sellerDataAsArgument.add(null);
+			}
+			//End GEMMISC-940
 
 			int numberOfSellerInsert = lMDataAccessObject.executeUpdate(lStrInsertSeller, sellerDataAsArgument);
 
@@ -2086,6 +2103,14 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					lOrder.setSeller(lSeller);
 
+					//Start GEMMISC-940 
+					if(StringUtils.isNotBlank(lResultSet.getString("registered_gstin")) && StringUtils.isNotBlank(lResultSet.getString("registered_address")) && StringUtils.isNotBlank(lResultSet.getString("selected_registered_address"))) {
+						lSeller.setRegistered_gstin(lResultSet.getString("registered_gstin"));
+						lSeller.setRegistered_address(lResultSet.getString("registered_address"));
+						lSeller.setSelected_registered_address(new JsonParser().parse(lResultSet.getString("selected_registered_address")));	
+					}
+					//End GEMMISC-940
+					
 					Buyer lBuyer = new Buyer();
 
 					if (!StringUtils.isEmpty(lResultSet.getString("buyer_arx_user_id"))) {
@@ -3261,6 +3286,13 @@ public class OrderServiceImpl implements IOrderService {
 					lSeller.setGSTIN(lResultSet.getString("seller_GSTIN"));
 					lSeller.setOrganizationId(lResultSet.getString("organization_id"));
 					lOrder.setSeller(lSeller);
+					//Start GEMMISC-940 
+					if(StringUtils.isNotBlank(lResultSet.getString("registered_gstin")) && StringUtils.isNotBlank(lResultSet.getString("registered_address")) && StringUtils.isNotBlank(lResultSet.getString("selected_registered_address"))) {
+						lSeller.setRegistered_gstin(lResultSet.getString("registered_gstin"));
+						lSeller.setRegistered_address(lResultSet.getString("registered_address"));
+						lSeller.setSelected_registered_address(new JsonParser().parse(lResultSet.getString("selected_registered_address")));	
+					}
+					//End GEMMISC-940
 					
 					Buyer lBuyer = new Buyer();
 					lBuyer.setBuyerParentId(lResultSet.getString("buyer_parent_id"));
