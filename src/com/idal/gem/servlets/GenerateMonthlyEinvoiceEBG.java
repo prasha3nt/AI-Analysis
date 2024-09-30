@@ -25,6 +25,7 @@ import org.apache.logging.log4j.Logger;
 
 import com.idal.gem.interfaces.IEpbgService;
 import com.idal.gem.service.EpbgServiceImpl;
+import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.StringUtils;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
@@ -55,8 +56,8 @@ public class GenerateMonthlyEinvoiceEBG extends HttpServlet {
 	 */
 	protected void doGet(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		response.getWriter().append("Served at: ").append(request.getContextPath());
 
+		LoggerUtility.printDebugLog(LOGGER, "Starting GenerateMonthlyEinvoiceEBG");
 		StringBuilder lChallanQuery = new StringBuilder();
 		lChallanQuery.append("select distinct otcm.challan_number, otcm.challan_status from ot_challan_master otcm ");
 		lChallanQuery.append("inner join ot_ledger_master otlm ");
@@ -72,10 +73,10 @@ public class GenerateMonthlyEinvoiceEBG extends HttpServlet {
 				IEpbgService lEpbgService = new EpbgServiceImpl();
 				for (HashMap<String, Object> lDataMap : lChallanDataList) {
 					String lChallanNumber = lDataMap.get("challan_number").toString();
-					// TODO
 					boolean isEpbgChallanGenerated = lEpbgService.generateEpbgChallanPdf(lChallanNumber,
 							null, new Date(), true);
-					System.out.println(isEpbgChallanGenerated);
+					LOGGER.debug("isEpbgChallanGeneratedError while executing auto cancel order payment transaction", isEpbgChallanGenerated);
+
 				}
 			}
 		} catch (Exception e) {

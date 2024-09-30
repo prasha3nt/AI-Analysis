@@ -2773,10 +2773,11 @@ public class EpbgServiceImpl implements IEpbgService {
 			lUpdatePram.add(pChallanMaster.getComments());
 			lUpdatePram.add(pChallanMaster.getIsAmcApplicable());
 			lUpdatePram.add(pChallanMaster.getPanNumber());
-			lUpdatePram.add(pChallanMaster.getChallanNumber());
 			//GEMFMT-2842 start
 			lUpdatePram.add(pChallanMaster.getIsEinvoiceGenerated());
 			//GEMFMT-2842 end
+			lUpdatePram.add(pChallanMaster.getChallanNumber());
+			LoggerUtility.printDebugLog(LOGGER, "lUpdatePram : lUpdatePram : %s", lUpdatePram);
 			int lQueryStatus = lmDataAccessObject.executeUpdate(lUpdateChallanQuery.toString(), lUpdatePram);
 			if (lQueryStatus == 0) {
 				throw new SystemException("1206", "");
