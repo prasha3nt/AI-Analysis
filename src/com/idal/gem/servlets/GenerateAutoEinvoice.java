@@ -34,6 +34,7 @@ import org.json.JSONObject;
 
 import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
+import com.idal.gem.entities.Seller;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IRevenueService;
@@ -209,16 +210,12 @@ public class GenerateAutoEinvoice extends HttpServlet {
 									IOrderService lOrderService = new OrderServiceImpl();
 									Order lOrder = lOrderService.getOrder(lContractNumber);
 									
-									JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
-
-									if (lTenderDetails != null && lTenderDetails.has("registered_gstin") && lTenderDetails.get("registered_gstin") != null 
-										&& StringUtils.isNotBlank(lTenderDetails.getString("registered_gstin")) && lTenderDetails.has("registered_address") && lTenderDetails.get("registered_address") != null 
-												&& StringUtils.isNotBlank(lTenderDetails.getString("registered_address"))) {
+									if (lOrder.getBuying_mode().equalsIgnoreCase("Tender") && lOrder.getSeller().getRegistered_gstin()!= null && lOrder.getSeller().getRegistered_address()!= null && lOrder.getSeller().getSelected_registered_address()!= null) {
 										
 										JSONObject tenderaddress = new JSONObject(lFinalAddress);
 										
-										tenderaddress.put("gstin", lTenderDetails.get("registered_gstin"));
-										JSONObject registeredaddressjson = new JSONObject(lTenderDetails.get("selected_registered_address").toString());
+										tenderaddress.put("gstin", lOrder.getSeller().getRegistered_gstin());
+										JSONObject registeredaddressjson = new JSONObject(lOrder.getSeller().getSelected_registered_address().toString());
 										tenderaddress.put("flatDoorBlock", registeredaddressjson.get("flatDoorBlock"));
 										tenderaddress.put("roadStreetPost", registeredaddressjson.get("roadStreetPost"));
 										tenderaddress.put("areaLocality", registeredaddressjson.get("areaLocality"));

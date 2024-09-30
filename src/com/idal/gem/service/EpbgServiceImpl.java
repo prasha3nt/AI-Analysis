@@ -46,6 +46,7 @@ import com.idal.gem.entities.LedgerRollup;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.SellerAmcDetails;
 import com.idal.gem.entities.SellerEpbgMaster;
+import com.idal.gem.events.GenerateEpbgPaymentReceipt;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IEpbgService;
 import com.idal.gem.interfaces.IOrderService;
@@ -913,7 +914,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			StringBuilder lChallanQuery = new StringBuilder();
 			lChallanQuery.append("select organization_id, challan_number, challan_status, ");
-			lChallanQuery.append("challan_amount_without_tax, challan_amount, wfStage, wfStatus ");
+			lChallanQuery.append("challan_amount_without_tax, challan_amount, wfStage, wfStatus, is_einvoice_generated ");
 			lChallanQuery.append("from ot_challan_master where organization_id = ?");
 			List<String> lChallanQueryParam = new ArrayList<>();
 			lChallanQueryParam.add(pOrganizationId);
@@ -932,11 +933,19 @@ public class EpbgServiceImpl implements IEpbgService {
 					challanMaster.setChallanAmount(new BigDecimal(resultRow.get("challan_amount").toString()));
 					challanMaster.setWfStage(resultRow.get("wfStage").toString());
 					challanMaster.setWfStatus(resultRow.get("wfStatus").toString());
-
+					
+					// GEMFMT-2842 start
+					if(resultRow.get("is_einvoice_generated")==null)
+						challanMaster.setIsEinvoiceGenerated("N");
+					else
+					challanMaster.setIsEinvoiceGenerated(resultRow.get("is_einvoice_generated").toString());
 					lChallanDetailJsonArray
 							.put(new JSONObject(StringUtils.convertEntityToJson(challanMaster, ChallanMaster.class)));
 				}
 			}
+			
+			// GEMFMT-2842 end
+			
 			lDataJson.put("challan_details", lChallanDetailJsonArray);
 			lResponse.put("data", lDataJson);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -2055,7 +2064,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			lChallanQuery.append("otcm.payment_id, otcm.challan_amount, otcm.challan_amount_without_tax, otcm.wfStage, otcm.wfStatus, otcm.wfAction, ");
 			lChallanQuery.append("otcm.stageCaption, otcm.statusCaption, otcm.project, otcm.comments, otcm.createOn, ");
 			lChallanQuery.append(
-					"otcm.lastUpdatedOn, otcm.makerId, otcm.checkerId, otcm.is_amc_applicable, otlm.ledger_id, otlm.contract_number, otlm.contract_amount, otstlm.tds_amount ");
+					"otcm.lastUpdatedOn, otcm.makerId, otcm.checkerId, otcm.is_amc_applicable,otcm.is_einvoice_generated, otlm.ledger_id, otlm.contract_number, otlm.contract_amount, otstlm.tds_amount ");
 			lChallanQuery.append("from ot_challan_master otcm ");
 			lChallanQuery.append("inner join ot_ledger_master otlm ");
 			lChallanQuery.append("on otcm.challan_number = otlm.challan_number ");
@@ -2119,6 +2128,12 @@ public class EpbgServiceImpl implements IEpbgService {
 							lChallanMaster.setCheckerId(lDataMap.get("checkerId").toString());
 						if (lDataMap.get("is_amc_applicable") != null)
 							lChallanMaster.setIsAmcApplicable(lDataMap.get("is_amc_applicable").toString());
+						//GEMFMT-2842 start
+						if (lDataMap.get("is_einvoice_generated") != null)
+							lChallanMaster.setIsEinvoiceGenerated(lDataMap.get("is_einvoice_generated").toString());
+						else
+							lChallanMaster.setIsEinvoiceGenerated("N");
+						//GEMFMT-2842 end
 					} else {
 						lChallanMaster = lMapChallanMaster.get(lChallanNumber);
 					}
@@ -2271,7 +2286,9 @@ public class EpbgServiceImpl implements IEpbgService {
 					lChallanMaster.setPaymentId(lPaymentId);
 					lChallanMaster.setTransactionCharge(lBigDecimalTransactionCharge);
 					this.updateChallanPaymentStatusByChallan(lChallanMaster);
-
+					//GEMFMT-2842 start
+					this.updateChallanPaymentStatusInTransactionEinvoice(lChallanMaster);
+					//GEMFMT-2842 end
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put("data", lRequestData);
 					lResponse.put("payment_gateway_url", lPaymentGatewayURL);
@@ -2567,13 +2584,31 @@ public class EpbgServiceImpl implements IEpbgService {
 							"Error while processing payment. Kindly try again.");
 				}
 
+				//GEMFMT-2842 start
+				ChallanMaster lChallanMaster = this.fetchChallanFromDB(lChallanNumber);
+				
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
 					IOrderService lOrderService = new OrderServiceImpl();
 					int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 					Calendar now = Calendar.getInstance();
 					int year = now.get(Calendar.YEAR);
 					String yearInString = String.valueOf(year);
-					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+					
+					if (lChallanMaster.getIsEinvoiceGenerated().equalsIgnoreCase("Y")) {
+						final String lSelectOrderQuery = QueryHelper
+								.getQueryByName("select_address_transaction_einvoice_epbg");
+						final List<String> lInputParam = new ArrayList<>();
+						lInputParam.add(lChallanNumber);
+						final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+						final List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject
+								.fetchValues(lSelectOrderQuery, lInputParam);
+
+						if (lSelectQueryResult != null) {
+							lGemReceiptNumber = lSelectQueryResult.get(0).get("invoice_number").toString();
+						}
+					} else
+						lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;		
+					//GEMFMT-2842 end
 				}
 
 				String lUpdatePaymentQuery = "update ot_payment_transaction set bank_transaction_id = ?, payment_gateway_name = ?, transaction_date = ?, response_data = ?, TRANSACTION_STATUS = ?, invoice_number = ? where payment_id = ?";
@@ -2591,13 +2626,17 @@ public class EpbgServiceImpl implements IEpbgService {
 					throw new SystemException("1000", "Unable to update payment transaction");
 
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-					ChallanMaster lChallanMaster = this.fetchChallanFromDB(lChallanNumber);
 					lChallanMaster.setWfAction("paymentSuccessful");
 					lChallanMaster.setPaymentId(lBillNumber);
 					lChallanMaster.setTransactionCharge(new BigDecimal(lAmountPaid));
 					lChallanMaster.setChallanStatus(WorkflowConstants.GEM_CHALLAN_STATUS_CHALLAN_PAID);
 					this.updateChallanPaymentStatusByChallan(lChallanMaster);
-					this.insertChallanEinvoiceData(lChallanMaster);
+					
+					// this.insertChallanEinvoiceData(lChallanMaster);
+					if (lChallanMaster.getIsEinvoiceGenerated().equalsIgnoreCase("Y")) {
+						GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
+						generatePaymentReceipt.execute(lChallanMaster);
+					}
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "PENDING");
@@ -2605,7 +2644,6 @@ public class EpbgServiceImpl implements IEpbgService {
 						|| lPaymentStatus.equalsIgnoreCase("Cancelled") || lPaymentStatus.equalsIgnoreCase("Invalid")
 						|| lPaymentStatus.equalsIgnoreCase("Unsuccessful")
 						|| lPaymentStatus.equalsIgnoreCase("Fraud")) {
-					ChallanMaster lChallanMaster = this.fetchChallanFromDB(lChallanNumber);
 					lChallanMaster.setWfAction("paymentFailed");
 					this.updateChallanPaymentStatusByChallan(lChallanMaster);
 					if (lPayloadData.has("payment_remarks"))
@@ -2713,7 +2751,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			lUpdateChallanQuery.append("organization_id=?, challan_status=?, epbg_challan_document_path=?, gem_challan_number = ?, ");
 			lUpdateChallanQuery.append("generated_date=?, payment_due_date=?, payment_id=?, transaction_charges=?, ");
 			lUpdateChallanQuery.append("challan_amount=?, challan_amount_without_tax=?, wfStage=?, wfStatus = ?, wfAction=?, ");
-			lUpdateChallanQuery.append("stageCaption=?, statusCaption=?, project=?, comments=?, is_amc_applicable=?, pan_number=? ");
+			lUpdateChallanQuery.append("stageCaption=?, statusCaption=?, project=?, comments=?, is_amc_applicable=?, pan_number=? ,is_einvoice_generated=? ");
 			lUpdateChallanQuery.append("where challan_number=?");
 			List lUpdatePram = new ArrayList();
 			lUpdatePram.add(pChallanMaster.getOrganizationId());
@@ -2736,7 +2774,9 @@ public class EpbgServiceImpl implements IEpbgService {
 			lUpdatePram.add(pChallanMaster.getIsAmcApplicable());
 			lUpdatePram.add(pChallanMaster.getPanNumber());
 			lUpdatePram.add(pChallanMaster.getChallanNumber());
-
+			//GEMFMT-2842 start
+			lUpdatePram.add(pChallanMaster.getIsEinvoiceGenerated());
+			//GEMFMT-2842 end
 			int lQueryStatus = lmDataAccessObject.executeUpdate(lUpdateChallanQuery.toString(), lUpdatePram);
 			if (lQueryStatus == 0) {
 				throw new SystemException("1206", "");
