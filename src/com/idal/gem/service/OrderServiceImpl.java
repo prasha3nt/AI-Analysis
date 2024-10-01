@@ -23,6 +23,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -37,7 +38,6 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-import java.time.LocalDateTime;
 
 import javax.ws.rs.core.MediaType;
 
@@ -243,8 +243,8 @@ public class OrderServiceImpl implements IOrderService {
 			if (jsonSellerContractAddress.has("gstin") && !jsonSellerContractAddress.get("gstin").isJsonNull())
 				lSeller.setGSTIN(jsonSellerContractAddress.get("gstin").getAsString());
 			String lEncodedPanNumber = AESUtility.doEncrypt(
-					EncryptionUtility.doBase64Encode(lSeller.getPanNumber()),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+									EncryptionUtility.doBase64Encode(lSeller.getPanNumber()),
+								ConfigReader.getProperty("FMT_SECRET_KEY"));
 			if (lEncodedPanNumber == null) {
 				throw new SystemException("Error while encrypting pan number");
 			}
@@ -820,6 +820,23 @@ public class OrderServiceImpl implements IOrderService {
 			sellerDataAsArgument.add(lSeller.getPanNumber());
 			sellerDataAsArgument.add(lSeller.getIsPanVerified());
 			sellerDataAsArgument.add(lSeller.getIsCpse());
+			
+			//Start GEMMISC-940 
+
+			if (lSeller.getRegistered_gstin() != null && lSeller.getRegistered_address() != null
+					&& lSeller.getSelected_registered_address() != null) {
+ 
+				sellerDataAsArgument.add(lSeller.getRegistered_gstin());
+				sellerDataAsArgument.add(lSeller.getRegistered_address());
+				sellerDataAsArgument.add(lSeller.getSelected_registered_address().toString());
+			}
+			
+			else {
+				sellerDataAsArgument.add(null);
+				sellerDataAsArgument.add(null);
+				sellerDataAsArgument.add(null);
+			}
+			//End GEMMISC-940
 
 			int numberOfSellerInsert = lMDataAccessObject.executeUpdate(lStrInsertSeller, sellerDataAsArgument);
 
@@ -1107,12 +1124,17 @@ public class OrderServiceImpl implements IOrderService {
 	}
 
 	private void setAmcTcFlags(Order pOrder, String pSellerPanNumber, String pIsCpseSeller, String pIsCpseBuyer,
-			Date pAmcStartDate, String pIsSellerExemptedForTc) throws SystemException {
+			Date pAmcStartDate, String pIsSellerExemptedForTc) throws SystemException, JSONException, SQLException {
 		LoggerUtility.printDebugLog(LOGGER,
 				"Entering setAmcTcFlags:: contractNumber: %s :: pan_number:: %s ::isCpseSeller :: %s:: isCpseBuyer :: %s :: pIsSellerExemptedForTc:: %s",
 				pOrder.getNumber(), pSellerPanNumber, pIsCpseSeller, pIsCpseBuyer, pIsSellerExemptedForTc);
 		BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT"));
-		BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
+		BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		try {
+			lTcLimitForFy = getTcCutoffLimit(pOrder);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in fetching cutOffLimit ", e);
+		}
 		String lFinancialYear = DateUtility.getFinancialYearWithoutDate();
 		IRevenueService lIRevenueService = new RevenueServiceImpl();
 		boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(pSellerPanNumber, lFinancialYear);
@@ -1122,8 +1144,36 @@ public class OrderServiceImpl implements IOrderService {
 			lAmendedOrder = this.getOrder(pOrder.getAmendment().getAmended_purchase_number());
 		}
 		if (pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) {
-			pOrder.setIsSlabWiseTcApplicable("N");
-			pOrder.setIsTcOrAmcPaymentRequired("Y");
+			//start changes GEMFMT-2838
+			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(pSellerPanNumber, lFinancialYear)).add(pOrder.getTotal().getValue());
+			if((!isSellerPaidAmc) && (lTotalInCurrentFy.compareTo(lAmcLimit) > -1))
+			{ 
+				if (pOrder.getAdditionalDetails()!= null)
+				{
+				String queryToUpdateAMCFlags ="UPDATE `order` SET `is_slab_wise_tc_applicable` = ?,  additional_details = ? where contract_number = ?";
+						List<String> queryParamsUpdatecpse = new ArrayList<>();
+						queryParamsUpdatecpse.add("Y");
+						JSONObject additional_details = new JSONObject(pOrder.getAdditionalDetails().toString());
+						additional_details.put("isTcOrAmcPaymentRequired", "Y");
+			           
+						pOrder.setAdditionalDetails(additional_details.toString());
+						queryParamsUpdatecpse.add(additional_details.toString());
+						
+						queryParamsUpdatecpse.add(pOrder.getNumber());
+						LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+						int value=lmDataAccessObject.executeUpdate(queryToUpdateAMCFlags,queryParamsUpdatecpse);
+						LoggerUtility.printDebugLog(LOGGER,"Query Data/result :%s",queryToUpdateAMCFlags,queryParamsUpdatecpse,value);
+				        JSONObject lAdditionalDetails = new JSONObject();
+				        if(value==1)
+				        {
+				        	LoggerUtility.printDebugLog(LOGGER, "Data successfully added ");
+				        }
+				}
+				
+				pOrder.setIsSlabWiseTcApplicable("Y");
+				pOrder.setIsTcOrAmcPaymentRequired("Y");
+			}
+			//end changed GEMFMT-2838
 		} else if (pIsSellerExemptedForTc.equalsIgnoreCase("No") && !lIRevenueService.isExemptedFromTc(pOrder)
 				&& (lAmendedOrder == null || lAmendedOrder.getCreateOn().after(pAmcStartDate))
 				&& (null != pOrder.getCreateOn() && pOrder.getCreateOn().after(pAmcStartDate))
@@ -1294,6 +1344,7 @@ public class OrderServiceImpl implements IOrderService {
 			lUpdatePram.add(pOrder.getAdditionalDetails());
 			lUpdatePram.add(pOrder.getReason());
 			lUpdatePram.add(StringUtils.getDateAsString(pOrder.getCancellationAcceptanceDate()));//GEMFMT-2547
+			lUpdatePram.add(StringUtils.getDateAsString(pOrder.getSellerPartialCancellationRequestDate()));
 			lUpdatePram.add(pOrder.getNumber());
 
 			int isUpdateOrder = dataAccessObject.executeUpdate(lQueryUpdateOrder, lUpdatePram);
@@ -1962,6 +2013,9 @@ public class OrderServiceImpl implements IOrderService {
 					if (lResultSet.getDate("cancellation_request_by_buyer_date") != null)
 						lOrder.setBuyerCancellationrequestDate(
 								lResultSet.getTimestamp("cancellation_request_by_buyer_date"));
+					if (lResultSet.getDate("partial_cancellation_request_by_seller_date") != null)
+						lOrder.setSellerPartialCancellationRequestDate(
+								lResultSet.getTimestamp("partial_cancellation_request_by_seller_date"));
 					lOrder.setServiceStartDate(lResultSet.getTimestamp("service_start_date"));
 					lOrder.setIsBidEpbgEnable(lResultSet.getString("is_bid_epbg_enable"));
 					if (lResultSet.getString("tender_details") != null) {
@@ -2061,6 +2115,14 @@ public class OrderServiceImpl implements IOrderService {
 								(JsonArray) new JsonParser().parse(lResultSet.getString("secondary_seller_details")));
 					}
 					lOrder.setSeller(lSeller);
+					
+					//Start GEMMISC-940 
+					if(StringUtils.isNotBlank(lResultSet.getString("registered_gstin")) && StringUtils.isNotBlank(lResultSet.getString("registered_address")) && StringUtils.isNotBlank(lResultSet.getString("selected_registered_address"))) {
+						lSeller.setRegistered_gstin(lResultSet.getString("registered_gstin"));
+						lSeller.setRegistered_address(lResultSet.getString("registered_address"));
+						lSeller.setSelected_registered_address(new JsonParser().parse(lResultSet.getString("selected_registered_address")));	
+					}
+					//End GEMMISC-940
 
 					Buyer lBuyer = new Buyer();
 
@@ -2366,6 +2428,37 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					if (lOrder.getOffering_type().equals(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)
 							&& StringUtils.isNotBlank(lResultSet.getString("technical_params"))) {
+						
+						// GEMFMT-2845 STARTS
+
+						if (lResultSet.getTimestamp("order_end_date") != null)
+
+						{
+						  boolean flag = false;
+
+						  LocalDate contractEndDate = lResultSet.getTimestamp("order_end_date")
+						                                  .toInstant()
+						                                  .atZone(ZoneId.systemDefault())
+						                                  .toLocalDate();
+
+						  String temp = ConfigReader.getProperty("serviceInvoiceExtraDays");
+
+						  long serviceInvoiceExtraDays = Long.parseLong(temp);
+
+						  LocalDate lastDateToGenerateServiceInvoice =
+						      contractEndDate.plusDays(serviceInvoiceExtraDays);
+
+						  if (lCurrentDate.compareTo(lastDateToGenerateServiceInvoice) >= 0)
+
+						  {
+						    flag = true;
+						  }
+
+						  lOrder.setHas180DaysPassed(flag);
+						}
+
+						// GEMFMT-2845 ENDS
+						
 						JSONObject lTpJson = new JSONObject(lResultSet.getString("technical_params"));
 						if (lTpJson != null && lTpJson.has("result")) {
 							JSONObject lResult = lTpJson.getJSONObject("result");
@@ -2583,6 +2676,13 @@ public class OrderServiceImpl implements IOrderService {
 						lShipment.setInvoiceStatus("Rejected");
 					}
 				 }
+				 /*START GEMFMT-2720*/
+				 if(!(lShipment.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMSHIPMENT_STAGE_SHIPMENTACCEPTED) || lShipment.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMSHIPMENT_STAGE_SHIPMENTPAID))
+					 	 && !lShipment.getParentShipmentNumber().equals("-1") && lOrder.isPartialOrderEligible()){
+				 	 lOrder.setPartialOrderEligible(false);
+				 }
+				
+				/*END GEMFMT-2720*/
 				} else {
 					lShipment = lShipments.get(shipmentNumber);
 				}
@@ -3131,6 +3231,7 @@ public class OrderServiceImpl implements IOrderService {
 					
 					
 					lOrder.setBuyerCancellationrequestDate((lResultSet.getTimestamp("cancellation_request_by_buyer_date")));
+					lOrder.setSellerPartialCancellationRequestDate((lResultSet.getTimestamp("partial_cancellation_request_by_seller_date")));
 					if (StringUtils.isNotBlank(lResultSet.getString("additional_details"))) {
 						JSONObject lOrderAdditionalDetails = new JSONObject(lResultSet.getString("additional_details"));
 						if(lOrderAdditionalDetails.has("isEinvoiceGenerated")) {
@@ -3208,6 +3309,13 @@ public class OrderServiceImpl implements IOrderService {
 					lSeller.setGSTIN(lResultSet.getString("seller_GSTIN"));
 					lSeller.setOrganizationId(lResultSet.getString("organization_id"));
 					lOrder.setSeller(lSeller);
+					//Start GEMMISC-940 
+					if(StringUtils.isNotBlank(lResultSet.getString("registered_gstin")) && StringUtils.isNotBlank(lResultSet.getString("registered_address")) && StringUtils.isNotBlank(lResultSet.getString("selected_registered_address"))) {
+						lSeller.setRegistered_gstin(lResultSet.getString("registered_gstin"));
+						lSeller.setRegistered_address(lResultSet.getString("registered_address"));
+						lSeller.setSelected_registered_address(new JsonParser().parse(lResultSet.getString("selected_registered_address")));	
+					}
+					//End GEMMISC-940
 					
 					Buyer lBuyer = new Buyer();
 					lBuyer.setBuyerParentId(lResultSet.getString("buyer_parent_id"));
@@ -5686,6 +5794,14 @@ public class OrderServiceImpl implements IOrderService {
 		BigDecimal lTdsTransactionAmount = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 		LocalDate lOrderCreationDate = null != lOrder.getCreateOn() ? lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
+		// Start Changes for GEMFMT-2834
+		BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		try {
+			lTcLimitForFy = getTcCutoffLimit(lOrder);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in fetching cutOffLimit ", e);
+		}
+		// End Changes for GEMFMT-2834
 		
 		IRevenueService lIRevenueService = new RevenueServiceImpl();
 		if(!lOrder.isEinvoiceGenerated()) {
@@ -5769,9 +5885,13 @@ public class OrderServiceImpl implements IOrderService {
 				lPercentage.put("is_new_payment_structure", false);
 				
 				
-			} else if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+			} 
+			
+			} 
+			// start GEMFMT 2838
+			else if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					) 
-					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") 
+					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") 
 					&& (lOrder.getSeller().getIsCpse().equalsIgnoreCase("1") 
 					&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") )) {
 						
@@ -5783,8 +5903,6 @@ public class OrderServiceImpl implements IOrderService {
 						boolean isTcRequired = false;
 						BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT")).setScale(2,
 								BigDecimal.ROUND_HALF_EVEN);
-						BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"))
-								.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						lAmount = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2,
 								BigDecimal.ROUND_HALF_EVEN);
@@ -5912,8 +6030,8 @@ public class OrderServiceImpl implements IOrderService {
 						}
 						
 					}
-			
-			}  else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+			// end 2838
+			else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 							|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
 				if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
@@ -5923,8 +6041,8 @@ public class OrderServiceImpl implements IOrderService {
 				boolean isTcRequired = false;
 				BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT")).setScale(2,
 						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"))
-						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+//				BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"))
+//						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lAmount = lOrder.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2,
 						BigDecimal.ROUND_HALF_EVEN);
@@ -6236,7 +6354,11 @@ public class OrderServiceImpl implements IOrderService {
 			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")
 					|| pOrder.getWfAction().equals("paymentFailed"))) {
 				IRevenueService lIRevenueService = new RevenueServiceImpl();
-				if (lDBOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
+				//start GEMFMT-2838
+				Seller lSeller = pOrder.getSeller();
+                Buyer lBuyer = pOrder.getBuyer();
+                if (lDBOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") || (lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))) {
+                 //end GEMFMT-2838
 					boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lDBOrder.getSeller().getPanNumber(),
 							lFinancialYear);
 					if (!isSellerPaidAmc) {
@@ -6262,12 +6384,19 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
 										lSelectQueryParam.add("Y");
-										lSelectQueryParam
-												.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
-										lSelectQueryParam.add(lOrderNumber);
-
-										orderServiceHelper.rollBackOrders(lSelectQueryParam, true,
-												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
+										lSelectQueryParam.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
+								        lSelectQueryParam.add(lOrderNumber);
+								        //Start GEMFMT-2838 CPSE
+								        String Pan=lDBOrder.getSeller().getPanNumber();
+										orderServiceHelper.rollBackOrdersCPSE(lSelectQueryParam, true,
+												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()), lOrderNumber,Pan);
+										LoggerUtility.printDebugLog(LOGGER, "exit in cpse rollback :: %s", pOrder);
+								        
+//								        orderServiceHelper.rollBackOrders(lSelectQueryParam, true,
+//												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
+//										}
+										//end GEMFMT 2838
+										
 
 									} catch (Exception ex) {
 										throw new SystemException("1221", ex);
@@ -6288,7 +6417,7 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
 										lSelectQueryParam.add("Y");
-										lSelectQueryParam.add(lRemainingInCurrentFy.toString());
+									    lSelectQueryParam.add(lRemainingInCurrentFy.toString());
 
 										orderServiceHelper.rollBackOrders(lSelectQueryParam, false,
 												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
@@ -6411,6 +6540,7 @@ public class OrderServiceImpl implements IOrderService {
 			
 			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
 					lTransactionChargeDetails.get("net_payable_amount").toString());
+			String lTransactionType = "TC-AMC";
 			Date dateRequest = new Date();
 			Long lCurrentTimeInMillSeconds = dateRequest.getTime();
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
@@ -6461,6 +6591,10 @@ public class OrderServiceImpl implements IOrderService {
 			lPayload.put("amount",lTransactionCharge);
 			lPayload.put("order_id",lOrderId);
 			lPayload.put("buyer_id",lBuyerId);
+			//START Changes GEMMISC-611
+			lPayload.put("invoice_no", lInvoiceNumber);
+			lPayload.put("txn_type",lTransactionType);  
+			//END Changes GEMMISC-611
 			//CCAvenue
 			lPayload.put("billing_name",lOrder.getSeller().getOrganizationName().replace("'", ""));
 			String lAddress = pAddress.optString("flatDoorBlock", "") + pAddress.optString("building", "")
@@ -6677,7 +6811,8 @@ public class OrderServiceImpl implements IOrderService {
 				if (lPayloadData.has("bill_number"))
 					lBillNumber = lPayloadData.getString("bill_number");
 				if (lPayloadData.has("payment_status"))
-					lPaymentStatus = lPayloadData.getString("payment_status");
+//					lPaymentStatus = "Success";
+                    lPaymentStatus = lPayloadData.getString("payment_status");
 				if (lPayloadData.has("paymentgateway_name"))
 					lPaymentGatewayName = lPayloadData.getString("paymentgateway_name");
 				if (lPayloadData.has("order_id"))
@@ -6751,6 +6886,7 @@ public class OrderServiceImpl implements IOrderService {
 				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 				
 				//start changes for double verification for success GEMFMT-2823
+
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
 					JSONObject lPayData = getPaymentTransactionSuccess(lBillNumber);
 					String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
@@ -6761,6 +6897,7 @@ public class OrderServiceImpl implements IOrderService {
 					LoggerUtility.printDebugLog(LOGGER, "Payment Status response3 %s", lPaymentResponse);
 
 					JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
+//					lPaymentStatus="Success";
 					lPaymentStatus = lJsonPaymentResponse.getString("payment_status");	
 					LoggerUtility.printDebugLog(LOGGER, "Payment Status %s", lPaymentStatus);
 					
@@ -6768,11 +6905,16 @@ public class OrderServiceImpl implements IOrderService {
 				//end changes for double verification for success GEMFMT-2823
 				
 				//start changes for double verification for failure GEMFMT-2823
-				if (lPaymentStatus.equalsIgnoreCase("Failure")) {
-					
+				
+				if (lPaymentStatus.equalsIgnoreCase("Failure"))  {
 					lPaymentStatusprev = "Failure";
 					lPaymentStatus="Waiting";
 				}
+//				else if (lPaymentStatus.equalsIgnoreCase("Success"))
+//				{
+//					lPaymentStatusprev = "Success";
+//					lPaymentStatus="Waiting";
+//				}
 				//end changes for double verification for failure GEMFMT-2823
 				
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
@@ -7137,7 +7279,74 @@ public class OrderServiceImpl implements IOrderService {
 										jsonException);
 							}
 						}
-					} else if (lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED) && (lDbOrder
+					} else if (pAmendmentDetailsJSON.has(LiteralConstants.IS_PARTIAL_CANCELLATION)
+							&& !pAmendmentDetailsJSON.isNull(LiteralConstants.IS_PARTIAL_CANCELLATION) && pAmendmentDetailsJSON
+									.getBoolean(LiteralConstants.IS_PARTIAL_CANCELLATION)) {
+						
+						if (lDbOrder.getWfStage()
+								.equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS)
+								&& lDbOrder.isPartialOrderEligible()) {
+							List<Consignee> consigneesList = lDbOrder.getConsignees();
+							Date lMaxDeliveryDate = null;
+							for (Consignee consignee : consigneesList) {
+								Shipment parentShipment = consignee.getParentShipment();
+								List<ShipmentItem> parentShipmentItemList = parentShipment.getShipment_items();
+								for (ShipmentItem parentShipmentItem : parentShipmentItemList) {
+									Long itemExpectedDeliveryDate = parentShipmentItem.getExpected_delivery_date()
+											.getTime();
+									Long currentDateTime = new Date().getTime();
+									if (currentDateTime > itemExpectedDeliveryDate) {
+										lDbOrder.setWfAction(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
+										lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
+										lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+												LiteralConstants.MSG_ORDER_MODIFIED_SUCCESSFULLY);
+									}
+									else {
+										lDbOrder.setWfAction(WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER);
+										lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.PENDING);
+										lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+												LiteralConstants.PARTIAL_CANCELLATION_SUCCESS_MSG);
+									}
+								}
+							}
+							if (!StringUtils.isEmpty(pRejectionReason))
+								lDbOrder.setRejectionReason(pRejectionReason);
+							lDbOrder.setBuyerCancellationrequestDate(new Date());
+							updateAndRoute(lDbOrder);
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						} else {
+							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+									LiteralConstants.ORDER_CANCELLATION_FAILURE_MSG);
+						}
+						return lResponse;
+					}
+					// IS_BUYER_REVOKED_BEFORE_SELLER_ACTION for goods 
+						else if (pAmendmentDetailsJSON.has(LiteralConstants.IS_BUYER_REVOKED_BEFORE_SELLER_ACTION)
+								&& !pAmendmentDetailsJSON.isNull(LiteralConstants.IS_BUYER_REVOKED_BEFORE_SELLER_ACTION)
+								&& pAmendmentDetailsJSON
+										.getBoolean(LiteralConstants.IS_BUYER_REVOKED_BEFORE_SELLER_ACTION)) {
+							if (lDbOrder.getWfAction().equalsIgnoreCase(
+									WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER)) {
+								lDbOrder.setWfAction(WorkflowConstants.WFACTION_PARTIAL_REQUEST_REJECTED_BY_SELLER);
+								if (!StringUtils.isEmpty(pRejectionReason)) {
+									lDbOrder.setRejectionReason(pRejectionReason);
+								}
+								updateAndRoute(lDbOrder);
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+										"Cancellation Request Revoke By Buyer");
+							} else {
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.FAILURE);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+										"Already Action Taken By Seller");
+							}
+							return lResponse;
+						}
+					 else if (lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED) && (lDbOrder
 							.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION))) {
 						if (lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS)) {
 							List<Consignee> consigneesList = lDbOrder.getConsignees();
@@ -7938,6 +8147,10 @@ public class OrderServiceImpl implements IOrderService {
 						lDbOrder.setWfAction(
 								WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_PCM);
 						lDbOrder.getContract().setEnd_date(lDbOrder.getNewContractEndDate());
+					} else if(lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.WFSTATUS_WAITING_FOR_PARTIAL_CLOSURE)){
+						if(StringUtils.isNotBlank(reason))
+						lDbOrder.setReason(reason);	
+						lDbOrder.setWfAction(WorkflowConstants.WFACTION_PARTIAL_REQUEST_ACCEPTED_BY_SELLER);					
 					} else {
 						lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
 					}
@@ -7955,7 +8168,18 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					return lResponse;
 				} else if (response.equals("N")) {
-					if(!(lDbOrder.getWfAction().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_CANCELLED))&&
+					if((lDbOrder.getWfAction().equalsIgnoreCase(WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER))) {
+						if(StringUtils.isNotBlank(reason))
+							lDbOrder.setReason(reason);	
+						lDbOrder.setWfAction(WorkflowConstants.WFACTION_PARTIAL_REQUEST_REJECTED_BY_SELLER);
+						lDbOrder.setSellerResponseOnCancellationRequest(reason);
+						updateAndRoute(lDbOrder);
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+								"order cancellation request not accepted by seller");
+						return lResponse;
+					}
+					else if(!(lDbOrder.getWfAction().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_CANCELLED))&&
 							!(lDbOrder.getWfAction().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_REJECTED))&&
 							!(lDbOrder.getWfAction().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_COMPLETED))){
 						if(lDbOrder.getConsignees().get(0).getShipment().size()>0) {
@@ -8014,6 +8238,10 @@ public class OrderServiceImpl implements IOrderService {
 									.compareTo(lDbOrder.getContract().getStart_date()) > 0
 							&& lDbOrder.getNewContractEndDate() == null) {
 						lDbOrder.setWfAction(WorkflowConstants.WFACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER_FOR_SERVICE);
+					} else if(lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.WFSTATUS_WAITING_FOR_PARTIAL_CLOSURE)){
+						if(StringUtils.isNotBlank(reason))
+						lDbOrder.setReason(reason);	
+						lDbOrder.setWfAction(WorkflowConstants.WFACTION_PARTIAL_REQUEST_ACCEPTED_BY_SELLER);					
 					} else {
 						lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_ACCEPTED_BY_SELLER);
 					}
@@ -8032,6 +8260,17 @@ public class OrderServiceImpl implements IOrderService {
 					return lResponse;
 				} else if (response.equals("N")) {
 					try {
+						if((lDbOrder.getWfAction().equalsIgnoreCase(WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_BUYER))) {
+							if(StringUtils.isNotBlank(reason))
+								lDbOrder.setReason(reason);	
+							lDbOrder.setWfAction(WorkflowConstants.WFACTION_PARTIAL_REQUEST_REJECTED_BY_SELLER);
+							lDbOrder.setSellerResponseOnCancellationRequest(reason);
+							updateAndRoute(lDbOrder);
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+									"order cancellation request not accepted by seller");
+							return lResponse;
+						}
 						String query = "select `TRANSACTION_STATUS` from order_payment_transaction where `PAYMENT_ID` = ? and contract_number = ?";
 						List<String> queryParams = new ArrayList();
 						queryParams.add(lDbOrder.getPaymentId());
@@ -9377,6 +9616,7 @@ public class OrderServiceImpl implements IOrderService {
 			lConnection = lServiceUtil.getConnection();
 			lMDataAccessObject.setConnection(lConnection);
 			Date lAmcStartDate = StringUtils.getDateFromString(ConfigReader.getProperty("AMC_START_DATE"));// "2020-04-01T00:00:00"
+			BigDecimal lTcLimitForFy = getTcCutoffLimit(pOrder);
 			Seller lSeller = pOrder.getSeller();
 			Buyer lBuyer = pOrder.getBuyer();
 			this.setAmcTcFlags(pOrder, lSeller.getPanNumber(), lSeller.getIsCpse(), lBuyer.getIsCpse(), lAmcStartDate,
@@ -9398,7 +9638,7 @@ public class OrderServiceImpl implements IOrderService {
 			}
 			
 			BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT"));
-			BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
+			// BigDecimal lTcLimitForFy = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
 			BigDecimal lAmcAndTcTotalLimit = lAmcLimit.add(lTcLimitForFy).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			String lFinancialYear = DateUtility.getFinancialYearWithoutDate();
 			if(pOrder.getSeller().getPanNumber() != null || !pOrder.getSeller().getPanNumber().isEmpty()) {
@@ -9465,6 +9705,192 @@ public class OrderServiceImpl implements IOrderService {
 		}
 		return response;
 	}
+
+	//GEMFMT-2720 starts
+	@Override
+	public JSONObject initiatedPartialCancellation(String pRequest) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in initiatedPartialCancellation : %s", pRequest);
+
+		JSONObject lResponse = new JSONObject();
+		try {
+			JSONObject lJsonObject = new JSONObject(pRequest);
+			
+			
+			String lAuthToken = ConfigReader.getProperty("MH_AUTH_TOKEN");
+			String lMHApiURL=ConfigReader.getProperty(LiteralConstants.MH_API_URL);
+			String lContract_number = lJsonObject.getString(LiteralConstants.CONTRACT_NUMBER);
+			String lcancellation_reason = lJsonObject.getString(LiteralConstants.CANCELLATION_REASON);
+			String lIncident_id = lJsonObject.getString(LiteralConstants.INCIDENT_ID);
+			Boolean lIsSellerRevokedFlag = lJsonObject.getBoolean(LiteralConstants.IS_SELLER_REVOKED_BEFORE_BUYER_ACTION);
+			
+			LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+			
+			if ((lIsSellerRevokedFlag || StringUtils.isNotBlank(lcancellation_reason))
+					&& StringUtils.isNotBlank(lContract_number)) {
+				Order lDbOrder = getOrder(lContract_number);
+				if (lDbOrder == null) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order not found invalid order number");
+				} else {
+					JSONObject lMHRequest = new JSONObject();
+					JSONObject lJsonRequest = new JSONObject();
+					long timestamp = System.currentTimeMillis();
+
+					lMHRequest.put(LiteralConstants.MH_INTERFACE_NAME, LiteralConstants.MH_INTERFACE_VALUE);
+					lMHRequest.put(LiteralConstants.AUTH_TOKEN, lAuthToken);
+					lJsonRequest.put(LiteralConstants.CONTRACT_NUMBER, lContract_number);
+					lJsonRequest.put(LiteralConstants.CANCELLATION_REASON, lcancellation_reason);
+					lJsonRequest.put(LiteralConstants.INCIDENT_ID, lIncident_id);
+					lJsonRequest.put(LiteralConstants.IS_SELLER_REVOKED_BEFORE_BUYER_ACTION, lIsSellerRevokedFlag);
+					lMHRequest.put(LiteralConstants.PAYLOAD.toLowerCase(), lJsonRequest);
+
+					String lInsertPartialOrderTracking = QueryHelper.getQueryByName("insert_partial_order_tracking");
+					String lUpdatePartialOrderTracking = QueryHelper.getQueryByName("update_partial_order_tracking");
+
+					List lPartialOrderTrackingParamList = new ArrayList();
+					lPartialOrderTrackingParamList.add(timestamp);
+					lPartialOrderTrackingParamList.add(lContract_number);
+					lPartialOrderTrackingParamList.add(lMHApiURL);
+					lPartialOrderTrackingParamList.add(lMHRequest.toString());
+
+					int lQueryStatus = lMDataAccessObject.executeUpdate(lInsertPartialOrderTracking,
+							lPartialOrderTrackingParamList);
+					if (lQueryStatus != 1)
+						throw new SystemException("1000", "Unable to intitiate partial order");
+					else if (lQueryStatus == 1) {
+
+						lPartialOrderTrackingParamList.clear();
+						final ClientResponse clientResponse = WebServiceUtil.getClientResponse(lMHApiURL,
+								lMHRequest.toString(), MediaType.APPLICATION_JSON);
+						if (null != clientResponse && clientResponse.getStatus() == Status.OK.getStatusCode()) {
+							JSONObject responseJson = new JSONObject(clientResponse.getEntity(String.class));
+							String lMHResponse = responseJson.getString("MH_RESPONSE");
+							JSONObject lMHResponseJson = new JSONObject(lMHResponse);
+							String lMHExtSysResponse = lMHResponseJson.getString("MH_EXT_SYS_RESPONSE");
+							JSONObject lMHExtSysResponseJson = new JSONObject(lMHExtSysResponse);
+							String lMeta = lMHExtSysResponseJson.getString("meta");
+							JSONObject lMetaJson = new JSONObject(lMeta);
+							if (lMetaJson.has("result")
+									&& lMetaJson.getString("result").equalsIgnoreCase(LiteralConstants.SUCCESS)) {
+								lPartialOrderTrackingParamList.add(responseJson.toString());
+								lPartialOrderTrackingParamList.add(LiteralConstants.SUCCESS);
+								lPartialOrderTrackingParamList.add(timestamp);
+								lPartialOrderTrackingParamList.add(lContract_number);
+								if (lIsSellerRevokedFlag)
+									lDbOrder.setWfAction(WorkflowConstants.WFACTION_FULFILMENT_IN_PROGRESS);
+								else
+									lDbOrder.setWfAction(
+											WorkflowConstants.WFACTION_REQUEST_FOR_PARTIAL_CLOSURE_BY_SELLER);
+								lDbOrder.setSellerPartialCancellationRequestDate(new Date());
+								updateAndRoute(lDbOrder);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								if (lIsSellerRevokedFlag)
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											"Revoke request send to buyer sucessfully");
+								else
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											"Partial request send to buyer sucessfully");
+							} else {
+								lPartialOrderTrackingParamList.add(responseJson.toString());
+								lPartialOrderTrackingParamList.add(LiteralConstants.FAILURE);
+								lPartialOrderTrackingParamList.add(timestamp);
+								lPartialOrderTrackingParamList.add(lContract_number);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Something went wrong");
+							}
+						} else {
+							lPartialOrderTrackingParamList.add(clientResponse);
+							lPartialOrderTrackingParamList.add(LiteralConstants.FAILURE);
+							lPartialOrderTrackingParamList.add(timestamp);
+							lPartialOrderTrackingParamList.add(lContract_number);
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Something went wrong");
+						}
+
+					}
+
+					int lUpdateQueryStatus = lMDataAccessObject.executeUpdate(lUpdatePartialOrderTracking,
+							lPartialOrderTrackingParamList);
+				}
+
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Cancellation Reason not found");
+			}
+		} catch (Exception e) {
+			LOGGER.fatal("Excpetion in initiatedPartialCancellation : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+		return lResponse;
+	}
+
+	@Override
+	public JSONObject responsePartialCancellationByBuyer(String pRequest) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in responsePartialCancellationByBuyer : %s", pRequest);
+
+		JSONObject lResponse = new JSONObject();
+		try {
+			Order lDbOrder = null;
+			JSONObject lJsonObject = new JSONObject(pRequest);
+			if (lJsonObject.has(WorkflowConstants.DB_CONTRACT_NUMBER)
+					&& !lJsonObject.isNull(WorkflowConstants.DB_CONTRACT_NUMBER)) {
+				String lContract_number = lJsonObject.getString(WorkflowConstants.DB_CONTRACT_NUMBER);
+				lDbOrder = getOrder(lContract_number);
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.ORDER_NOT_FOUND);
+				return lResponse;
+			}
+
+			if (lDbOrder == null) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, LiteralConstants.ORDER_NOT_FOUND);
+			} else {
+				if (lJsonObject.has(LiteralConstants.REJECTION_REMARK)
+						&& lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS)
+						&& lDbOrder.getWfStage()
+								.equalsIgnoreCase(WorkflowConstants.WFSTATUS_WAITING_FOR_PARTIAL_CLOSURE)) {
+					String lRejection_remarks = lJsonObject.getString(LiteralConstants.REJECTION_REMARK);
+					if (lJsonObject.has(LiteralConstants.CANCELLATION_RESPONSE) && !lJsonObject.isNull(LiteralConstants.CANCELLATION_RESPONSE)) {
+						String lCancellation_response = lJsonObject.getString(LiteralConstants.CANCELLATION_RESPONSE);
+						if(StringUtils.isNotBlank(lRejection_remarks)) {
+						JSONObject lAdditionalDetails = StringUtils.isEmpty(lDbOrder.getAdditionalDetails())
+								? new JSONObject()
+								: new JSONObject(lDbOrder.getAdditionalDetails());
+						lAdditionalDetails.put("buyer_rejection_remarks", lRejection_remarks);
+						lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
+						}
+						if (lCancellation_response.equalsIgnoreCase(LiteralConstants.REJECTED)) {
+							lDbOrder.setWfAction(WorkflowConstants.WFACTION_FULFILMENT_IN_PROGRESS);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Request successfully Rejected By Buyer");
+						} else if (lCancellation_response.equalsIgnoreCase(LiteralConstants.ACCEPTED)) {
+							lDbOrder.setWfAction(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Request successfully Accepted By Buyer");
+						}
+						updateAndRoute(lDbOrder);
+						lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					} else {
+						lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid paylod");
+					}
+				} else {
+					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+							LiteralConstants.ORDER_CANCELLATION_FAILURE_MSG);
+				}
+			}
+		} catch (Exception e) {
+			LOGGER.fatal("Excpetion in responsePartialCancellationByBuyer : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+		}
+		return lResponse;
+	}
+    //GEMFMT-2720 ends
 	
 	//GEMPRODSUP-831 starts
 		@Override
@@ -9617,11 +10043,13 @@ public class OrderServiceImpl implements IOrderService {
 				StringBuilder lQuery = new StringBuilder();
 				Order lOrder = null;
 				lQuery.append(
-						"select PAYMENT_ID,CONTRACT_NUMBER,REQUEST_DATE,TRANSACTION_DATE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE CONTRACT_NUMBER = ? ");
+						"select PAYMENT_ID,CONTRACT_NUMBER,REQUEST_DATE,TRANSACTION_DATE,TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE CONTRACT_NUMBER = ? and (TRANSACTION_STATUS = ? OR TRANSACTION_STATUS =?) ");
 				List<String> lQueryParam = new ArrayList<>();
 				if (pContractNumber != null) {
 					lOrder = getOrder(pContractNumber);
 					lQueryParam.add(pContractNumber);
+					lQueryParam.add("InProgress");
+					lQueryParam.add("Pending");
 				}
 				Connection lConnection = null;
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -9762,6 +10190,8 @@ public class OrderServiceImpl implements IOrderService {
 											}
 										}
 										lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+										lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Transaction cancelled successfully");
+
 									} else {
 										throw new SystemException("100", "Unable to cancel the order");
 									}
@@ -9895,4 +10325,42 @@ public class OrderServiceImpl implements IOrderService {
 					}
 				}
 				//end changes for double verification for success GEMFMT-2823
+				
+				//Start Changes for GEMFMT-2834
+				public BigDecimal getTcCutoffLimit (Order pOrder) throws Exception
+				{
+					LoggerUtility.printDebugLog(LOGGER, "Entering in getTcCutOffLimit for order : %s " ,pOrder);
+					BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					
+				try {
+					 LocalDate lCompareToDate = null != pOrder.getCreateOn() ? pOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
+					 if (!"Direct".equalsIgnoreCase(pOrder.getBuying_mode())) 
+					 {
+						JSONObject lTenderDetails = new JSONObject(pOrder.getTender_details().toString());
+						if (lTenderDetails.has("tech_open_date") && null != lTenderDetails.get("tech_open_date") 
+								&& StringUtils.isNotBlank(lTenderDetails.getString("tech_open_date"))) {
+							 lCompareToDate = StringUtils.getDateFromString(lTenderDetails.getString("tech_open_date"))
+									.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+							 } 
+					}
+					LocalDate lRevenuePolicyV5CutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("REVENUE_POLICY_V1.5_CUTOFF"))
+							.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+					
+					BigDecimal lOldTcLimit = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"))
+							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					BigDecimal lNewTcLimit = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT_NEW"))
+							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					 lTcLimitForFy = (lCompareToDate.isAfter(lRevenuePolicyV5CutOffDate) || lCompareToDate.equals(lRevenuePolicyV5CutOffDate)) ? lNewTcLimit : lOldTcLimit ;
+					 
+					}
+					catch ( Exception e)
+					{
+						LOGGER.fatal("Exception in fetching cutOffLimit ", e);
+					}
+				LoggerUtility.printDebugLog(LOGGER, "Leaving getTcCutOffLimit with lTcLimitForFy : %s " ,lTcLimitForFy.toString());
+				return lTcLimitForFy;
+					}
+				
+					//End Changes for GEMFMT-2834
 }
+

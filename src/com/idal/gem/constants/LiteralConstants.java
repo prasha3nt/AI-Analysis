@@ -470,6 +470,9 @@ public class LiteralConstants {
 	public static final String INVOICING_PARAM = "invoicing_param";
 	public static final String IS_SPOT_HIRING_ITEM = "is_spot_hiring_item";
 	public static final String FY_TRANSACTION_CUT_CHARGE_LIMIT = "FY_TRANSACTION_CUT_CHARGE_LIMIT";
+	//GEMFMT-2834
+	public static final String FY_TRANSACTION_CUT_CHARGE_LIMIT_NEW = "FY_TRANSACTION_CUT_CHARGE_LIMIT_NEW";
+	
 	public static final String TRANSACTION_CUT_CHARGE_LIMIT = "transactionCutChargeLimit";
 	public static final String COLUMN_NAME = "columnname";
 	public static final String COLUMN_VALUE = "columnvalue";
@@ -823,6 +826,7 @@ public class LiteralConstants {
     public static final String SIGNED_QRCODE = "SignedQRCode";
     public static final String N = "N";
     public static final String Y = "Y";
+    public static final String MSG_ORDER_MODIFIED_SUCCESSFULLY = "Order modified successfully";
     public static final String PAYMENT_STATUS_FAILURE_RETRY_LIMIT = "PAYMENT_STATUS_FAILURE_RETRY_LIMIT";
     public static final String SHIPMENT_NOTIFICATION_INPROGRESS_RETRY_LIMIT = "SHIPMENT_NOTIFICATION_INPROGRESS_RETRY_LIMIT";
     /* END changes for E-Invoice functionality - GEMFMT-2667 */
@@ -841,6 +845,14 @@ public class LiteralConstants {
     //GEMFMT-2834
     public static final String MAX_CAP_TRANSACTION_CHARGE_LIMIT = "MAX_CAP_TRANSACTION_CHARGE_LIMIT";
     public static final String TRANSACTION_CHARGE_AMT_CUTOFF = "TRANSACTION_CHARGE_AMT_CUTOFF";
+    
+    //GEMMISC-834 
+    public static final String SELLER_ACCOUNT_CREATION_DATE = "userCreatedDate";
+    public static final String OLD_FINANCIAL_YEAR_SLAB = "2020-2021";
+    public static final String NEW_FINANCIAL_YEAR_SLAB = "2024-2025";
+    
+    
+    
     
     
 	private LiteralConstants() {

@@ -192,7 +192,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 
 				lOrderService.updateOrderItems(lOrder);
 
-				if (lOrder.getWfAction() == null || !(lOrder.getWfAction().equals("fullfillmentInProgress"))) {
+				if (lOrder.getWfAction() == null || !(lOrder.getWfAction().equals("fullfillmentInProgress") && !lOrder.getWfAction().equalsIgnoreCase(WorkflowConstants.WFACTION_PARTIAL_REQUEST_REJECTED_BY_SELLER))) {
 					lOrder.setWfAction("fullfillmentInProgress");
 					IOrderService lOrderServiceImpl = new OrderServiceImpl();
 					lOrderServiceImpl.updateAndRoute(lOrder);
@@ -265,6 +265,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				for (ShipmentItem lShipmentItem : lpShipmentItems) {
 					JSONObject lJsonItem = new JSONObject();
 					lJsonItem.put("order_item_id", lShipmentItem.getOrder_item_id());
+					lJsonItem.put("hsn_code", lShipmentItem.getHSNCode());
 					lJsonItem.put("quantity", lShipmentItem.getDispatchedQty());
 					String slotId = lShipmentItem.getDeliverySlotId() != null
 							&& StringUtils.isNotBlank(lShipmentItem.getDeliverySlotId())

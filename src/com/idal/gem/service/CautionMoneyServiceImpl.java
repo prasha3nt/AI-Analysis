@@ -10,6 +10,9 @@ package com.idal.gem.service;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -143,12 +146,29 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				JSONObject lDataJSON = new JSONObject();
 				lDataJSON.put("sellerId", lInputJson.getString("seller_org_id"));
 				lDataJSON.put("mobileNo", lInputJson.getString("seller_contact_no"));
-				String lSellerThresholdLimit = ConfigReader.getProperty("CM_THRESHOLD_BASE_LIMIT");
+				//GEMMISC-834 starts
+				String larxSellerId = lInputJson.getString("arx_user_id");
+				JSONObject lArxResponseJSON = ArxUtility.getUserDetailsByArxUserId(larxSellerId);
+				LocalDateTime lAccCreationLocalDate =  LocalDateTime.now();
+				if (JSONUtility.isSuccessResponse(lArxResponseJSON)) {
+					String lSellerAccCreationJson = lArxResponseJSON.optString(LiteralConstants.SELLER_ACCOUNT_CREATION_DATE);
+					long lSellerAccUnixTimestamp = Long.valueOf(lSellerAccCreationJson);
+					Instant instant = Instant.ofEpochMilli(lSellerAccUnixTimestamp);
+					lAccCreationLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDateTime();
+				}
+				SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
+				Date lNewImplementedThresholdDate = simpleDateFormat.parse(ConfigReader.getProperty("CM_NEW_IMPLEMENTED_THRESHOLD_DATE_START"));
+				LocalDateTime lNewImplementedThresholdLocalDateTime = lNewImplementedThresholdDate.toInstant()
+						.atZone(ZoneId.systemDefault()).toLocalDateTime();
+				boolean isAfterYes = lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime);
+				String lSellerThresholdLimit = (lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)) ? ConfigReader.getProperty("CM_NEW_THRESHOLD_BASE_LIMIT") : ConfigReader.getProperty("CM_THRESHOLD_BASE_LIMIT");
+				//GEMMISC-834 ENDS
 				JSONObject lSellerThresholdJson = this
 						.getSellerThresholdLimitByArxId(lInputJson.getString("arx_user_id"));
 				if (JSONUtility.isSuccessResponse(lSellerThresholdJson) && lSellerThresholdJson.has("threshold_limit")
 						&& StringUtils.isNotBlank(lSellerThresholdJson.getString("threshold_limit"))) {
 					lSellerThresholdLimit = lSellerThresholdJson.getString("threshold_limit");
+					logger.debug("createAccount : lSellerThresholdJson after getting ARX : " + lSellerThresholdLimit);
 				}
 				
 				lDataJSON.put("sellerThreshHoldLimit", lSellerThresholdLimit);
@@ -473,6 +493,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			logger.debug("Entering in getSellerThresholdLimitByArxId : pArxUserId : " + pArxUserId);
 		}
 		JSONObject lResponse = new JSONObject();
+		LocalDateTime lAccCreationLocalDate = null;
 		try {
 			if (StringUtils.isNotBlank(pArxUserId)) {
 				JSONObject lArxResponseJSON = ArxUtility.getUserDetailsByArxUserId(pArxUserId);
@@ -480,6 +501,14 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 					JSONArray lJsonEntityDetailsArray = lArxResponseJSON.getJSONObject(LiteralConstants.ARX_DATA)
 							.getJSONArray(LiteralConstants.ENTITYDETAILS);
 					BigDecimal lSellerTurnOver = new BigDecimal(WorkflowConstants.GEM_ZERO);
+					//GEMMISC-834 starts
+					String lSellerAccCreationJson = lArxResponseJSON.optString(LiteralConstants.SELLER_ACCOUNT_CREATION_DATE);
+					long lSellerAccUnixTimestamp = Long.valueOf(lSellerAccCreationJson);
+					logger.debug("getSellerThresholdLimitByArxId : lSellerAccUnixTimestamp : " + lSellerAccUnixTimestamp);
+					Instant instant = Instant.ofEpochMilli(lSellerAccUnixTimestamp);
+					lAccCreationLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDateTime();
+					logger.debug("getSellerThresholdLimitByArxId : lAccCreationLocalDate : " + lAccCreationLocalDate.toString());
+					//GEMMISC-834 ENDS
 					int lAssessmentYear = 0;
 					for (int i = 0; i < lJsonEntityDetailsArray.length(); i++) {
 						JSONObject lEntityJson = lJsonEntityDetailsArray.getJSONObject(i);
@@ -529,8 +558,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 										.getString(LiteralConstants.MSME_VERIFICATION_DETAILS);
 								JSONObject lMsmeVerificationDetailsJson = new JSONObject(
 										lStringMsmeVerificationDetails);
-								if (lMsmeVerificationDetailsJson != null
-										&& lMsmeVerificationDetailsJson.has(LiteralConstants.GENDER)
+								if (lMsmeVerificationDetailsJson.has(LiteralConstants.GENDER)
 										&& StringUtils.isNotBlank(
 												lMsmeVerificationDetailsJson.getString(LiteralConstants.GENDER))
 										&& lMsmeVerificationDetailsJson.getString(LiteralConstants.GENDER)
@@ -539,8 +567,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 									break;
-								} else if (lMsmeVerificationDetailsJson != null
-										&& lMsmeVerificationDetailsJson.has(LiteralConstants.SOCIAL_CATEGORY)
+								} else if (lMsmeVerificationDetailsJson.has(LiteralConstants.SOCIAL_CATEGORY)
 										&& StringUtils.isNotBlank(lMsmeVerificationDetailsJson
 												.getString(LiteralConstants.SOCIAL_CATEGORY))
 										&& (lMsmeVerificationDetailsJson.getString(LiteralConstants.SOCIAL_CATEGORY)
@@ -611,16 +638,28 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Arx user id");
 			}
+			
 			if (JSONUtility.isSuccessResponse(lResponse) && lResponse.has("seller_turnover")) {
 				String lSellerTurnover = lResponse.getString("seller_turnover");
-				String lThresholdQuery = "select threshold_limit from cm_turnover_wise_slab_rule where ? >= min_amount and ? < max_amount and is_active = ?";
-				// and slab_fy = ?";
+				//GEMMISC-834 STARTS
+				SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
+				Date lNewImplementedThresholdDate = simpleDateFormat.parse(ConfigReader.getProperty("CM_NEW_IMPLEMENTED_THRESHOLD_DATE_START"));
+				LocalDateTime lNewImplementedThresholdLocalDateTime = lNewImplementedThresholdDate.toInstant()
+						.atZone(ZoneId.systemDefault()).toLocalDateTime();
+				logger.debug("getSellerThresholdLimitByArxId : lNewImplementedThresholdLocalDateTime : " + lNewImplementedThresholdLocalDateTime.toString());
+				String slab_fy = (lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)) ? LiteralConstants.NEW_FINANCIAL_YEAR_SLAB : LiteralConstants.OLD_FINANCIAL_YEAR_SLAB;
+				logger.debug("getSellerThresholdLimitByArxId : slab_fy : " + slab_fy);
+				String lThresholdQuery = "select threshold_limit from cm_turnover_wise_slab_rule where ? >= min_amount and ? < max_amount and is_active = ? and slab_fy = ?";
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(lSellerTurnover);
 				lQueryParam.add(lSellerTurnover);
 				lQueryParam.add("Y");
+				lQueryParam.add(slab_fy);
+				logger.debug("getSellerThresholdLimitByArxId : lThresholdQuery : " + lThresholdQuery);
+				//GEMMISC-834 ENDS
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lThresholdQuery, lQueryParam);
+				boolean isNotEmptylDataList = StringUtils.isNotEmpty(lDataList);
 				if (StringUtils.isNotEmpty(lDataList)) {
 					lResponse.put(LiteralConstants.THRESHOLD_LIMIT,
 							lDataList.get(0).get(LiteralConstants.THRESHOLD_LIMIT).toString());
@@ -825,8 +864,6 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 					JSONObject lFinalDataJSON = new JSONObject();
 					lFinalDataJSON.put("request", lDataJSON);
 					lResponse.put("meta", lFinalDataJSON);
-					if (logger.isDebugEnabled())
-						logger.debug(" in createPenaltyRefundDetails row" + lResult);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid authToken");
@@ -974,6 +1011,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				if (lInputJson.has("arx_user_id") && StringUtils.isNotBlank(lInputJson.getString("arx_user_id"))) {
 					String lArxUserId = lInputJson.getString("arx_user_id");
 					JSONObject lSellerThresholdJson = this.getSellerThresholdLimitByArxId(lArxUserId);
+					logger.debug("recalculateThreshold : Json after getSellerThresholdLimitByArxId" + lSellerThresholdJson.toString());
 					if (JSONUtility.isSuccessResponse(lSellerThresholdJson)
 							&& lSellerThresholdJson.has("threshold_limit")
 							&& StringUtils.isNotBlank(lSellerThresholdJson.getString("threshold_limit"))) {

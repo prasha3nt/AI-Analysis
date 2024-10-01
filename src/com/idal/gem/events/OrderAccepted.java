@@ -26,6 +26,7 @@ import com.idal.gem.entities.Buyer;
 import com.idal.gem.entities.BuyerRating;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.OrderItem;
+import com.idal.gem.entities.Seller;
 import com.idal.gem.entities.SellerAmcLedgerMaster;
 import com.idal.gem.entities.WFEntity;
 import com.idal.gem.exception.SystemException;
@@ -112,12 +113,16 @@ public class OrderAccepted implements IWorkflowEvent {
 			// BG checks end
 
 			// AMC check start
+			//start GEMFMT-2838 
 			IRevenueService lIRevenueService = new RevenueServiceImpl();
 			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(), lFinancialYear);
-			if (lOrder.getSeller().getIsExemptedFromTransactionCharges().equalsIgnoreCase("No")
+			Seller lSeller = lOrder.getSeller();
+            
+			if ((lOrder.getSeller().getIsExemptedFromTransactionCharges().equalsIgnoreCase("No")
 					&& !lIRevenueService.isExemptedFromTc(lOrder)
 					&& !lOrder.getAmendment().getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_DELIVERY_DATE_EXTENSION)
-					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") && !isSellerPaidAmc) {
+					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") && !isSellerPaidAmc ) ||(  lSeller.getIsCpse().equalsIgnoreCase("1")  && lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") && !isSellerPaidAmc )) {
+				//end GEMFMT-2838
 				SellerAmcLedgerMaster lSellerAmcLedgerMaster = new SellerAmcLedgerMaster();
 				lSellerAmcLedgerMaster.setOrgId(lOrder.getSeller().getOrganizationId());
 				lSellerAmcLedgerMaster.setPanNumber(lOrder.getSeller().getPanNumber());
@@ -139,7 +144,7 @@ public class OrderAccepted implements IWorkflowEvent {
 					String lFinancialYearWithDate = DateUtility.getFinancialYearFromDateWithDate(lOrder.getCreateOn());
 					String lFinancialYearDate[] = lFinancialYearWithDate.split("#");
 					lSelectQueryParam.add(lFinancialYearDate[0] + " 00:00:00");
-					lSelectQueryParam.add(lFinancialYearDate[1] + " 23:59:59");
+					lSelectQueryParam.add(lFinancialYearDate[1] + " 23::59");
 					lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_CONFIRMATION);
 					lSelectQueryParam.add(lOrder.getSeller().getPanNumber());
 					lSelectQueryParam.add("Y");
@@ -175,6 +180,7 @@ public class OrderAccepted implements IWorkflowEvent {
 					throw new SystemException("1222", ex);
 				}
 			}
+			
 			// AMC check end
 
 			JSONObject lJsonInfiRequest = new JSONObject();

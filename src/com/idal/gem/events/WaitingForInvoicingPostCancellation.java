@@ -206,7 +206,12 @@ public class WaitingForInvoicingPostCancellation implements IWorkflowEvent {
 				// Rollback the orders from WFSP/WFEC to WFSC/OA
 				List<String> lSelectQueryParam = new ArrayList<>();
 				lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
-				lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
+				
+				//changes for GEMPRODSUP-8540 freight intensive order autoaccept
+				//lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
+				lSelectQueryParam.add(WfStatusConstants.Blank);
+				//end changes for GEMPRODSUP-8540 freight intensive order autoaccept
+				
 				lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
 				lSelectQueryParam.add("Y");
 				lSelectQueryParam.add(lRemainingInCurrentFy.toString());

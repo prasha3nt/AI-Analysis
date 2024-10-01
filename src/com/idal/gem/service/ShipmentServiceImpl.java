@@ -4526,7 +4526,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				if (lAuthToken.compareTo(lInputAuthToken) == 0) {
 					if (lJsonObject.has("payload")) {
 						JSONObject lContractJson = lJsonObject.getJSONObject("payload");
-						if (JSONUtility.isValueBlank(lContractJson, "contract_number")) {
+						if (!JSONUtility.isValueBlank(lContractJson, "contract_number")) {
 							String lContractNumber = lContractJson.getString("contract_number");
 							try {
 								IOrderService lOrderService = new OrderServiceImpl();
