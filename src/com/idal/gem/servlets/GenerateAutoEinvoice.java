@@ -210,7 +210,7 @@ public class GenerateAutoEinvoice extends HttpServlet {
 									IOrderService lOrderService = new OrderServiceImpl();
 									Order lOrder = lOrderService.getOrder(lContractNumber);
 									
-									if (lOrder.getBuying_mode().equalsIgnoreCase("Tender") && lOrder.getSeller().getRegistered_gstin()!= null && lOrder.getSeller().getRegistered_address()!= null && lOrder.getSeller().getSelected_registered_address()!= null) {
+									if ((lOrder.getBuying_mode().equalsIgnoreCase("Tender") || lOrder.getBuying_mode().equalsIgnoreCase("RA"))  && lOrder.getSeller().getRegistered_gstin()!= null && lOrder.getSeller().getRegistered_address()!= null && lOrder.getSeller().getSelected_registered_address()!= null) {
 										
 										JSONObject tenderaddress = new JSONObject(lFinalAddress);
 										
