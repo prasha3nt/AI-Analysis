@@ -104,7 +104,7 @@ public class GenerateMonthlyEinvoiceEBG extends HttpServlet {
 								queryParams);
 						if (StringUtils.isNotEmpty(lDataList)) {
 							HashMap<String, Object> lData = lDataList.get(0);
-							String lContractNumber = lDataMap.get("contract_number").toString();
+							String lContractNumber = lData.get("contract_number").toString();
 							IOrderService lOrderService = new OrderServiceImpl();
 							Order lOrder = lOrderService.getOrder(lContractNumber);
 							String lArxSellerId = lOrder.getSeller().getArx_seller_id();
