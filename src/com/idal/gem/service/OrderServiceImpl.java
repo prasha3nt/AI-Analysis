@@ -2402,6 +2402,38 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					if (lOrder.getOffering_type().equals(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)
 							&& StringUtils.isNotBlank(lResultSet.getString("technical_params"))) {
+						
+
+						// GEMFMT-2845 STARTS
+
+								if (lResultSet.getTimestamp("order_end_date") != null)
+
+								{
+								  boolean flag = false;
+
+								  LocalDate contractEndDate = lResultSet.getTimestamp("order_end_date")
+								                                  .toInstant()
+								                                  .atZone(ZoneId.systemDefault())
+								                                  .toLocalDate();
+
+								  String temp = ConfigReader.getProperty("serviceInvoiceExtraDays");
+
+								  long serviceInvoiceExtraDays = Long.parseLong(temp);
+
+								  LocalDate lastDateToGenerateServiceInvoice =
+								      contractEndDate.plusDays(serviceInvoiceExtraDays);
+
+								  if (lCurrentDate.compareTo(lastDateToGenerateServiceInvoice) >= 0)
+
+								  {
+								    flag = true;
+								  }
+
+								  lOrder.setHas180DaysPassed(flag);
+								}
+
+						// GEMFMT-2845 ENDS
+						
 						JSONObject lTpJson = new JSONObject(lResultSet.getString("technical_params"));
 						if (lTpJson != null && lTpJson.has("result")) {
 							JSONObject lResult = lTpJson.getJSONObject("result");

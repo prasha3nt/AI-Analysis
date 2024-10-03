@@ -135,7 +135,10 @@ public class Order extends WFEntity {
 
 		// end changes GeMPRODSUP-831 GST capture
 
-	
+		// GEMFMT-2845
+			private boolean has180DaysPassed;
+			
+			
 	public int getDdoId() {
 		return ddoId;
 	}
@@ -854,6 +857,21 @@ public class Order extends WFEntity {
 	public void setTransactionChargesPaid(boolean isTransactionChargesPaid) {
 		this.isTransactionChargesPaid = isTransactionChargesPaid;
 	}
+	
+	
+	// GEMFMT-2845
+
+			public boolean getHas180DaysPassed() {
+			  return has180DaysPassed;
+			}
+
+			public void setHas180DaysPassed(boolean has180DaysPassed) {
+			  this.has180DaysPassed = has180DaysPassed;
+			}
+			
+		// GEMFMT-2845
+	
+	
 	
 	//GEMPRODSUP-11897 ends
 	
