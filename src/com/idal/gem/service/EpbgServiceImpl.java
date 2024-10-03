@@ -46,6 +46,7 @@ import com.idal.gem.entities.LedgerRollup;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.SellerAmcDetails;
 import com.idal.gem.entities.SellerEpbgMaster;
+import com.idal.gem.events.GenerateEpbgPaymentReceipt;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IEpbgService;
 import com.idal.gem.interfaces.IOrderService;
@@ -53,6 +54,7 @@ import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.interfaces.IWorkflowEvent;
+import com.idal.gem.servlets.GenerateEinvoiceHelper;
 import com.idal.gem.tools.AESUtility;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
@@ -62,6 +64,7 @@ import com.idal.gem.tools.JSONUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
 import com.idal.gem.tools.MessageConstants;
+import com.idal.gem.tools.QRCodeUtility;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.StringUtils;
@@ -911,7 +914,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			StringBuilder lChallanQuery = new StringBuilder();
 			lChallanQuery.append("select organization_id, challan_number, challan_status, ");
-			lChallanQuery.append("challan_amount_without_tax, challan_amount, wfStage, wfStatus ");
+			lChallanQuery.append("challan_amount_without_tax, challan_amount, wfStage, wfStatus, is_einvoice_generated ");
 			lChallanQuery.append("from ot_challan_master where organization_id = ?");
 			List<String> lChallanQueryParam = new ArrayList<>();
 			lChallanQueryParam.add(pOrganizationId);
@@ -930,11 +933,19 @@ public class EpbgServiceImpl implements IEpbgService {
 					challanMaster.setChallanAmount(new BigDecimal(resultRow.get("challan_amount").toString()));
 					challanMaster.setWfStage(resultRow.get("wfStage").toString());
 					challanMaster.setWfStatus(resultRow.get("wfStatus").toString());
-
+					
+					// GEMFMT-2842 start
+					if(resultRow.get("is_einvoice_generated")==null)
+						challanMaster.setIsEinvoiceGenerated("N");
+					else
+					challanMaster.setIsEinvoiceGenerated(resultRow.get("is_einvoice_generated").toString());
 					lChallanDetailJsonArray
 							.put(new JSONObject(StringUtils.convertEntityToJson(challanMaster, ChallanMaster.class)));
 				}
 			}
+			
+			// GEMFMT-2842 end
+			
 			lDataJson.put("challan_details", lChallanDetailJsonArray);
 			lResponse.put("data", lDataJson);
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -2053,7 +2064,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			lChallanQuery.append("otcm.payment_id, otcm.challan_amount, otcm.challan_amount_without_tax, otcm.wfStage, otcm.wfStatus, otcm.wfAction, ");
 			lChallanQuery.append("otcm.stageCaption, otcm.statusCaption, otcm.project, otcm.comments, otcm.createOn, ");
 			lChallanQuery.append(
-					"otcm.lastUpdatedOn, otcm.makerId, otcm.checkerId, otcm.is_amc_applicable, otlm.ledger_id, otlm.contract_number, otlm.contract_amount, otstlm.tds_amount ");
+					"otcm.lastUpdatedOn, otcm.makerId, otcm.checkerId, otcm.is_amc_applicable,otcm.is_einvoice_generated, otlm.ledger_id, otlm.contract_number, otlm.contract_amount, otstlm.tds_amount ");
 			lChallanQuery.append("from ot_challan_master otcm ");
 			lChallanQuery.append("inner join ot_ledger_master otlm ");
 			lChallanQuery.append("on otcm.challan_number = otlm.challan_number ");
@@ -2117,6 +2128,12 @@ public class EpbgServiceImpl implements IEpbgService {
 							lChallanMaster.setCheckerId(lDataMap.get("checkerId").toString());
 						if (lDataMap.get("is_amc_applicable") != null)
 							lChallanMaster.setIsAmcApplicable(lDataMap.get("is_amc_applicable").toString());
+						//GEMFMT-2842 start
+						if (lDataMap.get("is_einvoice_generated") != null)
+							lChallanMaster.setIsEinvoiceGenerated(lDataMap.get("is_einvoice_generated").toString());
+						else
+							lChallanMaster.setIsEinvoiceGenerated("N");
+						//GEMFMT-2842 end
 					} else {
 						lChallanMaster = lMapChallanMaster.get(lChallanNumber);
 					}
@@ -2269,7 +2286,9 @@ public class EpbgServiceImpl implements IEpbgService {
 					lChallanMaster.setPaymentId(lPaymentId);
 					lChallanMaster.setTransactionCharge(lBigDecimalTransactionCharge);
 					this.updateChallanPaymentStatusByChallan(lChallanMaster);
-
+					//GEMFMT-2842 start
+					this.updateChallanPaymentStatusInTransactionEinvoice(lChallanMaster);
+					//GEMFMT-2842 end
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put("data", lRequestData);
 					lResponse.put("payment_gateway_url", lPaymentGatewayURL);
@@ -2565,13 +2584,31 @@ public class EpbgServiceImpl implements IEpbgService {
 							"Error while processing payment. Kindly try again.");
 				}
 
+				//GEMFMT-2842 start
+				ChallanMaster lChallanMaster = this.fetchChallanFromDB(lChallanNumber);
+				
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
 					IOrderService lOrderService = new OrderServiceImpl();
 					int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 					Calendar now = Calendar.getInstance();
 					int year = now.get(Calendar.YEAR);
 					String yearInString = String.valueOf(year);
-					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+					
+					if (lChallanMaster.getIsEinvoiceGenerated().equalsIgnoreCase("Y")) {
+						final String lSelectOrderQuery = QueryHelper
+								.getQueryByName("select_address_transaction_einvoice_epbg");
+						final List<String> lInputParam = new ArrayList<>();
+						lInputParam.add(lChallanNumber);
+						final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+						final List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject
+								.fetchValues(lSelectOrderQuery, lInputParam);
+
+						if (lSelectQueryResult != null) {
+							lGemReceiptNumber = lSelectQueryResult.get(0).get("invoice_number").toString();
+						}
+					} else
+						lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;		
+					//GEMFMT-2842 end
 				}
 
 				String lUpdatePaymentQuery = "update ot_payment_transaction set bank_transaction_id = ?, payment_gateway_name = ?, transaction_date = ?, response_data = ?, TRANSACTION_STATUS = ?, invoice_number = ? where payment_id = ?";
@@ -2589,13 +2626,17 @@ public class EpbgServiceImpl implements IEpbgService {
 					throw new SystemException("1000", "Unable to update payment transaction");
 
 				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-					ChallanMaster lChallanMaster = this.fetchChallanFromDB(lChallanNumber);
 					lChallanMaster.setWfAction("paymentSuccessful");
 					lChallanMaster.setPaymentId(lBillNumber);
 					lChallanMaster.setTransactionCharge(new BigDecimal(lAmountPaid));
 					lChallanMaster.setChallanStatus(WorkflowConstants.GEM_CHALLAN_STATUS_CHALLAN_PAID);
 					this.updateChallanPaymentStatusByChallan(lChallanMaster);
-					this.insertChallanEinvoiceData(lChallanMaster);
+					
+					// this.insertChallanEinvoiceData(lChallanMaster);
+					if (lChallanMaster.getIsEinvoiceGenerated().equalsIgnoreCase("Y")) {
+						GenerateEpbgPaymentReceipt generatePaymentReceipt = new GenerateEpbgPaymentReceipt();
+						generatePaymentReceipt.execute(lChallanMaster);
+					}
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "PENDING");
@@ -2603,7 +2644,6 @@ public class EpbgServiceImpl implements IEpbgService {
 						|| lPaymentStatus.equalsIgnoreCase("Cancelled") || lPaymentStatus.equalsIgnoreCase("Invalid")
 						|| lPaymentStatus.equalsIgnoreCase("Unsuccessful")
 						|| lPaymentStatus.equalsIgnoreCase("Fraud")) {
-					ChallanMaster lChallanMaster = this.fetchChallanFromDB(lChallanNumber);
 					lChallanMaster.setWfAction("paymentFailed");
 					this.updateChallanPaymentStatusByChallan(lChallanMaster);
 					if (lPayloadData.has("payment_remarks"))
@@ -2711,7 +2751,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			lUpdateChallanQuery.append("organization_id=?, challan_status=?, epbg_challan_document_path=?, gem_challan_number = ?, ");
 			lUpdateChallanQuery.append("generated_date=?, payment_due_date=?, payment_id=?, transaction_charges=?, ");
 			lUpdateChallanQuery.append("challan_amount=?, challan_amount_without_tax=?, wfStage=?, wfStatus = ?, wfAction=?, ");
-			lUpdateChallanQuery.append("stageCaption=?, statusCaption=?, project=?, comments=?, is_amc_applicable=?, pan_number=? ");
+			lUpdateChallanQuery.append("stageCaption=?, statusCaption=?, project=?, comments=?, is_amc_applicable=?, pan_number=? ,is_einvoice_generated=? ");
 			lUpdateChallanQuery.append("where challan_number=?");
 			List lUpdatePram = new ArrayList();
 			lUpdatePram.add(pChallanMaster.getOrganizationId());
@@ -2733,8 +2773,11 @@ public class EpbgServiceImpl implements IEpbgService {
 			lUpdatePram.add(pChallanMaster.getComments());
 			lUpdatePram.add(pChallanMaster.getIsAmcApplicable());
 			lUpdatePram.add(pChallanMaster.getPanNumber());
+			//GEMFMT-2842 start
+			lUpdatePram.add(pChallanMaster.getIsEinvoiceGenerated());
+			//GEMFMT-2842 end
 			lUpdatePram.add(pChallanMaster.getChallanNumber());
-
+			LoggerUtility.printDebugLog(LOGGER, "lUpdatePram : lUpdatePram : %s", lUpdatePram);
 			int lQueryStatus = lmDataAccessObject.executeUpdate(lUpdateChallanQuery.toString(), lUpdatePram);
 			if (lQueryStatus == 0) {
 				throw new SystemException("1206", "");
@@ -3532,4 +3575,578 @@ public class EpbgServiceImpl implements IEpbgService {
 		return lResponse;
 	}
 	// Nesl  changes ends
+	
+	//GEMFMT-2842 starts
+	@Override
+	public JSONObject generateEpbgEInvoice(String pRequest) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in generateEpbgEInvoice :: generateEpbgEInvoice :: %s", pRequest);
+		JSONObject lResponse = new JSONObject();
+		try {
+		JSONObject lRequest = new JSONObject(pRequest);
+		JSONObject lSellerAddress = new JSONObject(lRequest.getString("completeAddress"));
+		String lState = lSellerAddress.optString("state", "-");
+		String lTanNumber = lRequest.getString("tansNumber");
+		String lChallanNumber = lRequest.getString("challanNumber");
+		boolean lIsTdsApplicable = StringUtils.isNotBlank(lTanNumber);
+		Date lCreationDate = new Date();
+		Date dateRequest = new Date();
+		Long lCurrentTimeInMillSeconds = dateRequest.getTime();
+		String lPaymentId = lCurrentTimeInMillSeconds.toString();
+		String lGemReceiptNumber = null;
+		
+		
+			IEpbgService lEpbgService = new EpbgServiceImpl();
+			ChallanMaster lChallanmaster = lEpbgService.getChallan(lChallanNumber);
+			IOrderService lOrderService = new OrderServiceImpl();
+			
+			JSONObject lTransactionChargeDetails = lEpbgService.getTaxPercentageByChallan(lChallanNumber, lState);
+			String interfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
+			String gemGstin = ConfigReader.getProperty("MH_GSTIN");
+			String invoiveTransactionDetails = ConfigReader.getProperty("invoice_transaction_details");
+			JSONObject lSellerDetails = new JSONObject(ConfigReader.getProperty("invoice_seller_details"));
+			
+			JSONObject lBuyerDetails = new JSONObject();
+			String buyetGstin = lSellerAddress.optString("gstin", "-").toUpperCase();
+			boolean lIsBuyerGstinMissing = false;
+			lBuyerDetails.put("Gstin", buyetGstin);
+			lBuyerDetails.put("LglNm", lSellerAddress.optString("name", "-"));
+			lBuyerDetails.put("TrdNm", lSellerAddress.optString("name", "-"));
+			if (!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin)) {
+				lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
+				lTransactionChargeDetails.put("stateCode", buyetGstin.substring(0, 2));
+			} else {
+				lIsBuyerGstinMissing = true;
+				lBuyerDetails.put("Pos", buyetGstin);
+				lTransactionChargeDetails.put("stateCode", buyetGstin);
+			}
+			
+			GenerateEinvoiceHelper.buyerAddressMapper(lSellerAddress, lBuyerDetails);
+			
+			String pinCode = lSellerAddress.optString("pinCode", " ");
+			if (StringUtils.isNotBlank(pinCode)) {
+				lBuyerDetails.put("Pin", Integer.valueOf(pinCode));
+			} else {
+				lBuyerDetails.put("Pin", pinCode);
+			}
+			
+			lBuyerDetails.put("Loc", lSellerAddress.optString("townCityDistrict", " "));
+			if (!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin))
+				lBuyerDetails.put("Stcd", buyetGstin.substring(0, 2));
+			else
+				lBuyerDetails.put("Stcd", buyetGstin);
+			lBuyerDetails.put("Ph", lSellerAddress.optString("mobileNo", "-"));
+			lBuyerDetails.put("Em", lSellerAddress.optString("emailId", "-"));
+
+			JSONObject lMhInvoiceObject = new JSONObject();
+			lMhInvoiceObject.put("InterfaceName", interfaceName);
+			lMhInvoiceObject.put("gstin", gemGstin);
+			
+			JSONObject lTransactionDetailsJson = new JSONObject(invoiveTransactionDetails);
+			JSONObject lGstinInfo = new JSONObject();
+			lGstinInfo.put("Version", "1.1");
+			lGstinInfo.put("TranDtls", lTransactionDetailsJson);
+			lGstinInfo.put("SellerDtls", lSellerDetails);
+			lGstinInfo.put("BuyerDtls", lBuyerDetails);
+			
+			BigDecimal lCGST = null;
+			BigDecimal lSGST = null;
+			BigDecimal lIGST = null;
+			BigDecimal lTransactionCharge = null;
+			BigDecimal lTotalTransactionCharge = null;
+			BigDecimal lEinvoiceTotalTransactionCharge = new BigDecimal("0.00");
+
+			ArrayList<JSONObject> eInvoiceItemArray = new ArrayList<>();
+					lTransactionCharge = new BigDecimal(
+							lTransactionChargeDetails.get("TRANSACTION_CHARGE").toString())
+							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lCGST = new BigDecimal(lTransactionChargeDetails.get("TRANSACTION_CGST").toString())
+							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lSGST = new BigDecimal(lTransactionChargeDetails.get("TRANSACTION_SGST").toString())
+							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lIGST = new BigDecimal(lTransactionChargeDetails.get("TRANSACTION_IGST").toString())
+							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						lTotalTransactionCharge = new BigDecimal(
+								lTransactionChargeDetails.get("TOTAL_TRANSACTION_CHARGE").toString())
+								.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					BigDecimal totalCharges = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST);
+					lEinvoiceTotalTransactionCharge = lTotalTransactionCharge;
+					JSONObject eInvoiceItemJson = new JSONObject();
+					eInvoiceItemJson.put("SlNo", "1");
+					eInvoiceItemJson.put("PrdDesc",
+							"Transaction charges for Challan No " + lChallanNumber);
+					eInvoiceItemJson.put("IsServc", "Y");
+					eInvoiceItemJson.put("HsnCd", "998599");
+					eInvoiceItemJson.put("UnitPrice", lTransactionCharge);
+					eInvoiceItemJson.put("TotAmt", lTransactionCharge);
+					eInvoiceItemJson.put("AssAmt", lTransactionCharge);
+					eInvoiceItemJson.put("GstRt", 18);
+					eInvoiceItemJson.put("IgstAmt", lIGST);
+					eInvoiceItemJson.put("CgstAmt", lCGST);
+					eInvoiceItemJson.put("SgstAmt", lSGST);
+					eInvoiceItemJson.put("TotItemVal", totalCharges);
+					eInvoiceItemArray.add(eInvoiceItemJson);
+				
+					JSONObject lValueDetails = new JSONObject();
+					lValueDetails.put("AssVal", lTransactionCharge);
+					lValueDetails.put("CgstVal",  lCGST);
+					lValueDetails.put("SgstVal", lSGST);
+					lValueDetails.put("IgstVal",lIGST);
+					lValueDetails.put("TotInvVal", totalCharges);
+				
+				
+				int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
+				Calendar now = Calendar.getInstance();
+				int year = now.get(Calendar.YEAR);
+				String yearInString = String.valueOf(year);
+				lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+				JSONObject lDocDetails = new JSONObject();
+				lDocDetails.put("Typ", "INV");
+				
+				SimpleDateFormat lParser = new SimpleDateFormat("EEE MMM d HH:mm:ss zzz yyyy");
+				Date lDateCreationDate = lParser.parse(lCreationDate.toString());
+				SimpleDateFormat lFormatter = new SimpleDateFormat("dd/MM/yyyy");
+				String lCreationFormattedDate = lFormatter.format(lDateCreationDate);
+				lDocDetails.put("No", lGemReceiptNumber);
+				lDocDetails.put("Dt", lCreationFormattedDate);
+
+				lGstinInfo.put("ItemList", eInvoiceItemArray);
+				lGstinInfo.put("ValDtls", lValueDetails);
+				lGstinInfo.put("DocDtls", lDocDetails);
+				lMhInvoiceObject.put("gstn_info", lGstinInfo);
+				
+			String lAckNo = null;
+			String lAckDate = null;
+			String lIrnNo = null;
+			String lStatus = LiteralConstants.FAILURE;
+			String lEinvoiceStatus = null;
+			String lSignedQRCode = null;
+			JSONObject responseJson = new JSONObject();
+			
+			String responseCode = WorkflowConstants.SUCCESS;
+			String responseMessage = null;
+			if (!lIsBuyerGstinMissing) {
+				IUtlityWS iUtlityWS = new UtilityWsImpl();
+				Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
+						responseCode, responseMessage);
+				if (null != responseMap) {
+					responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
+							? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
+							: responseJson;
+				}
+
+				if (responseJson != null && responseJson.has("Irn")) {
+					lIrnNo = responseJson.getString("Irn");
+					lAckNo = responseJson.getString("AckNo");
+					lAckDate = responseJson.getString("AckDt");
+					lEinvoiceStatus = responseJson.getString("Status");
+					lSignedQRCode = responseJson.getString("SignedQRCode");
+					lStatus = LiteralConstants.SUCCESS;
+				}
+			}
+			lTransactionChargeDetails.put("tanNumber", lTanNumber);
+			lTransactionChargeDetails.put("state", lState);
+			boolean lResult = this.generateEpbgEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lSellerAddress, lCreationDate, lGemReceiptNumber, lChallanmaster, responseJson, lPaymentId);
+			
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			
+			if (lResult) {
+				this.insertNewTransactionEinvoiceData(lPaymentId, lChallanNumber, lmDataAccessObject, lCreationDate,
+						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
+						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus,lEinvoiceStatus,
+						lSignedQRCode,lGemReceiptNumber);
+				lChallanmaster.setIsEinvoiceGenerated("Y");
+				this.updateChallan(lChallanmaster);
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "E-invoice generated successfully");
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error ocured while creating EpbgEinvoice");
+			}
+			
+
+		} catch (Exception ex) {
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+		}
+		LoggerUtility.printDebugLog(LOGGER, "leaving generateEInvoice :: lResponse :: %s", lResponse);
+		return lResponse;
+	}
+	
+	public JSONObject insertNewTransactionEinvoiceData(final String pPaymentId, final String lChallanNumber,
+			final LMDataAccessObject pLMDataAccessObject,final Date pCreationDate, final String pSellerDetails, final String pBuyerDetails,
+			final String pTransactionChargeDetails, final String pEinvoiceRequest, final String pEinvoiceResponse,
+			final String pAckNo, final String pAckDate, final String pIrnNo, final String pStatus,final String pEInvoiceStatus,
+			final String pSignedQR,final String pGemReceiptNumber) throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in insertNewTransactionEinvoiceData : pOrder : %s",
+				lChallanNumber);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("insert_einvoice_new");
+			final List<Object> lQueryParams = new ArrayList<>();
+			lQueryParams.add(pPaymentId);
+			lQueryParams.add(" ");
+			lQueryParams.add(lChallanNumber);
+			lQueryParams.add(pCreationDate);
+			lQueryParams.add(pSellerDetails);
+			lQueryParams.add(pBuyerDetails);
+			lQueryParams.add(pTransactionChargeDetails);
+			lQueryParams.add(pEinvoiceRequest);
+			lQueryParams.add(pEinvoiceResponse);
+			lQueryParams.add(pAckNo);
+			lQueryParams.add(pAckDate);
+			lQueryParams.add(pIrnNo);
+			lQueryParams.add(pEInvoiceStatus);
+			lQueryParams.add(pStatus);
+			lQueryParams.add(pSignedQR);
+			lQueryParams.add(" ");
+			lQueryParams.add(pGemReceiptNumber);
+			final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
+			if (lResult == 0) {
+				throw new SystemException("Unable to insert Transaction E-invoice details : " + lChallanNumber);
+			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+		} catch (SystemException | SQLException e) {
+			LOGGER.fatal("Exception in insertTransactionEinvoiceData : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			throw new SystemException("Exception while insertTransactionEinvoiceData : ", e);
+		}
+		LoggerUtility.printDebugLog(LOGGER,
+				"Leaving insertNewTransactionEinvoiceData : insertNewTransactionEinvoiceData : %s", lChallanNumber);
+		return lResponse;
+	}
+	
+	public boolean generateEpbgEInvoicePDF(JSONObject pTransactionChargesDetails, JSONObject pSellerDetails,
+			JSONObject pSellerAddress, Date pCreationDate, String pGemReceiptNumber, ChallanMaster pChallanmaster,
+			JSONObject pMhResonse, String pPaymentId) throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in generateEInvoice :: generateEInvoice :: %s",
+				pChallanmaster.getChallanNumber());
+		boolean lResult = false;
+		try {
+			IEpbgService lEpbgService = new EpbgServiceImpl();
+			
+			String lGemReceiptNumber = pGemReceiptNumber;
+			String lChallanNumber = String.valueOf(pChallanmaster.getChallanNumber()); 
+			String lIrnNumber = "";
+			String lAckNumber = "";
+			String lAckDate = "";
+			String lQrCode = "";
+			String lIsEinvoiceApplicable = "false";
+
+			JSONObject invoiceTemplateJson = new JSONObject();
+			if (pMhResonse != null ) {
+				if (StringUtils.isNotBlank(pMhResonse.optString("Irn"))) {
+					lIrnNumber = pMhResonse.optString("Irn");
+					lIsEinvoiceApplicable = "true";
+				}
+				if (StringUtils.isNotBlank(pMhResonse.optString("AckNo"))) {
+					lAckNumber = pMhResonse.optString("AckNo");
+				}
+				if (StringUtils.isNotBlank(pMhResonse.optString("AckDt"))) {
+					Date lAckDatePattern=StringUtils.getDateFromString(pMhResonse.optString("AckDt"),"yyyy-MM-dd HH:mm:ss");
+					SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
+					lAckDate = lFormatter.format(lAckDatePattern);
+				}
+			if (StringUtils.isNotBlank(pMhResonse.optString("SignedQRCode"))) {
+				lQrCode = pMhResonse.optString("SignedQRCode");
+				String lQRCodeFilePathString = null;
+				StringBuilder lQRCodeText = new StringBuilder();
+				lQRCodeText.append(lQrCode);
+				String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_QR_CODE_STORAGE_PATH);
+				String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
+				int lYear = Calendar.getInstance().get(Calendar.YEAR);
+				String lQRCodeFileStoragePath = basePath + lYear + lPdfstorepath;
+				String lQRCodeFileName = pPaymentId;
+				String lQRCodeFileType = LiteralConstants.FILE_TYPE_PNG;
+				StringBuilder lQRCodeFilePath = new StringBuilder();
+				lQRCodeFilePath.append(lQRCodeFileStoragePath);
+				lQRCodeFilePath.append(lYear);
+				lQRCodeFilePath.append(File.separator);
+				lQRCodeFilePath.append(LiteralConstants.EINVOICE);
+				lQRCodeFilePath.append(File.separator);
+				lQRCodeFilePath.append(lQRCodeFileName);
+				lQRCodeFilePath.append(File.separator);
+				File lQRCodeDirPath = new File(lQRCodeFilePath.toString());
+				if (!lQRCodeDirPath.exists())
+					lQRCodeDirPath.mkdirs();
+				lQRCodeFilePath.append(lQRCodeFileName);
+				lQRCodeFilePath.append(".");
+				lQRCodeFilePath.append(lQRCodeFileType);
+				lQRCodeFilePathString = "file:" + File.separator + File.separator + lQRCodeFilePath.toString();
+				File lQRCodeFile = new File(lQRCodeFilePath.toString());
+				QRCodeUtility.createQRImage(lQRCodeFile, lQRCodeText.toString(), 250, lQRCodeFileType);
+				// QRCode end
+				// add QRCode in invoiceTemplate JSON
+				invoiceTemplateJson.put(LiteralConstants.QR_CODE_PATH,
+						lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
+			}
+		}
+			Calendar calendar = new GregorianCalendar();
+			SimpleDateFormat lCreationDateFormat = new SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy");
+			calendar.setTime(lCreationDateFormat.parse(pCreationDate.toString()));
+			String year = String.valueOf(calendar.get(Calendar.YEAR));
+			String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
+			String day = String.valueOf(calendar.get(Calendar.DATE));
+			String lInvoiceTemplatePath = ConfigReader.getProperty(LiteralConstants.EINVOICE_TEMPLATE_PATH);
+			String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_EINVOICE_STORAGE_PATH);//D:/PDF_FILE/fulfilmentapi/invoice/
+			String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);//D:/PDF_FILE/
+			String lInvoiceStoragePath = basePath+year+lPdfstorepath;				
+				lInvoiceStoragePath = lInvoiceStoragePath + year + File.separator + month + File.separator + day
+						+ File.separator; 
+			BigDecimal lHundread = new BigDecimal(100);
+			BigDecimal lPercentageCharge = null;
+			BigDecimal lPercentageCGST = null;
+			BigDecimal lPercentageSGST= null;
+			BigDecimal lPercentageIGST = null;
+			BigDecimal lPercentageCESS = null;
+			BigDecimal lCGST = null;
+			BigDecimal lSGST = null;
+			BigDecimal lIGST = null;
+			BigDecimal lCESS = null;
+			BigDecimal lTransactionCharge = null;
+			BigDecimal lTotalTransactionCharge = null;
+			
+			BigDecimal lGrandTotal = new BigDecimal("0.00");
+			BigDecimal lNetTransactionCharge = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			lPercentageCharge = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
+				lPercentageCGST = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_CSGT").toString()).multiply(lHundread).setScale(2);
+				lPercentageSGST= new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2);
+				lPercentageIGST = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_IGST").toString()).multiply(lHundread).setScale(2);
+				lPercentageCESS = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_CESS").toString()).multiply(lHundread).setScale(2);
+				lTransactionCharge = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				lCGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				lSGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				lIGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				lCESS = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lTotalTC = new BigDecimal(pTransactionChargesDetails.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				lTotalTransactionCharge = lNetTransactionCharge;
+			    BigDecimal lTdsAmount=new BigDecimal(pTransactionChargesDetails.optString("TDS_AMOUNT"));
+							
+					lGrandTotal = lTotalTransactionCharge.add(lCGST).add(lSGST).add(lIGST);
+			
+			JSONObject billingAddress = new JSONObject();
+			if (pSellerAddress != null && pSellerAddress.toString().equalsIgnoreCase("-1")) {
+				billingAddress.put("address", pSellerAddress.optString("typeOfAddress", "-"));
+				billingAddress.put("city", pSellerAddress.optString("townCityDistrict", "-"));
+				billingAddress.put("zip", pSellerAddress.optString("pinCode", "-"));
+				billingAddress.put("state", pSellerAddress.optString("state", "-"));
+				billingAddress.put("country", pSellerAddress.optString("country", "-"));
+				billingAddress.put("mobile", pSellerAddress.optString("mobileNo", "-"));
+				billingAddress.put("email", pSellerAddress.optString("emailId", "-"));
+				billingAddress.put("gstin", pSellerAddress.optString("gstin", "-"));
+				billingAddress.put("name", pSellerAddress.optString("name", "-"));
+			} else {
+				JSONObject lJsonSellerAddress = pSellerAddress;
+				StringBuilder address = new StringBuilder();
+				String flatDoorBlock = lJsonSellerAddress.optString("flatDoorBlock", WorkflowConstants.EMPTY_STRING);
+				if(org.apache.commons.lang.StringUtils.isNotBlank(flatDoorBlock)) {
+					address.append(flatDoorBlock).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+				}
+				String building = lJsonSellerAddress.optString("building", WorkflowConstants.EMPTY_STRING);
+				if(org.apache.commons.lang.StringUtils.isNotBlank(building)) {
+					address.append(building).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+				}
+				String roadStreetPost = lJsonSellerAddress.optString("roadStreetPost", WorkflowConstants.EMPTY_STRING);
+				if(org.apache.commons.lang.StringUtils.isNotBlank(roadStreetPost)) {
+					address.append(roadStreetPost).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+				}
+				String areaLocality = lJsonSellerAddress.optString("areaLocality", WorkflowConstants.EMPTY_STRING);
+				if(org.apache.commons.lang.StringUtils.isNotBlank(areaLocality)) {
+					address.append(areaLocality).append(WorkflowConstants.COMMA).append(WorkflowConstants.SPACE);
+				}
+				billingAddress.put("address", address);
+				billingAddress.put("city", lJsonSellerAddress.optString("townCityDistrict", " "));
+				billingAddress.put("zip", lJsonSellerAddress.optString("pinCode", " "));
+				billingAddress.put("state", lJsonSellerAddress.optString("state", " "));
+				billingAddress.put("country", lJsonSellerAddress.optString("country", " "));
+				billingAddress.put("mobile", lJsonSellerAddress.optString("mobileNo", " "));
+				billingAddress.put("email", lJsonSellerAddress.optString("emailId", " "));
+				billingAddress.put("gstin", lJsonSellerAddress.optString("gstin", "-"));
+				billingAddress.put("name", pSellerAddress.optString("name", "-"));
+			}
+			
+			SimpleDateFormat lParser = new SimpleDateFormat("EEE MMM d HH:mm:ss zzz yyyy");
+			Date lInvoiceDate = lParser.parse(pCreationDate.toString());
+			SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
+			String lInvoiceFormattedDate = lFormatter.format(lInvoiceDate);
+			String lDecodingPanNumber = EncryptionUtility.doBase64Decode(AESUtility.doDecrypt(pChallanmaster.getPanNumber()
+					,ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY)));
+			
+			invoiceTemplateJson.put("gemImageLogoPath", ConfigReader.getProperty("GemLogoPath"));
+			invoiceTemplateJson.put("akamLogoPath", ConfigReader.getProperty("AkamLogoPath"));
+			invoiceTemplateJson.put("invoiceNumber", lGemReceiptNumber);
+			invoiceTemplateJson.put("contractNumber", "");
+			invoiceTemplateJson.put("challanNumber", lChallanNumber);
+			invoiceTemplateJson.put("oemSubscriptionDetailsId", "");
+			invoiceTemplateJson.put("orderTotalValue", pChallanmaster.getChallanAmount().toString());
+			invoiceTemplateJson.put("invoiceDate", lInvoiceFormattedDate);
+			invoiceTemplateJson.put(WorkflowConstants.BILLING_ADDRESS, billingAddress);
+			invoiceTemplateJson.put("amountWithoutTax", lTransactionCharge);
+			invoiceTemplateJson.put("percentageCharge", lPercentageCharge);
+			invoiceTemplateJson.put("percentageCGST", lPercentageCGST);
+			invoiceTemplateJson.put("percentageIGST", lPercentageIGST);
+			invoiceTemplateJson.put("percentageSGST", lPercentageSGST);
+			invoiceTemplateJson.put("percentageCESS", lPercentageCESS);
+			invoiceTemplateJson.put("CGST", lCGST);
+			invoiceTemplateJson.put("IGST", lIGST);
+			invoiceTemplateJson.put("SGST", lSGST);
+			invoiceTemplateJson.put("CESS", lCESS);
+			invoiceTemplateJson.put("totalTc", lGrandTotal);
+			invoiceTemplateJson.put(LiteralConstants.TOTAL_AMOUNT, lTotalTC);
+			invoiceTemplateJson.put("isNewPaymentStructure", "false");
+			invoiceTemplateJson.put("isTcApplicable", "true");
+			invoiceTemplateJson.put("isAmcApplicable", "false");
+			invoiceTemplateJson.put("isTdsApplicable",
+					lTdsAmount.equals(new BigDecimal(WorkflowConstants.GEM_ZERO)) ? "false" : "true");
+			invoiceTemplateJson.put("tdsAmount", lTdsAmount);
+			invoiceTemplateJson.put("amc_fy", DateUtility.getFinancialYearFromDateWithoutDate(pChallanmaster.getCreateOn()));
+			invoiceTemplateJson.put("isEinvoiceApplicable", lIsEinvoiceApplicable);
+			invoiceTemplateJson.put("ackNo", lAckNumber);
+			invoiceTemplateJson.put("irnNo", lIrnNumber);
+			invoiceTemplateJson.put("ackDate", lAckDate);
+			invoiceTemplateJson.put("grandTotal", lGrandTotal);
+			invoiceTemplateJson.put("is_oem_invoice", Boolean.FALSE.toString());
+			invoiceTemplateJson.put("tan_number",pTransactionChargesDetails.getString("tanNumber"));
+			invoiceTemplateJson.put("pan_number",lDecodingPanNumber);
+			invoiceTemplateJson.put("state_code",pTransactionChargesDetails.getString("stateCode"));
+			invoiceTemplateJson.put("state",pTransactionChargesDetails.getString("state"));
+			LoggerUtility.printDebugLog(LOGGER, "invoiceTemplateJson : %s", invoiceTemplateJson);
+			Map<String, Object> rootMap = new HashMap<>();
+			rootMap.put("invoiceTemplate", invoiceTemplateJson);
+
+			String lTemplateContent = FileUtility.applyTemplate(lInvoiceTemplatePath, "PAYMENT_CHARGES_INVOICE",
+					rootMap);
+			lResult = FileUtility.generatePDF(lTemplateContent, lInvoiceStoragePath, pPaymentId + ".pdf");
+		} catch (Exception e) {
+			throw new SystemException("923", e);
+		}
+		return lResult;
+		
+	}
+	
+	@Override
+	public Response getEpbgEinvoiceReceipt(String pChallanNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpbgChallanPaymentReceipt : pChallanNumber : %s", pChallanNumber);
+
+		ResponseBuilder lResponse;
+		if (StringUtils.isNotBlank(pChallanNumber)) {
+			try {
+				String lPdfStoragePath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
+				String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_EINVOICE_STORAGE_PATH);
+				String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
+				
+				String lPercentageQuery = "select PAYMENT_ID,DATE_FORMAT(CREATION_DATE,'%d-%b-%Y') as TRANSACTION_DATE FROM transaction_einvoice where CHALLAN_NUMBER = ? order by PAYMENT_ID desc";
+
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				List<String> lQueryParam = new ArrayList<String>();
+				lQueryParam.add(pChallanNumber);
+
+				List<HashMap<String, Object>> lPercentageQueryResult = lmDataAccessObject.fetchValues(lPercentageQuery,
+						lQueryParam);
+
+				String lTransactionDate = lPercentageQueryResult.get(0).get("TRANSACTION_DATE").toString();
+				String lPaymentId = lPercentageQueryResult.get(0).get("PAYMENT_ID").toString();
+				SimpleDateFormat lTransactionDateFormat = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
+				Date lDateTransactionDate = lTransactionDateFormat.parse(lTransactionDate);
+				Calendar calendar = new GregorianCalendar();
+				calendar.setTime(lDateTransactionDate);
+				String year = String.valueOf(calendar.get(Calendar.YEAR));
+				String lInvoiceStoragePath = basePath + year + lPdfstorepath;
+				String lPdfFilePath = lPdfStoragePath + StringUtils.getDirectoryStructureByDate(lDateTransactionDate)
+						+ lPaymentId + ".pdf";
+				File lPdfFile = new File(lPdfFilePath);
+				boolean isFileExists = lPdfFile.exists();
+				// nas changes
+				String lPdfNasFilePath = lInvoiceStoragePath
+						+ StringUtils.getDirectoryStructureByDate(lDateTransactionDate) + lPaymentId + ".pdf";
+				File lPdfNasFile = new File(lPdfNasFilePath);
+				boolean isFileNasExists = lPdfNasFile.exists();
+				if (isFileExists) {
+					lResponse = Response.ok((Object) lPdfFile);
+					lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+					return lResponse.build();
+				} else if (isFileNasExists) {
+					lResponse = Response.ok((Object) lPdfNasFile);
+					lResponse.header("Content-Disposition", "attachment; " + lPdfNasFile);
+					return lResponse.build();
+				} 
+			} catch (SystemException syex) {
+				LOGGER.fatal("SystemException in getEpbgChallanPaymentReceipt : ", syex);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			} catch (Exception ex) {
+				LOGGER.fatal("Exception in getEpbgChallanPaymentReceipt : ", ex);
+				lResponse = Response.serverError();
+				return lResponse.build();
+			}
+		}
+
+		lResponse = Response.status(404);
+		return lResponse.build();
+	}
+
+	@Override
+	public JSONObject getAddressAfterEPBGEinvoice(String pRequestData) throws JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getAddressAfterEPBGEinvoice pRequestData : %s", pRequestData);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final JSONObject lRequest = new JSONObject(pRequestData);
+			final String lChallanNumber = lRequest.optString("challanNumber");
+			if (StringUtils.isNotBlank(lChallanNumber)) {
+				final String lSelectOrderQuery = QueryHelper.getQueryByName("select_address_transaction_einvoice_epbg");
+				final List<String> lInputParam = new ArrayList<>();
+				lInputParam.add(lChallanNumber);
+				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				final List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
+				if (lSelectQueryResult != null) {
+					String lBuyerDetails=lSelectQueryResult.get(0).get("BUYER_DETAILS").toString();
+					String lTransactionDetails=lSelectQueryResult.get(0).get("TRANSACTION_DETAILS").toString();
+					JSONObject lbuyerDetailsJson = new JSONObject(lBuyerDetails);
+					JSONObject lTransactionDetailsJson = new JSONObject(lTransactionDetails);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put("address", lBuyerDetails);
+					lResponse.put("tanNumber", lTransactionDetailsJson.optString("tanNumber"));
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				}
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid/Missing challan no");
+			}
+
+		} catch (Exception e) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				LOGGER.fatal("JSONException in getAddressAfterEPBGEinvoice ::  " , e1);
+			}
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving getAddressAfterEPBGEinvoice pRequestData : %s", pRequestData);
+		return lResponse;
+	}
+	
+	public JSONObject updateChallanPaymentStatusInTransactionEinvoice(ChallanMaster pChallanMaster) throws SystemException, JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in updateChallanPaymentStatusInTransactionEinvoice : pChallanMaster : %s", pChallanMaster);
+		JSONObject lResponse = new JSONObject();
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		try {
+			String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("update_epbg_einvoice_reference_paymentid");
+			List<Object> lQueryParams = new ArrayList<>();
+			lQueryParams.add(pChallanMaster.getPaymentId());
+			lQueryParams.add(pChallanMaster.getChallanNumber());
+			int lResult = lmDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
+			if(lResult == 0) {
+				throw new Exception("Unable to update Transaction E-invoice details : " + pChallanMaster);
+			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in updateChallanPaymentStatusInTransactionEinvoice : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			throw new SystemException("Exception while updateChallanPaymentStatusInTransactionEinvoice : ", e);
+		}
+		LoggerUtility.printDebugLog(LOGGER, "Leaving updateChallanPaymentStatusInTransactionEinvoice : updateChallanPaymentStatusInTransactionEinvoice : %s", pChallanMaster);
+		return lResponse;
+	  }
+
+	//GEMFMT-2842 ends
 }	

@@ -2997,6 +2997,13 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lJsonTotalBaseCost.put("currency",
 						pShipment.getShipment_items().get(i).getTotalBaseCost().getCurrency());
 				lJsonObject1.put("total_base_cost", lJsonTotalBaseCost);
+				
+				JSONObject lExcessSettlementDetails = new JSONObject();
+				lExcessSettlementDetails.put("value", pShipment.getShipment_items().get(i).getADDITIONAL_CHARGES());
+				lExcessSettlementDetails.put("currency","INR");
+				lJsonObject1.put("excess_settlement_details", lExcessSettlementDetails);
+				
+				
 				JSONObject lJsonServiceNonDeliveryDeduction = new JSONObject();
 				lJsonServiceNonDeliveryDeduction.put("value",
 						pShipment.getShipment_items().get(i).getCracDeduction().getValue());
@@ -4149,6 +4156,108 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 		return lResponse;
 	}
+	
+	
+	
+	//GEMFMT-2836 STARTS
+	
+	private JSONObject fetchIsMaxExcessSettlementReached(String pContractNumber, BigDecimal pMaxTotalExcessSettlement,
+			BigDecimal pTotalExcessSettlement, String pConsigneeArxId, String pOrderItemId)
+			throws SystemException, JSONException {
+		LoggerUtility.printDebugLog(LOGGER,
+				"Entering in fetchIsMaxExcessSettlementReached : pContractNumber : %s : pMaxTotalExcessSettlement : %s : pTotalExcessSettlement: %s : pConsigneeArxId: %s : pOrderItemId %s",
+				pContractNumber, pMaxTotalExcessSettlement, pTotalExcessSettlement, pConsigneeArxId, pOrderItemId);
+		JSONObject lResponse = new JSONObject();
+		boolean isMaxTotalExcessSettlementReached = false;
+		BigDecimal lTempExcessSettlement = new BigDecimal(WorkflowConstants.GEM_ZERO);
+		String lMaxQuantityQuery = QueryHelper.getQueryByName("select_shipment_item_by_contract_number");
+		List<String> lInputParamas = new ArrayList<>();
+		lInputParamas.add(pContractNumber);
+		lInputParamas.add(pConsigneeArxId);
+		lInputParamas.add(pOrderItemId);
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lMaxQuantityQuery, lInputParamas);
+		if (StringUtils.isNotEmpty(lDataList)) {
+			for (int i = 0; i < lDataList.size(); i++) {
+				if (StringUtils.isNotBlank(lDataList.get(i).get("additional_details").toString())) {
+					String lServiceAdditioanlParams = lDataList.get(i).get("additional_details").toString();
+					JSONObject lServiceAdditionalDetailsJson = new JSONObject(lServiceAdditioanlParams);
+					if (lServiceAdditionalDetailsJson.has("excess_settlement_details")) {
+						JSONObject lTotalExcessSettlementJsonObject = lServiceAdditionalDetailsJson
+								.getJSONObject("excess_settlement_details");
+						
+						if (lTotalExcessSettlementJsonObject != null) {
+							String lShipmentAcceptedDataQuery = QueryHelper.getQueryByName(
+									"select_service_accepted_data_by_shipment_number_and_order_item_id");
+							String lShipmentNumber = lDataList.get(i).get("shipment_number").toString();
+							List<String> lshipmentAccptedInputParam = new ArrayList<>();
+							lshipmentAccptedInputParam.add(lShipmentNumber);
+							lshipmentAccptedInputParam.add(pOrderItemId);
+							List<HashMap<String, Object>> lShipmentAcceptedData = lmDataAccessObject
+									.fetchValues(lShipmentAcceptedDataQuery, lshipmentAccptedInputParam);
+							if (StringUtils.isNotEmpty(lShipmentAcceptedData)) {
+								if (lShipmentAcceptedData.get(0).get("shipment_service_accepted_data") != null) {
+									JSONObject lServiceShipmentAccepted = new JSONObject(lShipmentAcceptedData.get(0)
+											.get("shipment_service_accepted_data").toString());
+									if (!(lServiceShipmentAccepted.has("is_rejected"))) {
+										
+										lTempExcessSettlement = lTempExcessSettlement
+												.add(new BigDecimal(lTotalExcessSettlementJsonObject.getDouble("value")));
+									}
+								} else {
+									lTempExcessSettlement = lTempExcessSettlement
+											.add(new BigDecimal(lTotalExcessSettlementJsonObject.getDouble("value")));
+								}
+							} else {
+								lTempExcessSettlement = lTempExcessSettlement
+										.add(new BigDecimal(lTotalExcessSettlementJsonObject.getDouble("value")));
+								
+							}
+						}
+					}
+				}
+			}
+		}
+		lResponse.put("remainingExcessSettlement", pMaxTotalExcessSettlement.subtract(lTempExcessSettlement).toString());
+		lTempExcessSettlement = lTempExcessSettlement.add(pTotalExcessSettlement);
+		isMaxTotalExcessSettlementReached = lTempExcessSettlement.compareTo(pMaxTotalExcessSettlement) > 0;
+		lResponse.put("isMaxTotalExcessSettlementReached", isMaxTotalExcessSettlementReached);
+		return lResponse;
+	}
+	
+	
+	
+	@Override
+	public JSONObject isMaxExcessSettlementReached(String pInputJson) throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxExcessSettlementReached : pInputJson : %s", pInputJson);
+		JSONObject lResponse = new JSONObject();
+		JSONObject lInputJson = new JSONObject(pInputJson);
+		if (!JSONUtility.isValueBlank(lInputJson, "Order_number")
+				&& !JSONUtility.isValueBlank(lInputJson, "MaxTotalExcessSettlement")
+				&& !JSONUtility.isValueBlank(lInputJson, "TotalExcessSettlement")
+				&& !JSONUtility.isValueBlank(lInputJson, "Consignee_arx_id")
+				&& !JSONUtility.isValueBlank(lInputJson, "Order_item_id")) {
+			String lOrderNumber = lInputJson.optString("Order_number");
+			BigDecimal lMaxTotalExcessSettlement = new BigDecimal(lInputJson.getString("MaxTotalExcessSettlement"));
+			BigDecimal lTotalExcessSettlement = new BigDecimal(lInputJson.getString("TotalExcessSettlement"));
+			String lConsigneeArxId = lInputJson.optString("Consignee_arx_id");
+			String lOrderItemId = lInputJson.optString("Order_item_id");
+			try {
+				lResponse = this.fetchIsMaxExcessSettlementReached(lOrderNumber, lMaxTotalExcessSettlement, lTotalExcessSettlement,
+						lConsigneeArxId, lOrderItemId);
+			} catch (Exception e) {
+				LOGGER.fatal("Excpetion in isMaxExcessSettlementReached : ", e);
+				throw new SystemException("100", e);
+			}
+		} else {
+			lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+		}
+		return lResponse;
+	}
+	
+	
+	//GEMFMT-2836 ENDS
 
 	private JSONObject fetchIsMaxBaseTotalCostReached(String pContractNumber, BigDecimal pMaxTotalBaseCost,
 			BigDecimal pTotalBaseCost, String pConsigneeArxId, String pOrderItemId)

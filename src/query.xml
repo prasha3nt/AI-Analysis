@@ -1203,4 +1203,17 @@
 	Select A.contract_number,A.arx_seller_id,A.totalValue as order_value,B.billing_cycle, B.totalvalue as invoice_value from `order` A INNER JOIN shipment B ON A.contract_number=C.contract_number  where a.arx_seller_id = ?;
 	]]>
 	</query>
+	
+	<query name="select_address_transaction_einvoice_epbg">
+ 	<![CDATA[
+ 	SELECT a.BUYER_DETAILS,a.TRANSACTION_DETAILS FROM transaction_einvoice a  INNER JOIN `ot_challan_master` b ON b.CHALLAN_NUMBER = a.CHALLAN_NUMBER WHERE a.CHALLAN_NUMBER = ? AND b.is_einvoice_generated='Y' order by a.PAYMENT_ID desc;
+ 	]]>
+ 	</query>
+ 	
+ 	<query name="update_epbg_einvoice_reference_paymentid">
+	<![CDATA[
+		update transaction_einvoice set REFERNCE_PAYMENT_ID = ? where CHALLAN_NUMBER = ? order by PAYMENT_ID desc limit 1;
+	]]>
+   </query>
+	
 </queries>
