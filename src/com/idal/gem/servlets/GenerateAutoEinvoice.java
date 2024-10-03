@@ -35,6 +35,7 @@ import org.json.JSONObject;
 import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.entities.Order;
 import com.idal.gem.interfaces.IOrderService;
+import com.idal.gem.entities.Seller;
 import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.service.OrderServiceHelperImpl;
@@ -205,6 +206,30 @@ public class GenerateAutoEinvoice extends HttpServlet {
 											}
 										}
 									}
+									
+									//start changes for GEMMISC-940
+									IOrderService lOrderService = new OrderServiceImpl();
+									Order lOrder = lOrderService.getOrder(lContractNumber);
+									
+									if ((lOrder.getBuying_mode().equalsIgnoreCase("Tender") || lOrder.getBuying_mode().equalsIgnoreCase("RA")) && lOrder.getSeller().getRegistered_gstin()!= null && lOrder.getSeller().getRegistered_address()!= null && lOrder.getSeller().getSelected_registered_address()!= null) {
+										
+										JSONObject tenderaddress = new JSONObject(lFinalAddress);
+										
+										tenderaddress.put("gstin", lOrder.getSeller().getRegistered_gstin());
+										JSONObject registeredaddressjson = new JSONObject(lOrder.getSeller().getSelected_registered_address().toString());
+										tenderaddress.put("flatDoorBlock", registeredaddressjson.get("flatDoorBlock"));
+										tenderaddress.put("roadStreetPost", registeredaddressjson.get("roadStreetPost"));
+										tenderaddress.put("areaLocality", registeredaddressjson.get("areaLocality"));
+										tenderaddress.put("townCityDistrict", registeredaddressjson.get("townCityDistrict"));
+										tenderaddress.put("state", registeredaddressjson.get("state"));
+										tenderaddress.put("pinCode", registeredaddressjson.get("pinCode"));
+										
+										lFinalAddress = tenderaddress.toString();
+									
+ 									}
+									
+									//end changes for GEMMISC-940
+									
 									JSONObject lFinalJsonObject = new JSONObject();
 									lFinalJsonObject.put("completeAddress", lFinalAddress);
 									lFinalJsonObject.put("tanNumber", lFinalTanNumber != null ? lFinalTanNumber : "");
@@ -214,10 +239,9 @@ public class GenerateAutoEinvoice extends HttpServlet {
 											.equalsIgnoreCase(WorkflowConstants.SUCCESS)) {
 										//Start bug/Counter changes
 										IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
-										IOrderService lOrderService = new OrderServiceImpl();
-										Order lOrder = lOrderService.getOrder(lContractNumber);
-										lOrder.setNumber(lContractNumber); 
-										lOrderServiceHelper.updateOrderAdditionalDetails(lOrder, "isAutoEinvoiceGenerated", true);
+									Order pOrder = lOrderService.getOrder(lContractNumber);
+											pOrder.setNumber(lContractNumber); 
+											lOrderServiceHelper.updateOrderAdditionalDetails(pOrder, "isAutoEinvoiceGenerated", true);
 										//End bug/Counter changes
 										String lBuyerGstin = new JSONObject(lFinalAddress).optString("gstin", "-")
 												.toUpperCase();
