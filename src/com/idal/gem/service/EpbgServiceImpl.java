@@ -1277,6 +1277,88 @@ public class EpbgServiceImpl implements IEpbgService {
 															"EPBG Intimation complete ");
 													lResponse.put("transactionId", transactionNumber);
 													lResponse.put("epbg_request_document", challan_pdf);
+													//chnages by bharat start GEMPRODSUP-8749
+													String contractNo=null;
+									                JSONObject responseepbg = new JSONObject();
+									               
+									                List<String> epbg = new ArrayList<String>();
+									              
+							                            StringBuilder bidepbgquery = new StringBuilder("select transaction_id, epbg_transaction_status, epbg_transaction_message from bid_epbg_transaction  where transaction_id='"+ transactionNumber+"'");
+											            ResultSet lResultSet = null;
+											    		Connection lConnection = null;
+											    		try
+											    		{
+											    		lConnection = ServiceUtil.getInstance().getConnection();
+														PreparedStatement stmt = lConnection.prepareStatement(bidepbgquery.toString());
+														lResultSet = stmt.executeQuery();
+														while (lResultSet.next()) {
+															epbg.add("'"+lResultSet.getString("transaction_id")+"'");
+															epbg.add("'"+lResultSet.getString("epbg_transaction_status")+"'");
+															epbg.add("'"+lResultSet.getString("epbg_transaction_message")+"'");
+														}
+											    		}
+											    		catch (Exception e) {
+											    			throw new SystemException("100", e);
+											    		} 
+											    		
+											    		for(int i=0; i<epbg.size(); i++)
+											    		{
+											    			if(i==0)
+											    			{
+											    			responseepbg.put("epbg_requestnumber",epbg.get(i));
+											    			}
+											    			if(i==1)
+											    			{
+											    			responseepbg.put("epbg_request_status",epbg.get(i));
+											    			}
+											    			if(i==2)
+											    			{
+											    			responseepbg.put("message",epbg.get(i));
+											    			}
+											    					
+											    		}
+											    		StringBuilder ordertenderdetails = new StringBuilder("select tender_details from `order`  where contract_number='"+ lContractNumber+"'");
+											    		List<String> orderdetails = new ArrayList<String>();
+											    		try
+											    		{
+											    		lConnection = ServiceUtil.getInstance().getConnection();
+														PreparedStatement stmt = lConnection.prepareStatement(ordertenderdetails.toString());
+														lResultSet = stmt.executeQuery();
+														while (lResultSet.next()) {
+															orderdetails.add("'"+lResultSet.getString("tender_details")+"'");
+															
+														}
+											    		}
+											    		catch (Exception e) {
+											    			throw new SystemException("100", e);
+											    		} 
+											    		if(orderdetails.size()!=0)
+											    		{
+											    			String temp= orderdetails.get(0);
+											    			temp+=responseepbg.toString();
+											    			orderdetails.remove(0);
+											    			orderdetails.add(temp);
+											    			
+											    		}
+											    	try
+											    	{
+											    		LMDataAccessObject dataAccessObject = new LMDataAccessObject();
+											    		//lConnection = ServiceUtil.getInstance().getConnection();
+											    		ServiceUtil lServiceUtil = ServiceUtil.getInstance();
+														lConnection = lServiceUtil.getConnection();
+											    		dataAccessObject.setConnection(lConnection);
+											    		String UpdateTenderDetails= "UPDATE `order` set tender_details = ? WHERE contract_number ='"+ lContractNumber+"'" ;
+											    		int isUpdateOrder = dataAccessObject.executeUpdate(UpdateTenderDetails, orderdetails);
+											    		if (isUpdateOrder == 0) {
+															throw new SystemException("909", "");
+														}
+											    	}
+											    	catch (SQLException e) {
+											    		LOGGER.fatal("SQLException in updateOrder :: ", e);
+														throw new SystemException(MessageConstants.SYS_SQL_EXCEPTION, e);
+										    		} 
+									                
+									                //chnages by bharat end GEMPRODSUP-8749
 												}
 											}
 										}
@@ -1388,6 +1470,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				dataToSend.put("bgfilelink", epbgDocumentPath);
 				dataToSend.put("bgsfmsfilelink", sfmcDocumnetPath);
 				dataToSend.put("contract_number", contractNumber);
+				dataToSend.put("issung_ref_number", epbgNumber);
 
 				String responseString = WebServiceUtil.getResponse(url, dataToSend.toString(),
 						WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
