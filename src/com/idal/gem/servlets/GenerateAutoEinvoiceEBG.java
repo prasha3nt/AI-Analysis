@@ -39,6 +39,7 @@ import com.idal.gem.service.OrderServiceHelperImpl;
 import com.idal.gem.service.OrderServiceImpl;
 import com.idal.gem.service.RevenueServiceImpl;
 import com.idal.gem.tools.ArxUtility;
+import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.DateUtility;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
@@ -53,15 +54,15 @@ import com.polaris.tools.LMDataAccessObject;
  * @version 1.0 Servlet implementation class GenerateEpbgChallan
  *
  */
-@WebServlet("/GenerateMonthlyEinvoiceEBG")
-public class GenerateMonthlyEinvoiceEBG extends HttpServlet {
+@WebServlet("/GenerateAutoEinvoiceEBG")
+public class GenerateAutoEinvoiceEBG extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	private static final Logger LOGGER = LogManager.getLogger(GenerateEpbgChallan.class);
 
 	/**
 	 * @see HttpServlet#HttpServlet()
 	 */
-	public GenerateMonthlyEinvoiceEBG() {
+	public GenerateAutoEinvoiceEBG() {
 		super();
 	}
 
@@ -72,10 +73,12 @@ public class GenerateMonthlyEinvoiceEBG extends HttpServlet {
 	protected void doGet(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 
-		LoggerUtility.printDebugLog(LOGGER, "Starting GenerateMonthlyEinvoiceEBG");
+		LoggerUtility.printDebugLog(LOGGER, "Starting GenerateAutoEinvoiceEBG");
+		String autoeinvoiceebgday = ConfigReader.getProperty("AUTO_EINVOICE_EBG_DAY");
 		StringBuilder lChallanQuery = new StringBuilder();
 		lChallanQuery.append(
-				"select challan_number from ot_challan_master where challan_status= ? and is_einvoice_generated != 'Y'");
+				"select challan_number from ot_challan_master where challan_status= ? and is_einvoice_generated != 'Y' AND DATEDIFF(now(),generated_date) >= ");
+		lChallanQuery.append(autoeinvoiceebgday);
 		List<String> lChallanQueryParam = new ArrayList<>();
 		lChallanQueryParam.add(WorkflowConstants.GEM_CHALLAN_STAGE_CHALLAN_GENERATED);
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -185,7 +188,7 @@ public class GenerateMonthlyEinvoiceEBG extends HttpServlet {
 		} catch (
 
 		Exception e) {
-			LOGGER.fatal("Exception in GenerateEpbgEinvoice : ", e);
+			LOGGER.fatal("Exception in GenerateAutoEinvoiceEBG : ", e);
 		}
 	}
 
