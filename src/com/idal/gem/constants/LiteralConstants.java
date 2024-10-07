@@ -851,7 +851,8 @@ public class LiteralConstants {
     public static final String OLD_FINANCIAL_YEAR_SLAB = "2020-2021";
     public static final String NEW_FINANCIAL_YEAR_SLAB = "2024-2025";
     
-    
+    //GEMMISC-611
+    public static final String TC_AMC_TRANSACTION_TYPE = "TC-AMC";
     
     
     

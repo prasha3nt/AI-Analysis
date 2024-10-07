@@ -6540,7 +6540,6 @@ public class OrderServiceImpl implements IOrderService {
 			
 			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
 					lTransactionChargeDetails.get("net_payable_amount").toString());
-			String lTransactionType = "TC-AMC";
 			Date dateRequest = new Date();
 			Long lCurrentTimeInMillSeconds = dateRequest.getTime();
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
@@ -6593,7 +6592,7 @@ public class OrderServiceImpl implements IOrderService {
 			lPayload.put("buyer_id",lBuyerId);
 			//START Changes GEMMISC-611
 			lPayload.put("invoice_no", lInvoiceNumber);
-			lPayload.put("txn_type",lTransactionType);  
+			lPayload.put("txn_type",LiteralConstants.TC_AMC_TRANSACTION_TYPE);  
 			//END Changes GEMMISC-611
 			//CCAvenue
 			lPayload.put("billing_name",lOrder.getSeller().getOrganizationName().replace("'", ""));
