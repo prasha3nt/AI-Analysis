@@ -842,6 +842,9 @@ public class LiteralConstants {
   //GEMFMT-2831
     public static final String FY_TRANSACTION_CUT_CHARGE_LIMIT_NEW = "FY_TRANSACTION_CUT_CHARGE_LIMIT_NEW";
     
+    //GEMMISC-611
+     public static final String TC_AMC_TRANSACTION_TYPE = "TC-AMC";
+    
 	private LiteralConstants() {
 
 	}

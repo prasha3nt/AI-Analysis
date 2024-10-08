@@ -6575,6 +6575,10 @@ public class OrderServiceImpl implements IOrderService {
 			lPayload.put("amount",lTransactionCharge);
 			lPayload.put("order_id",lOrderId);
 			lPayload.put("buyer_id",lBuyerId);
+			//START Changes GEMMISC-611
+			lPayload.put("invoice_no", lInvoiceNumber);
+			lPayload.put("txn_type",LiteralConstants.TC_AMC_TRANSACTION_TYPE);  
+			//END Changes GEMMISC-611
 			//CCAvenue
 			lPayload.put("billing_name",lOrder.getSeller().getOrganizationName().replace("'", ""));
 			String lAddress = pAddress.optString("flatDoorBlock", "") + pAddress.optString("building", "")
