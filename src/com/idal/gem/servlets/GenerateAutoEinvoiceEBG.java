@@ -77,7 +77,7 @@ public class GenerateAutoEinvoiceEBG extends HttpServlet {
 		String autoeinvoiceebgday = ConfigReader.getProperty("AUTO_EINVOICE_EBG_DAY");
 		StringBuilder lChallanQuery = new StringBuilder();
 		lChallanQuery.append(
-				"select challan_number from ot_challan_master where challan_status= ? and is_einvoice_generated != 'Y' AND DATEDIFF(now(),generated_date) >= ");
+				"select challan_number from ot_challan_master where challan_status= ? and is_einvoice_generated != 'Y' or is_einvoice_generated is null AND DATEDIFF(now(),generated_date) >= ");
 		lChallanQuery.append(autoeinvoiceebgday);
 		List<String> lChallanQueryParam = new ArrayList<>();
 		lChallanQueryParam.add(WorkflowConstants.GEM_CHALLAN_STAGE_CHALLAN_GENERATED);
@@ -174,8 +174,7 @@ public class GenerateAutoEinvoiceEBG extends HttpServlet {
 								if (StringUtils.isEmpty(lBuyerGstin)) {
 									lBuyerGstin = "-";
 								}
-//											MailNotificationUtility.sendMailForAutoEinvoiceGenerated(lContractNumber,
-//													lBuyerGstin);
+											//MailNotificationUtility.sendMailForAutoEinvoiceEpbGenerated(lChallanNumber,lBuyerGstin,lContractNumber);
 							}
 						}
 
