@@ -1800,7 +1800,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				}
 				if (lIsAmcApplicable.equalsIgnoreCase("true")) {
 					JSONObject lSellerAmcDetailsJson = lTransactionChargeDetails.optJSONObject("seller_amc_transaction_details");
-
 					JSONObject eInvoiceItemJson = new JSONObject();
 					if (eInvoiceItemArray.isEmpty())
 						eInvoiceItemJson.put("SlNo", "1");

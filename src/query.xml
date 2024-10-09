@@ -1202,7 +1202,7 @@
 	
 	<query name="delete_temp_insert_einvoice_data">
 	<![CDATA[
-		delete from `transaction_einvoice` where CONTRACT_NUMBER = ?;
+	delete from `transaction_einvoice` where CONTRACT_NUMBER = ?;
 	]]>
 	</query>
 </queries>
