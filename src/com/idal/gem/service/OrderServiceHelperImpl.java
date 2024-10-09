@@ -2833,7 +2833,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lAccessObject.executeUpdate(eInvoiceData.toString(), lQueryParamBackend);
 			LoggerUtility.printDebugLog(LOGGER, " Leaving in deleteTransactionEInvoiceData ");
 		} catch (Exception ex) {
-			LoggerUtility.printDebugLog(LOGGER,"Exception Occured while inserting Contract Value for generateEInvoice :: lResponse :: %s", ex);
+			LoggerUtility.printDebugLog(LOGGER,"Exception Occured while delete Transaction EInvoice Data :: lResponse :: %s", ex);
 		}
 	}
 }
