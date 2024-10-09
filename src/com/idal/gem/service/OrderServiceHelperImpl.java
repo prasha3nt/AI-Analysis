@@ -1699,6 +1699,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	}
 	
 	
+	
+	
 
 	/* START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 	@Override
@@ -1717,6 +1719,21 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		String lState = lSellerAddress.optString(WorkflowConstants.STATE, "");
 		String lTanNumber = lRequest.getString(LiteralConstants.TAN_NUM);
 		String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
+		// Start Inserting Contract Value and Buyer Details.
+		if (!eInvoiceCount) {
+			String eInvoiceData = QueryHelper.getQueryByName("insert_contractvalue_einvoice_new");
+			LMDataAccessObject lAccessObjectTemp = new LMDataAccessObject();
+			List<String> lQueryParamData = new ArrayList<>();
+			lQueryParamData.add(lContractNumber);
+			lQueryParamData.add(lSellerAddress.toString());
+			try {
+				LoggerUtility.printDebugLog(LOGGER, "Inserting Contract Value for generateEInvoice :: lResponse :: %s",lResponse);
+				lAccessObjectTemp.executeUpdate(eInvoiceData.toString(), lQueryParamData);
+			} catch (Exception ex) {
+				LoggerUtility.printDebugLog(LOGGER,"Exception Occured while inserting Contract Value for generateEInvoice :: lResponse :: %s", ex);
+			}
+		}
+		// End Inserting Contract Value and Buyer Details.
 		boolean lIsTdsApplicable = StringUtils.isNotBlank(lTanNumber);
 		Date lCreationDate = new Date();
 		Date dateRequest = new Date();
@@ -2019,6 +2036,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			}
 			boolean lResult = this.generateEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lSellerAddress, lOrder, lCreationDate, lGemReceiptNumber, lTanNumber, responseJson, lPaymentId);
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			
+			// Start Delete temp data from transaction_eInvoice
+			this.deleteTransactionEInvoiceData(lContractNumber);
+			// End Delete temp data from transaction_eInvoice
 			
 			// Start bug/Counter changes
 			String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
@@ -2789,5 +2810,26 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			LOGGER.debug("leaving getPendingInvoiceData :: response :: ", response);
 		}
 		return response;
+	}
+	
+	
+	/**
+	 * Method used to delete Temp data from Transaction_Einvoice table
+	 * 
+	 * @param contractNumber
+	 */
+	public void deleteTransactionEInvoiceData(String contractNumber) {
+		LoggerUtility.printDebugLog(LOGGER, " Entering in deleteTransactionEInvoiceData ");
+		String eInvoiceData;
+		try {
+			eInvoiceData = QueryHelper.getQueryByName("delete_temp_insert_einvoice_data");
+			LMDataAccessObject lAccessObject = new LMDataAccessObject();
+			List<String> lQueryParamBackend = new ArrayList<>();
+			lQueryParamBackend.add(contractNumber);
+			lAccessObject.executeUpdate(eInvoiceData.toString(), lQueryParamBackend);
+			LoggerUtility.printDebugLog(LOGGER, " Leaving in deleteTransactionEInvoiceData ");
+		} catch (Exception ex) {
+			LoggerUtility.printDebugLog(LOGGER,"Exception Occured while inserting Contract Value for generateEInvoice :: lResponse :: %s", ex);
+		}
 	}
 }

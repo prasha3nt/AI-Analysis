@@ -1215,5 +1215,17 @@
 		update transaction_einvoice set REFERNCE_PAYMENT_ID = ? where CHALLAN_NUMBER = ? order by PAYMENT_ID desc limit 1;
 	]]>
    </query>
+   
+   <query name="insert_contractvalue_einvoice_new">
+	<![CDATA[
+	INSERT INTO `transaction_einvoice`(`CONTRACT_NUMBER`,`BUYER_DETAILS`) VALUES (?,?);
+	]]>
+	</query>
+	
+	<query name="delete_temp_insert_einvoice_data">
+	<![CDATA[
+	delete from `transaction_einvoice` where CONTRACT_NUMBER = ?;
+	]]>
+	</query>
 	
 </queries>
