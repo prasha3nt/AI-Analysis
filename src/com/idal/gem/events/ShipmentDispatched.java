@@ -636,7 +636,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				JSONObject lJsonExcessSettlement = new JSONObject();
 				lJsonExcessSettlement.put("excess_settlement_amount", lAdditionalCharges);
 				lJsonExcessSettlement.put("excess_settlement_remarks", lRemarks);
-				lJsonExcessSettlement.put("excess_settlement_supporting_doc_url", lExcessDocPath);
+				lJsonExcessSettlement.put("excess_settlement_supporting_doc_url", lExcessDocPath)
 				lJsonItem.put("excess_settlement_details", lJsonExcessSettlement);
 
 				JSONObject lJsonCgst = new JSONObject();
