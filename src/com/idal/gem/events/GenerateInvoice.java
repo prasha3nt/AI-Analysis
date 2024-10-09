@@ -859,8 +859,6 @@ public class GenerateInvoice implements IWorkflowEvent {
 				//GEMFMT-1787 ends
 				itemJson.put("totalBaseCost",
 						(lShipmentItem.getTotalBaseCost().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()));
-				itemJson.put("additionalCharges",
-						(lShipmentItem.getADDITIONAL_CHARGES().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()));
 				itemJson.put("cracDeduction",
 						(lShipmentItem.getCracDeduction().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()));
 				// add item wise GST related details in itemJson

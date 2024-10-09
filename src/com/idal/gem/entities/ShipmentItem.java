@@ -88,9 +88,6 @@ public class ShipmentItem extends Entity {
 	private JsonElement addonPrice;
 	
 	private JsonElement excessSettlementDetails;
-	private BigDecimal ADDITIONAL_CHARGES;
-	private String REMARKS;
-	private String EXCESS_DOC_PATH;
 	private Amount maxTotalBaseCost;
 	private String maxAddonPrice;
 	private boolean directFreightIntensive = true;
@@ -586,31 +583,6 @@ public class ShipmentItem extends Entity {
 	public void setExcessSettlementDetails(JsonElement excessSettlementDetails) {
 		this.excessSettlementDetails = excessSettlementDetails;
 	}
-	
-	public BigDecimal getADDITIONAL_CHARGES() {
-		return ADDITIONAL_CHARGES;
-	}
-
-	public void setADDITIONAL_CHARGES(BigDecimal ADDITIONAL_CHARGES) {
-		this.ADDITIONAL_CHARGES=ADDITIONAL_CHARGES;
-	}
-	
-	public String getREMARKS() {
-		return REMARKS;
-	}
-
-	public void setREMARKS(String REMARKS) {
-		this.REMARKS = REMARKS;
-	}
-	
-	public String getEXCESS_DOC_PATH() {
-		return EXCESS_DOC_PATH;
-	}
-
-	public void setEXCESS_DOC_PATH(String EXCESS_DOC_PATH) {
-		this.EXCESS_DOC_PATH = EXCESS_DOC_PATH;
-	}
-	
 	public Amount getMaxTotalBaseCost() {
 		return maxTotalBaseCost;
 	}
@@ -713,10 +685,4 @@ public class ShipmentItem extends Entity {
 				+ pvcDocumentName + ", encryptedShipmentItemId=" + encryptedShipmentItemId + ", isOfflineItem="
 				+ isOfflineItem + ", uber=" + uber + ", excessSettlementDetails=" + excessSettlementDetails + "]";
 	}
-
-	
-
-	
-
-	
 }
