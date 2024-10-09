@@ -1774,8 +1774,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String yearInString = String.valueOf(year);
 			lGemReceiptNumber = "GEM-CRJ24-" + lReceiptNumber;  */
 			
-			
-			
 		//	int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 			Calendar now = Calendar.getInstance();
 			int year = now.get(Calendar.YEAR);
