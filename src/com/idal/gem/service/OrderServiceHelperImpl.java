@@ -1714,18 +1714,44 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			LoggerUtility.printDebugLog(LOGGER, "leaving generateEInvoice :: lResponse :: %s", lResponse);
 			return lResponse;
 		}
+		//GEMPRODSUP-16978 STart
+		String lPaymentId = "";
+		//GEMPRODSUP-16978 End
 		JSONObject lRequest = new JSONObject(pRequest);
 		JSONObject lSellerAddress = new JSONObject(lRequest.getString("completeAddress"));
 		String lState = lSellerAddress.optString(WorkflowConstants.STATE, "");
 		String lTanNumber = lRequest.getString(LiteralConstants.TAN_NUM);
 		String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
+		try {
+			
+			Date dateRequest = new Date();
+			Long lCurrentTimeInMillSeconds = dateRequest.getTime();
+			
+			//GEMPRODSUP-16978 STart
+			String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
+			LMDataAccessObject lAccessObject = new LMDataAccessObject();
+			List<String> lQueryParamBackend = new ArrayList<>();
+			lQueryParamBackend.add(lContractNumber);
+			List<HashMap<String, Object>> lBackendDataResult = lAccessObject.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
+			//GEMPRODSUP-16978 End
+			
+			//GEMPRODSUP-16978 STart
+			if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+				//lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
+				lPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
+			} else {
+				//lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+				lPaymentId = lCurrentTimeInMillSeconds.toString();
+			}
+			//GEMPRODSUP-16978 End
+			
 		// Start Inserting Contract Value and Buyer Details.
 		if (!eInvoiceCount) {
 			String eInvoiceData = QueryHelper.getQueryByName("insert_contractvalue_einvoice_new");
 			LMDataAccessObject lAccessObjectTemp = new LMDataAccessObject();
 			List<String> lQueryParamData = new ArrayList<>();
 			lQueryParamData.add(lContractNumber);
-			lQueryParamData.add(lSellerAddress.toString());
+			lQueryParamData.add(lPaymentId);
 			try {
 				LoggerUtility.printDebugLog(LOGGER, "Inserting Contract Value for generateEInvoice :: lResponse :: %s",lResponse);
 				lAccessObjectTemp.executeUpdate(eInvoiceData.toString(), lQueryParamData);
@@ -1736,14 +1762,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		// End Inserting Contract Value and Buyer Details.
 		boolean lIsTdsApplicable = StringUtils.isNotBlank(lTanNumber);
 		Date lCreationDate = new Date();
-		Date dateRequest = new Date();
-		Long lCurrentTimeInMillSeconds = dateRequest.getTime();
-		//GEMPRODSUP-16978 STart
-		String lPaymentId = "";
-		//GEMPRODSUP-16978 End
 		String lGemReceiptNumber = null;
 		
-		try {
 			IOrderService lOrderService = new OrderServiceImpl();
 			Order lOrder = lOrderService.getOrder(lContractNumber);
 			
@@ -1754,27 +1774,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String yearInString = String.valueOf(year);
 			lGemReceiptNumber = "GEM-CRJ24-" + lReceiptNumber;  */
 			
-			//GEMPRODSUP-16978 STart
-			String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
-			LMDataAccessObject lAccessObject = new LMDataAccessObject();
-			List<String> lQueryParamBackend = new ArrayList<>();
-			lQueryParamBackend.add(lContractNumber);
-			List<HashMap<String, Object>> lBackendDataResult = lAccessObject.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
-			//GEMPRODSUP-16978 End
+			
 			
 		//	int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 			Calendar now = Calendar.getInstance();
 			int year = now.get(Calendar.YEAR);
 			String yearInString = String.valueOf(year);
-			//GEMPRODSUP-16978 STart
-			if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
-		//		lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
-				lPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
-			} else {
-		//		lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
-				lPaymentId = lCurrentTimeInMillSeconds.toString();
-			}
-			//GEMPRODSUP-16978 End
+			
 			
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 			JSONObject lTransactionChargeDetails = lOrderService.getTaxPercentage(lContractNumber, lState, lIsTdsApplicable);

@@ -1218,7 +1218,7 @@
    
    <query name="insert_contractvalue_einvoice_new">
 	<![CDATA[
-	INSERT INTO `transaction_einvoice`(`CONTRACT_NUMBER`,`BUYER_DETAILS`) VALUES (?,?);
+	INSERT INTO `transaction_einvoice`(`CONTRACT_NUMBER`,`PAYMENT_ID`) VALUES (?,?);
 	]]>
 	</query>
 	
