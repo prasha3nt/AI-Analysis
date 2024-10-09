@@ -111,8 +111,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lQueryParamsBatchList.add(lQueryParams);
 			}
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			int[] lNumberOfItemsInserted = lmDataAccessObject
-					.batchExecution(QueryHelper.getQueryByName("insert_ordernotification"), lQueryParamsBatchList);
+			int[] lNumberOfItemsInserted = lmDataAccessObject.batchExecution(QueryHelper.getQueryByName("insert_ordernotification"), lQueryParamsBatchList);
 			for (int lInsertedItemIndex : lNumberOfItemsInserted) {
 				if (lInsertedItemIndex == 0)
 					throw new SystemException("1234", new Throwable());
@@ -187,20 +186,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									List<List> lDeliverySlotsUpdateParamsList = new ArrayList<List>();
 									List lDeliverySlotsUpdateParams = null;
 									Date lMaxDeliverySlotDate = null;
-									for (int lOrderItemCount = 0; lOrderItemCount < lConsigneesOrderItemsArray
-											.length(); lOrderItemCount++) {
-										if (lConsigneesOrderItemsArray.getJSONObject(lOrderItemCount)
-												.has("delivery_slots")) {
-											lDeliverySlotsArray = lConsigneesOrderItemsArray
-													.getJSONObject(lOrderItemCount).getJSONArray("delivery_slots");
-											for (int lDeliveryCount = 0; lDeliveryCount < lDeliverySlotsArray
-													.length(); lDeliveryCount++) {
+									for (int lOrderItemCount = 0; lOrderItemCount < lConsigneesOrderItemsArray.length(); lOrderItemCount++) {
+										if (lConsigneesOrderItemsArray.getJSONObject(lOrderItemCount).has("delivery_slots")) {
+											lDeliverySlotsArray = lConsigneesOrderItemsArray.getJSONObject(lOrderItemCount).getJSONArray("delivery_slots");
+											for (int lDeliveryCount = 0; lDeliveryCount < lDeliverySlotsArray.length(); lDeliveryCount++) {
 												lDeliveryObject = lDeliverySlotsArray.getJSONObject(lDeliveryCount);
-												lMaxDeliverySlotDate = StringUtils.getDateFromString(
-														lDeliveryObject.getString("max_delivery_date"));
+												lMaxDeliverySlotDate = StringUtils.getDateFromString(lDeliveryObject.getString("max_delivery_date"));
 												lDeliverySlotsUpdateParams = new ArrayList<List>();
-												lDeliverySlotsUpdateParams.add(StringUtils.getDateFromString(
-														lDeliveryObject.getString("min_delivery_date")));
+												lDeliverySlotsUpdateParams.add(StringUtils.getDateFromString(lDeliveryObject.getString("min_delivery_date")));
 												lDeliverySlotsUpdateParams.add(lMaxDeliverySlotDate);
 												lDeliverySlotsUpdateParams.add(lDeliveryObject.getString("slot_id"));
 												lDeliverySlotsUpdateParams.add(lConsigneesJSON.getString("post_id"));
@@ -217,10 +210,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									}
 
 									if (!lDeliverySlotsUpdateParamsList.isEmpty()) {
-										String lUpdateDeliverySlots = QueryHelper
-												.getQueryByName("update_delivery_slots");
-										int[] lUpdateRecordCount = lmDataAccessObject
-												.batchExecution(lUpdateDeliverySlots, lDeliverySlotsUpdateParamsList);
+										String lUpdateDeliverySlots = QueryHelper.getQueryByName("update_delivery_slots");
+										int[] lUpdateRecordCount = lmDataAccessObject.batchExecution(lUpdateDeliverySlots, lDeliverySlotsUpdateParamsList);
 										for (int count : lUpdateRecordCount) {
 											if (count == 0) {
 												throw new Exception("Exception while updating delivery slots");
@@ -234,20 +225,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									for (int j = 0; j < lConsigneesOrderItemsArray.length(); j++) {
 										JSONObject lShipmentItemObject = lConsigneesOrderItemsArray.getJSONObject(j);
 										for (ShipmentItem lShipmentItem : lShipmentItems) {
-											if (lShipmentItem.getOrder_item_id()
-													.equalsIgnoreCase(lShipmentItemObject.getString("id"))) {
+											if (lShipmentItem.getOrder_item_id().equalsIgnoreCase(lShipmentItemObject.getString("id"))) {
 												lShipmentItemUpdateParams = new ArrayList<>();
-												if (lShipmentItemObject.has("delivery_date")
-														&& !lShipmentItemObject.isNull("delivery_date")
-														&& lShipmentItemObject.optString("delivery_date") != null) {
-													String lExpectedDeliveryDate = lShipmentItemObject
-															.getString("delivery_date");
-													lShipmentItemUpdateParams
-															.add(StringUtils.getDateFromString(lExpectedDeliveryDate));
+												if (lShipmentItemObject.has("delivery_date")&& !lShipmentItemObject.isNull("delivery_date")&& lShipmentItemObject.optString("delivery_date") != null) {
+													String lExpectedDeliveryDate = lShipmentItemObject.getString("delivery_date");
+													lShipmentItemUpdateParams.add(StringUtils.getDateFromString(lExpectedDeliveryDate));
 												} else if (allowSlotInvoicing && lMaxDeliveryDate != null) {
 													if (lShipmentItem.getExpected_delivery_date() != null
-															&& lShipmentItem.getExpected_delivery_date()
-																	.compareTo(lMaxDeliveryDate) < 0) {
+															&& lShipmentItem.getExpected_delivery_date().compareTo(lMaxDeliveryDate) < 0) {
 														lShipmentItemUpdateParams.add(lMaxDeliveryDate);
 													} else {
 														continue;
@@ -266,10 +251,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					}
 
 					if (!lShipmentItemUpdateParamsList.isEmpty()) {
-						String lUpdateShipmentItemQuery = QueryHelper
-								.getQueryByName("update_shipment_item_with_delivery_date");
-						int[] lUpdateRecordCount = lmDataAccessObject.batchExecution(lUpdateShipmentItemQuery,
-								lShipmentItemUpdateParamsList);
+						String lUpdateShipmentItemQuery = QueryHelper.getQueryByName("update_shipment_item_with_delivery_date");
+						int[] lUpdateRecordCount = lmDataAccessObject.batchExecution(lUpdateShipmentItemQuery,lShipmentItemUpdateParamsList);
 						for (int count : lUpdateRecordCount) {
 							if (count == 0) {
 								throw new Exception("Exception while updating shipment item");
@@ -282,14 +265,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lTransactionManager.commit();
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order amendment updated successfully");
-					MailNotificationUtility.notifySellerForAmendment(pAmendmentDetailsJSON.getString("contract_number"),
-							lAmendmentJSON.getString("type"), lAmendmentJSON.getString("letter_url"),
-							lAmendmentJSON.getString("number"));
+					MailNotificationUtility.notifySellerForAmendment(pAmendmentDetailsJSON.getString("contract_number"),lAmendmentJSON.getString("type"), lAmendmentJSON.getString("letter_url"),lAmendmentJSON.getString("number"));
 					// GEMFMT-1720 starts
 					if (lAmendmentJSON.has("fmt_refrence_id") && lAmendmentJSON.getString("fmt_refrence_id") != null) {
-						MailNotificationUtility.notifySellerForAmendmentAcceptedByBuyer(
-								pAmendmentDetailsJSON.getString("contract_number"), lAmendmentJSON.getString("type"),
-								lAmendmentJSON.getString("number"));
+						MailNotificationUtility.notifySellerForAmendmentAcceptedByBuyer(pAmendmentDetailsJSON.getString("contract_number"), lAmendmentJSON.getString("type"),lAmendmentJSON.getString("number"));
 					}
 					// GEMFMT-1720 ends
 				} else {
@@ -345,36 +324,30 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		lResultMap.put("isValid", "true");
 		lResultMap.put("message", "Json is Valid");
 
-		if (!pAmendmentDetailsJSON.has("contract_number") || pAmendmentDetailsJSON.isNull("contract_number")
-				|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("contract_number"))) {
+		if (!pAmendmentDetailsJSON.has("contract_number") || pAmendmentDetailsJSON.isNull("contract_number")|| StringUtils.isEmpty(pAmendmentDetailsJSON.getString("contract_number"))) {
 			lResultMap.put("isValid", "false");
 			lResultMap.put("message", "Invalid Contract Number");
 			return lResultMap;
-		} else if (!pAmendmentDetailsJSON.has("amendment")
-				|| pAmendmentDetailsJSON.optJSONObject("amendment") == null) {
+		} else if (!pAmendmentDetailsJSON.has("amendment")|| pAmendmentDetailsJSON.optJSONObject("amendment") == null) {
 			lResultMap.put("isValid", "false");
 			lResultMap.put("message", "Amendment details are not provided");
 			return lResultMap;
 		}
 		JSONObject lAmendmentJSON = pAmendmentDetailsJSON.getJSONObject("amendment");
 
-		if (!lAmendmentJSON.has("id") || lAmendmentJSON.isNull("id")
-				|| StringUtils.isEmpty(lAmendmentJSON.getString("id"))) {
+		if (!lAmendmentJSON.has("id") || lAmendmentJSON.isNull("id")|| StringUtils.isEmpty(lAmendmentJSON.getString("id"))) {
 			lResultMap.put("isValid", "false");
 			lResultMap.put("message", "Invalid MKP Reference id");
 			return lResultMap;
-		} else if (!lAmendmentJSON.has("number") || lAmendmentJSON.isNull("number")
-				|| StringUtils.isEmpty(lAmendmentJSON.getString("number"))) {
+		} else if (!lAmendmentJSON.has("number") || lAmendmentJSON.isNull("number")|| StringUtils.isEmpty(lAmendmentJSON.getString("number"))) {
 			lResultMap.put("isValid", "false");
 			lResultMap.put("message", "Invalid Amendment Number");
 			return lResultMap;
-		} else if (!lAmendmentJSON.has("type") || lAmendmentJSON.isNull("type")
-				|| StringUtils.isEmpty(lAmendmentJSON.getString("type"))) {
+		} else if (!lAmendmentJSON.has("type") || lAmendmentJSON.isNull("type")|| StringUtils.isEmpty(lAmendmentJSON.getString("type"))) {
 			lResultMap.put("isValid", "false");
 			lResultMap.put("message", "Invalid Amendment Type");
 			return lResultMap;
-		} else if (!lAmendmentJSON.has("letter_url") || lAmendmentJSON.isNull("letter_url")
-				|| StringUtils.isEmpty(lAmendmentJSON.getString("letter_url"))) {
+		} else if (!lAmendmentJSON.has("letter_url") || lAmendmentJSON.isNull("letter_url")|| StringUtils.isEmpty(lAmendmentJSON.getString("letter_url"))) {
 			lResultMap.put("isValid", "false");
 			lResultMap.put("message", "Invalid Amendment Letter Url");
 			return lResultMap;
@@ -382,9 +355,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lResultMap.put("isValid", "false");
 			lResultMap.put("message", "Invalid Buyer Details");
 			return lResultMap;
-		} else if (!pAmendmentDetailsJSON.optJSONObject("buyer").has("arx_user_id")
-				|| pAmendmentDetailsJSON.optJSONObject("buyer").isNull("arx_user_id")
-				|| StringUtils.isEmpty(pAmendmentDetailsJSON.optJSONObject("buyer").getString("arx_user_id"))) {
+		} else if (!pAmendmentDetailsJSON.optJSONObject("buyer").has("arx_user_id")|| pAmendmentDetailsJSON.optJSONObject("buyer").isNull("arx_user_id")|| StringUtils.isEmpty(pAmendmentDetailsJSON.optJSONObject("buyer").getString("arx_user_id"))) {
 			lResultMap.put("isValid", "false");
 			lResultMap.put("message", "Invalid Buyer Arx User Id");
 			return lResultMap;
@@ -399,13 +370,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 		for (int i = 0; i < lConsigneesJSONArray.length(); i++) {
 			lConsigneesJSON = lConsigneesJSONArray.getJSONObject(i);
-			if (!lConsigneesJSON.has("arx_user_id") || lConsigneesJSON.isNull("arx_user_id")
-					|| StringUtils.isEmpty(lConsigneesJSON.getString("arx_user_id"))) {
+			if (!lConsigneesJSON.has("arx_user_id") || lConsigneesJSON.isNull("arx_user_id")|| StringUtils.isEmpty(lConsigneesJSON.getString("arx_user_id"))) {
 				lResultMap.put("isValid", "false");
 				lResultMap.put("message", "Invalid Consignee Arx User Id");
 				return lResultMap;
-			} else if (!lConsigneesJSON.has("order_items") || lConsigneesJSON.optJSONArray("order_items") == null
-					|| lConsigneesJSON.optJSONArray("order_items").length() == 0) {
+			} else if (!lConsigneesJSON.has("order_items") || lConsigneesJSON.optJSONArray("order_items") == null|| lConsigneesJSON.optJSONArray("order_items").length() == 0) {
 				lResultMap.put("isValid", "false");
 				lResultMap.put("message", "Invalid order item details");
 				return lResultMap;
@@ -434,8 +403,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				List<String> lInputParamas = new ArrayList<>();
 				lInputParamas.add(orderNumber);
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOrderAmendmentDetailsQuery,
-						lInputParamas);
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOrderAmendmentDetailsQuery,lInputParamas);
 				if (StringUtils.isNotEmpty(lDataList)) {
 					String lContractNumber = lDataList.get(0).get("contract_number").toString();
 					String lMkpReferenceId = lDataList.get(0).get("mkp_reference_id").toString();
@@ -505,16 +473,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lOrderAmendmentDetailsParams.add(null);
 						lOrderAmendmentDetailsParams.add(pAmendmentDetailsJSON.getString("amendment_doc_url"));
 						lOrderAmendmentDetailsParams.add(null);
-						lOrderAmendmentDetailsParams
-								.add(StringUtils.getDateAsString(new Date(), "yyyy-MM-dd HH:mm:ss"));
+						lOrderAmendmentDetailsParams.add(StringUtils.getDateAsString(new Date(), "yyyy-MM-dd HH:mm:ss"));
 						lOrderAmendmentDetailsParams.add(null);
 						lOrderAmendmentDetailsParams.add(1);
 						lOrderAmendmentDetailsParams.add(pAmendmentDetails);
 						lOrderAmendmentDetailsParams.add(null);
-						String lInsertOrderAmendmentDetails = QueryHelper
-								.getQueryByName("insert_order_amendment_details");
-						int lRecordCount = lmDataAccessObject.executeUpdate(lInsertOrderAmendmentDetails,
-								lOrderAmendmentDetailsParams);
+						String lInsertOrderAmendmentDetails = QueryHelper.getQueryByName("insert_order_amendment_details");
+						int lRecordCount = lmDataAccessObject.executeUpdate(lInsertOrderAmendmentDetails,lOrderAmendmentDetailsParams);
 						if (lRecordCount == 0) {
 							throw new Exception("Error while inserting order amendment details");
 						}
@@ -558,9 +523,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			IOrderService lOrderServiceImpl = new OrderServiceImpl();
 			Order lDbOrder = lOrderServiceImpl.getOrder(lContractNumber);
 			Seller lSellerDetails = lDbOrder.getSeller();
-			int lRecordId = this.insertOrderAmendmentDetail(lContractNumber, "-1", "-1",
-					lAmendmentJson.getString("type"), "-1", lSellerDetails.getArx_seller_id(), null, "1",
-					pAmendmentDetailsJSON.toString(), null, pLMDataAccessObject);
+			int lRecordId = this.insertOrderAmendmentDetail(lContractNumber, "-1", "-1",lAmendmentJson.getString("type"), "-1", lSellerDetails.getArx_seller_id(), null, "1",pAmendmentDetailsJSON.toString(), null, pLMDataAccessObject);
 			if (lRecordId == 0) {
 				throw new Exception("Error while inserting in order amendment details");
 			}
@@ -605,10 +568,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		return lResponse;
 	}
 
-	private int insertOrderAmendmentDetail(String pContractNumber, String pMkpId, String pAmendmentNumber,
-			String pAmendmentType, String pAmendmentLetterUrl, String pAmendmentInitiatedBy, String pAdditionalDetails,
-			String pSellerAccepted, String pSellerRequest, String pBuyerRequest, LMDataAccessObject pLMDataAccessObject)
-			throws Exception {
+	private int insertOrderAmendmentDetail(String pContractNumber, String pMkpId, String pAmendmentNumber,String pAmendmentType, String pAmendmentLetterUrl, String pAmendmentInitiatedBy, String pAdditionalDetails,String pSellerAccepted, String pSellerRequest, String pBuyerRequest, LMDataAccessObject pLMDataAccessObject)throws Exception {
 		String lInsertOrderAmendmentDetails = QueryHelper.getQueryByName("insert_order_amendment_details");
 		List<String> lOrderAmendmentDetailsParams = new ArrayList<>();
 		lOrderAmendmentDetailsParams.add(pContractNumber);
@@ -622,8 +582,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		lOrderAmendmentDetailsParams.add(pSellerAccepted);
 		lOrderAmendmentDetailsParams.add(pBuyerRequest);
 		lOrderAmendmentDetailsParams.add(pSellerRequest);
-		return pLMDataAccessObject.executeUpdateWithAutoGeneratedKeys(lInsertOrderAmendmentDetails,
-				lOrderAmendmentDetailsParams);
+		return pLMDataAccessObject.executeUpdateWithAutoGeneratedKeys(lInsertOrderAmendmentDetails,lOrderAmendmentDetailsParams);
 	}
 
 	@Override
@@ -671,14 +630,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			List<String> lInputParamas = new ArrayList<>();
 			lInputParamas.add(String.valueOf(lOrderAmendmentId));
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOrderAmendmentDetailsQuery,
-					lInputParamas);
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOrderAmendmentDetailsQuery,lInputParamas);
 			String lAmendmentType = "";
 			if (StringUtils.isNotEmpty(lDataList)) {
 				lAmendmentType = lDataList.get(0).get("amendment_type").toString();
 			}
-			MailNotificationUtility.notifySellerForAmendmentRejectedByBuyer(pAmendmentJSON.getString("contract_number"),
-					lAmendmentType);
+			MailNotificationUtility.notifySellerForAmendmentRejectedByBuyer(pAmendmentJSON.getString("contract_number"),lAmendmentType);
 			// GEMFMT-1720 ends
 		} catch (Exception e) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -691,9 +648,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		return lResponse;
 	}
 
-	private int updateOrderAmendmentDetail(String pContractNumber, String pMkpId, String pFmtId,
-			String pAmendmentNumber, String pAmendmentLetterUrl, String pBuyerResponse,
-			LMDataAccessObject pLMDataAccessObject) throws Exception {
+	private int updateOrderAmendmentDetail(String pContractNumber, String pMkpId, String pFmtId,String pAmendmentNumber, String pAmendmentLetterUrl, String pBuyerResponse,LMDataAccessObject pLMDataAccessObject) throws Exception {
 		String lUpdateOrderAmendmentDetails = QueryHelper.getQueryByName("update_order_amendment_details_acceptance");
 		List<String> lOrderAmendmentDetailsParams = new ArrayList<>();
 		lOrderAmendmentDetailsParams.add(pMkpId);
@@ -709,12 +664,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 	@SuppressWarnings("rawtypes")
 	@Override
-	public void rollBackOrders(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear)
-			throws Exception {
+	public void rollBackOrders(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear)throws Exception {
 		StringBuilder lSelectOrderQuery = new StringBuilder();
 
-		lSelectOrderQuery.append(
-				"select contract_number, buying_mode from `order` where wfStatus in (?, ?) and pan_number = ? and is_slab_wise_tc_applicable = ? and totalValue < ?");
+		lSelectOrderQuery.append("select contract_number, buying_mode from `order` where wfStatus in (?, ?) and pan_number = ? and is_slab_wise_tc_applicable = ? and totalValue < ?");
 		if (pIsContractNumberIncluded) {
 			lSelectOrderQuery.append(" and contract_number != ?");
 		}
@@ -725,8 +678,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		pSelectQueryParam.add(lFinancialYearDate[1]);
 
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery.toString(),
-				pSelectQueryParam);
+		List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery.toString(),pSelectQueryParam);
 		if (StringUtils.isNotEmpty(lSelectQueryResult)) {
 			String lUpdateOrderQuery = "update `order` set wfStage = ?, wfStatus = ?, stageCaption = ?, statusCaption = ? where contract_number = ?";
 			List<List> lQueryParamList = new ArrayList<>();
@@ -747,8 +699,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lUpdateQueryParam.add(pContractNumber);
 					lQueryParamList.add(lUpdateQueryParam);
 				} else {
-					LoggerUtility.printDebugLog(LOGGER, "Einvoice already generated will not autoaccept : %s",
-							pContractNumber);
+					LoggerUtility.printDebugLog(LOGGER, "Einvoice already generated will not autoaccept : %s",pContractNumber);
 				}
 			}
 			// end change for GEMPRODSUP-22960 cancel
@@ -762,14 +713,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 	// Start GEMFMT-2838 CPSE
 	@SuppressWarnings("rawtypes")
-	public void rollBackOrdersCPSE(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded,
-			String pFinancialYear, String LcontractNum, String pan) throws Exception {
+	public void rollBackOrdersCPSE(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded,String pFinancialYear, String LcontractNum, String pan) throws Exception {
 		rollBackOrders(pSelectQueryParam, true, pFinancialYear);
 		StringBuilder lCPSESelectOrderQuery = new StringBuilder();
-		LoggerUtility.printDebugLog(LOGGER, "Entering in cpse rollback CPSE function :: %s", pSelectQueryParam,
-				pIsContractNumberIncluded, pFinancialYear, LcontractNum);
-		lCPSESelectOrderQuery.append(
-				"SELECT O.contract_number FROM `order` O JOIN buyer B ON O.contract_number = B.contract_number JOIN seller S ON O.contract_number =S.contract_number  and B.contract_number= S.contract_number  WHERE B.is_cpse = 1 AND S.is_cpse = 1 and  O.wfStatus in ('WaitingForSellerPayment','WaitingForEpbgConfirmation') and O.pan_number = ? and O.is_slab_wise_tc_applicable = 'Y'");
+		LoggerUtility.printDebugLog(LOGGER, "Entering in cpse rollback CPSE function :: %s", pSelectQueryParam,pIsContractNumberIncluded, pFinancialYear, LcontractNum);
+		lCPSESelectOrderQuery.append("SELECT O.contract_number FROM `order` O JOIN buyer B ON O.contract_number = B.contract_number JOIN seller S ON O.contract_number =S.contract_number  and B.contract_number= S.contract_number  WHERE B.is_cpse = 1 AND S.is_cpse = 1 and  O.wfStatus in ('WaitingForSellerPayment','WaitingForEpbgConfirmation') and O.pan_number = ? and O.is_slab_wise_tc_applicable = 'Y'");
 		if (pIsContractNumberIncluded) {
 			lCPSESelectOrderQuery.append(" and O.contract_number != ?");
 		}
@@ -783,8 +731,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		lSelectQueryParam.add(lFinancialYearDate[0]);
 		lSelectQueryParam.add(lFinancialYearDate[1]);
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject
-				.fetchValues(lCPSESelectOrderQuery.toString(), lSelectQueryParam);
+		List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lCPSESelectOrderQuery.toString(), lSelectQueryParam);
 
 		LoggerUtility.printDebugLog(LOGGER, "lSelectQueryResult :: %s", lSelectQueryResult, lCPSESelectOrderQuery);
 		if (StringUtils.isNotEmpty(lSelectQueryResult)) {
@@ -816,11 +763,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			}
 			// end change for GEMPRODSUP-22960 cancel
 			int[] noOfRowUpdated = lmDataAccessObject.batchExecution(lUpdateOrderQuery, lQueryParamList);
-			LoggerUtility.printDebugLog(LOGGER, "Entering in cpse rollback CPSE function :: %s", lUpdateOrderQuery,
-					lQueryParamList);
+			LoggerUtility.printDebugLog(LOGGER, "Entering in cpse rollback CPSE function :: %s", lUpdateOrderQuery,lQueryParamList);
 			if (LOGGER.isDebugEnabled())
-				LOGGER.debug(
-						"Rollback the CPSE orders from WFSP/WFEC to WFSC/OA : noOfRowUpdated : " + noOfRowUpdated[0]);
+				LOGGER.debug("Rollback the CPSE orders from WFSP/WFEC to WFSC/OA : noOfRowUpdated : " + noOfRowUpdated[0]);
 			if (lOrderList.size() > 0)
 				this.insertOrderAcceptancePush(lOrderList);
 		}
@@ -832,13 +777,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	@Override
 	public JSONObject validateOrderNumber(String pOrderNumber, String pEncodedOrderNumber) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Entering in validateOrderNumber pOrderNumber : " + pOrderNumber + " pEncodedOrderNumber : "
-					+ pEncodedOrderNumber);
+			LOGGER.debug("Entering in validateOrderNumber pOrderNumber : " + pOrderNumber + " pEncodedOrderNumber : " + pEncodedOrderNumber);
 		}
 		JSONObject lResponse = new JSONObject();
 		try {
-			String lDecryptedOrderNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pEncodedOrderNumber),
-					ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
+			String lDecryptedOrderNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pEncodedOrderNumber),ConfigReader.getProperty("CONTRACT_DOWNLOAD_SECRET_KEY"));
 			if (lDecryptedOrderNumber != null && pOrderNumber.equals(lDecryptedOrderNumber)) {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			} else {
@@ -872,11 +815,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String lFinancialYear = lRequest.optString("financial_year");
 			String lQuater = lRequest.optString("quater");
 			String lOrganizationId = lRequest.optString("organization_id");
-			if (StringUtils.isNotBlank(lFinancialYear) && StringUtils.isNotBlank(lQuater)
-					&& StringUtils.isNotBlank(lOrganizationId)) {
+			if (StringUtils.isNotBlank(lFinancialYear) && StringUtils.isNotBlank(lQuater)&& StringUtils.isNotBlank(lOrganizationId)) {
 				String[] lQuaterArray = lQuater.split("-");
-				String lTdsDetailsQuery = QueryHelper
-						.getQueryByName("select_ot_seller_tds_ledger_master_quater_details");
+				String lTdsDetailsQuery = QueryHelper.getQueryByName("select_ot_seller_tds_ledger_master_quater_details");
 				List<String> lQueryParam = new ArrayList<>();
 				lQueryParam.add(lOrganizationId);
 				lQueryParam.add(lQuaterArray[0]);
@@ -894,15 +835,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lDataJson = new JSONObject();
 						String lContractNumber = lResultRow.get("reference_number").toString();
 						lDataJson.put("contract_number", lContractNumber);
-						lDataJson.put(LiteralConstants.INVOICE_NUMBER,
-								lResultRow.get(LiteralConstants.INVOICE_NUMBER) != null
-										? lResultRow.get(LiteralConstants.INVOICE_NUMBER).toString()
-										: "");
-						lDataJson.put("upload_status",
-								lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH) != null ? "uploaded"
-										: "not_uploaded");
-						lDataJson.put("encoded_contract_number", EncryptionUtility.doBase64Encode(
-								AESUtility.doEncrypt(lContractNumber, ConfigReader.getProperty("FMT_SECRET_KEY"))));
+						lDataJson.put(LiteralConstants.INVOICE_NUMBER,lResultRow.get(LiteralConstants.INVOICE_NUMBER) != null ? lResultRow.get(LiteralConstants.INVOICE_NUMBER).toString(): "");
+						lDataJson.put("upload_status",lResultRow.get(LiteralConstants.TDS_CERTIFICATE_PATH) != null ? "uploaded" : "not_uploaded");
+						lDataJson.put("encoded_contract_number", EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(lContractNumber, ConfigReader.getProperty("FMT_SECRET_KEY"))));
 
 						lData.put(lDataJson);
 					}
@@ -910,14 +845,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lResponse.put("data", lData);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-							"No Data Found for financial year " + lFinancialYear + " and quater " + lQuater);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"No Data Found for financial year " + lFinancialYear + " and quater " + lQuater);
 				}
 
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-						"Invalid/Missing financial year or qauter or seller id");
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,"Invalid/Missing financial year or qauter or seller id");
 			}
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getQuaterlyTdsDetails :: pRequestData : " + pRequestData + " error: " + e);
@@ -978,14 +911,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		final boolean lIsEpbg = pRequest.optBoolean("isEpbgSeller");
 		StringBuilder lUpdateTdsCertificatePathQuery;
 		if (lIsOem) {
-			lUpdateTdsCertificatePathQuery = new StringBuilder(
-					"update oem_payment_transaction set tds_certificate_document_path = ? where oem_subscription_details_id in (");
+			lUpdateTdsCertificatePathQuery = new StringBuilder("update oem_payment_transaction set tds_certificate_document_path = ? where oem_subscription_details_id in (");
 		} else if (lIsEpbg) {
-			lUpdateTdsCertificatePathQuery = new StringBuilder(
-					"update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where is_active = '1' and payment_id in (");
+			lUpdateTdsCertificatePathQuery = new StringBuilder("update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where is_active = '1' and payment_id in (");
 		} else {
-			lUpdateTdsCertificatePathQuery = new StringBuilder(
-					"update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where is_active = '1' and reference_number in (");
+			lUpdateTdsCertificatePathQuery = new StringBuilder("update ot_seller_tds_ledger_master set tds_certificate_document_path = ? where is_active = '1' and reference_number in (");
 		}
 
 		lUpdateTdsCertificatePathQuery.append(LMDataAccessObject.getQueryPlaceHolder(pQueryParamSize)).append(")");
@@ -998,10 +928,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		ResponseBuilder lResponse;
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
-			String lContractNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pContractNumber),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
-			String lTdsDocumentQuery = QueryHelper
-					.getQueryByName("select_tds_certificate_document_path_by_contract_number");
+			String lContractNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pContractNumber),ConfigReader.getProperty("FMT_SECRET_KEY"));
+			String lTdsDocumentQuery = QueryHelper.getQueryByName("select_tds_certificate_document_path_by_contract_number");
 			List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(lContractNumber);
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lTdsDocumentQuery, lQueryParam);
@@ -1035,8 +963,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Entering rollback orders from WFSC to WFSP/WFEC ");
 		}
-		String lRollbackSelectQuery = "select contract_number, buying_mode from `order` where wfStatus in (?) and pan_number = ? "
-				+ "and is_slab_wise_tc_applicable = ? and totalValue >= ? and  date(createOn) between ? and ?";
+		String lRollbackSelectQuery = "select contract_number, buying_mode from `order` where wfStatus in (?) and pan_number = ? "+ "and is_slab_wise_tc_applicable = ? and totalValue >= ? and  date(createOn) between ? and ?";
 
 		List<String> lQueryParam = new ArrayList<String>();
 		lQueryParam.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION);
@@ -1047,16 +974,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		String lFinancialYearDate[] = lFinancialYearWithDate.split("#");
 		lQueryParam.add(lFinancialYearDate[0]);
 		lQueryParam.add(lFinancialYearDate[1]);
-		List<HashMap<String, Object>> lSelectQueryResult = pLMDataAccessObject
-				.fetchValues(lRollbackSelectQuery.toString(), lQueryParam);
+		List<HashMap<String, Object>> lSelectQueryResult = pLMDataAccessObject.fetchValues(lRollbackSelectQuery.toString(), lQueryParam);
 		if (StringUtils.isNotEmpty(lSelectQueryResult)) {
 			String lUpdateOrderQuery = "update `order` set wfStatus = ? where contract_number = ?";
 			List<List> lQueryParamList = new ArrayList<>();
 			List<String> lUpdateQueryParam = null;
 			for (HashMap<String, Object> lMap : lSelectQueryResult) {
 				lUpdateQueryParam = new ArrayList<>();
-				if (StringUtils.isNotBlank(pOrder.getSeller().getOrderTransactionEbgEnabled()) && pOrder.getSeller()
-						.getOrderTransactionEbgEnabled().equalsIgnoreCase((WorkflowConstants.GEM_YES))) {
+				if (StringUtils.isNotBlank(pOrder.getSeller().getOrderTransactionEbgEnabled()) && pOrder.getSeller().getOrderTransactionEbgEnabled().equalsIgnoreCase((WorkflowConstants.GEM_YES))) {
 					lUpdateQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 				} else {
 					lUpdateQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
@@ -1085,8 +1010,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lInputParam.add("1");
 				lInputParam.add("1");
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery,
-						lInputParam);
+				List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery,lInputParam);
 				if (lSelectQueryResult != null) {
 					List<String> lTdsFyList = new ArrayList<>();
 					for (HashMap<String, Object> lMap : lSelectQueryResult) {
@@ -1131,8 +1055,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				final RevenueServiceImpl lRevenueServiceImpl = new RevenueServiceImpl();
 				final String lPanNumber = lOrder.getPanNumber();
 				final String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
-				final Map<String, Object> lResultMap = lRevenueServiceImpl.isSellerAmcPending(lPanNumber,
-						lFinancialYear);
+				final Map<String, Object> lResultMap = lRevenueServiceImpl.isSellerAmcPending(lPanNumber,lFinancialYear);
 				lResponse.put("isSellerAmcPending", (boolean) lResultMap.get("result"));
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -1163,14 +1086,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String lQuery = QueryHelper.getQueryByName("select_payment_details_check_payment_status");
 			String lStatus = null;
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery,
-					Collections.singletonList(lPaymentId));
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery,Collections.singletonList(lPaymentId));
 			if (StringUtils.isNotEmpty(lDataList)) {
 				for (HashMap<String, Object> lRecord : lDataList) {
 					Date lCheckStatusTime = (Date) lRecord.get("check_status_time");
 					if (lCheckStatusTime != null) {
-						LocalDateTime lCheckStatusLocalTime = lCheckStatusTime.toInstant()
-								.atZone(ZoneId.systemDefault()).toLocalDateTime();
+						LocalDateTime lCheckStatusLocalTime = lCheckStatusTime.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
 						LocalDateTime lNow = LocalDateTime.now();
 						Duration lDuration = Duration.between(lCheckStatusLocalTime, lNow);
 						long lTimeDifference = Math.abs(lDuration.toMinutes());
@@ -1178,8 +1099,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							String lInitiationTime = DateUtility.getTimeFromDate(lCheckStatusTime);
 							lStatus = LiteralConstants.PENDING;
 							lResponse.put(LiteralConstants.PAYMENT_STATUS, lStatus);
-							throw new SystemException(
-									"Request initiated at " + lInitiationTime + ".Kindly recheck after 5 Mins.");
+							throw new SystemException("Request initiated at " + lInitiationTime + ".Kindly recheck after 5 Mins.");
 						}
 					}
 					lQuery = QueryHelper.getQueryByName("update_check_status_date");
@@ -1191,8 +1111,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
 					String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
 					VerifyOrderPaymentTransactionStatus lVerifyOrderPaymentStatus = new VerifyOrderPaymentTransactionStatus();
-					lResponse = lVerifyOrderPaymentStatus.makeApiCall(lRecord, lClientId, lClientToken,
-							lUrlPaymentStatus);
+					lResponse = lVerifyOrderPaymentStatus.makeApiCall(lRecord, lClientId, lClientToken,lUrlPaymentStatus);
 					String lPaymentStatus = lResponse.optString(LiteralConstants.PAYMENT_STATUS);
 					String lResponseMessage = null;
 					if (lPaymentStatus != null) {
@@ -1204,8 +1123,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							lResponseMessage = "Your Transaction was Failed. Kindly reinitate payment.";
 							break;
 						case "Pending":
-							lResponseMessage = "We are awaiting the payment confirmation from the payment gateway. If the Payment mode was Netbanking, it may take 1-2 hours. For Neft/ RTGS,"
-									+ " kindly ensure that you have made the payment & it may take upto 48 hours to reflect in the system.";
+							lResponseMessage = "We are awaiting the payment confirmation from the payment gateway. If the Payment mode was Netbanking, it may take 1-2 hours. For Neft/ RTGS,"+ " kindly ensure that you have made the payment & it may take upto 48 hours to reflect in the system.";
 							break;
 						default:
 							lResponseMessage = "";
@@ -1237,8 +1155,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	 */
 	@Override
 	public JSONObject fetchStateCode(String pOrderDetails) {
-		LoggerUtility.printDebugLog(LOGGER,
-				"Entering in OrderServiceHelperImpl:fetchStateCode pBillingAddressState : %s", pOrderDetails);
+		LoggerUtility.printDebugLog(LOGGER,"Entering in OrderServiceHelperImpl:fetchStateCode pBillingAddressState : %s", pOrderDetails);
 
 		JSONObject lResponse = new JSONObject();
 		String status = WorkflowConstants.FAILURE;
@@ -1262,11 +1179,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lStates.add("%" + uniqueStates + "%");
 						lStates.add("%" + uniqueStates + "%");
 					}
-					StringBuilder lQuery = new StringBuilder(
-							"SELECT state_code, state_name, registration_state_name from invoice_details_state_list where is_active = 1 && (");
-					List<String> lQueryParams = lUniqueStates.stream()
-							.map(s -> "(upper(state_name) LIKE ? OR upper(registration_state_name) LIKE ?)")
-							.collect(Collectors.toList());
+					StringBuilder lQuery = new StringBuilder("SELECT state_code, state_name, registration_state_name from invoice_details_state_list where is_active = 1 && (");
+					List<String> lQueryParams = lUniqueStates.stream().map(s -> "(upper(state_name) LIKE ? OR upper(registration_state_name) LIKE ?)").collect(Collectors.toList());
 					lQuery.append(org.apache.commons.lang.StringUtils.join(lQueryParams, " OR ")).append(")");
 
 					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -1274,8 +1188,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							lStates.stream().collect(Collectors.toList()));
 					if (CollectionUtils.isNotEmpty(lStateList)) {
 						status = WorkflowConstants.SUCCESS;
-						lResponse.put("stateList", new JSONArray(
-								lStateList.stream().map((map) -> new JSONObject(map)).collect(Collectors.toList())));
+						lResponse.put("stateList", new JSONArray(lStateList.stream().map((map) -> new JSONObject(map)).collect(Collectors.toList())));
 					} else {
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "No Data Found.");
 					}
@@ -1319,10 +1232,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					// GEMPRODSUP-16978 Start
 					String pdfFilePath = "";
 					String nasPdfFilePath = "";
-					String pdfstorepathBackend = ConfigReader
-							.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH_BACKEND");
-					String lPdfstorepathBackend = ConfigReader
-							.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH_BACKEND");
+					String pdfstorepathBackend = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH_BACKEND");
+					String lPdfstorepathBackend = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH_BACKEND");
 					// GEMPRODSUP-16978 End
 
 					String pdfstorepath = ConfigReader.getProperty("PAYMENT_CHARGE_INVOICE_STORAGE_PATH");
@@ -1331,16 +1242,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					LMDataAccessObject lAccessObject = new LMDataAccessObject();
 					List<String> lQueryParam = new ArrayList<String>();
 					lQueryParam.add(lPaymentId);
-					List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
-							lQueryParam);
+					List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,lQueryParam);
 
 					// GEMPRODSUP-16978 Start
 					String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
 					LMDataAccessObject lAccessObject2 = new LMDataAccessObject();
 					List<String> lQueryParamBackend = new ArrayList<>();
 					lQueryParamBackend.add(lOrder.getContract().getNumber());
-					List<HashMap<String, Object>> lBackendDataResult = lAccessObject2
-							.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
+					List<HashMap<String, Object>> lBackendDataResult = lAccessObject2.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
 					// GEMPRODSUP-16978 End
 
 					if (lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
@@ -1368,20 +1277,16 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							year = "2024";
 
 							String lInvoiceStoragePath = basePath + year + lPdfstorepathBackend;
-							pdfFilePath = pdfstorepathBackend + File.separator + year + File.separator + month
-									+ File.separator + day + File.separator + lNewPaymentId + ".pdf";
-							nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
-									+ File.separator + day + File.separator + lNewPaymentId + ".pdf";
+							pdfFilePath = pdfstorepathBackend + File.separator + year + File.separator + month + File.separator + day + File.separator + lNewPaymentId + ".pdf";
+							nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month + File.separator + day + File.separator + lNewPaymentId + ".pdf";
 
 						} else {
 							month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
 							day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
 							year = String.valueOf(calendar.get(Calendar.YEAR));
 							String lInvoiceStoragePath = basePath + year + lPdfstorepath;
-							pdfFilePath = pdfstorepath + File.separator + year + File.separator + month + File.separator
-									+ day + File.separator + lPaymentId + ".pdf";
-							nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
-									+ File.separator + day + File.separator + lPaymentId + ".pdf";
+							pdfFilePath = pdfstorepath + File.separator + year + File.separator + month + File.separator + day + File.separator + lPaymentId + ".pdf";
+							nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month + File.separator + day + File.separator + lPaymentId + ".pdf";
 						}
 						// GEMPRODSUP-16978 End
 						File pdfFile = new File(pdfFilePath);
@@ -1395,8 +1300,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							lResponse = Response.ok((Object) pdfFileNas);
 							lResponse.header("Content-Disposition", "attachment; " + pdfFileNas);
 						} else {
-							IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance()
-									.getBean("GeneratePaymentReceipt");
+							IWorkflowEvent lWorkflowEvent = (IWorkflowEvent) ServiceUtil.getInstance().getBean("GeneratePaymentReceipt");
 							lWorkflowEvent.execute(lOrder);
 							pdfFile = new File(nasPdfFilePath);
 							fileExists = pdfFile.exists();
@@ -1501,8 +1405,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String plContractNumber = lPaymentData.getString("contract_number");
 			IOrderService lOrderService = new OrderServiceImpl();
 			Order lDbOrder = lOrderService.getOrder(plContractNumber);
-			if (lPaymentData.getBoolean("is_order_level_settlement") == true
-					&& lPaymentData.getBoolean("is_fulfilment_required") == false) {
+			if (lPaymentData.getBoolean("is_order_level_settlement") == true&& lPaymentData.getBoolean("is_fulfilment_required") == false) {
 				JSONObject lAdditionalDetails = null;
 				if (lDbOrder.getAdditionalDetails() != null) {
 					lAdditionalDetails = new JSONObject(lDbOrder.getAdditionalDetails());
@@ -1527,8 +1430,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lDbOrder.setWfAction("orderCompleted");
 				}
 				lResponse = lOrderService.updateAndRoute(lDbOrder);
-				MailNotificationUtility.sendOrderLevelSettelmentEmail(lDbOrder, lPaymentDate,
-						lPaymentAmount.optString("value"));
+				MailNotificationUtility.sendOrderLevelSettelmentEmail(lDbOrder, lPaymentDate,lPaymentAmount.optString("value"));
 			} else if (lPaymentData.getBoolean("is_order_level_settlement") == true
 					&& lPaymentData.getBoolean("is_fulfilment_required") == true) {
 				JSONObject lAdditionalDetails = null;
@@ -1541,10 +1443,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
 				lDbOrder.setWfAction("orderPaid");
 				lResponse = lOrderService.updateAndRoute(lDbOrder);
-				MailNotificationUtility.sendOrderLevelSettelmentEmail(lDbOrder, lPaymentDate,
-						lPaymentAmount.optString("value"));
-			} else if (lPaymentData.getBoolean("is_order_level_settlement") == false
-					&& lPaymentData.getBoolean("is_fulfilment_required") == false) {
+				MailNotificationUtility.sendOrderLevelSettelmentEmail(lDbOrder, lPaymentDate,lPaymentAmount.optString("value"));
+			} else if (lPaymentData.getBoolean("is_order_level_settlement") == false&& lPaymentData.getBoolean("is_fulfilment_required") == false) {
 				Shipment lDbShipment = shipmentService.getShipmentByNumber(lShipmentNumber);
 				JSONObject lShipmentAdditionalDetails = null;
 				if (lDbShipment.getAdditionalDetails() != null) {
@@ -1556,8 +1456,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lDbShipment.setAdditionalDetails(lShipmentAdditionalDetails.toString());
 				lDbShipment.setWfAction("ShipmentPaid");
 				lResponse = shipmentService.updateAndRoute(lDbShipment);
-				MailNotificationUtility.sendInvoiceLevelSettelmentEmail(lDbOrder, lPaymentDate,
-						lPaymentAmount.optString("value"), lDbShipment.getGemInvoiceNo());
+				MailNotificationUtility.sendInvoiceLevelSettelmentEmail(lDbOrder, lPaymentDate,lPaymentAmount.optString("value"), lDbShipment.getGemInvoiceNo());
 			}
 			lTransactionManager.commit();
 		} catch (Exception e) {
@@ -1588,8 +1487,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 	@Override
 	public JSONObject transactionChargesPendingOrders(String pRequest) throws JSONException {
-		LoggerUtility.printDebugLog(LOGGER,
-				"Entering in transactionChargesPendingOrders :: transactionChargesPendingOrders :: %s", pRequest);
+		LoggerUtility.printDebugLog(LOGGER,"Entering in transactionChargesPendingOrders :: transactionChargesPendingOrders :: %s", pRequest);
 		JSONObject lResponse = new JSONObject();
 		JSONObject lRequest = new JSONObject(pRequest);
 		String lDate = lRequest.optString(LiteralConstants.ORDER_CREATION_DATE);
@@ -1610,14 +1508,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 				lInputParamas.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOrdersPendingPayemntQuery,
-						lInputParamas);
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lOrdersPendingPayemntQuery,lInputParamas);
 				List<String> lResult = new ArrayList<>();
 				if (lDataList != null && !lDataList.isEmpty()) {
 					JSONObject lDataJson = new JSONObject();
 					for (HashMap<String, Object> lResultRow : lDataList) {
-						lDataJson.put(LiteralConstants.CONTRACT_NUMBER,
-								lResultRow.get(LiteralConstants.CONTRACT_NUMBER));
+						lDataJson.put(LiteralConstants.CONTRACT_NUMBER,lResultRow.get(LiteralConstants.CONTRACT_NUMBER));
 						lDataJson.put(LiteralConstants.STATUS, lResultRow.get(LiteralConstants.WFSTATUS));
 						lResult.add(lDataJson.toString());
 					}
@@ -1649,11 +1545,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if (StringUtils.isNotBlank(lContractNumber)) {
 				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
 				Order lDbOrder = orderServiceImpl.getOrder(lContractNumber);
-				if (lDbOrder != null
-						&& !lDbOrder.getWfStatus()
-								.equalsIgnoreCase(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
-						&& !lDbOrder.getWfStatus().equalsIgnoreCase(
-								WorkflowConstants.GEM_CHALLAN_STATUS_WAITING_FOR_PAYMENT_CONFIRMATION)) {
+				if (lDbOrder != null&& !lDbOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT) && !lDbOrder.getWfStatus().equalsIgnoreCase(WorkflowConstants.GEM_CHALLAN_STATUS_WAITING_FOR_PAYMENT_CONFIRMATION)) {
 					lResponse.put(LiteralConstants.IS_TRANSACTION_STATUS, true);
 					lResponse.put(LiteralConstants.CONTRACT_NUMBER, lContractNumber);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
@@ -1681,9 +1573,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 	/* Started By 2503988 */
 	public boolean checkEInvoicePresent(String pRequest) throws JSONException, SystemException {
-		LoggerUtility.printDebugLog(LOGGER,
-				"Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s",
-				pRequest);
+		LoggerUtility.printDebugLog(LOGGER,"Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s",pRequest);
 		JSONObject lRequest = new JSONObject(pRequest);
 
 		String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
@@ -1692,32 +1582,24 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		List<String> lQueryParamBackend = new ArrayList<>();
 		lQueryParamBackend.add(lContractNumber);
 		try {
-			List<HashMap<String, Object>> eInvoiceResult = lAccessObject.fetchValues(eInvoiceData.toString(),
-					lQueryParamBackend);
+			List<HashMap<String, Object>> eInvoiceResult = lAccessObject.fetchValues(eInvoiceData.toString(),lQueryParamBackend);
 			LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult %s", eInvoiceResult);
 
 			if (CollectionUtils.isNotEmpty(eInvoiceResult)) {
-				LoggerUtility.printDebugLog(LOGGER, "Record found for contract number having eInvoice exist %s",
-						lContractNumber);
+				LoggerUtility.printDebugLog(LOGGER, "Record found for contract number having eInvoice exist %s",lContractNumber);
 				HashMap<String, Object> hashMap = eInvoiceResult.get(0);
 				LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult %s", eInvoiceResult.get(0));
 
 				String isEinvoiceGenerated = hashMap.get("isEinvoiceGenerated").toString();
 				if (isEinvoiceGenerated.equalsIgnoreCase("true")) {
-					LoggerUtility.printDebugLog(LOGGER,
-							"Leaving in checkEInvoicePresent method having eInvoice exist %s", lContractNumber,
-							" " + isEinvoiceGenerated);
+					LoggerUtility.printDebugLog(LOGGER,"Leaving in checkEInvoicePresent method having eInvoice exist %s", lContractNumber," " + isEinvoiceGenerated);
 					return Boolean.TRUE.booleanValue();
 				} else {
-					LoggerUtility.printDebugLog(LOGGER,
-							"Leaving in checkEeckInvoicePresent method with eInvoice not exist %s", lContractNumber,
-							" " + isEinvoiceGenerated);
+					LoggerUtility.printDebugLog(LOGGER,"Leaving in checkEeckInvoicePresent method with eInvoice not exist %s", lContractNumber," " + isEinvoiceGenerated);
 					return Boolean.FALSE.booleanValue();
 				}
 			} else {
-				LoggerUtility.printDebugLog(LOGGER,
-						"Leaving in checkEeckInvoicePresent having eInvoiceResult is empty - no record found for contract number %s",
-						lContractNumber + " ", eInvoiceResult);
+				LoggerUtility.printDebugLog(LOGGER,"Leaving in checkEeckInvoicePresent having eInvoiceResult is empty - no record found for contract number %s",lContractNumber + " ", eInvoiceResult);
 				return Boolean.FALSE.booleanValue();
 			}
 
@@ -1744,8 +1626,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lAccessObject.executeUpdate(eInvoiceData.toString(), lQueryParamBackend);
 			LoggerUtility.printDebugLog(LOGGER, " Leaving in deleteTransactionEInvoiceData ");
 		} catch (Exception ex) {
-			LoggerUtility.printDebugLog(LOGGER,
-					"Exception Occured while inserting Contract Value for generateEInvoice :: lResponse :: %s", ex);
+			LoggerUtility.printDebugLog(LOGGER,"Exception Occured while inserting Contract Value for generateEInvoice :: lResponse :: %s", ex);
 		}
 	}
 
@@ -1766,6 +1647,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		String lState = lSellerAddress.optString(WorkflowConstants.STATE, "");
 		String lTanNumber = lRequest.getString(LiteralConstants.TAN_NUM);
 		String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
+		
 		// Start Inserting Contract Value and Buyer Details.
 		if (!eInvoiceCount) {
 			String eInvoiceData = QueryHelper.getQueryByName("insert_contractvalue_einvoice_new");
@@ -1774,16 +1656,15 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lQueryParamData.add(lContractNumber);
 			lQueryParamData.add(lSellerAddress.toString());
 			try {
-				LoggerUtility.printDebugLog(LOGGER, "Inserting Contract Value for generateEInvoice :: lResponse :: %s",
-						lResponse);
+				LoggerUtility.printDebugLog(LOGGER, "Inserting Contract Value for generateEInvoice :: lResponse :: %s",lResponse);
 				lAccessObjectTemp.executeUpdate(eInvoiceData.toString(), lQueryParamData);
 			} catch (Exception ex) {
-				LoggerUtility.printDebugLog(LOGGER,
-						"Exception Occured while inserting Contract Value for generateEInvoice :: lResponse :: %s", ex);
+				LoggerUtility.printDebugLog(LOGGER,"Exception Occured while inserting Contract Value for generateEInvoice :: lResponse :: %s", ex);
 				this.deleteTransactionEInvoiceData(lContractNumber);
 			}
 		}
 		// End Inserting Contract Value and Buyer Details.
+		
 		boolean lIsTdsApplicable = StringUtils.isNotBlank(lTanNumber);
 		Date lCreationDate = new Date();
 		Date dateRequest = new Date();
@@ -1810,8 +1691,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParamBackend = new ArrayList<>();
 			lQueryParamBackend.add(lContractNumber);
-			List<HashMap<String, Object>> lBackendDataResult = lAccessObject
-					.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
+			List<HashMap<String, Object>> lBackendDataResult = lAccessObject.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
 			// GEMPRODSUP-16978 End
 
 			// int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
@@ -1830,8 +1710,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			// GEMPRODSUP-16978 End
 
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
-			JSONObject lTransactionChargeDetails = lOrderService.getTaxPercentage(lContractNumber, lState,
-					lIsTdsApplicable);
+			JSONObject lTransactionChargeDetails = lOrderService.getTaxPercentage(lContractNumber, lState,lIsTdsApplicable);
 			String interfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
 			String gemGstin = ConfigReader.getProperty("MH_GSTIN");
 			String invoiveTransactionDetails = ConfigReader.getProperty("invoice_transaction_details");
@@ -1876,12 +1755,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lGstinInfo.put("TranDtls", lTransactionDetailsJson);
 			lGstinInfo.put("SellerDtls", lSellerDetails);
 			lGstinInfo.put("BuyerDtls", lBuyerDetails);
-			String lIsNewPaymentStructure = lTransactionChargeDetails.get("is_new_payment_structure").toString()
-					.equalsIgnoreCase("true") ? "true" : "false";
-			String lIsTcApplicable = lTransactionChargeDetails.get("is_tc_applicable").toString()
-					.equalsIgnoreCase("true") ? "true" : "false";
-			String lIsAmcApplicable = lTransactionChargeDetails.get("is_amc_applicable").toString()
-					.equalsIgnoreCase("true") ? "true" : "false";
+			String lIsNewPaymentStructure = lTransactionChargeDetails.get("is_new_payment_structure").toString().equalsIgnoreCase("true") ? "true" : "false";
+			String lIsTcApplicable = lTransactionChargeDetails.get("is_tc_applicable").toString().equalsIgnoreCase("true") ? "true" : "false";
+			String lIsAmcApplicable = lTransactionChargeDetails.get("is_amc_applicable").toString().equalsIgnoreCase("true") ? "true" : "false";
 			BigDecimal lCGST = null;
 			BigDecimal lSGST = null;
 			BigDecimal lIGST = null;
@@ -1893,30 +1769,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			if (lIsNewPaymentStructure.equalsIgnoreCase("true")) {
 				JSONObject lNetTransactionDetails = lTransactionChargeDetails.optJSONObject("net_transaction_details");
 				if (lIsTcApplicable.equalsIgnoreCase("true")) {
-					JSONObject lOrderTcDetailsJson = lTransactionChargeDetails
-							.optJSONObject("order_transaction_details");
-					lTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CHARGE").toString())
-							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					lCGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2,
-							BigDecimal.ROUND_HALF_EVEN);
-					lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,
-							BigDecimal.ROUND_HALF_EVEN);
-					lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2,
-							BigDecimal.ROUND_HALF_EVEN);
+					JSONObject lOrderTcDetailsJson = lTransactionChargeDetails.optJSONObject("order_transaction_details");
+					lTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lCGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+					lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+					lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
 					if (lIsAmcApplicable.equalsIgnoreCase("true")) {
-						lTotalTransactionCharge = new BigDecimal(
-								lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
-								.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						lTotalTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					} else {
 						if (lOrderTcDetailsJson.has("TDS_AMOUNT"))
-							lTotalTransactionCharge = new BigDecimal(
-									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
-									.add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString()))
-									.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+							lTotalTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						else
-							lTotalTransactionCharge = new BigDecimal(
-									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
-									.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+							lTotalTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					}
 					lEinvoiceTotalTransactionCharge = lTotalTransactionCharge;
 					JSONObject eInvoiceItemJson = new JSONObject();
@@ -1935,51 +1799,32 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					eInvoiceItemArray.add(eInvoiceItemJson);
 				}
 				if (lIsAmcApplicable.equalsIgnoreCase("true")) {
-					JSONObject lSellerAmcDetailsJson = lTransactionChargeDetails
-							.optJSONObject("seller_amc_transaction_details");
+					JSONObject lSellerAmcDetailsJson = lTransactionChargeDetails.optJSONObject("seller_amc_transaction_details");
 
 					JSONObject eInvoiceItemJson = new JSONObject();
 					if (eInvoiceItemArray.isEmpty())
 						eInvoiceItemJson.put("SlNo", "1");
 					else
 						eInvoiceItemJson.put("SlNo", "2");
-					eInvoiceItemJson.put("PrdDesc", "AMC charges for fy"
-							+ DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()));
+					eInvoiceItemJson.put("PrdDesc", "AMC charges for fy"+ DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()));
 					eInvoiceItemJson.put("IsServc", "Y");
 					eInvoiceItemJson.put("HsnCd", "998599");
-					eInvoiceItemJson.put("UnitPrice",
-							new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2));
-					eInvoiceItemJson.put("TotAmt",
-							new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2));
-					eInvoiceItemJson.put("AssAmt",
-							new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2));
+					eInvoiceItemJson.put("UnitPrice",new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2));
+					eInvoiceItemJson.put("TotAmt",new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2));
+					eInvoiceItemJson.put("AssAmt",new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2));
 					eInvoiceItemJson.put("GstRt", 18);
-					eInvoiceItemJson.put("IgstAmt",
-							new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2,
-									BigDecimal.ROUND_HALF_EVEN));
-					eInvoiceItemJson.put("CgstAmt",
-							new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2,
-									BigDecimal.ROUND_HALF_EVEN));
-					eInvoiceItemJson.put("SgstAmt",
-							new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,
-									BigDecimal.ROUND_HALF_EVEN));
-					eInvoiceItemJson.put("TotItemVal",
-							new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,
-									BigDecimal.ROUND_HALF_EVEN));
-					lEinvoiceTotalTransactionCharge = lEinvoiceTotalTransactionCharge
-							.add(new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
-									.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					eInvoiceItemJson.put("IgstAmt",new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN));
+					eInvoiceItemJson.put("CgstAmt",new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN));
+					eInvoiceItemJson.put("SgstAmt",new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN));
+					eInvoiceItemJson.put("TotItemVal",new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN));
+					lEinvoiceTotalTransactionCharge = lEinvoiceTotalTransactionCharge.add(new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					eInvoiceItemArray.add(eInvoiceItemJson);
 				}
 				JSONObject lValueDetails = new JSONObject();
-				lValueDetails.put("AssVal", new BigDecimal(lNetTransactionDetails.get("TRANSACTION_CHARGE").toString())
-						.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-				lValueDetails.put("CgstVal", new BigDecimal(lNetTransactionDetails.get("TRANSACTION_CGST").toString())
-						.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-				lValueDetails.put("SgstVal", new BigDecimal(lNetTransactionDetails.get("TRANSACTION_SGST").toString())
-						.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-				lValueDetails.put("IgstVal", new BigDecimal(lNetTransactionDetails.get("TRANSACTION_IGST").toString())
-						.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+				lValueDetails.put("AssVal", new BigDecimal(lNetTransactionDetails.get("TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
+				lValueDetails.put("CgstVal", new BigDecimal(lNetTransactionDetails.get("TRANSACTION_CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
+				lValueDetails.put("SgstVal", new BigDecimal(lNetTransactionDetails.get("TRANSACTION_SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
+				lValueDetails.put("IgstVal", new BigDecimal(lNetTransactionDetails.get("TRANSACTION_IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
 				lValueDetails.put("TotInvVal", lEinvoiceTotalTransactionCharge);
 				/*
 				 * int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber(); Calendar
@@ -2048,13 +1893,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 				// GEMPRODSUP-16978 STart
 				if (!(lBackendDataResult != null && !lBackendDataResult.isEmpty())) {
-					Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject, responseCode,
-							responseMessage);
+					Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject, responseCode,responseMessage);
 
 					if (null != responseMap) {
-						responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
-								? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
-								: responseJson;
+						responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE): responseJson;
 					}
 					LoggerUtility.printDebugLog(LOGGER, "Entering in MH Response Because no backend invoice is there ");
 				}
@@ -2079,8 +1921,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lStatus = LiteralConstants.SUCCESS;
 				}
 			}
-			boolean lResult = this.generateEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lSellerAddress,
-					lOrder, lCreationDate, lGemReceiptNumber, lTanNumber, responseJson, lPaymentId);
+			boolean lResult = this.generateEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lSellerAddress,lOrder, lCreationDate, lGemReceiptNumber, lTanNumber, responseJson, lPaymentId);
 			// Start Delete temp data from transaction_eInvoice
 			this.deleteTransactionEInvoiceData(lContractNumber);
 			// End Delete temp data from transaction_eInvoice
@@ -2121,8 +1962,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			final String pEinvoiceResponse, final String pAckNo, final String pAckDate, final String pIrnNo,
 			final String pStatus, final String pEInvoiceStatus, final String pSignedQR, final String pFinancialYear,
 			final String lGemReceiptNumber) throws JSONException, SystemException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in insertNewTransactionEinvoiceData : pOrder : %s",
-				pContractNumber);
+		LoggerUtility.printDebugLog(LOGGER, "Entering in insertNewTransactionEinvoiceData : pOrder : %s",pContractNumber);
 		final JSONObject lResponse = new JSONObject();
 		try {
 			final String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("insert_einvoice_new");
@@ -2154,30 +1994,22 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			throw new SystemException("Exception while insertTransactionEinvoiceData : ", e);
 		}
-		LoggerUtility.printDebugLog(LOGGER,
-				"Leaving insertNewTransactionEinvoiceData : insertNewTransactionEinvoiceData : %s", pContractNumber);
+		LoggerUtility.printDebugLog(LOGGER,"Leaving insertNewTransactionEinvoiceData : insertNewTransactionEinvoiceData : %s", pContractNumber);
 		return lResponse;
 	}
 
 	public boolean generateEInvoicePDF(JSONObject pTransactionChargesDetails, JSONObject pSellerDetails,
 			JSONObject pBuyerDetails, Order pOrder, Date pCreationDate, String pGemReceiptNumber, String pTanNo,
 			JSONObject pMhResonse, String pPaymentId) throws JSONException, SystemException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in generateEInvoice :: generateEInvoice :: %s",
-				pOrder.getNumber());
+		LoggerUtility.printDebugLog(LOGGER, "Entering in generateEInvoice :: generateEInvoice :: %s",pOrder.getNumber());
 		boolean lResult = false;
 		try {
-			String lIsNewPaymentStructure = pTransactionChargesDetails.get("is_new_payment_structure").toString()
-					.equalsIgnoreCase("true") ? "true" : "false";
-			String lIsTcApplicable = pTransactionChargesDetails.get("is_tc_applicable").toString()
-					.equalsIgnoreCase("true") ? "true" : "false";
-			String lIsAmcApplicable = pTransactionChargesDetails.get("is_amc_applicable").toString()
-					.equalsIgnoreCase("true") ? "true" : "false";
+			String lIsNewPaymentStructure = pTransactionChargesDetails.get("is_new_payment_structure").toString().equalsIgnoreCase("true") ? "true" : "false";
+			String lIsTcApplicable = pTransactionChargesDetails.get("is_tc_applicable").toString().equalsIgnoreCase("true") ? "true" : "false";
+			String lIsAmcApplicable = pTransactionChargesDetails.get("is_amc_applicable").toString().equalsIgnoreCase("true") ? "true" : "false";
 			String lGemReceiptNumber = pGemReceiptNumber;
-			String lIsTdsApplicable = pTransactionChargesDetails.get("is_tds_applicable").toString()
-					.equalsIgnoreCase("true") ? "true" : "false";
-			BigDecimal lTdsAmount = lIsTdsApplicable.equalsIgnoreCase("true")
-					? new BigDecimal(pTransactionChargesDetails.optString("TDS_AMOUNT"))
-					: null;
+			String lIsTdsApplicable = pTransactionChargesDetails.get("is_tds_applicable").toString().equalsIgnoreCase("true") ? "true" : "false";
+			BigDecimal lTdsAmount = lIsTdsApplicable.equalsIgnoreCase("true")? new BigDecimal(pTransactionChargesDetails.optString("TDS_AMOUNT")): null;
 			String lTanNumber = pTanNo;
 			String lIrnNumber = "";
 			String lAckNumber = "";
@@ -2195,8 +2027,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lAckNumber = pMhResonse.optString("AckNo");
 				}
 				if (StringUtils.isNotBlank(pMhResonse.optString("AckDt"))) {
-					Date lAckDatePattern = StringUtils.getDateFromString(pMhResonse.optString("AckDt"),
-							"yyyy-MM-dd HH:mm:ss");
+					Date lAckDatePattern = StringUtils.getDateFromString(pMhResonse.optString("AckDt"),"yyyy-MM-dd HH:mm:ss");
 					SimpleDateFormat lFormatter = new SimpleDateFormat(WorkflowConstants.DATE_PATTERN);
 					lAckDate = lFormatter.format(lAckDatePattern);
 				}
@@ -2231,8 +2062,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				QRCodeUtility.createQRImage(lQRCodeFile, lQRCodeText.toString(), 250, lQRCodeFileType);
 				// QRCode end
 				// add QRCode in invoiceTemplate JSON
-				invoiceTemplateJson.put(LiteralConstants.QR_CODE_PATH,
-						lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
+				invoiceTemplateJson.put(LiteralConstants.QR_CODE_PATH,lQRCodeFilePathString != null ? lQRCodeFilePathString : "");
 			}
 			Calendar calendar = new GregorianCalendar();
 			SimpleDateFormat lCreationDateFormat = new SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy");
@@ -2244,8 +2074,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_EINVOICE_STORAGE_PATH);
 			String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 			String lInvoiceStoragePath = basePath + year + lPdfstorepath;
-			lInvoiceStoragePath = lInvoiceStoragePath + year + File.separator + month + File.separator + day
-					+ File.separator;
+			lInvoiceStoragePath = lInvoiceStoragePath + year + File.separator + month + File.separator + day + File.separator;
 			BigDecimal lHundread = new BigDecimal(100);
 			BigDecimal lPercentageCharge = null;
 			BigDecimal lPercentageCGST = null;
@@ -2259,111 +2088,61 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			BigDecimal lTransactionCharge = null;
 			BigDecimal lTotalTransactionCharge = null;
 			BigDecimal lGrandTotal = new BigDecimal("0.00");
-			BigDecimal lNetTransactionCharge = new BigDecimal(
-					pTransactionChargesDetails.get("net_payable_amount").toString())
-					.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			BigDecimal lNetTransactionCharge = new BigDecimal(pTransactionChargesDetails.get("net_payable_amount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			if (lIsNewPaymentStructure.equalsIgnoreCase("false")) {
-				lPercentageCharge = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_CHARGE").toString())
-						.multiply(lHundread).setScale(2);
-				lPercentageCGST = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_CSGT").toString())
-						.multiply(lHundread).setScale(2);
-				lPercentageSGST = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_SGST").toString())
-						.multiply(lHundread).setScale(2);
-				lPercentageIGST = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_IGST").toString())
-						.multiply(lHundread).setScale(2);
-				lPercentageCESS = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_CESS").toString())
-						.multiply(lHundread).setScale(2);
-				lTransactionCharge = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CHARGE").toString())
-						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				lCGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CGST").toString()).setScale(2,
-						BigDecimal.ROUND_HALF_EVEN);
-				lSGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_SGST").toString()).setScale(2,
-						BigDecimal.ROUND_HALF_EVEN);
-				lIGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_IGST").toString()).setScale(2,
-						BigDecimal.ROUND_HALF_EVEN);
-				lCESS = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CESS").toString()).setScale(2,
-						BigDecimal.ROUND_HALF_EVEN);
+				lPercentageCharge = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
+				lPercentageCGST = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_CSGT").toString()).multiply(lHundread).setScale(2);
+				lPercentageSGST = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2);
+				lPercentageIGST = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_IGST").toString()).multiply(lHundread).setScale(2);
+				lPercentageCESS = new BigDecimal(pTransactionChargesDetails.get("PERCENTAGE_CESS").toString()).multiply(lHundread).setScale(2);
+				lTransactionCharge = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				lCGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CGST").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+				lSGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_SGST").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+				lIGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_IGST").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+				lCESS = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CESS").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
 				lTotalTransactionCharge = lNetTransactionCharge;
 				lGrandTotal = lTotalTransactionCharge;
 
 			} else if (lIsNewPaymentStructure.equalsIgnoreCase("true")) {
 				if (lIsTcApplicable.equalsIgnoreCase("true")) {
-					JSONObject lOrderTcDetailsJson = pTransactionChargesDetails
-							.getJSONObject("order_transaction_details");
-					lPercentageCharge = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CHARGE").toString())
-							.multiply(lHundread).setScale(2);
-					lPercentageCGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CSGT").toString())
-							.multiply(lHundread).setScale(2);
-					lPercentageSGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_SGST").toString())
-							.multiply(lHundread).setScale(2);
-					lPercentageIGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_IGST").toString())
-							.multiply(lHundread).setScale(2);
-					lPercentageCESS = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CESS").toString())
-							.multiply(lHundread).setScale(2);
-					lTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CHARGE").toString())
-							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					lCGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2,
-							BigDecimal.ROUND_HALF_EVEN);
-					lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,
-							BigDecimal.ROUND_HALF_EVEN);
-					lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2,
-							BigDecimal.ROUND_HALF_EVEN);
-					lCESS = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2,
-							BigDecimal.ROUND_HALF_EVEN);
+					JSONObject lOrderTcDetailsJson = pTransactionChargesDetails.getJSONObject("order_transaction_details");
+					lPercentageCharge = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2);
+					lPercentageCGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CSGT").toString()).multiply(lHundread).setScale(2);
+					lPercentageSGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2);
+					lPercentageIGST = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_IGST").toString()).multiply(lHundread).setScale(2);
+					lPercentageCESS = new BigDecimal(lOrderTcDetailsJson.get("PERCENTAGE_CESS").toString()).multiply(lHundread).setScale(2);
+					lTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lCGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+					lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+					lIGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+					lCESS = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN);
 					if (lIsAmcApplicable.equalsIgnoreCase("true")) {
-						lTotalTransactionCharge = new BigDecimal(
-								lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
-								.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+						lTotalTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					} else {
 						if (lOrderTcDetailsJson.has("TDS_AMOUNT")) {
-							lTotalTransactionCharge = new BigDecimal(
-									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
-									.add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString()))
-									.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+							lTotalTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).add(new BigDecimal(lOrderTcDetailsJson.get("TDS_AMOUNT").toString())).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						} else {
-							lTotalTransactionCharge = new BigDecimal(
-									lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
-									.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+							lTotalTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 						}
 					}
 					lGrandTotal = lTotalTransactionCharge;
 				}
 				if (lIsAmcApplicable.equalsIgnoreCase("true")) {
-					JSONObject lSellerAmcDetailsJson = pTransactionChargesDetails
-							.getJSONObject("seller_amc_transaction_details");
+					JSONObject lSellerAmcDetailsJson = pTransactionChargesDetails.getJSONObject("seller_amc_transaction_details");
 					JSONObject lSellerAmcTc = new JSONObject();
-					lSellerAmcTc.put("percentageCGST",
-							new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CSGT").toString()).multiply(lHundread)
-									.setScale(2));
-					lSellerAmcTc.put("percentageSGST",
-							new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_SGST").toString()).multiply(lHundread)
-									.setScale(2));
-					lSellerAmcTc.put("percentageIGST",
-							new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_IGST").toString()).multiply(lHundread)
-									.setScale(2));
-					lSellerAmcTc.put("percentageCESS",
-							new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CESS").toString()).multiply(lHundread)
-									.setScale(2));
-					lSellerAmcTc.put("CGST", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CGST").toString())
-							.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-					lSellerAmcTc.put("SGST", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_SGST").toString())
-							.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-					lSellerAmcTc.put("IGST", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_IGST").toString())
-							.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-					lSellerAmcTc.put("CESS", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CESS").toString())
-							.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-					lSellerAmcTc.put("percentageCharge",
-							new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CHARGE").toString())
-									.multiply(lHundread).setScale(2));
-					lSellerAmcTc.put("amountWithoutTax",
-							new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2));
-					lSellerAmcTc.put("totalTc",
-							new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,
-									BigDecimal.ROUND_HALF_EVEN));
+					lSellerAmcTc.put("percentageCGST",new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CSGT").toString()).multiply(lHundread).setScale(2));
+					lSellerAmcTc.put("percentageSGST",new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_SGST").toString()).multiply(lHundread).setScale(2));
+					lSellerAmcTc.put("percentageIGST",new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_IGST").toString()).multiply(lHundread).setScale(2));
+					lSellerAmcTc.put("percentageCESS",new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CESS").toString()).multiply(lHundread).setScale(2));
+					lSellerAmcTc.put("CGST", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					lSellerAmcTc.put("SGST", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					lSellerAmcTc.put("IGST", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_IGST").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					lSellerAmcTc.put("CESS", new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CESS").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					lSellerAmcTc.put("percentageCharge",new BigDecimal(lSellerAmcDetailsJson.get("PERCENTAGE_CHARGE").toString()).multiply(lHundread).setScale(2));
+					lSellerAmcTc.put("amountWithoutTax",new BigDecimal(lSellerAmcDetailsJson.get("TRANSACTION_CHARGE").toString()).setScale(2));
+					lSellerAmcTc.put("totalTc",new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,BigDecimal.ROUND_HALF_EVEN));
 					invoiceTemplateJson.put("sellerAmcTc", lSellerAmcTc);
-					lGrandTotal = lGrandTotal
-							.add(new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
-									.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					lGrandTotal = lGrandTotal.add(new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN));
 				}
 			}
 			JSONObject billingAddress = new JSONObject();
@@ -2414,8 +2193,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lInvoiceDatelInvoiceDate = invoiceDate.format(IFormateDate).toString();
 			LoggerUtility.printDebugLog(LOGGER, "Invoice Date :: lAckDate :: %s", lInvoiceDatelInvoiceDate);
 
-			String lDecodingPanNumber = EncryptionUtility.doBase64Decode(AESUtility.doDecrypt(pOrder.getPanNumber(),
-					ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY)));
+			String lDecodingPanNumber = EncryptionUtility.doBase64Decode(AESUtility.doDecrypt(pOrder.getPanNumber(),ConfigReader.getProperty(WorkflowConstants.FMT_SECRET_KEY)));
 			invoiceTemplateJson.put("isNewPaymentStructure", lIsNewPaymentStructure);
 			invoiceTemplateJson.put("isTcApplicable", lIsTcApplicable);
 			invoiceTemplateJson.put("isAmcApplicable", lIsAmcApplicable);
@@ -2466,13 +2244,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 
 	}
 
-	public void updateOrderAdditionalDetails(final Order pOrder, final String pKey, final Boolean pValue)
-			throws SystemException {
+	public void updateOrderAdditionalDetails(final Order pOrder, final String pKey, final Boolean pValue)throws SystemException {
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
-			JSONObject lOrderAdditionalDetails = pOrder.getAdditionalDetails() != null
-					? new JSONObject(pOrder.getAdditionalDetails())
-					: new JSONObject();
+			JSONObject lOrderAdditionalDetails = pOrder.getAdditionalDetails() != null ? new JSONObject(pOrder.getAdditionalDetails()) : new JSONObject();
 			lOrderAdditionalDetails.put(pKey, pValue);
 			String lUpdateQueryForAdditionalDetails = QueryHelper.getQueryByName("update_order_additional_details");
 			List<String> lQueryParams = new ArrayList<>();
@@ -2500,16 +2275,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					LMDataAccessObject lAccessObject = new LMDataAccessObject();
 					List<String> lQueryParam = new ArrayList<>();
 					lQueryParam.add(pContractNumber);
-					List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,
-							lQueryParam);
+					List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery,lQueryParam);
 
 					// START changes for invoice_backend -->
 					String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
 					LMDataAccessObject lAccessObject2 = new LMDataAccessObject();
 					List<String> lQueryParamBackend = new ArrayList<>();
 					lQueryParamBackend.add(lOrder.getContract().getNumber());
-					List<HashMap<String, Object>> lBackendDataResult = lAccessObject2
-							.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
+					List<HashMap<String, Object>> lBackendDataResult = lAccessObject2.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
 
 					// END changes for invoice_backend -->
 					if (lPercentageQueryResult != null && !lPercentageQueryResult.isEmpty()) {
@@ -2525,8 +2298,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						String year = "";
 						String month = "";
 						String day = "";
-						String lPdfstorepathBackend = ConfigReader
-								.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH_BACKEND");
+						String lPdfstorepathBackend = ConfigReader.getProperty("NAS_PAYMENT_CHARGE_INVOICE_STORAGE_PATH_BACKEND");
 						String lPdfstorepath = ConfigReader.getProperty(LiteralConstants.NAS_EINVOICE_STORAGE_PATH);
 						String basePath = ConfigReader.getProperty(WorkflowConstants.NAS_FILE_STORE_BASE_PATH);
 						String nasPdfFilePath = "";
@@ -2536,16 +2308,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							day = "11";
 							year = "2024";
 							String lInvoiceStoragePath = basePath + year + lPdfstorepathBackend;
-							nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
-									+ File.separator + day + File.separator + lNewPaymentId + ".pdf";
+							nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month + File.separator + day + File.separator + lNewPaymentId + ".pdf";
 
 						} else {
 							year = String.valueOf(calendar.get(Calendar.YEAR));
 							month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
 							day = String.valueOf(calendar.get(Calendar.DAY_OF_MONTH));
 							String lInvoiceStoragePath = basePath + year + lPdfstorepath;
-							nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month
-									+ File.separator + day + File.separator + lPaymentId + ".pdf";
+							nasPdfFilePath = lInvoiceStoragePath + File.separator + year + File.separator + month + File.separator + day + File.separator + lPaymentId + ".pdf";
 
 						}
 
@@ -2585,8 +2355,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				final List<String> lInputParam = new ArrayList<>();
 				lInputParam.add(lContractNumber);
 				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-				final List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject
-						.fetchValues(lSelectOrderQuery, lInputParam);
+				final List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery, lInputParam);
 				if (lSelectQueryResult != null) {
 					String lBuyerDetails = lSelectQueryResult.get(0).get("BUYER_DETAILS").toString();
 					String lTransactionDetails = lSelectQueryResult.get(0).get("TRANSACTION_DETAILS").toString();
@@ -2626,8 +2395,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		JSONObject inputObj = null;
 		JSONArray filterObj = null;
 
-		StringBuilder lQueryCountEinvoiceTransaction = new StringBuilder(
-				"SELECT * from `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, \"$.isEinvoiceGenerated\")=TRUE ELSE null END");
+		StringBuilder lQueryCountEinvoiceTransaction = new StringBuilder("SELECT * from `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, \"$.isEinvoiceGenerated\")=TRUE ELSE null END");
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		if (pInputDetails != null) {
 			try {
@@ -2667,8 +2435,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						+ " INNER JOIN transaction_einvoice E ON A.contract_number = E.contract_number WHERE "
 						+ " E.CREATION_DATE>=" + "'" + startDate + "'" + " AND E.CREATION_DATE<=" + "'" + endDate + "'";
 				List lParamList = new ArrayList();
-				List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lStrQueryPaymentData,
-						lParamList);
+				List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lStrQueryPaymentData,lParamList);
 				JSONArray lOrderData = new JSONArray();
 				if (StringUtils.isNotEmpty(listResult)) {
 					listResult.forEach(item -> {
@@ -2695,18 +2462,14 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						String gst_Response = "";
 						try {
 							if (item.get("TRANSACTION_DETAILS") != null) {
-								JSONObject lTransactionDetailsObject = new JSONObject(
-										item.get("TRANSACTION_DETAILS").toString());
+								JSONObject lTransactionDetailsObject = new JSONObject(item.get("TRANSACTION_DETAILS").toString());
 								if (lTransactionDetailsObject.get("is_tds_applicable").toString().equals("true")) {
 									tds_Amt = lTransactionDetailsObject.getString("TDS_AMOUNT");
 								}
 
 								if (lTransactionDetailsObject.get("is_amc_applicable").toString().equals("true")) {
-									if (lTransactionDetailsObject.toString()
-											.contains("seller_amc_transaction_details")) {
-										JSONObject seller_amc_TransactionObject = new JSONObject(
-												lTransactionDetailsObject.get("seller_amc_transaction_details")
-														.toString());
+									if (lTransactionDetailsObject.toString().contains("seller_amc_transaction_details")) {
+										JSONObject seller_amc_TransactionObject = new JSONObject(lTransactionDetailsObject.get("seller_amc_transaction_details").toString());
 										amc_Amt = seller_amc_TransactionObject.getString("TRANSACTION_CHARGE");
 										amc_CGST = seller_amc_TransactionObject.getString("TRANSACTION_CGST");
 										amc_IGST = seller_amc_TransactionObject.getString("TRANSACTION_IGST");
@@ -2715,10 +2478,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								}
 								if (lTransactionDetailsObject.get("is_tc_applicable").toString().equals("true")) {
 									if (lTransactionDetailsObject.toString().contains("order_transaction_details")) {
-										JSONObject seller_tc_TransactionObject = new JSONObject(
-												lTransactionDetailsObject.get("order_transaction_details").toString());
-										lTransactionCharges = seller_tc_TransactionObject
-												.getString("TRANSACTION_CHARGE");
+										JSONObject seller_tc_TransactionObject = new JSONObject(lTransactionDetailsObject.get("order_transaction_details").toString());
+										lTransactionCharges = seller_tc_TransactionObject.getString("TRANSACTION_CHARGE");
 										lCgst = seller_tc_TransactionObject.getString("TRANSACTION_CGST");
 										lIgst = seller_tc_TransactionObject.getString("TRANSACTION_IGST");
 										lSgst = seller_tc_TransactionObject.getString("TRANSACTION_SGST");
@@ -2733,8 +2494,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								gst_Response = (String) item.get("EINVOICE_RESPONSE_DATA");
 								payable_Amt = lTransactionDetailsObject.getString("net_payable_amount");
 								lParcentageCharges = lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
-								if (lTransactionDetailsObject.has("tanNumber")
-										&& lTransactionDetailsObject.getString("tanNumber") != null)
+								if (lTransactionDetailsObject.has("tanNumber") && lTransactionDetailsObject.getString("tanNumber") != null)
 									lTanNumber = lTransactionDetailsObject.getString("tanNumber");
 							}
 							if (item.get("BUYER_DETAILS") != null) {
@@ -2833,9 +2593,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	 * @throws SystemException
 	 */
 	public JSONObject getPendingInvoiceData(String arxUserId) throws SystemException {
-		LoggerUtility.printDebugLog(LOGGER,
-				"Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s",
-				arxUserId);
+		LoggerUtility.printDebugLog(LOGGER,"Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s",arxUserId);
 		JSONObject response = new JSONObject();
 		String lArxUserId;
 		JSONArray lOrderData = new JSONArray();
@@ -2847,8 +2605,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String pendingInvoiceData = QueryHelper.getQueryByName("select_orders_Pending_Invoice_Data");
 			List<String> lQueryParamBackend = new ArrayList<>();
 			lQueryParamBackend.add(lArxUserId);
-			List<HashMap<String, Object>> pendingInvoiceResult = lAccessObject
-					.fetchValues(pendingInvoiceData.toString(), lQueryParamBackend);
+			List<HashMap<String, Object>> pendingInvoiceResult = lAccessObject.fetchValues(pendingInvoiceData.toString(), lQueryParamBackend);
 			LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult %s", pendingInvoiceResult);
 			if (StringUtils.isNotEmpty(pendingInvoiceResult)) {
 
