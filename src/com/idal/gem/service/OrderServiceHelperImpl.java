@@ -1746,7 +1746,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			//GEMPRODSUP-16978 End
 			
 		// Start Inserting Contract Value and Buyer Details.
-		if (!eInvoiceCount) {
+		if (Boolean.FALSE.equals(eInvoiceCount)) {
 			String eInvoiceData = QueryHelper.getQueryByName("insert_contractvalue_einvoice_new");
 			LMDataAccessObject lAccessObjectTemp = new LMDataAccessObject();
 			List<String> lQueryParamData = new ArrayList<>();
@@ -2042,7 +2042,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			
 			// Start Delete temp data from transaction_eInvoice
-			this.deleteTransactionEInvoiceData(lContractNumber);
+			// this.deleteTransactionEInvoiceData(lContractNumber);
 			// End Delete temp data from transaction_eInvoice
 			
 			// Start bug/Counter changes
@@ -2053,7 +2053,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			// End bug/Counter changes
 			
 			if (lResult && !StringUtils.isNotEmpty(lDataList)) {
-				this.insertNewTransactionEinvoiceData(lPaymentId, lContractNumber, lmDataAccessObject, lCreationDate,
+				this.updateTransactionEinvoiceData(lContractNumber, lmDataAccessObject, lCreationDate,
 						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
 						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus, lEinvoiceStatus,
 						lSignedQRCode, lFinancialYear, lGemReceiptNumber);
@@ -2836,4 +2836,68 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			LoggerUtility.printDebugLog(LOGGER,"Exception Occured while delete Transaction EInvoice Data :: lResponse :: %s", ex);
 		}
 	}
+	
+	/**
+	 * Methos to update transaction Einvoice Data 
+	 * @param pContractNumber
+	 * @param pLMDataAccessObject
+	 * @param pCreationDate
+	 * @param pSellerDetails
+	 * @param pBuyerDetails
+	 * @param pTransactionChargeDetails
+	 * @param pEinvoiceRequest
+	 * @param pEinvoiceResponse
+	 * @param pAckNo
+	 * @param pAckDate
+	 * @param pIrnNo
+	 * @param pStatus
+	 * @param pEInvoiceStatus
+	 * @param pSignedQR
+	 * @param pFinancialYear
+	 * @param lGemReceiptNumber
+	 * @return Json Response
+	 * @throws JSONException
+	 * @throws SystemException
+	 */
+	public JSONObject updateTransactionEinvoiceData(final String pContractNumber,final LMDataAccessObject pLMDataAccessObject,final Date pCreationDate, final String pSellerDetails, final String pBuyerDetails,
+			final String pTransactionChargeDetails, final String pEinvoiceRequest, final String pEinvoiceResponse,
+			final String pAckNo, final String pAckDate, final String pIrnNo, final String pStatus, final String pEInvoiceStatus,
+			final String pSignedQR, final String pFinancialYear, final String lGemReceiptNumber) throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in UpdateNewTransactionEinvoiceData : pOrder : %s",
+				pContractNumber);
+		final JSONObject lResponse = new JSONObject();
+		try {
+			final String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("update_einvoice_data");
+			final List<Object> lQueryParams = new ArrayList<>();
+			lQueryParams.add(WorkflowConstants.EMPTY_STRING);
+			lQueryParams.add(pCreationDate);
+			lQueryParams.add(pSellerDetails);
+			lQueryParams.add(pBuyerDetails);
+			lQueryParams.add(pTransactionChargeDetails);
+			lQueryParams.add(pEinvoiceRequest);
+			lQueryParams.add(pEinvoiceResponse);
+			lQueryParams.add(pAckNo);
+			lQueryParams.add(pAckDate);
+			lQueryParams.add(pIrnNo);
+			lQueryParams.add(pEInvoiceStatus);
+			lQueryParams.add(pStatus);
+			lQueryParams.add(pSignedQR);
+			lQueryParams.add(pFinancialYear);
+			lQueryParams.add(lGemReceiptNumber);
+			final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
+			if (lResult == 0) {
+				throw new SystemException("Unable to Update Transaction E-invoice details : " + pContractNumber);
+			}
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+		} catch (SystemException | SQLException e) {
+			LOGGER.fatal("Exception in UpdateTransactionEinvoiceData : ", e);
+			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			throw new SystemException("Exception while UpdateTransactionEinvoiceData : ", e);
+		}
+		LoggerUtility.printDebugLog(LOGGER,
+				"Leaving UpdateTransactionEinvoiceData : UpdateNewTransactionEinvoiceData : %s", pContractNumber);
+		return lResponse;
+	}
+	
+	
 }
