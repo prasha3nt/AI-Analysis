@@ -6896,7 +6896,6 @@ public class OrderServiceImpl implements IOrderService {
 					LoggerUtility.printDebugLog(LOGGER, "Payment Status response3 %s", lPaymentResponse);
 
 					JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
-//					lPaymentStatus="Success";
 					lPaymentStatus = lJsonPaymentResponse.getString("payment_status");	
 					LoggerUtility.printDebugLog(LOGGER, "Payment Status %s", lPaymentStatus);
 					
@@ -6909,11 +6908,6 @@ public class OrderServiceImpl implements IOrderService {
 					lPaymentStatusprev = "Failure";
 					lPaymentStatus="Waiting";
 				}
-//				else if (lPaymentStatus.equalsIgnoreCase("Success"))
-//				{
-//					lPaymentStatusprev = "Success";
-//					lPaymentStatus="Waiting";
-//				}
 				//end changes for double verification for failure GEMFMT-2823
 				
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
