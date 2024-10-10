@@ -1712,20 +1712,56 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			LoggerUtility.printDebugLog(LOGGER, "leaving generateEInvoice :: lResponse :: %s", lResponse);
 			return lResponse;
 		}
+		//GEMPRODSUP-16978 STart
+		String lPaymentId = "";
+		//GEMPRODSUP-16978 End
 		JSONObject lRequest = new JSONObject(pRequest);
 		JSONObject lSellerAddress = new JSONObject(lRequest.getString("completeAddress"));
 		String lState = lSellerAddress.optString(WorkflowConstants.STATE, "");
 		String lTanNumber = lRequest.getString(LiteralConstants.TAN_NUM);
 		String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
+		try {
+			
+			Date dateRequest = new Date();
+			Long lCurrentTimeInMillSeconds = dateRequest.getTime();
+			
+			//GEMPRODSUP-16978 STart
+			String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
+			LMDataAccessObject lAccessObject = new LMDataAccessObject();
+			List<String> lQueryParamBackend = new ArrayList<>();
+			lQueryParamBackend.add(lContractNumber);
+			List<HashMap<String, Object>> lBackendDataResult = lAccessObject.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
+			//GEMPRODSUP-16978 End
+			
+			//GEMPRODSUP-16978 STart
+			if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+				//lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
+				lPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
+			} else {
+				//lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+				lPaymentId = lCurrentTimeInMillSeconds.toString();
+			}
+			//GEMPRODSUP-16978 End
+			
+		// Start Inserting Contract Value and Buyer Details.
+		if (Boolean.FALSE.equals(eInvoiceCount)) {
+			String eInvoiceData = QueryHelper.getQueryByName("insert_contractvalue_einvoice_new");
+			LMDataAccessObject lAccessObjectTemp = new LMDataAccessObject();
+			List<String> lQueryParamData = new ArrayList<>();
+			lQueryParamData.add(lContractNumber);
+			lQueryParamData.add(lPaymentId);
+			try {
+				LoggerUtility.printDebugLog(LOGGER, "Inserting Contract Value for generateEInvoice :: lResponse :: %s",lResponse);
+				lAccessObjectTemp.executeUpdate(eInvoiceData.toString(), lQueryParamData);
+			} catch (Exception ex) {
+				LoggerUtility.printDebugLog(LOGGER,"Exception Occured while inserting Contract Value for generateEInvoice :: lResponse :: %s", ex);
+			}
+		}
+		// End Inserting Contract Value and Buyer Details.
 		boolean lIsTdsApplicable = StringUtils.isNotBlank(lTanNumber);
 		Date lCreationDate = new Date();
-		Date dateRequest = new Date();
-		Long lCurrentTimeInMillSeconds = dateRequest.getTime();
-		//GEMPRODSUP-16978 STart
-		String lPaymentId = "";
-		//GEMPRODSUP-16978 End
 		String lGemReceiptNumber = null;
-		try {
+		
 			IOrderService lOrderService = new OrderServiceImpl();
 			Order lOrder = lOrderService.getOrder(lContractNumber);
 			
@@ -1736,27 +1772,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String yearInString = String.valueOf(year);
 			lGemReceiptNumber = "GEM-CRJ24-" + lReceiptNumber;  */
 			
-			//GEMPRODSUP-16978 STart
-			String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
-			LMDataAccessObject lAccessObject = new LMDataAccessObject();
-			List<String> lQueryParamBackend = new ArrayList<>();
-			lQueryParamBackend.add(lContractNumber);
-			List<HashMap<String, Object>> lBackendDataResult = lAccessObject.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
-			//GEMPRODSUP-16978 End
-			
-			int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
+		//	int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
 			Calendar now = Calendar.getInstance();
 			int year = now.get(Calendar.YEAR);
 			String yearInString = String.valueOf(year);
-			//GEMPRODSUP-16978 STart
-			if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
-				lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
-				lPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
-			} else {
-				lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
-				lPaymentId = lCurrentTimeInMillSeconds.toString();
-			}
-			//GEMPRODSUP-16978 End
+			
+			
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 			JSONObject lTransactionChargeDetails = lOrderService.getTaxPercentage(lContractNumber, lState, lIsTdsApplicable);
 			String interfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
@@ -1922,6 +1943,17 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				 * yearInString = String.valueOf(year); lGemReceiptNumber = "GEM-" +
 				 * yearInString + "-" + lReceiptNumber;
 				 */
+				
+			//	int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
+				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
+				} else {
+					synchronized (this) {
+					int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
+					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+					}
+				}
+				
 				JSONObject lDocDetails = new JSONObject();
 				lDocDetails.put("Typ", "INV");
 				lDocDetails.put("No", lGemReceiptNumber);
@@ -1940,6 +1972,16 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				Date lDateCreationDate = lParser.parse(lCreationDate.toString());
 				SimpleDateFormat lFormatter = new SimpleDateFormat("dd/MM/yyyy");
 				String lCreationFormattedDate = lFormatter.format(lDateCreationDate);
+			//	int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
+				if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
+					lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
+				} else {
+					synchronized (this) {
+					int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
+					lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
+					}
+				}
+				
 				
 				JSONObject lDocDetails = new JSONObject();
 				lDocDetails.put("Typ", "INV");
@@ -1996,22 +2038,23 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			}
 			boolean lResult = this.generateEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lSellerAddress, lOrder, lCreationDate, lGemReceiptNumber, lTanNumber, responseJson, lPaymentId);
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			
+			// Start Delete temp data from transaction_eInvoice
+			// this.deleteTransactionEInvoiceData(lContractNumber);
+			// End Delete temp data from transaction_eInvoice
+			
+			// Start bug/Counter changes
+			String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+			List<String> lQueryParam = new ArrayList<>();
+			lQueryParam.add(lOrder.getNumber());
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+			// End bug/Counter changes
+			
 			if (lResult) {
-				this.insertNewTransactionEinvoiceData(lPaymentId, lContractNumber, lmDataAccessObject, lCreationDate,
+				this.updateTransactionEinvoiceData(lContractNumber, lmDataAccessObject, lCreationDate,
 						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
 						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus, lEinvoiceStatus,
 						lSignedQRCode, lFinancialYear, lGemReceiptNumber);
-					JSONObject lOrderAdditionalDetails = lOrder.getAdditionalDetails()!= null && !(lOrder.getAdditionalDetails().isEmpty())? new JSONObject(lOrder.getAdditionalDetails()) : new JSONObject();
-					lOrderAdditionalDetails.put("isEinvoiceGenerated", true);
-					String lUpdateQueryForAdditionalDetails = QueryHelper
-							.getQueryByName("update_order_additional_details");
-					List<String> lQueryParams = new ArrayList<>();
-					lQueryParams.add(lOrderAdditionalDetails.toString());
-					lQueryParams.add(lContractNumber);
-					int lRowUpdated = lmDataAccessObject.executeUpdate(lUpdateQueryForAdditionalDetails, lQueryParams);
-					if (lRowUpdated == 0) {
-						throw new SystemException("Unable to update order additional details : " + lContractNumber);
-					}
 					this.updateOrderAdditionalDetails(lOrder, "isEinvoiceGenerated", true);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "E-invoice generated successfully");
@@ -2023,7 +2066,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		} catch (Exception ex) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
-		}
+		} 
+		
 		LoggerUtility.printDebugLog(LOGGER, "leaving generateEInvoice :: lResponse :: %s", lResponse);
 		return lResponse;
 	}
@@ -2683,4 +2727,67 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	/**
 	* GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - Start
 	*/
+		
+		
+		/**
+		 * Methos to update transaction Einvoice Data 
+		 * @param pContractNumber
+		 * @param pLMDataAccessObject
+		 * @param pCreationDate
+		 * @param pSellerDetails
+		 * @param pBuyerDetails
+		 * @param pTransactionChargeDetails
+		 * @param pEinvoiceRequest
+		 * @param pEinvoiceResponse
+		 * @param pAckNo
+		 * @param pAckDate
+		 * @param pIrnNo
+		 * @param pStatus
+		 * @param pEInvoiceStatus
+		 * @param pSignedQR
+		 * @param pFinancialYear
+		 * @param lGemReceiptNumber
+		 * @return Json Response
+		 * @throws JSONException
+		 * @throws SystemException
+		 */
+		public JSONObject updateTransactionEinvoiceData(final String pContractNumber,final LMDataAccessObject pLMDataAccessObject,final Date pCreationDate, final String pSellerDetails, final String pBuyerDetails,
+				final String pTransactionChargeDetails, final String pEinvoiceRequest, final String pEinvoiceResponse,
+				final String pAckNo, final String pAckDate, final String pIrnNo, final String pStatus, final String pEInvoiceStatus,
+				final String pSignedQR, final String pFinancialYear, final String lGemReceiptNumber) throws JSONException, SystemException {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in UpdateNewTransactionEinvoiceData : pOrder : %s",
+					pContractNumber);
+			final JSONObject lResponse = new JSONObject();
+			try {
+				final String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("update_einvoice_data");
+				final List<Object> lQueryParams = new ArrayList<>();
+				lQueryParams.add(WorkflowConstants.EMPTY_STRING);
+				lQueryParams.add(pCreationDate);
+				lQueryParams.add(pSellerDetails);
+				lQueryParams.add(pBuyerDetails);
+				lQueryParams.add(pTransactionChargeDetails);
+				lQueryParams.add(pEinvoiceRequest);
+				lQueryParams.add(pEinvoiceResponse);
+				lQueryParams.add(pAckNo);
+				lQueryParams.add(pAckDate);
+				lQueryParams.add(pIrnNo);
+				lQueryParams.add(pEInvoiceStatus);
+				lQueryParams.add(pStatus);
+				lQueryParams.add(pSignedQR);
+				lQueryParams.add(pFinancialYear);
+				lQueryParams.add(lGemReceiptNumber);
+				final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
+				if (lResult == 0) {
+					throw new SystemException("Unable to Update Transaction E-invoice details : " + pContractNumber);
+				}
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+			} catch (SystemException | SQLException e) {
+				LOGGER.fatal("Exception in UpdateTransactionEinvoiceData : ", e);
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				throw new SystemException("Exception while UpdateTransactionEinvoiceData : ", e);
+			}
+			LoggerUtility.printDebugLog(LOGGER,
+					"Leaving UpdateTransactionEinvoiceData : UpdateNewTransactionEinvoiceData : %s", pContractNumber);
+			return lResponse;
+		}
 }
