@@ -6885,20 +6885,23 @@ public class OrderServiceImpl implements IOrderService {
 				
 				//start changes for double verification for success GEMFMT-2823
 
-				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-					JSONObject lPayData = getPaymentTransactionSuccess(lBillNumber);
-					String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
-					LoggerUtility.printDebugLog(LOGGER, "Payment Status request2 %s", lPayData);
-
-					String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lPayData.toString(),
-							WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
-					LoggerUtility.printDebugLog(LOGGER, "Payment Status response3 %s", lPaymentResponse);
-
-					JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
-					lPaymentStatus = lJsonPaymentResponse.getString("payment_status");	
-					LoggerUtility.printDebugLog(LOGGER, "Payment Status %s", lPaymentStatus);
-					
-				}
+				/*
+				 * if (lPaymentStatus.equalsIgnoreCase("Success")) { JSONObject lPayData =
+				 * getPaymentTransactionSuccess(lBillNumber); String lUrlPaymentStatus =
+				 * ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
+				 * LoggerUtility.printDebugLog(LOGGER, "Payment Status request2 %s", lPayData);
+				 * 
+				 * String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus,
+				 * lPayData.toString(), WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON,
+				 * WorkflowConstants.REQUEST_TYPE_POST); LoggerUtility.printDebugLog(LOGGER,
+				 * "Payment Status response3 %s", lPaymentResponse);
+				 * 
+				 * JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
+				 * lPaymentStatus = lJsonPaymentResponse.getString("payment_status");
+				 * LoggerUtility.printDebugLog(LOGGER, "Payment Status %s", lPaymentStatus);
+				 * 
+				 * }
+				 */
 				//end changes for double verification for success GEMFMT-2823
 				
 				//start changes for double verification for failure GEMFMT-2823
