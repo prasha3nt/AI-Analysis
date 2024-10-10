@@ -2052,7 +2052,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
 			// End bug/Counter changes
 			
-			if (lResult && !StringUtils.isNotEmpty(lDataList)) {
+			if (lResult) {
 				this.updateTransactionEinvoiceData(lContractNumber, lmDataAccessObject, lCreationDate,
 						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
 						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus, lEinvoiceStatus,
