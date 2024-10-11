@@ -494,6 +494,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		}
 		JSONObject lResponse = new JSONObject();
 		double updatedBalance = 0.0;
+		LocalDateTime lAccCreationLocalDate =  null;
 		try {
 			if (StringUtils.isNotBlank(pArxUserId)) {
 				JSONObject lArxResponseJSON = ArxUtility.getUserDetailsByArxUserId(pArxUserId);
