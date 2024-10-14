@@ -2596,7 +2596,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								}
 								
 								if(lTransactionDetailsObject.get("is_amc_applicable").toString().equals("true")) {
-									if(lTransactionDetailsObject.toString().contains("seller_amc_transaction_details")) {
+									if(lTransactionDetailsObject.getString("seller_amc_transaction_details") != null) {
 										JSONObject seller_amc_TransactionObject=new JSONObject(lTransactionDetailsObject.get("seller_amc_transaction_details").toString());
 										amc_Amt = seller_amc_TransactionObject.getString("TRANSACTION_CHARGE");
 										amc_CGST = seller_amc_TransactionObject.getString("TRANSACTION_CGST");
@@ -2605,7 +2605,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									}
 								}
 								if(lTransactionDetailsObject.get("is_tc_applicable").toString().equals("true")) {
-									if(lTransactionDetailsObject.toString().contains("order_transaction_details")) {
+									if(lTransactionDetailsObject.getString("order_transaction_details") != null) {
 										JSONObject seller_tc_TransactionObject=new JSONObject(lTransactionDetailsObject.get("order_transaction_details").toString());
 										lTransactionCharges = seller_tc_TransactionObject.getString("TRANSACTION_CHARGE");
 										lCgst = seller_tc_TransactionObject.getString("TRANSACTION_CGST");
@@ -2621,7 +2621,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								
 								gst_Response = (String) item.get("EINVOICE_RESPONSE_DATA");
 								payable_Amt = lTransactionDetailsObject.getString("net_payable_amount");
-								lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
+								if(lTransactionDetailsObject.has("PERCENTAGE_CHARGE"))
+									lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
+								
 								if(lTransactionDetailsObject.has("tanNumber") && lTransactionDetailsObject.getString("tanNumber")!=null)
 									lTanNumber=lTransactionDetailsObject.getString("tanNumber");
 								}
