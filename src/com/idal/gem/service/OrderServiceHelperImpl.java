@@ -2611,6 +2611,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							String amc_SGST = null;
 							String payable_Amt = null;
 							String gst_Response= "";
+							String bidOpnDt = "";
 							try {
 								if(item.get("TRANSACTION_DETAILS")!=null) {
 								JSONObject lTransactionDetailsObject=new JSONObject(item.get("TRANSACTION_DETAILS").toString());
@@ -2628,7 +2629,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									}
 								}
 								if(lTransactionDetailsObject.get("is_tc_applicable").toString().equals("true")) {
-									if(lTransactionDetailsObject.toString().contains("order_transaction_details")) {
+									if(lTransactionDetailsObject.has("order_transaction_details") && lTransactionDetailsObject.getString("order_transaction_details") != null) {
 										JSONObject seller_tc_TransactionObject=new JSONObject(lTransactionDetailsObject.get("order_transaction_details").toString());
 										lTransactionCharges = seller_tc_TransactionObject.getString("TRANSACTION_CHARGE");
 										lCgst = seller_tc_TransactionObject.getString("TRANSACTION_CGST");
@@ -2643,14 +2644,21 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								}
 								
 								gst_Response = (String) item.get("EINVOICE_RESPONSE_DATA");
-								payable_Amt = lTransactionDetailsObject.getString("net_payable_amount");
-								lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
+								if(lTransactionDetailsObject.has("net_payable_amount"))
+									payable_Amt = lTransactionDetailsObject.getString("net_payable_amount");
+								if(lTransactionDetailsObject.has("PERCENTAGE_CHARGE"))
+									lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
 								if(lTransactionDetailsObject.has("tanNumber") && lTransactionDetailsObject.getString("tanNumber")!=null)
 									lTanNumber=lTransactionDetailsObject.getString("tanNumber");
 								}
 								if(item.get("BUYER_DETAILS")!=null) {
 									JSONObject sellerDetailsObject=new JSONObject(item.get("BUYER_DETAILS").toString());
 									lSellerGstin = sellerDetailsObject.getString("gstin");
+								}
+								
+								if(item.get("tender_details") != null) {
+									JSONObject tenderDetailsObject=new JSONObject(item.get("tender_details").toString());
+									bidOpnDt = tenderDetailsObject.getString("tech_open_date");
 								}
 							} catch (JSONException e1) {
 								LOGGER.fatal("Error while TRANSACTION_DETAILS adding to jsonarray", e1);
@@ -2696,6 +2704,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 										+ "fds?einvoice_contract_number=" + lContractNumber);
 								lData.put("PaymentRecipt_url", ConfigReader.getProperty("FulfilmentBaseURL")
 										+ "fds?contractNumber=" + lContractNumber);
+								lData.put("bid_Open_date", bidOpnDt);
 								
 								
 								lOrderData.put(lData);
