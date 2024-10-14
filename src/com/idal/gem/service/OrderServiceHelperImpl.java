@@ -2669,7 +2669,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								LoggerUtility.printDebugLog(LOGGER, "Entered in tender_details ");
 								if(item.get("tender_details") != null) {
 									JSONObject tenderDetailsObject=new JSONObject(item.get("tender_details").toString());
-									bidOpnDt = tenderDetailsObject.getString("tech_open_date");
+									if(tenderDetailsObject.has("tech_open_date")) {
+										bidOpnDt = tenderDetailsObject.getString("tech_open_date");
+									}
 								}
 							} catch (JSONException e1) {
 								LOGGER.debug("Error while TRANSACTION_DETAILS adding to jsonarray", e1);
