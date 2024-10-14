@@ -2540,6 +2540,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		 */
 		@Override
 		public JSONObject getTransactionEinvoiceDetails(String pInputDetails) throws SystemException {
+			
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getTransactionEinvoiceDetailsImpl with value %s", pInputDetails); 
 			JSONObject response = new JSONObject();
 			JSONObject inputObj = null;
 			JSONArray filterObj = null;
@@ -2613,6 +2615,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							String gst_Response= "";
 							String bidOpnDt = "";
 							try {
+								LoggerUtility.printDebugLog(LOGGER, "Entered in TRANSACTION_DETAILS ");
 								if(item.get("TRANSACTION_DETAILS")!=null) {
 								JSONObject lTransactionDetailsObject=new JSONObject(item.get("TRANSACTION_DETAILS").toString());
 								if(lTransactionDetailsObject.get("is_tds_applicable").toString().equals("true")) {
@@ -2629,6 +2632,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									}
 								}
 								if(lTransactionDetailsObject.get("is_tc_applicable").toString().equals("true")) {
+									LoggerUtility.printDebugLog(LOGGER, "Entered in order_transaction_details ");
 									if(lTransactionDetailsObject.has("order_transaction_details") && lTransactionDetailsObject.getString("order_transaction_details") != null) {
 										JSONObject seller_tc_TransactionObject=new JSONObject(lTransactionDetailsObject.get("order_transaction_details").toString());
 										lTransactionCharges = seller_tc_TransactionObject.getString("TRANSACTION_CHARGE");
@@ -2644,25 +2648,35 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								}
 								
 								gst_Response = (String) item.get("EINVOICE_RESPONSE_DATA");
-								if(lTransactionDetailsObject.has("net_payable_amount"))
+								LoggerUtility.printDebugLog(LOGGER, "Entered in net_payable_amount ");
+								if(lTransactionDetailsObject.has("net_payable_amount")) {
 									payable_Amt = lTransactionDetailsObject.getString("net_payable_amount");
-								if(lTransactionDetailsObject.has("PERCENTAGE_CHARGE"))
+								}
+								LoggerUtility.printDebugLog(LOGGER, "Entered in PERCENTAGE_CHARGE ");
+								if(lTransactionDetailsObject.has("PERCENTAGE_CHARGE")) {
 									lParcentageCharges=lTransactionDetailsObject.getString("PERCENTAGE_CHARGE");
-								if(lTransactionDetailsObject.has("tanNumber") && lTransactionDetailsObject.getString("tanNumber")!=null)
+								}
+								LoggerUtility.printDebugLog(LOGGER, "Entered in tanNumber ");
+								if(lTransactionDetailsObject.has("tanNumber") && lTransactionDetailsObject.getString("tanNumber")!=null) {
 									lTanNumber=lTransactionDetailsObject.getString("tanNumber");
 								}
+								}
+								LoggerUtility.printDebugLog(LOGGER, "Entered in BUYER_DETAILS ");
 								if(item.get("BUYER_DETAILS")!=null) {
 									JSONObject sellerDetailsObject=new JSONObject(item.get("BUYER_DETAILS").toString());
 									lSellerGstin = sellerDetailsObject.getString("gstin");
 								}
-								
+								LoggerUtility.printDebugLog(LOGGER, "Entered in tender_details ");
 								if(item.get("tender_details") != null) {
 									JSONObject tenderDetailsObject=new JSONObject(item.get("tender_details").toString());
 									bidOpnDt = tenderDetailsObject.getString("tech_open_date");
 								}
 							} catch (JSONException e1) {
-								LOGGER.fatal("Error while TRANSACTION_DETAILS adding to jsonarray", e1);
+								LOGGER.debug("Error while TRANSACTION_DETAILS adding to jsonarray", e1);
+							} catch (Exception ex) {
+								LOGGER.debug("Error occured ",ex);
 							}
+							
 							Date lDateEinvoice = (Date) item.get("CREATION_DATE");
 							//String lEinvoiceDate = StringUtils.getDateAsString(lDateEinvoice);
 							SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
