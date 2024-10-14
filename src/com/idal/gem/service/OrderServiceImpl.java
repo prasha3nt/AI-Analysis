@@ -6489,6 +6489,8 @@ public class OrderServiceImpl implements IOrderService {
 					throw new SystemException("1000", "Unable to update einvoice refernce paymentid");
 				if (JSONUtility.isSuccessResponse(lResponse)
 						&& pOrder.getWfAction().equals(WfActionConstants.paymentSuccessful)) {
+					
+					
 					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
 					lOrderServiceHelper.updateOrderAdditionalDetails(pOrder, "isTransactionChargesPaid", true);
 					GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
@@ -6810,7 +6812,7 @@ public class OrderServiceImpl implements IOrderService {
 				if (lPayloadData.has("bill_number"))
 					lBillNumber = lPayloadData.getString("bill_number");
 				if (lPayloadData.has("payment_status"))
-                    lPaymentStatus = lPayloadData.getString("payment_status");
+                    lPaymentStatus = "Success" ; // lPayloadData.getString("payment_status");
 				if (lPayloadData.has("paymentgateway_name"))
 					lPaymentGatewayName = lPayloadData.getString("paymentgateway_name");
 				if (lPayloadData.has("order_id"))
@@ -6908,6 +6910,10 @@ public class OrderServiceImpl implements IOrderService {
 				
 				if (lPaymentStatus.equalsIgnoreCase("Failure"))  {
 					lPaymentStatusprev = "Failure";
+					lPaymentStatus="Waiting";
+				}
+				else if(lPaymentStatus.equalsIgnoreCase("Success"))  {
+					lPaymentStatusprev = "Success";
 					lPaymentStatus="Waiting";
 				}
 				//end changes for double verification for failure GEMFMT-2823
