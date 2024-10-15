@@ -1184,4 +1184,18 @@
 		SELECT JSON_EXTRACT(additional_details,'$.isEinvoiceGenerated') as isEinvoiceGenerated FROM `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, "$.isEinvoiceGenerated")=TRUE ELSE null END and contract_number = ?;
 	]]>
 	</query>
+	
+	<query name="insert_contractvalue_einvoice_new">
+	<![CDATA[
+	INSERT INTO `transaction_einvoice`(`CONTRACT_NUMBER`,`PAYMENT_ID`) VALUES (?,?);
+	]]>
+	</query>
+		
+	<query name="update_einvoice_data">
+	<![CDATA[
+	UPDATE `transaction_einvoice` set `CHALLAN_NUMBER` = ?,`CREATION_DATE` = ?,`SELLER_DETAILS` = ?,`BUYER_DETAILS` = ?,`TRANSACTION_DETAILS` = ?,`EINVOICE_REQUEST_DATA` = ?,`EINVOICE_RESPONSE_DATA` = ?,`ACK_NO` = ?,`ACK_DATE` = ?,`IRN_NO` = ?,`EINVOICE_STATUS` = ?,`STATUS` = ?,`SIGNED_QR_CODE` = ?,`Financial_Year` = ?,`INVOICE_NUMBER` = ?;
+	]]>
+	</query>
+	
+	
 </queries>
