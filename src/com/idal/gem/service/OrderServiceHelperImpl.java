@@ -2666,9 +2666,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 									JSONObject sellerDetailsObject=new JSONObject(item.get("BUYER_DETAILS").toString());
 									lSellerGstin = sellerDetailsObject.getString("gstin");
 								}
-								LoggerUtility.printDebugLog(LOGGER, "Entered in tender_details ",item.get("tender_details"));
-								if(item.get("tender_details") != null) {
-									LoggerUtility.printDebugLog(LOGGER, "Inside if condition of tender_details ",item.get("tender_details"));
+								LoggerUtility.printDebugLog(LOGGER, "Entered in tender_details ");
+								if(item.get("tender_details") == "" || item.get("tender_details").toString().equalsIgnoreCase("null")) {
+									bidOpnDt = "";
+								}else {
 									JSONObject tenderDetailsObject=new JSONObject(item.get("tender_details").toString());
 									if(tenderDetailsObject.has("tech_open_date")) {
 										bidOpnDt = tenderDetailsObject.getString("tech_open_date");
