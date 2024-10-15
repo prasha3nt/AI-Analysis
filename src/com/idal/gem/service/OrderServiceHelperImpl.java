@@ -2680,7 +2680,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							} catch (Exception ex) {
 								LOGGER.debug("Error occured ",ex);
 							}
-							
 							Date lDateEinvoice = (Date) item.get("CREATION_DATE");
 							//String lEinvoiceDate = StringUtils.getDateAsString(lDateEinvoice);
 							SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");

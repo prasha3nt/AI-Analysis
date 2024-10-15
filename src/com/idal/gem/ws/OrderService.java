@@ -1941,4 +1941,39 @@ public String initiatedPartialCancellation(String pRequest) {
 		 * @param pOrderDetails
 		 * @return
 		 */
+		
+		
+		/**
+		 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - Start
+		 * @param pOrderDetails
+		 * @return
+		 */
+		@POST
+		@Path("/getBGSellerChallanDetails")
+		public String getBGSellerChallanDetails(String pOrderDetails) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getBGSellerChallanDetails with value %s", pOrderDetails); 
+			
+			JSONObject lResponse = new JSONObject();
+			if (pOrderDetails != null) {
+				try {
+					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+					lResponse = lOrderServiceHelper.getBGSellerChallanDetailsImpl(pOrderDetails);
+				} catch (Exception syex) {
+					LOGGER.fatal("SystemException in getBGSellerChallanDetails :: ", syex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService getBGSellerChallanDetails " + e.getMessage());
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving getTransactionEinvoiceDetails %s", lResponse);
+			return lResponse.toString();
+		}
+		/**
+		 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - End
+		 * @param pOrderDetails
+		 * @return
+		 */
 }
