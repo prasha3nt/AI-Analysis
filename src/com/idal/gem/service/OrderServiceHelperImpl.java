@@ -1738,17 +1738,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			List<String> lQueryParamBackend = new ArrayList<>();
 			lQueryParamBackend.add(lContractNumber);
 			List<HashMap<String, Object>> lBackendDataResult = lAccessObject.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
-			if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
-				//lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
-				lPaymentId = lBackendDataResult.get(0).get("payment_id").toString();
-			} else {
-				//lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
-				lPaymentId = lCurrentTimeInMillSeconds.toString();
-			}
-			
-			Calendar now = Calendar.getInstance();
-			int year = now.get(Calendar.YEAR);
-			String yearInString = String.valueOf(year);
 			//GEMPRODSUP-16978 STart
 			if(lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
 				//lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
@@ -1758,6 +1747,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lPaymentId = lCurrentTimeInMillSeconds.toString();
 			}
 			//GEMPRODSUP-16978 End
+			
+			
+			Calendar now = Calendar.getInstance();
+			int year = now.get(Calendar.YEAR);
+			String yearInString = String.valueOf(year);
+			
 			if (Boolean.FALSE.equals(eInvoiceCount)) {
 				String eInvoiceData = QueryHelper.getQueryByName("insert_contractvalue_einvoice_new");
 				LMDataAccessObject lAccessObjectTemp = new LMDataAccessObject();
