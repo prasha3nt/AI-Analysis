@@ -2896,6 +2896,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			final String lTransactionEinvoiceQuery = QueryHelper.getQueryByName("update_einvoice_data");
 			final List<Object> lQueryParams = new ArrayList<>();
 			lQueryParams.add(WorkflowConstants.EMPTY_STRING);
+			lQueryParams.add(pContractNumber);
 			lQueryParams.add(pCreationDate);
 			lQueryParams.add(pSellerDetails);
 			lQueryParams.add(pBuyerDetails);

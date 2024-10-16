@@ -1216,6 +1216,8 @@
 	]]>
    </query>
    
+   <!-- Changes for GEMPRODSUP- 32563 Start -->
+   
    <query name="insert_contractvalue_einvoice_new">
 	<![CDATA[
 	INSERT INTO `transaction_einvoice`(`CONTRACT_NUMBER`,`PAYMENT_ID`) VALUES (?,?);
@@ -1224,8 +1226,10 @@
 		
 	<query name="update_einvoice_data">
 	<![CDATA[
-	UPDATE `transaction_einvoice` set `CHALLAN_NUMBER` = ?,`CREATION_DATE` = ?,`SELLER_DETAILS` = ?,`BUYER_DETAILS` = ?,`TRANSACTION_DETAILS` = ?,`EINVOICE_REQUEST_DATA` = ?,`EINVOICE_RESPONSE_DATA` = ?,`ACK_NO` = ?,`ACK_DATE` = ?,`IRN_NO` = ?,`EINVOICE_STATUS` = ?,`STATUS` = ?,`SIGNED_QR_CODE` = ?,`Financial_Year` = ?,`INVOICE_NUMBER` = ?;
+	UPDATE `transaction_einvoice` set `CHALLAN_NUMBER` = ?,`CREATION_DATE` = ?,`SELLER_DETAILS` = ?,`BUYER_DETAILS` = ?,`TRANSACTION_DETAILS` = ?,`EINVOICE_REQUEST_DATA` = ?,`EINVOICE_RESPONSE_DATA` = ?,`ACK_NO` = ?,`ACK_DATE` = ?,`IRN_NO` = ?,`EINVOICE_STATUS` = ?,`STATUS` = ?,`SIGNED_QR_CODE` = ?,`Financial_Year` = ?,`INVOICE_NUMBER` = ? where `CONTRACT_NUMBER` = ?;
 	]]>
 	</query>
+	
+	<!-- Changes for GEMPRODSUP- 32563 END -->\
 	
 </queries>
