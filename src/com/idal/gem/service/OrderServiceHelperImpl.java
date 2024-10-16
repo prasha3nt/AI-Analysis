@@ -2924,6 +2924,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				"Leaving UpdateTransactionEinvoiceData : UpdateNewTransactionEinvoiceData : %s", pContractNumber);
 		return lResponse;
 	}
+
+	/*
+	 * @Override public JSONObject getBGSellerChallanDetailsImpl(String
+	 * pOrderDetails) { // TODO Auto-generated method stub return null; }
+	 */
 	
 	
 }

@@ -1948,7 +1948,7 @@ public String initiatedPartialCancellation(String pRequest) {
 		 * @param pOrderDetails
 		 * @return
 		 */
-		@POST
+		/*@POST
 		@Path("/getBGSellerChallanDetails")
 		public String getBGSellerChallanDetails(String pOrderDetails) {
 			LoggerUtility.printDebugLog(LOGGER, "Entering in getBGSellerChallanDetails with value %s", pOrderDetails); 
@@ -1970,7 +1970,7 @@ public String initiatedPartialCancellation(String pRequest) {
 			}
 			LoggerUtility.printDebugLog(LOGGER, "leaving getTransactionEinvoiceDetails %s", lResponse);
 			return lResponse.toString();
-		}
+		}*/
 		/**
 		 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - End
 		 * @param pOrderDetails

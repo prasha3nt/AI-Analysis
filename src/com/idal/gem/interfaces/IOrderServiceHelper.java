@@ -95,7 +95,7 @@ public interface IOrderServiceHelper {
 		 * @param pOrderDetails
 		 * @return
 		 */
-		public JSONObject getBGSellerChallanDetailsImpl(String pOrderDetails);
+		//public JSONObject getBGSellerChallanDetailsImpl(String pOrderDetails);
 		/**
 		 * Revenue Policy (E-BG report) Admin - Start
 		 */
