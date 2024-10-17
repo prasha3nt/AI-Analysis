@@ -127,6 +127,8 @@ public class Order extends WFEntity {
 	//sahay changes
 	private JsonElement payment_authority_details;
 	
+	// GEMFMT-2845
+		private boolean has180DaysPassed;
 	private Date sellerPartialCancellationRequestDate;
 	
 	// start changes GeMPRODSUP-831 GST capture
@@ -880,6 +882,17 @@ public class Order extends WFEntity {
 	}
 	//End changes for sahay
 	
+	// GEMFMT-2845
+
+		public boolean getHas180DaysPassed() {
+		  return has180DaysPassed;
+		}
+
+		public void setHas180DaysPassed(boolean has180DaysPassed) {
+		  this.has180DaysPassed = has180DaysPassed;
+		}
+		
+		// GEMFMT-2845
 	
 	public Date getSellerPartialCancellationRequestDate() {
 		return sellerPartialCancellationRequestDate;

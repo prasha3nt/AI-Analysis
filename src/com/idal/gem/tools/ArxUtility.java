@@ -68,6 +68,9 @@ public class ArxUtility {
 						lResponse.put("mobileNumber", lResponseJSON.optString("mobileNumber", "-"));
 						lResponse.put("emailAddress", lResponseJSON.optString("emailAddress", "-"));
 						lResponse.put("arx_data", lResponseJSON);
+						//GEMMISC-834 Starts
+						lResponse.put("userCreatedDate", lResponseJSON.optString("userCreatedDate", "-"));
+						//GEMMISC-834 Ends
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 					} else if (lResponseCode > 0) {

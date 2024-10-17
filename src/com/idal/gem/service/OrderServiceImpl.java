@@ -243,8 +243,8 @@ public class OrderServiceImpl implements IOrderService {
 			if (jsonSellerContractAddress.has("gstin") && !jsonSellerContractAddress.get("gstin").isJsonNull())
 				lSeller.setGSTIN(jsonSellerContractAddress.get("gstin").getAsString());
 			String lEncodedPanNumber = AESUtility.doEncrypt(
-					EncryptionUtility.doBase64Encode(lSeller.getPanNumber()),
-					ConfigReader.getProperty("FMT_SECRET_KEY"));
+									EncryptionUtility.doBase64Encode(lSeller.getPanNumber()),
+								ConfigReader.getProperty("FMT_SECRET_KEY"));
 			if (lEncodedPanNumber == null) {
 				throw new SystemException("Error while encrypting pan number");
 			}
@@ -608,9 +608,10 @@ public class OrderServiceImpl implements IOrderService {
 									lLogParams.put("log_sheet_params",
 											specifications.getJSONObject("log_sheet_params"));
 								}
-							} else {
-								throw new SystemException("100", "quantity_params are not defined.");
-							}
+							} /*
+								 * else { throw new SystemException("100", "quantity_params are not defined.");
+								 * }
+								 */
 							if (specifications.has("log_sheet_config")) {
 								JSONObject log_sheet_config = specifications.getJSONObject("log_sheet_config");
 								if (log_sheet_config.has("log_level")) {
@@ -819,6 +820,23 @@ public class OrderServiceImpl implements IOrderService {
 			sellerDataAsArgument.add(lSeller.getPanNumber());
 			sellerDataAsArgument.add(lSeller.getIsPanVerified());
 			sellerDataAsArgument.add(lSeller.getIsCpse());
+			
+			//Start GEMMISC-940 
+
+			if (lSeller.getRegistered_gstin() != null && lSeller.getRegistered_address() != null
+					&& lSeller.getSelected_registered_address() != null) {
+ 
+				sellerDataAsArgument.add(lSeller.getRegistered_gstin());
+				sellerDataAsArgument.add(lSeller.getRegistered_address());
+				sellerDataAsArgument.add(lSeller.getSelected_registered_address().toString());
+			}
+			
+			else {
+				sellerDataAsArgument.add(null);
+				sellerDataAsArgument.add(null);
+				sellerDataAsArgument.add(null);
+			}
+			//End GEMMISC-940
 
 			int numberOfSellerInsert = lMDataAccessObject.executeUpdate(lStrInsertSeller, sellerDataAsArgument);
 
@@ -939,6 +957,22 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					if (itemInput.getAddonPrice() != null)
 						lAdditionalDetailsJson.put("addon_price", new JSONObject(itemInput.getAddonPrice().toString()));
+					
+					// GEMFMT-2836 Excess Settlement STARTS
+					 
+					if (itemInput.getExcessSettlementDetails() != null) {  
+						JSONObject serviceParams = new JSONObject(itemInput.getService_params().toString());
+						JSONObject excessSettlement = new JSONObject(itemInput.getExcessSettlementDetails().toString());
+						Double lSetValue;
+						lSetValue = ((excessSettlement.getDouble("excess_settlement_percentage")) / 100)
+								* (serviceParams.getJSONObject("estimated_total").getDouble("value"));
+						
+						itemInput.getExcessSettlementDetails().getAsJsonObject().addProperty("excess_settlement_value", lSetValue);
+						lAdditionalDetailsJson.put("excess_settlement_details", new JSONObject(itemInput.getExcessSettlementDetails().toString()));
+					}
+									
+					// GEMFMT-2836 Excess Settlement Ends
+					
 					lShipmentItem.add(lAdditionalDetailsJson.toString());
 					lListShipmentItem.add(lShipmentItem);
 
@@ -1090,14 +1124,14 @@ public class OrderServiceImpl implements IOrderService {
 	}
 
 	private void setAmcTcFlags(Order pOrder, String pSellerPanNumber, String pIsCpseSeller, String pIsCpseBuyer,
-			Date pAmcStartDate, String pIsSellerExemptedForTc) throws SystemException {
+			Date pAmcStartDate, String pIsSellerExemptedForTc) throws SystemException, JSONException, SQLException {
 		LoggerUtility.printDebugLog(LOGGER,
 				"Entering setAmcTcFlags:: contractNumber: %s :: pan_number:: %s ::isCpseSeller :: %s:: isCpseBuyer :: %s :: pIsSellerExemptedForTc:: %s",
 				pOrder.getNumber(), pSellerPanNumber, pIsCpseSeller, pIsCpseBuyer, pIsSellerExemptedForTc);
 		BigDecimal lAmcLimit = new BigDecimal(ConfigReader.getProperty("AMC_LIMIT"));
 		BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		try {
-			lTcLimitForFy = getTcCutoffLimit(pOrder.getNumber());
+			lTcLimitForFy = getTcCutoffLimit(pOrder);
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in fetching cutOffLimit ", e);
 		}
@@ -1113,8 +1147,30 @@ public class OrderServiceImpl implements IOrderService {
 			//start changes GEMFMT-2838
 			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(pSellerPanNumber, lFinancialYear)).add(pOrder.getTotal().getValue());
 			if((!isSellerPaidAmc) && (lTotalInCurrentFy.compareTo(lAmcLimit) > -1))
-			{
-				pOrder.setIsSlabWiseTcApplicable("N");
+			{ 
+				if (pOrder.getAdditionalDetails()!= null)
+				{
+				String queryToUpdateAMCFlags ="UPDATE `order` SET `is_slab_wise_tc_applicable` = ?,  additional_details = ? where contract_number = ?";
+						List<String> queryParamsUpdatecpse = new ArrayList<>();
+						queryParamsUpdatecpse.add("Y");
+						JSONObject additional_details = new JSONObject(pOrder.getAdditionalDetails().toString());
+						additional_details.put("isTcOrAmcPaymentRequired", "Y");
+			           
+						pOrder.setAdditionalDetails(additional_details.toString());
+						queryParamsUpdatecpse.add(additional_details.toString());
+						
+						queryParamsUpdatecpse.add(pOrder.getNumber());
+						LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+						int value=lmDataAccessObject.executeUpdate(queryToUpdateAMCFlags,queryParamsUpdatecpse);
+						LoggerUtility.printDebugLog(LOGGER,"Query Data/result :%s",queryToUpdateAMCFlags,queryParamsUpdatecpse,value);
+				        JSONObject lAdditionalDetails = new JSONObject();
+				        if(value==1)
+				        {
+				        	LoggerUtility.printDebugLog(LOGGER, "Data successfully added ");
+				        }
+				}
+				
+				pOrder.setIsSlabWiseTcApplicable("Y");
 				pOrder.setIsTcOrAmcPaymentRequired("Y");
 			}
 			//end changed GEMFMT-2838
@@ -2059,6 +2115,14 @@ public class OrderServiceImpl implements IOrderService {
 								(JsonArray) new JsonParser().parse(lResultSet.getString("secondary_seller_details")));
 					}
 					lOrder.setSeller(lSeller);
+					
+					//Start GEMMISC-940 
+					if(StringUtils.isNotBlank(lResultSet.getString("registered_gstin")) && StringUtils.isNotBlank(lResultSet.getString("registered_address")) && StringUtils.isNotBlank(lResultSet.getString("selected_registered_address"))) {
+						lSeller.setRegistered_gstin(lResultSet.getString("registered_gstin"));
+						lSeller.setRegistered_address(lResultSet.getString("registered_address"));
+						lSeller.setSelected_registered_address(new JsonParser().parse(lResultSet.getString("selected_registered_address")));	
+					}
+					//End GEMMISC-940
 
 					Buyer lBuyer = new Buyer();
 
@@ -2364,6 +2428,37 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					if (lOrder.getOffering_type().equals(WorkflowConstants.ORDER_ITEM_OFFERING_TYPE_SERVICES)
 							&& StringUtils.isNotBlank(lResultSet.getString("technical_params"))) {
+						
+						// GEMFMT-2845 STARTS
+
+						if (lResultSet.getTimestamp("order_end_date") != null)
+
+						{
+						  boolean flag = false;
+
+						  LocalDate contractEndDate = lResultSet.getTimestamp("order_end_date")
+						                                  .toInstant()
+						                                  .atZone(ZoneId.systemDefault())
+						                                  .toLocalDate();
+
+						  String temp = ConfigReader.getProperty("serviceInvoiceExtraDays");
+
+						  long serviceInvoiceExtraDays = Long.parseLong(temp);
+
+						  LocalDate lastDateToGenerateServiceInvoice =
+						      contractEndDate.plusDays(serviceInvoiceExtraDays);
+
+						  if (lCurrentDate.compareTo(lastDateToGenerateServiceInvoice) >= 0)
+
+						  {
+						    flag = true;
+						  }
+
+						  lOrder.setHas180DaysPassed(flag);
+						}
+
+						// GEMFMT-2845 ENDS
+						
 						JSONObject lTpJson = new JSONObject(lResultSet.getString("technical_params"));
 						if (lTpJson != null && lTpJson.has("result")) {
 							JSONObject lResult = lTpJson.getJSONObject("result");
@@ -2813,9 +2908,17 @@ public class OrderServiceImpl implements IOrderService {
 									additionalDetails.getJSONObject("total_base_cost").getString("currency"));
 							lShipmentItem.setTotalBaseCost(lTotalBaseCost);
 						}
+						
 						if (additionalDetails.has("addon_price"))
 							lShipmentItem.setAddonPrice(
 									new JsonParser().parse(additionalDetails.optString("addon_price", "")));
+						
+						//GEMFMT-2836 Excess Settlement starts
+						if (additionalDetails.has("excess_settlement_details")) {
+							lShipmentItem.setExcessSettlementDetails(
+									new JsonParser().parse(additionalDetails.optString("excess_settlement_details", "")));
+						}
+						//GEMFMT-2836 Excess Settlement ends
 					}
 					if (StringUtils.isNotBlank(lResultSet.getString("shipment_item_service_accepted_data"))) {
 						JSONObject lServiceShipmentItemAcceptedData = new JSONObject(
@@ -3206,6 +3309,13 @@ public class OrderServiceImpl implements IOrderService {
 					lSeller.setGSTIN(lResultSet.getString("seller_GSTIN"));
 					lSeller.setOrganizationId(lResultSet.getString("organization_id"));
 					lOrder.setSeller(lSeller);
+					//Start GEMMISC-940 
+					if(StringUtils.isNotBlank(lResultSet.getString("registered_gstin")) && StringUtils.isNotBlank(lResultSet.getString("registered_address")) && StringUtils.isNotBlank(lResultSet.getString("selected_registered_address"))) {
+						lSeller.setRegistered_gstin(lResultSet.getString("registered_gstin"));
+						lSeller.setRegistered_address(lResultSet.getString("registered_address"));
+						lSeller.setSelected_registered_address(new JsonParser().parse(lResultSet.getString("selected_registered_address")));	
+					}
+					//End GEMMISC-940
 					
 					Buyer lBuyer = new Buyer();
 					lBuyer.setBuyerParentId(lResultSet.getString("buyer_parent_id"));
@@ -5687,7 +5797,7 @@ public class OrderServiceImpl implements IOrderService {
 		// Start Changes for GEMFMT-2834
 		BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		try {
-			lTcLimitForFy = getTcCutoffLimit(pContractNumber);
+			lTcLimitForFy = getTcCutoffLimit(lOrder);
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in fetching cutOffLimit ", e);
 		}
@@ -5775,9 +5885,13 @@ public class OrderServiceImpl implements IOrderService {
 				lPercentage.put("is_new_payment_structure", false);
 				
 				
-			} else if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+			} 
+			
+			} 
+			// start GEMFMT 2838
+			else if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					) 
-					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") 
+					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") 
 					&& (lOrder.getSeller().getIsCpse().equalsIgnoreCase("1") 
 					&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") )) {
 						
@@ -5916,8 +6030,8 @@ public class OrderServiceImpl implements IOrderService {
 						}
 						
 					}
-			
-			}  else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+			// end 2838
+			else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 							|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")) {
 				if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
@@ -6269,26 +6383,18 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
-										//Start GEMFMT-2838 CPSE
-										if(lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))
-										{
-											LoggerUtility.printDebugLog(LOGGER, "Entering in cpse rollback :: %s", pOrder);
-											lSelectQueryParam.add("N");
-											lSelectQueryParam.add(lOrderNumber);
-											orderServiceHelper.rollBackOrdersCPSE(lSelectQueryParam, true,
-													DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()), lOrderNumber);
-											LoggerUtility.printDebugLog(LOGGER, "exit in cpse rollback :: %s", pOrder);
-										}
-										//END GEMFMT-2838 CPSE
-										else
-										{
 										lSelectQueryParam.add("Y");
 										lSelectQueryParam.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
 								        lSelectQueryParam.add(lOrderNumber);
+								        //Start GEMFMT-2838 CPSE
+								        String Pan=lDBOrder.getSeller().getPanNumber();
+										orderServiceHelper.rollBackOrdersCPSE(lSelectQueryParam, true,
+												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()), lOrderNumber,Pan);
+										LoggerUtility.printDebugLog(LOGGER, "exit in cpse rollback :: %s", pOrder);
 								        
-								        orderServiceHelper.rollBackOrders(lSelectQueryParam, true,
-												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
-										}
+//								        orderServiceHelper.rollBackOrders(lSelectQueryParam, true,
+//												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
+//										}
 										//end GEMFMT 2838
 										
 
@@ -6310,18 +6416,8 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
-										//GEMFMT 2838
-										if(lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))
-										{
-											lSelectQueryParam.add("N");
-											lSelectQueryParam.add("Y");
-										}
-										else
-										{
 										lSelectQueryParam.add("Y");
-										}
-										//GEMFMT 2838 end
-										lSelectQueryParam.add(lRemainingInCurrentFy.toString());
+									    lSelectQueryParam.add(lRemainingInCurrentFy.toString());
 
 										orderServiceHelper.rollBackOrders(lSelectQueryParam, false,
 												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()));
@@ -6393,6 +6489,8 @@ public class OrderServiceImpl implements IOrderService {
 					throw new SystemException("1000", "Unable to update einvoice refernce paymentid");
 				if (JSONUtility.isSuccessResponse(lResponse)
 						&& pOrder.getWfAction().equals(WfActionConstants.paymentSuccessful)) {
+					
+					
 					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
 					lOrderServiceHelper.updateOrderAdditionalDetails(pOrder, "isTransactionChargesPaid", true);
 					GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
@@ -6494,6 +6592,10 @@ public class OrderServiceImpl implements IOrderService {
 			lPayload.put("amount",lTransactionCharge);
 			lPayload.put("order_id",lOrderId);
 			lPayload.put("buyer_id",lBuyerId);
+			//START Changes GEMMISC-611
+			lPayload.put("invoice_no", lInvoiceNumber);
+			lPayload.put("txn_type",LiteralConstants.TC_AMC_TRANSACTION_TYPE);  
+			//END Changes GEMMISC-611
 			//CCAvenue
 			lPayload.put("billing_name",lOrder.getSeller().getOrganizationName().replace("'", ""));
 			String lAddress = pAddress.optString("flatDoorBlock", "") + pAddress.optString("building", "")
@@ -6710,8 +6812,7 @@ public class OrderServiceImpl implements IOrderService {
 				if (lPayloadData.has("bill_number"))
 					lBillNumber = lPayloadData.getString("bill_number");
 				if (lPayloadData.has("payment_status"))
-					lPaymentStatus = "Failure";
-//					lPaymentStatus = lPayloadData.getString("payment_status");
+                   lPayloadData.getString("payment_status");
 				if (lPayloadData.has("paymentgateway_name"))
 					lPaymentGatewayName = lPayloadData.getString("paymentgateway_name");
 				if (lPayloadData.has("order_id"))
@@ -6786,26 +6887,33 @@ public class OrderServiceImpl implements IOrderService {
 				
 				//start changes for double verification for success GEMFMT-2823
 
-				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-					JSONObject lPayData = getPaymentTransactionSuccess(lBillNumber);
-					String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
-					LoggerUtility.printDebugLog(LOGGER, "Payment Status request2 %s", lPayData);
-
-					String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lPayData.toString(),
-							WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
-					LoggerUtility.printDebugLog(LOGGER, "Payment Status response3 %s", lPaymentResponse);
-
-					JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
-					lPaymentStatus = lJsonPaymentResponse.getString("payment_status");	
-					LoggerUtility.printDebugLog(LOGGER, "Payment Status %s", lPaymentStatus);
-					
-				}
+				/*
+				 * if (lPaymentStatus.equalsIgnoreCase("Success")) { JSONObject lPayData =
+				 * getPaymentTransactionSuccess(lBillNumber); String lUrlPaymentStatus =
+				 * ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
+				 * LoggerUtility.printDebugLog(LOGGER, "Payment Status request2 %s", lPayData);
+				 * 
+				 * String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus,
+				 * lPayData.toString(), WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON,
+				 * WorkflowConstants.REQUEST_TYPE_POST); LoggerUtility.printDebugLog(LOGGER,
+				 * "Payment Status response3 %s", lPaymentResponse);
+				 * 
+				 * JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
+				 * lPaymentStatus = lJsonPaymentResponse.getString("payment_status");
+				 * LoggerUtility.printDebugLog(LOGGER, "Payment Status %s", lPaymentStatus);
+				 * 
+				 * }
+				 */
 				//end changes for double verification for success GEMFMT-2823
 				
 				//start changes for double verification for failure GEMFMT-2823
-				if (lPaymentStatus.equalsIgnoreCase("Failure")) {
-					
+				
+				if (lPaymentStatus.equalsIgnoreCase("Failure"))  {
 					lPaymentStatusprev = "Failure";
+					lPaymentStatus="Waiting";
+				}
+				else if(lPaymentStatus.equalsIgnoreCase("Success"))  {
+					lPaymentStatusprev = "Success";
 					lPaymentStatus="Waiting";
 				}
 				//end changes for double verification for failure GEMFMT-2823
@@ -9520,7 +9628,7 @@ public class OrderServiceImpl implements IOrderService {
 			lConnection = lServiceUtil.getConnection();
 			lMDataAccessObject.setConnection(lConnection);
 			Date lAmcStartDate = StringUtils.getDateFromString(ConfigReader.getProperty("AMC_START_DATE"));// "2020-04-01T00:00:00"
-			BigDecimal lTcLimitForFy = getTcCutoffLimit(pOrder.getNumber());
+			BigDecimal lTcLimitForFy = getTcCutoffLimit(pOrder);
 			Seller lSeller = pOrder.getSeller();
 			Buyer lBuyer = pOrder.getBuyer();
 			this.setAmcTcFlags(pOrder, lSeller.getPanNumber(), lSeller.getIsCpse(), lBuyer.getIsCpse(), lAmcStartDate,
@@ -10231,17 +10339,16 @@ public class OrderServiceImpl implements IOrderService {
 				//end changes for double verification for success GEMFMT-2823
 				
 				//Start Changes for GEMFMT-2834
-				public BigDecimal getTcCutoffLimit (String pContractNumber) throws Exception
+				public BigDecimal getTcCutoffLimit (Order pOrder) throws Exception
 				{
-					LoggerUtility.printDebugLog(LOGGER, "Entering in getTcCutOffLimit for contract_number : %s " ,pContractNumber);
+					LoggerUtility.printDebugLog(LOGGER, "Entering in getTcCutOffLimit for order : %s " ,pOrder);
 					BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					
 				try {
-						Order lOrder = this.fetchOrderfromDB(pContractNumber);
-					 LocalDate lCompareToDate = null != lOrder.getCreateOn() ? lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
-					 if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) 
+					 LocalDate lCompareToDate = null != pOrder.getCreateOn() ? pOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
+					 if (!"Direct".equalsIgnoreCase(pOrder.getBuying_mode())) 
 					 {
-						JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
+						JSONObject lTenderDetails = new JSONObject(pOrder.getTender_details().toString());
 						if (lTenderDetails.has("tech_open_date") && null != lTenderDetails.get("tech_open_date") 
 								&& StringUtils.isNotBlank(lTenderDetails.getString("tech_open_date"))) {
 							 lCompareToDate = StringUtils.getDateFromString(lTenderDetails.getString("tech_open_date"))
@@ -10262,6 +10369,7 @@ public class OrderServiceImpl implements IOrderService {
 					{
 						LOGGER.fatal("Exception in fetching cutOffLimit ", e);
 					}
+				LoggerUtility.printDebugLog(LOGGER, "Leaving getTcCutOffLimit with lTcLimitForFy : %s " ,lTcLimitForFy.toString());
 				return lTcLimitForFy;
 					}
 				

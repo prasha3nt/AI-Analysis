@@ -681,6 +681,8 @@ public class WorkflowConstants {
 	
 	public static final String WFSTATUS_WAITING_FOR_BUYER_ACTION = "WaitingForBuyerAction";
 	public static final	String ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION = "WaitingForPaymentConfirmation";
+	
+	public static final String ARX_USER_ID = "arx_seller_id"; 
 	private WorkflowConstants() {
 
 	}

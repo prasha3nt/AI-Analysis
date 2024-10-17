@@ -53,8 +53,8 @@
 	INSERT INTO seller(arx_seller_id,contract_number,seller_name,seller_nickName,seller_phone_number,seller_zip,seller_email,seller_landline,seller_country,
 	seller_state,seller_address,seller_landmark,seller_city,seller_bankAccountNo,seller_IFSCCode,seller_GSTIN,organization_id,organization_name,
 	order_transaction_ebg_enabled,is_exempted_from_transaction_charges,is_msme_verified,is_startup_verified,secondary_seller_details,pan_number,
-	is_pan_verified, is_cpse) 
-	VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	is_pan_verified, is_cpse, registered_gstin, registered_address, selected_registered_address) 
+	VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	
 	</query>
@@ -1046,7 +1046,7 @@
 	</query>
 	<query name="select_orders_pending_payment">
 	<![CDATA[
-		SELECT contract_number , wfStatus FROM `order` WHERE createOn >= ? AND  createOn < ? AND wfStatus = ?;
+		SELECT contract_number , wfStatus FROM `order` WHERE createOn <= ? AND wfStatus = ?;
 	]]>
 	</query>
 	<query name="select_shipmentnotification_by_shipmentnumber">
@@ -1191,4 +1191,45 @@
 	]]>
 	</query>
 	<!-- END changes for  GEMPRODSUP-831 GST capture-->
+	
+	<query name="select_orders_EInvoice_present">
+	<![CDATA[
+	SELECT JSON_EXTRACT(additional_details,'$.isEinvoiceGenerated') as isEinvoiceGenerated FROM `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, "$.isEinvoiceGenerated")=TRUE ELSE null END and contract_number = ?;
+	]]>
+	</query>
+	
+	<query name="select_orders_Pending_Invoice_Data">
+	<![CDATA[
+	Select A.contract_number,A.arx_seller_id,A.totalValue as order_value,B.billing_cycle, B.totalvalue as invoice_value from `order` A INNER JOIN shipment B ON A.contract_number=C.contract_number  where a.arx_seller_id = ?;
+	]]>
+	</query>
+	
+	<query name="select_address_transaction_einvoice_epbg">
+ 	<![CDATA[
+ 	SELECT a.BUYER_DETAILS,a.TRANSACTION_DETAILS FROM transaction_einvoice a  INNER JOIN `ot_challan_master` b ON b.CHALLAN_NUMBER = a.CHALLAN_NUMBER WHERE a.CHALLAN_NUMBER = ? AND b.is_einvoice_generated='Y' order by a.PAYMENT_ID desc;
+ 	]]>
+ 	</query>
+ 	
+ 	<query name="update_epbg_einvoice_reference_paymentid">
+	<![CDATA[
+		update transaction_einvoice set REFERNCE_PAYMENT_ID = ? where CHALLAN_NUMBER = ? order by PAYMENT_ID desc limit 1;
+	]]>
+   </query>
+   
+   <!-- Changes for GEMPRODSUP- 32563 Start -->
+   
+   <query name="insert_contractvalue_einvoice_new">
+	<![CDATA[
+	INSERT INTO `transaction_einvoice`(`CONTRACT_NUMBER`,`PAYMENT_ID`) VALUES (?,?);
+	]]>
+	</query>
+		
+	<query name="update_einvoice_data">
+	<![CDATA[
+	UPDATE `transaction_einvoice` set `CHALLAN_NUMBER` = ?,`CREATION_DATE` = ?,`SELLER_DETAILS` = ?,`BUYER_DETAILS` = ?,`TRANSACTION_DETAILS` = ?,`EINVOICE_REQUEST_DATA` = ?,`EINVOICE_RESPONSE_DATA` = ?,`ACK_NO` = ?,`ACK_DATE` = ?,`IRN_NO` = ?,`EINVOICE_STATUS` = ?,`STATUS` = ?,`SIGNED_QR_CODE` = ?,`Financial_Year` = ?,`INVOICE_NUMBER` = ? where `CONTRACT_NUMBER` = ?;
+	]]>
+	</query>
+	
+	<!-- Changes for GEMPRODSUP- 32563 END -->\
+	
 </queries>
