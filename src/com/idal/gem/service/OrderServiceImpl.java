@@ -8066,6 +8066,17 @@ public class OrderServiceImpl implements IOrderService {
 							lDbOrder.setReason(reason);	
 						lDbOrder.setWfAction(WorkflowConstants.WFACTION_PARTIAL_REQUEST_REJECTED_BY_SELLER);
 						lDbOrder.setSellerResponseOnCancellationRequest(reason);
+						if (!StringUtils.isEmpty(sellerRemark) && sellerRemark!=null) {
+							JSONObject lAdditionalDetails = null;
+							if (StringUtils.isEmpty(lDbOrder.getAdditionalDetails())) {
+								lAdditionalDetails = new JSONObject();
+								lAdditionalDetails.put("seller_remark", sellerRemark);
+							} else {
+								lAdditionalDetails = new JSONObject(lDbOrder.getAdditionalDetails());
+								lAdditionalDetails.put("seller_remark", sellerRemark);
+							}
+							lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
+							}
 						updateAndRoute(lDbOrder);
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
