@@ -479,7 +479,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			logger.debug("Entering in getSellerThresholdLimitByArxId : pArxUserId : " + pArxUserId);
 		}
 		JSONObject lResponse = new JSONObject();
-		double updatedBalance = WorkflowConstants.GEM_ZERO;
+		double updatedBalance = Double.parseDouble(WorkflowConstants.GEM_ZERO);
 		LocalDateTime lAccCreationLocalDate = null;
 		boolean isSellerTurnoverPresent = false;
 		try {
