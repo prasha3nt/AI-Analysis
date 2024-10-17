@@ -2735,7 +2735,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		
 		
 		/**
-		 * Methos to update transaction Einvoice Data 
+		 * Method to update transaction Einvoice Data 
 		 * @return Json Response
 		 * @throws JSONException
 		 * @throws SystemException
