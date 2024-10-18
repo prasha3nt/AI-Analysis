@@ -6384,7 +6384,7 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
 										lSelectQueryParam.add("Y");
-										lSelectQueryParam.add(getTcCutoffLimit(pOrder).toString()));
+										lSelectQueryParam.add(getTcCutoffLimit(pOrder).toString());
 								        lSelectQueryParam.add(lOrderNumber);
 								        //Start GEMFMT-2838 CPSE
 								        String Pan=lDBOrder.getSeller().getPanNumber();
