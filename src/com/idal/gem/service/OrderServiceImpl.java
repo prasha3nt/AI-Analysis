@@ -6912,10 +6912,10 @@ public class OrderServiceImpl implements IOrderService {
 					lPaymentStatusprev = "Failure";
 					lPaymentStatus="Waiting";
 				}
-				else if(lPaymentStatus.equalsIgnoreCase("Success"))  {
-					lPaymentStatusprev = "Success";
-					lPaymentStatus="Waiting";
-				}
+				/*
+				 * else if(lPaymentStatus.equalsIgnoreCase("Success")) { lPaymentStatusprev =
+				 * "Success"; lPaymentStatus="Waiting"; }
+				 */
 				//end changes for double verification for failure GEMFMT-2823
 				
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
