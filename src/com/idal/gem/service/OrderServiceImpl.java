@@ -6384,7 +6384,7 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
 										lSelectQueryParam.add("Y");
-										lSelectQueryParam.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
+										lSelectQueryParam.add(getTcCutoffLimit(pOrder).toString());
 								        lSelectQueryParam.add(lOrderNumber);
 								        //Start GEMFMT-2838 CPSE
 								        String Pan=lDBOrder.getSeller().getPanNumber();
@@ -8174,6 +8174,17 @@ public class OrderServiceImpl implements IOrderService {
 							lDbOrder.setReason(reason);	
 						lDbOrder.setWfAction(WorkflowConstants.WFACTION_PARTIAL_REQUEST_REJECTED_BY_SELLER);
 						lDbOrder.setSellerResponseOnCancellationRequest(reason);
+						if (!StringUtils.isEmpty(sellerRemark) && sellerRemark!=null) {
+							JSONObject lAdditionalDetails = null;
+							if (StringUtils.isEmpty(lDbOrder.getAdditionalDetails())) {
+								lAdditionalDetails = new JSONObject();
+								lAdditionalDetails.put("seller_remark", sellerRemark);
+							} else {
+								lAdditionalDetails = new JSONObject(lDbOrder.getAdditionalDetails());
+								lAdditionalDetails.put("seller_remark", sellerRemark);
+							}
+							lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
+							}
 						updateAndRoute(lDbOrder);
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,

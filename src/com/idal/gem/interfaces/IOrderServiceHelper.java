@@ -89,4 +89,14 @@ public interface IOrderServiceHelper {
 	// start GEMFMT-2838 CPSE
 		public void rollBackOrdersCPSE(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear, String PContractNumber,String PanNumber) throws Exception;
 		// End GEMFMT-2838 CPSE
+
+		/**
+		 * Revenue Policy (E-BG report) Admin - Start
+		 * @param pOrderDetails
+		 * @return
+		 */
+		//public JSONObject getBGSellerChallanDetailsImpl(String pOrderDetails);
+		/**
+		 * Revenue Policy (E-BG report) Admin - Start
+		 */
 }
