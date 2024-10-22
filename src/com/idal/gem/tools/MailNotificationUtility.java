@@ -1641,4 +1641,21 @@ public class MailNotificationUtility {
 			}
 		}
 		/* END changes for GEMPRODSUP-RP */
+
+		// start changes for GEMFMT-2842
+		public static void sendMailForAutoEinvoiceEpbGenerated (String pChallanNumber, String pGstin,String pContractNumber) {
+			try {
+				LoggerUtility.printDebugLog(LOGGER, "Entering in module for sending notification to sendMailForAutoEinvoiceEpbGenerated %s" , pChallanNumber);
+				JSONObject payLoadData = new JSONObject();
+				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+				Order lOrder = orderServiceImpl.getOrder(pContractNumber);
+				payLoadData.put(LiteralConstants.CHALLAN_NUMBER, pChallanNumber);
+				payLoadData.put(LiteralConstants.DEFAULT_GSTIN, pGstin);
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER), MailEventConstants.AUTO_EINVOICE_GENERATED_EVENT_ID, "autoEinvoiceGenerated", pChallanNumber);
+			} catch (Exception e) {
+				LOGGER.fatal("Exception in sendMailForAutoEinvoiceEpbGenerated: ", e);
+			}
+		}
+		
+		// end changes for GEMFMT-2842
 }

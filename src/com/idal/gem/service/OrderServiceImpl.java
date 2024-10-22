@@ -6384,7 +6384,7 @@ public class OrderServiceImpl implements IOrderService {
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_EPBG_CONFIRMATION);
 										lSelectQueryParam.add(lDBOrder.getSeller().getPanNumber());
 										lSelectQueryParam.add("Y");
-										lSelectQueryParam.add(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"));
+										lSelectQueryParam.add(getTcCutoffLimit(pOrder).toString());
 								        lSelectQueryParam.add(lOrderNumber);
 								        //Start GEMFMT-2838 CPSE
 								        String Pan=lDBOrder.getSeller().getPanNumber();
@@ -6489,6 +6489,8 @@ public class OrderServiceImpl implements IOrderService {
 					throw new SystemException("1000", "Unable to update einvoice refernce paymentid");
 				if (JSONUtility.isSuccessResponse(lResponse)
 						&& pOrder.getWfAction().equals(WfActionConstants.paymentSuccessful)) {
+					
+					
 					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
 					lOrderServiceHelper.updateOrderAdditionalDetails(pOrder, "isTransactionChargesPaid", true);
 					GeneratePaymentReceipt generatePaymentReceipt = new GeneratePaymentReceipt();
@@ -6540,7 +6542,6 @@ public class OrderServiceImpl implements IOrderService {
 			
 			BigDecimal lBigDecimalTransactionCharge = new BigDecimal(
 					lTransactionChargeDetails.get("net_payable_amount").toString());
-			String lTransactionType = "TC-AMC";
 			Date dateRequest = new Date();
 			Long lCurrentTimeInMillSeconds = dateRequest.getTime();
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
@@ -6593,7 +6594,7 @@ public class OrderServiceImpl implements IOrderService {
 			lPayload.put("buyer_id",lBuyerId);
 			//START Changes GEMMISC-611
 			lPayload.put("invoice_no", lInvoiceNumber);
-			lPayload.put("txn_type",lTransactionType);  
+			lPayload.put("txn_type",LiteralConstants.TC_AMC_TRANSACTION_TYPE);  
 			//END Changes GEMMISC-611
 			//CCAvenue
 			lPayload.put("billing_name",lOrder.getSeller().getOrganizationName().replace("'", ""));
@@ -6811,8 +6812,7 @@ public class OrderServiceImpl implements IOrderService {
 				if (lPayloadData.has("bill_number"))
 					lBillNumber = lPayloadData.getString("bill_number");
 				if (lPayloadData.has("payment_status"))
-//					lPaymentStatus = "Success";
-                    lPaymentStatus = lPayloadData.getString("payment_status");
+                   lPayloadData.getString("payment_status");
 				if (lPayloadData.has("paymentgateway_name"))
 					lPaymentGatewayName = lPayloadData.getString("paymentgateway_name");
 				if (lPayloadData.has("order_id"))
@@ -6887,21 +6887,23 @@ public class OrderServiceImpl implements IOrderService {
 				
 				//start changes for double verification for success GEMFMT-2823
 
-				if (lPaymentStatus.equalsIgnoreCase("Success")) {
-					JSONObject lPayData = getPaymentTransactionSuccess(lBillNumber);
-					String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
-					LoggerUtility.printDebugLog(LOGGER, "Payment Status request2 %s", lPayData);
-
-					String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lPayData.toString(),
-							WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
-					LoggerUtility.printDebugLog(LOGGER, "Payment Status response3 %s", lPaymentResponse);
-
-					JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
-//					lPaymentStatus="Success";
-					lPaymentStatus = lJsonPaymentResponse.getString("payment_status");	
-					LoggerUtility.printDebugLog(LOGGER, "Payment Status %s", lPaymentStatus);
-					
-				}
+				/*
+				 * if (lPaymentStatus.equalsIgnoreCase("Success")) { JSONObject lPayData =
+				 * getPaymentTransactionSuccess(lBillNumber); String lUrlPaymentStatus =
+				 * ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
+				 * LoggerUtility.printDebugLog(LOGGER, "Payment Status request2 %s", lPayData);
+				 * 
+				 * String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus,
+				 * lPayData.toString(), WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON,
+				 * WorkflowConstants.REQUEST_TYPE_POST); LoggerUtility.printDebugLog(LOGGER,
+				 * "Payment Status response3 %s", lPaymentResponse);
+				 * 
+				 * JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
+				 * lPaymentStatus = lJsonPaymentResponse.getString("payment_status");
+				 * LoggerUtility.printDebugLog(LOGGER, "Payment Status %s", lPaymentStatus);
+				 * 
+				 * }
+				 */
 				//end changes for double verification for success GEMFMT-2823
 				
 				//start changes for double verification for failure GEMFMT-2823
@@ -6910,11 +6912,10 @@ public class OrderServiceImpl implements IOrderService {
 					lPaymentStatusprev = "Failure";
 					lPaymentStatus="Waiting";
 				}
-//				else if (lPaymentStatus.equalsIgnoreCase("Success"))
-//				{
-//					lPaymentStatusprev = "Success";
-//					lPaymentStatus="Waiting";
-//				}
+				/*
+				 * else if(lPaymentStatus.equalsIgnoreCase("Success")) { lPaymentStatusprev =
+				 * "Success"; lPaymentStatus="Waiting"; }
+				 */
 				//end changes for double verification for failure GEMFMT-2823
 				
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
@@ -8173,6 +8174,17 @@ public class OrderServiceImpl implements IOrderService {
 							lDbOrder.setReason(reason);	
 						lDbOrder.setWfAction(WorkflowConstants.WFACTION_PARTIAL_REQUEST_REJECTED_BY_SELLER);
 						lDbOrder.setSellerResponseOnCancellationRequest(reason);
+						if (!StringUtils.isEmpty(sellerRemark) && sellerRemark!=null) {
+							JSONObject lAdditionalDetails = null;
+							if (StringUtils.isEmpty(lDbOrder.getAdditionalDetails())) {
+								lAdditionalDetails = new JSONObject();
+								lAdditionalDetails.put("seller_remark", sellerRemark);
+							} else {
+								lAdditionalDetails = new JSONObject(lDbOrder.getAdditionalDetails());
+								lAdditionalDetails.put("seller_remark", sellerRemark);
+							}
+							lDbOrder.setAdditionalDetails(lAdditionalDetails.toString());
+							}
 						updateAndRoute(lDbOrder);
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,

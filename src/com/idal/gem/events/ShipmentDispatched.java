@@ -581,11 +581,6 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				// GEMFMT-1787 starts
 				BigDecimal lCracDeduction = lShipmentItem.getCracDeduction().getValue();
 				BigDecimal lTotalBaseCost = lShipmentItem.getTotalBaseCost().getValue();
-				
-				BigDecimal lAdditionalCharges = lShipmentItem.getADDITIONAL_CHARGES();
-				String lRemarks= lShipmentItem.getREMARKS();
-				String lExcessDocPath=lShipmentItem.getEXCESS_DOC_PATH();
-				
 				String lTotalBaseCostCurrency = lShipmentItem.getTotalBaseCost().getCurrency();
 				String lCracDeductionCurrency = lShipmentItem.getCracDeduction().getCurrency();
 				if (lOrder.isUberInvoice() && lShipmentItem.getUber() != null) {
@@ -632,12 +627,6 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lJsonTotalBaseCost.put("value", lTotalBaseCost);
 				lJsonTotalBaseCost.put("currency", lShipmentItem.getTotalBaseCost().getCurrency());
 				lJsonItem.put("total_base_cost", lJsonTotalBaseCost);
-				
-				JSONObject lJsonExcessSettlement = new JSONObject();
-				lJsonExcessSettlement.put("excess_settlement_amount", lAdditionalCharges);
-				lJsonExcessSettlement.put("excess_settlement_remarks", lRemarks);
-				lJsonExcessSettlement.put("excess_settlement_supporting_doc_url", lExcessDocPath);
-				lJsonItem.put("excess_settlement_details", lJsonExcessSettlement);
 
 				JSONObject lJsonCgst = new JSONObject();
 				lJsonCgst.put("value", lShipmentItem.getCGST());
