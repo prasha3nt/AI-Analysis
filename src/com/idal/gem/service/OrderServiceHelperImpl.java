@@ -1746,19 +1746,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			//GEMPRODSUP-16978 End
 			
 		// Start Inserting Contract Value and Buyer Details.
-		if (Boolean.FALSE.equals(eInvoiceCount)) {
-			String eInvoiceData = QueryHelper.getQueryByName("insert_contractvalue_einvoice_new");
-			LMDataAccessObject lAccessObjectTemp = new LMDataAccessObject();
-			List<String> lQueryParamData = new ArrayList<>();
-			lQueryParamData.add(lContractNumber);
-			lQueryParamData.add(lPaymentId);
-			try {
-				LoggerUtility.printDebugLog(LOGGER, "Inserting Contract Value for generateEInvoice :: lResponse :: %s",lResponse);
-				lAccessObjectTemp.executeUpdate(eInvoiceData.toString(), lQueryParamData);
-			} catch (Exception ex) {
-				LoggerUtility.printDebugLog(LOGGER,"Exception Occured while inserting Contract Value for generateEInvoice :: lResponse :: %s", ex);
-			}
+		String eInvoiceData = QueryHelper.getQueryByName("insert_contractvalue_einvoice_new");
+		LMDataAccessObject lAccessObjectTemp = new LMDataAccessObject();
+		List<String> lQueryParamData = new ArrayList<>();
+		lQueryParamData.add(lContractNumber);
+		lQueryParamData.add(lPaymentId);
+		try {
+			LoggerUtility.printDebugLog(LOGGER, "Inserting Contract Value for generateEInvoice :: lResponse :: %s",lResponse);
+			lAccessObjectTemp.executeUpdate(eInvoiceData.toString(), lQueryParamData);
+		} catch (Exception ex) {
+			LoggerUtility.printDebugLog(LOGGER,"Exception Occured while inserting Contract Value for generateEInvoice :: lResponse :: %s", ex);
 		}
+			
 		// End Inserting Contract Value and Buyer Details.
 		boolean lIsTdsApplicable = StringUtils.isNotBlank(lTanNumber);
 		Date lCreationDate = new Date();
@@ -2924,6 +2923,44 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		LoggerUtility.printDebugLog(LOGGER,
 				"Leaving UpdateTransactionEinvoiceData : UpdateNewTransactionEinvoiceData : %s", pContractNumber);
 		return lResponse;
+	}
+
+	@Override
+	public JSONObject getBGSellerChallanDetailsImpl(String pOrderDetails) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getBGSellerChallanDetailsImpl : pOrder : %s",
+				pOrderDetails);
+		JSONObject response = new JSONObject();
+		JSONObject inputObj = null;
+		JSONArray filterObj = null;
+		
+		StringBuilder lQueryCountEinvoiceTransaction = new StringBuilder("SELECT * from `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, \"$.isEinvoiceGenerated\")=TRUE ELSE null END");
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		if(pOrderDetails != null) {
+			String startDate ="";
+			String endDate="";
+			try {
+				inputObj = new JSONObject(pOrderDetails);
+				filterObj = inputObj.getJSONArray("filters");
+				if (filterObj.length() > 0) {
+					JSONObject jsonObj = filterObj.getJSONObject(0);
+					startDate = jsonObj.getString("startDate");
+					endDate = jsonObj.getString("endDate");
+					String columnname = jsonObj.getString("columnname");
+					startDate=startDate+(" 00:00:00");
+					endDate=endDate+(" 23:59:59");
+				}
+				
+				
+				
+			} catch (JSONException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+			
+		}
+		
+		
+		return null;
 	}
 	
 	
