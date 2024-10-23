@@ -1726,7 +1726,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			
 			Date dateRequest = new Date();
 			Long lCurrentTimeInMillSeconds = dateRequest.getTime();
-			
+			Date lCreationDate = new Date();
 			//GEMPRODSUP-16978 STart
 			String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
@@ -1751,6 +1751,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		List<String> lQueryParamData = new ArrayList<>();
 		lQueryParamData.add(lContractNumber);
 		lQueryParamData.add(lPaymentId);
+		lQueryParamData.add(lCreationDate.toString());
 		try {
 			LoggerUtility.printDebugLog(LOGGER, "Inserting Contract Value for generateEInvoice :: lResponse :: %s",lResponse);
 			lAccessObjectTemp.executeUpdate(eInvoiceData.toString(), lQueryParamData);
@@ -1760,7 +1761,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			
 		// End Inserting Contract Value and Buyer Details.
 		boolean lIsTdsApplicable = StringUtils.isNotBlank(lTanNumber);
-		Date lCreationDate = new Date();
+		
 		String lGemReceiptNumber = null;
 		
 			IOrderService lOrderService = new OrderServiceImpl();
