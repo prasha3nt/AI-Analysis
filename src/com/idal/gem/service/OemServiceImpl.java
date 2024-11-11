@@ -147,11 +147,11 @@ public class OemServiceImpl implements IOemService {
 							final LocalDate lTdsAlertStartDate = LocalDate
 									.of(lAlertYear, lFirstMonthOfQtr, 1).plusDays(lTdsAlertCutOff); // Changes to 14 from 44 for testing purposes.
 							lOemSuspensionStartDate = LocalDate.of(lAlertYear, lFirstMonthOfQtr, 1).plusDays(lTdsSuspensionCutOff);
-							//END Changes for GEMMISC-1385
 							//final LocalDate lTdsAlertStartDate = LocalDate
 							//		.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(lTdsAlertCutOff); // Changes to 14 from 44 for testing purposes.
 							//lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1)
 							//		.plusDays(lTdsSuspensionCutOff);
+							//END Changes for GEMMISC-1385
 
 							if (currentDate.compareTo(lOemSuspensionStartDate) >= 0) {
 								lOemSuspensionAlert = true;
