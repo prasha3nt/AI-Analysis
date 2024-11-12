@@ -712,9 +712,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	public void rollBackOrders(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear) throws Exception {
 		StringBuilder lSelectOrderQuery = new StringBuilder();
 
-		
 		lSelectOrderQuery.append(
-				"select contract_number, buying_mode from `order` where wfStatus in (?, ?) and pan_number = ? and is_slab_wise_tc_applicable = ? and totalValue < ?");
+				"select contract_number, buying_mode from `order` where wfStatus in (?, ?) and pan_number = ? and is_slab_wise_tc_applicable = ?"); //and totalValue < ?");  //Changes for GEMFMT-2853
 		if (pIsContractNumberIncluded) {
 			lSelectOrderQuery.append(" and contract_number != ?");
 		}
@@ -732,12 +731,21 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			List<List> lQueryParamList = new ArrayList<>();
 			List<String> lUpdateQueryParam = null;
 			List<String> lOrderList = new ArrayList<>();
+			
 			//start change for GEMPRODSUP-22960 cancel
 			for (HashMap<String, Object> lMap : lSelectQueryResult) {
 				String pContractNumber = lMap.get("contract_number").toString();
 				IOrderService lIOrderService = new OrderServiceImpl();
 				Order lOrder = lIOrderService.getOrder(pContractNumber);
-				if (!lOrder.isEinvoiceGenerated()) {
+				//Start Changes for GEMFMT-2853
+				BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				try {
+					lTcLimitForFy = lIOrderService.getTcCutoffLimit(lOrder);
+				} catch (Exception e) {
+					LOGGER.fatal("Exception in fetching cutOffLimit ", e);
+				}
+				BigDecimal lOrderValue = lOrder.getTotal().getValue();
+				if (!lOrder.isEinvoiceGenerated() && lTcLimitForFy.compareTo(lOrderValue)>-1) {
 					lUpdateQueryParam = new ArrayList<>();
 					lUpdateQueryParam.add(WfStageConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(WfStatusConstants.ORDER_ACCEPTED);
