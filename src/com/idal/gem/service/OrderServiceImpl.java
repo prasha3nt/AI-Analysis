@@ -449,6 +449,10 @@ public class OrderServiceImpl implements IOrderService {
 			//start changes GeMPRODSUP-831 GST capture
 			lOrderParamList.add("False");
 			//end changes GeMPRODSUP-831 GST capture
+			
+			//start Sahay changes GEMMISC-868 
+			lOrderParamList.add(pOrder.getPayment_authority_details().toString());
+			//End Sahay changes GEMMISC-868
 
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertOrder, lOrderParamList);
 			if (lQueryStatus == 0) {
@@ -2058,6 +2062,12 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setGSTAMTEntered(lResultSet.getString("is_gstamt_entered"));
 					//end changes GeMPRODSUP-831 GST capture
 
+					//start Sahay changes GEMMISC-868
+					if(StringUtils.isNotBlank(lResultSet.getString("payment_authority_details"))) {
+						lOrder.setPayment_authority_details(new JsonParser().parse(lResultSet.getString("payment_authority_details")));	
+					}
+					//end Sahay changes GEMMISC-868
+					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
 					lSeller.setName(lResultSet.getString("seller_name"));
@@ -3243,6 +3253,12 @@ public class OrderServiceImpl implements IOrderService {
 					}
 
 					//end changes GeMPRODSUP-831 GST capture
+					
+					//start Sahay changes GEMMISC-868
+					if(StringUtils.isNotBlank(lResultSet.getString("payment_authority_details"))) {
+						lOrder.setPayment_authority_details(new JsonParser().parse(lResultSet.getString("payment_authority_details")));	
+					}
+					//end Sahay changes GEMMISC-868
 					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));

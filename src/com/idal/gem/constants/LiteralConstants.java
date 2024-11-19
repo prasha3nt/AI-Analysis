@@ -844,6 +844,10 @@ public class LiteralConstants {
     
     //GEMMISC-611
      public static final String TC_AMC_TRANSACTION_TYPE = "TC-AMC";
+     
+   //start Sahay changes GEMMISC-868
+     public static final String Payment_authority_details = "payment_authority_details";
+     //end Sahay changes GEMMISC-868
     
 	private LiteralConstants() {
 
