@@ -6378,6 +6378,7 @@ public class OrderServiceImpl implements IOrderService {
 									lSellerAmcDetails.setTransactionStatus("Success");
 									lSellerAmcDetails.setIsActive("Y");
 									try {
+										LoggerUtility.printDebugLog(LOGGER, "Entering into rollup post AMC successful :: %s", lOrderNumber);
 										// Rollback the orders from WFSP/WFEC to WFSC/OA
 										List<String> lSelectQueryParam = new ArrayList<>();
 										lSelectQueryParam.add(WfStatusConstants.WAITING_FOR_SELLER_PAYMENT);
@@ -6388,6 +6389,7 @@ public class OrderServiceImpl implements IOrderService {
 								        lSelectQueryParam.add(lOrderNumber);
 								        //Start GEMFMT-2838 CPSE
 								        String Pan=lDBOrder.getSeller().getPanNumber();
+								        LoggerUtility.printDebugLog(LOGGER, "Entering into rollback post AMC successful :: lSelectQueryParam : %s :: Pan: %s", lSelectQueryParam.toString(),Pan);
 										orderServiceHelper.rollBackOrdersCPSE(lSelectQueryParam, true,
 												DateUtility.getFinancialYearFromDateWithDate(lDBOrder.getCreateOn()), lOrderNumber,Pan);
 										LoggerUtility.printDebugLog(LOGGER, "exit in cpse rollback :: %s", pOrder);

@@ -710,6 +710,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	@SuppressWarnings("rawtypes")
 	@Override
 	public void rollBackOrders(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear) throws Exception {
+		 LoggerUtility.printDebugLog(LOGGER, "Entering into rollbackOrders :: pSelectQueryParam : %s :: FY: %s :: pIsContractNumberIncluded: %b", pSelectQueryParam.toString(),pFinancialYear,pIsContractNumberIncluded);
 		StringBuilder lSelectOrderQuery = new StringBuilder();
 
 		lSelectOrderQuery.append(
@@ -718,14 +719,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lSelectOrderQuery.append(" and contract_number != ?");
 		}
 		lSelectOrderQuery.append("and  date(createOn) between ? and ?");
-	
+		
 		String lFinancialYearDate[] = pFinancialYear.split("#");
 		pSelectQueryParam.add(lFinancialYearDate[0]);
 		pSelectQueryParam.add(lFinancialYearDate[1]);
 		
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		LoggerUtility.printDebugLog(LOGGER, "Query for rollback :: lSelectOrderQuery : %s :: pSelectQueryParam : %s " , lSelectOrderQuery.toString(),pSelectQueryParam.toString());
+		
 		List<HashMap<String, Object>> lSelectQueryResult = lmDataAccessObject.fetchValues(lSelectOrderQuery.toString(),
 				pSelectQueryParam);
+		LoggerUtility.printDebugLog(LOGGER, "Query RESULTS for rollback :: lSelectQueryResult : %s " , lSelectQueryResult.toString());
+		
 		if (StringUtils.isNotEmpty(lSelectQueryResult)) {
 			String lUpdateOrderQuery = "update `order` set wfStage = ?, wfStatus = ?, stageCaption = ?, statusCaption = ? where contract_number = ?";
 			List<List> lQueryParamList = new ArrayList<>();
@@ -745,7 +750,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					LOGGER.fatal("Exception in fetching cutOffLimit ", e);
 				}
 				BigDecimal lOrderValue = lOrder.getTotal().getValue();
+				LoggerUtility.printDebugLog(LOGGER, "Params for iteration rollback :: pContractNumber : %s :: lTcLimitForFy : %s ::lOrderValue: %s" , pContractNumber,lTcLimitForFy.toString(),lOrderValue.toString());
 				if (!lOrder.isEinvoiceGenerated() && lTcLimitForFy.compareTo(lOrderValue)>-1) {
+					LoggerUtility.printDebugLog(LOGGER, "Entering in if block :: pContractNumber : %s", pContractNumber);
 					lUpdateQueryParam = new ArrayList<>();
 					lUpdateQueryParam.add(WfStageConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(WfStatusConstants.ORDER_ACCEPTED);
@@ -754,6 +761,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lOrderList.add(pContractNumber);
 					lUpdateQueryParam.add(pContractNumber);
 					lQueryParamList.add(lUpdateQueryParam);
+					LoggerUtility.printDebugLog(LOGGER, "Params for if block :: pContractNumber : %s :: lUpdateQueryParam : %s " , pContractNumber,lUpdateQueryParam.toString());
 				}
 				else {
 					LoggerUtility.printDebugLog(LOGGER, "Einvoice already generated will not autoaccept : %s", pContractNumber);
