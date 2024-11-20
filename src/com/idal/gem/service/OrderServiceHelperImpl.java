@@ -714,7 +714,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		StringBuilder lSelectOrderQuery = new StringBuilder();
 
 		lSelectOrderQuery.append(
-				"select contract_number, buying_mode from `order` where wfStatus in (?, ?) and pan_number = ? and is_slab_wise_tc_applicable = ?"); //and totalValue < ?");  //Changes for GEMFMT-2853
+				"select contract_number, buying_mode from `order` where wfStatus in (?, ?) and pan_number = ? and is_slab_wise_tc_applicable = ? and totalValue < ?");  //Changes for GEMFMT-2853
 		if (pIsContractNumberIncluded) {
 			lSelectOrderQuery.append(" and contract_number != ?");
 		}
