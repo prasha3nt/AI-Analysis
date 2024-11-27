@@ -6814,7 +6814,7 @@ public class OrderServiceImpl implements IOrderService {
 				if (lPayloadData.has("bill_number"))
 					lBillNumber = lPayloadData.getString("bill_number");
 				if (lPayloadData.has("payment_status"))
-                   lPayloadData.getString("payment_status");
+                   lPaymentStatus = lPayloadData.getString("payment_status");
 				if (lPayloadData.has("paymentgateway_name"))
 					lPaymentGatewayName = lPayloadData.getString("paymentgateway_name");
 				if (lPayloadData.has("order_id"))
@@ -6887,37 +6887,18 @@ public class OrderServiceImpl implements IOrderService {
 				}
 				/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 				
-				//start changes for double verification for success GEMFMT-2823
-
-				/*
-				 * if (lPaymentStatus.equalsIgnoreCase("Success")) { JSONObject lPayData =
-				 * getPaymentTransactionSuccess(lBillNumber); String lUrlPaymentStatus =
-				 * ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
-				 * LoggerUtility.printDebugLog(LOGGER, "Payment Status request2 %s", lPayData);
-				 * 
-				 * String lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus,
-				 * lPayData.toString(), WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON,
-				 * WorkflowConstants.REQUEST_TYPE_POST); LoggerUtility.printDebugLog(LOGGER,
-				 * "Payment Status response3 %s", lPaymentResponse);
-				 * 
-				 * JSONObject lJsonPaymentResponse = new JSONObject(lPaymentResponse);
-				 * lPaymentStatus = lJsonPaymentResponse.getString("payment_status");
-				 * LoggerUtility.printDebugLog(LOGGER, "Payment Status %s", lPaymentStatus);
-				 * 
-				 * }
-				 */
-				//end changes for double verification for success GEMFMT-2823
-				
-				//start changes for double verification for failure GEMFMT-2823
+				//start changes for GEMFMT-2823
 				
 				if (lPaymentStatus.equalsIgnoreCase("Failure"))  {
 					lPaymentStatusprev = "Failure";
-					lPaymentStatus="Waiting";
+					lPaymentStatus = "Waiting";
 				}
-				/*
-				 * else if(lPaymentStatus.equalsIgnoreCase("Success")) { lPaymentStatusprev =
-				 * "Success"; lPaymentStatus="Waiting"; }
-				 */
+				else if(lPaymentStatus.equalsIgnoreCase("Success")) 
+				{
+					lPaymentStatusprev = "Success"; 
+				    lPaymentStatus= "Waiting"; 
+				}
+				 
 				//end changes for double verification for failure GEMFMT-2823
 				
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
@@ -6958,7 +6939,7 @@ public class OrderServiceImpl implements IOrderService {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					}
 					
-				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited")) {
+				} else if (lPaymentStatus.equalsIgnoreCase("Pending") || lPaymentStatus.equalsIgnoreCase("Awaited") || lPaymentStatus.equalsIgnoreCase("Waiting")) {
 					/*IOrderService lIOrderService = new OrderServiceImpl();
 					Order lOrder = lIOrderService.getOrder(lOrderId);
 					lOrder.setPaymentId(lBillNumber);
