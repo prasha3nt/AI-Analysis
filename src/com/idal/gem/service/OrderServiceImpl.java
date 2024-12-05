@@ -10027,7 +10027,7 @@ public class OrderServiceImpl implements IOrderService {
 		}
 		/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 		
-		/* START changes for Cancel Button Functionality-GEMFMT-2818 */
+		/* START changes for Cancel Button Functionality-GEMFMT-2818_Prod_Replica */
 
 		public JSONObject cancelOrderPaymentByUser(String pContractNumber) {
 
@@ -10218,9 +10218,7 @@ public class OrderServiceImpl implements IOrderService {
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
-				} catch (JSONException e1) {
-
-					
+				} catch (JSONException e1) {				
 				}
 			} catch (Exception e) {
 				LOGGER.fatal("Error while cancelling payment for contract_number" + pContractNumber, e);
