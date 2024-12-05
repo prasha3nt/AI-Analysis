@@ -87,7 +87,7 @@ public class VerifyOrderPaymentTransactionStatusFailure extends HttpServlet {
 	}
 
 	public void verifyPaymentStatusFailure() {
-		LoggerUtility.printDebugLog(LOGGER, "Starting verify order  transaction status");
+		LoggerUtility.printDebugLog(LOGGER, "Starting verify order transaction status");
 		StringBuilder lQuery = new StringBuilder();
 		String ltimeFrame = ConfigReader.getProperty("PAYMENT_FAILURE_CRON_TIME_FRAME");
 		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS,PREV_TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (PREV_TRANSACTION_STATUS = ?) AND REQUEST_DATE <= now() - INTERVAL 10 MINUTE and REQUEST_DATE >= date(NOW() - INTERVAL ");
