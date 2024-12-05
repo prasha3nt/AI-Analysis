@@ -10239,6 +10239,7 @@ public class OrderServiceImpl implements IOrderService {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
 				} catch (JSONException e1) {
 
+					
 				}
 			} catch (Exception e) {
 				LOGGER.fatal("Error while cancelling payment for contract_number" + pContractNumber, e);
