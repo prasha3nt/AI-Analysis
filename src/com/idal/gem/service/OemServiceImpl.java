@@ -139,12 +139,19 @@ public class OemServiceImpl implements IOemService {
 							final LocalDate lSubsciptionStartDate = LocalDate
 									.parse(lSubsciptionStartDateStr.substring(0, indexOfT));
 							final int lQuarter = lSubsciptionStartDate.get(IsoFields.QUARTER_OF_YEAR);
-							final Month lMonth = Month.of((lQuarter + 1) * 3);
+							//START Changes for GEMMISC-1385
+							//final Month lMonth = Month.of((lQuarter + 1) * 3);
+							final Month lMonth = ((lQuarter * 3) < 10) ? Month.of((lQuarter + 1) * 3) : Month.JANUARY;
 							final Month lFirstMonthOfQtr = lMonth.firstMonthOfQuarter();
-							final LocalDate lTdsAlertStartDate = LocalDate
-									.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(lTdsAlertCutOff); // Changes to 14 from 44 for testing purposes.
-							lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1)
-									.plusDays(lTdsSuspensionCutOff);
+							int lAlertYear = ((lQuarter * 3) < 10) ? lSubsciptionStartDate.getYear() : lSubsciptionStartDate.getYear()+1;
+ 							final LocalDate lTdsAlertStartDate = LocalDate
+									.of(lAlertYear, lFirstMonthOfQtr, 1).plusDays(lTdsAlertCutOff); // Changes to 14 from 44 for testing purposes.
+							lOemSuspensionStartDate = LocalDate.of(lAlertYear, lFirstMonthOfQtr, 1).plusDays(lTdsSuspensionCutOff);
+							//final LocalDate lTdsAlertStartDate = LocalDate
+							//		.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1).plusDays(lTdsAlertCutOff); // Changes to 14 from 44 for testing purposes.
+							//lOemSuspensionStartDate = LocalDate.of(lSubsciptionStartDate.getYear(), lFirstMonthOfQtr, 1)
+							//		.plusDays(lTdsSuspensionCutOff);
+							//END Changes for GEMMISC-1385
 
 							if (currentDate.compareTo(lOemSuspensionStartDate) >= 0) {
 								lOemSuspensionAlert = true;
