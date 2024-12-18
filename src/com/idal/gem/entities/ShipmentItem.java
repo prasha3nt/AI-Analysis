@@ -18,6 +18,7 @@ import com.google.gson.annotations.SerializedName;
 
 /**
  * 
+ * 
  * @author amit1.k
  * @since 1.0
  * @version 1.0
@@ -75,6 +76,7 @@ public class ShipmentItem extends Entity {
 	private String additionalDetails;
 	private List<Specification> serviceAddOn = new ArrayList<Specification>();
 	private Amount totalBaseCost;
+	private Amount ADDITIONAL_CHARGES;
 	private Amount cracDeduction;
 	private Specification outputData;
 	private Specification invoiceType;
@@ -482,6 +484,14 @@ public class ShipmentItem extends Entity {
 
 	public Amount getTotalBaseCost() {
 		return totalBaseCost;
+	}
+
+	public void setADDITIONAL_CHARGES(Amount ADDITIONAL_CHARGES) {
+		this.ADDITIONAL_CHARGES = ADDITIONAL_CHARGES;
+	}
+	
+	public Amount getADDITIONAL_CHARGES() {
+		return ADDITIONAL_CHARGES;
 	}
 
 	public void setTotalBaseCost(Amount totalBaseCost) {
