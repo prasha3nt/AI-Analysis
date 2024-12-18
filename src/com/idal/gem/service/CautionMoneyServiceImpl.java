@@ -482,6 +482,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		double updatedBalance = Double.parseDouble(WorkflowConstants.GEM_ZERO);
 		LocalDateTime lAccCreationLocalDate = null;
 		boolean isSellerTurnoverPresent = false;
+		boolean isExempted = false;
 		try {
 			if (StringUtils.isNotBlank(pArxUserId)) {
 				JSONObject lArxResponseJSON = ArxUtility.getUserDetailsByArxUserId(pArxUserId);
@@ -522,6 +523,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 													.equalsIgnoreCase(LiteralConstants.GOVERNMENT)
 											|| lEntityEnvJson.getString(LiteralConstants.CONSTITUTION_OF_FIRM)
 													.equalsIgnoreCase(LiteralConstants.ODOP_NODAL))) {
+								isExempted = true;
 								lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
@@ -533,6 +535,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 											.equalsIgnoreCase(LiteralConstants.WEAVER)
 											|| lEntityEnvJson.getString(LiteralConstants.REGISTRATION_TYPE)
 													.equalsIgnoreCase(LiteralConstants.ARTISAN))) {
+								isExempted = true;
 								lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
@@ -540,6 +543,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 							} else if (lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.SELLER_CLASS)
 									&& StringUtils.isNotBlank(lEntityEnvJson.getString(LiteralConstants.SELLER_CLASS))
 									&& lEntityEnvJson.getString(LiteralConstants.SELLER_CLASS).contains("fpo")) {
+								isExempted = true;
 								lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
@@ -560,6 +564,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 												lMsmeVerificationDetailsJson.getString(LiteralConstants.GENDER))
 										&& lMsmeVerificationDetailsJson.getString(LiteralConstants.GENDER)
 												.equalsIgnoreCase(LiteralConstants.FEMALE)) {
+									isExempted = true;
 									lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
@@ -573,6 +578,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 												|| lMsmeVerificationDetailsJson
 														.getString(LiteralConstants.SOCIAL_CATEGORY)
 														.equalsIgnoreCase(LiteralConstants.ST))) {
+									isExempted = true;
 									lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
@@ -666,7 +672,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 					lResponse.put(LiteralConstants.THRESHOLD_LIMIT,
 							lDataList.get(0).get(LiteralConstants.THRESHOLD_LIMIT).toString());
 				}
-			}else if(updatedBalance == 0.0 && isSellerTurnoverPresent == false){
+			}else if(updatedBalance == 0.0 && isSellerTurnoverPresent == false && isExempted == false){
 				lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_TWO_THOUSAND);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
