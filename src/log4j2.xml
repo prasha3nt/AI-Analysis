@@ -14,7 +14,7 @@
 	</RollingFile>
 </Appenders>
 <Loggers>
-	<Root level="${sys:root_level}">
+	<Root level="debug">
 		<AppenderRef ref="wf" />
 		
 		<!-- 
