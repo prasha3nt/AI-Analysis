@@ -1731,8 +1731,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 public JSONObject generateEInvoice(String pRequest) throws JSONException, SystemException {
 	LoggerUtility.printDebugLog(LOGGER, "Entering in generateEInvoice :: generateEInvoice :: %s", pRequest);
 	JSONObject lResponse = new JSONObject();
-	boolean eInvoiceCount = this.checkEInvoicePresent(pRequest);
-	if(eInvoiceCount) {
+	boolean isEInvoicePDFGenerated = false;
+	boolean isEInvoiceGeneratedFlagExist = this.checkEInvoicePresent(pRequest);
+	String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+	List<String> lQueryParam = new ArrayList<>();
+	lQueryParam.add(lOrder.getNumber());
+	List<HashMap<String, Object>> isEInvoiceAlreadyExist = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+	if(isEInvoiceGeneratedFlagExist || StringUtils.isNotEmpty(isEInvoiceAlreadyExist)) {
 		lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 		lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Einvoice Already Exist");
 		LoggerUtility.printDebugLog(LOGGER, "leaving generateEInvoice :: lResponse :: %s", lResponse);
@@ -2044,15 +2049,18 @@ public JSONObject generateEInvoice(String pRequest) throws JSONException, System
 				lStatus = LiteralConstants.SUCCESS;
 			}
 		}
-		boolean lResult = this.generateEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lSellerAddress, lOrder, lCreationDate, lGemReceiptNumber, lTanNumber, responseJson, lPaymentId);
+		
+		if(!isEInvoiceGeneratedFlagExist && !StringUtils.isNotEmpty(isEInvoiceAlreadyExist))
+			isEInvoicePDFGenerated = this.generateEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lSellerAddress, lOrder, lCreationDate, lGemReceiptNumber, lTanNumber, responseJson, lPaymentId);
+		
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		//Start bug Counter changes
 		String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
 		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add(lOrder.getNumber());
-		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+		List<HashMap<String, Object>> isEInvoiceAlreadyPresent = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
 		//End bug Counter changes
-		if (lResult && !StringUtils.isNotEmpty(lDataList)) {
+		if (isEInvoicePDFGenerated && !StringUtils.isNotEmpty(isEInvoiceAlreadyPresent)) {
 			this.insertNewTransactionEinvoiceData(lPaymentId, lContractNumber, lmDataAccessObject, lCreationDate,
 					lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
 					lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus, lEinvoiceStatus,
