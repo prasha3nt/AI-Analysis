@@ -2037,28 +2037,29 @@ public JSONObject generateEInvoice(String pRequest) throws JSONException, System
 				lStatus = LiteralConstants.SUCCESS;
 			}
 		}
-		
-		if(!isEInvoiceGeneratedFlagExist && !StringUtils.isNotEmpty(isEInvoiceAlreadyExist))
-			isEInvoicePDFGenerated = this.generateEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lSellerAddress, lOrder, lCreationDate, lGemReceiptNumber, lTanNumber, responseJson, lPaymentId);
-		
-		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		//Start bug Counter changes
-		String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
-		List<String> lQueryParam = new ArrayList<>();
-		lQueryParam.add(lOrder.getNumber());
-		List<HashMap<String, Object>> isEInvoiceAlreadyPresent = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
-		//End bug Counter changes
-		if (isEInvoicePDFGenerated && !StringUtils.isNotEmpty(isEInvoiceAlreadyPresent)) {
-			this.insertNewTransactionEinvoiceData(lPaymentId, lContractNumber, lmDataAccessObject, lCreationDate,
-					lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
-					lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus, lEinvoiceStatus,
-					lSignedQRCode, lFinancialYear, lGemReceiptNumber);
-				this.updateOrderAdditionalDetails(lOrder, "isEinvoiceGenerated", true);
-			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "E-invoice generated successfully");
-		} else {
-			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error ocured while creating Einvoice");
+		synchronized (this) {
+			if(!isEInvoiceGeneratedFlagExist && !StringUtils.isNotEmpty(isEInvoiceAlreadyExist))
+				isEInvoicePDFGenerated = this.generateEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lSellerAddress, lOrder, lCreationDate, lGemReceiptNumber, lTanNumber, responseJson, lPaymentId);
+			
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			//Start bug Counter changes
+			String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+			List<String> lQueryParam = new ArrayList<>();
+			lQueryParam.add(lOrder.getNumber());
+			List<HashMap<String, Object>> isEInvoiceAlreadyPresent = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+			//End bug Counter changes
+			if (isEInvoicePDFGenerated && !StringUtils.isNotEmpty(isEInvoiceAlreadyPresent)) {
+				this.insertNewTransactionEinvoiceData(lPaymentId, lContractNumber, lmDataAccessObject, lCreationDate,
+						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
+						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus, lEinvoiceStatus,
+						lSignedQRCode, lFinancialYear, lGemReceiptNumber);
+					this.updateOrderAdditionalDetails(lOrder, "isEinvoiceGenerated", true);
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "E-invoice generated successfully");
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error ocured while creating Einvoice");
+			}
 		}
  
 	} catch (Exception ex) {
