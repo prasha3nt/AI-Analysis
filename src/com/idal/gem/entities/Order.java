@@ -138,6 +138,10 @@ public class Order extends WFEntity {
 		// GEMFMT-2845
 			private boolean has180DaysPassed;
 			
+	//start Sahay changes GEMMISC-868
+	private JsonElement payment_authority_details;
+	//end Sahay changes GEMMISC-868
+			
 			
 	public int getDdoId() {
 		return ddoId;
@@ -870,11 +874,21 @@ public class Order extends WFEntity {
 			}
 			
 		// GEMFMT-2845
-	
-	
+		
 	
 	//GEMPRODSUP-11897 ends
-	
+
+	//start Sahay changes GEMMISC-868
+	public JsonElement getPayment_authority_details() {
+		return payment_authority_details;
+	}
+
+	public void setPayment_authority_details(JsonElement payment_authority_details) {
+		this.payment_authority_details = payment_authority_details;
+	}
+	//end Sahay changes GEMMISC-868
+
+
 	@Override
 	public String toString() {
 		return "Order [number=" + number + ", confirmed_at=" + confirmed_at + ", status=" + status + ", email=" + email
@@ -911,7 +925,7 @@ public class Order extends WFEntity {
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
 				+ isStatusUpdateTransaction + ", buyerFlag=" + buyerFlag + ", reason=" + reason + ", freightIntesive="
 				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" 
-				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isTransactionChargesPaid=" + isTransactionChargesPaid + "]";
+				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isTransactionChargesPaid=" + isTransactionChargesPaid + ", payment_authority_details=" + payment_authority_details +"]";
 	}
 
 }
