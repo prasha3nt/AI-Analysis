@@ -849,6 +849,9 @@ public class LiteralConstants {
      public static final String SELLER_ACCOUNT_CREATION_DATE = "userCreatedDate";
      public static final String OLD_FINANCIAL_YEAR_SLAB = "2020-2021";
      public static final String NEW_FINANCIAL_YEAR_SLAB = "2024-2025";
+     
+   //GEMMISC-1750
+     public static final String IS_DIVYANG_SELLER = "is_divyang_seller";
     
 	private LiteralConstants() {
 
