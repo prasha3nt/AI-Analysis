@@ -1717,22 +1717,25 @@ public JSONObject generateEInvoice(String pRequest) throws JSONException, System
 	LoggerUtility.printDebugLog(LOGGER, "Entering in generateEInvoice :: generateEInvoice :: %s", pRequest);
 	JSONObject lResponse = new JSONObject();
 	boolean isEInvoicePDFGenerated = false;
+	JSONObject lRequest = new JSONObject(pRequest);
+	String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
+	LMDataAccessObject lmDataAccessObject1 = new LMDataAccessObject();
 	boolean isEInvoiceGeneratedFlagExist = this.checkEInvoicePresent(pRequest);
-	String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
-	List<String> lQueryParam = new ArrayList<>();
-	lQueryParam.add(lOrder.getNumber());
-	List<HashMap<String, Object>> isEInvoiceAlreadyExist = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+	String lQuery1 = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+	List<String> lQueryParam1 = new ArrayList<>();
+	lQueryParam1.add(lContractNumber);
+	List<HashMap<String, Object>> isEInvoiceAlreadyExist = lmDataAccessObject1.fetchValues(lQuery1, lQueryParam1);
 	if(isEInvoiceGeneratedFlagExist || StringUtils.isNotEmpty(isEInvoiceAlreadyExist)) {
 		lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 		lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Einvoice Already Exist");
 		LoggerUtility.printDebugLog(LOGGER, "leaving generateEInvoice :: lResponse :: %s", lResponse);
 		return lResponse;
 	}
-	JSONObject lRequest = new JSONObject(pRequest);
+	//JSONObject lRequest = new JSONObject(pRequest);
 	JSONObject lSellerAddress = new JSONObject(lRequest.getString("completeAddress"));
 	String lState = lSellerAddress.optString(WorkflowConstants.STATE, "");
 	String lTanNumber = lRequest.getString(LiteralConstants.TAN_NUM);
-	String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
+	//String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
 	boolean lIsTdsApplicable = StringUtils.isNotBlank(lTanNumber);
 	Date lCreationDate = new Date();
 	Date dateRequest = new Date();
