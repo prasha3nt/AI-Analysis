@@ -112,6 +112,10 @@ public class Order extends WFEntity {
 	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
 	//GEMFMT-1787
 	private boolean isUberInvoice = false;
+	//GEMFMT-2720
+	private boolean isPartialOrderEligible = true;
+	private Date sellerPartialCancellationRequestDate;
+	
 	@SerializedName("delivery_instructions")
 	private String deliveryInstructions;
 	private Date cancellationAcceptanceDate;
@@ -824,6 +828,20 @@ public class Order extends WFEntity {
 		this.cancellationAcceptanceDate = cancellationAcceptanceDate;
 	}
 	
+	public boolean isPartialOrderEligible() {
+		return isPartialOrderEligible;
+	}
+	public void setPartialOrderEligible(boolean isPartialOrderEligible) {
+		this.isPartialOrderEligible = isPartialOrderEligible;
+	}
+	
+	public Date getSellerPartialCancellationRequestDate() {
+		return sellerPartialCancellationRequestDate;
+	}
+
+	public void setSellerPartialCancellationRequestDate(Date sellerPartialCancellationRequestDate) {
+		this.sellerPartialCancellationRequestDate = sellerPartialCancellationRequestDate;
+	}
 	
 	//GEMPRODSUP-11897 starts
 	public boolean isNewEinvoice() {
@@ -911,7 +929,7 @@ public class Order extends WFEntity {
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
 				+ isStatusUpdateTransaction + ", buyerFlag=" + buyerFlag + ", reason=" + reason + ", freightIntesive="
 				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" 
-				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isTransactionChargesPaid=" + isTransactionChargesPaid + "]";
+				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isPartialOrderEligible=" + isPartialOrderEligible + ", sellerPartialCancellationRequestDate=" + sellerPartialCancellationRequestDate + ", isTransactionChargesPaid=" + isTransactionChargesPaid + "]";
 	}
 
 }
