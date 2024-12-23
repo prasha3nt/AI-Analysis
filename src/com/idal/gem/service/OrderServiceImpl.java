@@ -1705,15 +1705,26 @@ public class OrderServiceImpl implements IOrderService {
 			if(LOGGER.isDebugEnabled())
 				LOGGER.debug("Accepting Order" + lDBOrder);
 			
+			// Start changes for GEMFMT-2861
 			if (lDBOrder.getSeller().getOrderTransactionEbgEnabled() != null && !lDBOrder.getSeller().getOrderTransactionEbgEnabled().isEmpty()
 					&& !lDBOrder.getSeller().getOrderTransactionEbgEnabled().equalsIgnoreCase("Yes") && lDBOrder.getPanNumber() != null) {
 				IRevenueService iRevenueService = new RevenueServiceImpl();
 				if(iRevenueService.isTdsUploadPending(lDBOrder.getSeller().getOrganizationId())) {
-					String lErrMsg = "Kindly upload TDS Certificate for last to last quarter to accept orders"; 
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lErrMsg);
-					throw new Exception("Tds document upload pending");
+					
+					String lQuery = QueryHelper.getQueryByName("tds_document_not_upload_contractnum");
+					List<String> lQueryParam = new ArrayList<>();
+					lQueryParam.add(lDBOrder.getSeller().getOrganizationId());
+					lQueryParam.add("1");
+					lQueryParam.add("1");
+					lQueryParam.add("Success");
+					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+					MailNotificationUtility.reminderMailForTDSUpload(lDataList,lOrderNumber);
+
 				}
 			}
+			
+			// End changes for GEMFMT-2861
 
 			if (StringUtils.isNotBlank(lDBOrder.getWfStatus())
 					&& lDBOrder.getWfStatus().equals(WorkflowConstants.GEM_ORDER_STAGE_WAITING_FOR_EPBG_CONFIRMATION)) {
@@ -6905,11 +6916,10 @@ public class OrderServiceImpl implements IOrderService {
 					lPaymentStatusprev = "Failure";
 					lPaymentStatus = "Waiting";
 				}
-				else if(lPaymentStatus.equalsIgnoreCase("Success")) 
-				{
-					lPaymentStatusprev = "Success"; 
-				    lPaymentStatus= "Waiting"; 
-				}
+				/* Commented for Success 
+				 * else if(lPaymentStatus.equalsIgnoreCase("Success")) { lPaymentStatusprev =
+				 * "Success"; lPaymentStatus= "Waiting"; }
+				 */
 				 
 				//end changes for double verification for failure GEMFMT-2823
 				
