@@ -70,37 +70,37 @@ public class AutoTDSUploadReminder extends HttpServlet {
 			lQueryParam.add("1");
 			lQueryParam.add("1");
 			lQueryParam.add("Success");
-			final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
-			
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+						
 			if (lDataList != null && !lDataList.isEmpty()) {
+				LOGGER.debug("list for organization  :: lDataList :: " + lDataList);
 				for (int i = 0; i < lDataList.size(); i++) {
-					MailNotificationUtility.reminderMailForAMCTCPayment(lDataList.get(i).get("contract_number").toString());
+					String nQuery = QueryHelper.getQueryByName("tds_document_not_upload_contractnum");
+					List<String> nQueryParam = new ArrayList<>();
+					nQueryParam.add(lDataList.get(i).get("organization_id").toString());
+					nQueryParam.add("1");
+					nQueryParam.add("1");
+					nQueryParam.add("Success");
+					List<HashMap<String, Object>> nDataList = lmDataAccessObject.fetchValues(nQuery, nQueryParam);
+					
+					
+					if (nDataList != null && !nDataList.isEmpty()) {
+						LOGGER.debug("list for contract  :: lDataList :: " + nDataList);
+						MailNotificationUtility.reminderMailForTDSUpload(nDataList,
+								nDataList.get(0).get("reference_number").toString());
+					}
+					
+					else {
+						LOGGER.debug("list for contract is empty");
+					}
+					
 				}
 			}
 			
-			
-			StringBuilder lAutoEinvoiceReminderQuery = new StringBuilder(QueryHelper.getQueryByName("select_orders_with_pending_einvoice"));
-			lAutoEinvoiceReminderQuery.append(" = ? order BY a.createOn");
-			List<String> lQueryParams = new ArrayList<>();
-			//lQueryParams.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
-			//lQueryParams.add(ConfigReader.getProperty("EINVOICE_CUT_OFF_DATE"));
-			lQueryParams.add(lAutoEinvoiceDetails.optString("AutoInvoiceReminderDay"));
-			List<HashMap<String, Object>> lData = lAccessObject.fetchValues(lAutoEinvoiceReminderQuery.toString(), lQueryParams);
-			if (lData != null && !lData.isEmpty()) {
-				for (int i = 0; i < lData.size(); i++) {
-					String lContractNumber = lData.get(i).get("contract_number").toString();
-					String lPanNumber = lData.get(i).get("pan_number").toString();
-					String lFinancialYear = DateUtility
-							.getFinancialYearFromDateWithoutDate((Date) lData.get(i).get("createOn"));
-					IRevenueService lIRevenueService = new RevenueServiceImpl();
-					boolean lIsSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lPanNumber, lFinancialYear);
-					Map<String, Object> lResult = lIRevenueService.isTransactionEinvoiceCreated(lPanNumber, lFinancialYear,
-							lContractNumber);
-					if ((!lIsSellerPaidAmc && !(boolean) lResult.get("result")) || lIsSellerPaidAmc) {
-						MailNotificationUtility.reminderMailForAutoEinvoiceGenerated(lContractNumber);
-					}
-				}
+			else {
+				LOGGER.debug("list for organization is empty");
+
 			}
 			
 		} catch (Exception ex) {
