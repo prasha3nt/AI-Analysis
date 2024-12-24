@@ -2005,16 +2005,19 @@ public JSONObject generateEInvoice(String pRequest) throws JSONException, System
 			IUtlityWS iUtlityWS = new UtilityWsImpl();		
 			
 			//GEMPRODSUP-16978 STart
-			if(!(lBackendDataResult != null && !lBackendDataResult.isEmpty())) {
-				Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
-						responseCode, responseMessage);
+			synchronized (this) {
 				
-				if (null != responseMap) {
-					responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
-							? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
-							: responseJson;
+				if(!(lBackendDataResult != null && !lBackendDataResult.isEmpty())) {
+					Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
+							responseCode, responseMessage);
+					
+					if (null != responseMap) {
+						responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
+								? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
+								: responseJson;
+					}
+					LoggerUtility.printDebugLog(LOGGER, "Entering in MH Response Because no backend invoice is there ");
 				}
-				LoggerUtility.printDebugLog(LOGGER, "Entering in MH Response Because no backend invoice is there ");
 			}
 			//GEMPRODSUP-16978 End
 			
