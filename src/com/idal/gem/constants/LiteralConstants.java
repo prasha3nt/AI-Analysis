@@ -854,7 +854,8 @@ public class LiteralConstants {
     //GEMMISC-611
     public static final String TC_AMC_TRANSACTION_TYPE = "TC-AMC";
     
-    
+  //GEMMISC-1750
+    public static final String IS_DIVYANG_SELLER = "is_divyang_seller";
     
 	private LiteralConstants() {
 
