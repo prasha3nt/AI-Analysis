@@ -586,17 +586,19 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								}
 							}
 							//GEMMISC-1750 starts
-							/*
-							 * else if (lEntityEnvJson != null &&
-							 * lEntityEnvJson.has(LiteralConstants.IS_DIVYANG_SELLER) &&
-							 * StringUtils.isNotBlank(lEntityEnvJson.getString(LiteralConstants.
-							 * IS_DIVYANG_SELLER)) &&
-							 * lEntityEnvJson.getString(LiteralConstants.IS_DIVYANG_SELLER).contains("Y")) {
-							 * isExempted = true; lResponse.put(LiteralConstants.THRESHOLD_LIMIT,
-							 * WorkflowConstants.GEM_ZERO); lResponse.put(WorkflowConstants.RESPONSE_CODE,
-							 * WorkflowConstants.SUCCESS); lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-							 * WorkflowConstants.SUCCESS); break; }
-							 */
+							else if (lEntityEnvJson != null &&
+									 lEntityEnvJson.has(LiteralConstants.IS_DIVYANG_SELLER) &&
+									 StringUtils.isNotBlank(lEntityEnvJson.getString(LiteralConstants.
+											 IS_DIVYANG_SELLER)) &&
+									 lEntityEnvJson.getString(LiteralConstants.IS_DIVYANG_SELLER).contains("Y")) {
+								 		isExempted = true;
+								 		lResponse.put(LiteralConstants.THRESHOLD_LIMIT,
+										 WorkflowConstants.GEM_ZERO); lResponse.put(WorkflowConstants.RESPONSE_CODE,
+										 WorkflowConstants.SUCCESS); lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+										 WorkflowConstants.SUCCESS); 
+										 break; 
+							 }
+							 
 							//GEMMISC-1750 ends
 							if (lEntityEnvJson.has(LiteralConstants.ASSESSMENT_DETAIL)
 									&& lEntityEnvJson.get(LiteralConstants.ASSESSMENT_DETAIL) != null && StringUtils
