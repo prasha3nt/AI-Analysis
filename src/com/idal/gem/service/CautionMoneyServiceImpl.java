@@ -483,6 +483,10 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		LocalDateTime lAccCreationLocalDate = null;
 		boolean isSellerTurnoverPresent = false;
 		boolean isExempted = false;
+		//GEMPRODSUP-38791 starts
+		double lSellerThresholdLimitARX = Double.parseDouble(WorkflowConstants.GEM_ZERO);
+		//GEMPRODSUP-38791 ends
+		
 		try {
 			if (StringUtils.isNotBlank(pArxUserId)) {
 				JSONObject lArxResponseJSON = ArxUtility.getUserDetailsByArxUserId(pArxUserId);
@@ -512,6 +516,10 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								JSONObject lCautionMoneyJson = new JSONObject(lEntityEnvJson.getString("caution_money"));
 								updatedBalance = Double.parseDouble(lCautionMoneyJson.getString("updatedBalance"));
 								logger.debug("getSellerThresholdLimitByArxId : updatedBalance : " + updatedBalance );
+								//GEMPRODSUP-38791 starts
+								lSellerThresholdLimitARX = Double.parseDouble(lCautionMoneyJson.getString("sellerThreshHoldLimit"));
+								logger.debug("getSellerThresholdLimitByArxId : lSellerThresholdLimitARX : " + lSellerThresholdLimitARX );
+								//GEMPRODSUP-38791 ends
 							}
 							//GEMMISC-834 ends
 							if (lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.CONSTITUTION_OF_FIRM)
@@ -667,9 +675,17 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				LocalDateTime lNewImplementedThresholdLocalDateTime = lNewImplementedThresholdDate.toInstant()
 						.atZone(ZoneId.systemDefault()).toLocalDateTime();
 				logger.debug("getSellerThresholdLimitByArxId : lNewImplementedThresholdLocalDateTime : " + lNewImplementedThresholdLocalDateTime.toString());
-				String slab_fy = (lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)) ? 
-						LiteralConstants.NEW_FINANCIAL_YEAR_SLAB : ((Double.compare(updatedBalance, 0.0) == 0) ?  
-								LiteralConstants.NEW_FINANCIAL_YEAR_SLAB : LiteralConstants.OLD_FINANCIAL_YEAR_SLAB);
+				String slab_fy = "";
+				//GEMPRODSUP-38791 starts
+				if(lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)
+						|| (Double.compare(updatedBalance, 0.0) == 0)) {
+					slab_fy = LiteralConstants.NEW_FINANCIAL_YEAR_SLAB;
+				}else if(Double.compare(lSellerThresholdLimitARX, 2000.0) == 0) {
+					slab_fy = LiteralConstants.NEW_FINANCIAL_YEAR_SLAB;
+				}else {
+					slab_fy = LiteralConstants.OLD_FINANCIAL_YEAR_SLAB;
+				}
+				//GEMPRODSUP-38791 ends
 				logger.debug("getSellerThresholdLimitByArxId : slab_fy : " + slab_fy);
 				String lThresholdQuery = "select threshold_limit from cm_turnover_wise_slab_rule where ? >= min_amount and ? < max_amount and is_active = ? and slab_fy = ?";
 				List<String> lQueryParam = new ArrayList<>();
@@ -682,6 +698,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lThresholdQuery, lQueryParam);
 				boolean isNotEmptylDataList = StringUtils.isNotEmpty(lDataList);
 				logger.debug("getSellerThresholdLimitByArxId : isNotEmptylDataList : " + isNotEmptylDataList);
+				
 				if (StringUtils.isNotEmpty(lDataList)) {
 					logger.debug("getSellerThresholdLimitByArxId : THRESHOLD_LIMIT : " + lDataList.get(0).get(LiteralConstants.THRESHOLD_LIMIT).toString());
 					lResponse.put(LiteralConstants.THRESHOLD_LIMIT,
