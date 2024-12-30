@@ -675,6 +675,9 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				LocalDateTime lNewImplementedThresholdLocalDateTime = lNewImplementedThresholdDate.toInstant()
 						.atZone(ZoneId.systemDefault()).toLocalDateTime();
 				logger.debug("getSellerThresholdLimitByArxId : lNewImplementedThresholdLocalDateTime : " + lNewImplementedThresholdLocalDateTime.toString());
+				//String slab_fy = (lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)) ?
+				//      LiteralConstants.NEW_FINANCIAL_YEAR_SLAB : ((Double.compare(updatedBalance, 0.0) == 0) ?
+				//      LiteralConstants.NEW_FINANCIAL_YEAR_SLAB : LiteralConstants.OLD_FINANCIAL_YEAR_SLAB);
 				String slab_fy = "";
 				//GEMPRODSUP-38791 starts
 				if(lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)
