@@ -675,20 +675,18 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				LocalDateTime lNewImplementedThresholdLocalDateTime = lNewImplementedThresholdDate.toInstant()
 						.atZone(ZoneId.systemDefault()).toLocalDateTime();
 				logger.debug("getSellerThresholdLimitByArxId : lNewImplementedThresholdLocalDateTime : " + lNewImplementedThresholdLocalDateTime.toString());
-				//String slab_fy = (lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)) ?
-				//      LiteralConstants.NEW_FINANCIAL_YEAR_SLAB : ((Double.compare(updatedBalance, 0.0) == 0) ?
-				//      LiteralConstants.NEW_FINANCIAL_YEAR_SLAB : LiteralConstants.OLD_FINANCIAL_YEAR_SLAB);
-				String slab_fy = "";
-				//GEMPRODSUP-38791 starts
-				if(lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)
-						|| (Double.compare(updatedBalance, 0.0) == 0)) {
-					slab_fy = LiteralConstants.NEW_FINANCIAL_YEAR_SLAB;
-				}else if(Double.compare(lSellerThresholdLimitARX, 2000.0) == 0) {
-					slab_fy = LiteralConstants.NEW_FINANCIAL_YEAR_SLAB;
-				}else {
-					slab_fy = LiteralConstants.OLD_FINANCIAL_YEAR_SLAB;
-				}
-				//GEMPRODSUP-38791 ends
+				String slab_fy = (lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)) ?
+				      LiteralConstants.NEW_FINANCIAL_YEAR_SLAB : ((Double.compare(updatedBalance, 0.0) == 0) ?
+				      LiteralConstants.NEW_FINANCIAL_YEAR_SLAB : LiteralConstants.OLD_FINANCIAL_YEAR_SLAB);
+				/*
+				 * //GEMPRODSUP-38791 starts String slab_fy = "";
+				 * if(lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime) ||
+				 * (Double.compare(updatedBalance, 0.0) == 0)) { slab_fy =
+				 * LiteralConstants.NEW_FINANCIAL_YEAR_SLAB; }else
+				 * if(Double.compare(lSellerThresholdLimitARX, 2000.0) == 0) { slab_fy =
+				 * LiteralConstants.NEW_FINANCIAL_YEAR_SLAB; }else { slab_fy =
+				 * LiteralConstants.OLD_FINANCIAL_YEAR_SLAB; } //GEMPRODSUP-38791 ends
+				 */				
 				logger.debug("getSellerThresholdLimitByArxId : slab_fy : " + slab_fy);
 				String lThresholdQuery = "select threshold_limit from cm_turnover_wise_slab_rule where ? >= min_amount and ? < max_amount and is_active = ? and slab_fy = ?";
 				List<String> lQueryParam = new ArrayList<>();
