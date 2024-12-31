@@ -76,7 +76,7 @@ public class ShipmentItem extends Entity {
 	private String additionalDetails;
 	private List<Specification> serviceAddOn = new ArrayList<Specification>();
 	private Amount totalBaseCost;
-	private Amount ADDITIONAL_CHARGES;
+	private Amount excessSettlement;
 	private Amount cracDeduction;
 	private Specification outputData;
 	private Specification invoiceType;
@@ -486,12 +486,12 @@ public class ShipmentItem extends Entity {
 		return totalBaseCost;
 	}
 
-	public void setADDITIONAL_CHARGES(Amount ADDITIONAL_CHARGES) {
-		this.ADDITIONAL_CHARGES = ADDITIONAL_CHARGES;
+	public void setexcessSettlement(Amount excessSettlement) {
+		this.excessSettlement = excessSettlement;
 	}
 	
-	public Amount getADDITIONAL_CHARGES() {
-		return ADDITIONAL_CHARGES;
+	public Amount getExcessSettlement() {
+		return excessSettlement;
 	}
 
 	public void setTotalBaseCost(Amount totalBaseCost) {
@@ -693,6 +693,7 @@ public class ShipmentItem extends Entity {
 				+ maxTotalBaseCost + ", maxAddonPrice=" + maxAddonPrice + ", directFreightIntensive="
 				+ directFreightIntensive + ", pvcDocumentPath=" + pvcDocumentPath + ", pvcDocumentName="
 				+ pvcDocumentName + ", encryptedShipmentItemId=" + encryptedShipmentItemId + ", isOfflineItem="
-				+ isOfflineItem + ", uber=" + uber + ", excessSettlementDetails=" + excessSettlementDetails + "]";
+				+ isOfflineItem + ", uber=" + uber + ", excessSettlementDetails=" + excessSettlementDetails + ", excessSettlement="+
+				excessSettlement +"]";
 	}
 }
