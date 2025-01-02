@@ -1219,13 +1219,13 @@
    <!-- Start changes for GEMFMT-2861-->
    <query name="tds_document_not_upload_organization">
 	<![CDATA[
-		select distinct organization_id from ot_seller_tds_ledger_master where date(createdOn) < date_sub(date_add(makedate(YEAR(curdate() - interval 1 quarter), 1), interval quarter(curdate() - interval 1 quarter) quarter), interval 1 quarter) and tds_certificate_document_path is null and is_active = ? and is_tds_applicable = ? and transaction_status = ?
+		select distinct organization_id from ot_seller_tds_ledger_master where tds_certificate_document_path is null and is_active = ? and is_tds_applicable = ? and transaction_status = ?
 	]]>
 	</query>
    
    <query name="tds_document_not_upload_contractnum">
 	<![CDATA[
-		select reference_number from ot_seller_tds_ledger_master where date(createdOn) < date_sub(date_add(makedate(YEAR(curdate() - interval 1 quarter), 1), interval quarter(curdate() - interval 1 quarter) quarter), interval 1 quarter) and tds_certificate_document_path is null and organization_id = ? and is_active = ? and is_tds_applicable = ? and transaction_status = ?
+		select reference_number from ot_seller_tds_ledger_master where tds_certificate_document_path is null and organization_id = ? and is_active = ? and is_tds_applicable = ? and transaction_status = ? and reference_number In (select contract_number from `order` where createOn >= date_sub(current_date, Interval 3 MONTH));		
 	]]>
 	</query>
 	
