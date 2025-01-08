@@ -1216,5 +1216,21 @@
 	]]>
    </query>
    
+   <!-- Start changes for GEMFMT-2861-->
+   <query name="tds_document_not_upload_organization">
+	<![CDATA[
+		select distinct organization_id from ot_seller_tds_ledger_master where tds_certificate_document_path is null and is_active = ? and is_tds_applicable = ? and transaction_status = ?
+	]]>
+	</query>
+   
+   <query name="tds_document_not_upload_contractnum">
+	<![CDATA[
+		select reference_number from ot_seller_tds_ledger_master where tds_certificate_document_path is null and organization_id = ? and is_active = ? and is_tds_applicable = ? and transaction_status = ? and reference_number In (select contract_number from `order` where createOn >= date_sub(current_date, Interval 3 MONTH));		
+	]]>
+	</query>
+	
+	<!-- End changes for GEMFMT-2861-->
+	
+   
 	
 </queries>

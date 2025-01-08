@@ -146,10 +146,10 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				JSONObject lDataJSON = new JSONObject();
 				lDataJSON.put("sellerId", lInputJson.getString("seller_org_id"));
 				lDataJSON.put("mobileNo", lInputJson.getString("seller_contact_no"));
-				//GEMMISC-834 starts
+				// GEMMISC-834 starts
 				String lSellerThresholdLimit = ConfigReader.getProperty("CM_NEW_THRESHOLD_BASE_LIMIT");
 				logger.debug("createAccount : lSellerThresholdLimit : " + lSellerThresholdLimit);
-				//GEMMISC-834 ENDS
+				// GEMMISC-834 ENDS
 				JSONObject lSellerThresholdJson = this
 						.getSellerThresholdLimitByArxId(lInputJson.getString("arx_user_id"));
 				if (JSONUtility.isSuccessResponse(lSellerThresholdJson) && lSellerThresholdJson.has("threshold_limit")
@@ -338,7 +338,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				JSONObject lDataJSON = new JSONObject();
 				lDataJSON.put("sellerAccountNo", lInputJson.getString("seller_account_no"));
 				lDataJSON.put("requestId", lTimeStamp.toString());
-				if(lInputJson.has("threshold_limit")) {
+				if (lInputJson.has("threshold_limit")) {
 					lDataJSON.put("thresholdlimit", lInputJson.getString("threshold_limit"));
 				}
 
@@ -383,8 +383,9 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								lResponseJSON.getJSONObject("serviceresponse").get("accountBalance"));
 						lResponse.put("request_id", lResponseJSON.getJSONObject("serviceresponse").get("requestId"));
 						lResponse.put("status", lResponseJSON.getJSONObject("serviceresponse").get("status"));
-						if(lResponseJSON.getJSONObject("serviceresponse").has("thresholdlimit")) {
-							lResponse.put("threshold_limit", lResponseJSON.getJSONObject("serviceresponse").get("thresholdlimit"));
+						if (lResponseJSON.getJSONObject("serviceresponse").has("thresholdlimit")) {
+							lResponse.put("threshold_limit",
+									lResponseJSON.getJSONObject("serviceresponse").get("thresholdlimit"));
 						}
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
@@ -483,6 +484,10 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		LocalDateTime lAccCreationLocalDate = null;
 		boolean isSellerTurnoverPresent = false;
 		boolean isExempted = false;
+		// GEMPRODSUP-38791 starts
+		double lSellerThresholdLimitARX = Double.parseDouble(WorkflowConstants.GEM_ZERO);
+		// GEMPRODSUP-38791 ends
+
 		try {
 			if (StringUtils.isNotBlank(pArxUserId)) {
 				JSONObject lArxResponseJSON = ArxUtility.getUserDetailsByArxUserId(pArxUserId);
@@ -490,14 +495,17 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 					JSONArray lJsonEntityDetailsArray = lArxResponseJSON.getJSONObject(LiteralConstants.ARX_DATA)
 							.getJSONArray(LiteralConstants.ENTITYDETAILS);
 					BigDecimal lSellerTurnOver = new BigDecimal(WorkflowConstants.GEM_ZERO);
-					//GEMMISC-834 Starts
-					String lSellerAccCreationJson = lArxResponseJSON.optString(LiteralConstants.SELLER_ACCOUNT_CREATION_DATE);
+					// GEMMISC-834 Starts
+					String lSellerAccCreationJson = lArxResponseJSON
+							.optString(LiteralConstants.SELLER_ACCOUNT_CREATION_DATE);
 					long lSellerAccUnixTimestamp = Long.valueOf(lSellerAccCreationJson);
-					logger.debug("getSellerThresholdLimitByArxId : lSellerAccUnixTimestamp : " + lSellerAccUnixTimestamp);
+					logger.debug(
+							"getSellerThresholdLimitByArxId : lSellerAccUnixTimestamp : " + lSellerAccUnixTimestamp);
 					Instant instant = Instant.ofEpochMilli(lSellerAccUnixTimestamp);
 					lAccCreationLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDateTime();
-					logger.debug("getSellerThresholdLimitByArxId : lAccCreationLocalDate : " + lAccCreationLocalDate.toString());
-					//GEMMISC-834 ends
+					logger.debug("getSellerThresholdLimitByArxId : lAccCreationLocalDate : "
+							+ lAccCreationLocalDate.toString());
+					// GEMMISC-834 ends
 					int lAssessmentYear = 0;
 					for (int i = 0; i < lJsonEntityDetailsArray.length(); i++) {
 						JSONObject lEntityJson = lJsonEntityDetailsArray.getJSONObject(i);
@@ -506,14 +514,21 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								&& lEntityJson.getString(LiteralConstants.PARENTID)
 										.equalsIgnoreCase(LiteralConstants.SELLER_ORG)) {
 							JSONObject lEntityEnvJson = lEntityJson.getJSONObject(LiteralConstants.ENTITYENV);
-							//GEMMISC-834 starts
+							// GEMMISC-834 starts
 							if (lEntityEnvJson.has("caution_money") && lEntityEnvJson.get("caution_money") != null
 									&& StringUtils.isNotBlank(lEntityEnvJson.getString("caution_money"))) {
-								JSONObject lCautionMoneyJson = new JSONObject(lEntityEnvJson.getString("caution_money"));
+								JSONObject lCautionMoneyJson = new JSONObject(
+										lEntityEnvJson.getString("caution_money"));
 								updatedBalance = Double.parseDouble(lCautionMoneyJson.getString("updatedBalance"));
-								logger.debug("getSellerThresholdLimitByArxId : updatedBalance : " + updatedBalance );
+								logger.debug("getSellerThresholdLimitByArxId : updatedBalance : " + updatedBalance);
+								// GEMPRODSUP-38791 starts
+								lSellerThresholdLimitARX = Double
+										.parseDouble(lCautionMoneyJson.getString("sellerThreshHoldLimit"));
+								logger.debug("getSellerThresholdLimitByArxId : lSellerThresholdLimitARX : "
+										+ lSellerThresholdLimitARX);
+								// GEMPRODSUP-38791 ends
 							}
-							//GEMMISC-834 ends
+							// GEMMISC-834 ends
 							if (lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.CONSTITUTION_OF_FIRM)
 									&& StringUtils
 											.isNotBlank(lEntityEnvJson.getString(LiteralConstants.CONSTITUTION_OF_FIRM))
@@ -585,6 +600,19 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 									break;
 								}
 							}
+							// GEMMISC-1750 starts
+							else if (lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.IS_DIVYANG_SELLER)
+									&& StringUtils
+											.isNotBlank(lEntityEnvJson.getString(LiteralConstants.IS_DIVYANG_SELLER))
+									&& lEntityEnvJson.getString(LiteralConstants.IS_DIVYANG_SELLER).contains("Y")) {
+								isExempted = true;
+								lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+								break;
+							}
+
+							// GEMMISC-1750 ends
 							if (lEntityEnvJson.has(LiteralConstants.ASSESSMENT_DETAIL)
 									&& lEntityEnvJson.get(LiteralConstants.ASSESSMENT_DETAIL) != null && StringUtils
 											.isNotBlank(lEntityEnvJson.getString(LiteralConstants.ASSESSMENT_DETAIL))) {
@@ -643,18 +671,32 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid Arx user id");
 			}
-			
+
 			if (JSONUtility.isSuccessResponse(lResponse) && lResponse.has("seller_turnover")) {
 				String lSellerTurnover = lResponse.getString("seller_turnover");
-				//GEMMISC-834 STARTS
+				// GEMMISC-834 STARTS
 				SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
-				Date lNewImplementedThresholdDate = simpleDateFormat.parse(ConfigReader.getProperty("CM_NEW_IMPLEMENTED_THRESHOLD_DATE_START"));
+				Date lNewImplementedThresholdDate = simpleDateFormat
+						.parse(ConfigReader.getProperty("CM_NEW_IMPLEMENTED_THRESHOLD_DATE_START"));
 				LocalDateTime lNewImplementedThresholdLocalDateTime = lNewImplementedThresholdDate.toInstant()
 						.atZone(ZoneId.systemDefault()).toLocalDateTime();
-				logger.debug("getSellerThresholdLimitByArxId : lNewImplementedThresholdLocalDateTime : " + lNewImplementedThresholdLocalDateTime.toString());
-				String slab_fy = (lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)) ? 
-						LiteralConstants.NEW_FINANCIAL_YEAR_SLAB : ((Double.compare(updatedBalance, 0.0) == 0) ?  
-								LiteralConstants.NEW_FINANCIAL_YEAR_SLAB : LiteralConstants.OLD_FINANCIAL_YEAR_SLAB);
+				logger.debug("getSellerThresholdLimitByArxId : lNewImplementedThresholdLocalDateTime : "
+						+ lNewImplementedThresholdLocalDateTime.toString());
+//				String slab_fy = (lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime))
+//						? LiteralConstants.NEW_FINANCIAL_YEAR_SLAB
+//						: ((Double.compare(updatedBalance, 0.0) == 0) ? LiteralConstants.NEW_FINANCIAL_YEAR_SLAB
+//								: LiteralConstants.OLD_FINANCIAL_YEAR_SLAB);
+				//GEMPRODSUP-38791 starts
+				String slab_fy = "";
+				if(lAccCreationLocalDate.isAfter(lNewImplementedThresholdLocalDateTime)
+						|| (Double.compare(updatedBalance, 0.0) == 0)) {
+					slab_fy = LiteralConstants.NEW_FINANCIAL_YEAR_SLAB;
+				}else if(Double.compare(lSellerThresholdLimitARX, 2000.0) == 0) {
+					slab_fy = LiteralConstants.NEW_FINANCIAL_YEAR_SLAB;
+				}else {
+					slab_fy = LiteralConstants.OLD_FINANCIAL_YEAR_SLAB;
+				}
+				//GEMPRODSUP-38791 ends
 				logger.debug("getSellerThresholdLimitByArxId : slab_fy : " + slab_fy);
 				String lThresholdQuery = "select threshold_limit from cm_turnover_wise_slab_rule where ? >= min_amount and ? < max_amount and is_active = ? and slab_fy = ?";
 				List<String> lQueryParam = new ArrayList<>();
@@ -662,17 +704,19 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				lQueryParam.add(lSellerTurnover);
 				lQueryParam.add("Y");
 				lQueryParam.add(slab_fy);
-				//GEMMISC-834 ENDS
+				// GEMMISC-834 ENDS
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lThresholdQuery, lQueryParam);
 				boolean isNotEmptylDataList = StringUtils.isNotEmpty(lDataList);
 				logger.debug("getSellerThresholdLimitByArxId : isNotEmptylDataList : " + isNotEmptylDataList);
+
 				if (StringUtils.isNotEmpty(lDataList)) {
-					logger.debug("getSellerThresholdLimitByArxId : THRESHOLD_LIMIT : " + lDataList.get(0).get(LiteralConstants.THRESHOLD_LIMIT).toString());
+					logger.debug("getSellerThresholdLimitByArxId : THRESHOLD_LIMIT : "
+							+ lDataList.get(0).get(LiteralConstants.THRESHOLD_LIMIT).toString());
 					lResponse.put(LiteralConstants.THRESHOLD_LIMIT,
 							lDataList.get(0).get(LiteralConstants.THRESHOLD_LIMIT).toString());
 				}
-			}else if(updatedBalance == 0.0 && isSellerTurnoverPresent == false && isExempted == false){
+			} else if (updatedBalance == 0.0 && isSellerTurnoverPresent == false && isExempted == false) {
 				lResponse.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_TWO_THOUSAND);
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
@@ -691,7 +735,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		}
 		return lResponse;
 	}
-	
+
 	@Override
 	public JSONObject getPaymentInstruction(String pPaymentDetails) {
 		if (logger.isDebugEnabled()) {
@@ -913,24 +957,25 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		}
 		return lResponse;
 	}
+
 	public JSONObject withdrawalAmount(String pAcountDetails) {
 		if (logger.isDebugEnabled()) {
 			logger.debug("Entering in withdrawalAmount : " + pAcountDetails);
 		}
 		JSONObject lResponse = new JSONObject();
-		
+
 		try {
 			if (StringUtils.isNotBlank(pAcountDetails)) {
-				 
+
 				JSONObject lInputJson = new JSONObject(pAcountDetails);
-				Double lAmount=new Double(lInputJson.getString("amount"));
+				Double lAmount = new Double(lInputJson.getString("amount"));
 				Long lTimeStamp = new Date().getTime();
-				
+
 				JSONObject lRequestJSON = new JSONObject();
 				JSONObject lDataJSON = new JSONObject();
 				lDataJSON.put("merchantId", lInputJson.getString("merchantId"));
 				lDataJSON.put("requestId", lTimeStamp.toString());
-				lDataJSON.put("sellerAccountNo",  lInputJson.getString("sellerAccountNo"));
+				lDataJSON.put("sellerAccountNo", lInputJson.getString("sellerAccountNo"));
 				lDataJSON.put("amount", lAmount);
 				lDataJSON.put("paymentId", lTimeStamp.toString());
 				lDataJSON.put("beneficiaryAccountNo", lInputJson.getString("beneficiaryAccountNo"));
@@ -980,17 +1025,21 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 						lResponse.put("request_id", lResponseJSON.getJSONObject("serviceresponse").get("requestId"));
 						lResponse.put("status", lResponseJSON.getJSONObject("serviceresponse").get("status"));
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.THE_TRANSACTION_HAS_BEEN_SUCCESSFUL);
-					} else if(lResponseCode ==906) {
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+								WorkflowConstants.THE_TRANSACTION_HAS_BEEN_SUCCESSFUL);
+					} else if (lResponseCode == 906) {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.CONNECTION_TIME_OUT_FROM_BANK);
-					}else {
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+								WorkflowConstants.CONNECTION_TIME_OUT_FROM_BANK);
+					} else {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+								WorkflowConstants.THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL);
 					}
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+							WorkflowConstants.THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL);
 				}
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -1011,7 +1060,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		}
 		return lResponse;
 	}
-	
+
 	public JSONObject recalculateThreshold(String pUserDetails) {
 		if (logger.isDebugEnabled()) {
 			logger.debug("Entering in recalculateThreshold : " + pUserDetails);
@@ -1023,7 +1072,8 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				if (lInputJson.has("arx_user_id") && StringUtils.isNotBlank(lInputJson.getString("arx_user_id"))) {
 					String lArxUserId = lInputJson.getString("arx_user_id");
 					JSONObject lSellerThresholdJson = this.getSellerThresholdLimitByArxId(lArxUserId);
-					logger.debug("recalculateThreshold : Json after getSellerThresholdLimitByArxId" + lSellerThresholdJson.toString());
+					logger.debug("recalculateThreshold : Json after getSellerThresholdLimitByArxId"
+							+ lSellerThresholdJson.toString());
 					if (JSONUtility.isSuccessResponse(lSellerThresholdJson)
 							&& lSellerThresholdJson.has("threshold_limit")
 							&& StringUtils.isNotBlank(lSellerThresholdJson.getString("threshold_limit"))) {
@@ -1050,5 +1100,5 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		}
 		return lResponse;
 	}
-	
+
 }
