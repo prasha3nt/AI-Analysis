@@ -629,6 +629,30 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lJsonTotalBaseCost.put("currency", lShipmentItem.getTotalBaseCost().getCurrency());
 				lJsonItem.put("total_base_cost", lJsonTotalBaseCost);
 
+				//GEMFMT-2836 STARTS
+				
+				JSONObject lJsonExcessSettlement = new JSONObject();
+				if(null!=lShipmentItem.getExcessSettlement())
+				{
+					lJsonExcessSettlement.put("value", lShipmentItem.getExcessSettlement().getValue());
+					lJsonExcessSettlement.put("currency", lShipmentItem.getExcessSettlement().getCurrency());
+				}
+
+				if(null!=lShipmentItem.getExcessRemarks())
+				{
+					lJsonExcessSettlement.put("remarks", lShipmentItem.getExcessRemarks());
+				}
+				
+				if(null!=lShipmentItem.getExcessDocPath())
+				{
+					lJsonExcessSettlement.put("excess_doc_path", lShipmentItem.getExcessDocPath());
+				}
+				
+				lJsonItem.put("excess_settlement", lJsonExcessSettlement);
+				
+				//GEMFMT-2836 ENDS
+				
+				
 				JSONObject lJsonCgst = new JSONObject();
 				lJsonCgst.put("value", lShipmentItem.getCGST());
 				lJsonCgst.put("currency", lShipment.getTotal().getCurrency());
