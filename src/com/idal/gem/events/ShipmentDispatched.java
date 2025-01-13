@@ -127,6 +127,11 @@ public class ShipmentDispatched implements IWorkflowEvent {
 	public void shipmentDispatched(WFEntity pEntity) throws SystemException {
 		try {
 			Shipment lShipment = (Shipment) pEntity;
+			//GEMFMT-2854 starts
+			if (!lShipment.getTracking_code().matches("\\A\\p{ASCII}*\\z") || !lShipment.getTracking_url().matches("\\A\\p{ASCII}*\\z") || !lShipment.getSellerInvoiceNo().matches("\\A\\p{ASCII}*\\z") || !lShipment.getShipping_agent().matches("\\A\\p{ASCII}*\\z")) {
+				throw new SystemException("1250", "NON-ASCII Characters Present In Tracking Code/Tracking Url/Seller Invoice Number/Shipping Agent Code");
+			}
+			//GEMFMT-2854 ends
 			String orderNumber = lShipment.getOrder_number();
 			IOrderService lOrderService = new OrderServiceImpl();
 			Order lOrder = lOrderService.getOrder(orderNumber);
