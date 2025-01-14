@@ -555,7 +555,23 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
 								break;
-							} else if ((lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.IS_MSME_VERIFIED)
+							} 
+							//GEMMISC-1750 starts
+							else if (lEntityEnvJson != null &&
+									 lEntityEnvJson.has(LiteralConstants.IS_DIVYANG_SELLER) &&
+									 StringUtils.isNotBlank(lEntityEnvJson.getString(LiteralConstants.
+											 IS_DIVYANG_SELLER)) &&
+									 lEntityEnvJson.getString(LiteralConstants.IS_DIVYANG_SELLER).contains("Y")) {
+								 		isExempted = true;
+								 		lResponse.put(LiteralConstants.THRESHOLD_LIMIT,
+										 WorkflowConstants.GEM_ZERO); lResponse.put(WorkflowConstants.RESPONSE_CODE,
+										 WorkflowConstants.SUCCESS); lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+										 WorkflowConstants.SUCCESS); 
+										 break; 
+							 }
+							 
+							//GEMMISC-1750 ends
+							else if ((lEntityEnvJson != null && lEntityEnvJson.has(LiteralConstants.IS_MSME_VERIFIED)
 									&& StringUtils
 											.isNotBlank(lEntityEnvJson.getString(LiteralConstants.IS_MSME_VERIFIED))
 									&& lEntityEnvJson.getString(LiteralConstants.IS_MSME_VERIFIED)

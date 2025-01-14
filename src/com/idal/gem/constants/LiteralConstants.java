@@ -853,6 +853,9 @@ public class LiteralConstants {
    //start Sahay changes GEMMISC-868
      public static final String Payment_authority_details = "payment_authority_details";
      //end Sahay changes GEMMISC-868
+     
+     //GEMMISC-1750
+     public static final String IS_DIVYANG_SELLER = "is_divyang_seller";
     
 	private LiteralConstants() {
 
