@@ -2997,6 +2997,19 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lJsonTotalBaseCost.put("currency",
 						pShipment.getShipment_items().get(i).getTotalBaseCost().getCurrency());
 				lJsonObject1.put("total_base_cost", lJsonTotalBaseCost);
+				
+				// GEMFMT-2836 STARTS
+				JSONObject lJsonExcessSettlement = new JSONObject();
+				if(null!=pShipment.getShipment_items().get(i).getExcessSettlement())
+				{
+					lJsonExcessSettlement.put("value", pShipment.getShipment_items().get(i).getExcessSettlement().getValue());
+					lJsonExcessSettlement.put("currency", pShipment.getShipment_items().get(i).getExcessSettlement().getCurrency());
+					lJsonExcessSettlement.put("remarks", pShipment.getShipment_items().get(i).getExcessRemarks());
+					lJsonExcessSettlement.put("excess_doc_path", pShipment.getShipment_items().get(i).getExcessDocPath());
+					lJsonObject1.put("excess_settlement", lJsonExcessSettlement);
+				}
+				// GEMFMT-2836 ENDS
+				
 				JSONObject lJsonServiceNonDeliveryDeduction = new JSONObject();
 				lJsonServiceNonDeliveryDeduction.put("value",
 						pShipment.getShipment_items().get(i).getCracDeduction().getValue());

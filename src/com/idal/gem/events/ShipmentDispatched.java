@@ -127,6 +127,11 @@ public class ShipmentDispatched implements IWorkflowEvent {
 	public void shipmentDispatched(WFEntity pEntity) throws SystemException {
 		try {
 			Shipment lShipment = (Shipment) pEntity;
+			//GEMFMT-2854 starts
+			if (!lShipment.getTracking_code().matches("\\A\\p{ASCII}*\\z") || !lShipment.getTracking_url().matches("\\A\\p{ASCII}*\\z") || !lShipment.getSellerInvoiceNo().matches("\\A\\p{ASCII}*\\z") || !lShipment.getShipping_agent().matches("\\A\\p{ASCII}*\\z")) {
+				throw new SystemException("1250", "NON-ASCII Characters Present In Tracking Code/Tracking Url/Seller Invoice Number/Shipping Agent Code");
+			}
+			//GEMFMT-2854 ends
 			String orderNumber = lShipment.getOrder_number();
 			IOrderService lOrderService = new OrderServiceImpl();
 			Order lOrder = lOrderService.getOrder(orderNumber);
@@ -629,6 +634,30 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lJsonTotalBaseCost.put("currency", lShipmentItem.getTotalBaseCost().getCurrency());
 				lJsonItem.put("total_base_cost", lJsonTotalBaseCost);
 
+				//GEMFMT-2836 STARTS
+				
+				JSONObject lJsonExcessSettlement = new JSONObject();
+				if(null!=lShipmentItem.getExcessSettlement())
+				{
+					lJsonExcessSettlement.put("value", lShipmentItem.getExcessSettlement().getValue());
+					lJsonExcessSettlement.put("currency", lShipmentItem.getExcessSettlement().getCurrency());
+				}
+
+				if(null!=lShipmentItem.getExcessRemarks())
+				{
+					lJsonExcessSettlement.put("remarks", lShipmentItem.getExcessRemarks());
+				}
+				
+				if(null!=lShipmentItem.getExcessDocPath())
+				{
+					lJsonExcessSettlement.put("excess_doc_path", lShipmentItem.getExcessDocPath());
+				}
+				
+				lJsonItem.put("excess_settlement", lJsonExcessSettlement);
+				
+				//GEMFMT-2836 ENDS
+				
+				
 				JSONObject lJsonCgst = new JSONObject();
 				lJsonCgst.put("value", lShipmentItem.getCGST());
 				lJsonCgst.put("currency", lShipment.getTotal().getCurrency());
