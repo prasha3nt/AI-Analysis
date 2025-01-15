@@ -41,7 +41,7 @@ public class OrderItem extends Entity {
 	private Date deliveryEstimate;
 	private Date itemAddedAt;
 	private Amount webSellingPrice;
-	private int quantity;
+	private long quantity;
 	private BigDecimal dispatchedQty;
 	private BigDecimal acceptedQty;
 	private BigDecimal rejectedQty;
@@ -258,11 +258,11 @@ public class OrderItem extends Entity {
 		this.webSellingPrice = webSellingPrice;
 	}
 
-	public int getQuantity() {
+	public long getQuantity() {
 		return quantity;
 	}
 
-	public void setQuantity(int quantity) {
+	public void setQuantity(long quantity) {
 		this.quantity = quantity;
 	}
 
