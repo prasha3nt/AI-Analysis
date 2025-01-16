@@ -30,6 +30,7 @@ import org.json.JSONObject;
 
 import com.idal.gem.entities.Seller;
 import com.idal.gem.exception.SystemException;
+import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.QueryHelper;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.WorkflowConstants;
@@ -314,9 +315,10 @@ public class GetSellerData extends HttpServlet {
 			json.put("userTicket", pUserTicket);
 			json.put("entity", ((Seller) lEntity).getCompany_id());
 
-			ClientResponse response = WebServiceUtil.getClientResponse(
-					"http://100.114.2.71:8080/ARXAL/rest/ArmorSOAServices/GetUserDetailsByEntity", json.toString(),
-					MediaType.APPLICATION_JSON);
+			//Security Hotspot Vulnerabilities fix
+			String getUserDetailsUrl = ConfigReader.getProperty("get_user_details_url");
+			ClientResponse response = WebServiceUtil.getClientResponse(getUserDetailsUrl, json.toString(), MediaType.APPLICATION_JSON);
+
 			if (response.getStatus() == Status.OK.getStatusCode()) {
 				JSONObject responseJson = new JSONObject(response.getEntity(String.class));
 				JSONObject statusResponse = (JSONObject) responseJson.get("serviceStatusResponse");
