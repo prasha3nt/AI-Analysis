@@ -1732,7 +1732,15 @@ public JSONObject generateEInvoice(String pRequest) throws JSONException, System
 		return lResponse;
 	}
 	//JSONObject lRequest = new JSONObject(pRequest);
-	JSONObject lSellerAddress = new JSONObject(lRequest.getString("completeAddress"));
+	
+	//GEMFMT-2863 address unicode replacement issue starts
+	LoggerUtility.printDebugLog(LOGGER, "Before unicode replacement :: completeAddress :: %s", lRequest.getString("completeAddress"));
+	String regex = "\\\\u[0-9A-Fa-f]{4}";
+	String completeAddress = lRequest.getString("completeAddress").replaceAll(regex, "");
+	LoggerUtility.printDebugLog(LOGGER, "After unicode replacement :: completeAddress :: %s", completeAddress);
+	//GEMFMT-2863 address unicode replacement issue ends
+	
+	JSONObject lSellerAddress = new JSONObject(completeAddress);
 	String lState = lSellerAddress.optString(WorkflowConstants.STATE, "");
 	String lTanNumber = lRequest.getString(LiteralConstants.TAN_NUM);
 	//String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
