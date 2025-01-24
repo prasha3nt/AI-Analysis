@@ -8,7 +8,11 @@
  */
 package com.idal.gem.service;
 
+
+import org.apache.commons.io.IOUtils;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -1715,6 +1719,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	@Override
 public JSONObject generateEInvoice(String pRequest) throws JSONException, SystemException {
 	LoggerUtility.printDebugLog(LOGGER, "Entering in generateEInvoice :: generateEInvoice :: %s", pRequest);
+	
 	JSONObject lResponse = new JSONObject();
 	boolean isEInvoicePDFGenerated = false;
 	JSONObject lRequest = new JSONObject(pRequest);
@@ -1740,7 +1745,17 @@ public JSONObject generateEInvoice(String pRequest) throws JSONException, System
 	LoggerUtility.printDebugLog(LOGGER, "After unicode replacement :: completeAddress :: %s", completeAddress);
 	//GEMFMT-2863 address unicode replacement issue ends */
 	
-	JSONObject lSellerAddress = new JSONObject(lRequest.getString("completeAddress"));
+	String completeAddress  = "";
+	try{
+		File f = new File("C:\\Users\\2651281\\git\\gem-fulfillment-api\\file.txt");
+		if(f.exists()){
+			 InputStream is = new FileInputStream("C:\\Users\\2651281\\git\\gem-fulfillment-api\\file.txt");
+			 completeAddress = IOUtils.toString(is, "UTF-8");  
+		}
+	} catch (Exception e) {}
+	LoggerUtility.printDebugLog(LOGGER, "seller Address :: completeAddress :: %s", completeAddress);
+		
+	JSONObject lSellerAddress = new JSONObject(completeAddress);
 	String lState = lSellerAddress.optString(WorkflowConstants.STATE, "");
 	String lTanNumber = lRequest.getString(LiteralConstants.TAN_NUM);
 	//String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
