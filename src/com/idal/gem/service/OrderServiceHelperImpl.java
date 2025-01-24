@@ -1738,23 +1738,12 @@ public JSONObject generateEInvoice(String pRequest) throws JSONException, System
 	}
 	//JSONObject lRequest = new JSONObject(pRequest);
 	
-	/* GEMFMT-2863 address unicode replacement issue starts rollback
+	// GEMFMT-2863 address unicode replacement issue starts 
 	LoggerUtility.printDebugLog(LOGGER, "Before unicode replacement :: completeAddress :: %s", lRequest.getString("completeAddress"));
 	String regex = "\\\\u[0-9A-Fa-f]{4}";
 	String completeAddress = lRequest.getString("completeAddress").replaceAll(regex, "");
 	LoggerUtility.printDebugLog(LOGGER, "After unicode replacement :: completeAddress :: %s", completeAddress);
 	//GEMFMT-2863 address unicode replacement issue ends */
-	
-	String completeAddress  = "";
-	try{
-		
-		completeAddress  = "{\"country\":\"\",\"gstin_data\":\"{\\\"registered\\\":\\\"yes\\\",\\\"self_declaring_as\\\":{},\\\"self_declaration\\\":\\\"\\\",\\\"registered_as\\\":\\\"normal_tax_payer\\\"}\",\"areaLocality\":\"Jammu\",\"typeOfAddress\":\"Registered\",\"itr_acknowledgement_number\":\"\",\"emailId\":\"shiva1@gov.in\",\"roadStreetPost\":\"\",\"mobileNo\":\"08319708115\",\"townCityDistrict\":\"Jammu\",\"gstin\":\"01AAAAA0000A1Z5\",\"building\":\"\",\"gstin_exempt_reason\":\"\",\"flatDoorBlock\":\"ADS CIRCLE\\u0002AZIMABAD \",\"pinCode\":\"180001\",\"name\":\"Registered\",\"is_gstin_verified\":\"true\",\"address_itr_verification_status\":\"\",\"geo_verification\":{},\"id\":\"Comp57e7200c43cf944ca90580aa83529f2c-9c5ec5aa-007d-4463-875a-d3fc086eacba\",\"state\":\"JAMMU & KASHMIR\",\"status\":\"active\"}";
-			
-			
-	} catch (Exception e) {}
-		
-		
-	LoggerUtility.printDebugLog(LOGGER, "seller Address :: completeAddress :: %s", completeAddress);
 		
 	JSONObject lSellerAddress = new JSONObject(completeAddress);
 	String lState = lSellerAddress.optString(WorkflowConstants.STATE, "");
