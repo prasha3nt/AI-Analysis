@@ -1750,7 +1750,8 @@ public JSONObject generateEInvoice(String pRequest) throws JSONException, System
 		File f = new File("C:\\Users\\2651281\\git\\gem-fulfillment-api\\file.txt");
 		if(f.exists()){
 			 InputStream is = new FileInputStream("C:\\Users\\2651281\\git\\gem-fulfillment-api\\file.txt");
-			 completeAddress = IOUtils.toString(is, "UTF-8");  
+			 
+			 completeAddress = new JSONObject(IOUtils.toString(is, "UTF-8")).getString("completeAddress");  
 		}
 	} catch (Exception e) {}
 	LoggerUtility.printDebugLog(LOGGER, "seller Address :: completeAddress :: %s", completeAddress);
