@@ -752,9 +752,17 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				}
 			}
 			//end change for GEMPRODSUP-22960 cancel
-			int[] noOfRowUpdated = lmDataAccessObject.batchExecution(lUpdateOrderQuery, lQueryParamList);
-			if (LOGGER.isDebugEnabled())
-				LOGGER.debug("Rollback the orders from WFSP/WFEC to WFSC/OA : noOfRowUpdated : " + noOfRowUpdated[0]);
+			//start GEMFMT-2862 changes
+			
+			if(!lQueryParamList.isEmpty() || lQueryParamList != null ) {
+				int[] noOfRowUpdated = lmDataAccessObject.batchExecution(lUpdateOrderQuery, lQueryParamList);
+				LOGGER.info("Rollback the orders from WFSP/WFEC to WFSC/OA : noOfRowUpdated : " + noOfRowUpdated[0]);
+			}
+			else {
+				LOGGER.info("lQueryParamList for update is Empty");
+			}	
+			
+		//end GEMFMT-2862 changes
 			if (lOrderList.size() > 0)
 				this.insertOrderAcceptancePush(lOrderList);
 		}
