@@ -708,7 +708,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					systemException.addException(lSystemException);					
 				}
 			}
-			//GEMFMT-2854 starts			
+			//GEMFMT-2854 ends			
 			else if (pShipment.getSellerInvoiceNo().length() > 16) {
 				SystemException lSystemException = new SystemException("1217", new Throwable());
 				systemException.addException(lSystemException);
