@@ -1194,7 +1194,7 @@ public class EpbgServiceImpl implements IEpbgService {
 									WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON,
 									WorkflowConstants.REQUEST_TYPE_POST);
 							LoggerUtility.printDebugLog(LOGGER, "Request For Bid EPBG to bidplus system :: %s", response);
-	                       // response="{\"response_status\":\"Success\",\"response_code\":200,\"response_body\":{\"challan_pdf\":\"==\",\"epbg_requestnumber\":\"GEMPBG-1527331249670f9a859e7fe\",\"epbg_request_status\":\"initiated\"}}";
+	                        //response="{\"response_status\":\"Success\",\"response_code\":200,\"response_body\":{\"challan_pdf\":\"==\",\"epbg_requestnumber\":\"GEMPBG-1527331249670f9a859e7fe\",\"epbg_request_status\":\"initiated\"}}";
                              if (response != null) {
 								LoggerUtility.printDebugLog(LOGGER, "Request For Bid EPBG to bidplus response :: %s", response);
 								System.out.printf("Request For Bid EPBG to bidplus response :: %s", response);
@@ -1474,8 +1474,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				dataToSend.put("bgfilelink", epbgDocumentPath);
 				dataToSend.put("bgsfmsfilelink", sfmcDocumnetPath);
 				dataToSend.put("contract_number", contractNumber);
-				//bharat Kumar
-				 dataToSend.put("issung_ref_number", epbgNumber);
+				
 
 				String responseString = WebServiceUtil.getResponse(url, dataToSend.toString(),
 						WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
@@ -1518,6 +1517,10 @@ public class EpbgServiceImpl implements IEpbgService {
 												transactionManager.commit();
 												lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 												lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data Added Successfully");
+												//8749
+												lResponse.put("issung_refnumber", responseBody.get("issung_refnumber"));
+
+	                                            lResponse.put("issung_refstatus",responseBody.get("issung_refstatus"));
 											}
 										} else {
 											lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);

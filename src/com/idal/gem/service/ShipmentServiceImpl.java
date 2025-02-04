@@ -700,7 +700,16 @@ public class ShipmentServiceImpl implements IShipmentService {
 			if (pShipment.getSellerInvoiceNo() == null || pShipment.getSellerInvoiceNo().equalsIgnoreCase("")) {
 				SystemException lSystemException = new SystemException("239", new Throwable());
 				systemException.addException(lSystemException);
-			} else if (pShipment.getSellerInvoiceNo().length() > 16) {
+			} 
+			//GEMFMT-2854 starts 
+			  else if(pShipment.getSellerInvoiceNo() != null) {
+				if (!pShipment.getSellerInvoiceNo().matches("\\A\\p{ASCII}*\\z")) {
+					SystemException lSystemException = new SystemException("1250", new Throwable());
+					systemException.addException(lSystemException);					
+				}
+			}
+			//GEMFMT-2854 starts
+			else if (pShipment.getSellerInvoiceNo().length() > 16) {
 				SystemException lSystemException = new SystemException("1217", new Throwable());
 				systemException.addException(lSystemException);
 			} else if (!StringUtils.doValidateByRegex(pShipment.getSellerInvoiceNo(),
@@ -755,6 +764,29 @@ public class ShipmentServiceImpl implements IShipmentService {
 						"Invalid / Missing dispatch mode field");
 				systemException.addException(systemExceptionStatus);
 			}
+			
+			//GEMFMT-2854 starts
+			if(pShipment.getTracking_code() != null) {
+				if (!pShipment.getTracking_code().matches("\\A\\p{ASCII}*\\z")) {
+					SystemException lSystemException = new SystemException("1250", new Throwable());
+					systemException.addException(lSystemException);					
+				}
+			}
+			
+			if(pShipment.getTracking_url() != null) {
+				if (!pShipment.getTracking_url().matches("\\A\\p{ASCII}*\\z")) {
+					SystemException lSystemException = new SystemException("1250", new Throwable());
+					systemException.addException(lSystemException);					
+				}
+			}
+			
+			if(pShipment.getShipping_agent_code() != null) {
+				if (!pShipment.getShipping_agent_code().matches("\\A\\p{ASCII}*\\z")) {
+					SystemException lSystemException = new SystemException("1250", new Throwable());
+					systemException.addException(lSystemException);					
+				}
+			}
+			//GEMFMT-2854 ends
 
 			if (pShipment.getAccountDetails() == null || pShipment.getAccountDetails().equalsIgnoreCase("")) {
 				SystemException systemExceptionStatus = new SystemException("253",
@@ -2997,6 +3029,19 @@ public class ShipmentServiceImpl implements IShipmentService {
 				lJsonTotalBaseCost.put("currency",
 						pShipment.getShipment_items().get(i).getTotalBaseCost().getCurrency());
 				lJsonObject1.put("total_base_cost", lJsonTotalBaseCost);
+				
+				// GEMFMT-2836 STARTS
+				JSONObject lJsonExcessSettlement = new JSONObject();
+				if(null!=pShipment.getShipment_items().get(i).getExcessSettlement())
+				{
+					lJsonExcessSettlement.put("value", pShipment.getShipment_items().get(i).getExcessSettlement().getValue());
+					lJsonExcessSettlement.put("currency", pShipment.getShipment_items().get(i).getExcessSettlement().getCurrency());
+					lJsonExcessSettlement.put("remarks", pShipment.getShipment_items().get(i).getExcessRemarks());
+					lJsonExcessSettlement.put("excess_doc_path", pShipment.getShipment_items().get(i).getExcessDocPath());
+					lJsonObject1.put("excess_settlement", lJsonExcessSettlement);
+				}
+				// GEMFMT-2836 ENDS
+				
 				JSONObject lJsonServiceNonDeliveryDeduction = new JSONObject();
 				lJsonServiceNonDeliveryDeduction.put("value",
 						pShipment.getShipment_items().get(i).getCracDeduction().getValue());

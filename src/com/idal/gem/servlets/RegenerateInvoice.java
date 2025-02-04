@@ -22,6 +22,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.ServiceUtil;
 import com.idal.gem.tools.WorkflowConstants;
 import com.polaris.tools.LMDataAccessObject;
@@ -84,9 +86,10 @@ public class RegenerateInvoice extends HttpServlet {
 				for (int i = 0; i < lDataList.size(); i++) {
 					String shipmentNumber = lDataList.get(i).get("shipment_number").toString();
 					String input = "{\"number\":" + shipmentNumber + "}";
-					String lStrResponse = WebServiceUtil.getResponse(
-							"http://100.114.2.75:8280/GEMWS/rest/shipmentws/generateDuplicateInvoice", input,
-							WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
+					
+					//Security Hotspot Vulnerability fix
+					String generateDuplicateInvoiceUrl = ConfigReader.getProperty("generate_duplicate_invoice_url");
+					String lStrResponse = WebServiceUtil.getResponse(generateDuplicateInvoiceUrl, input, WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
 
 					String updateSellerData = "update regenrateinvoice set status = ? where shipment_number = ?";
 
