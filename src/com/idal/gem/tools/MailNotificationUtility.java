@@ -1675,9 +1675,7 @@ public class MailNotificationUtility {
 						}
 				}
 				JSONObject payLoadData = new JSONObject();
-				for (int i = 0; i < contractarray.length(); i++) {
-					payLoadData.put("contract_" + (i+1), contractarray.getJSONObject(i));
-				}
+				payLoadData.put(WorkflowConstants.PRODUCTS, contractarray);
 
 				Order lOrder = orderServiceImpl.getOrder(pOrderId);
 				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER), MailEventConstants.REMINDER_TDS_Upload_Pending_EVENT_ID, "ReminderTDSUploadPending", pOrderId);
@@ -1685,6 +1683,7 @@ public class MailNotificationUtility {
 				LOGGER.fatal("Exception in reminderMailForAMCTCPayment: ", e);
 			}
 		}
+
 		// End changes for GEMFMT-2861
 
 }

@@ -46,7 +46,7 @@ public class MailEventConstants {
 	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 	
 	// Start changes for GEMFMT-2861
-	public static final String REMINDER_TDS_Upload_Pending_EVENT_ID = "";
+	public static final String REMINDER_TDS_Upload_Pending_EVENT_ID = "1565";
 	// End changes for GEMFMT-2861
 
 	
