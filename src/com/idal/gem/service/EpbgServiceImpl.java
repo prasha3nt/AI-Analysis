@@ -1553,8 +1553,8 @@ public class EpbgServiceImpl implements IEpbgService {
 												try { 
 														  LMDataAccessObject dataAccessObject1 = new LMDataAccessObject(); 
 													  lConnection = ServiceUtil.getInstance().getConnection(); 
-													  ServiceUtil lServiceUtil = ServiceUtil.getInstance(); lConnection =
-													  lServiceUtil.getConnection();
+													  ServiceUtil lServiceUtil = ServiceUtil.getInstance(); 
+													  lConnection = lServiceUtil.getConnection();
 													  dataAccessObject1.setConnection(lConnection); 
 													  String UpdateTenderDetails= "UPDATE `order` set tender_details = ? WHERE contract_number ='"+  contractNumber+"'" ; 
 													  int isUpdateOrder =dataAccessObject1.executeUpdate(UpdateTenderDetails, orderdetails); 
