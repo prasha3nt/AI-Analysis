@@ -125,6 +125,12 @@ public class Shipment extends WFEntity {
 	/* END GEMFMT-2505 */
 	private String editInvoice;
 	
+	//GEMMISC-483 STARTS
+	@SerializedName("service_deduction_document_path")
+	private String serviceDeductionDocumentPath;
+	//GEMMISC-483 ENDS
+	
+	
 	public Date getVerification_date() {
 		return verification_date;
 	}
@@ -804,6 +810,16 @@ public class Shipment extends WFEntity {
 		this.editInvoice = editInvoice;
 	}
 	
+	public String getServiceDeductionDocumentPath() {
+		return this.serviceDeductionDocumentPath;
+	}
+	public void setServiceDeductionDocumentPath(String serviceDeductionDocumentPath) {
+		this.serviceDeductionDocumentPath=serviceDeductionDocumentPath;
+	}
+	
+	
+	
+	
 	@Override
 	public String toString() {
 		return "Shipment [number=" + number + ", consignee_arx_id=" + consignee_arx_id + ", post_id=" + post_id
@@ -841,6 +857,8 @@ public class Shipment extends WFEntity {
 				+ isNormalTaxPayer + ", displayEncryptedShipmentNumber=" + displayEncryptedShipmentNumber
 				+ ", displayEsignDocuments=" + displayEsignDocuments + ", isPaymentMode=" + isPaymentMode
 				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
-				+ eInvoiceData + ", rejectedReason=" + rejectedReason + ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" + indiaPostBookingDetails + ", claimRefNo=" + claimRefNo +"]";
+				+ eInvoiceData + ", rejectedReason=" + rejectedReason + ", invoiceStatus=" + invoiceStatus + ", "
+				+ "indiaPostBookingDetails=" + indiaPostBookingDetails + ", claimRefNo=" + claimRefNo 
+				+", serviceDeductionDocumentPath=" + serviceDeductionDocumentPath + "]";
 	}
 }

@@ -148,6 +148,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lListParamShipment.add(pShipment.getMkp_shipment_id());
 			lListParamShipment.add(pShipment.getServiceAcceptedData());
 			lListParamShipment.add(pShipment.getAdditionalDetails());
+			lListParamShipment.add(pShipment.getServiceDeductionDocumentPath());
 
 			lListParamShipment.add(pShipment.getNumber());
 		
@@ -1538,6 +1539,18 @@ public class ShipmentServiceImpl implements IShipmentService {
 					}
 				}
 				//END GEMFMT -2505
+				
+				// GEMMISC-483 STARTS
+				if (StringUtils.isNotBlank(pShipment.getServiceDeductionDocumentPath())) {
+					
+					String	serviceDeductionDocumentPath= pShipment.getServiceDeductionDocumentPath();
+					lDBShipment.setServiceDeductionDocumentPath(serviceDeductionDocumentPath);
+				}
+				else
+				{
+					lDBShipment.setServiceDeductionDocumentPath("");
+				}
+				// GEMMISC-483 ENDS
 				
 				lDBShipment.setWfAction("ShipmentAccepted");
 				lResponse = updateAndRoute(lDBShipment);
