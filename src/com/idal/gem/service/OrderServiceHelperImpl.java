@@ -2555,7 +2555,7 @@ public JSONObject generateEInvoice(String pRequest) throws JSONException, System
 			JSONObject inputObj = null;
 			JSONArray filterObj = null;
 			
-			StringBuilder lQueryCountEinvoiceTransaction = new StringBuilder("SELECT * from `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, \"$.isEinvoiceGenerated\")=TRUE ELSE null END");
+			StringBuilder lQueryCountEinvoiceTransaction = new StringBuilder("SELECT contract_number, totalValue, createOn, JSON_VALUE(additional_details, '$.isEinvoiceGenerated') from `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, '$.isEinvoiceGenerated')=TRUE ELSE null END");
 			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 			if (pInputDetails != null) {
 				try {
@@ -2584,19 +2584,20 @@ public JSONObject generateEInvoice(String pRequest) throws JSONException, System
 						
 					if (LOGGER.isDebugEnabled())
 						LOGGER.debug("OrderCountQuery =" + lQueryCountEinvoiceTransaction.toString());
-					String lStrQueryPaymentData = "";
-
-					
-						lStrQueryPaymentData = "SELECT A.*, E.ACK_NO,  E.ACK_DATE,  E.IRN_NO,  E.BUYER_DETAILS, "
+					StringBuilder lStrQueryPaymentData=new StringBuilder();
+//					String lStrQueryPaymentData = "";
+	
+						lStrQueryPaymentData.append("SELECT A.contract_number,A.totalValue,A.createOn, E.ACK_NO,  E.ACK_DATE, E.IRN_NO,JSON_EXTRACT(e.buyer_details, '$.gstin') as GSTIN, "
 								+ "B.organization_id,B.organization_name,B.seller_GSTIN,B.seller_state,"
 						        +"E.INVOICE_NUMBER,E.CREATION_DATE,E.TRANSACTION_DETAILS, E.SELLER_DETAILS, E.EINVOICE_RESPONSE_DATA"
 								+ " from ( " +lQueryCountEinvoiceTransaction +") A "
 								+ "INNER JOIN seller B ON A.contract_number = B.contract_number "
-								+ " INNER JOIN `order` C ON A.contract_number = C.contract_number"
 								+ " INNER JOIN transaction_einvoice E ON A.contract_number = E.contract_number WHERE "
-								+ " E.CREATION_DATE>="+"'"+startDate+"'"+ " AND E.CREATION_DATE<="+"'"+endDate+"'";
+								+ " E.CREATION_DATE>= ? AND E.CREATION_DATE<= ? ");
 					List lParamList = new ArrayList();
-					List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lStrQueryPaymentData,
+					lParamList.add(startDate);
+					lParamList.add(endDate);
+					List<HashMap<String, Object>> listResult = lmDataAccessObject.fetchValues(lStrQueryPaymentData.toString(),
 							lParamList);
 					JSONArray lOrderData = new JSONArray();
 					if (StringUtils.isNotEmpty(listResult)) {
@@ -2604,7 +2605,7 @@ public JSONObject generateEInvoice(String pRequest) throws JSONException, System
 							String lContractNumber = (String) item.get("contract_number");
 							String lOrganizationId = (String) item.get("organization_id");
 							String lOrganizationName = (String) item.get("organization_name");
-							String lSellerGstin = null;
+							String lSellerGstin = (item.get("GSTIN") !=null) ? (String)item.get("GSTIN"): " ";
 							String lSellerState = (String) item.get("seller_state");
 							String lContractAmount = (String) item.get("totalValue");
 							Date lDateRequestDate = (Date) item.get("createOn");
@@ -2659,10 +2660,10 @@ public JSONObject generateEInvoice(String pRequest) throws JSONException, System
 								if(lTransactionDetailsObject.has("tanNumber") && lTransactionDetailsObject.getString("tanNumber")!=null)
 									lTanNumber=lTransactionDetailsObject.getString("tanNumber");
 								}
-								if(item.get("BUYER_DETAILS")!=null) {
+								/*if(item.get("BUYER_DETAILS")!=null) {
 									JSONObject sellerDetailsObject=new JSONObject(item.get("BUYER_DETAILS").toString());
 									lSellerGstin = sellerDetailsObject.getString("gstin");
-								}
+								}*/
 								
 							} catch (JSONException e1) {
 								LOGGER.fatal("Error while TRANSACTION_DETAILS adding to jsonarray", e1);
