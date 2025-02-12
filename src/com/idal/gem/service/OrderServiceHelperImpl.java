@@ -752,9 +752,17 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				}
 			}
 			//end change for GEMPRODSUP-22960 cancel
-			int[] noOfRowUpdated = lmDataAccessObject.batchExecution(lUpdateOrderQuery, lQueryParamList);
-			if (LOGGER.isDebugEnabled())
-				LOGGER.debug("Rollback the orders from WFSP/WFEC to WFSC/OA : noOfRowUpdated : " + noOfRowUpdated[0]);
+			//start GEMFMT-2862 changes
+			
+			if(!lQueryParamList.isEmpty() || lQueryParamList != null ) {
+				int[] noOfRowUpdated = lmDataAccessObject.batchExecution(lUpdateOrderQuery, lQueryParamList);
+				LOGGER.info("Rollback the orders from WFSP/WFEC to WFSC/OA : noOfRowUpdated : " + noOfRowUpdated[0]);
+			}
+			else {
+				LOGGER.info("lQueryParamList for update is Empty");
+			}	
+			
+		//end GEMFMT-2862 changes
 			if (lOrderList.size() > 0)
 				this.insertOrderAcceptancePush(lOrderList);
 		}
@@ -1570,18 +1578,19 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		String lDate = lRequest.optString(LiteralConstants.ORDER_CREATION_DATE);
 		Boolean lIsDateValid = false;
 		StringBuilder lStartTime = new StringBuilder();
-		StringBuilder lEndTime = new StringBuilder();
+//		StringBuilder lEndTime = new StringBuilder();
 		try {
 			lIsDateValid = DateUtility.isValidDate(lDate, WorkflowConstants.DATE_FORMAT_1);
 			if(lIsDateValid) {
 				lStartTime.append(lDate);
-				lStartTime.append(" 00:00:00");
-				lEndTime.append(lDate);
-				lEndTime.append(" 23:59:59");
+				lStartTime.append(" 23:59:59");
+				/* Commented for GEMFMT-2840
+				 * lEndTime.append(lDate); lEndTime.append(" 23:59:59");
+				 */
 				String lOrdersPendingPayemntQuery = QueryHelper.getQueryByName("select_orders_pending_payment");
 				List<String> lInputParamas = new ArrayList<>();
 				lInputParamas.add(lStartTime.toString());
-				lInputParamas.add(lEndTime.toString());
+//				lInputParamas.add(lEndTime.toString());
 				
 				lInputParamas.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
@@ -1709,18 +1718,35 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	public JSONObject generateEInvoice(String pRequest) throws JSONException, SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in generateEInvoice :: generateEInvoice :: %s", pRequest);
 		JSONObject lResponse = new JSONObject();
-		boolean eInvoiceCount = this.checkEInvoicePresent(pRequest);
-		if(eInvoiceCount) {
+		//GEMPRODSUP-38667-Finance-issue start
+		boolean isEInvoicePDFGenerated = false;
+		JSONObject lRequest = new JSONObject(pRequest);
+		String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
+		LMDataAccessObject lmDataAccessObject1 = new LMDataAccessObject();
+		String lQuery1 = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+		List<String> lQueryParam1 = new ArrayList<>();
+		lQueryParam1.add(lContractNumber);
+		List<HashMap<String, Object>> isEInvoiceAlreadyExist = lmDataAccessObject1.fetchValues(lQuery1, lQueryParam1);
+		boolean isEInvoiceGeneratedFlagExist = this.checkEInvoicePresent(pRequest);
+		//GEMPRODSUP-38667-Finance-issue End
+		if(isEInvoiceGeneratedFlagExist || StringUtils.isNotEmpty(isEInvoiceAlreadyExist)) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Einvoice Already Exist");
 			LoggerUtility.printDebugLog(LOGGER, "leaving generateEInvoice :: lResponse :: %s", lResponse);
 			return lResponse;
 		}
-		JSONObject lRequest = new JSONObject(pRequest);
-		JSONObject lSellerAddress = new JSONObject(lRequest.getString("completeAddress"));
+		//JSONObject lRequest = new JSONObject(pRequest);
+		//GEMFMT-2863 address unicode replacement issue starts
+		LoggerUtility.printDebugLog(LOGGER, "Before unicode replacement :: completeAddress :: %s", lRequest.getString("completeAddress"));
+		String regex = "\\\\u[0-9A-Fa-f]{4}";
+		String completeAddress = lRequest.getString("completeAddress").replaceAll(regex, "");
+		LoggerUtility.printDebugLog(LOGGER, "After unicode replacement :: completeAddress :: %s", completeAddress);
+		JSONObject lSellerAddress = new JSONObject(completeAddress);
+		//GEMFMT-2863 address unicode replacement issue ends
+		
 		String lState = lSellerAddress.optString(WorkflowConstants.STATE, "");
 		String lTanNumber = lRequest.getString(LiteralConstants.TAN_NUM);
-		String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
+		//String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
 		boolean lIsTdsApplicable = StringUtils.isNotBlank(lTanNumber);
 		Date lCreationDate = new Date();
 		Date dateRequest = new Date();
@@ -1991,15 +2017,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				
 				//GEMPRODSUP-16978 STart
 				if(!(lBackendDataResult != null && !lBackendDataResult.isEmpty())) {
-					Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
-							responseCode, responseMessage);
-					
-					if (null != responseMap) {
-						responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
-								? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
-								: responseJson;
+					//GEMPRODSUP-38667-Finance-issue start.
+					synchronized (this) {
+						Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
+								responseCode, responseMessage);
+						if (null != responseMap) {
+							responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
+									? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
+									: responseJson;
+						}
 					}
 					LoggerUtility.printDebugLog(LOGGER, "Entering in MH Response Because no backend invoice is there ");
+					//GEMPRODSUP-38667-Finance-issue end.
 				}
 				//GEMPRODSUP-16978 End
 				
@@ -2022,26 +2051,32 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lStatus = LiteralConstants.SUCCESS;
 				}
 			}
-			boolean lResult = this.generateEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lSellerAddress, lOrder, lCreationDate, lGemReceiptNumber, lTanNumber, responseJson, lPaymentId);
-			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-			//Start bug Counter changes
-			String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
-			List<String> lQueryParam = new ArrayList<>();
-			lQueryParam.add(lOrder.getNumber());
-			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
-			//End bug Counter changes
-			if (lResult && !StringUtils.isNotEmpty(lDataList)) {
-				this.insertNewTransactionEinvoiceData(lPaymentId, lContractNumber, lmDataAccessObject, lCreationDate,
-						lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
-						lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus, lEinvoiceStatus,
-						lSignedQRCode, lFinancialYear, lGemReceiptNumber);
-					this.updateOrderAdditionalDetails(lOrder, "isEinvoiceGenerated", true);
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "E-invoice generated successfully");
-			} else {
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error ocured while creating Einvoice");
+			//GEMPRODSUP-38667-Finance-issue start
+			synchronized (this) {
+				if(!isEInvoiceGeneratedFlagExist && !StringUtils.isNotEmpty(isEInvoiceAlreadyExist))
+					isEInvoicePDFGenerated = this.generateEInvoicePDF(lTransactionChargeDetails, lSellerDetails, lSellerAddress, lOrder, lCreationDate, lGemReceiptNumber, lTanNumber, responseJson, lPaymentId);
+				
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				//Start bug Counter changes
+				String lQuery = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+				List<String> lQueryParam = new ArrayList<>();
+				lQueryParam.add(lOrder.getNumber());
+				List<HashMap<String, Object>> isEInvoiceAlreadyPresent = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+				//End bug Counter changes
+				if (isEInvoicePDFGenerated && !StringUtils.isNotEmpty(isEInvoiceAlreadyPresent)) {
+					this.insertNewTransactionEinvoiceData(lPaymentId, lContractNumber, lmDataAccessObject, lCreationDate,
+							lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
+							lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus, lEinvoiceStatus,
+							lSignedQRCode, lFinancialYear, lGemReceiptNumber);
+						this.updateOrderAdditionalDetails(lOrder, "isEinvoiceGenerated", true);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "E-invoice generated successfully");
+				} else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Error ocured while creating Einvoice");
+				}
 			}
+			//GEMPRODSUP-38667-Finance-issue end.
  
 		} catch (Exception ex) {
 			lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);

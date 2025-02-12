@@ -846,6 +846,18 @@ public class LiteralConstants {
     
     //GEMMISC-611
      public static final String TC_AMC_TRANSACTION_TYPE = "TC-AMC";
+     
+   //GEMMISC-834 
+     public static final String SELLER_ACCOUNT_CREATION_DATE = "userCreatedDate";
+     public static final String OLD_FINANCIAL_YEAR_SLAB = "2020-2021";
+     public static final String NEW_FINANCIAL_YEAR_SLAB = "2024-2025";
+     
+   //start Sahay changes GEMMISC-868
+     public static final String Payment_authority_details = "payment_authority_details";
+     //end Sahay changes GEMMISC-868
+     
+     //GEMMISC-1750
+     public static final String IS_DIVYANG_SELLER = "is_divyang_seller";
     
 	private LiteralConstants() {
 
