@@ -2688,7 +2688,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						String lContractAmount = (String) item.get("totalValue");
 						Date lDateRequestDate = (Date) item.get("createOn");
 						String lRequestDate = StringUtils.getDateAsString(lDateRequestDate);
-						String lSellerGstin = null;
+						/* String lSellerGstin = null; */
 						String lTransactionCharges = null;
 						String lParcentageCharges = null;
 						String lCgst = null;
