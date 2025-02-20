@@ -757,7 +757,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			
 			//start GEMFMT-2862 changes
 			
-			if(!lQueryParamList.isEmpty() || lQueryParamList != null ) {
+			if(!lQueryParamList.isEmpty() && lQueryParamList != null ) {
 				int[] noOfRowUpdated = lmDataAccessObject.batchExecution(lUpdateOrderQuery, lQueryParamList);
 				LOGGER.debug("Rollback the orders from WFSP/WFEC to WFSC/OA : noOfRowUpdated : " + noOfRowUpdated[0]);
 			}

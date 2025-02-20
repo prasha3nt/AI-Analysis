@@ -1705,7 +1705,7 @@ public class OrderServiceImpl implements IOrderService {
 			if(LOGGER.isDebugEnabled())
 				LOGGER.debug("Accepting Order" + lDBOrder);
 			
-			// End changes for GEMFMT-2861
+			// End changes for GEMFMT-2861 tds logic removed
 
 			if (StringUtils.isNotBlank(lDBOrder.getWfStatus())
 					&& lDBOrder.getWfStatus().equals(WorkflowConstants.GEM_ORDER_STAGE_WAITING_FOR_EPBG_CONFIRMATION)) {
