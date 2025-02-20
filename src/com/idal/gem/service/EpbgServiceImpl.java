@@ -1517,16 +1517,67 @@ public class EpbgServiceImpl implements IEpbgService {
 												transactionManager.commit();
 												lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 												lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data Added Successfully");
-												//8749
-												lResponse.put("issung_refnumber", responseBody.get("issung_refnumber"));
+												
+	                                            // GEMPRODSUP-8749 starts
+	                                            JSONObject jsonObj;
+												StringBuilder ordertenderdetails = new StringBuilder(
+														"select tender_details from `order`  where contract_number='"+ contractNumber + "'");
+												List<String> orderdetails = new ArrayList<String>();
+												ResultSet lResultSet = null;
+												Connection lConnection = null;
+												try {
+													lConnection = ServiceUtil.getInstance().getConnection();
+													PreparedStatement stmt = lConnection
+															.prepareStatement(ordertenderdetails.toString());
+													lResultSet = stmt.executeQuery();
+													while (lResultSet.next()) {
+														orderdetails.add(
+																"'" + lResultSet.getString("tender_details") + "'");
 
-	                                            lResponse.put("issung_refstatus",responseBody.get("issung_refstatus"));
+													}
+												} catch (Exception e) {
+													throw new SystemException("100", e);
+												}
+												if (orderdetails.size() != 0) {
+													String temp = orderdetails.get(0);
+													String temp1=temp.substring(1, temp.length()-1);
+													 jsonObj = new JSONObject(temp1);
+													jsonObj.put("issung_refnumber", responseBody.get("issung_refnumber"));
+													jsonObj.put("issung_refstatus", responseBody.get("issung_refstatus"));
+													
+													orderdetails.remove(0);
+													orderdetails.add(jsonObj.toString());
+
+													
+													  } 
+												try { 
+														  LMDataAccessObject dataAccessObject1 = new LMDataAccessObject(); 
+													  lConnection = ServiceUtil.getInstance().getConnection(); 
+													  ServiceUtil lServiceUtil = ServiceUtil.getInstance(); 
+													  lConnection = lServiceUtil.getConnection();
+													  dataAccessObject1.setConnection(lConnection); 
+													  String UpdateTenderDetails= "UPDATE `order` set tender_details = ? WHERE contract_number ='"+  contractNumber+"'" ; 
+													  int isUpdateOrder =dataAccessObject1.executeUpdate(UpdateTenderDetails, orderdetails); 
+													  if (isUpdateOrder == 0) 
+													  { 
+														  throw new SystemException("909", ""); 
+													}
+												 }
+													  catch (SQLException e) {
+													  LOGGER.fatal("SQLException in updateOrder :: ", e); 
+													  throw new
+													  SystemException(MessageConstants.SYS_SQL_EXCEPTION, e);
+													  }
+													 // GEMPRODSUP-8749 ends
 											}
-										} else {
+										
+											}
+										 else {
 											lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 											lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Fail to add data");
-										}
-									} else {
+										 }
+									}
+									 else {
 										lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 										lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Fail to add data");
 									}
@@ -1599,7 +1650,7 @@ public class EpbgServiceImpl implements IEpbgService {
 					issuerBankData.put("issuer_bank_manager_email", resultRow.get("issuer_bank_manager_email").toString());
 					issuerBankData.put("epbg_document_path", resultRow.get("epbg_document_path").toString());
 					issuerBankData.put("sfmc_document_path", resultRow.get("sfmc_documnet_path").toString());
-	
+					
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Get data successfully ");
 					lResponse.put("data", issuerBankData);

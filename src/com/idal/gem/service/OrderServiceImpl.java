@@ -2198,7 +2198,7 @@ public class OrderServiceImpl implements IOrderService {
 					lOrderItem.setWebSellingPrice(new Amount());
 					lOrderItem.getWebSellingPrice().setValue(lResultSet.getBigDecimal("webSellingPriceValue"));
 					lOrderItem.getWebSellingPrice().setCurrency(lResultSet.getString("webSellingPriceCurrency"));
-					lOrderItem.setQuantity(lResultSet.getInt("quantity"));
+					lOrderItem.setQuantity(lResultSet.getLong("quantity"));
 
 					long lOrderQuantity = lOrder.getTotalQuantity();
 					lOrderQuantity = lOrderQuantity + lOrderItem.getQuantity();
@@ -3388,7 +3388,7 @@ public class OrderServiceImpl implements IOrderService {
 						lOrderItem.setWebSellingPrice(new Amount());
 						lOrderItem.getWebSellingPrice().setValue(lResultSet.getBigDecimal("webSellingPriceValue"));
 						lOrderItem.getWebSellingPrice().setCurrency(lResultSet.getString("webSellingPriceCurrency"));
-						lOrderItem.setQuantity(lResultSet.getInt("quantity"));
+						lOrderItem.setQuantity(lResultSet.getLong("quantity"));
 						long lOrderQuantity = lOrder.getTotalQuantity();
 						lOrderQuantity = lOrderQuantity + lOrderItem.getQuantity();
 						lOrder.setTotalQuantity(lOrderQuantity);
