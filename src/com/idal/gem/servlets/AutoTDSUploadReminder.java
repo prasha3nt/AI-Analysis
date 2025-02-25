@@ -76,7 +76,7 @@ public class AutoTDSUploadReminder extends HttpServlet {
 			if (lDataList != null && !lDataList.isEmpty()) {
 				LOGGER.debug("list for organization  :: lDataList :: " + lDataList);
 				for (int i = 0; i < lDataList.size(); i++) {
-					String nQuery = QueryHelper.getQueryByName("tds_document_not_upload_contractnum");
+					String nQuery = QueryHelper.getQueryByName("tds_document_contractnum");
 					List<String> nQueryParam = new ArrayList<>();
 					nQueryParam.add(lDataList.get(i).get("organization_id").toString());
 					nQueryParam.add("1");
