@@ -1641,4 +1641,33 @@ public class MailNotificationUtility {
 			}
 		}
 		/* END changes for GEMPRODSUP-RP */
+		
+		// Start changes for GEMFMT-2861
+		public static void reminderMailForTDSUpload(List<HashMap<String, Object>> lDataList, String pOrderId) {
+			try {
+				LoggerUtility.printDebugLog(LOGGER,
+						"Entering in module for sending notification to reminderMailForTDSUpload %s", lDataList);
+				JSONArray contractarray = new JSONArray();
+				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+
+				if (lDataList != null && !lDataList.isEmpty()) {
+					for (int i = 0; i < lDataList.size(); i++) {
+						JSONObject contractData = new JSONObject();
+						contractData.put(LiteralConstants.ORDER_ID,
+								lDataList.get(i).get("reference_number").toString());
+						contractarray.put(contractData);
+					}
+				}
+				JSONObject payLoadData = new JSONObject();
+				payLoadData.put(WorkflowConstants.PRODUCTS, contractarray);
+
+				Order lOrder = orderServiceImpl.getOrder(pOrderId);
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER),
+						MailEventConstants.REMINDER_TDS_Upload_Pending_EVENT_ID, "ReminderTDSUploadPending", pOrderId);
+			} catch (Exception e) {
+				LOGGER.fatal("Exception in reminderMailForAMCTCPayment: ", e);
+			}
+		}
+
+				// End changes for GEMFMT-2861
 }

@@ -1691,15 +1691,20 @@ public class OrderServiceImpl implements IOrderService {
 			if(LOGGER.isDebugEnabled())
 				LOGGER.debug("Accepting Order" + lDBOrder);
 			
-			if (lDBOrder.getSeller().getOrderTransactionEbgEnabled() != null && !lDBOrder.getSeller().getOrderTransactionEbgEnabled().isEmpty()
-					&& !lDBOrder.getSeller().getOrderTransactionEbgEnabled().equalsIgnoreCase("Yes") && lDBOrder.getPanNumber() != null) {
-				IRevenueService iRevenueService = new RevenueServiceImpl();
-				if(iRevenueService.isTdsUploadPending(lDBOrder.getSeller().getOrganizationId())) {
-					String lErrMsg = "Kindly upload TDS Certificate for last to last quarter to accept orders"; 
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lErrMsg);
-					throw new Exception("Tds document upload pending");
-				}
-			}
+			/*
+			 * if (lDBOrder.getSeller().getOrderTransactionEbgEnabled() != null &&
+			 * !lDBOrder.getSeller().getOrderTransactionEbgEnabled().isEmpty() &&
+			 * !lDBOrder.getSeller().getOrderTransactionEbgEnabled().equalsIgnoreCase("Yes")
+			 * && lDBOrder.getPanNumber() != null) { IRevenueService iRevenueService = new
+			 * RevenueServiceImpl();
+			 * if(iRevenueService.isTdsUploadPending(lDBOrder.getSeller().getOrganizationId(
+			 * ))) { String lErrMsg =
+			 * "Kindly upload TDS Certificate for last to last quarter to accept orders";
+			 * lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, lErrMsg); throw new
+			 * Exception("Tds document upload pending"); } }
+			 */
+			
+			// End changes for GEMFMT-2861 tds logic removed
 
 			if (StringUtils.isNotBlank(lDBOrder.getWfStatus())
 					&& lDBOrder.getWfStatus().equals(WorkflowConstants.GEM_ORDER_STAGE_WAITING_FOR_EPBG_CONFIRMATION)) {
