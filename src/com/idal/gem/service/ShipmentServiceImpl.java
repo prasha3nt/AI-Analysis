@@ -701,13 +701,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 				SystemException lSystemException = new SystemException("239", new Throwable());
 				systemException.addException(lSystemException);
 			} 
-			//GEMFMT-2854 starts 
-<<<<<<< Updated upstream
-			  else if(pShipment.getSellerInvoiceNo() != null) {
-				if (!pShipment.getSellerInvoiceNo().matches("\\A\\p{ASCII}*\\z")) {
-=======
+			//GEMFMT-2854 starts
 			else if(pShipment.getSellerInvoiceNo() != null && !pShipment.getSellerInvoiceNo().matches("\\A\\p{ASCII}*\\z")) {
->>>>>>> Stashed changes
 					SystemException lSystemException = new SystemException("1250", new Throwable());
 					systemException.addException(lSystemException);
 			}
