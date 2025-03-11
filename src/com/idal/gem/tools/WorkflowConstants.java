@@ -202,6 +202,7 @@ public class WorkflowConstants {
 	public static final String STAGE_WISE = "Stage-wise Inspection";
 	
 	public static final String GEM_SELLER_INVOICE_REGEX = "^[a-zA-Z0-9/-]+$";
+	public static final String GEM_SELLER_INVOICE_ASCII = "\\A\\p{ASCII}*\\z";
 
 	public static final String REPLACEMENT = "REPLACEMENT";
 	public static final String RECTIFICATION = "RECTIFICATION";

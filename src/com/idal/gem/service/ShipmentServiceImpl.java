@@ -702,15 +702,16 @@ public class ShipmentServiceImpl implements IShipmentService {
 				systemException.addException(lSystemException);
 			} 
 			//GEMFMT-2854 starts
-			else if(pShipment.getSellerInvoiceNo() != null && !pShipment.getSellerInvoiceNo().matches("\\A\\p{ASCII}*\\z")) {
+			else if(pShipment.getSellerInvoiceNo() != null && !StringUtils.doValidateByRegex(pShipment.getSellerInvoiceNo(),
+					WorkflowConstants.GEM_SELLER_INVOICE_ASCII)) {
 					SystemException lSystemException = new SystemException("1250", new Throwable());
 					systemException.addException(lSystemException);
 			}
 			//GEMFMT-2854 starts
-			else if (pShipment.getSellerInvoiceNo().length() > 16) {
+			else if (pShipment.getSellerInvoiceNo() != null && pShipment.getSellerInvoiceNo().length() > 16) {
 				SystemException lSystemException = new SystemException("1217", new Throwable());
 				systemException.addException(lSystemException);
-			} else if (!StringUtils.doValidateByRegex(pShipment.getSellerInvoiceNo(),
+			} else if (pShipment.getSellerInvoiceNo() != null && !StringUtils.doValidateByRegex(pShipment.getSellerInvoiceNo(),
 					WorkflowConstants.GEM_SELLER_INVOICE_REGEX)) {
 				SystemException lSystemException = new SystemException("1217", new Throwable());
 				systemException.addException(lSystemException);
