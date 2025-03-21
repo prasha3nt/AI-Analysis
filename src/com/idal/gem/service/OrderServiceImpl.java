@@ -706,7 +706,7 @@ public class OrderServiceImpl implements IOrderService {
 				lAdditionalDetailsJson.put("sku_id", item.getSkuId() != null ? item.getSkuId() : "-1");
 				lAdditionalDetailsJson.put("uom", item.getUom() != null ? item.getUom() : "");
 				lAdditionalDetailsJson.put("is_ict_variant", item.isIctVariant());
-				lAdditionalDetailsJson.put("is_project_lumpsum_based", item.isProjectLumpsumBased() != null ? item.isProjectLumpsumBased() : "");
+				lAdditionalDetailsJson.put("project_lumpsum_based", item.isProjectLumpsumBased());
 
 
 				if (item.getTenderGstData() != null && item.getTenderGstData().getPercent().getCessRate() != null
