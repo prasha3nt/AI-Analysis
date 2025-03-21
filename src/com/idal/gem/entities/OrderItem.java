@@ -109,6 +109,8 @@ public class OrderItem extends Entity {
 	private List<PaymentPlan> paymentPlans = new ArrayList<>();
 	@SerializedName("is_ict_variant")
 	private boolean isIctVariant;
+	@SerializedName("project_lumpsum_based")
+	private boolean isProjectLumpsumBased;
 	@SerializedName("total_base_cost")
 	private BigDecimal totalBaseCost;
 	@SerializedName("addon_price")
@@ -697,6 +699,14 @@ public class OrderItem extends Entity {
 	public void setIctVariant(boolean isIctVariant) {
 		this.isIctVariant = isIctVariant;
 	}
+	
+	public boolean isProjectLumpsumBased() {
+		return isProjectLumpsumBased;
+	}
+
+	public void setProjectLumpsumBased(boolean isProjectLumpsumBased) {
+		this.isProjectLumpsumBased = isProjectLumpsumBased;
+	}
 
 	public BigDecimal getTotalBaseCost() {
 		return totalBaseCost;
@@ -808,7 +818,7 @@ public class OrderItem extends Entity {
 				+ isDecimalQuantityEnabled + ", deliverySlots=" + deliverySlots + ", skuId=" + skuId + ", uom=" + uom
 				+ ", outputData=" + outputData + ", invoiceType=" + invoiceType + ", invoicingQuantityParams="
 				+ invoicingQuantityParams + ", paymentPlans=" + paymentPlans + ", isIctVariant=" + isIctVariant
-				+ ", totalBaseCost=" + totalBaseCost + ", addonPrice=" + addonPrice + ", totalBaseCostMax="
+				+ ", isProjectLumpsumBased=" + isProjectLumpsumBased + ", totalBaseCost=" + totalBaseCost + ", addonPrice=" + addonPrice + ", totalBaseCostMax="
 				+ totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" + isPvcEnable + ", displayAddon="
 				+ displayAddon + ", tenderGstData=" + tenderGstData + ", bidAddonDisplay=" + bidAddonDisplay + ", isSpotHiringItem=" + isSpotHiringItem + ", excessSettlementDetails=" + excessSettlementDetails + "]";
 	}

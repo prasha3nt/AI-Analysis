@@ -706,6 +706,8 @@ public class OrderServiceImpl implements IOrderService {
 				lAdditionalDetailsJson.put("sku_id", item.getSkuId() != null ? item.getSkuId() : "-1");
 				lAdditionalDetailsJson.put("uom", item.getUom() != null ? item.getUom() : "");
 				lAdditionalDetailsJson.put("is_ict_variant", item.isIctVariant());
+				lAdditionalDetailsJson.put("is_project_lumpsum_based", item.isProjectLumpsumBased() != null ? item.isProjectLumpsumBased() : "");
+
 
 				if (item.getTenderGstData() != null && item.getTenderGstData().getPercent().getCessRate() != null
 						&& item.getTenderGstData().getPercent().getTaxRate() != null
@@ -2397,6 +2399,9 @@ public class OrderServiceImpl implements IOrderService {
 						lOrderItem.setUom(lAdditionalDetailsJson.optString("uom", ""));
 						lOrderItem.setIctVariant(lAdditionalDetailsJson.has("is_ict_variant")
 								? lAdditionalDetailsJson.optBoolean("is_ict_variant", false)
+								: false);
+						lOrderItem.setProjectLumpsumBased(lAdditionalDetailsJson.has("project_lumpsum_based")
+								? lAdditionalDetailsJson.optBoolean("project_lumpsum_based", false)
 								: false);
 						if (lAdditionalDetailsJson.has("payment_plan")) {
 							JSONArray lPaymentPlans = lAdditionalDetailsJson.getJSONArray("payment_plan");
