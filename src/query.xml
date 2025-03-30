@@ -1200,7 +1200,7 @@
 	
 	<query name="select_orders_Pending_Invoice_Data">
 	<![CDATA[
-	Select A.contract_number,A.arx_seller_id,A.totalValue as order_value,B.billing_cycle, B.totalvalue as invoice_value from `order` A INNER JOIN shipment B ON A.contract_number=C.contract_number  where a.arx_seller_id = ?;
+	Select A.contract_number,A.arx_seller_id,A.totalValue as order_value, C.billing_cycle, B.totalvalue as invoice_value from `order` A INNER JOIN shipment B ON A.contract_number=B.contract_number INNER JOIN orderitem C ON A.contract_number=C.contract_number where A.arx_seller_id = ?;
 	]]>
 	</query>
 	

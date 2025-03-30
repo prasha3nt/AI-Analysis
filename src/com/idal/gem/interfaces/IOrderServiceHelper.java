@@ -85,7 +85,19 @@ public interface IOrderServiceHelper {
 	/**
 	 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - End
 	 */
-
+	
+	/**
+	 * GEMFMT-2837 - Dashboard for Pending invoices for Service Orders - Start
+	 * 
+	 * @throws SystemException
+	 */
+	public JSONObject getPendingInvoiceData(String arxUserId) throws   SystemException, JSONException;
+	
+	/**
+	 * GEMFMT-2837 - Dashboard for Pending invoices for Service Orders - Start
+	 * 
+	 * @throws SystemException
+	 */
 	// start GEMFMT-2838 CPSE
 		public void rollBackOrdersCPSE(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded, String pFinancialYear, String PContractNumber,String PanNumber) throws Exception;
 		// End GEMFMT-2838 CPSE
