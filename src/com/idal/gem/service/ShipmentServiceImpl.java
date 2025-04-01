@@ -4219,9 +4219,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 				if (StringUtils.isNotBlank(lDataList.get(i).get("additional_details").toString())) {
 					String lServiceAdditioanlParams = lDataList.get(i).get("additional_details").toString();
 					JSONObject lServiceAdditionalDetailsJson = new JSONObject(lServiceAdditioanlParams);
-					if (lServiceAdditionalDetailsJson.has("excess_settlement_details")) {
+					if (lServiceAdditionalDetailsJson.has("excess_settlement")) {
 						JSONObject lTotalExcessSettlementJsonObject = lServiceAdditionalDetailsJson
-								.getJSONObject("excess_settlement_details");
+								.getJSONObject("excess_settlement");
 						
 						if (lTotalExcessSettlementJsonObject != null) {
 							String lShipmentAcceptedDataQuery = QueryHelper.getQueryByName(
