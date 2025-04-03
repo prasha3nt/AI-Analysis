@@ -632,6 +632,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				//GEMFMT-2836 STARTS
 				
 				JSONObject lJsonExcessSettlement = new JSONObject();
+				
 				if(null!=lShipmentItem.getExcessSettlement())
 				{
 					lJsonExcessSettlement.put("value", lShipmentItem.getExcessSettlement().getValue());
@@ -646,6 +647,15 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				if(null!=lShipmentItem.getExcessDocPath())
 				{
 					lJsonExcessSettlement.put("excess_doc_path", lShipmentItem.getExcessDocPath());
+				}
+				
+				if(null!=lShipmentItem.getExcessSettlement())
+				{
+					lJsonExcessSettlement.put("is_excess_settlement_applicable", true);
+				}
+				else
+				{
+					lJsonExcessSettlement.put("is_excess_settlement_applicable", false);
 				}
 				
 				lJsonItem.put("excess_settlement", lJsonExcessSettlement);
