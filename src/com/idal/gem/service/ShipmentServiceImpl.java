@@ -2884,7 +2884,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lShipment.add(pShipment.getReceivedDateTime());
 			
 			//GEMMISC-2699
-			if(pShipment.getTotal().getValue()==BigDecimal.ZERO))
+			if(pShipment.getTotal().getValue()==BigDecimal.ZERO)
 			{
 				throw new SystemException("1254", "");
 			}
