@@ -962,7 +962,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lShipment.add(pShipment.getDispatchMode());
 			lShipment.add(pShipment.getTracking_code());
 			lShipment.add(pShipment.getReceivedDateTime());
-			lShipment.add(pShipment.getTotal().getValue());//
+			lShipment.add(pShipment.getTotal().getValue());//	
 			lShipment.add(pShipment.getTotal().getCurrency());//
 			lShipment.add(pShipment.getInvoiceFileName());
 			lShipment.add(pShipment.getShipped_at());
@@ -2882,7 +2882,14 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lShipment.add(pShipment.getDispatchMode());
 			lShipment.add(pShipment.getTracking_code());
 			lShipment.add(pShipment.getReceivedDateTime());
+			
+			//GEMMISC-2699
+			if(pShipment.getTotal().getValue()==BigDecimal.ZERO))
+			{
+				throw new SystemException("1254", "");
+			}
 			lShipment.add(pShipment.getTotal().getValue());//
+			
 			lShipment.add(pShipment.getTotal().getCurrency());//
 			lShipment.add(pShipment.getInvoiceFileName());
 			lShipment.add(pShipment.getShipped_at());
