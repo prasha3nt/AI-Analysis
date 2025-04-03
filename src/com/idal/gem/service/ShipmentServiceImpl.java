@@ -2886,7 +2886,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 			//GEMMISC-2699
 			if(pShipment.getTotal().getValue()==BigDecimal.ZERO)
 			{
-				throw new SystemException("1254", "");
+				SystemException lSystemException = new SystemException("1254", new Throwable());
+				systemException.addException(lSystemException);
 			}
 			lShipment.add(pShipment.getTotal().getValue());//
 			
