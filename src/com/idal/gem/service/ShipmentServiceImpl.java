@@ -2815,6 +2815,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 						"Invalid / Missing bank account field");
 				systemException.addException(systemExceptionStatus);
 			}
+			//GEMMISC-2699
+			if(pShipment.getTotal().getValue()==BigDecimal.ZERO)
+			{
+				SystemException lSystemException = new SystemException("1254", new Throwable());
+				systemException.addException(lSystemException);
+			}
 			
 			for (ShipmentItem lItem : lItems) {
 				if (lItem.getInvoiceType().getVariableName().equalsIgnoreCase("quantity_bound")) {
@@ -2882,15 +2888,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lShipment.add(pShipment.getDispatchMode());
 			lShipment.add(pShipment.getTracking_code());
 			lShipment.add(pShipment.getReceivedDateTime());
-			
-			//GEMMISC-2699
-			if(pShipment.getTotal().getValue()==BigDecimal.ZERO)
-			{
-				SystemException lSystemException = new SystemException("1254", new Throwable());
-				systemException.addException(lSystemException);
-			}
-			lShipment.add(pShipment.getTotal().getValue());//
-			
+			lShipment.add(pShipment.getTotal().getValue());//			
 			lShipment.add(pShipment.getTotal().getCurrency());//
 			lShipment.add(pShipment.getInvoiceFileName());
 			lShipment.add(pShipment.getShipped_at());
