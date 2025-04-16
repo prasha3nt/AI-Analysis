@@ -7089,15 +7089,16 @@ public class OrderServiceImpl implements IOrderService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order not found invalid order number");
 			} else {
-				if (lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_CANCELLED)) {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "order already in cancelled State");
-					return lResponse;
-				}
 				
 				//start changes GEMMISC-2807
+				if (lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_CANCELLED)) {
+					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.Status_CANCELLATION_ALREADY_ACTIONED);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order already in cancelled State");
+					return lResponse;
+				}
+			
 				if (lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER)) {
-					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.Status_Cancel_Requestaccept_Pending);
+					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.Status_ALREADY_PENDING);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 							LiteralConstants.Cancel_Requestaccept_Pending_MSG);
 					return lResponse;

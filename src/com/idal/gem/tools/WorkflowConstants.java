@@ -689,8 +689,8 @@ public class WorkflowConstants {
 	public static final String GEM_TWO_THOUSAND = "2000";
 	
 	//GEMMISC-2807
-	public static final String Status_Cancel_Requestaccept_Pending = "Cancel_Requestaccept_Pending";
-	
+	public static final String Status_ALREADY_PENDING = "ALREADY_PENDING";
+	public static final String Status_CANCELLATION_ALREADY_ACTIONED ="CANCELLATION_ALREADY_ACTIONED";
 	
 	private WorkflowConstants() {
 
