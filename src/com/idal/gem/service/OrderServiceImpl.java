@@ -7094,6 +7094,16 @@ public class OrderServiceImpl implements IOrderService {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "order already in cancelled State");
 					return lResponse;
 				}
+				
+				//start changes GEMMISC-2807
+				if (lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER)) {
+					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.Status_Cancel_Requestaccept_Pending);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+							LiteralConstants.Cancel_Requestaccept_Pending_MSG);
+					return lResponse;
+				}
+				//end changes GEMMISC-2807
+				
 				if (lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) {
 					if(lDbOrder.isUberInvoice()){
 						try {
