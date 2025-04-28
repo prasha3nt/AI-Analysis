@@ -8077,19 +8077,23 @@ public class OrderServiceImpl implements IOrderService {
 								"Buyer is not allowed to cancel the order in this stage.");
 						lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
 					}
-				} else {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-							"Buyer is not allowed to cancel the order in this stage.");
-					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
-				}
-				if (lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER)) {
+				} 
+				//start changes GEMMISC-2807
+				else if (lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER)) {
 					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.Status_ALREADY_PENDING);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 							LiteralConstants.Cancel_Requestaccept_Pending_MSG);
 					return lResponse;
 				}
 				//end changes GEMMISC-2807
+				
+				else {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+							"Buyer is not allowed to cancel the order in this stage.");
+					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
+				}
+				
 			
 			}
 		} catch (JSONException e) {
