@@ -2816,7 +2816,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 				systemException.addException(systemExceptionStatus);
 			}
 			//GEMMISC-2699
-			if(pShipment.getTotal().getValue()==BigDecimal.ZERO)
+			if((pShipment.getTotal().getValue()).intValue()==0)
 			{
 				SystemException lSystemException = new SystemException("1254", new Throwable());
 				systemException.addException(lSystemException);
@@ -4557,6 +4557,59 @@ public class ShipmentServiceImpl implements IShipmentService {
 		lResponse = Response.status(404);
 		return lResponse.build();
 	}
+	
+	
+	@Override
+	public Response getExcessDocument(String pShipmentItemId) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getExcessDocument : " + pShipmentItemId);
+		}
+		ResponseBuilder lResponse;
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		try {
+			String lShipmentItemNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pShipmentItemId),
+					ConfigReader.getProperty("FMT_SECRET_KEY"));
+			String lAdditionalDetailsQuery = QueryHelper.getQueryByName("select_additional_details_by_shipment_item_id");
+			List<String> lAdditionalDetailsQueryParam = new ArrayList<>();
+			lAdditionalDetailsQueryParam.add(lShipmentItemNumber);
+			List<HashMap<String, Object>> lAdditionalDetailsDataList = lmDataAccessObject.fetchValues(lAdditionalDetailsQuery,
+					lAdditionalDetailsQueryParam);
+			if (StringUtils.isNotEmpty(lAdditionalDetailsDataList)) {
+				HashMap<String, Object> lAdditionalDetailsData = lAdditionalDetailsDataList.get(0);
+				if (lAdditionalDetailsData.get("additional_details") != null) {
+					String lExcessDocPath = "";
+					JSONObject lAdditionalDetailsJson = new JSONObject(lAdditionalDetailsData.get("additional_details").toString());
+					if (lAdditionalDetailsJson.has("excess_settlement"))
+					{
+						JSONObject lExcessSettlementJson = new JSONObject(lAdditionalDetailsJson.get("excess_settlement").toString());
+						
+						if(lExcessSettlementJson.has("excess_doc_path"))
+						{
+							lExcessDocPath = lExcessSettlementJson.getString("excess_doc_path");
+						}
+					}
+					
+					if(StringUtils.isNotBlank(lExcessDocPath)) 
+					{
+						File lPdfFile = new File(lExcessDocPath);
+						boolean isFileExists = lPdfFile.exists();
+						if (isFileExists) {
+							lResponse = Response.ok((Object) lPdfFile);
+							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+							return lResponse.build();
+						}
+					}
+				}
+			}
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in getExcessDocument :: ", e);
+			lResponse = Response.serverError();
+			return lResponse.build();
+		}
+		lResponse = Response.status(404);
+		return lResponse.build();
+	}	
+	
 	
 	@Override
 	public JSONObject checkShahayOrderInvoiceStatus(String pOrderDetails) throws JSONException {
