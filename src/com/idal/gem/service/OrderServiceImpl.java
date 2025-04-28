@@ -7089,13 +7089,6 @@ public class OrderServiceImpl implements IOrderService {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order already in cancelled State");
 					return lResponse;
 				}
-			
-				if (lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER)) {
-					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.Status_ALREADY_PENDING);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-							LiteralConstants.Cancel_Requestaccept_Pending_MSG);
-					return lResponse;
-				}
 				//end changes GEMMISC-2807
 				
 				if (lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) {
@@ -7478,20 +7471,11 @@ public class OrderServiceImpl implements IOrderService {
 								totalNoOfRecords = Integer.valueOf(queryResult.get(0).get("cnt").toString());
 							}
 							if (totalNoOfRecords <= 0 || lDbOrder.getIsBidEpbgEnable().equalsIgnoreCase("Yes")) {
-								if(lDbOrder.getPaymentId().equalsIgnoreCase("-1"))
-								{
 							     	lResponse = cancelOrder(lDbOrder);
 							     	
 							     	lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
 									MailNotificationUtility.notifySellerForCancellationOrderDuetoNonpayment(
 											lDbOrder.getContract().getNumber());
-								
-								}
-								else {
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										"Buyer is not allowed to cancel the order in this stage.");
-								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
-								}
 								return lResponse;
 						}
 							lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER);
@@ -8085,7 +8069,9 @@ public class OrderServiceImpl implements IOrderService {
 										exception);
 							}
 						}
-					} else {
+					}
+					
+					else {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 								"Buyer is not allowed to cancel the order in this stage.");
@@ -8097,6 +8083,14 @@ public class OrderServiceImpl implements IOrderService {
 							"Buyer is not allowed to cancel the order in this stage.");
 					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
 				}
+				if (lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER)) {
+					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.Status_ALREADY_PENDING);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+							LiteralConstants.Cancel_Requestaccept_Pending_MSG);
+					return lResponse;
+				}
+				//end changes GEMMISC-2807
+			
 			}
 		} catch (JSONException e) {
 			try {
