@@ -858,6 +858,10 @@ public class LiteralConstants {
      
      //GEMMISC-1750
      public static final String IS_DIVYANG_SELLER = "is_divyang_seller";
+     
+     //GEMMISC-2807
+     public static final String Cancel_Requestaccept_Pending_MSG = "Cancellation request already raised by buyer";
+     
     
 	private LiteralConstants() {
 

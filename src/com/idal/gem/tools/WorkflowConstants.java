@@ -683,6 +683,11 @@ public class WorkflowConstants {
 	public static final	String ORDER_STATUS_WAITING_FOR_PAYMENT_CONFERMATION = "WaitingForPaymentConfirmation";
 	//GEMMISC-834
 	public static final String GEM_TWO_THOUSAND = "2000.00";
+	
+	//GEMMISC-2807
+	public static final String Status_ALREADY_PENDING = "ALREADY_PENDING";
+	public static final String Status_CANCELLATION_ALREADY_ACTIONED ="CANCELLATION_ALREADY_ACTIONED";
+	
 	private WorkflowConstants() {
 
 	}
