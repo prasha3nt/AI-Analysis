@@ -33,6 +33,7 @@ import com.idal.gem.entities.SellerTdsLedgerMaster;
 import com.idal.gem.entities.SellerTdsLedgerMaster.SellerTdsLedgerMasterBuilder;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IRevenueService;
+import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.LoggerUtility;
 import com.idal.gem.tools.MailNotificationUtility;
@@ -556,7 +557,7 @@ public class RevenueServiceImpl implements IRevenueService {
 	
 	@Override
 	public SellerTdsLedgerMaster sellerTdsLedgerMaster(final String pOrgId, final String pReferenceNumber, final BigDecimal pBaseAmount,
-			final String pPanNumber, final boolean pPerformInsertion, final String pPaymentId, final String pFinancialYear, final boolean pIsEpbgTransaction) throws SystemException {
+			final String pPanNumber, final boolean pPerformInsertion, final String pPaymentId, final String pFinancialYear, final boolean pIsEpbgTransaction) throws SystemException, JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in sellerTdsLedgerMaster : pOrgId : %s  : pReferenceNumber : %s  : pBaseAmount : %s : pPanNumber : %s",  pOrgId, pReferenceNumber, pBaseAmount, pPanNumber);
 		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		final BigDecimal lTdsThresholdLimit = new BigDecimal(ConfigReader.getProperty("TDS_THRESHOLD_LIMIT")).setScale(2,
@@ -634,16 +635,25 @@ public class RevenueServiceImpl implements IRevenueService {
 						.isThresholdTransaction("0");
 			}
 
+			//tds issue
 			if (pPerformInsertion) {
-				lSellerTdsLedgerMasterBuilder.paymentId(pPaymentId);
-				if(pIsEpbgTransaction) {
-					lSellerTdsLedgerMasterBuilder.transactionStatus(WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS);
-				}
-				this.createSellerTdsLedgerMaster(lSellerTdsLedgerMasterBuilder.build(), lmDataAccessObject);
-				if (lTdsDetails != null) {
+				IOrderService lOrderService = new OrderServiceImpl();
+				Order lOrder = lOrderService.getOrder(pReferenceNumber);
+				if (!lOrder.isEinvoiceGenerated() && lTdsDetails != null) {
 					this.createSellerTdsDetail(lTdsDetails, lmDataAccessObject);
 				}
+				else {
+					lSellerTdsLedgerMasterBuilder.paymentId(pPaymentId);
+					if(pIsEpbgTransaction) {
+						lSellerTdsLedgerMasterBuilder.transactionStatus(WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS);
+					}
+					this.createSellerTdsLedgerMaster(lSellerTdsLedgerMasterBuilder.build(), lmDataAccessObject);
+					if (lTdsDetails != null) {
+						this.createSellerTdsDetail(lTdsDetails, lmDataAccessObject);
+					}
+				}
 			}
+			//tds issue
 
 		} catch (SystemException e) {
 			LOGGER.fatal(String.format("Exception in sellerTdsLedgerMaster : %s", e));

@@ -6251,9 +6251,20 @@ public class OrderServiceImpl implements IOrderService {
 					}
 				}
 				lTdsTransactionAmount = lTdsTransactionAmount.setScale(2,BigDecimal.ROUND_HALF_EVEN);
-				SellerTdsLedgerMaster lSellerTdsLedgerMaster = lIRevenueService.sellerTdsLedgerMaster(
-						lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionAmount,
-						lOrder.getPanNumber(), false, null, lFinancialYear, false);
+				
+				SellerTdsLedgerMaster lSellerTdsLedgerMaster;
+				
+				if(!lOrder.isEinvoiceGenerated()) {
+					lSellerTdsLedgerMaster = lIRevenueService.sellerTdsLedgerMaster(
+							lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionAmount,
+							lOrder.getPanNumber(), true, null, lFinancialYear, false);
+				}
+				else {
+					 lSellerTdsLedgerMaster = lIRevenueService.sellerTdsLedgerMaster(
+							lOrder.getSeller().getOrganizationId(), pContractNumber, lTdsTransactionAmount,
+							lOrder.getPanNumber(), false, null, lFinancialYear, false);
+				}
+				
 				lPercentage.put("is_tds_applicable", lSellerTdsLedgerMaster.getIsTdsApplicable().equalsIgnoreCase("1"));
 				/* START changes for GEMFMT-2705 */
 				if(!lPercentage.has("TDS_AMOUNT")) {
