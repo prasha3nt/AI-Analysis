@@ -5859,6 +5859,11 @@ public class OrderServiceImpl implements IOrderService {
 				BigDecimal lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString());
 	
 				BigDecimal lTransactionCharge = lAmount.multiply(lPercentageCharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				
+				//GEMMISC-2962 starts
+				if(lTransactionCharge.compareTo(BigDecimal.ONE) < 0)
+					lTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				//GEMMISC-2962 ends
 	
 				BigDecimal lCGST = lTransactionCharge.multiply(lPercentageCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lSGST = lTransactionCharge.multiply(lPercentageSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
