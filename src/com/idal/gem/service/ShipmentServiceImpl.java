@@ -701,6 +701,14 @@ public class ShipmentServiceImpl implements IShipmentService {
 				SystemException lSystemException = new SystemException("239", new Throwable());
 				systemException.addException(lSystemException);
 			}
+			
+			//GEMMISC-2699
+			if((pShipment.getTotal().getValue()).intValue()==0)
+			{
+				SystemException lSystemException = new SystemException("1254", new Throwable());
+				systemException.addException(lSystemException);
+			}
+			
 			//GEMFMT-2854 starts 
 			else if(pShipment.getSellerInvoiceNo() != null && !StringUtils.doValidateByRegex(pShipment.getSellerInvoiceNo(),
 					WorkflowConstants.GEM_SELLER_INVOICE_ASCII)) {
@@ -2814,6 +2822,12 @@ public class ShipmentServiceImpl implements IShipmentService {
 				SystemException systemExceptionStatus = new SystemException("253",
 						"Invalid / Missing bank account field");
 				systemException.addException(systemExceptionStatus);
+			}
+			//GEMMISC-2699
+			if((pShipment.getTotal().getValue()).intValue()==0)
+			{
+				SystemException lSystemException = new SystemException("1254", new Throwable());
+				systemException.addException(lSystemException);
 			}
 			
 			for (ShipmentItem lItem : lItems) {
