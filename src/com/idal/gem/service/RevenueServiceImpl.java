@@ -477,12 +477,12 @@ public class RevenueServiceImpl implements IRevenueService {
 		if(isAmcApplicable) {
 			lPercentageCharge = new BigDecimal(ConfigReader.getProperty("AMC_CHARGES_PERCENTAGE"));
 		}
-		final BigDecimal lTransactionCharge = pBalanceAmount.multiply(lPercentageCharge).setScale(2,
+		 BigDecimal lTransactionCharge = pBalanceAmount.multiply(lPercentageCharge).setScale(2,
 				BigDecimal.ROUND_HALF_EVEN);
 
 		//GEMMISC-2962 starts
 				if(lTransactionCharge.compareTo(BigDecimal.ONE) < 0)
-					lTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					 lTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		//GEMMISC-2962 ends
 		
 		final BigDecimal lPercentageCGST = new BigDecimal(pResultRow.get("CGST").toString());
