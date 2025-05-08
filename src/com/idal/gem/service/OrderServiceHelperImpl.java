@@ -2870,6 +2870,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						String contract_number = (String) pendingInvoiceResult.get(i).get("Contract Number");
 						String billingCycle = (String) pendingInvoiceResult.get(i).get("Billing Cycle");
 						Date contract_end_date = (Date) pendingInvoiceResult.get(i).get("Contract End Date");
+						Date contract_creation_date = (Date) pendingInvoiceResult.get(i).get("Contract Creation Date");
 						Date contract_start_date = (Date) pendingInvoiceResult.get(i).get("Contract Start Date");
 						BigDecimal contract_Amount = new BigDecimal(pendingInvoiceResult.get(i).get("Total Contract Value").toString());
 						invoice_RaisedAmt = new BigDecimal(pendingInvoiceResult.get(i).get("Invoice Raised Amount").toString());
@@ -2882,6 +2883,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						JSONObject data = new JSONObject();
 						try {
 							data.put("Contract Number", contract_number);
+							data.put("Contract Start Date", contract_creation_date);
 							data.put("Contract Start Date", contract_start_date);
 							data.put("Contract End Date", contract_end_date);
 							data.put("Billing Cycle", billingCycle);
