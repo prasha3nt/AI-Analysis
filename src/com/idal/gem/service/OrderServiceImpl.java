@@ -6896,10 +6896,11 @@ public class OrderServiceImpl implements IOrderService {
 				
 				//start changes for GEMFMT-2823
 				
-				if (lPaymentStatus.equalsIgnoreCase("Failure"))  {
-					lPaymentStatusprev = "Failure";
-					lPaymentStatus = "Waiting";
-				}
+				// Commented for Failure
+				/*
+				 * if (lPaymentStatus.equalsIgnoreCase("Failure")) { lPaymentStatusprev =
+				 * "Failure"; lPaymentStatus = "Waiting"; }
+				 */
 				/* Commented for Success 
 				 * else if(lPaymentStatus.equalsIgnoreCase("Success")) { lPaymentStatusprev =
 				 * "Success"; lPaymentStatus= "Waiting"; }
