@@ -4246,7 +4246,7 @@ public class EpbgServiceImpl implements IEpbgService {
 				int updateRow1 = accessObjectepbg.executeUpdate(queryUpdateUANToNullEpbg, lQueryParams);
 				if (updateRow1 == 1) {
 					transactionManager.commit();
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+	//				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data update Successfully");
 				}
 			}
