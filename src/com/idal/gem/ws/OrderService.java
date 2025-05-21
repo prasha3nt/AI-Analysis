@@ -1976,4 +1976,35 @@ public String initiatedPartialCancellation(String pRequest) {
 		 * @param pOrderDetails
 		 * @return
 		 */
+		
+		
+		/* START changes for GEMMISC-2476*/
+		@POST
+		@Path("/statusGstinCheck")
+		public String getGstinstatus(String pOrderDetails) throws JSONException {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in statusGstinCheck: pOrderDetails : " + pOrderDetails);
+			JSONObject lResponse = new JSONObject();
+			if (pOrderDetails != null) {
+				JSONObject lJsonObject = new JSONObject(pOrderDetails);
+				String doctype = lJsonObject.getString("doctype");
+				String docnum = lJsonObject.getString("docnum");
+				String docdate = lJsonObject.getString("docdate");
+				try {
+					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+					lResponse = lOrderServiceHelper.getGstinstatus(doctype, docnum, docdate);
+				} catch (Exception ex) {
+					LOGGER.fatal("Exception in statusGstinCheck :: ", ex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.EINVOICE_ERROR);
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in statusGstinCheck ", e);
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving statusGstinCheck :: lResponse :: %s", lResponse);
+			return lResponse.toString();
+		}
+		/* END changes for GEMMISC-2476*/
+		
 }

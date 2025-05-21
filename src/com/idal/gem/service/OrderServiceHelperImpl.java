@@ -3008,5 +3008,58 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	 * @Override public JSONObject getBGSellerChallanDetailsImpl(String
 	 * pOrderDetails) { // TODO Auto-generated method stub return null; }
 	 */
+	
+	/* START changes for GEMMISC-2476*/
+	@Override
+	public JSONObject getGstinstatus(String doctype, String docnum, String docdate) throws JSONException {
+
+		LoggerUtility.printDebugLog(LOGGER,
+				"Entering in statusGstinCheck: doctype : " + doctype + " docnum : " + docnum + " docdate : " + docdate);
+
+		JSONObject lResponse = new JSONObject();
+		if (StringUtils.isNotBlank(doctype) && StringUtils.isNotBlank(docnum) && StringUtils.isNotBlank(docdate)) {
+
+			try {
+
+				String interfaceName = ConfigReader.getProperty("STATUS_API_MH_INTERFACE_NAME");
+
+				JSONObject lMhdocdetails = new JSONObject();
+				lMhdocdetails.put("InterfaceName", interfaceName);
+				lMhdocdetails.put("doctype", doctype);
+				lMhdocdetails.put("docnum", docnum);
+				lMhdocdetails.put("docdate", docdate);
+
+				String responseCode = WorkflowConstants.SUCCESS;
+				String responseMessage = null;
+				JSONObject responseJson = new JSONObject();
+				IUtlityWS iUtlityWS = new UtilityWsImpl();
+				Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhdocdetails, responseCode,
+						responseMessage);
+
+				if (responseMap != null) {
+					responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
+							? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
+							: responseJson;
+					lResponse.put(LiteralConstants.DATA, responseJson);
+					lResponse.put(WorkflowConstants.RESPONSE_CODE,
+							WorkflowConstants.SUCCESS);
+					
+				}			
+				else {
+					  
+					  lResponse.put(WorkflowConstants.RESPONSE_CODE,
+								WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+								"Didn't received irn detils from MH");
+					  
+				  }	
+			} catch (Exception e) {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			}
+		}
+
+		return lResponse;
+	}
+	
 
 }

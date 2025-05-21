@@ -99,4 +99,7 @@ public interface IOrderServiceHelper {
 		/**
 		 * Revenue Policy (E-BG report) Admin - Start
 		 */
+		
+		/* START changes for GEMMISC-2476*/
+		public JSONObject getGstinstatus(String doctype, String docnum, String docdate) throws JSONException;
 }
