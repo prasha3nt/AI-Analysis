@@ -491,7 +491,7 @@ public class EpbgServiceImpl implements IEpbgService {
 												lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "epbg is exausting");
 												// generate challan for this case
 											} else if (lCalculatedPercentage.compareTo(lDefinedPercentage) < 0) {
-											//	lResponse.put("epbg_status", "acceptOrderWithInEpbg");
+												lResponse.put("epbg_status", "acceptOrderWithInEpbg");
 												lResponse.put(WorkflowConstants.RESPONSE_CODE,
 														WorkflowConstants.SUCCESS);
 												lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
@@ -3630,7 +3630,7 @@ public class EpbgServiceImpl implements IEpbgService {
 			
 			if (updateRow1 == 1) {
 				transactionManager.commit();
-				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+			//	lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data update Successfully");
 			}
 		}}
