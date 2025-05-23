@@ -2672,6 +2672,12 @@ public class OrderServiceImpl implements IOrderService {
 						//GEMFMT-2702 start
 						lShipment.setClaimRefNo(lServiceAcceptedData.optString("claimRefNo"));
 						//GEMFMT-2702 ends
+						
+						//GEMMISC-483 starts
+						lShipment.setServiceDeductionDocUrl(lServiceAcceptedData.optString("service_deduction_doc_url"));
+						//GEMMISC-483 ends
+						
+						
 					}else if(lServiceAcceptedData.has("rejected_reason")) {
 						lShipment.setRejectedReason(lServiceAcceptedData.getString("rejected_reason"));
 						if(lServiceAcceptedData.getBoolean("is_rejected"))

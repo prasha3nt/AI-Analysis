@@ -123,6 +123,8 @@ public class Shipment extends WFEntity {
 	/* START Addition of Claim reference number in CRAC API - GEMFMT-2505 */
 	private String claimRefNo;
 	/* END GEMFMT-2505 */
+	
+	private String serviceDeductionDocUrl;
 	private String editInvoice;
 	
 	public Date getVerification_date() {
@@ -795,6 +797,14 @@ public class Shipment extends WFEntity {
 		this.claimRefNo = claimRefNo;
 	}
 	/* END GEMFMT-2505 */
+	
+	public String getServiceDeductionDocUrl() {
+		return serviceDeductionDocUrl;
+	}
+	
+	public void setServiceDeductionDocUrl(String serviceDeductionDocUrl) {
+		this.serviceDeductionDocUrl = serviceDeductionDocUrl;
+	}
 
 	public String getEditInvoice() {
 		return editInvoice;
@@ -841,6 +851,7 @@ public class Shipment extends WFEntity {
 				+ isNormalTaxPayer + ", displayEncryptedShipmentNumber=" + displayEncryptedShipmentNumber
 				+ ", displayEsignDocuments=" + displayEsignDocuments + ", isPaymentMode=" + isPaymentMode
 				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
-				+ eInvoiceData + ", rejectedReason=" + rejectedReason + ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" + indiaPostBookingDetails + ", claimRefNo=" + claimRefNo +"]";
+				+ eInvoiceData + ", rejectedReason=" + rejectedReason + ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" 
+				+ indiaPostBookingDetails + ", serviceDeductionDocUrl=" + serviceDeductionDocUrl + ", claimRefNo=" + claimRefNo +"]";
 	}
 }
