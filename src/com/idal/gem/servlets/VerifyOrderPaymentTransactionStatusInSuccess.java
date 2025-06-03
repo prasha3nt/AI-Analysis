@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -88,42 +90,47 @@ public class VerifyOrderPaymentTransactionStatusInSuccess extends HttpServlet {
 
 	public void verifyPaymentStatusSuccess() {
 		LoggerUtility.printDebugLog(LOGGER, "Starting verify order transaction status in Success");
-		StringBuilder lQuery = new StringBuilder();
-		String ltimeFrame = ConfigReader.getProperty("PAYMENT_SUCCESS_CRON_TIME_FRAME");
-		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS,PREV_TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (PREV_TRANSACTION_STATUS = ?) AND REQUEST_DATE <= now() - INTERVAL 1 MINUTE and REQUEST_DATE >= date(NOW() - INTERVAL ");
-		lQuery.append(ltimeFrame);
-		lQuery.append(")");
-		List<String> lQueryParam = new ArrayList<>();
-		lQueryParam.add("Success");
-		String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
-		String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
-		String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
-		Connection lConnection = null;
-		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
-			lConnection = ServiceUtil.getInstance().getConnection();
-			lmDataAccessObject.setConnection(lConnection);
-			List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery.toString(), lQueryParam);
-			if (StringUtils.isNotEmpty(lDataList)) {
-				for (HashMap<String, Object> lRow : lDataList) {
-					this.makeApiCall(lRow, lClientId, lClientToken, lUrlPaymentStatus);
+			String lSuccessQuery = QueryHelper.getQueryByName("select_success_verification_transactions");
+			StringBuilder lQuery = new StringBuilder();
+			lQuery.append(lSuccessQuery);
+			List<String> lQueryParam = new ArrayList<>();
+			lQueryParam.add("Success");
+			String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
+			String lClientToken = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_TOKEN");
+			String lUrlPaymentStatus = ConfigReader.getProperty("PAYMENT_GATEWAY_STATUSAPI_URL");
+			Connection lConnection = null;
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			try {
+				lConnection = ServiceUtil.getInstance().getConnection();
+				lmDataAccessObject.setConnection(lConnection);
+				List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lQuery.toString(), lQueryParam);
+				if (StringUtils.isNotEmpty(lDataList)) {
+					for (HashMap<String, Object> lRow : lDataList) {
+						this.makeApiCall(lRow, lClientId, lClientToken, lUrlPaymentStatus);
+					}
+				}
+			} catch (Exception e) {
+				LOGGER.fatal("Error while executing verify order payment transaction status for success ", e);
+			} finally {
+				if (lConnection != null) {
+					try {
+						lConnection.close();
+					} catch (SQLException e) {
+						LOGGER.fatal("Unable to close connection in verify order payment transaction status servlet", e);
+					}
+					lConnection = null;
+					lmDataAccessObject.setConnection(null);
 				}
 			}
-		} catch (Exception e) {
-			LOGGER.fatal("Error while executing verify order payment transaction status", e);
-		} finally {
-			if (lConnection != null) {
-				try {
-					lConnection.close();
-				} catch (SQLException e) {
-					LOGGER.fatal("Unable to close connection in verify order payment transaction status servlet", e);
-				}
-				lConnection = null;
-				lmDataAccessObject.setConnection(null);
+			
+			}catch (Exception e)
+			{
+				LOGGER.fatal("Error while executing verify order payment transaction status", e);
 			}
+			
+			LoggerUtility.printDebugLog(LOGGER, "Finished Verify order payment transaction status for success ");
 		}
-		LoggerUtility.printDebugLog(LOGGER, "Finished Verify order payment transaction status");
-	}
 
 	public JSONObject makeApiCall(HashMap<String, Object> pRow, String lClientId, String lClientToken,
 			String lUrlPaymentStatus) {
@@ -237,8 +244,9 @@ public class VerifyOrderPaymentTransactionStatusInSuccess extends HttpServlet {
 	public int updatePaymentDoubleVerificationStatus(String pBankReferenceId, JSONObject pRequest, JSONObject pResponse,
 			String pOrderStatus, String pPaymentId, String pReceiptNumber, boolean pIsEinvoiceGenerated) throws SystemException, SQLException {
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+		String isVerified = "true" ;
 		//GEMFMT-2746
-		StringBuilder lStrQueryUpdateSuccessTransaction = new StringBuilder(QueryHelper.getQueryByName("update_payment_double_verification_status"));
+		StringBuilder lStrQueryUpdateSuccessTransaction = new StringBuilder(QueryHelper.getQueryByName("update_payment_double_verification_status_new"));
 		if(pIsEinvoiceGenerated) {
 			lStrQueryUpdateSuccessTransaction.append("  where PAYMENT_ID = ?");
 		} else {
@@ -251,6 +259,7 @@ public class VerifyOrderPaymentTransactionStatusInSuccess extends HttpServlet {
 		lOrderPaymentTransactionParamList.add(""); 
 		lOrderPaymentTransactionParamList.add(pOrderStatus);
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
+		lOrderPaymentTransactionParamList.add(isVerified);
 		if(!pIsEinvoiceGenerated) {
 			lOrderPaymentTransactionParamList.add(pReceiptNumber);
 		}
@@ -289,7 +298,7 @@ public class VerifyOrderPaymentTransactionStatusInSuccess extends HttpServlet {
 				String lBankReferenceId = lJsonResponse.getString("order_bank_ref_no");
 				String lOrderId = lJsonResponse.getString("order_no");
 				String lAmount = lJsonResponse.getString("order_amt");
-				String lOrderStatus = "Success" ; // lJsonResponse.getString("order_status");
+				String lOrderStatus = lJsonResponse.getString("order_status");
 				String lBillNumber = lJsonResponse.getString("order_bill_number");
 
 				JSONObject mailDetails = new JSONObject();
