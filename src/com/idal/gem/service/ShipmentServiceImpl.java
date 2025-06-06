@@ -2861,19 +2861,19 @@ public class ShipmentServiceImpl implements IShipmentService {
 						systemException.addException(lSystemException);
 
 					}
-					if (lItem.getServiceAddOn().size() > 0) {
-						JSONObject lAddOnPriceObj = this.isMaxAddOnPriceReached(pShipment.getOrder_number(),
-								lItem.getServiceAddOn(), new JSONObject(lItem.getMaxAddonPrice()),
-								pShipment.getConsignee_arx_id(), lItem.getOrder_item_id());
-						if (lAddOnPriceObj != null && lAddOnPriceObj.has("isMaxAddOnPriceReached")
-								&& lAddOnPriceObj.getBoolean("isMaxAddOnPriceReached")) {
-							SystemException lSystemException = new SystemException("1239",
-									lAddOnPriceObj.getString("display_name") + " can not be greater than "
-											+ lAddOnPriceObj.getString("remainingAddOnTotal"));
-							systemException.addException(lSystemException);
-						}
-
+				}
+				if (lItem.getServiceAddOn().size() > 0) {
+					JSONObject lAddOnPriceObj = this.isMaxAddOnPriceReached(pShipment.getOrder_number(),
+							lItem.getServiceAddOn(), new JSONObject(lItem.getMaxAddonPrice()),
+							pShipment.getConsignee_arx_id(), lItem.getOrder_item_id());
+					if (lAddOnPriceObj != null && lAddOnPriceObj.has("isMaxAddOnPriceReached")
+							&& lAddOnPriceObj.getBoolean("isMaxAddOnPriceReached")) {
+						SystemException lSystemException = new SystemException("1239",
+								lAddOnPriceObj.getString("display_name") + " can not be greater than "
+										+ lAddOnPriceObj.getString("remainingAddOnTotal"));
+						systemException.addException(lSystemException);
 					}
+
 				}
 			}
 			
