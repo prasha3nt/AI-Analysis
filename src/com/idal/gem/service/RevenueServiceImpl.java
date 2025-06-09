@@ -490,6 +490,12 @@ public class RevenueServiceImpl implements IRevenueService {
 		final BigDecimal lCESS = lTransactionCharge.multiply(lPercentageCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		final BigDecimal lNetTransactionCharge = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST).add(lCESS).setScale(2,
 				BigDecimal.ROUND_HALF_EVEN);
+		
+
+		//GEMMISC-2962 starts
+		if(lTransactionCharge.compareTo(BigDecimal.ONE) < 0)
+			lTransactionCharge = BigDeciamal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		//GEMMISC-2962 ends
 
 		final JSONObject lResponse = new JSONObject();
 		lResponse.put(LiteralConstants.PERCENTAGE_CHARGE, lPercentageCharge);
