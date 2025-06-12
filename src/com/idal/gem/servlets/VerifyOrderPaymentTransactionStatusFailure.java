@@ -245,7 +245,7 @@ public class VerifyOrderPaymentTransactionStatusFailure extends HttpServlet {
 			String pOrderStatus, String pPaymentId, String pReceiptNumber, boolean pIsEinvoiceGenerated)
 			throws SystemException, SQLException {
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
-		String isVerified = "true";
+		String isVerified = "1";
 		// GEMFMT-2746
 		StringBuilder lStrQueryUpdateSuccessTransaction = new StringBuilder(
 				QueryHelper.getQueryByName("update_payment_double_verification_status_new"));
