@@ -1,4 +1,6 @@
 package com.idal.gem.entities;
+import java.util.Date;
+
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -45,7 +47,16 @@ public class SellerTdsLedgerMaster implements Serializable {
 	
 	@SerializedName("pan_number")
 	private String panNumber;
+	
+	//start changes for GEMMISC-2905
+	@SerializedName("tds_considered")
+	private boolean tds_considered;
 
+	@SerializedName("tds_considered_at")
+	private Date tds_considered_at;
+	
+	
+	
 	public SellerTdsLedgerMaster() {
 
 	}
@@ -53,7 +64,7 @@ public class SellerTdsLedgerMaster implements Serializable {
 	public SellerTdsLedgerMaster(Integer id, String orgId, String referenceNumber, BigDecimal baseTransactionAmount,
 			BigDecimal accumulatedTransactionCharge, BigDecimal tdsAmount, String isThresholdTransaction,
 			String paymentId, String isTdsApplicable, String tdsFinancialYear, String transactionStatus,
-			String isActive, String panNumber) {
+			String isActive, String panNumber, boolean tds_considered, Date tds_considered_at) {
 		super();
 		this.id = id;
 		this.orgId = orgId;
@@ -68,6 +79,8 @@ public class SellerTdsLedgerMaster implements Serializable {
 		this.transactionStatus = transactionStatus;
 		this.isActive = isActive;
 		this.panNumber = panNumber;
+		this.tds_considered=tds_considered;
+		this.tds_considered_at=tds_considered_at;
 	}
 
 
@@ -175,6 +188,22 @@ public class SellerTdsLedgerMaster implements Serializable {
 	public void setPanNumber(String panNumber) {
 		this.panNumber = panNumber;
 	}
+	
+	public boolean getTds_considered() {
+		return tds_considered;
+	}
+
+	public void setTds_considered(boolean tds_considered) {
+		this.tds_considered = tds_considered;
+	}
+
+	public Date getTds_considered_at() {
+		return tds_considered_at;
+	}
+
+	public void setTds_considered_at(Date tds_considered_at) {
+		this.tds_considered_at = tds_considered_at;
+	}
 
 	@Override
 	public String toString() {
@@ -183,7 +212,8 @@ public class SellerTdsLedgerMaster implements Serializable {
 				+ accumulatedTransactionCharge + ", tdsAmount=" + tdsAmount + ", isThresholdTransaction="
 				+ isThresholdTransaction + ", paymentId=" + paymentId + ", isTdsApplicable=" + isTdsApplicable
 				+ ", tdsFinancialYear=" + tdsFinancialYear + ", transactionStatus=" + transactionStatus + ", isActive="
-				+ isActive + ", panNumber=" + panNumber + "]";
+				+ isActive + ", panNumber=" + panNumber + ", tds_considered=" + tds_considered + ", tds_considered_at="
+				+ tds_considered_at + "]";
 	}
 
 	public static SellerTdsLedgerMasterBuilder builder() {
@@ -204,6 +234,8 @@ public class SellerTdsLedgerMaster implements Serializable {
 		private String transactionStatus;
 		private String isActive;
 		private String panNumber;
+		private boolean tds_considered;
+		private Date tds_considered_at;
 
 		private SellerTdsLedgerMasterBuilder() {
 
@@ -273,11 +305,21 @@ public class SellerTdsLedgerMaster implements Serializable {
 			this.panNumber = panNumber;
 			return this;
 		}
+		
+		public SellerTdsLedgerMasterBuilder tds_considered(boolean tds_considered) {
+			this.tds_considered = tds_considered;
+			return this;
+		}
+		
+		public SellerTdsLedgerMasterBuilder tds_considered_at(Date tds_considered_at) {
+			this.tds_considered_at = tds_considered_at;
+			return this;
+		}
 
 		public SellerTdsLedgerMaster build() {
 			return new SellerTdsLedgerMaster(id,orgId, referenceNumber, baseTransactionAmount,
 					accumulatedTransactionCharge, tdsAmount, isThresholdTransaction, paymentId, isTdsApplicable,
-					tdsFinancialYear, transactionStatus, isActive, panNumber);
+					tdsFinancialYear, transactionStatus, isActive, panNumber,tds_considered,tds_considered_at);
 		}
 	}
 }

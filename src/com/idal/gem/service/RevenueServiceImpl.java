@@ -10,6 +10,7 @@ package com.idal.gem.service;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -562,7 +563,7 @@ public class RevenueServiceImpl implements IRevenueService {
 	
 	@Override
 	public SellerTdsLedgerMaster sellerTdsLedgerMaster(final String pOrgId, final String pReferenceNumber, final BigDecimal pBaseAmount,
-			final String pPanNumber, final boolean pPerformInsertion, final String pPaymentId, final String pFinancialYear, final boolean pIsEpbgTransaction) throws SystemException {
+			final String pPanNumber, final boolean pPerformInsertion, final String pPaymentId, final String pFinancialYear, final boolean pIsEpbgTransaction) throws SystemException, SQLException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in sellerTdsLedgerMaster : pOrgId : %s  : pReferenceNumber : %s  : pBaseAmount : %s : pPanNumber : %s",  pOrgId, pReferenceNumber, pBaseAmount, pPanNumber);
 		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		final BigDecimal lTdsThresholdLimit = new BigDecimal(ConfigReader.getProperty("TDS_THRESHOLD_LIMIT")).setScale(2,
@@ -678,7 +679,7 @@ public class RevenueServiceImpl implements IRevenueService {
 	}
 
 	private BigDecimal getAccumulatedAmount(final LMDataAccessObject pLMDataAccessObject, final String pPanNumber,
-			final String pFinancialYear, final String pPaymentStatusPending, final String pPaymentStatusSuccess, final String pActiveStatus) throws SystemException {
+			final String pFinancialYear, final String pPaymentStatusPending, final String pPaymentStatusSuccess, final String pActiveStatus) throws SystemException, SQLException {
 		final String lAccumulatedSellerTdsLedgerQuery = QueryHelper
 				.getQueryByName("select_accumulated_tc_ot_seller_tds_ledger_master");
 		final List<Object> lQueryParams = new ArrayList<>();
@@ -688,6 +689,10 @@ public class RevenueServiceImpl implements IRevenueService {
 		lQueryParams.add(pPaymentStatusPending);
 		lQueryParams.add(pPaymentStatusSuccess);
 		lQueryParams.add("1");
+		
+		// start changes GEMMISC-2905
+		lQueryParams.add("0");
+		// end changes GEMMISC-2905
 
 		List<HashMap<String, Object>> lDataList = pLMDataAccessObject.fetchValues(lAccumulatedSellerTdsLedgerQuery,
 				lQueryParams);
@@ -698,6 +703,9 @@ public class RevenueServiceImpl implements IRevenueService {
 				final String accumulatedAmount = lResultRow.get("accumulatedTcAmount").toString();
 				lAccumulatedAmount = new BigDecimal(accumulatedAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 			}
+			
+			settds_consideredFlag(pLMDataAccessObject,pPanNumber,pFinancialYear,pPaymentStatusPending,pPaymentStatusSuccess,pActiveStatus);
+			
 			lDataList = null;
 		}
 		return lAccumulatedAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -1186,5 +1194,41 @@ public class RevenueServiceImpl implements IRevenueService {
 		return lResult;
 	}
 	/* END changes for GEMPRODSUP-RP */
+	
+	// start changes GEMMISC-2905
+	private void settds_consideredFlag(final LMDataAccessObject pLMDataAccessObject, final String pPanNumber,
+			final String pFinancialYear, final String pPaymentStatusPending, final String pPaymentStatusSuccess, final String pActiveStatus) throws SystemException, SQLException {
+		final String lAccumulatedSellerTdsLedgerQuery = QueryHelper
+				.getQueryByName("select_accumulated_tc_orders_ot_seller_tds_ledger_master");
+		final List<Object> lQueryParams = new ArrayList<>();
+		lQueryParams.add(pPanNumber);
+		lQueryParams.add(pFinancialYear);
+		lQueryParams.add(pActiveStatus);
+		lQueryParams.add(pPaymentStatusPending);
+		lQueryParams.add(pPaymentStatusSuccess);
+		lQueryParams.add("1");
+		lQueryParams.add("0");
+
+		List<HashMap<String, Object>> lDataList = pLMDataAccessObject.fetchValues(lAccumulatedSellerTdsLedgerQuery,
+				lQueryParams);
+		
+		if (lDataList != null && !lDataList.isEmpty()) {
+			LOGGER.debug("list for contract  :: lDataList :: " + lDataList);
+			String lQuery = QueryHelper.getQueryByName("update_tdsconsidered_ot_seller_tds_ledger_master");
+			for (HashMap<String, Object> lRow : lDataList) {
+				String reference_number = (String) lRow.get("reference_number");
+				List<String> lQueryParam = new ArrayList<>();
+				lQueryParam.add("1");
+				lQueryParam.add(LocalDateTime.now().toString());
+				lQueryParam.add(reference_number);
+				pLMDataAccessObject.executeUpdate(lQuery, lQueryParam);
+			}
+		}
+		else {
+			LOGGER.debug("list for contract is empty");
+		}
+	}
+	
+	// end changes GEMMISC-2905
 	
 }
