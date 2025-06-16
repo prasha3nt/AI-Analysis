@@ -2875,6 +2875,40 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							invoice_RaisedAmt = invoice_RaisedAmt + invoice_Amount;
 						}
 					}
+					for (int i = 0; i <= pendingInvoiceResult.size()-1; i++) {
+					BigDecimal invoice_RaisedAmt1 = BigDecimal.ZERO;
+					BigDecimal pending_Amt1 = BigDecimal.ZERO;
+					BigDecimal invoice_Amount1 =BigDecimal.ZERO;
+											if(pendingInvoiceResult.get(i).get("Contract Number")!=null) {
+												String contract_number1 = (String) pendingInvoiceResult.get(i).get("Contract Number");
+												String billingCycle1 = (String) pendingInvoiceResult.get(i).get("Billing Cycle");
+												Date contract_end_date1 = (Date) pendingInvoiceResult.get(i).get("Contract End Date");
+												Date contract_start_date1 = (Date) pendingInvoiceResult.get(i).get("Contract Start Date");
+												Date contract_creation_date1 = (Date) pendingInvoiceResult.get(i).get("Contract Creation Date");
+												BigDecimal contract_Amount1 = new BigDecimal(pendingInvoiceResult.get(i).get("Total Contract Value").toString());
+												invoice_RaisedAmt1 = new BigDecimal(pendingInvoiceResult.get(i).get("Invoice Raised Amount").toString());
+												System.out.println(pendingInvoiceResult);
+													if (contract_number1.equals(pendingInvoiceResult.get(i).get("Contract Number"))) {
+														invoice_RaisedAmt1 = invoice_RaisedAmt1.add(invoice_Amount1);
+													}
+												pending_Amt1 = contract_Amount1.subtract(invoice_RaisedAmt1);
+												pending_Amt1 = new BigDecimal(pendingInvoiceResult.get(i).get("Pending Invoice Amount").toString());
+												JSONObject data = new JSONObject();
+												try {
+													data.put("Contract Number", contract_number1);
+													data.put("Contract Start Date", contract_start_date1);
+													data.put("Contract End Date", contract_end_date1);
+													data.put("Billing Cycle", billingCycle1);
+													data.put("Contract Start Date", contract_creation_date1);
+													data.put("Total Contract Value", contract_Amount1);
+													data.put("Invoice Raised Amount", invoice_RaisedAmt1);
+													data.put("Pending Invoice Amount", pending_Amt1);
+													lOrderData.put(data);
+												} catch (JSONException e) {
+													LOGGER.info("Error while adding data to jsonarray", e);
+						 						}
+						 					}
+				}
 					pending_Amt = contract_Amount - invoice_RaisedAmt;
 					JSONObject data = new JSONObject();
 					try {

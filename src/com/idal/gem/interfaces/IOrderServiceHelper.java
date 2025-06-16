@@ -99,4 +99,15 @@ public interface IOrderServiceHelper {
 		/**
 		 * Revenue Policy (E-BG report) Admin - Start
 		 */
+		
+		
+		/*
+		+	 * GEMFMT-2837 - Dashboard for Pending invoices for Service Orders - Start
+		+	 * 
+		+	 * @throws SystemException
+		+	 */
+		public JSONObject getPendingInvoiceData(String arxUserId) throws   SystemException, JSONException;
+		
+		// GEMFMT-2837 - Dashboard for Pending invoices for Service Orders - Start
+		
 }
