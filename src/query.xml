@@ -1235,6 +1235,16 @@
 	
 	<!-- End changes for GEMFMT-2861-->
 	
+	<!-- Start changes for GEMFMT-2476 -->
+
+	<query name="select_orders_with_pending_einvoice_pdf">
+	<![CDATA[
+	    SELECT CONTRACT_NUMBER,TRANSACTION_DETAILS,SELLER_DETAILS,BUYER_DETAILS,CREATION_DATE,INVOICE_NUMBER,EINVOICE_RESPONSE_DATA,PAYMENT_ID FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, "$.isEInvoicePDFGenerated")=FALSE ELSE null END and CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, "$.gstin_irn_status")='1' ELSE null END;
+    ]]>
+	</query>
+
+	<!-- End changes for GEMFMT-2476 -->
+	
    
 	
 </queries>
