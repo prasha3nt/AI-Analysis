@@ -3408,7 +3408,7 @@ public class EpbgServiceImpl implements IEpbgService {
 	}
 	
 	// NeSL changes starts
-	public JSONObject verifyNeslEpbg(String pContractNumber, String bgRefNo) throws SystemException, JSONException {
+	public JSONObject verifyNeslEpbg(String pContractNumber, String bgRefNo) throws SystemException, JSONException, SQLException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering verifyNeslEpbg:: bgRefNo: %s :: pContractNumber:: %s",bgRefNo, pContractNumber);
 		
 		TransactionManager transactionManager = new TransactionManager();
@@ -3427,10 +3427,13 @@ public class EpbgServiceImpl implements IEpbgService {
 						ICreatedBy = lDbOrder.getSeller().getArx_seller_id();
 					}
 					String interfaceName = ConfigReader.getProperty("NESL_MH_INTERFACE_NAME");
-					  
+//					For Unique txt id 3245
+					Date contractdate = new Date();
+					String txncontract = StringUtils.getDateAsString(contractdate, "yyyy-MM-dd");
+					txncontract=pContractNumber+txncontract;
 					  JSONObject lMhNeslEpbgObject = new JSONObject();
 					  lMhNeslEpbgObject.put("INTERFACENAME", interfaceName);
-					  lMhNeslEpbgObject.put("txn_id", "testing");
+					  lMhNeslEpbgObject.put("txn_id",txncontract);
 					  lMhNeslEpbgObject.put("ebg_ref_no", bgRefNo);
 					  lMhNeslEpbgObject.put("retrieval_type", "lastrecord");
 					  lMhNeslEpbgObject.put("dde_sbmtr_txnid", "");
@@ -3597,9 +3600,45 @@ public class EpbgServiceImpl implements IEpbgService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 			}
 		}
+		if(lResponse!=null) {
+			LoggerUtility.printDebugLog(LOGGER, "response JSON from MH :: %s", lResponse);
+			
+				if (lResponse.has("response_msg") ||(lResponse.has("responseCode"))){
+				//	lResponse.get("response_msg").toString().equalsIgnoreCase("Success") ||
+					if (!(lResponse.get("responseCode").toString().equalsIgnoreCase("Success")))	{
+			
+			 LMDataAccessObject accessObjectepbg = new LMDataAccessObject();
+			
+			transactionManager.commit();
+			
+			String queryUpdateUANToNullEpbg = QueryHelper.getQueryByName("update_tender_details_UAN");
+			List<Object> lQueryParams = new ArrayList<>();
+			lQueryParams.add("");
+			lQueryParams.add(pContractNumber);
+			int updateRow1 = accessObjectepbg.executeUpdate(queryUpdateUANToNullEpbg,	lQueryParams);
+			
+ 			/* static query used to update
+ 			String queryUpdateUANToNull = "UPDATE `order` SET tender_details = JSON_SET(tender_details, '$.epbg_details.uin_no', ?) WHERE CONTRACT_NUMBER = ?";
+			List UANQueryParams = new ArrayList<>();
+			UANQueryParams.add(null);
+			UANQueryParams.add(pContractNumber);
+
+			int updateRow4 = accessObjectepbg.executeUpdate(queryUpdateUANToNull,
+			        UANQueryParams);
+			 */       
+			
+			
+			if (updateRow1 == 1) {
+				transactionManager.commit();
+			//	lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Data update Successfully");
+			}
+		}}
 		
 		return lResponse;
 	}
+		return responseJson;
+		}
 	
 	public Response getNeslVerifiedEpbgPdf(String lContractNumber) {
 		if (LOGGER.isDebugEnabled())

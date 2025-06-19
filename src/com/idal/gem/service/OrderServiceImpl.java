@@ -1843,17 +1843,10 @@ public class OrderServiceImpl implements IOrderService {
 				if (pOrder.getBuyerCancellationrequestDate() != null) {
 					lDbOrder.setBuyerCancellationrequestDate(pOrder.getBuyerCancellationrequestDate());
 				}
-				//Changes by SK GEMFMT-2851
-				if((lDbOrder.getPaymentId().equalsIgnoreCase("-1") && lDbOrder.getOffering_type().equalsIgnoreCase("services"))||( !lDbOrder.getOffering_type().equalsIgnoreCase("services")) )
-				{
+				
 				
 				lResponse = updateAndRoute(lDbOrder);
-				}
-				else {
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-							"Buyer is not allowed to cancel the order in this stage.");
-					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
-					}
+				
 				
 				lTransactionManager.commit();
 				if (lResponse.has(WorkflowConstants.RESPONSE_CODE) && lResponse
@@ -2666,6 +2659,8 @@ public class OrderServiceImpl implements IOrderService {
 								StringUtils.getDateFromString(lServiceExtraParam.optString("billing_end_date")));
 						lShipment.setServiceCode(lServiceExtraParam.optString("service_code"));
 					}
+					
+					lShipment.setDisplaySDAC(Boolean.FALSE);
 					if (StringUtils.isNotBlank(lResultSet.getString("shipment_service_accepted_data"))) {
 						JSONObject lServiceAcceptedData = new JSONObject(
 								lResultSet.getString("shipment_service_accepted_data"));
@@ -2679,6 +2674,18 @@ public class OrderServiceImpl implements IOrderService {
 						//GEMFMT-2702 start
 						lShipment.setClaimRefNo(lServiceAcceptedData.optString("claimRefNo"));
 						//GEMFMT-2702 ends
+						
+						
+						//GEMMISC-483 starts
+						if(lServiceAcceptedData.has("service_delivery_acceptance_document"))
+						{
+							lShipment.setDisplaySDAC(Boolean.TRUE);
+							lShipment.setSDACUrl(lServiceAcceptedData.optString("service_delivery_acceptance_document"));
+						}
+						lShipment.setServiceDeductionDocUrl(lServiceAcceptedData.optString("service_deduction_doc_url"));
+						//GEMMISC-483 ends
+						
+						
 					}else if(lServiceAcceptedData.has("rejected_reason")) {
 						lShipment.setRejectedReason(lServiceAcceptedData.getString("rejected_reason"));
 						if(lServiceAcceptedData.getBoolean("is_rejected"))
@@ -5874,6 +5881,12 @@ public class OrderServiceImpl implements IOrderService {
 	
 				BigDecimal lNetTransactionCharge = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST).add(lCESS)
 						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				
+				
+				//GEMMISC-2962 starts
+				if(lTransactionCharge.compareTo(BigDecimal.ONE) < 0)
+					lTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				//GEMMISC-2962 ends
 	
 				lPercentage.put("PERCENTAGE_CHARGE", lPercentageCharge);
 				lPercentage.put("PERCENTAGE_CSGT", lPercentageCGST);
@@ -6898,16 +6911,18 @@ public class OrderServiceImpl implements IOrderService {
 				
 				//start changes for GEMFMT-2823
 				
-				if (lPaymentStatus.equalsIgnoreCase("Failure"))  {
-					lPaymentStatusprev = "Failure";
-					lPaymentStatus = "Waiting";
-				}
-				/* Commented for Success 
-				 * else if(lPaymentStatus.equalsIgnoreCase("Success")) { lPaymentStatusprev =
-				 * "Success"; lPaymentStatus= "Waiting"; }
-				 */
+				  if (lPaymentStatus.equalsIgnoreCase("Failure")) 
+				  { 
+					  lPaymentStatusprev = "Failure"; 
+					  lPaymentStatus = "Waiting"; 
+				  } 
+				  else if(lPaymentStatus.equalsIgnoreCase("Success")) 
+				  { lPaymentStatusprev = "Success"; 
+				   	lPaymentStatus= "Waiting"; 
+				  }
 				 
-				//end changes for double verification for failure GEMFMT-2823
+				 
+				//end changes for GEMFMT-2823
 				
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 				lOrderPaymentTransactionParamList.add(lBankReferenceId);
@@ -7089,11 +7104,15 @@ public class OrderServiceImpl implements IOrderService {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order not found invalid order number");
 			} else {
+				
+				//start changes GEMMISC-2807
 				if (lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_ORDER_CANCELLED)) {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "order already in cancelled State");
+					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.Status_CANCELLATION_ALREADY_ACTIONED);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order already in cancelled State");
 					return lResponse;
 				}
+				//end changes GEMMISC-2807
+				
 				if (lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) {
 					if(lDbOrder.isUberInvoice()){
 						try {
@@ -7474,20 +7493,11 @@ public class OrderServiceImpl implements IOrderService {
 								totalNoOfRecords = Integer.valueOf(queryResult.get(0).get("cnt").toString());
 							}
 							if (totalNoOfRecords <= 0 || lDbOrder.getIsBidEpbgEnable().equalsIgnoreCase("Yes")) {
-								if(lDbOrder.getPaymentId().equalsIgnoreCase("-1"))
-								{
 							     	lResponse = cancelOrder(lDbOrder);
 							     	
 							     	lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
 									MailNotificationUtility.notifySellerForCancellationOrderDuetoNonpayment(
 											lDbOrder.getContract().getNumber());
-								
-								}
-								else {
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										"Buyer is not allowed to cancel the order in this stage.");
-								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
-								}
 								return lResponse;
 						}
 							lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER);
@@ -7557,8 +7567,6 @@ public class OrderServiceImpl implements IOrderService {
 								IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
 								lOrderServiceHelper.orderAmendmentRequest(pInputDetails);
 							}
-							if((lDbOrder.getPaymentId().equalsIgnoreCase("-1") && lDbOrder.getOffering_type().equalsIgnoreCase("services"))||( !lDbOrder.getOffering_type().equalsIgnoreCase("services")) )
-							{
 							
 							updateAndRoute(lDbOrder);
 							
@@ -7587,13 +7595,7 @@ public class OrderServiceImpl implements IOrderService {
 								MailNotificationUtility.notifySellerForCancellationRequestedByBuyerForEpbgOrTransaction(
 										lDbOrder.getContract().getNumber());
 							}
-						}
-							else {
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										"Buyer is not allowed to cancel the order in this stage.");
-								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
-								}	
-							
+			
 							
 						} catch (JSONException | SystemException exception) {
 							LOGGER.fatal(
@@ -7658,8 +7660,6 @@ public class OrderServiceImpl implements IOrderService {
 								IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
 								lOrderServiceHelper.orderAmendmentRequest(pInputDetails);
 							}
-							if((lDbOrder.getPaymentId().equalsIgnoreCase("-1") && lDbOrder.getOffering_type().equalsIgnoreCase("services"))||( !lDbOrder.getOffering_type().equalsIgnoreCase("services")) )
-							{
 							updateAndRoute(lDbOrder);
 							if (LOGGER.isDebugEnabled()) {
 								LOGGER.debug("Order Successfully moved to "
@@ -7697,11 +7697,6 @@ public class OrderServiceImpl implements IOrderService {
 										lDbOrder.getContract().getNumber());
 							}
 							
-							}else {
-								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										"Buyer is not allowed to cancel the order in this stage.");
-								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
-								}
 							
 						} catch (JSONException | SystemException exception) {
 							LOGGER.fatal(
@@ -7875,19 +7870,12 @@ public class OrderServiceImpl implements IOrderService {
 							}
 							if (totalNoOfRecords <= 0 || lDbOrder.getIsBidEpbgEnable().equalsIgnoreCase("Yes")) {
 								
-								//Change by SK GEMFMT-2851
 								
-								if((lDbOrder.getPaymentId().equalsIgnoreCase("-1") && lDbOrder.getOffering_type().equalsIgnoreCase("services"))||( !lDbOrder.getOffering_type().equalsIgnoreCase("services")) )
-								{
 								lResponse = cancelOrder(lDbOrder);
 								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
 								MailNotificationUtility.notifySellerForCancellationOrderDuetoNonpayment(
 										lDbOrder.getContract().getNumber());
-								}	else {
-									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-											"Buyer is not allowed to cancel the order in this stage.");
-									lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
-									}
+								
 								
 								return lResponse;
 							}
@@ -8056,9 +8044,6 @@ public class OrderServiceImpl implements IOrderService {
 									IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
 									lOrderServiceHelper.orderAmendmentRequest(pInputDetails);
 								}
-//Change by SK GEMFMT-2851
-if((lDbOrder.getPaymentId().equalsIgnoreCase("-1") && lDbOrder.getOffering_type().equalsIgnoreCase("services"))||( !lDbOrder.getOffering_type().equalsIgnoreCase("services")) )
-								{
 								
 								updateAndRoute(lDbOrder);
 								
@@ -8098,12 +8083,7 @@ if((lDbOrder.getPaymentId().equalsIgnoreCase("-1") && lDbOrder.getOffering_type(
 											.notifySellerForCancellationRequestedByBuyerForEpbgOrTransaction(
 													lDbOrder.getContract().getNumber());
 								}
-								}else {
-									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-											"Buyer is not allowed to cancel the order in this stage.");
-									lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
-								}
+								
 								
 							} catch (JSONException | SystemException exception) {
 								LOGGER.fatal(
@@ -8111,18 +8091,32 @@ if((lDbOrder.getPaymentId().equalsIgnoreCase("-1") && lDbOrder.getOffering_type(
 										exception);
 							}
 						}
-					} else {
+					}
+					
+					else {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 								"Buyer is not allowed to cancel the order in this stage.");
 						lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
 					}
-				} else {
+				} 
+				//start changes GEMMISC-2807
+				else if (lDbOrder.getWfStage().equalsIgnoreCase(WorkflowConstants.GEMORDER_STAGE_CANCELLATION_REQUESTED_BY_BUYER)) {
+					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.Status_ALREADY_PENDING);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+							LiteralConstants.Cancel_Requestaccept_Pending_MSG);
+					return lResponse;
+				}
+				//end changes GEMMISC-2807
+				
+				else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 							"Buyer is not allowed to cancel the order in this stage.");
 					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
 				}
+				
+			
 			}
 		} catch (JSONException e) {
 			try {
