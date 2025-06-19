@@ -2850,8 +2850,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				arxUserId);
 		JSONObject response = new JSONObject();
 		String lArxUserId;
-		JSONArray lOrderData = new JSONArray();
-
+		JSONArray lOrderArray = new JSONArray();
+		JSONObject lDataJson = new JSONObject();
 		LMDataAccessObject lAccessObject = new LMDataAccessObject();
 		try {
 			JSONObject lRequest = new JSONObject(arxUserId);
@@ -2882,21 +2882,22 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						pending_Amt = new BigDecimal(pendingInvoiceResult.get(i).get("Pending Invoice Amount").toString());
 						JSONObject data = new JSONObject();
 						try {
-							data.put("Contract Number", contract_number);
-							data.put("Contract Start Date", contract_creation_date);
-							data.put("Contract Start Date", contract_start_date);
-							data.put("Contract End Date", contract_end_date);
-							data.put("Billing Cycle", billingCycle);
-							data.put("Total Contract Value", contract_Amount);
-							data.put("Invoice Raised Amount", invoice_RaisedAmt);
-							data.put("Pending Invoice Amount", pending_Amt);
-							lOrderData.put(data);
+							data.put("Contract_Number", contract_number);
+							data.put("Contract_Creation_Date", contract_creation_date);
+							data.put("Contract_Start_Date", contract_start_date);
+							data.put("Contract_End_Date", contract_end_date);
+							data.put("Billing_Cycle", billingCycle);
+							data.put("Total_Contract_Value", contract_Amount);
+							data.put("Invoice_Raised_Amount", invoice_RaisedAmt);
+							data.put("Pending_Invoice_Amount", pending_Amt);
+							lOrderArray.put(data);
 						} catch (JSONException e) {
 							LOGGER.info("Error while adding data to jsonarray", e);
 						}
 					}
 				}
-				response.put(LiteralConstants.DATA, lOrderData);
+				lDataJson.put("invoice_details", lOrderArray);
+				response.put(LiteralConstants.DATA, lDataJson);
 				response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			} else {
 				LoggerUtility.printDebugLog(LOGGER, "No Order Found : %s", arxUserId);
