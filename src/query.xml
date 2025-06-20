@@ -1132,7 +1132,7 @@
 	</query>
 	<query name="select_einvoice_transaction_details">
 	<![CDATA[
-		SELECT CONTRACT_NUMBER, TRANSACTION_DETAILS, INVOICE_NUMBER FROM transaction_einvoice WHERE CONTRACT_NUMBER = ?;
+		SELECT CONTRACT_NUMBER, TRANSACTION_DETAILS, INVOICE_NUMBER, PAYMENT_ID, SELLER_DETAILS, BUYER_DETAILS, TRANSACTION_DETAILS, EINVOICE_REQUEST_DATA, ADDITIONAL_DETAILS FROM transaction_einvoice WHERE CONTRACT_NUMBER = ?;
 	]]>
 	</query>
 	<query name="update_order_additional_details">
@@ -1234,6 +1234,44 @@
 	</query>
 	
 	<!-- End changes for GEMFMT-2861-->
+	
+	<!-- START changes for GEMFMT-2866-GST-Einvoice redevelopment -->
+	<query name="insert_einvoice_InvoiceNo">
+	<![CDATA[
+			INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`INVOICE_NUMBER`,`ADDITIONAL_DETAILS`) VALUES (?,?,?,?,?)
+		]]>
+	</query>
+	
+	<query name="update_einvoice_data">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET `SELLER_DETAILS` = ?,`BUYER_DETAILS` = ?,`TRANSACTION_DETAILS`, = ?, `EINVOICE_REQUEST_DATA` = ?, `ADDITIONAL_DETAILS` = ?, `Financial_Year` = ? WHERE `CONTRACT_NUMBER` = ?
+	]]>
+	</query>
+	
+	<query name="update_einvoice_gst_response">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET `EINVOICE_RESPONSE_DATA` = ?, `ACK_NO` = ? , `ACK_DATE` = ? , `IRN_NO` = ? , 
+		`EINVOICE_STATUS` = ? , `STATUS` = ? , `SIGNED_QR_CODE = ? ` WHERE `CONTRACT_NUMBER` = ? 
+	]]>
+	</query>
+	
+	<query name="update_einvoice_additional_details">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET `ADDITIONAL_DETAILS` = ? WHERE `CONTRACT_NUMBER` = ?
+	]]>
+	</query>
+	
+	<query name="select_einvoice_additional_details_by_contract_no">
+	<![CDATA[
+		select ADDITIONAL_DETAILS from `transaction_einvoice` where `CONTRACT_NUMBER` = ?
+	]]>
+	</query>
+	
+	<query name="select_orders_with_pending_einvoice_pdf">
+	<![CDATA[
+	    SELECT CONTRACT_NUMBER,TRANSACTION_DETAILS,SELLER_DETAILS,BUYER_DETAILS,CREATION_DATE,INVOICE_NUMBER,EINVOICE_RESPONSE_DATA,PAYMENT_ID FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, "$.isEInvoicePDFGenerated")=FALSE ELSE null END AND JSON_VALID(EINVOICE_RESPONSE_DATA) ;
+    ]]>
+	</query>
 	
    
 	
