@@ -2659,6 +2659,8 @@ public class OrderServiceImpl implements IOrderService {
 								StringUtils.getDateFromString(lServiceExtraParam.optString("billing_end_date")));
 						lShipment.setServiceCode(lServiceExtraParam.optString("service_code"));
 					}
+					
+					lShipment.setDisplaySDAC(Boolean.FALSE);
 					if (StringUtils.isNotBlank(lResultSet.getString("shipment_service_accepted_data"))) {
 						JSONObject lServiceAcceptedData = new JSONObject(
 								lResultSet.getString("shipment_service_accepted_data"));
@@ -2673,7 +2675,13 @@ public class OrderServiceImpl implements IOrderService {
 						lShipment.setClaimRefNo(lServiceAcceptedData.optString("claimRefNo"));
 						//GEMFMT-2702 ends
 						
+						
 						//GEMMISC-483 starts
+						if(lServiceAcceptedData.has("service_delivery_acceptance_document"))
+						{
+							lShipment.setDisplaySDAC(Boolean.TRUE);
+							lShipment.setSDACUrl(lServiceAcceptedData.optString("service_delivery_acceptance_document"));
+						}
 						lShipment.setServiceDeductionDocUrl(lServiceAcceptedData.optString("service_deduction_doc_url"));
 						//GEMMISC-483 ends
 						
@@ -5865,11 +5873,6 @@ public class OrderServiceImpl implements IOrderService {
 				BigDecimal lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString());
 	
 				BigDecimal lTransactionCharge = lAmount.multiply(lPercentageCharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				
-				//GEMMISC-2962 starts
-				if(lTransactionCharge.compareTo(BigDecimal.ONE) < 0)
-					lTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				//GEMMISC-2962 ends
 	
 				BigDecimal lCGST = lTransactionCharge.multiply(lPercentageCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lSGST = lTransactionCharge.multiply(lPercentageSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -5878,6 +5881,12 @@ public class OrderServiceImpl implements IOrderService {
 	
 				BigDecimal lNetTransactionCharge = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST).add(lCESS)
 						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				
+				
+				//GEMMISC-2962 starts
+				if(lTransactionCharge.compareTo(BigDecimal.ONE) < 0)
+					lTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				//GEMMISC-2962 ends
 	
 				lPercentage.put("PERCENTAGE_CHARGE", lPercentageCharge);
 				lPercentage.put("PERCENTAGE_CSGT", lPercentageCGST);
@@ -6902,17 +6911,18 @@ public class OrderServiceImpl implements IOrderService {
 				
 				//start changes for GEMFMT-2823
 				
-				// Commented for Failure
-				/*
-				 * if (lPaymentStatus.equalsIgnoreCase("Failure")) { lPaymentStatusprev =
-				 * "Failure"; lPaymentStatus = "Waiting"; }
-				 */
-				/* Commented for Success 
-				 * else if(lPaymentStatus.equalsIgnoreCase("Success")) { lPaymentStatusprev =
-				 * "Success"; lPaymentStatus= "Waiting"; }
-				 */
+				  if (lPaymentStatus.equalsIgnoreCase("Failure")) 
+				  { 
+					  lPaymentStatusprev = "Failure"; 
+					  lPaymentStatus = "Waiting"; 
+				  } 
+				  else if(lPaymentStatus.equalsIgnoreCase("Success")) 
+				  { lPaymentStatusprev = "Success"; 
+				   	lPaymentStatus= "Waiting"; 
+				  }
 				 
-				//end changes for double verification for failure GEMFMT-2823
+				 
+				//end changes for GEMFMT-2823
 				
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 				lOrderPaymentTransactionParamList.add(lBankReferenceId);

@@ -1,6 +1,3 @@
-/*
- GEMFMT-2823
- */
 package com.idal.gem.servlets;
 
 import java.io.IOException;
@@ -8,6 +5,8 @@ import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -47,7 +46,7 @@ import com.polaris.tools.WebServiceUtil;
 
 /**
  * 
- * @author Deepika J
+ * @author Nishant K
  * @since 1.0
  * @version 1.0 Servlet implementation class VerifyOrderPaymentStatus
  * 
@@ -56,7 +55,8 @@ import com.polaris.tools.WebServiceUtil;
 public class VerifyOrderPaymentTransactionStatusFailure extends HttpServlet {
 
 	private static final long serialVersionUID = -1221595090357075692L;
-	private static final Logger LOGGER = LogManager.getLogger(VerifyOrderPaymentTransactionStatusFailure.class.getName());
+	private static final Logger LOGGER = LogManager
+			.getLogger(VerifyOrderPaymentTransactionStatusFailure.class.getName());
 
 	/**
 	 * @see HttpServlet#HttpServlet()
@@ -88,11 +88,11 @@ public class VerifyOrderPaymentTransactionStatusFailure extends HttpServlet {
 
 	public void verifyPaymentStatusFailure() {
 		LoggerUtility.printDebugLog(LOGGER, "Starting verify order transaction status");
+		
+		try {
+		String lFailureQuery = QueryHelper.getQueryByName("select_failure_verification_transactions");
 		StringBuilder lQuery = new StringBuilder();
-		String ltimeFrame = ConfigReader.getProperty("PAYMENT_FAILURE_CRON_TIME_FRAME");
-		lQuery.append("select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS,PREV_TRANSACTION_STATUS FROM ORDER_PAYMENT_TRANSACTION WHERE (PREV_TRANSACTION_STATUS = ?) AND REQUEST_DATE <= now() - INTERVAL 10 MINUTE and REQUEST_DATE >= date(NOW() - INTERVAL ");
-		lQuery.append(ltimeFrame);
-		lQuery.append(")");
+		lQuery.append(lFailureQuery);
 		List<String> lQueryParam = new ArrayList<>();
 		lQueryParam.add("Failure");
 		String lClientId = ConfigReader.getProperty("PAYMENT_GATEWAY_CLIENT_ID");
@@ -122,6 +122,12 @@ public class VerifyOrderPaymentTransactionStatusFailure extends HttpServlet {
 				lmDataAccessObject.setConnection(null);
 			}
 		}
+		
+		}catch (Exception e)
+		{
+			LOGGER.fatal("Error while executing verify order payment transaction status", e);
+		}
+		
 		LoggerUtility.printDebugLog(LOGGER, "Finished Verify order payment transaction status");
 	}
 
@@ -180,7 +186,8 @@ public class VerifyOrderPaymentTransactionStatusFailure extends HttpServlet {
 			lPaymentResponse = WebServiceUtil.getResponse(lUrlPaymentStatus, lJsonData.toString(),
 					WorkflowConstants.CONTENT_TYPE_APPLICATION_JSON, WorkflowConstants.REQUEST_TYPE_POST);
 			LoggerUtility.printDebugLog(LOGGER, "Payment transaction Status response2 %s", lPaymentResponse);
-			lResponse = this.processPaymentDVerification(lPaymentResponse, lPaymentId, lOrderId, lJsonData, lPaymentStatus);
+			lResponse = this.processPaymentDVerification(lPaymentResponse, lPaymentId, lOrderId, lJsonData,
+					lPaymentStatus);
 		} catch (Exception e) {
 			LOGGER.fatal(String.format("Error while verifying transaction status for paymentId %s: exception: %s",
 					lPaymentId, e));
@@ -235,11 +242,14 @@ public class VerifyOrderPaymentTransactionStatusFailure extends HttpServlet {
 	}
 
 	public int updatePaymentDoubleVerificationStatus(String pBankReferenceId, JSONObject pRequest, JSONObject pResponse,
-			String pOrderStatus, String pPaymentId, String pReceiptNumber, boolean pIsEinvoiceGenerated) throws SystemException, SQLException {
+			String pOrderStatus, String pPaymentId, String pReceiptNumber, boolean pIsEinvoiceGenerated)
+			throws SystemException, SQLException {
 		LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
-		//GEMFMT-2746
-		StringBuilder lStrQueryUpdateSuccessTransaction = new StringBuilder(QueryHelper.getQueryByName("update_payment_double_verification_status"));
-		if(pIsEinvoiceGenerated) {
+		String isVerified = "1";
+		// GEMFMT-2746
+		StringBuilder lStrQueryUpdateSuccessTransaction = new StringBuilder(
+				QueryHelper.getQueryByName("update_payment_double_verification_status_new"));
+		if (pIsEinvoiceGenerated) {
 			lStrQueryUpdateSuccessTransaction.append("  where PAYMENT_ID = ?");
 		} else {
 			lStrQueryUpdateSuccessTransaction.append(", invoice_number = ?  where PAYMENT_ID = ?");
@@ -247,19 +257,21 @@ public class VerifyOrderPaymentTransactionStatusFailure extends HttpServlet {
 		List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 		lOrderPaymentTransactionParamList.add(pBankReferenceId);
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
-		lOrderPaymentTransactionParamList.add(""); 
-		lOrderPaymentTransactionParamList.add(""); 
+		lOrderPaymentTransactionParamList.add("");
+		lOrderPaymentTransactionParamList.add("");
 		lOrderPaymentTransactionParamList.add(pOrderStatus);
 		lOrderPaymentTransactionParamList.add(StringUtils.getDateAsString(new Date()));
-		if(!pIsEinvoiceGenerated) {
+		lOrderPaymentTransactionParamList.add(isVerified);
+		if (!pIsEinvoiceGenerated) {
 			lOrderPaymentTransactionParamList.add(pReceiptNumber);
 		}
 		lOrderPaymentTransactionParamList.add(pPaymentId);
-		return lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction.toString(), lOrderPaymentTransactionParamList);
+		return lMDataAccessObject.executeUpdate(lStrQueryUpdateSuccessTransaction.toString(),
+				lOrderPaymentTransactionParamList);
 	}
 
-	public JSONObject processPaymentDVerification(String pResponse, String pPaymentId, String pOrderid, JSONObject pRequest,
-			String oldStatus) {
+	public JSONObject processPaymentDVerification(String pResponse, String pPaymentId, String pOrderid,
+			JSONObject pRequest, String oldStatus) {
 		TransactionManager lTransactionManager = new TransactionManager();
 		JSONObject lResponse = new JSONObject();
 		try {
@@ -267,7 +279,8 @@ public class VerifyOrderPaymentTransactionStatusFailure extends HttpServlet {
 			String lGemReceiptNumber = "";
 			lTransactionManager.begin();
 
-			if (lJsonResponse.has(LiteralConstants.RESPONSE_CODE) && lJsonResponse.has(LiteralConstants.RESPONSE_STATUS)) {
+			if (lJsonResponse.has(LiteralConstants.RESPONSE_CODE)
+					&& lJsonResponse.has(LiteralConstants.RESPONSE_STATUS)) {
 				if (lJsonResponse.getString(LiteralConstants.RESPONSE_CODE).equalsIgnoreCase("401")
 						&& lJsonResponse.getString(LiteralConstants.RESPONSE_STATUS).equalsIgnoreCase("Error")) {
 					IOrderService lIOrderService = new OrderServiceImpl();
@@ -314,7 +327,8 @@ public class VerifyOrderPaymentTransactionStatusFailure extends HttpServlet {
 							lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
 						}
 						int result = this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest,
-								lJsonResponse, lOrderStatus, pPaymentId, lGemReceiptNumber, lOrder.isEinvoiceGenerated());
+								lJsonResponse, lOrderStatus, pPaymentId, lGemReceiptNumber,
+								lOrder.isEinvoiceGenerated());
 						if (result == 0) {
 							throw new SystemException("Exception while updating order payment transaction status");
 						}
@@ -330,7 +344,8 @@ public class VerifyOrderPaymentTransactionStatusFailure extends HttpServlet {
 						lIRevenueService.sendAmcAndTcNotificationToSeller(mailDetails, lOrderStatus, lFinancialYear);
 					} else if (lOrderStatus.equalsIgnoreCase("Failure")) {
 						int result = this.updatePaymentDoubleVerificationStatus(lBankReferenceId, pRequest,
-								lJsonResponse, lOrderStatus, pPaymentId, lGemReceiptNumber, lOrder.isEinvoiceGenerated());
+								lJsonResponse, lOrderStatus, pPaymentId, lGemReceiptNumber,
+								lOrder.isEinvoiceGenerated());
 						if (result == 0) {
 							throw new SystemException("Exception while updating order payment transaction status");
 						}
@@ -375,5 +390,5 @@ public class VerifyOrderPaymentTransactionStatusFailure extends HttpServlet {
 		}
 		return lResponse;
 	}
-	
+
 }
