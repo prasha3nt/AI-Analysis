@@ -1887,7 +1887,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String lEinvoiceStatus = null;
 			JSONObject responseJson = new JSONObject();
 			
-			if(DocDtls != null && isEinvoicePDFGenerated == false ) {
+			if(DocDtls != null && DocDtls.has("Dt") && isEinvoicePDFGenerated == false ) {
 				//docDate = docDate;
 				gstinStatusData	= this.getGstinstatus(docType, docNum, docDate);
 				String response_code = gstinStatusData.getString("responseCode");
@@ -3141,7 +3141,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lQueryParams.add(pContractNumber);
 			lQueryParams.add(pCreationDate);
 			lQueryParams.add(lGemReceiptNumber);
-			lQueryParams.add(lAdditionalDetails);
+			lQueryParams.add(lAdditionalDetails.toString());
 			final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
 			if (lResult == 0) {
 				throw new SystemException("Unable to insert invioce no deatils in Transaction E-invoice : " + pContractNumber);
