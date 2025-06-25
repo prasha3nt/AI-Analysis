@@ -2944,6 +2944,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lArxUserId = lRequest.getString(WorkflowConstants.ARX_USER_ID);
 			String pendingInvoiceData = QueryHelper.getQueryByName("select_orders_Pending_Invoice_Data");
 			List<String> lQueryParamBackend = new ArrayList<>();
+			SimpleDateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd");
 			lQueryParamBackend.add(lArxUserId);
 			List<HashMap<String, Object>> pendingInvoiceResult = lAccessObject
 					.fetchValues(pendingInvoiceData.toString(), lQueryParamBackend);
@@ -2967,17 +2968,17 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							if(contract_creation_date == null) {
 								data.put("Contract_Creation_Date", " ");
 							}else {
-								data.put("Contract_Creation_Date", contract_creation_date);
+								data.put("Contract_Creation_Date", dateFormatter.format(contract_creation_date));
 							}
 							if(contract_start_date == null) {
 								data.put("Contract_Start_Date", " ");
 							}else {
-								data.put("Contract_Start_Date", contract_start_date);
+								data.put("Contract_Start_Date", dateFormatter.format(contract_start_date));
 							}
 							if(contract_end_date == null) {
 								data.put("Contract_End_Date", " ");
 							}else {
-								data.put("Contract_End_Date", contract_end_date);
+								data.put("Contract_End_Date", dateFormatter.format(contract_end_date));
 							}
 							if(billingCycle != null) {
 								data.put("Billing_Cycle", " ");
