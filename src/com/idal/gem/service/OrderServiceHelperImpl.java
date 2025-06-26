@@ -2930,98 +2930,100 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	 * @throws SystemException
 	 */
 	
-	public JSONObject getPendingInvoiceData(String arxUserId) throws SystemException {
-		LoggerUtility.printDebugLog(LOGGER,
-				"Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s",
-				arxUserId);
-		JSONObject response = new JSONObject();
-		String lArxUserId;
-		JSONArray lOrderArray = new JSONArray();
-		JSONObject lDataJson = new JSONObject();
-		LMDataAccessObject lAccessObject = new LMDataAccessObject();
-		try {
-			JSONObject lRequest = new JSONObject(arxUserId);
-			lArxUserId = lRequest.getString(WorkflowConstants.ARX_USER_ID);
-			String pendingInvoiceData = QueryHelper.getQueryByName("select_orders_Pending_Invoice_Data");
-			List<String> lQueryParamBackend = new ArrayList<>();
-			lQueryParamBackend.add(lArxUserId);
-			List<HashMap<String, Object>> pendingInvoiceResult = lAccessObject
-					.fetchValues(pendingInvoiceData.toString(), lQueryParamBackend);
-			LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult %s", pendingInvoiceResult);
-			if (StringUtils.isNotEmpty(pendingInvoiceResult)) {
-				for (int i = 0; i <= pendingInvoiceResult.size()-1; i++) {
-					BigDecimal invoice_RaisedAmt = BigDecimal.ZERO;
-					BigDecimal pending_Amt = BigDecimal.ZERO;
-					if(pendingInvoiceResult.get(i).get("Contract Number")!=null) {
-						String contract_number = (String) pendingInvoiceResult.get(i).get("Contract Number");
-						String billingCycle = (String) pendingInvoiceResult.get(i).get("Billing Cycle");
-						Date contract_end_date = (Date) pendingInvoiceResult.get(i).get("Contract End Date");
-						Date contract_creation_date = (Date) pendingInvoiceResult.get(i).get("Contract Creation Date");
-						Date contract_start_date = (Date) pendingInvoiceResult.get(i).get("Contract Start Date");
-						BigDecimal contract_Amount = new BigDecimal(pendingInvoiceResult.get(i).get("Total Contract Value").toString());
-						invoice_RaisedAmt = new BigDecimal(pendingInvoiceResult.get(i).get("Invoice Raised Amount").toString());
-						pending_Amt = new BigDecimal(pendingInvoiceResult.get(i).get("Pending Invoice Amount").toString());
-						JSONObject data = new JSONObject();
-						try {
-							data.put("Contract_Number", contract_number);
-							if(contract_creation_date == null) {
-								data.put("Contract_Creation_Date", " ");
-							}else {
-								data.put("Contract_Creation_Date", contract_creation_date);
+	// pending invoice code start 	
+		public JSONObject getPendingInvoiceData(String arxUserId) throws SystemException {
+			LoggerUtility.printDebugLog(LOGGER,
+					"Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s",
+					arxUserId);
+			JSONObject response = new JSONObject();
+			String lArxUserId;
+			JSONArray lOrderArray = new JSONArray();
+			JSONObject lDataJson = new JSONObject();
+			LMDataAccessObject lAccessObject = new LMDataAccessObject();
+			try {
+				JSONObject lRequest = new JSONObject(arxUserId);
+				lArxUserId = lRequest.getString(WorkflowConstants.ARX_USER_ID);
+				String pendingInvoiceData = QueryHelper.getQueryByName("select_orders_Pending_Invoice_Data");
+				List<String> lQueryParamBackend = new ArrayList<>();
+				SimpleDateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd");
+				lQueryParamBackend.add(lArxUserId);
+				List<HashMap<String, Object>> pendingInvoiceResult = lAccessObject
+						.fetchValues(pendingInvoiceData.toString(), lQueryParamBackend);
+				LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult %s", pendingInvoiceResult);
+				if (StringUtils.isNotEmpty(pendingInvoiceResult)) {
+					for (int i = 0; i <= pendingInvoiceResult.size()-1; i++) {
+						BigDecimal invoice_RaisedAmt = BigDecimal.ZERO;
+						BigDecimal pending_Amt = BigDecimal.ZERO;
+						if(pendingInvoiceResult.get(i).get("Contract Number")!=null) {
+							String contract_number = (String) pendingInvoiceResult.get(i).get("Contract Number");
+							String billingCycle = (String) pendingInvoiceResult.get(i).get("Billing Cycle");
+							Date contract_end_date = (Date) pendingInvoiceResult.get(i).get("Contract End Date");
+							Date contract_creation_date = (Date) pendingInvoiceResult.get(i).get("Contract Creation Date");
+							Date contract_start_date = (Date) pendingInvoiceResult.get(i).get("Contract Start Date");
+							BigDecimal contract_Amount = new BigDecimal(pendingInvoiceResult.get(i).get("Total Contract Value").toString());
+							invoice_RaisedAmt = new BigDecimal(pendingInvoiceResult.get(i).get("Invoice Raised Amount").toString());
+							pending_Amt = new BigDecimal(pendingInvoiceResult.get(i).get("Pending Invoice Amount").toString());
+							JSONObject data = new JSONObject();
+							try {
+								data.put("Contract_Number", contract_number);
+								if(contract_creation_date == null) {
+									data.put("Contract_Creation_Date", " ");
+								}else {
+									data.put("Contract_Creation_Date", dateFormatter.format(contract_creation_date));
+								}
+								if(contract_start_date == null) {
+									data.put("Contract_Start_Date", " ");
+								}else {
+									data.put("Contract_Start_Date", dateFormatter.format(contract_start_date));
+								}
+								if(contract_end_date == null) {
+									data.put("Contract_End_Date", " ");
+								}else {
+									data.put("Contract_End_Date", dateFormatter.format(contract_end_date));
+								}
+								if(billingCycle != null) {
+									data.put("Billing_Cycle", " ");
+								}else {
+									data.put("Billing_Cycle", billingCycle);
+								}
+								data.put("Total_Contract_Value", contract_Amount);
+								data.put("Invoice_Raised_Amount", invoice_RaisedAmt);
+								data.put("Pending_Invoice_Amount", pending_Amt);
+								lOrderArray.put(data);
+							} catch (JSONException e) {
+								LOGGER.info("Error while adding data to jsonarray", e);
 							}
-							if(contract_start_date == null) {
-								data.put("Contract_Start_Date", " ");
-							}else {
-								data.put("Contract_Start_Date", contract_start_date);
-							}
-							if(contract_end_date == null) {
-								data.put("Contract_End_Date", " ");
-							}else {
-								data.put("Contract_End_Date", contract_end_date);
-							}
-							if(billingCycle != null) {
-								data.put("Billing_Cycle", " ");
-							}else {
-								data.put("Billing_Cycle", billingCycle);
-							}
-							data.put("Total_Contract_Value", contract_Amount);
-							data.put("Invoice_Raised_Amount", invoice_RaisedAmt);
-							data.put("Pending_Invoice_Amount", pending_Amt);
-							lOrderArray.put(data);
-						} catch (JSONException e) {
-							LOGGER.info("Error while adding data to jsonarray", e);
 						}
 					}
+					lDataJson.put("invoice_details", lOrderArray);
+					response.put("data", lDataJson);
+					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				} else {
+					LoggerUtility.printDebugLog(LOGGER, "No Order Found : %s", arxUserId);
+					response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					response.put(WorkflowConstants.RESPONSE_MESSAGE, "No Order Found ");
 				}
-				lDataJson.put("invoice_details", lOrderArray);
-				response.put("data", lDataJson);
-				response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-			} else {
-				LoggerUtility.printDebugLog(LOGGER, "No Order Found : %s", arxUserId);
-				response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				response.put(WorkflowConstants.RESPONSE_MESSAGE, "No Order Found ");
-			}
-		} catch (JSONException jse) {
-			LOGGER.info("JSONException in getPendingInvoiceData ::", jse);
-			throw new SystemException("100", jse);
-		} catch (Exception jse) {
-			LOGGER.info("Exception in getPendingInvoiceData ::", jse);
-			throw new SystemException("100", jse);
-		} finally {
-			try {
-				if (lAccessObject.getConnection() != null) {
-					lAccessObject.getConnection().close();
-					lAccessObject.setConnection(null);
+			} catch (JSONException jse) {
+				LOGGER.info("JSONException in getPendingInvoiceData ::", jse);
+				throw new SystemException("100", jse);
+			} catch (Exception jse) {
+				LOGGER.info("Exception in getPendingInvoiceData ::", jse);
+				throw new SystemException("100", jse);
+			} finally {
+				try {
+					if (lAccessObject.getConnection() != null) {
+						lAccessObject.getConnection().close();
+						lAccessObject.setConnection(null);
+					}
+				} catch (Exception e) {
+					LOGGER.info("JSONException in closing connnection ::", e);
 				}
-			} catch (Exception e) {
-				LOGGER.info("JSONException in closing connnection ::", e);
 			}
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("leaving getPendingInvoiceData :: response :: ", response);
+			}
+			return response;
 		}
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("leaving getPendingInvoiceData :: response :: ", response);
-		}
-		return response;
-	}
 
 
 	/**

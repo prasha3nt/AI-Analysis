@@ -70,6 +70,11 @@ public interface IOrderServiceHelper {
 	 */
 	public JSONObject getPendingInvoiceData(String arxUserId) throws   SystemException, JSONException;
 	
+	/**
+	 * GEMFMT-2837 - Dashboard for Pending invoices for Service Orders - Start
+	 * 
+	 * @throws SystemException
+	 */
 	public JSONObject orderTransactionStatus(String pContractNumber) throws JSONException;
 	
 	public JSONObject transactionChargesPendingOrders(String pRequest) throws JSONException;
