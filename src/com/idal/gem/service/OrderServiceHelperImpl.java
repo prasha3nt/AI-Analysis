@@ -2938,6 +2938,12 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		String lArxUserId;
 		JSONArray lOrderArray = new JSONArray();
 		JSONObject lDataJson = new JSONObject();
+		Date today = new Date(); 
+		// Create a date 30 days from today
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(today);
+		cal.add(Calendar.DAY_OF_YEAR, 30);
+		Date dateAfter30Days = cal.getTime();
 		LMDataAccessObject lAccessObject = new LMDataAccessObject();
 		try {
 			JSONObject lRequest = new JSONObject(arxUserId);
@@ -2980,7 +2986,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							}else {
 								data.put("Contract_End_Date", dateFormatter.format(contract_end_date));
 							}
-							if(billingCycle != null) {
+							if(billingCycle == null) {
 								data.put("Billing_Cycle", " ");
 							}else {
 								data.put("Billing_Cycle", billingCycle);
@@ -2988,6 +2994,17 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							data.put("Total_Contract_Value", contract_Amount);
 							data.put("Invoice_Raised_Amount", invoice_RaisedAmt);
 							data.put("Pending_Invoice_Amount", pending_Amt);
+							if(contract_Amount == invoice_RaisedAmt) {
+								data.put("Invoice_Status", "No Action Required");
+							} else if (contract_end_date != null && (!contract_end_date.before(today) && !contract_end_date.after(dateAfter30Days))) {
+							    // contractEndDate is within the next 30 days
+								data.put("Invoice_Status", "Action Required");
+							} else if (contract_end_date != null && contract_end_date.before(today)) {
+							    // contractEndDate is already past
+								data.put("Invoice_Status", "Need Urgent Attention");
+							} else {
+								data.put("Invoice_Status", "Review Required");
+							}							
 							lOrderArray.put(data);
 						} catch (JSONException e) {
 							LOGGER.info("Error while adding data to jsonarray", e);
