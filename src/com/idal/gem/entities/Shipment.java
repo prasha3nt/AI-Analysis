@@ -123,7 +123,13 @@ public class Shipment extends WFEntity {
 	/* START Addition of Claim reference number in CRAC API - GEMFMT-2505 */
 	private String claimRefNo;
 	/* END GEMFMT-2505 */
+	
+	//GEMMISC-3373 STARTS
+	private String SDACUrl;
+	private Boolean displaySDAC;
+	//GEMMISC-3373 ENDS
 	private String editInvoice;
+	
 	
 	public Date getVerification_date() {
 		return verification_date;
@@ -795,6 +801,24 @@ public class Shipment extends WFEntity {
 		this.claimRefNo = claimRefNo;
 	}
 	/* END GEMFMT-2505 */
+	
+	//GEMMISC-3373 STARTS
+	public String getSDACUrl() {
+		return SDACUrl;
+	}
+	
+	public void setSDACUrl(String SDACUrl) {
+		this.SDACUrl = SDACUrl;
+	}
+	
+	public Boolean getDisplaySDAC() {
+		return displaySDAC;
+	}
+	
+	public void setDisplaySDAC(Boolean displaySDAC) {
+		this.displaySDAC = displaySDAC;
+	}
+	//GEMMISC-3373 ENDS
 
 	public String getEditInvoice() {
 		return editInvoice;
@@ -841,6 +865,8 @@ public class Shipment extends WFEntity {
 				+ isNormalTaxPayer + ", displayEncryptedShipmentNumber=" + displayEncryptedShipmentNumber
 				+ ", displayEsignDocuments=" + displayEsignDocuments + ", isPaymentMode=" + isPaymentMode
 				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
-				+ eInvoiceData + ", rejectedReason=" + rejectedReason + ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" + indiaPostBookingDetails + ", claimRefNo=" + claimRefNo +"]";
+				+ eInvoiceData + ", rejectedReason=" + rejectedReason + ", invoiceStatus=" + invoiceStatus 
+				+ ", indiaPostBookingDetails=" + indiaPostBookingDetails + ", SDACUrl=" + SDACUrl + ", displaySDAC=" 
+				+ displaySDAC + ", claimRefNo=" + claimRefNo +"]";
 	}
 }

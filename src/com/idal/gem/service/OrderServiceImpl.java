@@ -2653,6 +2653,7 @@ public class OrderServiceImpl implements IOrderService {
 								StringUtils.getDateFromString(lServiceExtraParam.optString("billing_end_date")));
 						lShipment.setServiceCode(lServiceExtraParam.optString("service_code"));
 					}
+					lShipment.setDisplaySDAC(Boolean.FALSE);
 					if (StringUtils.isNotBlank(lResultSet.getString("shipment_service_accepted_data"))) {
 						JSONObject lServiceAcceptedData = new JSONObject(
 								lResultSet.getString("shipment_service_accepted_data"));
@@ -2666,6 +2667,14 @@ public class OrderServiceImpl implements IOrderService {
 						//GEMFMT-2702 start
 						lShipment.setClaimRefNo(lServiceAcceptedData.optString("claimRefNo"));
 						//GEMFMT-2702 ends
+						
+						//GEMMISC-337 STARTS
+						if(lServiceAcceptedData.has("service_delivery_acceptance_document"))
+						{
+							lShipment.setDisplaySDAC(Boolean.TRUE);
+							lShipment.setSDACUrl(lServiceAcceptedData.optString("service_delivery_acceptance_document"));
+						}
+						//GEMMISC-3373 ENDS
 					}else if(lServiceAcceptedData.has("rejected_reason")) {
 						lShipment.setRejectedReason(lServiceAcceptedData.getString("rejected_reason"));
 						if(lServiceAcceptedData.getBoolean("is_rejected"))
