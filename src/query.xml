@@ -1299,7 +1299,7 @@
     (A.totalvalue - COALESCE(SUM(B.totalvalue), 0)) AS 'Pending Invoice Amount'  
     from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
     INNER JOIN orderitem C ON A.contract_number = C.contract_number  
-    WHERE A.arx_seller_id = ?  
+    WHERE A.offering_type = 'services' and A.arx_seller_id = ?  
     GROUP BY A.contract_number, A.arx_seller_id, A.totalvalue, C.billing_cycle ORDER BY A.createOn DESC;
 	]]>
 	</query>
