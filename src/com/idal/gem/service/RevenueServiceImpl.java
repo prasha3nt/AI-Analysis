@@ -1187,4 +1187,23 @@ public class RevenueServiceImpl implements IRevenueService {
 	}
 	/* END changes for GEMPRODSUP-RP */
 	
+	//start changes for GEMMISC-2905
+	//isconsidered pan fy tc accumulation
+	
+	public JSONObject getTDSAccumulatedAmount(final String pContractNumber)
+			throws SystemException, JSONException {
+		JSONObject lResult = new JSONObject();
+		final String lEinvoiceTransactionCharge = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(pContractNumber);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lEinvoiceTransactionCharge,
+				lQueryParams);
+		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
+			lResult.put("TRANSACTION_DETAILS", lDataList.get(0).get("TRANSACTION_DETAILS").toString());
+			lResult.put("INVOICE_NUMBER", lDataList.get(0).get("INVOICE_NUMBER").toString());
+		}
+		return lResult;
+	}
+	
 }

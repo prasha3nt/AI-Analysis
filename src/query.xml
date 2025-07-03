@@ -1263,7 +1263,7 @@
 	
 	<query name="update_einvoice_data">
 	<![CDATA[
-		UPDATE `transaction_einvoice` SET `SELLER_DETAILS` = ?,`BUYER_DETAILS` = ?,`TRANSACTION_DETAILS`, = ?, `EINVOICE_REQUEST_DATA` = ?, `ADDITIONAL_DETAILS` = ?, `Financial_Year` = ? WHERE `CONTRACT_NUMBER` = ?
+		UPDATE `transaction_einvoice` SET `SELLER_DETAILS` = ?,`BUYER_DETAILS` = ?,`TRANSACTION_DETAILS`, = ?, `EINVOICE_REQUEST_DATA` = ?, `Financial_Year` = ? WHERE `CONTRACT_NUMBER` = ?
 	]]>
 	</query>
 	

@@ -2055,6 +2055,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					JSONObject lValueDetails = new JSONObject();
 					lValueDetails.put("AssVal", new BigDecimal(lNetTransactionDetails.get("TRANSACTION_CHARGE").toString())
 							.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					
+					
 					lValueDetails.put("CgstVal", new BigDecimal(lNetTransactionDetails.get("TRANSACTION_CGST").toString())
 							.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					lValueDetails.put("SgstVal", new BigDecimal(lNetTransactionDetails.get("TRANSACTION_SGST").toString())
@@ -2062,6 +2064,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lValueDetails.put("IgstVal", new BigDecimal(lNetTransactionDetails.get("TRANSACTION_IGST").toString())
 							.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					lValueDetails.put("TotInvVal", lEinvoiceTotalTransactionCharge);
+					
+					//GEMMISC-2905
+					this.updateTransactionEinvoiceAdditionalDetails(lContractNumber, "tc_accumulation", lNetTransactionDetails.get("TRANSACTION_CHARGE").toString());
 					/*
 					 * int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber(); Calendar
 					 * now = Calendar.getInstance(); int year = now.get(Calendar.YEAR); String
@@ -2175,7 +2180,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			
 			this.updateTransactionEinvoiceMHResponse(lContractNumber, responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus, 
 					lEinvoiceStatus, lSignedQRCode);
-			
+			//start changes GEMMISC-2905
+			this.updateTransactionEinvoiceAdditionalDetails(lContractNumber, "pannumber", lOrder.getPanNumber());
+			this.updateTransactionEinvoiceAdditionalDetails(lContractNumber, "is_tds_considered", false);
+			//end changes GEMMISC-2905
 			JSONObject additional_details = this.getEinvoiceAdditionalDetails(lContractNumber);
 			if(additional_details.has("isEinvoicePDFGenerated"))
 				isEinvoicePDFGenerated = additional_details.optBoolean("isEinvoicePDFGenerated");
@@ -3223,5 +3231,33 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		return lResponse;
 	}
 	/* END changes for GEMFMT-2866*/
+	
+	public void updateTransactionEinvoiceAdditionalDetails(final String lContractNumber, final String pKey, final String pValue)
+			throws SystemException {
+		try {
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			String lQuery = QueryHelper.getQueryByName("select_einvoice_additional_details_by_contract_no");
+			List<String> lQueryParam = new ArrayList<>();
+			lQueryParam.add(lContractNumber);
+			List<HashMap<String, Object>> iDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+			
+			
+			JSONObject lEinvoiceAdditionalDetails = iDataList.get(0).get("ADDITIONAL_DETAILS") != null
+					? new JSONObject(iDataList.get(0).get("ADDITIONAL_DETAILS").toString())
+					: new JSONObject();
+			lEinvoiceAdditionalDetails.put(pKey, pValue);
+			String lUpdateQueryForAdditionalDetails = QueryHelper.getQueryByName("update_einvoice_additional_details");
+			List<String> lQueryParams = new ArrayList<>();
+			lQueryParams.add(lEinvoiceAdditionalDetails.toString());
+			lQueryParams.add(lContractNumber);
+			int lRowUpdated = lmDataAccessObject.executeUpdate(lUpdateQueryForAdditionalDetails, lQueryParams);
+			if (lRowUpdated == 0) {
+				throw new SystemException("Unable to update transaction einvoice additional details : " + lContractNumber);
+			}
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in updateTransactionEinvoiceAdditionalDetails : ", e);
+			throw new SystemException("Unable to update transaction einvoice additional details", e);
+		}
+	}
 
 }
