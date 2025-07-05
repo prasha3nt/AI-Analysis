@@ -43,7 +43,10 @@ public interface IOrderService {
 	public Order getOrder(String pOrderDetails) throws SystemException, JSONException;
 
 	public JSONObject getOrderJson(String pOrderDetails) throws SystemException, JSONException;
-
+	
+	//Start changes for GEMMISC-3543 
+	public JSONObject getInvoiceAmountPerOrder(String contractNumber) throws   SystemException, JSONException;
+	//END changes for GEMMISC-3543 
 	public JSONObject updateAndRoute(Order lOrder) throws SystemException, JSONException;
 
 	public JSONObject getOrders(String pOrderDetails) throws SystemException, JSONException;

@@ -1893,6 +1893,8 @@ public class OrderServiceImpl implements IOrderService {
 		ResultSet lResultSet = null;
 		Order lOrder = null;
 		HashMap<String, Order> lOrders = new HashMap<>();
+		//Start changes for GEMMISC-3543 
+		JSONObject lResponse = new JSONObject();
 		HashMap<String, OrderItem> lOrderItems = new HashMap<>();
 		HashMap<String, Consignee> lConsignees = new HashMap<>();
 		HashMap<String, Shipment> lShipments = new HashMap<>();
@@ -1962,6 +1964,20 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setTotal(new Amount());
 					lOrder.getTotal().setValue(lResultSet.getBigDecimal("orderTotalValue"));
 					lOrder.getTotal().setCurrency(lResultSet.getString("orderTotalCurrency"));
+					//Start changes for GEMMISC-3543 
+					lResponse = getInvoiceAmountPerOrder(orderNumber);
+					JSONObject data = lResponse.getJSONObject("data");
+					if (data != null) {
+						
+						if (data.has("pendingInvoiceAmount")) {
+					        lOrder.setpendingInvoiceAmount(new BigDecimal(data.getString("pendingInvoiceAmount")));
+					    }
+					 
+					    if (data.has("invoiceRaisedAmount")) {
+					    	lOrder.setinvoiceRaisedAmount(new BigDecimal(data.getString("invoiceRaisedAmount")));
+					    }
+					}
+					//End changes for GEMMISC-3543  
 					lOrder.setFreightChargesLimit(new Amount());
 					lOrder.getFreightChargesLimit().setValue(lResultSet.getBigDecimal("freightChargeslimitValue"));
 					lOrder.getFreightChargesLimit().setCurrency(lResultSet.getString("freightChargeslimitCurrency"));
@@ -10426,5 +10442,79 @@ public class OrderServiceImpl implements IOrderService {
 					}
 				
 					//End Changes for GEMFMT-2834
+				
+				//Start changes for GEMMISC-3543 
+				public JSONObject getInvoiceAmountPerOrder(String contractNumber) throws SystemException {
+					LoggerUtility.printDebugLog(LOGGER,
+							"Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s",
+							contractNumber);
+					JSONObject response = new JSONObject();
+					String lcontractNumber;
+					JSONArray lOrderArray = new JSONArray();
+					JSONObject lDataJson = new JSONObject();
+					LMDataAccessObject lAccessObject = new LMDataAccessObject();
+					try {
+						JSONObject lRequest = new JSONObject();
+						lRequest.put("contractNumber", contractNumber);
+						JSONObject data = new JSONObject();
+						lcontractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
+						String pendingInvoiceData = QueryHelper.getQueryByName("select_orders_Invoice_Data");
+						List<String> lQueryParamBackend = new ArrayList<>();
+						SimpleDateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd");
+						lQueryParamBackend.add(lcontractNumber);
+						List<HashMap<String, Object>> pendingInvoiceResult = lAccessObject
+								.fetchValues(pendingInvoiceData.toString(), lQueryParamBackend);
+						LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult %s", pendingInvoiceResult);
+						if (StringUtils.isNotEmpty(pendingInvoiceResult)) {
+							for (int i = 0; i <= pendingInvoiceResult.size()-1; i++) {
+								BigDecimal invoice_RaisedAmt = BigDecimal.ZERO;
+								BigDecimal pending_Amt = BigDecimal.ZERO;
+								if(pendingInvoiceResult.get(i).get("Contract Number")!=null) {
+									String contract_number = (String) pendingInvoiceResult.get(i).get("Contract Number");
+									String billingCycle = (String) pendingInvoiceResult.get(i).get("Billing Cycle");
+									BigDecimal contract_Amount = new BigDecimal(pendingInvoiceResult.get(i).get("Total Contract Value").toString());
+									invoice_RaisedAmt = new BigDecimal(pendingInvoiceResult.get(i).get("Invoice Raised Amount").toString());
+									pending_Amt = new BigDecimal(pendingInvoiceResult.get(i).get("Pending Invoice Amount").toString());
+									
+									try {
+										data.put("contractNumber", contract_number);
+										data.put("totalContractValue", contract_Amount);
+										data.put("invoiceRaisedAmount", invoice_RaisedAmt);
+										data.put("pendingInvoiceAmount", pending_Amt);							
+										//lOrderArray.put(data);
+									} catch (JSONException e) {
+										LOGGER.info("Error while adding data to jsonarray", e);
+									}
+								}
+							}
+							response.put("data", data);
+							response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						} else {
+							LoggerUtility.printDebugLog(LOGGER, "No Order Found : %s", lcontractNumber);
+							response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							response.put(WorkflowConstants.RESPONSE_MESSAGE, "No Order Found ");
+						}
+					} catch (JSONException jse) {
+						LOGGER.info("JSONException in getPendingInvoiceData ::", jse);
+						throw new SystemException("100", jse);
+					} catch (Exception jse) {
+						LOGGER.info("Exception in getPendingInvoiceData ::", jse);
+						throw new SystemException("100", jse);
+					} finally {
+						try {
+							if (lAccessObject.getConnection() != null) {
+								lAccessObject.getConnection().close();
+								lAccessObject.setConnection(null);
+							}
+						} catch (Exception e) {
+							LOGGER.info("JSONException in closing connnection ::", e);
+						}
+					}
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("leaving getPendingInvoiceData :: response :: ", response);
+					}
+					return response;
+				}
+				//END changes for GEMMISC-3543 
 }
 
