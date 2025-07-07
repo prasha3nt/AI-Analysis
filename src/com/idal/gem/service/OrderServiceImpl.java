@@ -1965,7 +1965,8 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.getTotal().setValue(lResultSet.getBigDecimal("orderTotalValue"));
 					lOrder.getTotal().setCurrency(lResultSet.getString("orderTotalCurrency"));
 					//Start changes for GEMMISC-3543 
-					if (lResultSet.getString("orderOfferingType") == "services") {
+					String checkServices = lResultSet.getString("orderOfferingType")''
+					if (checkServices.contains("services")) {
 						lResponse = getInvoiceAmountPerOrder(orderNumber);
 						JSONObject data = lResponse.getJSONObject("data");
 						if (data != null) {
