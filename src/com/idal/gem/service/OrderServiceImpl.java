@@ -1965,17 +1965,19 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.getTotal().setValue(lResultSet.getBigDecimal("orderTotalValue"));
 					lOrder.getTotal().setCurrency(lResultSet.getString("orderTotalCurrency"));
 					//Start changes for GEMMISC-3543 
-					lResponse = getInvoiceAmountPerOrder(orderNumber);
-					JSONObject data = lResponse.getJSONObject("data");
-					if (data != null) {
-						
-						if (data.has("pendingInvoiceAmount")) {
-					        lOrder.setpendingInvoiceAmount(new BigDecimal(data.getString("pendingInvoiceAmount")));
-					    }
-					 
-					    if (data.has("invoiceRaisedAmount")) {
-					    	lOrder.setinvoiceRaisedAmount(new BigDecimal(data.getString("invoiceRaisedAmount")));
-					    }
+					if (lResultSet.getString("orderOfferingType") == "services") {
+						lResponse = getInvoiceAmountPerOrder(orderNumber);
+						JSONObject data = lResponse.getJSONObject("data");
+						if (data != null) {
+							
+							if (data.has("pendingInvoiceAmount")) {
+						        lOrder.setpendingInvoiceAmount(new BigDecimal(data.getString("pendingInvoiceAmount")));
+						    }
+						 
+						    if (data.has("invoiceRaisedAmount")) {
+						    	lOrder.setinvoiceRaisedAmount(new BigDecimal(data.getString("invoiceRaisedAmount")));
+						    }
+						}
 					}
 					//End changes for GEMMISC-3543  
 					lOrder.setFreightChargesLimit(new Amount());
