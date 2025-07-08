@@ -14,7 +14,11 @@
 		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>	
-	
+		<!-- Added by sudhir -->
+	<query name="update_tender_details_UAN">
+	<![CDATA[
+     UPDATE `order` SET tender_details = JSON_SET(tender_details, '$.epbg_details.uin_no', ?) WHERE CONTRACT_NUMBER = ?	]]>
+	</query>
 	<query name="insert_order_items">
 	<![CDATA[ 
 		INSERT INTO orderitem(contract_number,id,giftWrap,giftWrapChargeValue,giftWrapChargeCurrency,externalOrderItemId,
@@ -53,7 +57,8 @@
 	INSERT INTO seller(arx_seller_id,contract_number,seller_name,seller_nickName,seller_phone_number,seller_zip,seller_email,seller_landline,seller_country,
 	seller_state,seller_address,seller_landmark,seller_city,seller_bankAccountNo,seller_IFSCCode,seller_GSTIN,organization_id,organization_name,
 	order_transaction_ebg_enabled,is_exempted_from_transaction_charges,is_msme_verified,is_startup_verified,secondary_seller_details,pan_number,
-	is_pan_verified, is_cpse, registered_gstin, registered_address, selected_registered_address) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	is_pan_verified, is_cpse, registered_gstin, registered_address, selected_registered_address) 
+	VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	
 	</query>
@@ -1067,7 +1072,7 @@
 	<![CDATA[
 		update order_partial_closure_tracking set output = ?, status = ?  where id = ? and contract_number = ? 
 	]]>
-	</query>
+	</query>	
 	<!-- START changes for E-Invoice functionality - GEMFMT-2667 -->
 	<query name="select_duplicate_irn_einvoice">
 	<![CDATA[
@@ -1127,7 +1132,7 @@
 	</query>
 	<query name="select_einvoice_transaction_details">
 	<![CDATA[
-		SELECT CONTRACT_NUMBER, TRANSACTION_DETAILS, INVOICE_NUMBER FROM transaction_einvoice WHERE CONTRACT_NUMBER = ?;
+		SELECT CONTRACT_NUMBER, TRANSACTION_DETAILS, INVOICE_NUMBER, PAYMENT_ID, SELLER_DETAILS, BUYER_DETAILS, TRANSACTION_DETAILS, EINVOICE_REQUEST_DATA, ADDITIONAL_DETAILS FROM transaction_einvoice WHERE CONTRACT_NUMBER = ?;
 	]]>
 	</query>
 	<query name="update_order_additional_details">
@@ -1156,11 +1161,32 @@
 		SELECT PAYMENT_ID, CONTRACT_NUMBER FROM order_payment_transaction WHERE CONTRACT_NUMBER = ? AND REQUEST_DATE <= ? AND TRANSACTION_STATUS = ?;
 	]]>
 	</query>
-	<query name="update_payment_details">
+	
+	<!-- Start changes for  GEMFMT-2823-->
+	
+	<query name="select_failure_verification_transactions">
 	<![CDATA[
-		update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ?
+		Select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS,PREV_TRANSACTION_STATUS,IS_VERIFIED FROM ORDER_PAYMENT_TRANSACTION WHERE (PREV_TRANSACTION_STATUS = ?) AND REQUEST_DATE >= '2024-06-16 00:00:00' AND REQUEST_DATE <= NOW() - INTERVAL 10 MINUTE and IS_VERIFIED = FALSE ;	
+		]]>
+	</query>
+	<query name="select_success_verification_transactions">
+	<![CDATA[
+		Select PAYMENT_ID,BANK_TRANSACTION_ID,CONTRACT_NUMBER,BILL_NUMBER,PAYMENT_GATEWAY_NAME,AMOUNT,BUYER_ID,REQUEST_DATE,AMOUNT,BUYER_ID,TRANSACTION_DATE,RESPONSE,TRANSACTION_STATUS,PREV_TRANSACTION_STATUS,IS_VERIFIED FROM ORDER_PAYMENT_TRANSACTION WHERE (PREV_TRANSACTION_STATUS = ?) AND REQUEST_DATE >= '2024-06-16 00:00:00' AND REQUEST_DATE <= NOW() - INTERVAL 1 MINUTE and IS_VERIFIED = FALSE ;	
 	]]>
 	</query>
+	<query name="update_payment_details">
+	<![CDATA[
+		update order_payment_transaction set bank_transaction_id = ?,payment_gateway_name = ?, 	transaction_date = ?, response = ? , TRANSACTION_STATUS = ? , PREV_TRANSACTION_STATUS = ?
+	]]>
+	</query>
+	<query name="update_payment_double_verification_status_new">
+	<![CDATA[
+		update order_payment_transaction set BANK_TRANSACTION_ID = ? ,VERIFICATION_REQUEST_DATE = ? , VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ? , IS_VERIFIED = ?
+	]]>
+	</query>
+	
+	<!-- End changes for  GEMFMT-2823-->
+	
 	<query name="update_payment_double_verification_status">
 	<![CDATA[
 		update order_payment_transaction set BANK_TRANSACTION_ID = ? ,VERIFICATION_REQUEST_DATE = ? , VERIFICATION_REQUEST_DATA = ? , VERIFICATION_RESPONSE_DATA = ? , TRANSACTION_STATUS = ? , TRANSACTION_DATE = ?
@@ -1191,25 +1217,94 @@
 	
 	<query name="select_orders_EInvoice_present">
 	<![CDATA[
-		SELECT JSON_EXTRACT(additional_details,'$.isEinvoiceGenerated') as isEinvoiceGenerated FROM `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, "$.isEinvoiceGenerated")=TRUE ELSE null END and contract_number = ?;
+	SELECT JSON_EXTRACT(additional_details,'$.isEinvoiceGenerated') as isEinvoiceGenerated FROM `order` where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, "$.isEinvoiceGenerated")=TRUE ELSE null END and contract_number = ?;
 	]]>
 	</query>
 	
 	
-	<!-- Start changes for GEMFMT-2861-->
+	<query name="select_address_transaction_einvoice_epbg">
+ 	<![CDATA[
+ 	SELECT a.BUYER_DETAILS,a.TRANSACTION_DETAILS FROM transaction_einvoice a  INNER JOIN `ot_challan_master` b ON b.CHALLAN_NUMBER = a.CHALLAN_NUMBER WHERE a.CHALLAN_NUMBER = ? AND b.is_einvoice_generated='Y' order by a.PAYMENT_ID desc;
+ 	]]>
+ 	</query>
+ 	
+ 	<query name="update_epbg_einvoice_reference_paymentid">
+	<![CDATA[
+		update transaction_einvoice set REFERNCE_PAYMENT_ID = ? where CHALLAN_NUMBER = ? order by PAYMENT_ID desc limit 1;
+	]]>
+   </query>
+   
+   <!-- Start changes for GEMFMT-2861-->
    <query name="tds_document_not_upload_organization">
 	<![CDATA[
 		select distinct organization_id from ot_seller_tds_ledger_master where tds_certificate_document_path is null and is_active = ? and is_tds_applicable = ? and transaction_status = ?
 	]]>
 	</query>
    
-   <query name="tds_document_not_upload_contractnum">
+   <query name="tds_document_contractnum">
 	<![CDATA[
 		select reference_number from ot_seller_tds_ledger_master where (date(createdOn) < (makedate(YEAR(curdate()), 1) + interval (quarter(curdate()) - 1) * 3 MONTH) OR date(createdOn) >= (makedate(YEAR(curdate()), 1) + interval (quarter(curdate())) * 3 MONTH)) and tds_certificate_document_path is null and organization_id = ? and is_active = ? and is_tds_applicable = ? and transaction_status = ?		
 	]]>
 	</query>
 	
 	<!-- End changes for GEMFMT-2861-->
+	
+	<!-- START changes for GEMFMT-2866-GST-Einvoice redevelopment -->
+	<query name="insert_einvoice_InvoiceNo">
+	<![CDATA[
+			INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`INVOICE_NUMBER`,`ADDITIONAL_DETAILS`) VALUES (?,?,?,?,?)
+		]]>
+	</query>
+	
+	<query name="update_einvoice_data">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET `SELLER_DETAILS` = ?,`BUYER_DETAILS` = ?,`TRANSACTION_DETAILS`, = ?, `EINVOICE_REQUEST_DATA` = ?, `ADDITIONAL_DETAILS` = ?, `Financial_Year` = ? WHERE `CONTRACT_NUMBER` = ?
+	]]>
+	</query>
+	
+	<query name="update_einvoice_gst_response">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET `EINVOICE_RESPONSE_DATA` = ?, `ACK_NO` = ? , `ACK_DATE` = ? , `IRN_NO` = ? , 
+		`EINVOICE_STATUS` = ? , `STATUS` = ? , `SIGNED_QR_CODE = ? ` WHERE `CONTRACT_NUMBER` = ? 
+	]]>
+	</query>
+	
+	<query name="update_einvoice_additional_details">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET `ADDITIONAL_DETAILS` = ? WHERE `CONTRACT_NUMBER` = ?
+	]]>
+	</query>
+	
+	<query name="select_einvoice_additional_details_by_contract_no">
+	<![CDATA[
+		select ADDITIONAL_DETAILS from `transaction_einvoice` where `CONTRACT_NUMBER` = ?
+	]]>
+	</query>
+	
+	<query name="select_orders_with_pending_einvoice_pdf">
+	<![CDATA[
+	    SELECT CONTRACT_NUMBER,TRANSACTION_DETAILS,SELLER_DETAILS,BUYER_DETAILS,CREATION_DATE,INVOICE_NUMBER,EINVOICE_RESPONSE_DATA,PAYMENT_ID FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, "$.isEInvoicePDFGenerated")=FALSE ELSE null END AND JSON_VALID(EINVOICE_RESPONSE_DATA) ;
+    ]]>
+	</query>
+	
+	
+	<!-- START changes for GEMFMT-2837 -->
+   <query name="select_orders_Pending_Invoice_Data">
+	<![CDATA[
+	SELECT
+    A.contract_number AS 'Contract Number', A.createOn AS 'Contract Creation Date', A.new_contract_end_date AS 'Contract End Date',A.start_date AS 'Contract Start Date',  
+    A.totalvalue AS 'Total Contract Value',
+    C.billing_cycle AS 'Billing Cycle',  
+    SUM(Distinct B.totalvalue) AS 'Invoice Raised Amount',  
+    (A.totalvalue - COALESCE(SUM(B.totalvalue), 0)) AS 'Pending Invoice Amount'  
+    from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
+    INNER JOIN orderitem C ON A.contract_number = C.contract_number  
+    WHERE A.arx_seller_id = ?  
+    GROUP BY A.contract_number, A.arx_seller_id, A.totalvalue, C.billing_cycle ORDER BY A.createOn DESC;
+	]]>
+	</query>
+	
+	<!-- END changes for GEMFMT-2837 -->
 	
 	
 </queries>
