@@ -40,6 +40,10 @@ public class Order extends WFEntity {
 	private boolean isSubscriptionPaymentPurchase;
 	private String instructions = new String();
 	private Amount total;
+	//Start changes for GEMMISC-3543 
+	private BigDecimal invoiceRaisedAmount;
+	private BigDecimal pendingInvoiceAmount;
+	//END changes for GEMMISC-3543 
 	private Date minDeliveryDate;
 	private Date deliveryDate;
 	private List<String> paymentMethodsUsed = new ArrayList<String>();
@@ -297,7 +301,23 @@ public class Order extends WFEntity {
 	public void setTotal(Amount total) {
 		this.total = total;
 	}
+	//Start changes for GEMMISC-3543 
+	public BigDecimal getinvoiceRaisedAmount() {
+		return invoiceRaisedAmount;
+	}
 
+	public void setinvoiceRaisedAmount(BigDecimal invoiceRaisedAmount) {
+		this.invoiceRaisedAmount = invoiceRaisedAmount;
+	}
+	
+	public BigDecimal getpendingInvoiceAmount() {
+		return pendingInvoiceAmount;
+	}
+
+	public void setpendingInvoiceAmount(BigDecimal pendingInvoiceAmount) {
+		this.pendingInvoiceAmount = pendingInvoiceAmount;
+	}
+	//END changes for GEMMISC-3543 
 	public Date getMinDeliveryDate() {
 		return minDeliveryDate;
 	}

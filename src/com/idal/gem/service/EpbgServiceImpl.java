@@ -3427,13 +3427,13 @@ public class EpbgServiceImpl implements IEpbgService {
 						ICreatedBy = lDbOrder.getSeller().getArx_seller_id();
 					}
 					String interfaceName = ConfigReader.getProperty("NESL_MH_INTERFACE_NAME");
-//					For Unique txt id 3245
-					Date contractdate = new Date();
-					String txncontract = StringUtils.getDateAsString(contractdate, "yyyy-MM-dd");
-					txncontract=pContractNumber+txncontract;
+					//For Unique txt id 2323
+				
+					String txnid=pContractNumber.substring(10);
+				
 					  JSONObject lMhNeslEpbgObject = new JSONObject();
 					  lMhNeslEpbgObject.put("INTERFACENAME", interfaceName);
-					  lMhNeslEpbgObject.put("txn_id",txncontract);
+					  lMhNeslEpbgObject.put("txn_id",txnid);
 					  lMhNeslEpbgObject.put("ebg_ref_no", bgRefNo);
 					  lMhNeslEpbgObject.put("retrieval_type", "lastrecord");
 					  lMhNeslEpbgObject.put("dde_sbmtr_txnid", "");

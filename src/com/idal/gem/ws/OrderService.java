@@ -1907,6 +1907,40 @@ public String initiatedPartialCancellation(String pRequest) {
 		}
 		
 		/* END changes for Cancel Button Functionality-GEMFMT-2818 */
+		
+		/**
+		 * GEMFMT-2837 - Dashboard for Pending invoices for Service Orders - Start
+		 * 
+		 * @throws SystemException
+		 */
+		@POST
+		@Path("/getPendingInvoiceData")
+		public String getPendingInvoiceDetails(String arxUserId) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getPendingInvoiceDetails with value %s", arxUserId); 
+			
+			JSONObject lResponse = new JSONObject();
+			if (arxUserId != null) {
+				try {
+					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+					lResponse = lOrderServiceHelper.getPendingInvoiceData(arxUserId);
+				} catch (Exception syex) {
+					LOGGER.fatal("SystemException in getPendingInvoiceDetails :: ", syex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService getPendingInvoiceDetails " + e.getMessage());
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving getPendingInvoiceDetails %s", lResponse);
+			return lResponse.toString();
+		}
+		/**
+		 * GEMFMT-2837 - Dashboard for Pending invoices for Service Orders - Start
+		 * 
+		 * @throws SystemException
+		 */
 
 		/**
 		 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - Start
@@ -1976,4 +2010,32 @@ public String initiatedPartialCancellation(String pRequest) {
 		 * @param pOrderDetails
 		 * @return
 		 */
+		/* START changes for GEMFMT-2866*/
+		@POST
+		@Path("/statusGstinCheck")
+		public String getGstinstatus(String pOrderDetails) throws JSONException {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in statusGstinCheck: pOrderDetails : " + pOrderDetails);
+			JSONObject lResponse = new JSONObject();
+			if (pOrderDetails != null) {
+				JSONObject lJsonObject = new JSONObject(pOrderDetails);
+				String doctype = lJsonObject.getString("doctype");
+				String docnum = lJsonObject.getString("docnum");
+				String docdate = lJsonObject.getString("docdate");
+				try {
+					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+					lResponse = lOrderServiceHelper.getGstinstatus(doctype, docnum, docdate);
+				} catch (Exception ex) {
+					LOGGER.fatal("Exception in statusGstinCheck :: ", ex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ErrorMessageConstants.EINVOICE_ERROR);
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in statusGstinCheck ", e);
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving statusGstinCheck :: lResponse :: %s", lResponse);
+			return lResponse.toString();
+		}
+		/* END changes for GEMFMT-2866*/
 }

@@ -125,6 +125,8 @@ public class Shipment extends WFEntity {
 	/* END GEMFMT-2505 */
 	
 	private String serviceDeductionDocUrl;
+	private String SDACUrl;
+	private Boolean displaySDAC;
 	private String editInvoice;
 	
 	public Date getVerification_date() {
@@ -805,6 +807,22 @@ public class Shipment extends WFEntity {
 	public void setServiceDeductionDocUrl(String serviceDeductionDocUrl) {
 		this.serviceDeductionDocUrl = serviceDeductionDocUrl;
 	}
+	
+	public String getSDACUrl() {
+		return SDACUrl;
+	}
+	
+	public void setSDACUrl(String SDACUrl) {
+		this.SDACUrl = SDACUrl;
+	}
+	
+	public Boolean getDisplaySDAC() {
+		return displaySDAC;
+	}
+	
+	public void setDisplaySDAC(Boolean displaySDAC) {
+		this.displaySDAC = displaySDAC;
+	}
 
 	public String getEditInvoice() {
 		return editInvoice;
@@ -852,6 +870,7 @@ public class Shipment extends WFEntity {
 				+ ", displayEsignDocuments=" + displayEsignDocuments + ", isPaymentMode=" + isPaymentMode
 				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
 				+ eInvoiceData + ", rejectedReason=" + rejectedReason + ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" 
-				+ indiaPostBookingDetails + ", serviceDeductionDocUrl=" + serviceDeductionDocUrl + ", claimRefNo=" + claimRefNo +"]";
+				+ indiaPostBookingDetails + ", serviceDeductionDocUrl=" + serviceDeductionDocUrl + ", SDACUrl=" + SDACUrl 
+				+ ", displaySDAC=" + displaySDAC +", claimRefNo=" + claimRefNo +"]";
 	}
 }
