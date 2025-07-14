@@ -2962,8 +2962,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					if(pendingInvoiceResult.get(i).get("Contract Number")!=null) {
 						String contract_number = (String) pendingInvoiceResult.get(i).get("Contract Number");
 						String billingCycle = (String) pendingInvoiceResult.get(i).get("Billing Cycle");
+						String purchaseMode = (String) pendingInvoiceResult.get(i).get("Purchase Mode");
+						String orderStatus = (String) pendingInvoiceResult.get(i).get("Order Status");
 						Date contract_end_date = (Date) pendingInvoiceResult.get(i).get("Contract End Date");
-						Date contract_creation_date = (Date) pendingInvoiceResult.get(i).get("Contract Creation Date");
+						//Date contract_creation_date = (Date) pendingInvoiceResult.get(i).get("Contract Creation Date");
 						Date contract_start_date = (Date) pendingInvoiceResult.get(i).get("Contract Start Date");
 						BigDecimal contract_Amount = new BigDecimal(pendingInvoiceResult.get(i).get("Total Contract Value").toString());
 						invoice_RaisedAmt = new BigDecimal(pendingInvoiceResult.get(i).get("Invoice Raised Amount").toString());
@@ -2971,11 +2973,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						JSONObject data = new JSONObject();
 						try {
 							data.put("Contract_Number", contract_number);
-							if(contract_creation_date == null) {
-								data.put("Contract_Creation_Date", " ");
-							}else {
-								data.put("Contract_Creation_Date", dateFormatter.format(contract_creation_date));
-							}
+							data.put("Purchase_Mode", purchaseMode);
 							if(contract_start_date == null) {
 								data.put("Contract_Start_Date", " ");
 							}else {
@@ -2994,7 +2992,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							data.put("Total_Contract_Value", contract_Amount);
 							data.put("Invoice_Raised_Amount", invoice_RaisedAmt);
 							data.put("Pending_Invoice_Amount", pending_Amt);
-							if(contract_Amount == invoice_RaisedAmt) {
+							data.put("Invoice_Status", orderStatus);
+							
+							/*if(contract_Amount == invoice_RaisedAmt) {
 								data.put("Invoice_Status", "No Action Required");
 							} else if (contract_end_date != null && (!contract_end_date.before(today) && !contract_end_date.after(dateAfter30Days))) {
 							    // contractEndDate is within the next 30 days
@@ -3004,7 +3004,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								data.put("Invoice_Status", "Need Urgent Attention");
 							} else {
 								data.put("Invoice_Status", "Review Required");
-							}							
+							}*/							
 							lOrderArray.put(data);
 						} catch (JSONException e) {
 							LOGGER.info("Error while adding data to jsonarray", e);
