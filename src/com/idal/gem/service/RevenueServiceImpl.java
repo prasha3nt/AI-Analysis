@@ -1190,20 +1190,26 @@ public class RevenueServiceImpl implements IRevenueService {
 	//start changes for GEMMISC-2905
 	//isconsidered pan fy tc accumulation
 	
-	public JSONObject getTDSAccumulatedAmount(final String pContractNumber)
+	public BigDecimal getTDSAccumulatedAmount(final String panNumber, final String pFinancialYear)
 			throws SystemException, JSONException {
 		JSONObject lResult = new JSONObject();
-		final String lEinvoiceTransactionCharge = QueryHelper.getQueryByName("select_einvoice_transaction_details");
+		final String lAccumulatedEinvoiceTransactionCharge = QueryHelper.getQueryByName("select_einvoice_cumulative_tds");
 		final List<String> lQueryParams = new ArrayList<>();
-		lQueryParams.add(pContractNumber);
+		lQueryParams.add(panNumber);
+		lQueryParams.add(pFinancialYear);
 		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-		final List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lEinvoiceTransactionCharge,
+		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAccumulatedEinvoiceTransactionCharge,
 				lQueryParams);
-		if (lDataList != null && StringUtils.isNotEmpty(lDataList) && lDataList.get(0) != null) {
-			lResult.put("TRANSACTION_DETAILS", lDataList.get(0).get("TRANSACTION_DETAILS").toString());
-			lResult.put("INVOICE_NUMBER", lDataList.get(0).get("INVOICE_NUMBER").toString());
+		BigDecimal lAccumulatedAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+		if (StringUtils.isNotEmpty(lDataList)) {
+			final HashMap<String, Object> lResultRow = lDataList.get(0);
+			if (lResultRow.get("accumulatedTcAmount") != null) {
+				final String accumulatedAmount = lResultRow.get("accumulatedTcAmount").toString();
+				lAccumulatedAmount = new BigDecimal(accumulatedAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			}
+			lDataList = null;
 		}
-		return lResult;
+		return lAccumulatedAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 	}
 	
 }
