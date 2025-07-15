@@ -1206,7 +1206,14 @@ public class OrderServiceImpl implements IOrderService {
 				pOrder.setIsTcOrAmcPaymentRequired("Y");
 			} else if (isSellerPaidAmc && (pOrder.getTotal().getValue().compareTo(lTcLimitForFy)> -1)) {
 				pOrder.setIsTcOrAmcPaymentRequired("Y");
-			} else {
+			} 
+			
+			//start changes for GEMMISC-3649
+			else if (isSellerPaidAmc && (pOrder.getBuying_mode()=="RC")) {
+				pOrder.setIsTcOrAmcPaymentRequired("Y");
+			}
+			//end changes for GEMMISC-3649
+			else {
 				pOrder.setIsTcOrAmcPaymentRequired("N");
 			}
 			pOrder.setIsSlabWiseTcApplicable("Y");
