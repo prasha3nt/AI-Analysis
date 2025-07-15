@@ -1208,10 +1208,10 @@ public class OrderServiceImpl implements IOrderService {
 				pOrder.setIsTcOrAmcPaymentRequired("Y");
 			} 
 			
-			//start changes for GEMMISC-3649
-			else if (isSellerPaidAmc && (pOrder.getBuying_mode()=="RC")) {
-				pOrder.setIsTcOrAmcPaymentRequired("Y");
-			}
+//			//start changes for GEMMISC-3649
+//			else if (isSellerPaidAmc && (pOrder.getBuying_mode()=="RC")) {
+//				pOrder.setIsTcOrAmcPaymentRequired("Y");
+//			}
 			//end changes for GEMMISC-3649
 			else {
 				pOrder.setIsTcOrAmcPaymentRequired("N");
@@ -10428,6 +10428,7 @@ public class OrderServiceImpl implements IOrderService {
 					
 				try {
 					 LocalDate lCompareToDate = null != pOrder.getCreateOn() ? pOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
+					 
 					 if (!"Direct".equalsIgnoreCase(pOrder.getBuying_mode())) 
 					 {
 						JSONObject lTenderDetails = new JSONObject(pOrder.getTender_details().toString());
@@ -10446,6 +10447,11 @@ public class OrderServiceImpl implements IOrderService {
 							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					 lTcLimitForFy = (lCompareToDate.isAfter(lRevenuePolicyV5CutOffDate) || lCompareToDate.equals(lRevenuePolicyV5CutOffDate)) ? lNewTcLimit : lOldTcLimit ;
 					 
+					//start changes for GEMMISC-3649
+					 if(pOrder.getBuying_mode()=="RC") {
+						 lTcLimitForFy=new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);;
+					 }
+					//end changes for GEMMISC-3649
 					}
 					catch ( Exception e)
 					{
