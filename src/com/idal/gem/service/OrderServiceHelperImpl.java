@@ -2926,58 +2926,97 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	/**
 	 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - Start
 	 */
-
+		
+	
 	/**
 	 * GEMFMT-2837 - Dashboard for Pending invoices for Service Orders - Start
 	 * 
 	 * @throws SystemException
 	 */
+	
 	public JSONObject getPendingInvoiceData(String arxUserId) throws SystemException {
 		LoggerUtility.printDebugLog(LOGGER,
 				"Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s",
 				arxUserId);
 		JSONObject response = new JSONObject();
 		String lArxUserId;
-		JSONArray lOrderData = new JSONArray();
-
+		JSONArray lOrderArray = new JSONArray();
+		JSONObject lDataJson = new JSONObject();
+		Date today = new Date(); 
+		// Create a date 30 days from today
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(today);
+		cal.add(Calendar.DAY_OF_YEAR, 30);
+		Date dateAfter30Days = cal.getTime();
 		LMDataAccessObject lAccessObject = new LMDataAccessObject();
 		try {
 			JSONObject lRequest = new JSONObject(arxUserId);
 			lArxUserId = lRequest.getString(WorkflowConstants.ARX_USER_ID);
 			String pendingInvoiceData = QueryHelper.getQueryByName("select_orders_Pending_Invoice_Data");
 			List<String> lQueryParamBackend = new ArrayList<>();
+			SimpleDateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd");
 			lQueryParamBackend.add(lArxUserId);
 			List<HashMap<String, Object>> pendingInvoiceResult = lAccessObject
 					.fetchValues(pendingInvoiceData.toString(), lQueryParamBackend);
 			LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult %s", pendingInvoiceResult);
 			if (StringUtils.isNotEmpty(pendingInvoiceResult)) {
-
-				pendingInvoiceResult.forEach(item -> {
-					int invoice_RaisedAmt = 0;
-					int pending_Amt = 0;
-					String contract_number = (String) item.get("contract_number");
-					String billingCycle = (String) item.get("billing_cycle");
-					int contract_Amount = (int) item.get("order_value");
-					int invoice_Amount = (int) item.get("invoice_value");
-					for (int i = 1; i <= pendingInvoiceResult.size(); i++) {
-						if (contract_number.equals(pendingInvoiceResult.get(i).get("contract_number"))) {
-							invoice_RaisedAmt = invoice_RaisedAmt + invoice_Amount;
+				for (int i = 0; i <= pendingInvoiceResult.size()-1; i++) {
+					BigDecimal invoice_RaisedAmt = BigDecimal.ZERO;
+					BigDecimal pending_Amt = BigDecimal.ZERO;
+					if(pendingInvoiceResult.get(i).get("Contract Number")!=null) {
+						String contract_number = (String) pendingInvoiceResult.get(i).get("Contract Number");
+						String billingCycle = (String) pendingInvoiceResult.get(i).get("Billing Cycle");
+						String purchaseMode = (String) pendingInvoiceResult.get(i).get("Purchase Mode");
+						String orderStatus = (String) pendingInvoiceResult.get(i).get("Order Status");
+						Date contract_end_date = (Date) pendingInvoiceResult.get(i).get("Contract End Date");
+						//Date contract_creation_date = (Date) pendingInvoiceResult.get(i).get("Contract Creation Date");
+						Date contract_start_date = (Date) pendingInvoiceResult.get(i).get("Contract Start Date");
+						BigDecimal contract_Amount = new BigDecimal(pendingInvoiceResult.get(i).get("Total Contract Value").toString());
+						invoice_RaisedAmt = new BigDecimal(pendingInvoiceResult.get(i).get("Invoice Raised Amount").toString());
+						pending_Amt = new BigDecimal(pendingInvoiceResult.get(i).get("Pending Invoice Amount").toString());
+						JSONObject data = new JSONObject();
+						try {
+							data.put("Contract_Number", contract_number);
+							data.put("Purchase_Mode", purchaseMode);
+							if(contract_start_date == null) {
+								data.put("Contract_Start_Date", " ");
+							}else {
+								data.put("Contract_Start_Date", dateFormatter.format(contract_start_date));
+							}
+							if(contract_end_date == null) {
+								data.put("Contract_End_Date", " ");
+							}else {
+								data.put("Contract_End_Date", dateFormatter.format(contract_end_date));
+							}
+							if(billingCycle == null) {
+								data.put("Billing_Cycle", " ");
+							}else {
+								data.put("Billing_Cycle", billingCycle);
+							}
+							data.put("Total_Contract_Value", contract_Amount);
+							data.put("Invoice_Raised_Amount", invoice_RaisedAmt);
+							data.put("Pending_Invoice_Amount", pending_Amt);
+							data.put("Invoice_Status", orderStatus);
+							
+							/*if(contract_Amount == invoice_RaisedAmt) {
+								data.put("Invoice_Status", "No Action Required");
+							} else if (contract_end_date != null && (!contract_end_date.before(today) && !contract_end_date.after(dateAfter30Days))) {
+							    // contractEndDate is within the next 30 days
+								data.put("Invoice_Status", "Action Required");
+							} else if (contract_end_date != null && contract_end_date.before(today)) {
+							    // contractEndDate is already past
+								data.put("Invoice_Status", "Need Urgent Attention");
+							} else {
+								data.put("Invoice_Status", "Review Required");
+							}*/							
+							lOrderArray.put(data);
+						} catch (JSONException e) {
+							LOGGER.info("Error while adding data to jsonarray", e);
 						}
 					}
-					pending_Amt = contract_Amount - invoice_RaisedAmt;
-					JSONObject data = new JSONObject();
-					try {
-						data.put("contract_number", contract_number);
-						data.put("billingCycle", billingCycle);
-						data.put("contract_Amount", contract_Amount);
-						data.put("invoice_RaisedAmt", invoice_RaisedAmt);
-						data.put("pending_Amt", pending_Amt);
-						lOrderData.put(data);
-					} catch (JSONException e) {
-						LOGGER.info("Error while adding data to jsonarray", e);
-					}
-				});
-				response.put(LiteralConstants.DATA, lOrderData);
+				}
+				lDataJson.put("invoice_details", lOrderArray);
+				response.put("data", lDataJson);
 				response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 			} else {
 				LoggerUtility.printDebugLog(LOGGER, "No Order Found : %s", arxUserId);
@@ -3005,6 +3044,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		}
 		return response;
 	}
+
 
 	/**
 	 * Method used to delete Temp data from Transaction_Einvoice table

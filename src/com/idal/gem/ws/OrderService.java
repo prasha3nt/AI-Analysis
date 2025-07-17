@@ -1907,6 +1907,40 @@ public String initiatedPartialCancellation(String pRequest) {
 		}
 		
 		/* END changes for Cancel Button Functionality-GEMFMT-2818 */
+		
+		/**
+		 * GEMFMT-2837 - Dashboard for Pending invoices for Service Orders - Start
+		 * 
+		 * @throws SystemException
+		 */
+		@POST
+		@Path("/getPendingInvoiceData")
+		public String getPendingInvoiceDetails(String arxUserId) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getPendingInvoiceDetails with value %s", arxUserId); 
+			
+			JSONObject lResponse = new JSONObject();
+			if (arxUserId != null) {
+				try {
+					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+					lResponse = lOrderServiceHelper.getPendingInvoiceData(arxUserId);
+				} catch (Exception syex) {
+					LOGGER.fatal("SystemException in getPendingInvoiceDetails :: ", syex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService getPendingInvoiceDetails " + e.getMessage());
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving getPendingInvoiceDetails %s", lResponse);
+			return lResponse.toString();
+		}
+		/**
+		 * GEMFMT-2837 - Dashboard for Pending invoices for Service Orders - Start
+		 * 
+		 * @throws SystemException
+		 */
 
 		/**
 		 * GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - Start
