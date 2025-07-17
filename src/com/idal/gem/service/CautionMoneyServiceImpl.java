@@ -1037,7 +1037,13 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				JSONObject lInputJson = new JSONObject(pUserDetails);
 				if (lInputJson.has("arx_user_id") && StringUtils.isNotBlank(lInputJson.getString("arx_user_id"))) {
 					String lArxUserId = lInputJson.getString("arx_user_id");
-					JSONObject lSellerThresholdJson = this.getSellerThresholdLimitByArxId(lArxUserId);
+	//				JSONObject lSellerThresholdJson = this.getSellerThresholdLimitByArxId(lArxUserId);
+					
+					JSONObject lSellerThresholdJson = new JSONObject();
+					lSellerThresholdJson.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
+					lSellerThresholdJson.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lSellerThresholdJson.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+					
 					logger.debug("recalculateThreshold : Json after getSellerThresholdLimitByArxId" + lSellerThresholdJson.toString());
 					if (JSONUtility.isSuccessResponse(lSellerThresholdJson)
 							&& lSellerThresholdJson.has("threshold_limit")
