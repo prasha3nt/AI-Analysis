@@ -1799,7 +1799,20 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		lQueryParam1.add(lContractNumber);
 		List<HashMap<String, Object>> isContractMappedWithInvoice = lmDataAccessObject1.fetchValues(lQuery1, lQueryParam1);
 		
-			try {
+		try {
+			// GEMFMT-2863 address unicode replacement issue starts
+			LoggerUtility.printDebugLog(LOGGER, "Before unicode replacement :: completeAddress :: %s",
+					lRequest.getString("completeAddress"));
+			String regex = "\\\\u[0-9A-Fa-f]{4}";
+			String completeAddress = lRequest.getString("completeAddress").replaceAll(regex, "");
+			LoggerUtility.printDebugLog(LOGGER, "After unicode replacement :: completeAddress :: %s", completeAddress);
+			// GEMFMT-2863 address unicode replacement issue ends */
+			lSellerAddress = new JSONObject(completeAddress);
+			
+			String lState = lSellerAddress.optString(WorkflowConstants.STATE, "");
+			String lTanNumber = lRequest.getString(LiteralConstants.TAN_NUM);
+			boolean lIsTdsApplicable = StringUtils.isNotBlank(lTanNumber);
+			
 			if (isContractMappedWithInvoice != null && StringUtils.isNotEmpty(isContractMappedWithInvoice) && isContractMappedWithInvoice.get(0) != null) {
 	
 				lGemReceiptNumber = isContractMappedWithInvoice.get(0).get("INVOICE_NUMBER").toString();
@@ -1832,24 +1845,15 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
 						lPaymentId = lCurrentTimeInMillSeconds.toString();
 						lAdditionalDetails.put("isEinvoicePDFGenerated", false);
+						lTransactionChargeDetails = lOrderService.getTaxPercentage(lContractNumber, lState,
+								lIsTdsApplicable);
 						this.insertNewTransactionEinvoiceData1(lPaymentId, lContractNumber,
-								lCreationDate,lGemReceiptNumber, lAdditionalDetails);
+								lCreationDate,lGemReceiptNumber, lAdditionalDetails, lTransactionChargeDetails);
 						//this.updateOrderAdditionalDetails(lOrder, "isEinvoiceGenerated", true);
 					}
 				}
-				// GEMFMT-2863 address unicode replacement issue starts
-				LoggerUtility.printDebugLog(LOGGER, "Before unicode replacement :: completeAddress :: %s",
-						lRequest.getString("completeAddress"));
-				String regex = "\\\\u[0-9A-Fa-f]{4}";
-				String completeAddress = lRequest.getString("completeAddress").replaceAll(regex, "");
-				LoggerUtility.printDebugLog(LOGGER, "After unicode replacement :: completeAddress :: %s", completeAddress);
-				// GEMFMT-2863 address unicode replacement issue ends */
-				lSellerAddress = new JSONObject(completeAddress);
+				
 			}
-			
-			String lState = lSellerAddress.optString(WorkflowConstants.STATE, "");
-			String lTanNumber = lRequest.getString(LiteralConstants.TAN_NUM);
-			boolean lIsTdsApplicable = StringUtils.isNotBlank(lTanNumber);
 			
 			Order lOrder = lOrderService.getOrder(lContractNumber);
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
@@ -1911,8 +1915,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				}
 			}else {
 				
-				lTransactionChargeDetails = lOrderService.getTaxPercentage(lContractNumber, lState,
-						lIsTdsApplicable);
 				String interfaceName = ConfigReader.getProperty("EINVOICE_MH_INTERFACE_NAME");
 				String gemGstin = ConfigReader.getProperty("MH_GSTIN");
 				String invoiveTransactionDetails = ConfigReader.getProperty("invoice_transaction_details");
@@ -2125,7 +2127,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lMhInvoiceObject.put("gstn_info", lGstinInfo);
 				}
 				
-				this.updateTransactionEinvoiceData(lContractNumber, lSellerDetails.toString(), lSellerAddress.toString(),lTransactionChargeDetails.toString(), lMhInvoiceObject.toString() , lFinancialYear);
+				this.updateTransactionEinvoiceData(lContractNumber, lSellerDetails.toString(), lSellerAddress.toString(), lMhInvoiceObject.toString() , lFinancialYear);
 				
 				
 				String responseCode = WorkflowConstants.SUCCESS;
@@ -2152,15 +2154,17 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					}
 					// GEMPRODSUP-16978 End
 
-					/*
-					 * try{ File f = new
-					 * File("C:\\Users\\2651281\\git\\gem-fulfillment-api\\file.json"); if
-					 * (f.exists()){ InputStream is = new
-					 * FileInputStream("C:\\Users\\2651281\\git\\gem-fulfillment-api\\file.json");
-					 * String jsonTxt = IOUtils.toString(is, "UTF-8"); responseJson = new
-					 * JSONObject(jsonTxt); } }catch (Exception e) {}
-					 * 
-					 */
+					
+//					  try { 
+//						  File f = new File("C:\\Users\\2651281\\git\\gem-fulfillment-api\\file.json"); 
+//					  if(f.exists()){ 
+//						  InputStream is = new FileInputStream("C:\\Users\\2651281\\git\\gem-fulfillment-api\\file.json");
+//						  String jsonTxt = IOUtils.toString(is, "UTF-8"); 
+//						  responseJson = new JSONObject(jsonTxt); 
+//						  } 
+//					  }catch (Exception e) {}
+					  
+					 
 
 					if (responseJson != null && responseJson.has("Irn")) {
 						lIrnNo = responseJson.getString("Irn");
@@ -3034,7 +3038,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	 */
 	/* START changes for GEMFMT-2866 GST Einvoice Re-development */
 	public JSONObject updateTransactionEinvoiceData(final String pContractNumber, final String pSellerDetails,final String pBuyerDetails, 
-			final String pTransactionChargeDetails, final String pEinvoiceRequest, final String plFinancialYear) throws JSONException, SystemException {
+			 final String pEinvoiceRequest, final String plFinancialYear) throws JSONException, SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in UpdateNewTransactionEinvoiceData : pOrder : %s",
 				pContractNumber);
 		final JSONObject lResponse = new JSONObject();
@@ -3044,7 +3048,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			final List<Object> lQueryParams = new ArrayList<>();
 			lQueryParams.add(pSellerDetails);
 			lQueryParams.add(pBuyerDetails);
-			lQueryParams.add(pTransactionChargeDetails);
 			lQueryParams.add(pEinvoiceRequest);
 			lQueryParams.add(plFinancialYear);
 			lQueryParams.add(pContractNumber);
@@ -3129,7 +3132,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	 */
 	
 	public JSONObject insertNewTransactionEinvoiceData1(final String pPaymentId, final String pContractNumber,
-			final Date pCreationDate, final String lGemReceiptNumber, final JSONObject lAdditionalDetails) throws JSONException, SystemException {
+			final Date pCreationDate, final String lGemReceiptNumber, final JSONObject lAdditionalDetails, final JSONObject lTransactionalDetails) throws JSONException, SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in insertNewTransactionEinvoiceData1 : pOrder : %s",
 				pContractNumber);
 		final JSONObject lResponse = new JSONObject();
@@ -3142,6 +3145,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lQueryParams.add(pCreationDate);
 			lQueryParams.add(lGemReceiptNumber);
 			lQueryParams.add(lAdditionalDetails.toString());
+			lQueryParams.add(lTransactionalDetails.toString());
 			final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
 			if (lResult == 0) {
 				throw new SystemException("Unable to insert invioce no deatils in Transaction E-invoice : " + pContractNumber);
