@@ -1252,20 +1252,20 @@
 	<!-- START changes for GEMFMT-2866-GST-Einvoice redevelopment -->
 	<query name="insert_einvoice_InvoiceNo">
 	<![CDATA[
-			INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`INVOICE_NUMBER`,`ADDITIONAL_DETAILS`) VALUES (?,?,?,?,?)
+			INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`INVOICE_NUMBER`,`ADDITIONAL_DETAILS`,`TRANSACTION_DETAILS`) VALUES (?,?,?,?,?,?)
 		]]>
 	</query>
 	
 	<query name="update_einvoice_data">
 	<![CDATA[
-		UPDATE `transaction_einvoice` SET `SELLER_DETAILS` = ?,`BUYER_DETAILS` = ?,`TRANSACTION_DETAILS`, = ?, `EINVOICE_REQUEST_DATA` = ?, `ADDITIONAL_DETAILS` = ?, `Financial_Year` = ? WHERE `CONTRACT_NUMBER` = ?
+		UPDATE `transaction_einvoice` SET `SELLER_DETAILS` = ?,`BUYER_DETAILS` = ?, `EINVOICE_REQUEST_DATA` = ?, `Financial_Year` = ? WHERE `CONTRACT_NUMBER` = ?
 	]]>
 	</query>
 	
 	<query name="update_einvoice_gst_response">
 	<![CDATA[
 		UPDATE `transaction_einvoice` SET `EINVOICE_RESPONSE_DATA` = ?, `ACK_NO` = ? , `ACK_DATE` = ? , `IRN_NO` = ? , 
-		`EINVOICE_STATUS` = ? , `STATUS` = ? , `SIGNED_QR_CODE = ? ` WHERE `CONTRACT_NUMBER` = ? 
+		`EINVOICE_STATUS` = ? , `STATUS` = ? , `SIGNED_QR_CODE` = ? WHERE `CONTRACT_NUMBER` = ? 
 	]]>
 	</query>
 	
@@ -1292,19 +1292,37 @@
    <query name="select_orders_Pending_Invoice_Data">
 	<![CDATA[
 	SELECT
-    A.contract_number AS 'Contract Number', A.createOn AS 'Contract Creation Date', A.new_contract_end_date AS 'Contract End Date',A.start_date AS 'Contract Start Date',  
+    A.contract_number AS 'Contract Number', A.end_date AS 'Contract End Date',A.start_date AS 'Contract Start Date',  
+    A.totalvalue AS 'Total Contract Value', A.wfStatus AS 'Order Status', A.buying_mode AS 'Purchase Mode' , 
+    C.billing_cycle AS 'Billing Cycle',  
+    SUM(Distinct B.totalvalue) AS 'Invoice Raised Amount',  
+    (A.totalvalue - COALESCE(SUM(B.totalvalue), 0)) AS 'Pending Invoice Amount'  
+    from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
+    INNER JOIN orderitem C ON A.contract_number = C.contract_number  
+    WHERE A.offering_type = 'services' and A.arx_seller_id = ?  
+    GROUP BY A.contract_number, A.arx_seller_id, A.totalvalue, C.billing_cycle ORDER BY A.createOn DESC;
+	]]>
+	</query>
+	<!-- END changes for GEMFMT-2837 -->
+	
+	
+	<!-- Start changes for GEMMISC-3543 -->
+	
+	
+	<query name="select_orders_Invoice_Data">
+	<![CDATA[
+		SELECT 
+    A.contract_number AS 'Contract Number',
     A.totalvalue AS 'Total Contract Value',
     C.billing_cycle AS 'Billing Cycle',  
     SUM(Distinct B.totalvalue) AS 'Invoice Raised Amount',  
     (A.totalvalue - COALESCE(SUM(B.totalvalue), 0)) AS 'Pending Invoice Amount'  
     from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
     INNER JOIN orderitem C ON A.contract_number = C.contract_number  
-    WHERE A.arx_seller_id = ?  
-    GROUP BY A.contract_number, A.arx_seller_id, A.totalvalue, C.billing_cycle;
+    WHERE A.contract_number = ?  
+    GROUP BY A.contract_number, A.totalvalue, C.billing_cycle;
 	]]>
 	</query>
-	
-	<!-- END changes for GEMFMT-2837 -->
-	
+	<!-- END changes for GEMMISC-3543 -->
 	
 </queries>
