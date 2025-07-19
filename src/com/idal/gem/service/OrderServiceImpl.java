@@ -7765,10 +7765,16 @@ public class OrderServiceImpl implements IOrderService {
 								MailNotificationUtility.orderCancelledByBuyerMailToSeller(lDbOrder);
 								return lResponse;
 							} else {
+								lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER);
+								lDbOrder.setBuyerCancellationrequestDate(new Date());
+								lDbOrder.setRejectionReason(pRejectionReason);
+								
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										"Buyer is not allowed to cancel the order in this stage.");
-								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
+										"Order successfully redirected to seller confirmation for cancellation request");
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_PENDING);
+								MailNotificationUtility.buyerCancellationRequestMailToSeller(lDbOrder);
+
 							}
 						} else {
 							lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER);
@@ -8044,10 +8050,15 @@ public class OrderServiceImpl implements IOrderService {
 								MailNotificationUtility.orderCancelledByBuyerMailToSeller(lDbOrder);
 								return lResponse;
 							} else {
+								lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER);
+								lDbOrder.setBuyerCancellationrequestDate(new Date());
+								lDbOrder.setRejectionReason(pRejectionReason);
+								
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										"Buyer is not allowed to cancel the order in this stage.");
-								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
+										"Order successfully redirected to seller confirmation for cancellation request");
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_PENDING);
+								MailNotificationUtility.buyerCancellationRequestMailToSeller(lDbOrder);
 							}
 						} else {
 							lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER);
