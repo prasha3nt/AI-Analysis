@@ -22,11 +22,15 @@ import java.util.concurrent.TimeUnit;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.core.jackson.Log4jJsonObjectMapper;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializer;
 import com.idal.gem.constants.LiteralConstants;
 import com.idal.gem.constants.MailEventConstants;
 import com.idal.gem.entities.ChallanMaster;
@@ -1617,12 +1621,29 @@ public class MailNotificationUtility {
 		/* Start changes for GEMPRODSUP-RP */
 		public static void reminderMailForAMCTCPayment (String pOrderId) {
 			try {
-				LoggerUtility.printDebugLog(LOGGER, "Entering in module for sending notification to reminderMailForAMCTCPayment %s" , pOrderId);
+				LMDataAccessObject lAccessObject = new LMDataAccessObject();
+				/* add by nishant gupta */
+				String lPercentageQuery = "select invoice_number,transaction_details FROM transaction_einvoice where contract_number=?;";
+				List<String> lQueryParam = new ArrayList<>();
+				lQueryParam.add(pOrderId);
+				List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lPercentageQuery, lQueryParam);
+				String invoiceNumber = (String) lDataList.get(0).get("invoice_number");
+                String jsonString = lDataList.get(0).get("transaction_details").toString();
+                JSONObject jsonObj = new JSONObject(jsonString);
+                String tcamcAmount = jsonObj.getJSONObject("order_transaction_details").getString("TOTAL_TRANSACTION_CHARGE");
+				/* end */
+                LoggerUtility.printDebugLog(LOGGER, "Entering in module for sending notification to reminderMailForAMCTCPayment %s" , pOrderId);
 				JSONObject payLoadData = new JSONObject();
 				OrderServiceImpl orderServiceImpl = new OrderServiceImpl();
+				
 				Order lOrder = orderServiceImpl.getOrder(pOrderId);
 				payLoadData.put(LiteralConstants.ORDER_ID, pOrderId);
-				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER), MailEventConstants.REMINDER_FOR_PAYMENT_EVENT_ID, "ReminderForPayment", pOrderId);
+				/* add by nishant gupta */
+				payLoadData.put(LiteralConstants.Order_Contract_No, pOrderId);
+				payLoadData.put(LiteralConstants.Invoice_No, invoiceNumber);
+				payLoadData.put(LiteralConstants.TCAMC_Amount, tcamcAmount);
+				/* end */
+				sendMail(payLoadData, getRecipientArray(lOrder, WorkflowConstants.SELLER), MailEventConstants.REMINDER_FOR_PAYMENT_EVENT_ID_DAY, "ReminderForPayment", pOrderId);
 			} catch (Exception e) {
 				LOGGER.fatal("Exception in reminderMailForAMCTCPayment: ", e);
 			}
