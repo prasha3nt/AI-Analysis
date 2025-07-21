@@ -1208,11 +1208,6 @@ public class OrderServiceImpl implements IOrderService {
 				pOrder.setIsTcOrAmcPaymentRequired("Y");
 			} 
 			
-//			//start changes for GEMMISC-3649
-//			else if (isSellerPaidAmc && (pOrder.getBuying_mode()=="RC")) {
-//				pOrder.setIsTcOrAmcPaymentRequired("Y");
-//			}
-			//end changes for GEMMISC-3649
 			else {
 				pOrder.setIsTcOrAmcPaymentRequired("N");
 			}
@@ -6022,7 +6017,8 @@ public class OrderServiceImpl implements IOrderService {
 							lRuleType = "INTRASTATE";
 						}
 						String lOfferingType = lOrder.getOffering_type();
-						if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) {
+						//start changes for GEMMISC-3649
+						if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode()) && ! lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
 							JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
 							
 							/* START changes for GEMOMSUP-6607 */ /* START Changes for GEMPRODSUP-6171*/
@@ -6169,7 +6165,8 @@ public class OrderServiceImpl implements IOrderService {
 					lRuleType = "INTRASTATE";
 				}
 				String lOfferingType = lOrder.getOffering_type();
-				if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) {
+				//start changes for GEMMISC-3649
+				if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode()) && ! lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
 					JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
 					
 					/* START changes for GEMOMSUP-6607 */ /* START Changes for GEMPRODSUP-6171-1*/
@@ -10429,7 +10426,15 @@ public class OrderServiceImpl implements IOrderService {
 				try {
 					 LocalDate lCompareToDate = null != pOrder.getCreateOn() ? pOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
 					 
-					 if (!"Direct".equalsIgnoreCase(pOrder.getBuying_mode())) 
+					//start changes for GEMMISC-3649
+					 if(pOrder.getBuying_mode().equalsIgnoreCase("RC")) {
+						 lTcLimitForFy=new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);;
+					 }
+					 else {
+						
+					 
+					 if (!"Direct".equalsIgnoreCase(pOrder.getBuying_mode()) && ! pOrder.getBuying_mode().equalsIgnoreCase("RC")) 
+						//end changes for GEMMISC-3649
 					 {
 						JSONObject lTenderDetails = new JSONObject(pOrder.getTender_details().toString());
 						if (lTenderDetails.has("tech_open_date") && null != lTenderDetails.get("tech_open_date") 
@@ -10447,11 +10452,7 @@ public class OrderServiceImpl implements IOrderService {
 							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 					 lTcLimitForFy = (lCompareToDate.isAfter(lRevenuePolicyV5CutOffDate) || lCompareToDate.equals(lRevenuePolicyV5CutOffDate)) ? lNewTcLimit : lOldTcLimit ;
 					 
-					//start changes for GEMMISC-3649
-					 if(pOrder.getBuying_mode()=="RC") {
-						 lTcLimitForFy=new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);;
-					 }
-					//end changes for GEMMISC-3649
+					}
 					}
 					catch ( Exception e)
 					{
