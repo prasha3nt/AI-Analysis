@@ -562,7 +562,7 @@ public class RevenueServiceImpl implements IRevenueService {
 	
 	@Override
 	public SellerTdsLedgerMaster sellerTdsLedgerMaster(final String pOrgId, final String pReferenceNumber, final BigDecimal pBaseAmount,
-			final String pPanNumber, final boolean pPerformInsertion, final String pPaymentId, final String pFinancialYear, final boolean pIsEpbgTransaction) throws SystemException {
+			final String pPanNumber, final boolean pPerformInsertion, final String pPaymentId, final String pFinancialYear, final boolean pIsEpbgTransaction) throws SystemException, JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in sellerTdsLedgerMaster : pOrgId : %s  : pReferenceNumber : %s  : pBaseAmount : %s : pPanNumber : %s",  pOrgId, pReferenceNumber, pBaseAmount, pPanNumber);
 		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		final BigDecimal lTdsThresholdLimit = new BigDecimal(ConfigReader.getProperty("TDS_THRESHOLD_LIMIT")).setScale(2,
@@ -581,9 +581,15 @@ public class RevenueServiceImpl implements IRevenueService {
 					pPanNumber);
 			SellerTdsDetails lTdsDetails = null;
 			if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached()) {
-				BigDecimal lAccumulatedAmount = this.getAccumulatedAmount(lmDataAccessObject, pPanNumber,
-						pFinancialYear, WorkflowConstants.TDS_PAYMENT_STATUS_PENDING,
-						WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS, "1");
+				//start changes for GEMMISC-2905
+				
+//				BigDecimal lAccumulatedAmount = this.getAccumulatedAmount(lmDataAccessObject, pPanNumber,
+//						pFinancialYear, WorkflowConstants.TDS_PAYMENT_STATUS_PENDING,
+//						WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS, "1");
+				
+				BigDecimal lAccumulatedAmount = this.getTDSAccumulatedAmount(pPanNumber, pFinancialYear);
+				//end changes for GEMMISC-2905
+				
 				lAccumulatedAmount = lAccumulatedAmount.add(pBaseAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				if (lSellerTdsDetails.getId() == null) {
 					lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lAccumulatedAmount)
@@ -1192,7 +1198,6 @@ public class RevenueServiceImpl implements IRevenueService {
 	
 	public BigDecimal getTDSAccumulatedAmount(final String panNumber, final String pFinancialYear)
 			throws SystemException, JSONException {
-		JSONObject lResult = new JSONObject();
 		final String lAccumulatedEinvoiceTransactionCharge = QueryHelper.getQueryByName("select_einvoice_cumulative_tds");
 		final List<String> lQueryParams = new ArrayList<>();
 		lQueryParams.add(panNumber);
