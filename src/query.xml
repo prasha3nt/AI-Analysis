@@ -1325,4 +1325,19 @@
 	</query>
 	<!-- END changes for GEMMISC-3543 -->
 	
+	<!-- Start changes for GEMMISC-2905-->
+	<query name="select_einvoice_cumulative_tds">
+	<![CDATA[
+		SELECT sum(JSON_EXTRACT(ADDITIONAL_DETAILS,'$.tc_accumulation')) as accumulatedTcAmount FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=False ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
+	]]>
+	</query>
+	
+	<query name="select_einvoice_cumulative_tds_contracts">
+	<![CDATA[
+		SELECT CONTRACT_NUMBER FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=False ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
+	]]>
+	</query>
+	
+	<!-- End changes for GEMMISC-2905-->
+	
 </queries>
