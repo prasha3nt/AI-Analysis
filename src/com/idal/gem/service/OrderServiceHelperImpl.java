@@ -1812,13 +1812,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			String lState = lSellerAddress.optString(WorkflowConstants.STATE, "");
 			String lTanNumber = lRequest.getString(LiteralConstants.TAN_NUM);
 			boolean lIsTdsApplicable = StringUtils.isNotBlank(lTanNumber);
+			String buyetGstin = lSellerAddress.optString("gstin", "-").toUpperCase();
 			
 			if (isContractMappedWithInvoice != null && StringUtils.isNotEmpty(isContractMappedWithInvoice) && isContractMappedWithInvoice.get(0) != null) {
 	
 				lGemReceiptNumber = isContractMappedWithInvoice.get(0).get("INVOICE_NUMBER").toString();
 				lPaymentId = isContractMappedWithInvoice.get(0).get("PAYMENT_ID").toString();
 				lAdditionalDetails  = new JSONObject(isContractMappedWithInvoice.get(0).get("ADDITIONAL_DETAILS").toString());
-				IEinvoiceReqData = new JSONObject(isContractMappedWithInvoice.get(0).get("EINVOICE_REQUEST_DATA").toString());
+				lTransactionChargeDetails = new JSONObject(isContractMappedWithInvoice.get(0).get("TRANSACTION_DETAILS").toString());
+				isEinvoicePDFGenerated = lAdditionalDetails.optBoolean("isEinvoicePDFGenerated");
+				if(isContractMappedWithInvoice.get(0).get("EINVOICE_REQUEST_DATA") != null)
+					IEinvoiceReqData = new JSONObject(isContractMappedWithInvoice.get(0).get("EINVOICE_REQUEST_DATA").toString());
+				
 				if(IEinvoiceReqData.has("gstn_info") && IEinvoiceReqData.optJSONObject("gstn_info").optJSONObject("DocDtls") != null) {
 					DocDtls = IEinvoiceReqData.optJSONObject("gstn_info").optJSONObject("DocDtls");	
 					if(DocDtls.has("Dt")) {
@@ -1828,10 +1833,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					}if(DocDtls.has("Typ")) {
 						docType = DocDtls.getString("Typ");					
 					}
-					lTransactionChargeDetails = new JSONObject(isContractMappedWithInvoice.get(0).get("TRANSACTION_DETAILS").toString());
 					lSellerDetails = new JSONObject(isContractMappedWithInvoice.get(0).get("SELLER_DETAILS").toString()); 
 					lSellerAddress = new JSONObject(isContractMappedWithInvoice.get(0).get("BUYER_DETAILS").toString());
-					isEinvoicePDFGenerated = lAdditionalDetails.optBoolean("isEinvoicePDFGenerated");
 				}
 				LoggerUtility.printDebugLog(LOGGER, "Contract Number is Already mapped with Invoice No :: lGemReceiptNumber :: %s", lGemReceiptNumber);
 				
@@ -1847,9 +1850,17 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lAdditionalDetails.put("isEinvoicePDFGenerated", false);
 						lTransactionChargeDetails = lOrderService.getTaxPercentage(lContractNumber, lState,
 								lIsTdsApplicable);
+						
+						if (!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin)) {
+							lTransactionChargeDetails.put("stateCode", buyetGstin.substring(0, 2));
+						} else {
+							lTransactionChargeDetails.put("stateCode", buyetGstin);
+						}
+						lTransactionChargeDetails.put("state", lState);
+						lTransactionChargeDetails.put("tanNumber", lTanNumber);
+						
 						this.insertNewTransactionEinvoiceData1(lPaymentId, lContractNumber,
 								lCreationDate,lGemReceiptNumber, lAdditionalDetails, lTransactionChargeDetails);
-						//this.updateOrderAdditionalDetails(lOrder, "isEinvoiceGenerated", true);
 					}
 				}
 				
@@ -1858,31 +1869,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			Order lOrder = lOrderService.getOrder(lContractNumber);
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 
-			/*
-			 * String lReceiptNumber =
-			 * lOrderService.getOrderPaymentReceiptNumberforAutoEinvoice(); Calendar now =
-			 * Calendar.getInstance(); int year = now.get(Calendar.YEAR); String
-			 * yearInString = String.valueOf(year); lGemReceiptNumber = "GEM-CRJ24-" +
-			 * lReceiptNumber;
-			 */
-
-			// GEMPRODSUP-16978 STart
-			/* GEMFMT-2866-GST-Einvoice redevelopment starts
-			 
-			String lEinvoiceFromBackendQuery = QueryHelper.getQueryByName("select_orders_backend_generated");
-			LMDataAccessObject lAccessObject = new LMDataAccessObject();
-			List<String> lQueryParamBackend = new ArrayList<>();
-			lQueryParamBackend.add(lContractNumber);
-			List<HashMap<String, Object>> lBackendDataResult = lAccessObject
-					.fetchValues(lEinvoiceFromBackendQuery.toString(), lQueryParamBackend);
-			*/ //GEMFMT-2866-GST-Einvoice redevelopment ends
-			// GEMPRODSUP-16978 End
-
-			// int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
-			
-			// GEMPRODSUP-16978 STart 
-			
-			// GEMPRODSUP-16978 End
 			String lAckNo = null;
 			String lAckDate = null;
 			String lIrnNo = null;
@@ -1892,25 +1878,31 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			JSONObject responseJson = new JSONObject();
 			
 			if(DocDtls != null && DocDtls.has("Dt") && isEinvoicePDFGenerated == false ) {
-				//docDate = docDate;
 				gstinStatusData	= this.getGstinstatus(docType, docNum, docDate);
 				String response_code = gstinStatusData.getString("responseCode");
 				JSONObject responseData = new JSONObject();
-				if(response_code.equalsIgnoreCase("SUCCESS")) {
+				if(response_code.equalsIgnoreCase("SUCCESS") && gstinStatusData.get("data") != null) {
 					responseData = new JSONObject(gstinStatusData.get("data").toString());
-					if(responseData.getString("Status").equals("1")) {
-						responseJson = new JSONObject(gstinStatusData.get("Data").toString());
-						
-						if(responseData.has("Irn")) {
-							lIrnNo = responseJson.getString("Irn");
-							lAckNo = responseJson.getString("AckNo");
-							lAckDate = responseJson.getString("AckDt");
-							lEinvoiceStatus = responseJson.getString("Status");
-							lSignedQRCode = responseJson.getString("SignedQRCode");
-							lStatus = LiteralConstants.SUCCESS;
+					if(responseData.has("Status")) {
+						if(responseData.getString("Status").equals("1")) {
+							responseJson = new JSONObject(gstinStatusData.get("Data").toString());
+							
+							if(responseJson.has("Irn")) {
+								lIrnNo = responseJson.getString("Irn");
+								lAckNo = responseJson.getString("AckNo");
+								lAckDate = responseJson.getString("AckDt");
+								lEinvoiceStatus = responseJson.getString("Status");
+								lSignedQRCode = responseJson.getString("SignedQRCode");
+								lStatus = LiteralConstants.SUCCESS;
+							}
+						} else if(responseData.getString("Status").equals("0")) {
+							responseJson = new JSONObject(gstinStatusData.get("ErrorDetails").toString());
 						}
-					} else if(responseData.getString("Status").equals("0")) {
-						responseJson = new JSONObject(gstinStatusData.get("ErrorDetails").toString());
+					} else {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Didn't received irn detils from MH");
+						LoggerUtility.printDebugLog(LOGGER, "leaving generateEInvoice :: lResponse :: %s", lResponse);
+						return lResponse;
 					}
 				}
 			}else {
@@ -1920,21 +1912,18 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				String invoiveTransactionDetails = ConfigReader.getProperty("invoice_transaction_details");
 				//lSellerDetails = new JSONObject(ConfigReader.getProperty("invoice_seller_details"));
 				JSONObject lBuyerDetails = new JSONObject();
-				String buyetGstin = lSellerAddress.optString("gstin", "-").toUpperCase();
+				
 				boolean lIsBuyerGstinMissing = false;
 				lBuyerDetails.put("Gstin", buyetGstin);
 				lBuyerDetails.put("LglNm", lOrder.getSeller().getOrganizationName());
 				lBuyerDetails.put("TrdNm", lOrder.getSeller().getOrganizationName());
 				if (!buyetGstin.equalsIgnoreCase("-") && !StringUtils.isEmpty(buyetGstin)) {
 					lBuyerDetails.put("Pos", buyetGstin.substring(0, 2));
-					lTransactionChargeDetails.put("stateCode", buyetGstin.substring(0, 2));
 				} else {
 					lIsBuyerGstinMissing = true;
 					lBuyerDetails.put("Pos", buyetGstin);
-					lTransactionChargeDetails.put("stateCode", buyetGstin);
 				}
-				lTransactionChargeDetails.put("state", lState);
-				lTransactionChargeDetails.put("tanNumber", lTanNumber);
+				
 				GenerateEinvoiceHelper.buyerAddressMapper(lSellerAddress, lBuyerDetails);
 				String pinCode = lSellerAddress.optString("pinCode", " ");
 				if (StringUtils.isNotBlank(pinCode)) {
@@ -2064,27 +2053,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lValueDetails.put("IgstVal", new BigDecimal(lNetTransactionDetails.get("TRANSACTION_IGST").toString())
 							.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					lValueDetails.put("TotInvVal", lEinvoiceTotalTransactionCharge);
-					/*
-					 * int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber(); Calendar
-					 * now = Calendar.getInstance(); int year = now.get(Calendar.YEAR); String
-					 * yearInString = String.valueOf(year); lGemReceiptNumber = "GEM-" +
-					 * yearInString + "-" + lReceiptNumber;
-					 */
-					// Start bug Counter changes
-					// int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
-					//GEMFMT-2866-GST-Einvoice redevelopment starts
-					/*
-					if (lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
-						lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
-					} else {
-						synchronized (this) {
-							int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
-							lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
-						}
-					} */
-					//GEMFMT-2866-GST-Einvoice redevelopment ends
-					// End bug Counter changes
-
+					
 					JSONObject lDocDetails = new JSONObject();
 					lDocDetails.put("Typ", "INV");
 					lDocDetails.put("No", lGemReceiptNumber);
@@ -2103,20 +2072,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					Date lDateCreationDate = lParser.parse(lCreationDate.toString());
 					SimpleDateFormat lFormatter = new SimpleDateFormat("dd/MM/yyyy");
 					String lCreationFormattedDate = lFormatter.format(lDateCreationDate);
-
-					// Start bug Counter changes
-					// int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
-					/* //GEMFMT-2866-GST-Einvoice redevelopment starts
-					if (lBackendDataResult != null && !lBackendDataResult.isEmpty()) {
-						lGemReceiptNumber = lBackendDataResult.get(0).get("invoice_number").toString();
-					} else {
-						synchronized (this) {
-							int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber();
-							lGemReceiptNumber = "GEM-" + yearInString + "-" + lReceiptNumber;
-						}
-					} 
-					 GEMFMT-2866-GST-Einvoice redevelopment ends */
-					// End bug Counter changes
 
 					JSONObject lDocDetails = new JSONObject();
 					lDocDetails.put("Typ", "INV");
@@ -2564,7 +2519,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			throws SystemException {
 		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		try {
-			JSONObject lOrderAdditionalDetails = pOrder.getAdditionalDetails() != null
+			JSONObject lOrderAdditionalDetails = (pOrder.getAdditionalDetails() != null && !StringUtils.isEmpty(pOrder.getAdditionalDetails()))
 					? new JSONObject(pOrder.getAdditionalDetails())
 					: new JSONObject();
 			lOrderAdditionalDetails.put(pKey, pValue);
