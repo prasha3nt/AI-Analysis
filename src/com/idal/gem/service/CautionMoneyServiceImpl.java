@@ -1054,7 +1054,13 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				JSONObject lInputJson = new JSONObject(pUserDetails);
 				if (lInputJson.has("arx_user_id") && StringUtils.isNotBlank(lInputJson.getString("arx_user_id"))) {
 					String lArxUserId = lInputJson.getString("arx_user_id");
-					JSONObject lSellerThresholdJson = this.getSellerThresholdLimitByArxId(lArxUserId);
+					//JSONObject lSellerThresholdJson = this.getSellerThresholdLimitByArxId(lArxUserId);
+					// GEMMISC-3621 start
+					JSONObject lSellerThresholdJson = new JSONObject();
+					lSellerThresholdJson.put(LiteralConstants.THRESHOLD_LIMIT, WorkflowConstants.GEM_ZERO);
+					lSellerThresholdJson.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+					lSellerThresholdJson.put(WorkflowConstants.RESPONSE_MESSAGE, WorkflowConstants.SUCCESS);
+					// GEMMISC-3621 end
 					if (JSONUtility.isSuccessResponse(lSellerThresholdJson)
 							&& lSellerThresholdJson.has("threshold_limit")
 							&& StringUtils.isNotBlank(lSellerThresholdJson.getString("threshold_limit"))) {
