@@ -1206,7 +1206,9 @@ public class OrderServiceImpl implements IOrderService {
 				pOrder.setIsTcOrAmcPaymentRequired("Y");
 			} else if (isSellerPaidAmc && (pOrder.getTotal().getValue().compareTo(lTcLimitForFy)> -1)) {
 				pOrder.setIsTcOrAmcPaymentRequired("Y");
-			} else {
+			} 
+			
+			else {
 				pOrder.setIsTcOrAmcPaymentRequired("N");
 			}
 			pOrder.setIsSlabWiseTcApplicable("Y");
@@ -1893,6 +1895,8 @@ public class OrderServiceImpl implements IOrderService {
 		ResultSet lResultSet = null;
 		Order lOrder = null;
 		HashMap<String, Order> lOrders = new HashMap<>();
+		//Start changes for GEMMISC-3543 
+		JSONObject lResponse = new JSONObject();
 		HashMap<String, OrderItem> lOrderItems = new HashMap<>();
 		HashMap<String, Consignee> lConsignees = new HashMap<>();
 		HashMap<String, Shipment> lShipments = new HashMap<>();
@@ -1962,6 +1966,23 @@ public class OrderServiceImpl implements IOrderService {
 					lOrder.setTotal(new Amount());
 					lOrder.getTotal().setValue(lResultSet.getBigDecimal("orderTotalValue"));
 					lOrder.getTotal().setCurrency(lResultSet.getString("orderTotalCurrency"));
+					//Start changes for GEMMISC-3543 
+					String checkServices = lResultSet.getString("orderOfferingType");
+					if (checkServices.contains("services")) {
+						lResponse = getInvoiceAmountPerOrder(orderNumber);
+						JSONObject data = lResponse.getJSONObject("data");
+						if (data != null) {
+							
+							if (data.has("pendingInvoiceAmount")) {
+						        lOrder.setpendingInvoiceAmount(new BigDecimal(data.getString("pendingInvoiceAmount")));
+						    }
+						 
+						    if (data.has("invoiceRaisedAmount")) {
+						    	lOrder.setinvoiceRaisedAmount(new BigDecimal(data.getString("invoiceRaisedAmount")));
+						    }
+						}
+					}
+					//End changes for GEMMISC-3543  
 					lOrder.setFreightChargesLimit(new Amount());
 					lOrder.getFreightChargesLimit().setValue(lResultSet.getBigDecimal("freightChargeslimitValue"));
 					lOrder.getFreightChargesLimit().setCurrency(lResultSet.getString("freightChargeslimitCurrency"));
@@ -2659,6 +2680,8 @@ public class OrderServiceImpl implements IOrderService {
 								StringUtils.getDateFromString(lServiceExtraParam.optString("billing_end_date")));
 						lShipment.setServiceCode(lServiceExtraParam.optString("service_code"));
 					}
+					
+					lShipment.setDisplaySDAC(Boolean.FALSE);
 					if (StringUtils.isNotBlank(lResultSet.getString("shipment_service_accepted_data"))) {
 						JSONObject lServiceAcceptedData = new JSONObject(
 								lResultSet.getString("shipment_service_accepted_data"));
@@ -2672,6 +2695,18 @@ public class OrderServiceImpl implements IOrderService {
 						//GEMFMT-2702 start
 						lShipment.setClaimRefNo(lServiceAcceptedData.optString("claimRefNo"));
 						//GEMFMT-2702 ends
+						
+						
+						//GEMMISC-483 starts
+						if(lServiceAcceptedData.has("service_delivery_acceptance_document"))
+						{
+							lShipment.setDisplaySDAC(Boolean.TRUE);
+							lShipment.setSDACUrl(lServiceAcceptedData.optString("service_delivery_acceptance_document"));
+						}
+						lShipment.setServiceDeductionDocUrl(lServiceAcceptedData.optString("service_deduction_doc_url"));
+						//GEMMISC-483 ends
+						
+						
 					}else if(lServiceAcceptedData.has("rejected_reason")) {
 						lShipment.setRejectedReason(lServiceAcceptedData.getString("rejected_reason"));
 						if(lServiceAcceptedData.getBoolean("is_rejected"))
@@ -5869,9 +5904,17 @@ public class OrderServiceImpl implements IOrderService {
 						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				
 				//GEMMISC-2962 starts
+
 				if(lTransactionCharge.compareTo(BigDecimal.ONE) < 0)
-					lTransactionCharge = BigDeciamal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				//GEMMISC-2962 ends
+
+				BigDecimal lRoundOffdiff = BigDecimal.ZERO;
+
+				if(lNetTransactionCharge.compareTo(BigDecimal.ONE) < 0) {
+					lRoundOffdiff = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN).subtract(lNetTransactionCharge);
+					lTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				}				
 	
 				lPercentage.put("PERCENTAGE_CHARGE", lPercentageCharge);
 				lPercentage.put("PERCENTAGE_CSGT", lPercentageCGST);
@@ -5879,6 +5922,8 @@ public class OrderServiceImpl implements IOrderService {
 				lPercentage.put("PERCENTAGE_IGST", lPercentageIGST);
 				lPercentage.put("PERCENTAGE_CESS", lPercentageCESS);
 				lPercentage.put("TRANSACTION_CHARGE", lTransactionCharge);
+				lPercentage.put("ROUNDOFF_DiFF", lRoundOffdiff);
+				//GEMMISC-2962 ends
 				lPercentage.put("TOTAL_TRANSACTION_CHARGE", lNetTransactionCharge);
 				lPercentage.put("TRANSACTION_CGST", lCGST);
 				lPercentage.put("TRANSACTION_SGST", lSGST);
@@ -5977,7 +6022,8 @@ public class OrderServiceImpl implements IOrderService {
 							lRuleType = "INTRASTATE";
 						}
 						String lOfferingType = lOrder.getOffering_type();
-						if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) {
+						//start changes for GEMMISC-3649
+						if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode()) && ! lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
 							JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
 							
 							/* START changes for GEMOMSUP-6607 */ /* START Changes for GEMPRODSUP-6171*/
@@ -6124,7 +6170,8 @@ public class OrderServiceImpl implements IOrderService {
 					lRuleType = "INTRASTATE";
 				}
 				String lOfferingType = lOrder.getOffering_type();
-				if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) {
+				//start changes for GEMMISC-3649
+				if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode()) && ! lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
 					JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
 					
 					/* START changes for GEMOMSUP-6607 */ /* START Changes for GEMPRODSUP-6171-1*/
@@ -6896,16 +6943,18 @@ public class OrderServiceImpl implements IOrderService {
 				
 				//start changes for GEMFMT-2823
 				
-				if (lPaymentStatus.equalsIgnoreCase("Failure"))  {
-					lPaymentStatusprev = "Failure";
-					lPaymentStatus = "Waiting";
-				}
-				/* Commented for Success 
-				 * else if(lPaymentStatus.equalsIgnoreCase("Success")) { lPaymentStatusprev =
-				 * "Success"; lPaymentStatus= "Waiting"; }
-				 */
+				  if (lPaymentStatus.equalsIgnoreCase("Failure")) 
+				  { 
+					  lPaymentStatusprev = "Failure"; 
+					  lPaymentStatus = "Waiting"; 
+				  } 
+				  else if(lPaymentStatus.equalsIgnoreCase("Success")) 
+				  { lPaymentStatusprev = "Success"; 
+				   	lPaymentStatus= "Waiting"; 
+				  }
 				 
-				//end changes for double verification for failure GEMFMT-2823
+				 
+				//end changes for GEMFMT-2823
 				
 				List<String> lOrderPaymentTransactionParamList = new ArrayList<>();
 				lOrderPaymentTransactionParamList.add(lBankReferenceId);
@@ -7718,10 +7767,16 @@ public class OrderServiceImpl implements IOrderService {
 								MailNotificationUtility.orderCancelledByBuyerMailToSeller(lDbOrder);
 								return lResponse;
 							} else {
+								lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER);
+								lDbOrder.setBuyerCancellationrequestDate(new Date());
+								lDbOrder.setRejectionReason(pRejectionReason);
+								
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										"Buyer is not allowed to cancel the order in this stage.");
-								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
+										"Order successfully redirected to seller confirmation for cancellation request");
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_PENDING);
+								MailNotificationUtility.buyerCancellationRequestMailToSeller(lDbOrder);
+
 							}
 						} else {
 							lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER);
@@ -7997,10 +8052,15 @@ public class OrderServiceImpl implements IOrderService {
 								MailNotificationUtility.orderCancelledByBuyerMailToSeller(lDbOrder);
 								return lResponse;
 							} else {
+								lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER);
+								lDbOrder.setBuyerCancellationrequestDate(new Date());
+								lDbOrder.setRejectionReason(pRejectionReason);
+								
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-										"Buyer is not allowed to cancel the order in this stage.");
-								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
+										"Order successfully redirected to seller confirmation for cancellation request");
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_PENDING);
+								MailNotificationUtility.buyerCancellationRequestMailToSeller(lDbOrder);
 							}
 						} else {
 							lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER);
@@ -10381,7 +10441,16 @@ public class OrderServiceImpl implements IOrderService {
 					
 				try {
 					 LocalDate lCompareToDate = null != pOrder.getCreateOn() ? pOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
-					 if (!"Direct".equalsIgnoreCase(pOrder.getBuying_mode())) 
+					 
+					//start changes for GEMMISC-3649
+					 if(pOrder.getBuying_mode().equalsIgnoreCase("RC")) {
+						 lTcLimitForFy=new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);;
+					 }
+					 else {
+						
+					 
+					 if (!"Direct".equalsIgnoreCase(pOrder.getBuying_mode()) && ! pOrder.getBuying_mode().equalsIgnoreCase("RC")) 
+						//end changes for GEMMISC-3649
 					 {
 						JSONObject lTenderDetails = new JSONObject(pOrder.getTender_details().toString());
 						if (lTenderDetails.has("tech_open_date") && null != lTenderDetails.get("tech_open_date") 
@@ -10400,6 +10469,7 @@ public class OrderServiceImpl implements IOrderService {
 					 lTcLimitForFy = (lCompareToDate.isAfter(lRevenuePolicyV5CutOffDate) || lCompareToDate.equals(lRevenuePolicyV5CutOffDate)) ? lNewTcLimit : lOldTcLimit ;
 					 
 					}
+					}
 					catch ( Exception e)
 					{
 						LOGGER.fatal("Exception in fetching cutOffLimit ", e);
@@ -10409,5 +10479,79 @@ public class OrderServiceImpl implements IOrderService {
 					}
 				
 					//End Changes for GEMFMT-2834
+				
+				//Start changes for GEMMISC-3543 
+				public JSONObject getInvoiceAmountPerOrder(String contractNumber) throws SystemException {
+					LoggerUtility.printDebugLog(LOGGER,
+							"Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s",
+							contractNumber);
+					JSONObject response = new JSONObject();
+					String lcontractNumber;
+					JSONArray lOrderArray = new JSONArray();
+					JSONObject lDataJson = new JSONObject();
+					LMDataAccessObject lAccessObject = new LMDataAccessObject();
+					try {
+						JSONObject lRequest = new JSONObject();
+						lRequest.put("contractNumber", contractNumber);
+						JSONObject data = new JSONObject();
+						lcontractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
+						String pendingInvoiceData = QueryHelper.getQueryByName("select_orders_Invoice_Data");
+						List<String> lQueryParamBackend = new ArrayList<>();
+						SimpleDateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd");
+						lQueryParamBackend.add(lcontractNumber);
+						List<HashMap<String, Object>> pendingInvoiceResult = lAccessObject
+								.fetchValues(pendingInvoiceData.toString(), lQueryParamBackend);
+						LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult %s", pendingInvoiceResult);
+						if (StringUtils.isNotEmpty(pendingInvoiceResult)) {
+							for (int i = 0; i <= pendingInvoiceResult.size()-1; i++) {
+								BigDecimal invoice_RaisedAmt = BigDecimal.ZERO;
+								BigDecimal pending_Amt = BigDecimal.ZERO;
+								if(pendingInvoiceResult.get(i).get("Contract Number")!=null) {
+									String contract_number = (String) pendingInvoiceResult.get(i).get("Contract Number");
+									String billingCycle = (String) pendingInvoiceResult.get(i).get("Billing Cycle");
+									BigDecimal contract_Amount = new BigDecimal(pendingInvoiceResult.get(i).get("Total Contract Value").toString());
+									invoice_RaisedAmt = new BigDecimal(pendingInvoiceResult.get(i).get("Invoice Raised Amount").toString());
+									pending_Amt = new BigDecimal(pendingInvoiceResult.get(i).get("Pending Invoice Amount").toString());
+									
+									try {
+										data.put("contractNumber", contract_number);
+										data.put("totalContractValue", contract_Amount);
+										data.put("invoiceRaisedAmount", invoice_RaisedAmt);
+										data.put("pendingInvoiceAmount", pending_Amt);							
+										//lOrderArray.put(data);
+									} catch (JSONException e) {
+										LOGGER.info("Error while adding data to jsonarray", e);
+									}
+								}
+							}
+							response.put("data", data);
+							response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+						} else {
+							LoggerUtility.printDebugLog(LOGGER, "No Order Found : %s", lcontractNumber);
+							response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							response.put(WorkflowConstants.RESPONSE_MESSAGE, "No Order Found ");
+						}
+					} catch (JSONException jse) {
+						LOGGER.info("JSONException in getPendingInvoiceData ::", jse);
+						throw new SystemException("100", jse);
+					} catch (Exception jse) {
+						LOGGER.info("Exception in getPendingInvoiceData ::", jse);
+						throw new SystemException("100", jse);
+					} finally {
+						try {
+							if (lAccessObject.getConnection() != null) {
+								lAccessObject.getConnection().close();
+								lAccessObject.setConnection(null);
+							}
+						} catch (Exception e) {
+							LOGGER.info("JSONException in closing connnection ::", e);
+						}
+					}
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("leaving getPendingInvoiceData :: response :: ", response);
+					}
+					return response;
+				}
+				//END changes for GEMMISC-3543 
 }
 

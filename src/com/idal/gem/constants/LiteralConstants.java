@@ -367,7 +367,10 @@ public class LiteralConstants {
 	public static final String PAYMENT_NEW_CHECKSUM_ENABLED = "PAYMENT_NEW_CHECKSUM_ENABLED";
 	public static final String AUTHENTICATION = "authentication";
 	public static final String BILL_NUMBER = "bill_number";
-	public static final String ORDER_ID = "order_id";
+	public static final String ORDER_ID = "order_id";   
+	public static final String Order_Contract_No = "Order_Contract_No"; 
+	public static final String Invoice_No = "Invoice_No";  
+	public static final String TCAMC_Amount = "TCAMC_Amount";
 	public static final String AUTH_TOKEN_NOT_FOUND = "auth_token not found";
 	public static final String DELHI = "Delhi";
 	public static final String NEW_DELHI = "New Delhi";

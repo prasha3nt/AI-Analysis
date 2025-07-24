@@ -477,9 +477,9 @@ public class RevenueServiceImpl implements IRevenueService {
 		if(isAmcApplicable) {
 			lPercentageCharge = new BigDecimal(ConfigReader.getProperty("AMC_CHARGES_PERCENTAGE"));
 		}
-		final BigDecimal lTransactionCharge = pBalanceAmount.multiply(lPercentageCharge).setScale(2,
+		 BigDecimal lTransactionCharge = pBalanceAmount.multiply(lPercentageCharge).setScale(2,
 				BigDecimal.ROUND_HALF_EVEN);
-
+		
 		final BigDecimal lPercentageCGST = new BigDecimal(pResultRow.get("CGST").toString());
 		final BigDecimal lPercentageSGST = new BigDecimal(pResultRow.get("SGST").toString());
 		final BigDecimal lPercentageIGST = new BigDecimal(pResultRow.get("IGST").toString());
@@ -490,12 +490,21 @@ public class RevenueServiceImpl implements IRevenueService {
 		final BigDecimal lCESS = lTransactionCharge.multiply(lPercentageCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		final BigDecimal lNetTransactionCharge = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST).add(lCESS).setScale(2,
 				BigDecimal.ROUND_HALF_EVEN);
+
 		
 
 		//GEMMISC-2962 starts
 		if(lTransactionCharge.compareTo(BigDecimal.ONE) < 0)
-			lTransactionCharge = BigDeciamal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			lTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		//GEMMISC-2962 ends
+
+		//GEMMISC-2962 starts
+		BigDecimal lRoundOffdiff = BigDecimal.ZERO;
+		
+		if(lNetTransactionCharge.compareTo(BigDecimal.ONE) < 0) {
+			lRoundOffdiff = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN).subtract(lNetTransactionCharge);
+			lTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		}
 
 		final JSONObject lResponse = new JSONObject();
 		lResponse.put(LiteralConstants.PERCENTAGE_CHARGE, lPercentageCharge);
@@ -504,6 +513,8 @@ public class RevenueServiceImpl implements IRevenueService {
 		lResponse.put(LiteralConstants.PERCENTAGE_IGST, lPercentageIGST);
 		lResponse.put(LiteralConstants.PERCENTAGE_CESS, lPercentageCESS);
 		lResponse.put("TRANSACTION_CHARGE", lTransactionCharge);
+		lResponse.put("ROUNDOFF_DiFF", lRoundOffdiff);
+		//GEMMISC-2962 ends
 		lResponse.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lNetTransactionCharge);
 		lResponse.put(LiteralConstants.TRANSACTION_CGST, lCGST);
 		lResponse.put(LiteralConstants.TRANSACTION_SGST, lSGST);
@@ -562,7 +573,7 @@ public class RevenueServiceImpl implements IRevenueService {
 	
 	@Override
 	public SellerTdsLedgerMaster sellerTdsLedgerMaster(final String pOrgId, final String pReferenceNumber, final BigDecimal pBaseAmount,
-			final String pPanNumber, final boolean pPerformInsertion, final String pPaymentId, final String pFinancialYear, final boolean pIsEpbgTransaction) throws SystemException {
+			final String pPanNumber, final boolean pPerformInsertion, final String pPaymentId, final String pFinancialYear, final boolean pIsEpbgTransaction) throws SystemException, JSONException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in sellerTdsLedgerMaster : pOrgId : %s  : pReferenceNumber : %s  : pBaseAmount : %s : pPanNumber : %s",  pOrgId, pReferenceNumber, pBaseAmount, pPanNumber);
 		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
 		final BigDecimal lTdsThresholdLimit = new BigDecimal(ConfigReader.getProperty("TDS_THRESHOLD_LIMIT")).setScale(2,
@@ -581,9 +592,15 @@ public class RevenueServiceImpl implements IRevenueService {
 					pPanNumber);
 			SellerTdsDetails lTdsDetails = null;
 			if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached()) {
-				BigDecimal lAccumulatedAmount = this.getAccumulatedAmount(lmDataAccessObject, pPanNumber,
-						pFinancialYear, WorkflowConstants.TDS_PAYMENT_STATUS_PENDING,
-						WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS, "1");
+            //start changes for GEMMISC-2905
+				
+//				BigDecimal lAccumulatedAmount = this.getAccumulatedAmount(lmDataAccessObject, pPanNumber,
+//						pFinancialYear, WorkflowConstants.TDS_PAYMENT_STATUS_PENDING,
+//						WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS, "1");
+				
+				BigDecimal lAccumulatedAmount = this.getTDSAccumulatedAmount(pPanNumber, pFinancialYear);
+				//end changes for GEMMISC-2905
+				
 				lAccumulatedAmount = lAccumulatedAmount.add(pBaseAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				if (lSellerTdsDetails.getId() == null) {
 					lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lAccumulatedAmount)
@@ -1186,5 +1203,51 @@ public class RevenueServiceImpl implements IRevenueService {
 		return lResult;
 	}
 	/* END changes for GEMPRODSUP-RP */
+	
+	//start changes for GEMMISC-2905
+		//isconsidered pan fy tc accumulation
+		
+	public BigDecimal getTDSAccumulatedAmount(final String panNumber, final String pFinancialYear)
+			throws SystemException, JSONException {
+		final String lAccumulatedEinvoiceTransactionCharge = QueryHelper
+				.getQueryByName("select_einvoice_cumulative_tds");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(panNumber);
+		lQueryParams.add(pFinancialYear);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAccumulatedEinvoiceTransactionCharge,
+				lQueryParams);
+		BigDecimal lAccumulatedAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+		if (StringUtils.isNotEmpty(lDataList)) {
+			final HashMap<String, Object> lResultRow = lDataList.get(0);
+			if (lResultRow.get("accumulatedTcAmount") != null) {
+				final String accumulatedAmount = lResultRow.get("accumulatedTcAmount").toString();
+				lAccumulatedAmount = new BigDecimal(accumulatedAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			}
+			lDataList = null;
+		}
+		return lAccumulatedAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+	}
+
+	public void updateTDSAccumulatedContracts(final String panNumber, final String pFinancialYear)
+			throws SystemException, JSONException {
+		final String lAccumulatedEinvoiceTransactionCharge = QueryHelper
+				.getQueryByName("select_einvoice_cumulative_tds_contracts");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(panNumber);
+		lQueryParams.add(pFinancialYear);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<HashMap<String, Object>> nDataList = lmDataAccessObject.fetchValues(lAccumulatedEinvoiceTransactionCharge,
+				lQueryParams);
+		OrderServiceHelperImpl ohmpl = new OrderServiceHelperImpl();
+		if (nDataList != null && !nDataList.isEmpty()) {
+			LOGGER.debug("list for updateTDSAccumulatedContracts  :: nDataList :: " + nDataList);
+			for (int i = 0; i < nDataList.size(); i++) {
+				ohmpl.updateTransactionEinvoiceAdditionalDetails(nDataList.get(i).get("CONTRACT_NUMBER").toString(),
+						"is_tds_considered", true);
+			}
+		}
+	}
+		//end changes for GEMMISC-2905
 	
 }

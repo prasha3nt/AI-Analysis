@@ -63,6 +63,13 @@ public interface IOrderServiceHelper {
 	
 	public JSONObject servicePaymentStatus(String pOrderPaymentDetails) throws SystemException, JSONException;
 	
+	/**
+	 * GEMFMT-2837 - Dashboard for Pending invoices for Service Orders - Start
+	 * 
+	 * @throws SystemException
+	 */
+	public JSONObject getPendingInvoiceData(String arxUserId) throws   SystemException, JSONException;
+	
 	public JSONObject orderTransactionStatus(String pContractNumber) throws JSONException;
 	
 	public JSONObject transactionChargesPendingOrders(String pRequest) throws JSONException;
@@ -99,4 +106,8 @@ public interface IOrderServiceHelper {
 		/**
 		 * Revenue Policy (E-BG report) Admin - Start
 		 */
+		
+	/* START changes for GEMFMT-2866*/
+	public JSONObject getGstinstatus(String doctype, String docnum, String docdate) throws JSONException;
+	/* END changes for GEMFMT-2866*/
 }
