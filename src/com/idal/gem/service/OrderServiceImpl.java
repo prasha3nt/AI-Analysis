@@ -2703,8 +2703,9 @@ public class OrderServiceImpl implements IOrderService {
 							lShipment.setDisplaySDAC(Boolean.TRUE);
 							lShipment.setSDACUrl(lServiceAcceptedData.optString("service_delivery_acceptance_document"));
 						}
-						if(lServiceAcceptedData.has("service_deduction_doc_url")&& lServiceAcceptedData.get("service_deduction_doc_url")!=null )
+						if(lServiceAcceptedData.has("service_deduction_doc_url")&& !lServiceAcceptedData.isNull("service_deduction_doc_url"))
 						{
+							
 							lShipment.setServiceDeductionDocUrl(lServiceAcceptedData.getString("service_deduction_doc_url"));
 						}
 						
