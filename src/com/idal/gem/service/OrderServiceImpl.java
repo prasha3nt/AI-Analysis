@@ -2703,7 +2703,11 @@ public class OrderServiceImpl implements IOrderService {
 							lShipment.setDisplaySDAC(Boolean.TRUE);
 							lShipment.setSDACUrl(lServiceAcceptedData.optString("service_delivery_acceptance_document"));
 						}
-						lShipment.setServiceDeductionDocUrl(lServiceAcceptedData.optString("service_deduction_doc_url"));
+						if(lServiceAcceptedData.has("service_deduction_doc_url")&& lServiceAcceptedData.get("service_deduction_doc_url")!=null )
+						{
+							lShipment.setServiceDeductionDocUrl(lServiceAcceptedData.getString("service_deduction_doc_url"));
+						}
+						
 						//GEMMISC-483 ends
 						
 						
