@@ -490,13 +490,8 @@ public class RevenueServiceImpl implements IRevenueService {
 		final BigDecimal lCESS = lTransactionCharge.multiply(lPercentageCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		final BigDecimal lNetTransactionCharge = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST).add(lCESS).setScale(2,
 				BigDecimal.ROUND_HALF_EVEN);
-		//GEMMISC-2962 starts
-		BigDecimal lRoundOffdiff = BigDecimal.ZERO;
 		
-		if(lNetTransactionCharge.compareTo(BigDecimal.ONE) < 0) {
-			lRoundOffdiff = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN).subtract(lNetTransactionCharge);
-			lTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-		}
+		
 
 		final JSONObject lResponse = new JSONObject();
 		lResponse.put(LiteralConstants.PERCENTAGE_CHARGE, lPercentageCharge);
@@ -505,8 +500,6 @@ public class RevenueServiceImpl implements IRevenueService {
 		lResponse.put(LiteralConstants.PERCENTAGE_IGST, lPercentageIGST);
 		lResponse.put(LiteralConstants.PERCENTAGE_CESS, lPercentageCESS);
 		lResponse.put("TRANSACTION_CHARGE", lTransactionCharge);
-		lResponse.put("ROUNDOFF_DiFF", lRoundOffdiff);
-		//GEMMISC-2962 ends
 		lResponse.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lNetTransactionCharge);
 		lResponse.put(LiteralConstants.TRANSACTION_CGST, lCGST);
 		lResponse.put(LiteralConstants.TRANSACTION_SGST, lSGST);

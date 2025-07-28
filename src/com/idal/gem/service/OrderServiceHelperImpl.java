@@ -2370,9 +2370,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						.multiply(lHundread).setScale(2);
 				lTransactionCharge = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CHARGE").toString())
 						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				//GEMMISC-2962
-				lRoundOffdiff = new BigDecimal(pTransactionChargesDetails.get("ROUNDOFF_DiFF").toString())
-						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				
 				lCGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CGST").toString()).setScale(2,
 						BigDecimal.ROUND_HALF_EVEN);
@@ -2401,9 +2398,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							.multiply(lHundread).setScale(2);
 					lTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CHARGE").toString())
 							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					//GEMMISC-2962
-					lRoundOffdiff = new BigDecimal(pTransactionChargesDetails.get("ROUNDOFF_DiFF").toString())
-							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					
 					lCGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2,
 							BigDecimal.ROUND_HALF_EVEN);
 					lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,
@@ -2462,10 +2457,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lSellerAmcTc.put("totalTc",
 							new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,
 									BigDecimal.ROUND_HALF_EVEN));
-					//GEMMISC-2962
-					lSellerAmcTc.put("roundoffdiff",
-							new BigDecimal(lSellerAmcDetailsJson.get("ROUNDOFF_DiFF").toString()).setScale(2));
-					invoiceTemplateJson.put("sellerAmcTc", lSellerAmcTc);
+					
 					lGrandTotal = lGrandTotal
 							.add(new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
 									.setScale(2, BigDecimal.ROUND_HALF_EVEN));
@@ -2536,8 +2528,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			invoiceTemplateJson.put("invoiceDate", lInvoiceDatelInvoiceDate);
 			invoiceTemplateJson.put(WorkflowConstants.BILLING_ADDRESS, billingAddress);
 			invoiceTemplateJson.put("amountWithoutTax", lTransactionCharge);
-			//GEMMISC-2962
-			invoiceTemplateJson.put("roundoffdiff", lRoundOffdiff);
 			invoiceTemplateJson.put("percentageCharge", lPercentageCharge);
 			invoiceTemplateJson.put("percentageCGST", lPercentageCGST);
 			invoiceTemplateJson.put("percentageIGST", lPercentageIGST);
