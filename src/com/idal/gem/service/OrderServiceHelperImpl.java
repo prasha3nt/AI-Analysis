@@ -2457,7 +2457,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lSellerAmcTc.put("totalTc",
 							new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,
 									BigDecimal.ROUND_HALF_EVEN));
-					
+					invoiceTemplateJson.put("sellerAmcTc", lSellerAmcTc);
 					lGrandTotal = lGrandTotal
 							.add(new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
 									.setScale(2, BigDecimal.ROUND_HALF_EVEN));
