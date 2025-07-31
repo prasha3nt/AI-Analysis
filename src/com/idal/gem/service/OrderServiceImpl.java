@@ -5986,7 +5986,10 @@ public class OrderServiceImpl implements IOrderService {
 							lRuleType = "INTRASTATE";
 						}
 						String lOfferingType = lOrder.getOffering_type();
-						if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) {
+						
+						//start changes for GEMMISC-3649
+						if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode()) && ! lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
+							
 							JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
 
 							/* START changes for GEMOMSUP-6607 */ /* Start changes for GEMFMT-2831 */
@@ -6143,7 +6146,8 @@ public class OrderServiceImpl implements IOrderService {
 					lRuleType = "INTRASTATE";
 				}
 				String lOfferingType = lOrder.getOffering_type();
-				if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode())) {
+				//start changes for GEMMISC-3649
+				if (!"Direct".equalsIgnoreCase(lOrder.getBuying_mode()) && ! lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
 					JSONObject lTenderDetails = new JSONObject(lOrder.getTender_details().toString());
 					
 					/* START changes for GEMOMSUP-6607 */ /* Start changes for GEMFMT-2831 */
@@ -10065,37 +10069,59 @@ public class OrderServiceImpl implements IOrderService {
 		             //Start Changes for GEMFMT-2831_NJ
 				      public BigDecimal getTcCutoffLimit (Order pOrder) throws Exception
 						{
-							LoggerUtility.printDebugLog(LOGGER, "Entering in getTcCutOffLimit for contract_number : %s " ,pOrder);
-							BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-							
-						try {
-							 LocalDate lCompareToDate = null != pOrder.getCreateOn() ? pOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
-							 if (!"Direct".equalsIgnoreCase(pOrder.getBuying_mode())) 
-							 {
-								JSONObject lTenderDetails = new JSONObject(pOrder.getTender_details().toString());
-								if (lTenderDetails.has("tech_open_date") && null != lTenderDetails.get("tech_open_date") 
-										&& StringUtils.isNotBlank(lTenderDetails.getString("tech_open_date"))) {
-									 lCompareToDate = StringUtils.getDateFromString(lTenderDetails.getString("tech_open_date"))
+							LoggerUtility.printDebugLog(LOGGER,
+									"Entering in getTcCutOffLimit for contract_number : %s ", pOrder);
+							BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2,
+									BigDecimal.ROUND_HALF_EVEN);
+
+							try {
+								LocalDate lCompareToDate = null != pOrder.getCreateOn()
+										? pOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
+										: null;
+
+								// start changes for GEMMISC-3649
+								if (pOrder.getBuying_mode().equalsIgnoreCase("RC")) {
+									lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2,
+											BigDecimal.ROUND_HALF_EVEN);
+								} else {
+
+									if (!"Direct".equalsIgnoreCase(pOrder.getBuying_mode())
+											&& !pOrder.getBuying_mode().equalsIgnoreCase("RC"))
+									// end changes for GEMMISC-3649
+
+									{
+										JSONObject lTenderDetails = new JSONObject(
+												pOrder.getTender_details().toString());
+										if (lTenderDetails.has("tech_open_date")
+												&& null != lTenderDetails.get("tech_open_date")
+												&& StringUtils.isNotBlank(lTenderDetails.getString("tech_open_date"))) {
+											lCompareToDate = StringUtils
+													.getDateFromString(lTenderDetails.getString("tech_open_date"))
+													.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+										}
+									}
+									LocalDate lRevenuePolicyV5CutOffDate = StringUtils
+											.getDateFromString(ConfigReader.getProperty("REVENUE_POLICY_V1.5_CUTOFF"))
 											.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-									 } 
-							}
-							LocalDate lRevenuePolicyV5CutOffDate = StringUtils.getDateFromString(ConfigReader.getProperty("REVENUE_POLICY_V1.5_CUTOFF"))
-									.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-							
-							BigDecimal lOldTcLimit = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"))
-									.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-							BigDecimal lNewTcLimit = new BigDecimal(ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT_NEW"))
-									.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-							 lTcLimitForFy = (lCompareToDate.isAfter(lRevenuePolicyV5CutOffDate) || lCompareToDate.equals(lRevenuePolicyV5CutOffDate)) ? lNewTcLimit : lOldTcLimit ;
-							 
-							}
-							catch ( Exception e)
-							{
+
+									BigDecimal lOldTcLimit = new BigDecimal(
+											ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT"))
+											.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+									BigDecimal lNewTcLimit = new BigDecimal(
+											ConfigReader.getProperty("FY_TRANSACTION_CUT_CHARGE_LIMIT_NEW"))
+											.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+									lTcLimitForFy = (lCompareToDate.isAfter(lRevenuePolicyV5CutOffDate)
+											|| lCompareToDate.equals(lRevenuePolicyV5CutOffDate)) ? lNewTcLimit
+													: lOldTcLimit;
+
+								}
+							} catch (Exception e) {
 								LOGGER.fatal("Exception in fetching cutOffLimit ", e);
 							}
-						LoggerUtility.printDebugLog(LOGGER, "Leaving getTcCutOffLimit with lTcLimitForFy : %s " ,lTcLimitForFy.toString());
-						return lTcLimitForFy;
-							}
+							LoggerUtility.printDebugLog(LOGGER, "Leaving getTcCutOffLimit with lTcLimitForFy : %s ",
+									lTcLimitForFy.toString());
+							return lTcLimitForFy;
+						}
 						
 							//End Changes for GEMFMT-2831_NJ
 				      
