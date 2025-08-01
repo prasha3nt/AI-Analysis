@@ -117,11 +117,11 @@ public class OrderAccepted implements IWorkflowEvent {
 			IRevenueService lIRevenueService = new RevenueServiceImpl();
 			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(), lFinancialYear);
 			Seller lSeller = lOrder.getSeller();
-            
+            //start changes for GEMMISC-3649-new
 			if ((lOrder.getSeller().getIsExemptedFromTransactionCharges().equalsIgnoreCase("No")
 					&& !lIRevenueService.isExemptedFromTc(lOrder)
 					&& !lOrder.getAmendment().getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_DELIVERY_DATE_EXTENSION)
-					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") && !isSellerPaidAmc ) ||(  lSeller.getIsCpse().equalsIgnoreCase("1")  && lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") && !isSellerPaidAmc )) {
+					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") && !isSellerPaidAmc ) ||(  lSeller.getIsCpse().equalsIgnoreCase("1")  && lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") && !isSellerPaidAmc ) || (!lOrder.getBuying_mode().equalsIgnoreCase("RC"))) {
 				//end GEMFMT-2838
 				SellerAmcLedgerMaster lSellerAmcLedgerMaster = new SellerAmcLedgerMaster();
 				lSellerAmcLedgerMaster.setOrgId(lOrder.getSeller().getOrganizationId());

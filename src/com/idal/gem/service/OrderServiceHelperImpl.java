@@ -739,7 +739,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				String pContractNumber = lMap.get("contract_number").toString();
 				IOrderService lIOrderService = new OrderServiceImpl();
 				Order lOrder = lIOrderService.getOrder(pContractNumber);
-				if (!lOrder.isEinvoiceGenerated()) {
+				//start changes for GEMMISC-3649-new
+				if (!lOrder.isEinvoiceGenerated() && lOrder.getBuying_mode() !="RC") {
 					lUpdateQueryParam = new ArrayList<>();
 					lUpdateQueryParam.add(WfStageConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(WfStatusConstants.ORDER_ACCEPTED);
