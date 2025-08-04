@@ -5913,7 +5913,7 @@ public class OrderServiceImpl implements IOrderService {
 
 				if(lNetTransactionCharge.compareTo(BigDecimal.ONE) < 0) {
 					lRoundOffdiff = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN).subtract(lNetTransactionCharge);
-					lTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lNetTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				}				
 	
 				lPercentage.put("PERCENTAGE_CHARGE", lPercentageCharge);
@@ -5923,8 +5923,8 @@ public class OrderServiceImpl implements IOrderService {
 				lPercentage.put("PERCENTAGE_CESS", lPercentageCESS);
 				lPercentage.put("TRANSACTION_CHARGE", lTransactionCharge);
 				lPercentage.put("ROUNDOFF_DiFF", lRoundOffdiff);
-				//GEMMISC-2962 ends
 				lPercentage.put("TOTAL_TRANSACTION_CHARGE", lNetTransactionCharge);
+				//GEMMISC-2962 ends
 				lPercentage.put("TRANSACTION_CGST", lCGST);
 				lPercentage.put("TRANSACTION_SGST", lSGST);
 				lPercentage.put("TRANSACTION_IGST", lIGST);
