@@ -1937,6 +1937,29 @@ public String initiatedPartialCancellation(String pRequest) {
 			return lResponse.toString();
 		}
 		
+		@POST
+		@Path("/getPendingInvoiceDataAsc")
+		public String getPendingInvoiceDetailsAsc(String arxUserId) {
+			LoggerUtility.printDebugLog(LOGGER, "Entering in getPendingInvoiceDetails with value %s", arxUserId); 
+			
+			JSONObject lResponse = new JSONObject();
+			if (arxUserId != null) {
+				try {
+					IOrderServiceHelper lOrderServiceHelper = new OrderServiceHelperImpl();
+					lResponse = lOrderServiceHelper.getPendingInvoiceDataAsc(arxUserId);
+				} catch (Exception syex) {
+					LOGGER.fatal("SystemException in getPendingInvoiceDetails :: ", syex);
+					try {
+						lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+					} catch (JSONException e) {
+						LOGGER.fatal("JSONException in OrderService getPendingInvoiceDetails " + e.getMessage());
+					}
+				}
+			}
+			LoggerUtility.printDebugLog(LOGGER, "leaving getPendingInvoiceDetails %s", lResponse);
+			return lResponse.toString();
+		}
 
 		
 		@POST
