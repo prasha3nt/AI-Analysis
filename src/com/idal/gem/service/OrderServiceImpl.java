@@ -1145,7 +1145,16 @@ public class OrderServiceImpl implements IOrderService {
 				&& !pOrder.getAmendment().getAmended_purchase_number().equals("-1")) {
 			lAmendedOrder = this.getOrder(pOrder.getAmendment().getAmended_purchase_number());
 		}
-		if (pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) {
+		
+		//start changes for GEMMISC-3649-new
+		if(pOrder.getBuying_mode().equalsIgnoreCase("RC")) {
+			if (pOrder.getTotal().getValue().compareTo(lTcLimitForFy) > 0) {
+				pOrder.setIsTransactionChargesRequired("Y");
+				pOrder.setIsTcOrAmcPaymentRequired("Y");
+			}
+		 }
+		//end changes for GEMMISC-3649-new
+		else if (pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) {
 			//start changes GEMFMT-2838
 			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(pSellerPanNumber, lFinancialYear)).add(pOrder.getTotal().getValue());
 			if((!isSellerPaidAmc) && (lTotalInCurrentFy.compareTo(lAmcLimit) > -1))
@@ -5906,7 +5915,17 @@ public class OrderServiceImpl implements IOrderService {
 				BigDecimal lCESS = lTransactionCharge.multiply(lPercentageCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 	
 				BigDecimal lNetTransactionCharge = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST).add(lCESS)
-						.setScale(2, BigDecimal.ROUND_HALF_EVEN);				
+						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				
+				//GEMMISC-2962 starts
+				BigDecimal lRoundOffdiff = BigDecimal.ZERO;
+
+				if(lNetTransactionCharge.compareTo(BigDecimal.ONE) < 0) {
+					lRoundOffdiff = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN).subtract(lNetTransactionCharge);
+					lNetTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				}				
+			
+
 	
 				lPercentage.put("PERCENTAGE_CHARGE", lPercentageCharge);
 				lPercentage.put("PERCENTAGE_CSGT", lPercentageCGST);
@@ -5914,7 +5933,10 @@ public class OrderServiceImpl implements IOrderService {
 				lPercentage.put("PERCENTAGE_IGST", lPercentageIGST);
 				lPercentage.put("PERCENTAGE_CESS", lPercentageCESS);
 				lPercentage.put("TRANSACTION_CHARGE", lTransactionCharge);
+				lPercentage.put("ROUNDOFF_DiFF", lRoundOffdiff);
+
 				lPercentage.put("TOTAL_TRANSACTION_CHARGE", lNetTransactionCharge);
+				//GEMMISC-2962 ends
 				lPercentage.put("TRANSACTION_CGST", lCGST);
 				lPercentage.put("TRANSACTION_SGST", lSGST);
 				lPercentage.put("TRANSACTION_IGST", lIGST);
