@@ -473,6 +473,7 @@ public class RevenueServiceImpl implements IRevenueService {
 
 	private JSONObject constructTransactionObject(final Map<String, Object> pResultRow, final BigDecimal pBalanceAmount,
 			final BigDecimal pMinAmount, final BigDecimal pMaxAmount, boolean isAmcApplicable) throws JSONException {
+		BigDecimal lRoundOffdiff = null;
 		BigDecimal lPercentageCharge = new BigDecimal(pResultRow.get("TRANSACTION_CHARGES_PERCENTAGE").toString());
 		if(isAmcApplicable) {
 			lPercentageCharge = new BigDecimal(ConfigReader.getProperty("AMC_CHARGES_PERCENTAGE"));
@@ -490,13 +491,12 @@ public class RevenueServiceImpl implements IRevenueService {
 		final BigDecimal lCESS = lTransactionCharge.multiply(lPercentageCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		BigDecimal lNetTransactionCharge = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST).add(lCESS).setScale(2,
 				BigDecimal.ROUND_HALF_EVEN);
-		//GEMMISC-2962 starts
-		BigDecimal lRoundOffdiff = BigDecimal.ZERO;
 		
 		if(lNetTransactionCharge.compareTo(BigDecimal.ONE) < 0) {
 			lRoundOffdiff = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN).subtract(lNetTransactionCharge);
 			lNetTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		}
+
 
 		final JSONObject lResponse = new JSONObject();
 		lResponse.put(LiteralConstants.PERCENTAGE_CHARGE, lPercentageCharge);
@@ -506,6 +506,7 @@ public class RevenueServiceImpl implements IRevenueService {
 		lResponse.put(LiteralConstants.PERCENTAGE_CESS, lPercentageCESS);
 		lResponse.put("TRANSACTION_CHARGE", lTransactionCharge);
 		lResponse.put("ROUNDOFF_DiFF", lRoundOffdiff);
+
 		lResponse.put(LiteralConstants.TOTAL_TRANSACTION_CHARGE, lNetTransactionCharge);
 		//GEMMISC-2962 ends
 		lResponse.put(LiteralConstants.TRANSACTION_CGST, lCGST);

@@ -739,7 +739,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				String pContractNumber = lMap.get("contract_number").toString();
 				IOrderService lIOrderService = new OrderServiceImpl();
 				Order lOrder = lIOrderService.getOrder(pContractNumber);
-				if (!lOrder.isEinvoiceGenerated()) {
+				//start changes for GEMMISC-3649-new
+				if (!lOrder.isEinvoiceGenerated() && lOrder.getBuying_mode() !="RC") {
 					lUpdateQueryParam = new ArrayList<>();
 					lUpdateQueryParam.add(WfStageConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(WfStatusConstants.ORDER_ACCEPTED);
@@ -2370,9 +2371,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						.multiply(lHundread).setScale(2);
 				lTransactionCharge = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CHARGE").toString())
 						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				//GEMMISC-2962
-				lRoundOffdiff = new BigDecimal(pTransactionChargesDetails.get("ROUNDOFF_DiFF").toString())
-						.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				
 				lCGST = new BigDecimal(pTransactionChargesDetails.get("TRANSACTION_CGST").toString()).setScale(2,
 						BigDecimal.ROUND_HALF_EVEN);
@@ -2401,9 +2399,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							.multiply(lHundread).setScale(2);
 					lTransactionCharge = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CHARGE").toString())
 							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					//GEMMISC-2962
-					lRoundOffdiff = new BigDecimal(pTransactionChargesDetails.get("ROUNDOFF_DiFF").toString())
-							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					
 					lCGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_CGST").toString()).setScale(2,
 							BigDecimal.ROUND_HALF_EVEN);
 					lSGST = new BigDecimal(lOrderTcDetailsJson.get("TRANSACTION_SGST").toString()).setScale(2,
@@ -2462,9 +2458,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lSellerAmcTc.put("totalTc",
 							new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString()).setScale(2,
 									BigDecimal.ROUND_HALF_EVEN));
-					//GEMMISC-2962
-					lSellerAmcTc.put("roundoffdiff",
-							new BigDecimal(lSellerAmcDetailsJson.get("ROUNDOFF_DiFF").toString()).setScale(2));
 					invoiceTemplateJson.put("sellerAmcTc", lSellerAmcTc);
 					lGrandTotal = lGrandTotal
 							.add(new BigDecimal(lSellerAmcDetailsJson.get("TOTAL_TRANSACTION_CHARGE").toString())
@@ -2536,8 +2529,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			invoiceTemplateJson.put("invoiceDate", lInvoiceDatelInvoiceDate);
 			invoiceTemplateJson.put(WorkflowConstants.BILLING_ADDRESS, billingAddress);
 			invoiceTemplateJson.put("amountWithoutTax", lTransactionCharge);
-			//GEMMISC-2962
-			invoiceTemplateJson.put("roundoffdiff", lRoundOffdiff);
 			invoiceTemplateJson.put("percentageCharge", lPercentageCharge);
 			invoiceTemplateJson.put("percentageCGST", lPercentageCGST);
 			invoiceTemplateJson.put("percentageIGST", lPercentageIGST);
@@ -3059,6 +3050,117 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	}
 
 
+	public JSONObject getPendingInvoiceDataByContract(String contract_number) throws SystemException {
+		LoggerUtility.printDebugLog(LOGGER,
+				"Entering in checkEeckInvoicePresent to check EInvoice is Present or Not :: generateEInvoice :: %s",
+				contract_number);
+		JSONObject response = new JSONObject();
+		String lcontract_number;
+		JSONArray lOrderArray = new JSONArray();
+		JSONObject lDataJson = new JSONObject();
+		Date today = new Date(); 
+		// Create a date 30 days from today
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(today);
+		cal.add(Calendar.DAY_OF_YEAR, 30);
+		Date dateAfter30Days = cal.getTime();
+		LMDataAccessObject lAccessObject = new LMDataAccessObject();
+		try {
+			JSONObject lRequest = new JSONObject(contract_number);
+			lcontract_number = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
+			String pendingInvoiceData = QueryHelper.getQueryByName("select_orders_Invoice_Data");
+			List<String> lQueryParamBackend = new ArrayList<>();
+			SimpleDateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd");
+			lQueryParamBackend.add(lcontract_number);
+			List<HashMap<String, Object>> pendingInvoiceResult = lAccessObject
+					.fetchValues(pendingInvoiceData.toString(), lQueryParamBackend);
+			LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult %s", pendingInvoiceResult);
+			if (StringUtils.isNotEmpty(pendingInvoiceResult)) {
+				for (int i = 0; i <= pendingInvoiceResult.size()-1; i++) {
+					BigDecimal invoice_RaisedAmt = BigDecimal.ZERO;
+					BigDecimal pending_Amt = BigDecimal.ZERO;
+					if(pendingInvoiceResult.get(i).get("Contract Number")!=null) {
+						String contractNumber = (String) pendingInvoiceResult.get(i).get("Contract Number");
+						String billingCycle = (String) pendingInvoiceResult.get(i).get("Billing Cycle");
+						String purchaseMode = (String) pendingInvoiceResult.get(i).get("Purchase Mode");
+						String orderStatus = (String) pendingInvoiceResult.get(i).get("Order Status");
+						Date contract_end_date = (Date) pendingInvoiceResult.get(i).get("Contract End Date");
+						//Date contract_creation_date = (Date) pendingInvoiceResult.get(i).get("Contract Creation Date");
+						Date contract_start_date = (Date) pendingInvoiceResult.get(i).get("Contract Start Date");
+						BigDecimal contract_Amount = new BigDecimal(pendingInvoiceResult.get(i).get("Total Contract Value").toString());
+						invoice_RaisedAmt = new BigDecimal(pendingInvoiceResult.get(i).get("Invoice Raised Amount").toString());
+						pending_Amt = new BigDecimal(pendingInvoiceResult.get(i).get("Pending Invoice Amount").toString());
+						JSONObject data = new JSONObject();
+						try {
+							data.put("Contract_Number", contractNumber);
+							data.put("Purchase_Mode", purchaseMode);
+							if(contract_start_date == null) {
+								data.put("Contract_Start_Date", " ");
+							}else {
+								data.put("Contract_Start_Date", dateFormatter.format(contract_start_date));
+							}
+							if(contract_end_date == null) {
+								data.put("Contract_End_Date", " ");
+							}else {
+								data.put("Contract_End_Date", dateFormatter.format(contract_end_date));
+							}
+							if(billingCycle == null) {
+								data.put("Billing_Cycle", " ");
+							}else {
+								data.put("Billing_Cycle", billingCycle);
+							}
+							data.put("Total_Contract_Value", contract_Amount);
+							data.put("Invoice_Raised_Amount", invoice_RaisedAmt);
+							data.put("Pending_Invoice_Amount", pending_Amt);
+							data.put("Invoice_Status", orderStatus);
+							
+							/*if(contract_Amount == invoice_RaisedAmt) {
+								data.put("Invoice_Status", "No Action Required");
+							} else if (contract_end_date != null && (!contract_end_date.before(today) && !contract_end_date.after(dateAfter30Days))) {
+							    // contractEndDate is within the next 30 days
+								data.put("Invoice_Status", "Action Required");
+							} else if (contract_end_date != null && contract_end_date.before(today)) {
+							    // contractEndDate is already past
+								data.put("Invoice_Status", "Need Urgent Attention");
+							} else {
+								data.put("Invoice_Status", "Review Required");
+							}*/							
+							lOrderArray.put(data);
+						} catch (JSONException e) {
+							LOGGER.info("Error while adding data to jsonarray", e);
+						}
+					}
+				}
+				lDataJson.put("invoice_details", lOrderArray);
+				response.put("data", lDataJson);
+				response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+			} else {
+				LoggerUtility.printDebugLog(LOGGER, "No Order Found : %s", contract_number);
+				response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				response.put(WorkflowConstants.RESPONSE_MESSAGE, "No Order Found ");
+			}
+		} catch (JSONException jse) {
+			LOGGER.info("JSONException in getPendingInvoiceData ::", jse);
+			throw new SystemException("100", jse);
+		} catch (Exception jse) {
+			LOGGER.info("Exception in getPendingInvoiceData ::", jse);
+			throw new SystemException("100", jse);
+		} finally {
+			try {
+				if (lAccessObject.getConnection() != null) {
+					lAccessObject.getConnection().close();
+					lAccessObject.setConnection(null);
+				}
+			} catch (Exception e) {
+				LOGGER.info("JSONException in closing connnection ::", e);
+			}
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("leaving getPendingInvoiceData :: response :: ", response);
+		}
+		return response;
+	}
+	//END changes for GEMFMT-2837
 	/**
 	 * Method used to delete Temp data from Transaction_Einvoice table
 	 * 
