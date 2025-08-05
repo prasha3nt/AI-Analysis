@@ -89,7 +89,7 @@ public class AutoEInvoiceReminder extends HttpServlet {
 	private void autoEInvoiceReminder(HttpServletRequest request, HttpServletResponse response) {
 		try {
 			JSONObject lAutoEinvoiceDetails = new JSONObject(ConfigReader.getProperty("AUTO_EINVOICE_DETAILS"));
-			String lPercentageQuery = "SELECT contract_number FROM `order` WHERE (wfStatus = ? OR wfStatus = ?) AND createOn >= ? AND  (DATEDIFF(now(), createOn) = ? OR DATEDIFF(now(), createOn) = ?);";
+			String lPercentageQuery = "SELECT contract_number,additional_details FROM `order` WHERE (wfStatus = ? OR wfStatus = ?) AND createOn >= ? AND  (DATEDIFF(now(), createOn) = ? OR DATEDIFF(now(), createOn) = ?);";
 			LMDataAccessObject lAccessObject = new LMDataAccessObject();
 			List<String> lQueryParam = new ArrayList<>();
 			lQueryParam.add(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT);
@@ -100,8 +100,14 @@ public class AutoEInvoiceReminder extends HttpServlet {
 			List<HashMap<String, Object>> lDataList = lAccessObject.fetchValues(lPercentageQuery, lQueryParam);
 			if (lDataList != null && !lDataList.isEmpty()) {
 				for (int i = 0; i < lDataList.size(); i++) {
-					MailNotificationUtility.reminderMailForAMCTCPayment(lDataList.get(i).get("contract_number").toString());
-				}
+					/* add by nishant */
+					String isInvoiceGen=lDataList.get(i).get("additional_details").toString();
+					JSONObject jsonObj = new JSONObject(isInvoiceGen);
+					String isEinvoiceGenerated = jsonObj.getString("isEinvoiceGenerated");
+					if(isEinvoiceGenerated.equals("true")) {
+						MailNotificationUtility.reminderMailForAMCTCPayment(lDataList.get(i).get("contract_number").toString());
+	                   }				
+					}
 			}
 			
 			StringBuilder lAutoEinvoiceReminderQuery = new StringBuilder(QueryHelper.getQueryByName("select_orders_with_pending_einvoice"));

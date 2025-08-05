@@ -43,6 +43,7 @@ public class MailEventConstants {
 	public static final String REMINDER_AUTO_EINVOICE_GENERATED_EVENT_ID = "1562";
 	public static final String AUTO_EINVOICE_GENERATED_EVENT_ID = "1563";
 	public static final String REMINDER_FOR_PAYMENT_EVENT_ID = "1564";
+	public static final String REMINDER_FOR_PAYMENT_EVENT_ID_DAY = "1566";
 	/* END changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 */
 	
 	// Start changes for GEMFMT-2861
