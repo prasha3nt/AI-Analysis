@@ -153,13 +153,16 @@ public class OrderServiceImpl implements IOrderService {
 			ServiceUtil lServiceUtil = ServiceUtil.getInstance();
 			lConnection = lServiceUtil.getConnection();
 			lMDataAccessObject.setConnection(lConnection);
-			systemException = validateOrder(pOrder);
-			if (systemException.getListException() != null) {
-				response.put("orderNo", pOrder.getContract().getNumber());
-				response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-				response.put("errors", SystemException.getListException(systemException));
-				return response;
-			}
+			
+			  systemException = validateOrder(pOrder); if
+			  (systemException.getListException() != null) { response.put("orderNo",
+			  pOrder.getContract().getNumber());
+			  response.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+			  response.put("errors", SystemException.getListException(systemException));
+			  return response; }
+			 
+		
+			  
 			// PCM related changes start : amended_purchase_number, original_contract_url
 			if (pOrder.getAmendment() != null) {
 				if (pOrder.getAmendment().getAmended_purchase_number() != null
@@ -194,6 +197,7 @@ public class OrderServiceImpl implements IOrderService {
 				pOrder.getAmendment().setEncodedNumber("-1");
 			}
 			// PCM related changes end : amended_purchase_number, original_contract_url
+			
 			String lStrInsertOrder = QueryHelper.getQueryByName("insert_order");
 			String lStrInsertOrderItem = QueryHelper.getQueryByName("insert_order_items");
 			String lStrInsertBuyer = QueryHelper.getQueryByName("insert_buyer");
@@ -202,29 +206,32 @@ public class OrderServiceImpl implements IOrderService {
 			String lStrInsertShipment = QueryHelper.getQueryByName("insert_shipment");
 			String lStrInsertShipmentItem = QueryHelper.getQueryByName("insert_shipmentItem");
 			String lStrInsertOrderDeliverySlot = QueryHelper.getQueryByName("insert_order_delivery_slot_details");
-
 			pOrder.setNumber(pOrder.getContract().getNumber());
 			pOrder.setCreateOn(new Date());
 			pOrder.setLastUpdatedOn(new Date());
 
 			Buyer lBuyer = pOrder.getBuyer();
-			this.getUserDetails(lBuyer.getArxUserId(), this.getUserTicket(), lBuyer);
+			//this.getUserDetails(lBuyer.getArxUserId(), this.getUserTicket(), lBuyer);
 
 			Seller lSeller = pOrder.getSeller();
-			this.getUserDetails(lSeller.getArx_seller_id(), this.getUserTicket(), lSeller);
+			//this.getUserDetails(lSeller.getArx_seller_id(), this.getUserTicket(), lSeller);
 
 			IUtlityWS iUtlityWS = new UtilityWsImpl();
 			JSONObject lRequestJson = new JSONObject();
 			lRequestJson.put("userId", pOrder.getBuyer().getArxUserId());
-			JSONObject lResponseJson = iUtlityWS.getBuyerRatingData(lRequestJson.toString());
-			BuyerRating lBuyerRating = new BuyerRating();
-			if (JSONUtility.isSuccessResponse(lResponseJson)) {
-				pOrder.setBuyerFlag(lResponseJson.getJSONObject("data").getString("color_number"));
-				lBuyerRating.setCrac70Status(pOrder.getBuyerFlag());
-				// pOrder.getBuyer().getBuyerRating().setCrac70Status(pOrder.getBuyerFlag());
-			}
-			pOrder.getBuyer().setBuyerRating(lBuyerRating);
-
+			/*
+			 * JSONObject lResponseJson =
+			 * iUtlityWS.getBuyerRatingData(lRequestJson.toString()); BuyerRating
+			 * lBuyerRating = new BuyerRating(); if
+			 * (JSONUtility.isSuccessResponse(lResponseJson)) {
+			 * pOrder.setBuyerFlag(lResponseJson.getJSONObject("data").getString(
+			 * "color_number")); lBuyerRating.setCrac70Status(pOrder.getBuyerFlag()); //
+			 * pOrder.getBuyer().getBuyerRating().setCrac70Status(pOrder.getBuyerFlag()); }
+			 */
+			//pOrder.getBuyer().setBuyerRating(lBuyerRating);
+			
+			String isGovSeller = lSeller.getIsgovSeller().toString();
+			
 			JsonObject jsonSellerContractAddress = lSeller.getBilling_address().getAsJsonObject();
 			if (jsonSellerContractAddress.has("address") && !jsonSellerContractAddress.get("address").isJsonNull())
 				lSeller.setAddress(jsonSellerContractAddress.get("address").getAsString());
@@ -242,21 +249,19 @@ public class OrderServiceImpl implements IOrderService {
 				lSeller.setMobile(jsonSellerContractAddress.get("mobile").getAsString());
 			if (jsonSellerContractAddress.has("gstin") && !jsonSellerContractAddress.get("gstin").isJsonNull())
 				lSeller.setGSTIN(jsonSellerContractAddress.get("gstin").getAsString());
-			String lEncodedPanNumber = AESUtility.doEncrypt(
-									EncryptionUtility.doBase64Encode(lSeller.getPanNumber()),
-								ConfigReader.getProperty("FMT_SECRET_KEY"));
-			if (lEncodedPanNumber == null) {
-				throw new SystemException("Error while encrypting pan number");
-			}
-			if (lEncodedPanNumber.length() > 50) {
-				throw new SystemException("Invalid Pan number");
-			}
-			lSeller.setPanNumber(lEncodedPanNumber);
-
+			/*
+			 * String lEncodedPanNumber = AESUtility.doEncrypt(
+			 * EncryptionUtility.doBase64Encode(lSeller.getPanNumber()),
+			 * ConfigReader.getProperty("FMT_SECRET_KEY")); if (lEncodedPanNumber == null) {
+			 * throw new SystemException("Error while encrypting pan number"); } if
+			 * (lEncodedPanNumber.length() > 50) { throw new
+			 * SystemException("Invalid Pan number"); }
+			 * lSeller.setPanNumber(lEncodedPanNumber);
+			 */
 			List lOrderParamList = new ArrayList();
 			lOrderParamList.add(pOrder.getContract().getNumber());
 			lOrderParamList.add(lSeller.getOrganizationId());
-			lOrderParamList.add(lEncodedPanNumber);
+			//lOrderParamList.add(lEncodedPanNumber);
 			lOrderParamList.add(lSeller.getArx_seller_id());
 			lOrderParamList.add(StringUtils.getDateAsString(pOrder.getConfirmedAt()));
 			lOrderParamList.add(pOrder.getDemand().getNumber());
@@ -781,6 +786,7 @@ public class OrderServiceImpl implements IOrderService {
 			lBuyerParamList.add(lBuyer.getBuyerParentId());
 			lBuyerParamList.add(lBuyer.getBuyerOfficeZone());
 			lBuyerParamList.add(lBuyer.getBuyerMinistry());
+			
 			if (lBuyer.getBuyerRating() != null && lBuyer.getBuyerRating().getCrac70Status() != null)
 				lBuyerParamList.add(lBuyer.getBuyerRating().getCrac70Status());
 			else
@@ -788,6 +794,8 @@ public class OrderServiceImpl implements IOrderService {
 			lBuyerParamList.add("-1");
 			lBuyerParamList.add(lBuyer.getBuyerDesignation());
 			lBuyerParamList.add(lBuyer.getIsCpse());
+			// nishant
+			lBuyerParamList.add(lBuyer.getIsGovBuyer());
 			lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertBuyer, lBuyerParamList);
 
 			if (lQueryStatus == 0) {
@@ -839,6 +847,8 @@ public class OrderServiceImpl implements IOrderService {
 				sellerDataAsArgument.add(null);
 			}
 			//End GEMMISC-940
+			//nishant
+			sellerDataAsArgument.add(lSeller.getIsgovSeller());
 
 			int numberOfSellerInsert = lMDataAccessObject.executeUpdate(lStrInsertSeller, sellerDataAsArgument);
 
@@ -1145,7 +1155,12 @@ public class OrderServiceImpl implements IOrderService {
 				&& !pOrder.getAmendment().getAmended_purchase_number().equals("-1")) {
 			lAmendedOrder = this.getOrder(pOrder.getAmendment().getAmended_purchase_number());
 		}
-		if (pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) {
+		//nishant
+		String bidRestrict=  pOrder.getTender_details().toString();
+		JSONObject restBid = new JSONObject(bidRestrict);
+		String isrestrictBid = restBid.getString("isRestrictedBid");
+		
+		if (pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1") || (isrestrictBid.equals("1") && pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1"))) {
 			//start changes GEMFMT-2838
 			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(pSellerPanNumber, lFinancialYear)).add(pOrder.getTotal().getValue());
 			if((!isSellerPaidAmc) && (lTotalInCurrentFy.compareTo(lAmcLimit) > -1))
@@ -2130,6 +2145,8 @@ public class OrderServiceImpl implements IOrderService {
 					lSeller.setIs_msme_verified(lResultSet.getBoolean("is_msme_verified"));
 					lSeller.setStartupVerified(lResultSet.getBoolean("is_startup_verified"));
 					lSeller.setIsCpse(lResultSet.getString("seller_cpse"));
+					// nishant
+					lSeller.setIsgovSeller(lResultSet.getString("isgovSeller"));
 					if (lResultSet.getString("secondary_seller_details") != null) {
 						lSeller.setSecondarySellerDetails(
 								(JsonArray) new JsonParser().parse(lResultSet.getString("secondary_seller_details")));
@@ -2189,7 +2206,8 @@ public class OrderServiceImpl implements IOrderService {
 					lBuyer.getBuyerRating().setCrac70Count(lResultSet.getString("crac_70_count"));
 					lBuyer.setBuyerDesignation(lResultSet.getString("buyer_designation"));
 					lBuyer.setIsCpse(lResultSet.getString("buyer_cpse"));
-
+					// nishant
+					lBuyer.setIsGovBuyer(lResultSet.getString("isGovBuyer"));
 					lOrder.setBuyer(lBuyer);
 					// Buyer Rating end
 					lOrders.put(orderNumber, lOrder);

@@ -51,7 +51,16 @@ public class Buyer implements Serializable {
 	@SerializedName("buyer_rating")
 	private BuyerRating buyerRating;
 	private String isCpse;
+	private String isGovBuyer;
 	
+	public String getIsGovBuyer() {
+		return isGovBuyer;
+	}
+
+	public void setIsGovBuyer(String isGovBuyer) {
+		this.isGovBuyer = isGovBuyer;
+	}
+
 	public String getDepartmentName() {
 		return departmentName;
 	}
@@ -269,7 +278,7 @@ public class Buyer implements Serializable {
 				+ ", departmentName=" + departmentName + ", buyerMinistry=" + buyerMinistry + ", buyerOfficeZone="
 				+ buyerOfficeZone + ", gstin=" + gstin + ", bankAccountNo=" + bankAccountNo + ", IFSCCode=" + IFSCCode
 				+ ", bankName=" + bankName + ", buyerParentId=" + buyerParentId + ", buyerDesignation="
-				+ buyerDesignation + ", contract=" + contract + ", buyerRating=" + buyerRating + ", isCpse=" + isCpse
+				+ buyerDesignation + ", contract=" + contract + ", buyerRating=" + buyerRating + ", isCpse=" + isCpse + ", isGovBuyer=" +isGovBuyer
 				+ "]";
 	}
 

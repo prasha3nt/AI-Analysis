@@ -56,7 +56,7 @@ public class Seller implements Serializable {
 	@SerializedName("is_pan_verified")
 	private String isPanVerified;
 	private String isCpse;
-	
+	private String isgovSeller;
 	//GEMMISC-940 start
 	private String registered_gstin;
 	private String registered_address;
@@ -66,6 +66,14 @@ public class Seller implements Serializable {
 	
 	public boolean isStartupVerified() {
 		return isStartupVerified;
+	}
+
+	public String getIsgovSeller() {
+		return isgovSeller;
+	}
+
+	public void setIsgovSeller(String isgovSeller) {
+		this.isgovSeller = isgovSeller;
 	}
 
 	public void setStartupVerified(boolean isStartupVerified) {
@@ -331,7 +339,7 @@ public class Seller implements Serializable {
 				+ IFSCCode + ", bankName=" + bankName + ", gstin=" + gstin + ", billing_address=" + billing_address
 				+ ", orderTransactionEbgEnabled=" + orderTransactionEbgEnabled + ", isExemptedFromTransactionCharges="
 				+ isExemptedFromTransactionCharges + ", isStartupVerified=" + isStartupVerified + ", is_msme_verified="
-				+ is_msme_verified + ", secondarySellerDetails=" + secondarySellerDetails + ", panNumber=" + panNumber
+				+ is_msme_verified + ", secondarySellerDetails=" + secondarySellerDetails + ", panNumber=" + panNumber +" ,isgovSeller=" +isgovSeller
 				+ ", isPanVerified=" + isPanVerified + ", isCpse=" + isCpse + ", registered_gstin=" + registered_gstin
 				+ ", registered_address=" + registered_address + ", selected_registered_address="
 				+ selected_registered_address + "]";
