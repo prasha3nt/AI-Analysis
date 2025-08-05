@@ -169,6 +169,9 @@ public class OrderService {
 	public String getOrder(String pOrderDetails) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getOrder :: pOrderDetails :: %s", pOrderDetails);
 		JSONObject lResponse = new JSONObject();
+		long startTime = System.currentTimeMillis();
+		long endTime;
+		LOGGER.info("getOrder API start response time: {} ms", startTime);
 		if (pOrderDetails != null) {
 			try {
 				IOrderService lOrderService = new OrderServiceImpl();
@@ -207,6 +210,12 @@ public class OrderService {
 			}
 		}
 		LoggerUtility.printDebugLog(LOGGER, "leaving getOrder :: response :: ");
+		endTime = System.currentTimeMillis();
+		long durationInMillis = endTime - startTime;
+		double durationInSeconds = durationInMillis / 1000.0;
+		LOGGER.info("getOrder API end response time: {} ms", endTime);
+		LOGGER.info("getOrder API end response time: {} ms", durationInMillis);
+		LOGGER.info("getOrder API duration: {} seconds", durationInSeconds);	
 		return lResponse.toString();
 	}
 
@@ -214,7 +223,9 @@ public class OrderService {
 	@Path("/getOrders")
 	public String getOrders(String pOrderDetails) {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in getOrders :: pOrderDetails :: %s", pOrderDetails);
-
+		long startTime = System.currentTimeMillis();
+		long endTime;
+		LOGGER.info("getOrders API start response time: {} ms", startTime);
 		JSONObject lResponse = new JSONObject();
 		if (pOrderDetails != null) {
 			try {
@@ -238,7 +249,14 @@ public class OrderService {
 				LOGGER.fatal("Exception in getOrder :: ", ex);
 			}
 		}
+		
 		LoggerUtility.printDebugLog(LOGGER, "leaving getOrders");
+		endTime = System.currentTimeMillis();
+		long durationInMillis = endTime - startTime;
+		double durationInSeconds = durationInMillis / 1000.0;
+		LOGGER.info("getOrder API end response time: {} ms", endTime);
+		LOGGER.info("getOrder API duration: {} seconds", durationInMillis);	
+		LOGGER.info("getOrder API duration: {} seconds", durationInSeconds);	
 		return lResponse.toString();
 	}
 
