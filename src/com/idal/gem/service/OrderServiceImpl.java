@@ -6016,17 +6016,29 @@ public class OrderServiceImpl implements IOrderService {
 		BigDecimal lSGST = lTransactionCharge.multiply(lPercentageSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		BigDecimal lIGST = lTransactionCharge.multiply(lPercentageIGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		BigDecimal lCESS = lTransactionCharge.multiply(lPercentageCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-
+	
+		
 		BigDecimal lNetTransactionCharge = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST).add(lCESS)
-				.setScale(2, BigDecimal.ROUND_HALF_EVEN);				
+				.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		
+		//GEMMISC-2962 starts
+		BigDecimal lRoundOffdiff = BigDecimal.ZERO;
 
+		if(lNetTransactionCharge.compareTo(BigDecimal.ONE) < 0) {
+			lRoundOffdiff = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN).subtract(lNetTransactionCharge);
+			lNetTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		}				
+	
 		lPercentage.put("PERCENTAGE_CHARGE", lPercentageCharge);
 		lPercentage.put("PERCENTAGE_CSGT", lPercentageCGST);
 		lPercentage.put("PERCENTAGE_SGST", lPercentageSGST);
 		lPercentage.put("PERCENTAGE_IGST", lPercentageIGST);
 		lPercentage.put("PERCENTAGE_CESS", lPercentageCESS);
 		lPercentage.put("TRANSACTION_CHARGE", lTransactionCharge);
+		lPercentage.put("ROUNDOFF_DiFF", lRoundOffdiff);
+
 		lPercentage.put("TOTAL_TRANSACTION_CHARGE", lNetTransactionCharge);
+		//GEMMISC-2962 ends
 		lPercentage.put("TRANSACTION_CGST", lCGST);
 		lPercentage.put("TRANSACTION_SGST", lSGST);
 		lPercentage.put("TRANSACTION_IGST", lIGST);
