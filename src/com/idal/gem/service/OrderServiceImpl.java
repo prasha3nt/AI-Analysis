@@ -5858,7 +5858,7 @@ public class OrderServiceImpl implements IOrderService {
 		if(!lOrder.isEinvoiceGenerated()) {
 			if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 							|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
-					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N")) {
+					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") && !lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
 			if(!((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					) 
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") 
@@ -5952,6 +5952,110 @@ public class OrderServiceImpl implements IOrderService {
 			} 
 			
 			} 
+			//start changes for GEMMISC-3649-new
+			else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+					|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
+			&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") && lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
+	if(!((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+			) 
+			&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") 
+			&& (lOrder.getSeller().getIsCpse().equalsIgnoreCase("1") 
+			&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") ))) {
+		LoggerUtility.printDebugLog(LOGGER, "Inside Limited to Not Restricted CPSE for IsSellerCpse : %s :: IsBuyerCpse %s", lOrder.getSeller().getIsCpse(), lOrder.getBuyer().getIsCpse());
+		
+		if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
+			throw new SystemException("A transaction is already inititated for the order. Kindly retry after 15 mins");
+		}
+		String pOfferingType = lOrder.getOffering_type();
+		String lRuleType = "INTERSTATE";
+		String lTransactionCutChargeLimit = ConfigReader.getProperty("transactionCutChargeLimit");
+		BigDecimal lPreviousTotal = new BigDecimal(WorkflowConstants.GEM_ZERO);
+		if (!lOrder.getAmendment().getAmended_purchase_number().equals("-1") && (lOrder.getAmendment()
+				.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_QUANTITY_INCREASE) || lOrder.getAmendment()
+				.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_SERVICE_QUANTITY_INCREASE) || lOrder.getAmendment()
+				.getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_CONTRACT_EXTENSION))) {
+			Order lDbOrder = this.getOrder(lOrder.getAmendment().getAmended_purchase_number());
+			if (lDbOrder != null) {
+				lPreviousTotal = lDbOrder.getTotal().getValue();
+			}
+			if (lPreviousTotal.compareTo(new BigDecimal(lTransactionCutChargeLimit)) == -1) {
+				lAmount = lAmount.add(lPreviousTotal);
+			}
+		}
+		if (pState != null && (pState.equalsIgnoreCase("Delhi") || pState.equalsIgnoreCase("New Delhi")))
+			lRuleType = "INTRASTATE";
+		String pFinancialYear = this.getFYForTcRule(lOrderCreationDate);
+
+		StringBuilder lPercentageQuery = new StringBuilder("SELECT RULE_ID,MIN_AMOUNT,MAX_AMOUNT,TRANSACTION_CHARGES_PERCENTAGE,CGST,SGST,IGST,CESS,OFFERING_TYPE FROM ORDER_PAYMENT_TRANSACTION_CHARGES_RULE WHERE OFFERING_TYPE = ? AND ? >=  MIN_AMOUNT AND ? <= MAX_AMOUNT AND RULE_TYPE = ? AND IS_NEW_RULE = ?");
+
+		LMDataAccessObject lAccessObject = new LMDataAccessObject();
+		List<String> lQueryParam = new ArrayList<>();
+		lQueryParam.add(pOfferingType);
+		lQueryParam.add(lAmount.toString());
+		lQueryParam.add(lAmount.toString());
+		lQueryParam.add(lRuleType);
+		lQueryParam.add("Y");
+		if(pFinancialYear != null) {
+			lPercentageQuery.append(" AND amc_fy = ?");
+			lQueryParam.add(pFinancialYear);
+		}
+		lPercentageQuery.append(" ORDER BY RULE_ID");
+		List<HashMap<String, Object>> lPercentageQueryResult = lAccessObject.fetchValues(lPercentageQuery.toString(),
+				lQueryParam);
+
+		BigDecimal lPercentageCharge = new BigDecimal(
+				lPercentageQueryResult.get(0).get("TRANSACTION_CHARGES_PERCENTAGE").toString());
+		BigDecimal lPercentageCGST = new BigDecimal(lPercentageQueryResult.get(0).get("CGST").toString());
+		BigDecimal lPercentageSGST= new BigDecimal(lPercentageQueryResult.get(0).get("SGST").toString());
+		BigDecimal lPercentageIGST = new BigDecimal(lPercentageQueryResult.get(0).get("IGST").toString());
+		BigDecimal lPercentageCESS = new BigDecimal(lPercentageQueryResult.get(0).get("CESS").toString());
+
+		BigDecimal lTransactionCharge = lAmount.multiply(lPercentageCharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+
+		BigDecimal lCGST = lTransactionCharge.multiply(lPercentageCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		BigDecimal lSGST = lTransactionCharge.multiply(lPercentageSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		BigDecimal lIGST = lTransactionCharge.multiply(lPercentageIGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		BigDecimal lCESS = lTransactionCharge.multiply(lPercentageCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+	
+		
+		BigDecimal lNetTransactionCharge = lTransactionCharge.add(lCGST).add(lSGST).add(lIGST).add(lCESS)
+				.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		
+		//GEMMISC-2962 starts
+		BigDecimal lRoundOffdiff = BigDecimal.ZERO;
+
+		if(lNetTransactionCharge.compareTo(BigDecimal.ONE) < 0) {
+			lRoundOffdiff = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN).subtract(lNetTransactionCharge);
+			lNetTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		}				
+	
+		lPercentage.put("PERCENTAGE_CHARGE", lPercentageCharge);
+		lPercentage.put("PERCENTAGE_CSGT", lPercentageCGST);
+		lPercentage.put("PERCENTAGE_SGST", lPercentageSGST);
+		lPercentage.put("PERCENTAGE_IGST", lPercentageIGST);
+		lPercentage.put("PERCENTAGE_CESS", lPercentageCESS);
+		lPercentage.put("TRANSACTION_CHARGE", lTransactionCharge);
+		lPercentage.put("ROUNDOFF_DiFF", lRoundOffdiff);
+
+		lPercentage.put("TOTAL_TRANSACTION_CHARGE", lNetTransactionCharge);
+		//GEMMISC-2962 ends
+		lPercentage.put("TRANSACTION_CGST", lCGST);
+		lPercentage.put("TRANSACTION_SGST", lSGST);
+		lPercentage.put("TRANSACTION_IGST", lIGST);
+		lPercentage.put("TRANSACTION_CESS", lCESS);
+		lPercentage.put("tc_payable_order_value", lOrderValue);
+		lPercentage.put("order_value", lOrderValue);
+		lPercentage.put("net_payable_amount", lNetTransactionCharge);
+		lPercentage.put("is_tc_applicable", true);
+		lPercentage.put("is_amc_applicable", false);
+		lPercentage.put("is_new_payment_structure", false);
+		
+		
+	} 
+	
+	} 
+			//end changes for GEMMISC-3649-new
+			
 			// start GEMFMT 2838
 			else if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					) 
