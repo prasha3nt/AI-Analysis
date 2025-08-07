@@ -132,6 +132,9 @@ public class OrderItem extends Entity {
 	private boolean isSpotHiringItem = false;
 	//uber
 
+	@SerializedName("pf_compliance_enabled")
+	private boolean pfComplianceEnabled;
+
 	public String getContractNumber() {
 		return contractNumber;
 	}
@@ -789,6 +792,16 @@ public class OrderItem extends Entity {
 	public void setSpotHiringItem(boolean isSpotHiringItem) {
 		this.isSpotHiringItem = isSpotHiringItem;
 	}
+	
+	public boolean getPfComplianceEnabled() {
+		return pfComplianceEnabled;
+	}
+	
+	public void setPfComplianceEnabled(boolean pfComplianceEnabled) {
+		this.pfComplianceEnabled = pfComplianceEnabled;
+	}
+	
+
 
 	@Override
 	public String toString() {
@@ -818,8 +831,10 @@ public class OrderItem extends Entity {
 				+ isDecimalQuantityEnabled + ", deliverySlots=" + deliverySlots + ", skuId=" + skuId + ", uom=" + uom
 				+ ", outputData=" + outputData + ", invoiceType=" + invoiceType + ", invoicingQuantityParams="
 				+ invoicingQuantityParams + ", paymentPlans=" + paymentPlans + ", isIctVariant=" + isIctVariant
-				+ ", isProjectLumpsumBased=" + isProjectLumpsumBased + ", totalBaseCost=" + totalBaseCost + ", addonPrice=" + addonPrice + ", totalBaseCostMax="
-				+ totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" + isPvcEnable + ", displayAddon="
-				+ displayAddon + ", tenderGstData=" + tenderGstData + ", bidAddonDisplay=" + bidAddonDisplay + ", isSpotHiringItem=" + isSpotHiringItem + ", excessSettlementDetails=" + excessSettlementDetails + "]";
+				+ ", isProjectLumpsumBased=" + isProjectLumpsumBased + ", totalBaseCost=" + totalBaseCost + ", addonPrice=" 
+				+ addonPrice + ", totalBaseCostMax=" + totalBaseCostMax + ", pvcEnable=" + pvcEnable + ", isPvcEnable=" 
+				+ isPvcEnable + ", displayAddon=" + displayAddon + ", tenderGstData=" + tenderGstData + ", bidAddonDisplay=" 
+				+ bidAddonDisplay + ", isSpotHiringItem=" + isSpotHiringItem + ", excessSettlementDetails=" 
+				+ excessSettlementDetails + ", pfComplianceEnabled=" + pfComplianceEnabled + "]";
 	}
 }

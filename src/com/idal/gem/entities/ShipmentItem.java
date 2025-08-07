@@ -79,6 +79,8 @@ public class ShipmentItem extends Entity {
 	private Amount excessSettlement;
 	private String excessRemarks;
 	private String excessDocPath;
+	private String epfoDocPath;
+	private String trnn;
 	private Amount cracDeduction;
 	private Specification outputData;
 	private Specification invoiceType;
@@ -103,6 +105,9 @@ public class ShipmentItem extends Entity {
 	//GEMFMT-1787
 	private boolean isOfflineItem = false;
 	private Uber uber;
+	
+	@SerializedName("pf_compliance_enabled")
+	private boolean pfComplianceEnabled;
 
 	public String getShipmentNumber() {
 		return number;
@@ -515,8 +520,23 @@ public class ShipmentItem extends Entity {
 	public String getExcessDocPath() {
 		return excessDocPath;
 	}
-
 	
+	public void setEpfoDocPath(String epfoDocPath) {
+		this.epfoDocPath = epfoDocPath;
+	}
+	
+	public String getEpfoDocPath() {
+		return epfoDocPath;
+	}
+	
+	public void setTrnn(String trnn) {
+		this.trnn = trnn;
+	}
+	
+	public String getTrnn() {
+		return trnn;
+	}
+
 
 	public Amount getCracDeduction() {
 		return cracDeduction;
@@ -684,6 +704,14 @@ public class ShipmentItem extends Entity {
 	public void setOfflineItem(boolean isOfflineItem) {
 		this.isOfflineItem = isOfflineItem;
 	}
+	
+	public boolean getPfComplianceEnabled() {
+		return pfComplianceEnabled;
+	}
+	
+	public void setPfComplianceEnabled(boolean pfComplianceEnabled) {
+		this.pfComplianceEnabled = pfComplianceEnabled;
+	}
 
 	@Override
 	public String toString() {
@@ -713,7 +741,8 @@ public class ShipmentItem extends Entity {
 				+ maxTotalBaseCost + ", maxAddonPrice=" + maxAddonPrice + ", directFreightIntensive="
 				+ directFreightIntensive + ", pvcDocumentPath=" + pvcDocumentPath + ", pvcDocumentName="
 				+ pvcDocumentName + ", encryptedShipmentItemId=" + encryptedShipmentItemId + ", isOfflineItem="
-				+ isOfflineItem + ", uber=" + uber + ", excessSettlementDetails=" + excessSettlementDetails + ", excessSettlement="+
-				excessSettlement +", excessRemarks="+excessRemarks+"]";
+				+ isOfflineItem + ", uber=" + uber + ", excessSettlementDetails=" + excessSettlementDetails + ", excessSettlement="
+				+ excessSettlement +", excessRemarks=" + excessRemarks+ ", pfComplianceEnabled=" + pfComplianceEnabled 
+				+ ", epfoDocPath=" + epfoDocPath + ", trnn=" + trnn + "]";
 	}
 }
