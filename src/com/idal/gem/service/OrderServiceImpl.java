@@ -5920,7 +5920,7 @@ public class OrderServiceImpl implements IOrderService {
 				//GEMMISC-2962 starts
 				BigDecimal lRoundOffdiff = BigDecimal.ZERO;
 
-				if(lNetTransactionCharge.compareTo(BigDecimal.ONE) < 0) {
+				if(lNetTransactionCharge.compareTo(BigDecimal.ONE) < 0  && lNetTransactionCharge.compareTo(BigDecimal.ZERO) != 0) {
 					lRoundOffdiff = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN).subtract(lNetTransactionCharge);
 					lNetTransactionCharge = BigDecimal.ONE.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				}				
