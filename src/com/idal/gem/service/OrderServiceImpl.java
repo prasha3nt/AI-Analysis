@@ -1137,6 +1137,12 @@ public class OrderServiceImpl implements IOrderService {
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in fetching cutOffLimit ", e);
 		}
+		// GEMMISC-3748  
+		String lBuyingMode = pOrder.getBuying_mode();
+		String tenderType=  pOrder.getTender_details().toString();
+		JSONObject tenderTypeRec = new JSONObject(tenderType);
+		String typeOfTender = tenderTypeRec.getString("tender_type");
+		
 		String lFinancialYear = DateUtility.getFinancialYearWithoutDate();
 		IRevenueService lIRevenueService = new RevenueServiceImpl();
 		boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(pSellerPanNumber, lFinancialYear);
@@ -1154,7 +1160,7 @@ public class OrderServiceImpl implements IOrderService {
 			}
 		 }
 		//end changes for GEMMISC-3649-new
-		else if (pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) {
+		else if ((pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) || (StringUtils.isNotBlank(lBuyingMode) && lBuyingMode.equalsIgnoreCase("tender") && StringUtils.isNotBlank(typeOfTender) &&  typeOfTender.equalsIgnoreCase("Single"))) {
 			//start changes GEMFMT-2838
 			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(pSellerPanNumber, lFinancialYear)).add(pOrder.getTotal().getValue());
 			if((!isSellerPaidAmc) && (lTotalInCurrentFy.compareTo(lAmcLimit) > -1))
@@ -5845,6 +5851,12 @@ public class OrderServiceImpl implements IOrderService {
 		BigDecimal lTdsTransactionAmount = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 		LocalDate lOrderCreationDate = null != lOrder.getCreateOn() ? lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
+		// GEMMISC-3748
+		String lBuyingMode = lOrder.getBuying_mode();
+		String tenderType=  lOrder.getTender_details().toString();
+		JSONObject tenderTypeRec = new JSONObject(tenderType);
+		String typeOfTender = tenderTypeRec.getString("tender_type");
+		//end GEMMISC-3748
 		// Start Changes for GEMFMT-2834
 		BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		try {
@@ -6103,7 +6115,7 @@ public class OrderServiceImpl implements IOrderService {
 					) 
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") 
 					&& (lOrder.getSeller().getIsCpse().equalsIgnoreCase("1") 
-					&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") )) {
+					&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") ) || (StringUtils.isNotBlank(lBuyingMode) && lBuyingMode.equalsIgnoreCase("tender") && StringUtils.isNotBlank(typeOfTender) && typeOfTender.equalsIgnoreCase("Single"))) {
 						
 					LoggerUtility.printDebugLog(LOGGER, "Inside Limited to Restricted CPSE for IsSellerCpse : %s :: IsBuyerCpse %s", lOrder.getSeller().getIsCpse(), lOrder.getBuyer().getIsCpse());
 						if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
@@ -6566,10 +6578,16 @@ public class OrderServiceImpl implements IOrderService {
 			if (JSONUtility.isSuccessResponse(lResponse) && (pOrder.getWfAction().equals("paymentSuccessful")
 					|| pOrder.getWfAction().equals("paymentFailed"))) {
 				IRevenueService lIRevenueService = new RevenueServiceImpl();
+				// GEMMISC-3748
+				String lBuyingMode = pOrder.getBuying_mode();
+				String tenderType=  pOrder.getTender_details().toString();
+				JSONObject tenderTypeRec = new JSONObject(tenderType);
+				String typeOfTender = tenderTypeRec.getString("tender_type");
+				// end GEMMISC-3748
 				//start GEMFMT-2838
 				Seller lSeller = pOrder.getSeller();
                 Buyer lBuyer = pOrder.getBuyer();
-                if (lDBOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") || (lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1"))) {
+                if (lDBOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") || (lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1")) || (StringUtils.isNotBlank(lBuyingMode) && lBuyingMode.equalsIgnoreCase("tender") && StringUtils.isNotBlank(typeOfTender) &&  typeOfTender.equalsIgnoreCase("Single"))) {
                  //end GEMFMT-2838
 					boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lDBOrder.getSeller().getPanNumber(),
 							lFinancialYear);
