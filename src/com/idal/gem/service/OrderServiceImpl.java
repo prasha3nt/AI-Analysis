@@ -1137,15 +1137,7 @@ public class OrderServiceImpl implements IOrderService {
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in fetching cutOffLimit ", e);
 		}
-		// GEMMISC-3748  
-		String lBuyingMode = pOrder.getBuying_mode();
-		String tenderType=  pOrder.getTender_details().toString();
-		JSONObject tenderTypeRec = new JSONObject(tenderType);
-		Boolean checkTenderType = false;
-		if(tenderTypeRec.has("O")){
-			String typeOfTender = tenderTypeRec.getString("tender_type");
-			checkTenderType =true;
-		}
+		
 		
 		
 		String lFinancialYear = DateUtility.getFinancialYearWithoutDate();
@@ -1165,7 +1157,13 @@ public class OrderServiceImpl implements IOrderService {
 			}
 		 }
 		//end changes for GEMMISC-3649-new
-		else if ((pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) || (StringUtils.isNotBlank(lBuyingMode) && lBuyingMode.equalsIgnoreCase("tender") && checkTenderType)) {
+		
+		else if (StringUtils.isNotBlank(pOrder.getBuying_mode())
+				&& pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.BID_ORDER)) {
+			if (pOrder.getTender_details() != null && !pOrder.getTender_details().isJsonNull()) {
+				JsonObject lTenderDetailsJson = (JsonObject) pOrder.getTender_details();
+		if ((pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) || (lTenderDetailsJson.has("tender_type")
+				&& !lTenderDetailsJson.get("tender_type").equals("Single"))) {
 			//start changes GEMFMT-2838
 			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(pSellerPanNumber, lFinancialYear)).add(pOrder.getTotal().getValue());
 			if((!isSellerPaidAmc) && (lTotalInCurrentFy.compareTo(lAmcLimit) > -1))
@@ -1198,7 +1196,7 @@ public class OrderServiceImpl implements IOrderService {
 				pOrder.setIsTcOrAmcPaymentRequired("Y");
 			}
 			//end changed GEMFMT-2838
-		} else if (pIsSellerExemptedForTc.equalsIgnoreCase("No") && !lIRevenueService.isExemptedFromTc(pOrder)
+		}}} else if (pIsSellerExemptedForTc.equalsIgnoreCase("No") && !lIRevenueService.isExemptedFromTc(pOrder)
 				&& (lAmendedOrder == null || lAmendedOrder.getCreateOn().after(pAmcStartDate))
 				&& (null != pOrder.getCreateOn() && pOrder.getCreateOn().after(pAmcStartDate))
 				&& pOrder.getIsEligibleForPayment().equalsIgnoreCase("N")) {
