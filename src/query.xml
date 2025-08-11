@@ -1142,7 +1142,7 @@
 	</query>
 	<query name="select_contract_number_amc_einvoice_generated">
 	<![CDATA[
-		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ?;
+		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ? and b.buying_mode != "RC";
 	]]>
 	</query>
 	<query name="select_contract_number_transaction_einvoice_generated">
@@ -1292,17 +1292,33 @@
    <query name="select_orders_Pending_Invoice_Data">
 	<![CDATA[
 	SELECT
-    A.contract_number AS 'Contract Number', A.end_date AS 'Contract End Date',A.start_date AS 'Contract Start Date',  
+    A.contract_number AS 'Contract Number', A.createOn AS 'Contract Creation Date', A.end_date AS 'Contract End Date',A.start_date AS 'Contract Start Date',  
     A.totalvalue AS 'Total Contract Value', A.wfStatus AS 'Order Status', A.buying_mode AS 'Purchase Mode' , 
     C.billing_cycle AS 'Billing Cycle',  
     SUM(Distinct B.totalvalue) AS 'Invoice Raised Amount',  
     (A.totalvalue - COALESCE(SUM(B.totalvalue), 0)) AS 'Pending Invoice Amount'  
     from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
     INNER JOIN orderitem C ON A.contract_number = C.contract_number  
-    WHERE A.offering_type = 'services' and A.arx_seller_id = ?  
+    WHERE  A.offering_type = 'services'  and A.createOn >= CURDATE() - INTERVAL 1 DAY and  A.arx_seller_id = ?  
     GROUP BY A.contract_number, A.arx_seller_id, A.totalvalue, C.billing_cycle ORDER BY A.createOn DESC;
 	]]>
 	</query>
+	
+	<query name="select_orders_Pending_Invoice_Data_Asc">
+	<![CDATA[
+	SELECT
+    A.contract_number AS 'Contract Number', A.createOn AS   'Contract Creation Date', A.end_date AS 'Contract End Date',A.start_date AS 'Contract Start Date',  
+    A.totalvalue AS 'Total Contract Value', A.wfStatus AS 'Order Status', A.buying_mode AS 'Purchase Mode' , 
+    C.billing_cycle AS 'Billing Cycle',  
+    SUM(Distinct B.totalvalue) AS 'Invoice Raised Amount',  
+    (A.totalvalue - COALESCE(SUM(B.totalvalue), 0)) AS 'Pending Invoice Amount'  
+    from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
+    INNER JOIN orderitem C ON A.contract_number = C.contract_number  
+    WHERE  A.offering_type = 'services' and A.arx_seller_id = ?  
+    GROUP BY A.contract_number, A.arx_seller_id, A.totalvalue, C.billing_cycle ORDER BY A.createOn ASC;
+	]]>
+	</query>
+	
 	<!-- END changes for GEMFMT-2837 -->
 	
 	
@@ -1311,16 +1327,42 @@
 	
 	<query name="select_orders_Invoice_Data">
 	<![CDATA[
-		SELECT 
-    A.contract_number AS 'Contract Number',
-    A.totalvalue AS 'Total Contract Value',
-    C.billing_cycle AS 'Billing Cycle',  
-    SUM(Distinct B.totalvalue) AS 'Invoice Raised Amount',  
-    (A.totalvalue - COALESCE(SUM(B.totalvalue), 0)) AS 'Pending Invoice Amount'  
-    from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
-    INNER JOIN orderitem C ON A.contract_number = C.contract_number  
-    WHERE A.contract_number = ?  
-    GROUP BY A.contract_number, A.totalvalue, C.billing_cycle;
+		SELECT
+		    A.contract_number AS 'Contract Number',
+		    A.end_date AS 'Contract End Date',
+		    A.start_date AS 'Contract Start Date',
+		    A.totalvalue AS 'Total Contract Value',
+		    A.wfStatus AS 'Order Status',
+		    A.buying_mode AS 'Purchase Mode',
+		    C.billing_cycle AS 'Billing Cycle',
+		 
+		    -- Raised amount excluding rejected invoices
+		    COALESCE(SUM(inv.totalvalue), 0) AS 'Invoice Raised Amount',
+		 
+		    -- Pending amount capped at zero
+		    GREATEST(
+		        A.totalvalue - COALESCE(SUM(inv.totalvalue), 0),
+		        0
+		    ) AS 'Pending Invoice Amount'
+		 
+		FROM `order` A
+		INNER JOIN orderitem C
+		    ON A.contract_number = C.contract_number
+		-- Subquery ensures no duplicates & filters out rejected invoices
+		LEFT JOIN (
+		    SELECT DISTINCT
+		        s.contract_number,
+		        s.totalvalue
+		    FROM shipment s
+		    WHERE JSON_EXTRACT(s.service_accepted_data, '$.Isrejected') IS NULL
+		       OR JSON_EXTRACT(s.service_accepted_data, '$.Isrejected') = false
+		) inv
+		    ON A.contract_number = inv.contract_number
+		WHERE
+		    A.offering_type = 'services'
+		    AND A.contract_number = ?  
+		GROUP BY 
+			A.contract_number, A.totalvalue, C.billing_cycle, A.end_date, A.start_date, A.wfStatus, A.buying_mode;
 	]]>
 	</query>
 	<!-- END changes for GEMMISC-3543 -->

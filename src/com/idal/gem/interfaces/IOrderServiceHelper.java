@@ -70,6 +70,10 @@ public interface IOrderServiceHelper {
 	 */
 	public JSONObject getPendingInvoiceData(String arxUserId) throws   SystemException, JSONException;
 	
+	public JSONObject getPendingInvoiceDataAsc(String arxUserId) throws   SystemException, JSONException;
+	
+	public JSONObject getPendingInvoiceDataByContract(String contract_number) throws   SystemException, JSONException;
+	
 	public JSONObject orderTransactionStatus(String pContractNumber) throws JSONException;
 	
 	public JSONObject transactionChargesPendingOrders(String pRequest) throws JSONException;
@@ -110,4 +114,5 @@ public interface IOrderServiceHelper {
 	/* START changes for GEMFMT-2866*/
 	public JSONObject getGstinstatus(String doctype, String docnum, String docdate) throws JSONException;
 	/* END changes for GEMFMT-2866*/
+
 }
