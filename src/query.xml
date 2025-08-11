@@ -1338,6 +1338,12 @@
 	]]>
 	</query>
 	
+	<query name="select_cumulativetds">
+	<![CDATA[
+		SELECT sum(JSON_EXTRACT(TRANSACTION_DETAILS,'$.TDS_AMOUNT')) as accumulatedTdsAmount FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=False ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
+	]]>
+	</query>
+	
 	<!-- End changes for GEMMISC-2905-->
 	
 </queries>

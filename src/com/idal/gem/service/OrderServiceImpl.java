@@ -6343,11 +6343,16 @@ public class OrderServiceImpl implements IOrderService {
 			String lFinancialYearWithDate = DateUtility.getFinancialYearFromDateWithDate(lOrder.getCreateOn());
 			Map<String, BigDecimal> lTdsAndTransactionChargeCumulation = lIRevenueService
 					.cumulativeTransactionAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYearWithDate);
-					
-			lPercentage.put("cumulative_tds_amount",
-					lTdsAndTransactionChargeCumulation.get("tds_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
+			// start changes for GEMMISC-2905
+			final RevenueServiceImpl lRevenueServiceImpl = new RevenueServiceImpl();
+			BigDecimal lAccumulatedTCAmount = lRevenueServiceImpl.getTDSAccumulatedAmount(lOrder.getPanNumber(), lFinancialYear);
 			lPercentage.put("cumulative_tc_amount",
-					lTdsAndTransactionChargeCumulation.get("tc_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					lAccumulatedTCAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+			BigDecimal lAccumulatedTDSAmount = lRevenueServiceImpl.getTDSAccumulatedAmount(lOrder.getPanNumber(), lFinancialYear);
+			lPercentage.put("cumulative_tds_amount",
+					lAccumulatedTDSAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+			// end changes for GEMMISC-2905
+
 		}else {
 			lPercentage = new JSONObject(lIRevenueService.getTaxPercentageAfterEinvoice(pContractNumber).optString("TRANSACTION_DETAILS"));
 		}

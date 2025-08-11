@@ -1220,6 +1220,28 @@ public class RevenueServiceImpl implements IRevenueService {
 		}
 		return lAccumulatedAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 	}
+	
+	public BigDecimal getcumulativeTDS(final String panNumber, final String pFinancialYear)
+			throws SystemException, JSONException {
+		final String lAccumulatedEinvoiceTransactionCharge = QueryHelper
+				.getQueryByName("select_cumulativetds");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(panNumber);
+		lQueryParams.add(pFinancialYear);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAccumulatedEinvoiceTransactionCharge,
+				lQueryParams);
+		BigDecimal lAccumulatedAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+		if (StringUtils.isNotEmpty(lDataList)) {
+			final HashMap<String, Object> lResultRow = lDataList.get(0);
+			if (lResultRow.get("accumulatedTdsAmount") != null) {
+				final String accumulatedAmount = lResultRow.get("accumulatedTdsAmount").toString();
+				lAccumulatedAmount = new BigDecimal(accumulatedAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			}
+			lDataList = null;
+		}
+		return lAccumulatedAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+	}
 
 	public void updateTDSAccumulatedContracts(final String panNumber, final String pFinancialYear)
 			throws SystemException, JSONException {
