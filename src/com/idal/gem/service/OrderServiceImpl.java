@@ -1142,7 +1142,7 @@ public class OrderServiceImpl implements IOrderService {
 		String tenderType=  pOrder.getTender_details().toString();
 		JSONObject tenderTypeRec = new JSONObject(tenderType);
 		Boolean checkTenderType = false;
-		if(tenderTypeRec.has("tender_type")){
+		if(tenderTypeRec.has("O")){
 			String typeOfTender = tenderTypeRec.getString("tender_type");
 			checkTenderType =true;
 		}
@@ -5858,16 +5858,7 @@ public class OrderServiceImpl implements IOrderService {
 		BigDecimal lTdsTransactionAmount = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 		LocalDate lOrderCreationDate = null != lOrder.getCreateOn() ? lOrder.getCreateOn().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
-		// GEMMISC-3748
-		String lBuyingMode = lOrder.getBuying_mode();
-		String tenderType=  lOrder.getTender_details().toString();
-		JSONObject tenderTypeRec = new JSONObject(tenderType);
-		Boolean checkTenderType = false;
-		if(tenderTypeRec.has("tender_Type")){
-			String typeOfTender = tenderTypeRec.getString("tender_type");
-			checkTenderType =true;
-		}
-		//end GEMMISC-3748
+		
 		// Start Changes for GEMFMT-2834
 		BigDecimal lTcLimitForFy = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 		try {
@@ -6122,11 +6113,18 @@ public class OrderServiceImpl implements IOrderService {
 			//end changes for GEMMISC-3649-new
 			
 			// start GEMFMT 2838
-			else if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+			else if (StringUtils.isNotBlank(lOrder.getBuying_mode())
+					&& lOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.BID_ORDER)) {
+				if (lOrder.getTender_details() != null && !lOrder.getTender_details().isJsonNull()) {
+					JsonObject lTenderDetailsJson = (JsonObject) lOrder.getTender_details();
+						
+					
+			if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					) 
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") 
 					&& (lOrder.getSeller().getIsCpse().equalsIgnoreCase("1") 
-					&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") ) || (StringUtils.isNotBlank(lBuyingMode) && lBuyingMode.equalsIgnoreCase("tender") && checkTenderType)) {
+					&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") ) || (lTenderDetailsJson.has("tender_type")
+							&& !lTenderDetailsJson.get("tender_type").equals("Single"))) {
 						
 					LoggerUtility.printDebugLog(LOGGER, "Inside Limited to Restricted CPSE for IsSellerCpse : %s :: IsBuyerCpse %s", lOrder.getSeller().getIsCpse(), lOrder.getBuyer().getIsCpse());
 						if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
@@ -6264,6 +6262,9 @@ public class OrderServiceImpl implements IOrderService {
 						}
 						
 					}
+			}
+			}
+					
 			// end 2838
 			else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 							|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
