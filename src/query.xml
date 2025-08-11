@@ -1354,8 +1354,7 @@
 		        s.contract_number,
 		        s.totalvalue
 		    FROM shipment s
-		    WHERE JSON_EXTRACT(s.service_accepted_data, '$.Isrejected') IS NULL
-		       OR JSON_EXTRACT(s.service_accepted_data, '$.Isrejected') = false
+		    WHERE COALESCE(JSON_UNQUOTE(JSON_EXTRACT(s.service_accepted_data, '$.Isrejected')), 'false') = 'false'
 		) inv
 		    ON A.contract_number = inv.contract_number
 		WHERE
