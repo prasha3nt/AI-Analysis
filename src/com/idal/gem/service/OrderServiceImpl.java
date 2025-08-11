@@ -6523,7 +6523,7 @@ public class OrderServiceImpl implements IOrderService {
 			BigDecimal lAccumulatedTCAmount = lRevenueServiceImpl.getTDSAccumulatedAmount(lOrder.getPanNumber(), lFinancialYear);
 			lPercentage.put("cumulative_tc_amount",
 					lAccumulatedTCAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN));
-			BigDecimal lAccumulatedTDSAmount = lRevenueServiceImpl.getTDSAccumulatedAmount(lOrder.getPanNumber(), lFinancialYear);
+			BigDecimal lAccumulatedTDSAmount = lRevenueServiceImpl.getcumulativeTDS(lOrder.getPanNumber(), lFinancialYear);
 			lPercentage.put("cumulative_tds_amount",
 					lAccumulatedTDSAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 			// end changes for GEMMISC-2905
