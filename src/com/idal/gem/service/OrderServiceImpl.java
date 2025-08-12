@@ -1163,7 +1163,7 @@ public class OrderServiceImpl implements IOrderService {
 			if (pOrder.getTender_details() != null && !pOrder.getTender_details().isJsonNull()) {
 				JsonObject lTenderDetailsJson = (JsonObject) pOrder.getTender_details();
 		if ((pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) || (lTenderDetailsJson.has("tender_type")
-				&& !lTenderDetailsJson.get("tender_type").equals("Single"))) {
+				&& lTenderDetailsJson.get("tender_type").equals("Single"))) {
 			//start changes GEMFMT-2838
 			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(pSellerPanNumber, lFinancialYear)).add(pOrder.getTotal().getValue());
 			if((!isSellerPaidAmc) && (lTotalInCurrentFy.compareTo(lAmcLimit) > -1))
@@ -6120,9 +6120,9 @@ public class OrderServiceImpl implements IOrderService {
 			if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					) 
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") 
-					&& (lOrder.getSeller().getIsCpse().equalsIgnoreCase("1") 
+					&& ((lOrder.getSeller().getIsCpse().equalsIgnoreCase("1") 
 					&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") ) || (lTenderDetailsJson.has("tender_type")
-							&& !lTenderDetailsJson.get("tender_type").equals("Single"))) {
+							&& lTenderDetailsJson.get("tender_type").equals("Single")))) {
 						
 					LoggerUtility.printDebugLog(LOGGER, "Inside Limited to Restricted CPSE for IsSellerCpse : %s :: IsBuyerCpse %s", lOrder.getSeller().getIsCpse(), lOrder.getBuyer().getIsCpse());
 						if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
