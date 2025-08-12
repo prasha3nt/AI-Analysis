@@ -5817,7 +5817,7 @@ public class OrderServiceImpl implements IOrderService {
 		if(!lOrder.isEinvoiceGenerated()) {
 			if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 							|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
-					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N")) {
+					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") && !lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
 			if(!((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					) 
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") 
