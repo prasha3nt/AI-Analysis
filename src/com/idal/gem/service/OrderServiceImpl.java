@@ -453,7 +453,17 @@ public class OrderServiceImpl implements IOrderService {
 			//Start sahay changes 
 			lOrderParamList.add(pOrder.getPayment_authority_details().toString());
 			//End sahay changes 
-			
+			// start changes 3748
+			if (pOrder.getTender_details() != null && !pOrder.getTender_details().isJsonNull()) {
+				JSONObject lTenderDetails = new JSONObject(pOrder.getTender_details().toString());
+				if (!JSONUtility.isValueBlank(lTenderDetails, "tender_type")) {
+					String tendertype = lTenderDetails.getString("tender_type");
+					lOrderParamList.add(tendertype);
+				}}
+			else {
+				lOrderParamList.add(null);
+			}
+			// end changes 3748
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrInsertOrder, lOrderParamList);
 			if (lQueryStatus == 0) {
 				SystemException excOrdertable = new SystemException("901", "");
@@ -1158,13 +1168,7 @@ public class OrderServiceImpl implements IOrderService {
 		 }
 		//end changes for GEMMISC-3649-new
 		
-		else if (StringUtils.isNotBlank(pOrder.getBuying_mode())
-				&& pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.BID_ORDER)) {
-			if (pOrder.getTender_details() != null && !pOrder.getTender_details().isJsonNull()) {
-				String lTenderDetailsJson =  pOrder.getTender_details().toString();
-				JSONObject obj = new JSONObject(lTenderDetailsJson);
-		if ((pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) || (obj.has("tender_type")
-				&& obj.get("tender_type").equals("Single"))) {
+		else if ((pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) || pOrder.getTendertype().equalsIgnoreCase("Single")) {
 			//start changes GEMFMT-2838
 			BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(pSellerPanNumber, lFinancialYear)).add(pOrder.getTotal().getValue());
 			if((!isSellerPaidAmc) && (lTotalInCurrentFy.compareTo(lAmcLimit) > -1))
@@ -1197,7 +1201,7 @@ public class OrderServiceImpl implements IOrderService {
 				pOrder.setIsTcOrAmcPaymentRequired("Y");
 			}
 			//end changed GEMFMT-2838
-		}}} else if (pIsSellerExemptedForTc.equalsIgnoreCase("No") && !lIRevenueService.isExemptedFromTc(pOrder)
+		} else if (pIsSellerExemptedForTc.equalsIgnoreCase("No") && !lIRevenueService.isExemptedFromTc(pOrder)
 				&& (lAmendedOrder == null || lAmendedOrder.getCreateOn().after(pAmcStartDate))
 				&& (null != pOrder.getCreateOn() && pOrder.getCreateOn().after(pAmcStartDate))
 				&& pOrder.getIsEligibleForPayment().equalsIgnoreCase("N")) {
@@ -2124,6 +2128,8 @@ public class OrderServiceImpl implements IOrderService {
 						lOrder.setPayment_authority_details(new JsonParser().parse(lResultSet.getString("payment_authority_details")));	
 					}
 					//End changes for Sahay
+					//3748
+					lOrder.setTendertype(lResultSet.getString("tender_type"));
 					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
@@ -6112,19 +6118,11 @@ public class OrderServiceImpl implements IOrderService {
 			//end changes for GEMMISC-3649-new
 			
 			// start GEMFMT 2838
-			else if (StringUtils.isNotBlank(lOrder.getBuying_mode())
-					&& lOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.BID_ORDER)) {
-				if (lOrder.getTender_details() != null && !lOrder.getTender_details().isJsonNull()) {
-					String lTenderDetailsJson =  lOrder.getTender_details().toString();
-					JSONObject obj = new JSONObject(lTenderDetailsJson);
-						
-					
-			if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
+			else if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					) 
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") 
 					&& ((lOrder.getSeller().getIsCpse().equalsIgnoreCase("1") 
-					&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") ) || (obj.has("tender_type")
-							&& obj.get("tender_type").equals("Single")))) {
+					&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") ) || lOrder.getTendertype().equalsIgnoreCase("Single"))) {
 						
 					LoggerUtility.printDebugLog(LOGGER, "Inside Limited to Restricted CPSE for IsSellerCpse : %s :: IsBuyerCpse %s", lOrder.getSeller().getIsCpse(), lOrder.getBuyer().getIsCpse());
 						if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
@@ -6262,8 +6260,7 @@ public class OrderServiceImpl implements IOrderService {
 						}
 						
 					}
-			}
-			}
+			
 					
 			// end 2838
 			else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
@@ -6599,14 +6596,7 @@ public class OrderServiceImpl implements IOrderService {
 				Seller lSeller = pOrder.getSeller();
                 Buyer lBuyer = pOrder.getBuyer();
                 
-        	 if (StringUtils.isNotBlank(pOrder.getBuying_mode())
-        				&& pOrder.getBuying_mode().equalsIgnoreCase(WorkflowConstants.BID_ORDER)) {
-        			if (pOrder.getTender_details() != null && !pOrder.getTender_details().isJsonNull()) {
-        				String lTenderDetailsJson =  pOrder.getTender_details().toString();
-        				JSONObject obj = new JSONObject(lTenderDetailsJson);
-        				
-        			     if (lDBOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") || (lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1")) || (obj.has("tender_type")
-        							&& obj.get("tender_type").equals("Single"))) {
+        	 if (lDBOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") || (lDBOrder.getIsTcOrAmcPaymentRequired().equalsIgnoreCase("Y") && lSeller.getIsCpse().equalsIgnoreCase("1")  && lBuyer.getIsCpse().equalsIgnoreCase("1")) || lDBOrder.getTendertype().equalsIgnoreCase("Single")) {
         	                 //end GEMFMT-2838
         						boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lDBOrder.getSeller().getPanNumber(),
         								lFinancialYear);
@@ -6681,9 +6671,9 @@ public class OrderServiceImpl implements IOrderService {
         								}
         							}
         						}
-        					}
+        					
         				
-        			}
+        			
         		}
                 
                 
