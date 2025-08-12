@@ -26,6 +26,7 @@ public class Amendment {
 	private String originalContractUrl = "-1";
 	private String amendment_type = "-1";
 	private String encodedNumber;
+	private String lumpsum;
 
 	public String getAmended_purchase_number() {
 		return amended_purchase_number;
@@ -66,10 +67,18 @@ public class Amendment {
 	public void setEncodedNumber(String encodedNumber) {
 		this.encodedNumber = encodedNumber;
 	}
+	
+	public String getLumpsum() {
+		return lumpsum;
+	}
+
+	public void setLumpsum(String lumpsum) {
+		this.lumpsum = lumpsum;
+	}
 
 	@Override
 	public String toString() {
 		return "Amendment [amended_purchase_number=" + amended_purchase_number + ", isAmended=" + isAmended
-				+ ", amendment_type=" + amendment_type + ", originalContractUrl=" + originalContractUrl + "]";
+				+ ", amendment_type=" + amendment_type +", scope_of_work_document_for_lumpsum_amendment=" + lumpsum + ", originalContractUrl=" + originalContractUrl + "]";
 	}
 }

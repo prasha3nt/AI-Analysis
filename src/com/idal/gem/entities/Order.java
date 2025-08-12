@@ -147,6 +147,17 @@ public class Order extends WFEntity {
 		}
 
 	// end changes GeMPRODSUP-831 GST capture
+		//558 change
+		private String scope_of_work_document_for_lumpsum_amendment="false";
+		
+		public String getScope_of_work_document_for_lumpsum_amendment() {
+					  return scope_of_work_document_for_lumpsum_amendment;
+					}
+
+		public void setScope_of_work_document_for_lumpsum_amendment(String scope_of_work_document_for_lumpsum_amendment) {
+					  this.scope_of_work_document_for_lumpsum_amendment = scope_of_work_document_for_lumpsum_amendment;
+					}
+		//558 change
 	
 
 	
@@ -958,7 +969,8 @@ public class Order extends WFEntity {
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
 				+ isStatusUpdateTransaction + ", buyerFlag=" + buyerFlag + ", reason=" + reason + ", freightIntesive="
 				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" 
-				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isPartialOrderEligible=" + isPartialOrderEligible + ", isTransactionChargesPaid=" + isTransactionChargesPaid + ", payment_authority_details=" + payment_authority_details + ", sellerPartialCancellationRequestDate=" + sellerPartialCancellationRequestDate + "]";
+				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isPartialOrderEligible=" + isPartialOrderEligible + ", isTransactionChargesPaid=" + isTransactionChargesPaid + ", payment_authority_details=" + payment_authority_details + ", sellerPartialCancellationRequestDate=" + sellerPartialCancellationRequestDate + ", scope_of_work_document_for_lumpsum_amendment=" + scope_of_work_document_for_lumpsum_amendment + "]";
+					
 	}
 
 
