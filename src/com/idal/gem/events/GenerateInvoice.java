@@ -867,6 +867,17 @@ public class GenerateInvoice implements IWorkflowEvent {
 					itemJson.put("additionalCharges", "");
 				
 				//GEMFMT-2836 ENDS
+				
+				//GEMMISC-3719 STARTS
+
+				if (lShipmentItem.getTrnn() != null && !lShipmentItem.getTrnn().equalsIgnoreCase("null")) {
+					itemJson.put("trnn", lShipmentItem.getTrnn());
+				} else {
+					itemJson.put("trnn","");
+				}
+				//GEMMISC-3719 ENDS
+				
+				
 				itemJson.put("cracDeduction",
 						(lShipmentItem.getCracDeduction().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()));
 				// add item wise GST related details in itemJson
