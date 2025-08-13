@@ -10,8 +10,8 @@
 		payAuthorityId,paymentFlag,acceptanceDate,expireDate,extensionDate,rejectedDate,rejectedReason,wfStage,wfStatus,wfAction,stageCaption,
 		statusCaption,project,createOn,lastUpdatedOn,makerId,checkerId,offering_type,start_date,end_date,tender_details,version,is_bid_epbg_enable,
 		is_bidEpbg_issuer_Detail_filled,amended_purchase_number, original_contract_url, service_start_date, is_treds_eligible,amendment_type,
-		is_slab_wise_tc_applicable,additional_details, is_gstamt_entered, payment_authority_details) 
-		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		is_slab_wise_tc_applicable,additional_details, is_gstamt_entered, payment_authority_details,tender_type, scope_of_work_document_for_lumpsum_amendment) 
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>	
 		<!-- Added by sudhir -->
@@ -100,7 +100,7 @@
 		G.dispatchedQty as shipmentItemDispatchedQty,G.acceptedQty as shipmentItemAcceptedQty,G.rejectedQty as shipmentItemRejectedQty,G.receivedQty as shipmentReceivedQty,
 		F.additional_details as shipment_additional_details,G.additional_details as shipmentitem_additional_details,
 		F.service_accepted_data as shipment_service_accepted_data,G.service_accepted_data as shipment_item_service_accepted_data,
-		A.additional_details as order_additional_details, B.additional_details AS orderitem_additional_details, D.is_cpse as seller_cpse, C.is_cpse as buyer_cpse  
+		A.additional_details as order_additional_details, B.additional_details AS orderitem_additional_details, D.is_cpse as seller_cpse, C.is_cpse as buyer_cpse, A.scope_of_work_document_for_lumpsum_amendment as scope_of_work_document_for_lumpsum_amendment 
 		from `order` A 
 		INNER JOIN orderItem B ON A.contract_number = B.contract_number 
 		INNER JOIN buyer C ON A.contract_number = C.contract_number 
@@ -1328,15 +1328,40 @@
 	<query name="select_orders_Invoice_Data">
 	<![CDATA[
 		SELECT
-    A.contract_number AS 'Contract Number', A.end_date AS 'Contract End Date',A.start_date AS 'Contract Start Date',  
-    A.totalvalue AS 'Total Contract Value', A.wfStatus AS 'Order Status', A.buying_mode AS 'Purchase Mode' , 
-    C.billing_cycle AS 'Billing Cycle',  
-    SUM(Distinct B.totalvalue) AS 'Invoice Raised Amount',  
-    (A.totalvalue - COALESCE(SUM(B.totalvalue), 0)) AS 'Pending Invoice Amount'  
-    from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
-    INNER JOIN orderitem C ON A.contract_number = C.contract_number   
-    WHERE  A.offering_type = 'services' and  A.contract_number = ?  
-    GROUP BY A.contract_number, A.totalvalue, C.billing_cycle;
+		    A.contract_number AS 'Contract Number',
+		    A.end_date AS 'Contract End Date',
+		    A.start_date AS 'Contract Start Date',
+		    A.totalvalue AS 'Total Contract Value',
+		    A.wfStatus AS 'Order Status',
+		    A.buying_mode AS 'Purchase Mode',
+		    C.billing_cycle AS 'Billing Cycle',
+		 
+		    -- Raised amount excluding rejected invoices
+		    COALESCE(SUM(inv.totalvalue), 0) AS 'Invoice Raised Amount',
+		 
+		    -- Pending amount capped at zero
+		    GREATEST(
+		        A.totalvalue - COALESCE(SUM(inv.totalvalue), 0),
+		        0
+		    ) AS 'Pending Invoice Amount'
+		 
+		FROM `order` A
+		INNER JOIN orderitem C
+		    ON A.contract_number = C.contract_number
+		-- Subquery ensures no duplicates & filters out rejected invoices
+		LEFT JOIN (
+		    SELECT DISTINCT
+		        s.contract_number,
+		        s.totalvalue
+		    FROM shipment s
+		    WHERE COALESCE(JSON_UNQUOTE(JSON_EXTRACT(s.service_accepted_data, '$.Isrejected')), 'false') = 'false'
+		) inv
+		    ON A.contract_number = inv.contract_number
+		WHERE
+		    A.offering_type = 'services'
+		    AND A.contract_number = ?  
+		GROUP BY 
+			A.contract_number, A.totalvalue, C.billing_cycle, A.end_date, A.start_date, A.wfStatus, A.buying_mode;
 	]]>
 	</query>
 	<!-- END changes for GEMMISC-3543 -->
@@ -1351,6 +1376,12 @@
 	<query name="select_einvoice_cumulative_tds_contracts">
 	<![CDATA[
 		SELECT CONTRACT_NUMBER FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=False ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
+	]]>
+	</query>
+	
+	<query name="select_cumulativetds">
+	<![CDATA[
+		SELECT sum(JSON_EXTRACT(TRANSACTION_DETAILS,'$.TDS_AMOUNT')) as accumulatedTdsAmount FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=False ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
 	]]>
 	</query>
 	

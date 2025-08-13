@@ -40,10 +40,10 @@ public class Order extends WFEntity {
 	private boolean isSubscriptionPaymentPurchase;
 	private String instructions = new String();
 	private Amount total;
-	//Start changes for GEMMISC-3543 
+	// Start changes for GEMMISC-3543
 	private BigDecimal invoiceRaisedAmount;
 	private BigDecimal pendingInvoiceAmount;
-	//END changes for GEMMISC-3543 
+	// END changes for GEMMISC-3543
 	private Date minDeliveryDate;
 	private Date deliveryDate;
 	private List<String> paymentMethodsUsed = new ArrayList<String>();
@@ -110,45 +110,63 @@ public class Order extends WFEntity {
 	private String buyerFlag;
 	private String reason;
 	private String freightIntesive = "N";
-	/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+	/*
+	 * START changes for GEMFMT-2259 - buyer/ consignee details under bill to
+	 * section of the invoice
+	 */
 	@SerializedName("other_details")
 	private OtherDetails otherDetails;
-	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
-	//GEMFMT-1787
+	/*
+	 * END changes for GEMFMT-2259 - buyer/ consignee details under bill to section
+	 * of the invoice
+	 */
+	// GEMFMT-1787
 	private boolean isUberInvoice = false;
-	//GEMFMT-2720
+	// GEMFMT-2720
 	private boolean isPartialOrderEligible = true;
 	@SerializedName("delivery_instructions")
 	private String deliveryInstructions;
 	private Date cancellationAcceptanceDate;
-	
-	//GEMPRODSUP-11897 
+
+	// GEMPRODSUP-11897
 	private boolean isNewEinvoice = false;
 	private boolean isEinvoiceGenerated = false;
 	private String ContractCreatedForAmcEinvoice;
 	private boolean isTransactionChargesPaid = false;
-	
-	//sahay changes
+
+	// sahay changes
 	private JsonElement payment_authority_details;
-	
+
 	// GEMFMT-2845
-		private boolean has180DaysPassed;
+	private boolean has180DaysPassed;
 	private Date sellerPartialCancellationRequestDate;
-	
+
 	// start changes GeMPRODSUP-831 GST capture
-		private String isGSTAMTEntered = "False";
+	private String isGSTAMTEntered = "False";
 
-		public String isGSTAMTEntered() {
-			return isGSTAMTEntered;
-		}
+	// start changes 3748
+	private String tendertype = "N";
 
-		public void setGSTAMTEntered(String isGSTAMTEntered) {
-			this.isGSTAMTEntered = isGSTAMTEntered;
-		}
+	public String isGSTAMTEntered() {
+		return isGSTAMTEntered;
+	}
+
+	public void setGSTAMTEntered(String isGSTAMTEntered) {
+		this.isGSTAMTEntered = isGSTAMTEntered;
+	}
 
 	// end changes GeMPRODSUP-831 GST capture
-	
+	//558 change
+	private String scope_of_work_document_for_lumpsum_amendment="false";
+			
+	public String getScope_of_work_document_for_lumpsum_amendment() {
+				  return scope_of_work_document_for_lumpsum_amendment;
+				}
 
+	public void setScope_of_work_document_for_lumpsum_amendment(String scope_of_work_document_for_lumpsum_amendment) {
+				  this.scope_of_work_document_for_lumpsum_amendment = scope_of_work_document_for_lumpsum_amendment;
+				}
+	//558 change
 	
 	public int getDdoId() {
 		return ddoId;
@@ -301,7 +319,8 @@ public class Order extends WFEntity {
 	public void setTotal(Amount total) {
 		this.total = total;
 	}
-	//Start changes for GEMMISC-3543 
+
+	// Start changes for GEMMISC-3543
 	public BigDecimal getinvoiceRaisedAmount() {
 		return invoiceRaisedAmount;
 	}
@@ -309,7 +328,7 @@ public class Order extends WFEntity {
 	public void setinvoiceRaisedAmount(BigDecimal invoiceRaisedAmount) {
 		this.invoiceRaisedAmount = invoiceRaisedAmount;
 	}
-	
+
 	public BigDecimal getpendingInvoiceAmount() {
 		return pendingInvoiceAmount;
 	}
@@ -317,7 +336,8 @@ public class Order extends WFEntity {
 	public void setpendingInvoiceAmount(BigDecimal pendingInvoiceAmount) {
 		this.pendingInvoiceAmount = pendingInvoiceAmount;
 	}
-	//END changes for GEMMISC-3543 
+
+	// END changes for GEMMISC-3543
 	public Date getMinDeliveryDate() {
 		return minDeliveryDate;
 	}
@@ -769,7 +789,7 @@ public class Order extends WFEntity {
 	public void setIsSellerAmcPending(String isSellerAmcPending) {
 		this.isSellerAmcPending = isSellerAmcPending;
 	}
-	
+
 	public boolean isStatusUpdateTransaction() {
 		return isStatusUpdateTransaction;
 	}
@@ -793,7 +813,6 @@ public class Order extends WFEntity {
 	public void setReason(String reason) {
 		this.reason = reason;
 	}
-	
 
 	public String getFreightIntesive() {
 		return freightIntesive;
@@ -803,7 +822,10 @@ public class Order extends WFEntity {
 		this.freightIntesive = freightIntesive;
 	}
 
-	/* START changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
+	/*
+	 * START changes for GEMFMT-2259 - buyer/ consignee details under bill to
+	 * section of the invoice
+	 */
 	public OtherDetails getOtherDetails() {
 		return otherDetails;
 	}
@@ -811,17 +833,21 @@ public class Order extends WFEntity {
 	public void setOtherDetails(OtherDetails otherDetails) {
 		this.otherDetails = otherDetails;
 	}
-	/* END changes for GEMFMT-2259 - buyer/ consignee details under bill to section of the invoice */
-	// GEMFMT-1787 starts
-		public boolean isUberInvoice() {
-			return isUberInvoice;
-		}
 
-		public void setUberInvoice(boolean isUberInvoice) {
-			this.isUberInvoice = isUberInvoice;
-		}
-		// GEMFMT-1787 ends
-	
+	/*
+	 * END changes for GEMFMT-2259 - buyer/ consignee details under bill to section
+	 * of the invoice
+	 */
+	// GEMFMT-1787 starts
+	public boolean isUberInvoice() {
+		return isUberInvoice;
+	}
+
+	public void setUberInvoice(boolean isUberInvoice) {
+		this.isUberInvoice = isUberInvoice;
+	}
+	// GEMFMT-1787 ends
+
 	public static String getCommaSepString(List<String> list) {
 		StringBuffer str = new StringBuffer("");
 		if (list != null) {
@@ -843,6 +869,7 @@ public class Order extends WFEntity {
 	public void setDeliveryInstructions(String deliveryInstructions) {
 		this.deliveryInstructions = deliveryInstructions;
 	}
+
 	public Date getCancellationAcceptanceDate() {
 		return cancellationAcceptanceDate;
 	}
@@ -850,8 +877,8 @@ public class Order extends WFEntity {
 	public void setCancellationAcceptanceDate(Date cancellationAcceptanceDate) {
 		this.cancellationAcceptanceDate = cancellationAcceptanceDate;
 	}
-	
-	//GEMPRODSUP-11897 starts
+
+	// GEMPRODSUP-11897 starts
 	public boolean isNewEinvoice() {
 		return isNewEinvoice;
 	}
@@ -871,10 +898,11 @@ public class Order extends WFEntity {
 	public String getContractCreatedForAmcEinvoice() {
 		return ContractCreatedForAmcEinvoice;
 	}
+
 	public boolean isPartialOrderEligible() {
 		return isPartialOrderEligible;
 	}
-	
+
 	public void setContractCreatedForAmcEinvoice(String contractCreatedForAmcEinvoice) {
 		ContractCreatedForAmcEinvoice = contractCreatedForAmcEinvoice;
 	}
@@ -886,13 +914,14 @@ public class Order extends WFEntity {
 	public void setTransactionChargesPaid(boolean isTransactionChargesPaid) {
 		this.isTransactionChargesPaid = isTransactionChargesPaid;
 	}
+
 	public void setPartialOrderEligible(boolean isPartialOrderEligible) {
 		this.isPartialOrderEligible = isPartialOrderEligible;
 	}
-	
-	//GEMPRODSUP-11897 ends
-	
-	//start changes for sahay
+
+	// GEMPRODSUP-11897 ends
+
+	// start changes for sahay
 	public JsonElement getPayment_authority_details() {
 		return payment_authority_details;
 	}
@@ -900,20 +929,20 @@ public class Order extends WFEntity {
 	public void setPayment_authority_details(JsonElement payment_authority_details) {
 		this.payment_authority_details = payment_authority_details;
 	}
-	//End changes for sahay
-	
+	// End changes for sahay
+
 	// GEMFMT-2845
 
-		public boolean getHas180DaysPassed() {
-		  return has180DaysPassed;
-		}
+	public boolean getHas180DaysPassed() {
+		return has180DaysPassed;
+	}
 
-		public void setHas180DaysPassed(boolean has180DaysPassed) {
-		  this.has180DaysPassed = has180DaysPassed;
-		}
-		
-		// GEMFMT-2845
-	
+	public void setHas180DaysPassed(boolean has180DaysPassed) {
+		this.has180DaysPassed = has180DaysPassed;
+	}
+
+	// GEMFMT-2845
+
 	public Date getSellerPartialCancellationRequestDate() {
 		return sellerPartialCancellationRequestDate;
 	}
@@ -921,7 +950,16 @@ public class Order extends WFEntity {
 	public void setSellerPartialCancellationRequestDate(Date sellerPartialCancellationRequestDate) {
 		this.sellerPartialCancellationRequestDate = sellerPartialCancellationRequestDate;
 	}
+
 	
+	public String getTendertype() {
+		return tendertype;
+	}
+
+	public void setTendertype(String tendertype) {
+		this.tendertype = tendertype;
+	}
+
 	@Override
 	public String toString() {
 		return "Order [number=" + number + ", confirmed_at=" + confirmed_at + ", status=" + status + ", email=" + email
@@ -957,9 +995,11 @@ public class Order extends WFEntity {
 				+ showFrieghtItensiveOption + ", isAmendment=" + isAmendment + ", panNumber=" + panNumber
 				+ ", isSellerAmcPending=" + isSellerAmcPending + ", isStatusUpdateTransaction="
 				+ isStatusUpdateTransaction + ", buyerFlag=" + buyerFlag + ", reason=" + reason + ", freightIntesive="
-				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" 
-				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isPartialOrderEligible=" + isPartialOrderEligible + ", isTransactionChargesPaid=" + isTransactionChargesPaid + ", payment_authority_details=" + payment_authority_details + ", sellerPartialCancellationRequestDate=" + sellerPartialCancellationRequestDate + "]";
+				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" + isUberInvoice
+				+ ", cancellationAcceptanceDate=" + cancellationAcceptanceDate + ", isPartialOrderEligible="
+				+ isPartialOrderEligible + ", isTransactionChargesPaid=" + isTransactionChargesPaid
+				+ ", payment_authority_details=" + payment_authority_details + ", sellerPartialCancellationRequestDate="
+				+ sellerPartialCancellationRequestDate + ", scope_of_work_document_for_lumpsum_amendment=" + scope_of_work_document_for_lumpsum_amendment + "]";
 	}
-
 
 }
