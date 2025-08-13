@@ -145,7 +145,7 @@ public class Order extends WFEntity {
 	private String isGSTAMTEntered = "False";
 
 	// start changes 3748
-	private String tendertype = null;
+	private String tendertype = "N";
 
 	public String isGSTAMTEntered() {
 		return isGSTAMTEntered;
