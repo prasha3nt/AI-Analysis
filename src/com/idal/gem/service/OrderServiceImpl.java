@@ -160,6 +160,19 @@ public class OrderServiceImpl implements IOrderService {
 				response.put("errors", SystemException.getListException(systemException));
 				return response;
 			}
+			
+			//558 change
+			JSONObject json = new JSONObject(pJsonOrder);
+			String isLumpsum="false";
+			if(json.has("amendment")) {
+				JSONObject newObj=json.getJSONObject("amendment");
+				if(newObj.has("scope_of_work_document_for_lumpsum_amendment"))
+				isLumpsum="true";
+				
+			}
+ 			pOrder.setScope_of_work_document_for_lumpsum_amendment(isLumpsum);
+			//558 change
+			
 			// PCM related changes start : amended_purchase_number, original_contract_url
 			if (pOrder.getAmendment() != null) {
 				if (pOrder.getAmendment().getAmended_purchase_number() != null
@@ -453,6 +466,10 @@ public class OrderServiceImpl implements IOrderService {
 			//Start sahay changes 
 			lOrderParamList.add(pOrder.getPayment_authority_details().toString());
 			//End sahay changes 
+			
+			//558 change
+			lOrderParamList.add(pOrder.getScope_of_work_document_for_lumpsum_amendment());
+			//558 change
 			// start changes 3748
 			if (pOrder.getTender_details() != null && !pOrder.getTender_details().isJsonNull()) {
 				JSONObject lTenderDetails = new JSONObject(pOrder.getTender_details().toString());
@@ -2128,6 +2145,15 @@ public class OrderServiceImpl implements IOrderService {
 						lOrder.setPayment_authority_details(new JsonParser().parse(lResultSet.getString("payment_authority_details")));	
 					}
 					//End changes for Sahay
+					//558 change
+					String ls=lResultSet.getString("scope_of_work_document_for_lumpsum_amendment");
+					if("true".equalsIgnoreCase(ls)) {
+						lOrder.setScope_of_work_document_for_lumpsum_amendment("true");
+					}
+					else {
+						lOrder.setScope_of_work_document_for_lumpsum_amendment("false");
+					}
+					//558 change
 					//3748
 					lOrder.setTendertype(lResultSet.getString("tender_type"));
 					
@@ -3359,6 +3385,15 @@ public class OrderServiceImpl implements IOrderService {
 						
 					}
 					//End changes for sahay
+					//558 change
+					String ls=lResultSet.getString("scope_of_work_document_for_lumpsum_amendment");
+					if("true".equalsIgnoreCase(ls)) {
+						lOrder.setScope_of_work_document_for_lumpsum_amendment("true");
+					}
+					else {
+						lOrder.setScope_of_work_document_for_lumpsum_amendment("false");
+					}
+					//558 change
 					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));

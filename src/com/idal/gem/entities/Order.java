@@ -156,7 +156,18 @@ public class Order extends WFEntity {
 	}
 
 	// end changes GeMPRODSUP-831 GST capture
+	//558 change
+	private String scope_of_work_document_for_lumpsum_amendment="false";
+			
+	public String getScope_of_work_document_for_lumpsum_amendment() {
+				  return scope_of_work_document_for_lumpsum_amendment;
+				}
 
+	public void setScope_of_work_document_for_lumpsum_amendment(String scope_of_work_document_for_lumpsum_amendment) {
+				  this.scope_of_work_document_for_lumpsum_amendment = scope_of_work_document_for_lumpsum_amendment;
+				}
+	//558 change
+	
 	public int getDdoId() {
 		return ddoId;
 	}
@@ -988,7 +999,7 @@ public class Order extends WFEntity {
 				+ ", cancellationAcceptanceDate=" + cancellationAcceptanceDate + ", isPartialOrderEligible="
 				+ isPartialOrderEligible + ", isTransactionChargesPaid=" + isTransactionChargesPaid
 				+ ", payment_authority_details=" + payment_authority_details + ", sellerPartialCancellationRequestDate="
-				+ sellerPartialCancellationRequestDate + "]";
+				+ sellerPartialCancellationRequestDate + ", scope_of_work_document_for_lumpsum_amendment=" + scope_of_work_document_for_lumpsum_amendment + "]";
 	}
 
 }
