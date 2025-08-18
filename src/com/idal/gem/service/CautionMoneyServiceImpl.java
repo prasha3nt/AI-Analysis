@@ -968,79 +968,89 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			if (StringUtils.isNotBlank(pAcountDetails)) {
 
 				JSONObject lInputJson = new JSONObject(pAcountDetails);
-				Double lAmount = new Double(lInputJson.getString("amount"));
-				Long lTimeStamp = new Date().getTime();
+				
+				
+				JSONObject restrictionResponse=this.cmSellerRestrict(lInputJson);
+				if(restrictionResponse != null && WorkflowConstants.SUCCESS.equals(restrictionResponse.optString(WorkflowConstants.RESPONSE_CODE))) {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, restrictionResponse.optString(WorkflowConstants.RESPONSE_MESSAGE) );
+				} else {
+					Double lAmount = new Double(lInputJson.getString("amount"));
+					Long lTimeStamp = new Date().getTime();
 
-				JSONObject lRequestJSON = new JSONObject();
-				JSONObject lDataJSON = new JSONObject();
-				lDataJSON.put("merchantId", lInputJson.getString("merchantId"));
-				lDataJSON.put("requestId", lTimeStamp.toString());
-				lDataJSON.put("sellerAccountNo", lInputJson.getString("sellerAccountNo"));
-				lDataJSON.put("amount", lAmount);
-				lDataJSON.put("paymentId", lTimeStamp.toString());
-				lDataJSON.put("beneficiaryAccountNo", lInputJson.getString("beneficiaryAccountNo"));
-				lDataJSON.put("beneficiaryIfsc", lInputJson.getString("beneficiaryIfsc"));
-				lDataJSON.put("beneficiaryAccountHolderName", lInputJson.getString("beneficiaryAccountHolderName"));
+					JSONObject lRequestJSON = new JSONObject();
+					JSONObject lDataJSON = new JSONObject();
+					lDataJSON.put("merchantId", lInputJson.getString("merchantId"));
+					lDataJSON.put("requestId", lTimeStamp.toString());
+					lDataJSON.put("sellerAccountNo", lInputJson.getString("sellerAccountNo"));
+					lDataJSON.put("amount", lAmount);
+					lDataJSON.put("paymentId", lTimeStamp.toString());
+					lDataJSON.put("beneficiaryAccountNo", lInputJson.getString("beneficiaryAccountNo"));
+					lDataJSON.put("beneficiaryIfsc", lInputJson.getString("beneficiaryIfsc"));
+					lDataJSON.put("beneficiaryAccountHolderName", lInputJson.getString("beneficiaryAccountHolderName"));
 
-				lRequestJSON.put("data", lDataJSON);
-				lRequestJSON.put("MERCHANTID", lInputJson.getString("merchantId"));
-				lRequestJSON.put("BANKNAME", lInputJson.getString("bankName"));
-				lRequestJSON.put("EMAILID", lInputJson.getString("emailId"));
-				lRequestJSON.put("SELLERNAME", lInputJson.getString("sellerName"));
-				lRequestJSON.put("SELLERID", lInputJson.getString("sellerId"));
-				lRequestJSON.put("CLIENT_ID", "FMT");
-				lRequestJSON.put("TIMESTAMP", lTimeStamp.toString());
-				lRequestJSON.put("REQUEST_TYPE", "WITHDRAWEXCESSFUND");
+					lRequestJSON.put("data", lDataJSON);
+					lRequestJSON.put("MERCHANTID", lInputJson.getString("merchantId"));
+					lRequestJSON.put("BANKNAME", lInputJson.getString("bankName"));
+					lRequestJSON.put("EMAILID", lInputJson.getString("emailId"));
+					lRequestJSON.put("SELLERNAME", lInputJson.getString("sellerName"));
+					lRequestJSON.put("SELLERID", lInputJson.getString("sellerId"));
+					lRequestJSON.put("CLIENT_ID", "FMT");
+					lRequestJSON.put("TIMESTAMP", lTimeStamp.toString());
+					lRequestJSON.put("REQUEST_TYPE", "WITHDRAWEXCESSFUND");
 
-				StringBuilder lCheckSumInputString = new StringBuilder();
-				lCheckSumInputString.append("WITHDRAWEXCESSFUND");
-				lCheckSumInputString.append("FMT");
-				lCheckSumInputString.append(ConfigReader.getProperty("paymentSystemInvoicePushcheckSumConstant"));
-				lCheckSumInputString.append(lTimeStamp.toString());
-				lCheckSumInputString.append(lInputJson.getString("merchantId"));
-				lCheckSumInputString.append(lInputJson.getString("bankName"));
-				lCheckSumInputString.append(lTimeStamp.toString());
-				lCheckSumInputString.append(lAmount);
-				lCheckSumInputString.append(lInputJson.getString("emailId"));
-				lCheckSumInputString.append(lInputJson.getString("sellerId"));
-				lCheckSumInputString.append(lInputJson.getString("sellerName"));
+					StringBuilder lCheckSumInputString = new StringBuilder();
+					lCheckSumInputString.append("WITHDRAWEXCESSFUND");
+					lCheckSumInputString.append("FMT");
+					lCheckSumInputString.append(ConfigReader.getProperty("paymentSystemInvoicePushcheckSumConstant"));
+					lCheckSumInputString.append(lTimeStamp.toString());
+					lCheckSumInputString.append(lInputJson.getString("merchantId"));
+					lCheckSumInputString.append(lInputJson.getString("bankName"));
+					lCheckSumInputString.append(lTimeStamp.toString());
+					lCheckSumInputString.append(lAmount);
+					lCheckSumInputString.append(lInputJson.getString("emailId"));
+					lCheckSumInputString.append(lInputJson.getString("sellerId"));
+					lCheckSumInputString.append(lInputJson.getString("sellerName"));
 
-				String lEncryptedChecksumString = EncryptionUtility.generateSHA256(lCheckSumInputString.toString());
-				lRequestJSON.put("CHECKSUM", lEncryptedChecksumString);
-				if (logger.isDebugEnabled())
-					logger.debug("withdrawalAmount : lRequestJSON : " + lRequestJSON.toString());
-				ClientResponse response = WebServiceUtil.getClientResponse(
-						ConfigReader.getProperty("PAYMENT_CM_SELLER_WITHDRAWAL_AMOUNT_URL"), lRequestJSON.toString(),
-						MediaType.APPLICATION_JSON);
-				if (response.getStatus() == Status.OK.getStatusCode()) {
-					JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
+					String lEncryptedChecksumString = EncryptionUtility.generateSHA256(lCheckSumInputString.toString());
+					lRequestJSON.put("CHECKSUM", lEncryptedChecksumString);
 					if (logger.isDebugEnabled())
-						logger.debug("withdrawalAmount : lResponseJSON : " + lResponseJSON.toString());
-					int lResponseCode = lResponseJSON.getInt("responseCode");
-					if (lResponseCode == Status.OK.getStatusCode()) {
-						lResponse.put("seller_account_no",
-								lResponseJSON.getJSONObject("serviceresponse").get("requestId"));
-						lResponse.put("seller_account_balance",
-								lResponseJSON.getJSONObject("serviceresponse").get("accountBalance"));
-						lResponse.put("request_id", lResponseJSON.getJSONObject("serviceresponse").get("requestId"));
-						lResponse.put("status", lResponseJSON.getJSONObject("serviceresponse").get("status"));
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-								WorkflowConstants.THE_TRANSACTION_HAS_BEEN_SUCCESSFUL);
-					} else if (lResponseCode == 906) {
-						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-								WorkflowConstants.CONNECTION_TIME_OUT_FROM_BANK);
+						logger.debug("withdrawalAmount : lRequestJSON : " + lRequestJSON.toString());
+					ClientResponse response = WebServiceUtil.getClientResponse(
+							ConfigReader.getProperty("PAYMENT_CM_SELLER_WITHDRAWAL_AMOUNT_URL"), lRequestJSON.toString(),
+							MediaType.APPLICATION_JSON);
+					if (response.getStatus() == Status.OK.getStatusCode()) {
+						JSONObject lResponseJSON = new JSONObject(response.getEntity(String.class));
+						if (logger.isDebugEnabled())
+							logger.debug("withdrawalAmount : lResponseJSON : " + lResponseJSON.toString());
+						int lResponseCode = lResponseJSON.getInt("responseCode");
+						if (lResponseCode == Status.OK.getStatusCode()) {
+							lResponse.put("seller_account_no",
+									lResponseJSON.getJSONObject("serviceresponse").get("requestId"));
+							lResponse.put("seller_account_balance",
+									lResponseJSON.getJSONObject("serviceresponse").get("accountBalance"));
+							lResponse.put("request_id", lResponseJSON.getJSONObject("serviceresponse").get("requestId"));
+							lResponse.put("status", lResponseJSON.getJSONObject("serviceresponse").get("status"));
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+									WorkflowConstants.THE_TRANSACTION_HAS_BEEN_SUCCESSFUL);
+						} else if (lResponseCode == 906) {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+									WorkflowConstants.CONNECTION_TIME_OUT_FROM_BANK);
+						} else {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+									WorkflowConstants.THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL);
+						}
 					} else {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 								WorkflowConstants.THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL);
 					}
-				} else {
-					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
-							WorkflowConstants.THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL);
 				}
+				
+				
 			} else {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Missing/Invalid Account Details");
@@ -1060,6 +1070,81 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		}
 		return lResponse;
 	}
+	
+	// GEMMISC-3580 Start
+	public JSONObject validateAccount(String pAcountDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in validateAccount : " + pAcountDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+
+		try {
+			if (StringUtils.isNotBlank(pAcountDetails)) {
+
+				JSONObject lInputJson = new JSONObject(pAcountDetails);
+				
+				
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,WorkflowConstants.THE_ACCOUNT_HAS_BEEN_SUCCESSFUL);
+				
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Missing/Invalid Account Details");
+			}
+		} catch (Exception e) {
+			logger.fatal("Exception in validateAccount : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in validateAccount : ", e1);
+			}
+		}
+
+		if (logger.isDebugEnabled()) {
+			logger.debug("Leaving validateAccount : lResponse : " + lResponse);
+		}
+		return lResponse;
+	}
+	
+
+	
+	public JSONObject cmSellerRestrict(JSONObject lInputJson) {
+		
+		JSONObject lResponse = new JSONObject();
+		try {
+			List<String> ISellerRestrictQueryParam = null;
+			List<HashMap<String, Object>> resultSet = null;
+			LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+			String lSelectSellerRestrictDetailsQuery;
+			
+			
+			ISellerRestrictQueryParam = new ArrayList<>();
+			ISellerRestrictQueryParam.add(lInputJson.getString("sellerId"));
+			
+			lSelectSellerRestrictDetailsQuery = QueryHelper.getQueryByName("check_cm_seller_restrict_details");
+			resultSet = lMDataAccessObject.fetchValues(lSelectSellerRestrictDetailsQuery,ISellerRestrictQueryParam);
+			if (StringUtils.isNotEmpty(resultSet)) {
+				String restrictedSellerId = resultSet.get(0).get("seller_id").toString();
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Restricted seller ::: "+restrictedSellerId);
+				
+			}
+
+		}catch (Exception e) {
+			logger.fatal("Exception in seller Restriction : ", e);
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, e.getMessage());
+			} catch (JSONException e1) {
+				logger.fatal("JSONException in seller Restriction : ", e1);
+			}
+		}
+		
+		return lResponse;
+	}
+	// GEMMISC-3580 End
+	
 
 	public JSONObject recalculateThreshold(String pUserDetails) {
 		if (logger.isDebugEnabled()) {

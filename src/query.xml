@@ -584,6 +584,11 @@
 		WHERE `organization_id` = ? and transaction_id = ?
 	]]>
 	</query>
+	<!-- GEMMISC-3580 -->
+	<query name="check_cm_seller_restrict_details">
+	<![CDATA[
+	SELECT `seller_id`,`seller_org_id`,`van_no` FROM `cm_seller_restrict` where `seller_id` = ?
+	]]>
 	<query name="select_seller_invoice_document_path_by_billing_cycle_id">
 	<![CDATA[
 		select seller_invoice_document_path from service_billing_cycle where billing_cycle_id= ? and is_active = 'Y'
