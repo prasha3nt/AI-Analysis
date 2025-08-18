@@ -476,7 +476,11 @@ public class OrderServiceImpl implements IOrderService {
 				if (!JSONUtility.isValueBlank(lTenderDetails, "tender_type")) {
 					String tendertype = lTenderDetails.getString("tender_type");
 					lOrderParamList.add(tendertype);
-				}}
+				}else {
+					lOrderParamList.add(null);
+				}
+				
+			}
 			else {
 				lOrderParamList.add(null);
 			}
