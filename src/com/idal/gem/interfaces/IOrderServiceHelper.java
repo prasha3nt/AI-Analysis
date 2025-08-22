@@ -70,8 +70,6 @@ public interface IOrderServiceHelper {
 	 */
 	public JSONObject getPendingInvoiceData(String arxUserId) throws   SystemException, JSONException;
 	
-	public JSONObject getPendingInvoiceDataAsc(String arxUserId) throws   SystemException, JSONException;
-	
 	public JSONObject getPendingInvoiceDataByContract(String contract_number) throws   SystemException, JSONException;
 	
 	public JSONObject orderTransactionStatus(String pContractNumber) throws JSONException;
