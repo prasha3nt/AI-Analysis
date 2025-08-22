@@ -679,6 +679,49 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				//GEMFMT-2836 ENDS
 				
 				
+				//GEMMISC-3719 STARTS
+				
+				JSONObject lJsonEpfoCompliance = new JSONObject();
+				
+				if(null!=lShipmentItem.getEpfoDocPath())
+				{
+					IShipmentService lIShipmentService = new ShipmentServiceImpl();
+					Shipment lDbParentShipment = lIShipmentService.getShipmentByNumber(lShipment.getNumber());
+					List<ShipmentItem> lDbShipmentItems = lDbParentShipment.getShipment_items();
+					for (ShipmentItem lDbShipmentItem : lDbShipmentItems) {
+						if (lShipmentItem.getOrder_item_id().equalsIgnoreCase(lDbShipmentItem.getOrder_item_id())) {
+							lShipmentItem.setEncryptedShipmentItemId(EncryptionUtility
+									.doBase64Encode(AESUtility.doEncrypt(lDbShipmentItem.getItemId(),
+											ConfigReader.getProperty("FMT_SECRET_KEY"))));
+							break;
+						}
+					}
+					
+					String lEpfoDocPath = ConfigReader.getProperty("FulfilmentBaseURL")
+							+ ConfigReader.getProperty("EPFO_DOC_URL")
+							+ lShipmentItem.getEncryptedShipmentItemId();
+					
+					lJsonEpfoCompliance.put("epfo_doc_path", lEpfoDocPath);
+				}
+				if(null!=lShipmentItem.getTrnn())
+				{
+					lJsonEpfoCompliance.put("trnn", lShipmentItem.getTrnn());
+				}
+				
+				if(null!=lShipmentItem.getEpfoDocPath())
+				{
+					lJsonEpfoCompliance.put("is_pf_compliance_applicable", true);
+				}
+				else
+				{
+					lJsonEpfoCompliance.put("is_pf_compliance_applicable", false);
+				}
+				
+				lJsonItem.put("epfo_compliance", lJsonEpfoCompliance);
+				
+				//GEMMISC-3719 ENDS
+				
+				
 				JSONObject lJsonCgst = new JSONObject();
 				lJsonCgst.put("value", lShipmentItem.getCGST());
 				lJsonCgst.put("currency", lShipment.getTotal().getCurrency());

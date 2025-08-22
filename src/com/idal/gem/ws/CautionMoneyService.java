@@ -273,4 +273,30 @@ public class CautionMoneyService {
 		}
 		return lResponse.toString();
 	}
+	@POST
+	@Path("/validateAccount")
+	public String validateAccount(String pAcountDetails) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering in validateAccount :: " + pAcountDetails);
+		}
+		JSONObject lResponse = new JSONObject();
+		if (pAcountDetails != null) {
+			try {
+				ICautionMoneyService lICautionMoneyService = new CautionMoneyServiceImpl();
+				lResponse = lICautionMoneyService.validateAccount(pAcountDetails);
+			} catch (Exception ex) {
+				logger.fatal("Exception in validateAccount :: ", ex);
+				try {
+					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
+					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+				} catch (JSONException e) {
+					logger.fatal("JSONException in CautionMoneyService validateAccount " + e.getMessage());
+				}
+			}
+		}
+		if (logger.isDebugEnabled()) {
+			logger.debug("leaving validateAccount :: response :: " + lResponse);
+		}
+		return lResponse.toString();
+	}
 }

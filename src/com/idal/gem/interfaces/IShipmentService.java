@@ -86,6 +86,8 @@ public interface IShipmentService {
 	public Response getPVCDocument(String pShipmentItemId);
 	
 	public Response getExcessDocument(String pShipmentItemId);
+	
+	public Response getEpfoDocument(String pShipmentItemId);
 
 	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws JSONException;
 	

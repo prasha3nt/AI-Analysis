@@ -318,37 +318,37 @@ public class GenerateInvoice implements IWorkflowEvent {
 				}
 				BigDecimal itemTotalPriceWithoutFreight = new BigDecimal(0);
 				BigDecimal itemTotalPrice = new BigDecimal(0);
-				BigDecimal itemFreightTotalFee = lShipmentItem.getFreight().getTotalValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemfreightValue = lShipmentItem.getFreight().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemfreightCGST = lShipmentItem.getFreight().getCGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemfreightSGST_UGST_IGST = lShipmentItem.getFreight().getSGST_UGST_IGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemFreightSGST = lShipmentItem.getFreight().getSGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemFreightIGST = lShipmentItem.getFreight().getIGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemFreightUTGST = lShipmentItem.getFreight().getUTGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemfreightCESS = lShipmentItem.getFreight().getCESS().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemFreightTotalFee = lShipmentItem.getFreight().getTotalValue().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemfreightValue = lShipmentItem.getFreight().getValue().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemfreightCGST = lShipmentItem.getFreight().getCGST().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemfreightSGST_UGST_IGST = lShipmentItem.getFreight().getSGST_UGST_IGST().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemFreightSGST = lShipmentItem.getFreight().getSGST().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemFreightIGST = lShipmentItem.getFreight().getIGST().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemFreightUTGST = lShipmentItem.getFreight().getUTGST().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemfreightCESS = lShipmentItem.getFreight().getCESS().setScale(3, BigDecimal.ROUND_HALF_EVEN);
 
-				BigDecimal itemPricePerUnit = lOrderItem.getUnitPrice().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemPricePerUnit = lOrderItem.getUnitPrice().getValue().setScale(3, BigDecimal.ROUND_HALF_EVEN);
 				if (StringUtils.isNotBlank(lShipmentItem.getPvcDocumentPath())) {
-					itemPricePerUnit = lShipmentItem.getUnitPrice().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					itemPricePerUnit = lShipmentItem.getUnitPrice().getValue().setScale(3, BigDecimal.ROUND_HALF_EVEN);
 					itemJson.put(WorkflowConstants.DESCRIPTION, lOrderItem.getTitle() + " (PVC applicable)");
 				} else {
 					itemJson.put(WorkflowConstants.DESCRIPTION, lOrderItem.getTitle());
 				}
-				BigDecimal itemCGST = lShipmentItem.getCGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemSGST_IGST_UTGST = lShipmentItem.getSGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemSGST = lShipmentItem.getB_sgst().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemIGST = lShipmentItem.getB_igst().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemUTGST = lShipmentItem.getB_utgst().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemCESS = lShipmentItem.getCESS().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				//BigDecimal lQuantity = lShipmentItem.getDispatchedQty().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemCGST = lShipmentItem.getCGST().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemSGST_IGST_UTGST = lShipmentItem.getSGST().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemSGST = lShipmentItem.getB_sgst().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemIGST = lShipmentItem.getB_igst().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemUTGST = lShipmentItem.getB_utgst().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemCESS = lShipmentItem.getCESS().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				//BigDecimal lQuantity = lShipmentItem.getDispatchedQty().setScale(3, BigDecimal.ROUND_HALF_EVEN);
 				BigDecimal lQuantity = lShipmentItem.getDispatchedQty();//GEMFMT-2371
-				totalCESS = totalCESS.add(itemCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				totalCGST = totalCGST.add(itemCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				totalSGST = totalSGST.add(itemSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				totalFreightFee = totalFreightFee.add(itemFreightTotalFee).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				itemTotalPriceWithoutFreight = itemPricePerUnit.multiply(lQuantity).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				itemTotalPrice = itemTotalPriceWithoutFreight.add(itemFreightTotalFee).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				totalPrice = totalPrice.add(itemTotalPrice).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				totalCESS = totalCESS.add(itemCESS).setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				totalCGST = totalCGST.add(itemCGST).setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				totalSGST = totalSGST.add(itemSGST).setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				totalFreightFee = totalFreightFee.add(itemFreightTotalFee).setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				itemTotalPriceWithoutFreight = itemPricePerUnit.multiply(lQuantity).setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				itemTotalPrice = itemTotalPriceWithoutFreight.add(itemFreightTotalFee).setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				totalPrice = totalPrice.add(itemTotalPrice).setScale(3, BigDecimal.ROUND_HALF_EVEN);
 				
 				// add item details in itemJson
 				if (lShipmentItem.getDisplayStaggeredDelivery() != null
@@ -712,7 +712,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 			invoiceTemplateJson.put(WorkflowConstants.ACCOUNT_DETAILS, lAccountDetails);
 			// add shipment details in invoiceTemplateJson
 			invoiceTemplateJson.put("shipment_total_value",
-					pShipment.getTotal().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+					pShipment.getTotal().getValue().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString());
 			invoiceTemplateJson.put(WorkflowConstants.SHIPMENT, pShipment);
 			// add order details in invoiceTemplateJson
 			invoiceTemplateJson.put(WorkflowConstants.ORDER, pOrder);
@@ -775,43 +775,43 @@ public class GenerateInvoice implements IWorkflowEvent {
 				}
 				BigDecimal itemTotalPriceWithoutFreight = new BigDecimal(0);
 				BigDecimal itemTotalPrice = new BigDecimal(0);
-				BigDecimal itemFreightTotalFee = lShipmentItem.getFreight().getTotalValue().setScale(2,
+				BigDecimal itemFreightTotalFee = lShipmentItem.getFreight().getTotalValue().setScale(3,
 						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemfreightValue = lShipmentItem.getFreight().getValue().setScale(2,
+				BigDecimal itemfreightValue = lShipmentItem.getFreight().getValue().setScale(3,
 						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemfreightCGST = lShipmentItem.getFreight().getCGST().setScale(2,
+				BigDecimal itemfreightCGST = lShipmentItem.getFreight().getCGST().setScale(3,
 						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemfreightSGST_UGST_IGST = lShipmentItem.getFreight().getSGST_UGST_IGST().setScale(2,
+				BigDecimal itemfreightSGST_UGST_IGST = lShipmentItem.getFreight().getSGST_UGST_IGST().setScale(3,
 						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemFreightSGST = lShipmentItem.getFreight().getSGST().setScale(2,
+				BigDecimal itemFreightSGST = lShipmentItem.getFreight().getSGST().setScale(3,
 						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemFreightIGST = lShipmentItem.getFreight().getIGST().setScale(2,
+				BigDecimal itemFreightIGST = lShipmentItem.getFreight().getIGST().setScale(3,
 						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemFreightUTGST = lShipmentItem.getFreight().getUTGST().setScale(2,
+				BigDecimal itemFreightUTGST = lShipmentItem.getFreight().getUTGST().setScale(3,
 						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemfreightCESS = lShipmentItem.getFreight().getCESS().setScale(2,
+				BigDecimal itemfreightCESS = lShipmentItem.getFreight().getCESS().setScale(3,
 						BigDecimal.ROUND_HALF_EVEN);
 
-//				BigDecimal itemPricePerUnit = lOrderItem.getUnitPrice().getValue().setScale(2,
+//				BigDecimal itemPricePerUnit = lOrderItem.getUnitPrice().getValue().setScale(3,
 //						BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemCGST = lShipmentItem.getCGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemSGST_IGST_UTGST = lShipmentItem.getSGST().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemSGST = lShipmentItem.getB_sgst().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemIGST = lShipmentItem.getB_igst().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemUTGST = lShipmentItem.getB_utgst().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				BigDecimal itemCESS = lShipmentItem.getCESS().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				// BigDecimal lQuantity = lShipmentItem.getDispatchedQty().setScale(2,
+				BigDecimal itemCGST = lShipmentItem.getCGST().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemSGST_IGST_UTGST = lShipmentItem.getSGST().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemSGST = lShipmentItem.getB_sgst().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemIGST = lShipmentItem.getB_igst().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemUTGST = lShipmentItem.getB_utgst().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal itemCESS = lShipmentItem.getCESS().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				// BigDecimal lQuantity = lShipmentItem.getDispatchedQty().setScale(3,
 				// BigDecimal.ROUND_HALF_EVEN);
 
-				totalCESS = totalCESS.add(itemCESS).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				totalCGST = totalCGST.add(itemCGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				totalSGST = totalSGST.add(itemSGST).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				totalFreightFee = totalFreightFee.add(itemFreightTotalFee).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				totalCESS = totalCESS.add(itemCESS).setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				totalCGST = totalCGST.add(itemCGST).setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				totalSGST = totalSGST.add(itemSGST).setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				totalFreightFee = totalFreightFee.add(itemFreightTotalFee).setScale(3, BigDecimal.ROUND_HALF_EVEN);
 				// itemTotalPriceWithoutFreight =
-				// itemPricePerUnit.multiply(lQuantity).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				itemTotalPrice = itemTotalPriceWithoutFreight.add(itemFreightTotalFee).setScale(2,
+				// itemPricePerUnit.multiply(lQuantity).setScale(3, BigDecimal.ROUND_HALF_EVEN);
+				itemTotalPrice = itemTotalPriceWithoutFreight.add(itemFreightTotalFee).setScale(3,
 						BigDecimal.ROUND_HALF_EVEN);
-				totalPrice = totalPrice.add(itemTotalPrice).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				totalPrice = totalPrice.add(itemTotalPrice).setScale(3, BigDecimal.ROUND_HALF_EVEN);
 
 				// add item details in itemJson
 				itemJson.put(WorkflowConstants.DESCRIPTION, lOrderItem.getTitle());
@@ -841,34 +841,45 @@ public class GenerateInvoice implements IWorkflowEvent {
 					itemJson.put("serviceSuppliedQty", "");
 
 				itemJson.put(WorkflowConstants.TOTAL_PRICE,
-						(lShipmentItem.getTotalPrice().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()));
+						(lShipmentItem.getTotalPrice().getValue().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString()));
 				//GEMFMT-1787 starts
 				if (pOrder.isUberInvoice()) {
-					itemJson.put("uberOtherAdjustments", lShipmentItem.getUber().getOtherAdjustments().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+					itemJson.put("uberOtherAdjustments", lShipmentItem.getUber().getOtherAdjustments().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("driverFeeSACCode", String.valueOf(lShipmentItem.getUber().getSacCode()));
 					itemJson.put("driverFeeTaxRate", String.valueOf(lShipmentItem.getUber().getTaxRate()));
-					itemJson.put("driverFeeCGST", lShipmentItem.getUber().getCgst().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+					itemJson.put("driverFeeCGST", lShipmentItem.getUber().getCgst().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("driverFeeRoundingOff",
 							String.valueOf(lShipmentItem.getUber().getRoundingOff()));
-					itemJson.put("driverFeeSGST", lShipmentItem.getUber().getSgst().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+					itemJson.put("driverFeeSGST", lShipmentItem.getUber().getSgst().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString());
 					itemJson.put("driverFeeTaxableAmount",
-							lShipmentItem.getUber().getTaxableAmount().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
-					itemJson.put("driverFeeIGST", lShipmentItem.getUber().getIgst().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
-					itemJson.put("driverFeeTotal", lShipmentItem.getUber().getDriverFeeTotal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString());
+							lShipmentItem.getUber().getTaxableAmount().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString());
+					itemJson.put("driverFeeIGST", lShipmentItem.getUber().getIgst().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString());
+					itemJson.put("driverFeeTotal", lShipmentItem.getUber().getDriverFeeTotal().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString());
 				} 
 				//GEMFMT-1787 ends
 				itemJson.put("totalBaseCost",
-						(lShipmentItem.getTotalBaseCost().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()));
+						(lShipmentItem.getTotalBaseCost().getValue().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString()));
 				//GEMFMT-2836 STARTS
 
 				if (lShipmentItem.getExcessSettlement() != null)
-					itemJson.put("additionalCharges",(lShipmentItem.getExcessSettlement().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()));
+					itemJson.put("additionalCharges",(lShipmentItem.getExcessSettlement().getValue().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString()));
 				else
 					itemJson.put("additionalCharges", "");
 				
 				//GEMFMT-2836 ENDS
+				
+				//GEMMISC-3719 STARTS
+
+				if (lShipmentItem.getTrnn() != null && !lShipmentItem.getTrnn().equalsIgnoreCase("null")) {
+					itemJson.put("trnn", lShipmentItem.getTrnn());
+				} else {
+					itemJson.put("trnn","");
+				}
+				//GEMMISC-3719 ENDS
+				
+				
 				itemJson.put("cracDeduction",
-						(lShipmentItem.getCracDeduction().getValue().setScale(2, BigDecimal.ROUND_HALF_EVEN).toString()));
+						(lShipmentItem.getCracDeduction().getValue().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString()));
 				// add item wise GST related details in itemJson
 				itemJson.put(WorkflowConstants.ITEM_CGST, itemCGST.toString() + "");
 				itemJson.put(WorkflowConstants.ITEM_SGST, itemSGST.toString() + "");
@@ -894,7 +905,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 							&& !lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT).equalsIgnoreCase("null")
 							&& !lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_TAXABLE_AMOUNT, new BigDecimal(lAdditionalDetails.getString(WorkflowConstants.TAXABLE_AMOUNT))
-								.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+								.setScale(3, BigDecimal.ROUND_HALF_EVEN).toString() + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_TAXABLE_AMOUNT, "");
 					}
@@ -902,7 +913,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 							&& !lAdditionalDetails.getString(WorkflowConstants.TAX_RATE).equalsIgnoreCase("null")
 							&& !lAdditionalDetails.getString(WorkflowConstants.TAX_RATE).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_TAX_RATE, new BigDecimal(lAdditionalDetails.getString(WorkflowConstants.TAX_RATE))
-								.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+								.setScale(3, BigDecimal.ROUND_HALF_EVEN).toString() + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_TAX_RATE, "");
 					}
@@ -926,7 +937,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 							&& !lAdditionalDetails.getString(WorkflowConstants.CESS_IN_QUANTUM).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ITEM_CESS_IN_QUANTUM,
 								new BigDecimal(lAdditionalDetails.getString(WorkflowConstants.CESS_IN_QUANTUM))
-										.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+										.setScale(3, BigDecimal.ROUND_HALF_EVEN).toString() + "");
 					} else {
 						itemJson.put(WorkflowConstants.ITEM_CESS_IN_QUANTUM, "");
 					}
@@ -934,7 +945,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 							&& !lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF).equalsIgnoreCase("null")
 							&& !lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF).equalsIgnoreCase("")) {
 						itemJson.put(WorkflowConstants.ROUNDING_OFF_1, new BigDecimal(lAdditionalDetails.getString(WorkflowConstants.ROUNDING_OFF))
-								.setScale(2, BigDecimal.ROUND_HALF_EVEN).toString() + "");
+								.setScale(3, BigDecimal.ROUND_HALF_EVEN).toString() + "");
 					} else {
 						itemJson.put(WorkflowConstants.ROUNDING_OFF_1, "");
 					}

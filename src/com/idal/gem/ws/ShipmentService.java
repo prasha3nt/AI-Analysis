@@ -740,6 +740,21 @@ public class ShipmentService {
 			return lResponse.build();
 		}
 	}
+	
+	@GET
+	@Produces({ "application/pdf" })
+	@Path("sellerEpfoDocument/{shipmentitemnumber}")
+	public Response getEpfoDocument(@PathParam("shipmentitemnumber") String shipmentItemNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEpfoDocument : %s", shipmentItemNumber);
+		try {
+			IShipmentService lShipmentService = new ShipmentServiceImpl();
+			return lShipmentService.getEpfoDocument(shipmentItemNumber);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in getEpfoDocument : ", e);
+			ResponseBuilder lResponse = Response.serverError();
+			return lResponse.build();
+		}
+	}
 		
 	@POST
 	@Path("/checkShahayOrderInvoiceStatus")

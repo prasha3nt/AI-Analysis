@@ -3055,6 +3055,17 @@ public class ShipmentServiceImpl implements IShipmentService {
 				}
 				// GEMFMT-2836 ENDS
 				
+				
+				// GEMMISC-3719 STARTS
+				JSONObject lJsonEpfoCompliance = new JSONObject();
+				if(null!=pShipment.getShipment_items().get(i).getEpfoDocPath())
+				{
+					lJsonEpfoCompliance.put("epfo_doc_path", pShipment.getShipment_items().get(i).getEpfoDocPath());
+					lJsonEpfoCompliance.put("trnn", pShipment.getShipment_items().get(i).getTrnn());
+					lJsonObject1.put("epfo_doc_details", lJsonEpfoCompliance);
+				}
+				// GEMMISC-3719 ENDS
+				
 				JSONObject lJsonServiceNonDeliveryDeduction = new JSONObject();
 				lJsonServiceNonDeliveryDeduction.put("value",
 						pShipment.getShipment_items().get(i).getCracDeduction().getValue());
@@ -4616,7 +4627,58 @@ public class ShipmentServiceImpl implements IShipmentService {
 		}
 		lResponse = Response.status(404);
 		return lResponse.build();
-	}	
+	}
+	
+	@Override
+	public Response getEpfoDocument(String pShipmentItemId) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getEpfoDocument : " + pShipmentItemId);
+		}
+		ResponseBuilder lResponse;
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		try {
+			String lShipmentItemNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pShipmentItemId),
+					ConfigReader.getProperty("FMT_SECRET_KEY"));
+			String lAdditionalDetailsQuery = QueryHelper.getQueryByName("select_additional_details_by_shipment_item_id");
+			List<String> lAdditionalDetailsQueryParam = new ArrayList<>();
+			lAdditionalDetailsQueryParam.add(lShipmentItemNumber);
+			List<HashMap<String, Object>> lAdditionalDetailsDataList = lmDataAccessObject.fetchValues(lAdditionalDetailsQuery,
+					lAdditionalDetailsQueryParam);
+			if (StringUtils.isNotEmpty(lAdditionalDetailsDataList)) {
+				HashMap<String, Object> lAdditionalDetailsData = lAdditionalDetailsDataList.get(0);
+				if (lAdditionalDetailsData.get("additional_details") != null) {
+					String lEpfoDocPath = "";
+					JSONObject lAdditionalDetailsJson = new JSONObject(lAdditionalDetailsData.get("additional_details").toString());
+					if (lAdditionalDetailsJson.has("epfo_doc_details"))
+					{
+						JSONObject lEpfoJson = new JSONObject(lAdditionalDetailsJson.get("epfo_doc_details").toString());
+						
+						if(lEpfoJson.has("epfo_doc_path"))
+						{
+							lEpfoDocPath = lEpfoJson.getString("epfo_doc_path");
+						}
+					}
+					
+					if(StringUtils.isNotBlank(lEpfoDocPath)) 
+					{
+						File lPdfFile = new File(lEpfoDocPath);
+						boolean isFileExists = lPdfFile.exists();
+						if (isFileExists) {
+							lResponse = Response.ok((Object) lPdfFile);
+							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+							return lResponse.build();
+						}
+					}
+				}
+			}
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in getEpfoDocument :: ", e);
+			lResponse = Response.serverError();
+			return lResponse.build();
+		}
+		lResponse = Response.status(404);
+		return lResponse.build();
+	}
 	
 	
 	@Override

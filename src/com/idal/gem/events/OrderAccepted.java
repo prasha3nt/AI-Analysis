@@ -85,15 +85,7 @@ public class OrderAccepted implements IWorkflowEvent {
 			Order lOrder = (Order) pEntity;
 			String lFinancialYear = DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn());
 			
-			// GEMMISC-3748 
-			String lBuyingMode = lOrder.getBuying_mode();
-			String tenderType=  lOrder.getTender_details().toString();
-			JSONObject tenderTypeRec = new JSONObject(tenderType);
-			Boolean checkTenderType = false;
-			if(tenderTypeRec.has("tender_Type")){
-				String typeOfTender = tenderTypeRec.getString("tender_type");
-				checkTenderType =true;
-			}			
+				
 			// BG checks start
 			if (StringUtils.isNotBlank(lOrder.getWfAction())
 					&& lOrder.getWfAction().equals(WorkflowConstants.GEMC_ORDER_ACTION_ACCEPT_ORDER_WITH_EPBG)) {
@@ -123,15 +115,16 @@ public class OrderAccepted implements IWorkflowEvent {
 			// BG checks end
 
 			// AMC check start
+			// GEMMISC-3748 
 			//start GEMFMT-2838 
 			IRevenueService lIRevenueService = new RevenueServiceImpl();
 			boolean isSellerPaidAmc = lIRevenueService.isSellerPaidAmc(lOrder.getSeller().getPanNumber(), lFinancialYear);
 			Seller lSeller = lOrder.getSeller();
-            //start changes for GEMMISC-3649-new
+            
 			if ((lOrder.getSeller().getIsExemptedFromTransactionCharges().equalsIgnoreCase("No")
 					&& !lIRevenueService.isExemptedFromTc(lOrder)
 					&& !lOrder.getAmendment().getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_DELIVERY_DATE_EXTENSION)
-					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") && !isSellerPaidAmc ) ||(  lSeller.getIsCpse().equalsIgnoreCase("1")  && lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") && !isSellerPaidAmc ) || (!lOrder.getBuying_mode().equalsIgnoreCase("RC")) || (StringUtils.isNotBlank(lBuyingMode) && lBuyingMode.equalsIgnoreCase("tender") && checkTenderType)) {
+					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") && !isSellerPaidAmc ) ||(  lSeller.getIsCpse().equalsIgnoreCase("1")  && lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") && !isSellerPaidAmc) ) {
 				//end GEMFMT-2838
 				SellerAmcLedgerMaster lSellerAmcLedgerMaster = new SellerAmcLedgerMaster();
 				lSellerAmcLedgerMaster.setOrgId(lOrder.getSeller().getOrganizationId());

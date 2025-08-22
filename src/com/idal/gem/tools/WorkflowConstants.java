@@ -219,6 +219,8 @@ public class WorkflowConstants {
 	public static final String CONNECTION_TIME_OUT_FROM_BANK = "Connection timeout received from Bank. Please try again after sometime";
 	public static final String THE_TRANSACTION_HAS_NOT_BEEN_SUCCESSFUL = "The transaction has not been successful. Please try again";
 	public static final String THE_TRANSACTION_HAS_BEEN_SUCCESSFUL = "The transaction has been successfully executed";
+	// GEMMISC-3580
+	public static final String THE_ACCOUNT_HAS_BEEN_SUCCESSFUL = "The Account has been successfully validated";
 	// Email Templates event id
 	public static final String SERVICE_START_DATE_REMINDER_EVENT_ID = "1168";
 	public static final String SERVICE_START_DATE_REACHED_RESOURCE_NOT_ASSIGNED_EVENT_ID = "1169";
