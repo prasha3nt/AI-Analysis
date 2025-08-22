@@ -1291,16 +1291,16 @@
 	<!-- START changes for GEMFMT-2837 -->
    <query name="select_orders_Pending_Invoice_Data">
 	<![CDATA[
-		SELECT A.contract_number AS 'contract_number',  A.createOn, '%Y-%m-%d %H:%i:%s')) AS 'createOn', DATE(STR_TO_DATE(A.end_date, '%Y-%m-%d %H:%i:%s')) AS 'end_date', DATE(STR_TO_DATE(A.start_date, '%Y-%m-%d %H:%i:%s')) AS 'start_date',  
-				A.wfStatus AS 'wfStatus', A.buying_mode AS 'buying_mode', A.totalvalue AS 'totalvalue', 
-			C.billing_cycle AS 'billing_cycle',
+		SELECT A.contract_number AS 'Contract Number',  A.createOn AS 'Contract Creation Date', A.end_date AS 'Contract End Date', A.start_date AS 'Contract Start Date',  
+				A.wfStatus AS 'Order Status', A.buying_mode AS 'Purchase Mode', A.totalvalue AS 'Total Contract Value', 
+			C.billing_cycle AS 'Billing Cycle',
 						 SUM(
 			        CASE
 			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
 			            THEN 0
 			            ELSE B.totalvalue
 			        END
-			    ) AS 'Invoice_Raised_Amount',
+			    ) AS 'Invoice Raised Amount',
 			 
 			   A.totalvalue
 			    - SUM(
@@ -1316,11 +1316,11 @@
 			            THEN B.totalvalue
 			            ELSE 0
 			        END
-			    ) AS 'Pending_Invoice_Amount'
+			    ) AS 'Pending Invoice Amount'
 			 
 			from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
 			INNER JOIN orderitem C ON A.contract_number = C.contract_number  
-			WHERE 1=1 and  A.offering_type = #SERVICES#  and  A.arx_seller_id = #SELLER_COMP_ID#
+			WHERE A.offering_type ='services'  and  A.arx_seller_id = ?
 			GROUP BY A.contract_number, A.arx_seller_id, A.totalvalue, C.billing_cycle;
 	]]>
 	</query>
