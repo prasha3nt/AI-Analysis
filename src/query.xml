@@ -10,8 +10,8 @@
 		payAuthorityId,paymentFlag,acceptanceDate,expireDate,extensionDate,rejectedDate,rejectedReason,wfStage,wfStatus,wfAction,stageCaption,
 		statusCaption,project,createOn,lastUpdatedOn,makerId,checkerId,offering_type,start_date,end_date,tender_details,version,is_bid_epbg_enable,
 		is_bidEpbg_issuer_Detail_filled,amended_purchase_number, original_contract_url, service_start_date, is_treds_eligible,amendment_type,
-		is_slab_wise_tc_applicable,additional_details, is_gstamt_entered, payment_authority_details,scope_of_work_document_for_lumpsum_amendment,tender_type) 
-		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		is_slab_wise_tc_applicable,additional_details, is_gstamt_entered, payment_authority_details,tender_type) 
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	]]>
 	</query>	
 		<!-- Added by sudhir -->
@@ -100,7 +100,7 @@
 		G.dispatchedQty as shipmentItemDispatchedQty,G.acceptedQty as shipmentItemAcceptedQty,G.rejectedQty as shipmentItemRejectedQty,G.receivedQty as shipmentReceivedQty,
 		F.additional_details as shipment_additional_details,G.additional_details as shipmentitem_additional_details,
 		F.service_accepted_data as shipment_service_accepted_data,G.service_accepted_data as shipment_item_service_accepted_data,
-		A.additional_details as order_additional_details, B.additional_details AS orderitem_additional_details, D.is_cpse as seller_cpse, C.is_cpse as buyer_cpse, A.scope_of_work_document_for_lumpsum_amendment as scope_of_work_document_for_lumpsum_amendment 
+		A.additional_details as order_additional_details, B.additional_details AS orderitem_additional_details, D.is_cpse as seller_cpse, C.is_cpse as buyer_cpse  
 		from `order` A 
 		INNER JOIN orderItem B ON A.contract_number = B.contract_number 
 		INNER JOIN buyer C ON A.contract_number = C.contract_number 
@@ -584,10 +584,6 @@
 		WHERE `organization_id` = ? and transaction_id = ?
 	]]>
 	</query>
-	<query name="check_cm_seller_restrict_details">
-	<![CDATA[
-	SELECT `user_id`,`seller_id`,`van_no` FROM `cm_seller_restrict` where `seller_id` = ?
-	]]>
 	<query name="select_seller_invoice_document_path_by_billing_cycle_id">
 	<![CDATA[
 		select seller_invoice_document_path from service_billing_cycle where billing_cycle_id= ? and is_active = 'Y'
@@ -1146,7 +1142,7 @@
 	</query>
 	<query name="select_contract_number_amc_einvoice_generated">
 	<![CDATA[
-		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ?;
+		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ? and b.buying_mode != "RC";
 	]]>
 	</query>
 	<query name="select_contract_number_transaction_einvoice_generated">
@@ -1295,16 +1291,16 @@
 	<!-- START changes for GEMFMT-2837 -->
    <query name="select_orders_Pending_Invoice_Data">
 	<![CDATA[
-		SELECT A.contract_number AS 'Contract Number',  A.createOn AS 'Contract Creation Date', A.end_date AS 'Contract End Date', A.start_date AS 'Contract Start Date',  
-				A.wfStatus AS 'Order Status', A.buying_mode AS 'Purchase Mode', A.totalvalue AS 'Total Contract Value', 
-			C.billing_cycle AS 'Billing Cycle',
+		SELECT A.contract_number AS 'contract_number',  A.createOn, '%Y-%m-%d %H:%i:%s')) AS 'createOn', DATE(STR_TO_DATE(A.end_date, '%Y-%m-%d %H:%i:%s')) AS 'end_date', DATE(STR_TO_DATE(A.start_date, '%Y-%m-%d %H:%i:%s')) AS 'start_date',  
+				A.wfStatus AS 'wfStatus', A.buying_mode AS 'buying_mode', A.totalvalue AS 'totalvalue', 
+			C.billing_cycle AS 'billing_cycle',
 						 SUM(
 			        CASE
 			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
 			            THEN 0
 			            ELSE B.totalvalue
 			        END
-			    ) AS 'Invoice Raised Amount',
+			    ) AS 'Invoice_Raised_Amount',
 			 
 			   A.totalvalue
 			    - SUM(
@@ -1320,14 +1316,15 @@
 			            THEN B.totalvalue
 			            ELSE 0
 			        END
-			    ) AS 'Pending Invoice Amount'
+			    ) AS 'Pending_Invoice_Amount'
 			 
 			from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
 			INNER JOIN orderitem C ON A.contract_number = C.contract_number  
 			WHERE 1=1 and  A.offering_type = #SERVICES#  and  A.arx_seller_id = #SELLER_COMP_ID#
-			GROUP BY A.contract_number, A.arx_seller_id, A.totalvalue, C.billing_cycle
+			GROUP BY A.contract_number, A.arx_seller_id, A.totalvalue, C.billing_cycle;
 	]]>
 	</query>
+	
 	
 	<!-- END changes for GEMFMT-2837 -->
 	
@@ -1346,9 +1343,11 @@
 		    A.buying_mode AS 'Purchase Mode',
 		    C.billing_cycle AS 'Billing Cycle',
 		 
+		    -- Raised amount excluding rejected invoices
 		    COALESCE(SUM(inv.totalvalue), 0) AS 'Invoice Raised Amount',
 		 
-		   GREATEST(
+		    -- Pending amount capped at zero
+		    GREATEST(
 		        A.totalvalue - COALESCE(SUM(inv.totalvalue), 0),
 		        0
 		    ) AS 'Pending Invoice Amount'
@@ -1356,6 +1355,7 @@
 		FROM `order` A
 		INNER JOIN orderitem C
 		    ON A.contract_number = C.contract_number
+		-- Subquery ensures no duplicates & filters out rejected invoices
 		LEFT JOIN (
 		    SELECT DISTINCT
 		        s.contract_number,
