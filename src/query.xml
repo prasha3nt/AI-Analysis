@@ -913,6 +913,7 @@
 		INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,OEM_SUBSCRIPTION_ID,`CREATION_DATE`,`SELLER_DETAILS`,`STATUS`) VALUES (?,?,?,?,?)
 	]]>
 	</query>
+	//changes
 	<query name="select_contract_number_challan_number_for_amc">
 	<![CDATA[
 		select b.contract_number, c.challan_number from ot_seller_amc_details a left join order_payment_transaction b on b.PAYMENT_ID = a.PAYMENT_ID left join ot_challan_master c on c.challan_number = a.PAYMENT_ID where a.pan_number = ? and a.amc_fy = ? and a.is_active = ? and a.transaction_status = ?
@@ -1140,11 +1141,14 @@
 			update `order` set additional_details = ? where contract_number = ?
 		]]>
 	</query>
+	
+	<!-- start changes for GEMMISC-3649-new-->
 	<query name="select_contract_number_amc_einvoice_generated">
 	<![CDATA[
 		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ? and b.buying_mode != "RC";
 	]]>
 	</query>
+	<!-- end changes for GEMMISC-3649-new-->
 	<query name="select_contract_number_transaction_einvoice_generated">
 	<![CDATA[
 		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ? AND a.contract_number = ?;
