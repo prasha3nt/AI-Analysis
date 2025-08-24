@@ -7858,7 +7858,7 @@ public class OrderServiceImpl implements IOrderService {
 								lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER);
 								lDbOrder.setBuyerCancellationrequestDate(new Date());
 								lDbOrder.setRejectionReason(pRejectionReason);
-								
+								updateAndRoute(lDbOrder);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 										"Order successfully redirected to seller confirmation for cancellation request");
@@ -8143,7 +8143,7 @@ public class OrderServiceImpl implements IOrderService {
 								lDbOrder.setWfAction(WorkflowConstants.GEMORDER_ACTION_CANCELLATION_REQUEST_BY_BUYER);
 								lDbOrder.setBuyerCancellationrequestDate(new Date());
 								lDbOrder.setRejectionReason(pRejectionReason);
-								
+								updateAndRoute(lDbOrder);
 								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 										"Order successfully redirected to seller confirmation for cancellation request");
