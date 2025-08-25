@@ -411,6 +411,12 @@ public class OrderServiceImpl implements IOrderService {
 					&& !lBuyingMode.equalsIgnoreCase(WorkflowConstants.DIRECT_PURCHASE)) {
 				if (pOrder.getTender_details() != null && !pOrder.getTender_details().isJsonNull()) {
 					JsonObject lTenderDetailsJson = (JsonObject) pOrder.getTender_details();
+					
+					if(lTenderDetailsJson.has("tender_type")) {
+						pOrder.setTendertype(lTenderDetailsJson.get("tender_type").getAsString());
+
+					}
+					
 					if (lTenderDetailsJson.has("tech_open_date")
 							&& !lTenderDetailsJson.get("tech_open_date").isJsonNull()) {
 						Date lStartDate = StringUtils
