@@ -301,6 +301,7 @@ public class RevenueServiceImpl implements IRevenueService {
 				lAmcDetails = constructTransactionObject(lTransactionChargeRules.get(0), lAmcAmount, BigDecimal.ZERO,
 						lAmcAmount, lIsAmcRequired);
 				lSellerAmcTransactionDetails = lAmcDetails;
+				LOGGER.debug("Net Transaction details Revenue :: ",lSellerAmcTransactionDetails );
 				lAmcDetails.put("IS_AMC", lIsAmcRequired);
 				lSlabWiseTransactionDetails.put(lAmcDetails);
 			}
@@ -427,6 +428,8 @@ public class RevenueServiceImpl implements IRevenueService {
 			lQueryParam.add(pFinancialYear);
 		}
 		lPercentageQuery.append(" ORDER BY RULE_ID");
+		LOGGER.debug("Net Transaction details Revenue lQueryParam :: ",lQueryParam );
+		LOGGER.debug("Net Transaction details Revenue lPercentageQuery :: ",lPercentageQuery.toString() );
 		return lmDataAccessObject.fetchValues(lPercentageQuery.toString(), lQueryParam);
 	}
 
