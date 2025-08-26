@@ -1292,7 +1292,7 @@
    <query name="select_orders_Pending_Invoice_Data">
 	<![CDATA[
 		SELECT A.contract_number AS 'Contract Number',  A.createOn AS 'Contract Creation Date', A.end_date AS 'Contract End Date', A.start_date AS 'Contract Start Date',  
-				A.wfStatus AS 'Order Status', A.buying_mode AS 'Purchase Mode', A.totalvalue AS 'Total Contract Value', 
+				A.statusCaption AS 'Order Status', A.buying_mode AS 'Purchase Mode', A.totalvalue AS 'Total Contract Value', 
 			C.billing_cycle AS 'Billing Cycle',
 						 SUM(
 			        CASE
@@ -1332,7 +1332,7 @@
 		    A.end_date AS 'Contract End Date',
 		    A.start_date AS 'Contract Start Date',
 		    A.totalvalue AS 'Total Contract Value',
-		    A.wfStatus AS 'Order Status',
+		    A.statusCaption AS 'Order Status',
 		    A.buying_mode AS 'Purchase Mode',
 		    C.billing_cycle AS 'Billing Cycle',
 		 	
