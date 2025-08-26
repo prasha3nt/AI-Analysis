@@ -292,7 +292,6 @@ public class RevenueServiceImpl implements IRevenueService {
 		try {
 			final JSONArray lSlabWiseTransactionDetails = new JSONArray();
 			final List<HashMap<String, Object>> lTransactionChargeRules = getTransactionChargeRules(lOfferingType, lRuleType, lFinancialYear);
-			LOGGER.debug("Net Transaction details Revenue lTransactionChargeRules :: ",lTransactionChargeRules);
 			JSONArray lTransactionCharges = new JSONArray();
 			JSONObject lAmcDetails = new JSONObject();
 			JSONObject lSellerAmcTransactionDetails = new JSONObject();
@@ -300,9 +299,7 @@ public class RevenueServiceImpl implements IRevenueService {
 				lAmcAmount = new BigDecimal(pRequestMap.get("amcAmount").toString()).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				lAmcDetails = constructTransactionObject(lTransactionChargeRules.get(0), lAmcAmount, BigDecimal.ZERO,
 						lAmcAmount, lIsAmcRequired);
-				LOGGER.debug("Net Transaction details Revenue lAmcDetails :: ",lAmcDetails);
 				lSellerAmcTransactionDetails = lAmcDetails;
-				LOGGER.debug("Net Transaction details Revenue :: ",lSellerAmcTransactionDetails );
 				lAmcDetails.put("IS_AMC", lIsAmcRequired);
 				lSlabWiseTransactionDetails.put(lAmcDetails);
 			}
@@ -429,8 +426,6 @@ public class RevenueServiceImpl implements IRevenueService {
 			lQueryParam.add(pFinancialYear);
 		}
 		lPercentageQuery.append(" ORDER BY RULE_ID");
-		LOGGER.debug("Net Transaction details Revenue lQueryParam :: ",lQueryParam );
-		LOGGER.debug("Net Transaction details Revenue lPercentageQuery :: ",lPercentageQuery.toString() );
 		return lmDataAccessObject.fetchValues(lPercentageQuery.toString(), lQueryParam);
 	}
 
