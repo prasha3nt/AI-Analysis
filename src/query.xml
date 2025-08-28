@@ -1140,11 +1140,13 @@
 			update `order` set additional_details = ? where contract_number = ?
 		]]>
 	</query>
+	<!-- start changes for GEMMISC-3828-->
 	<query name="select_contract_number_amc_einvoice_generated">
 	<![CDATA[
 		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ? and b.buying_mode != "RC";
 	]]>
 	</query>
+	<!-- end changes for GEMMISC-3828-->
 	<query name="select_contract_number_transaction_einvoice_generated">
 	<![CDATA[
 		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ? AND a.contract_number = ?;
