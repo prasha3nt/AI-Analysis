@@ -1131,14 +1131,14 @@ public class OrderServiceImpl implements IOrderService {
 			lAmendedOrder = this.getOrder(pOrder.getAmendment().getAmended_purchase_number());
 		}
 		
-		//start changes for GEMMISC-3649-new
+		//start changes for GEMMISC-3828
 		if(pOrder.getBuying_mode().equalsIgnoreCase("RC")) {
 			if (pOrder.getTotal().getValue().compareTo(lTcLimitForFy) > 0) {
 				pOrder.setIsTransactionChargesRequired("Y");
 				pOrder.setIsTcOrAmcPaymentRequired("Y");
 			}
 		}
-		//end changes for GEMMISC-3649-new
+		//end changes for GEMMISC-3828
 				
 		if (pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) {
 				//start changes GEMFMT-2838
@@ -5815,9 +5815,12 @@ public class OrderServiceImpl implements IOrderService {
 		
 		IRevenueService lIRevenueService = new RevenueServiceImpl();
 		if(!lOrder.isEinvoiceGenerated()) {
+			
+			// start changes for GEMMISC-3828
 			if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 							|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") && !lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
+				// end changes for GEMMISC-3828
 			if(!((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					) 
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N") 
@@ -5898,7 +5901,7 @@ public class OrderServiceImpl implements IOrderService {
 			} 
 			
 			} 
-			//start changes for GEMMISC-3649-new
+			//start changes for GEMMISC-3828
 			else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N")
@@ -6054,7 +6057,7 @@ public class OrderServiceImpl implements IOrderService {
 				}
 
 			} 
-			//end changes for GEMMISC-3649-new
+			//end changes for GEMMISC-3828
 			//start changes for GEMFMT-2838
 			else if((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					) 
