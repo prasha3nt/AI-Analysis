@@ -737,7 +737,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				String pContractNumber = lMap.get("contract_number").toString();
 				IOrderService lIOrderService = new OrderServiceImpl();
 				Order lOrder = lIOrderService.getOrder(pContractNumber);
-				if (!lOrder.isEinvoiceGenerated()) {
+				//start changes for GEMMISC-3828
+				if (!lOrder.isEinvoiceGenerated() && !lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
 					lUpdateQueryParam = new ArrayList<>();
 					lUpdateQueryParam.add(WfStageConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(WfStatusConstants.ORDER_ACCEPTED);
@@ -1724,6 +1725,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		boolean isEInvoicePDFGenerated = false;
 		JSONObject lRequest = new JSONObject(pRequest);
 		String lContractNumber = lRequest.getString(WorkflowConstants.CONTRACT_NUMBER);
+		BigDecimal txncharge = new BigDecimal(WorkflowConstants.GEM_ZERO).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+		JSONObject lAdditionalDetails = new JSONObject();
 		LMDataAccessObject lmDataAccessObject1 = new LMDataAccessObject();
 		String lQuery1 = QueryHelper.getQueryByName("select_einvoice_transaction_details");
 		List<String> lQueryParam1 = new ArrayList<>();
@@ -1948,6 +1951,16 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						new BigDecimal(lNetTransactionDetails.get("TRANSACTION_IGST").toString())
 								.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 				lValueDetails.put("TotInvVal", lEinvoiceTotalTransactionCharge);
+				
+				//GEMMISC-2905
+				txncharge=new BigDecimal(lNetTransactionDetails.get("TRANSACTION_CHARGE").toString());
+				
+				
+				 
+				lAdditionalDetails.put("tc_accumulation", lNetTransactionDetails.get("TRANSACTION_CHARGE"));
+				 
+				//this.updateTransactionEinvoiceAdditionalDetails(lContractNumber, "tc_accumulation", lNetTransactionDetails.get("TRANSACTION_CHARGE").toString());
+				
 				/*
 				 * int lReceiptNumber = lOrderService.getOrderPaymentReceiptNumber(); Calendar
 				 * now = Calendar.getInstance(); int year = now.get(Calendar.YEAR); String
@@ -2018,31 +2031,34 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				IUtlityWS iUtlityWS = new UtilityWsImpl();		
 				
 				//GEMPRODSUP-16978 STart
-				if(!(lBackendDataResult != null && !lBackendDataResult.isEmpty())) {
-					//GEMPRODSUP-38667-Finance-issue start.
-					synchronized (this) {
-						Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
-								responseCode, responseMessage);
-						if (null != responseMap) {
-							responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
-									? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
-									: responseJson;
-						}
-					}
-					LoggerUtility.printDebugLog(LOGGER, "Entering in MH Response Because no backend invoice is there ");
-					//GEMPRODSUP-38667-Finance-issue end.
-				}
+//				if(!(lBackendDataResult != null && !lBackendDataResult.isEmpty())) {
+//					//GEMPRODSUP-38667-Finance-issue start.
+//					synchronized (this) {
+//						Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
+//								responseCode, responseMessage);
+//						if (null != responseMap) {
+//							responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
+//									? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
+//									: responseJson;
+//						}
+//					}
+//					LoggerUtility.printDebugLog(LOGGER, "Entering in MH Response Because no backend invoice is there ");
+//					//GEMPRODSUP-38667-Finance-issue end.
+//				}
 				//GEMPRODSUP-16978 End
 				
-				/*
-				  try{ File f = new
-				  File("C:\\Users\\2651281\\git\\gem-fulfillment-api\\file.json"); if
-				  (f.exists()){ InputStream is = new
-				  FileInputStream("C:\\Users\\2651281\\git\\gem-fulfillment-api\\file.json");
-				  String jsonTxt = IOUtils.toString(is, "UTF-8"); responseJson = new
-				  JSONObject(jsonTxt); } }catch (Exception e) {}
+				
+				try {
+					File f = new File("C:\\Users\\2605988\\git\\gem-fulfillment-api\\file.json");
+					if (f.exists()) {
+						InputStream is = new FileInputStream("C:\\Users\\2605988\\git\\gem-fulfillment-api\\file.json");
+						String jsonTxt = IOUtils.toString(is, "UTF-8");
+						responseJson = new JSONObject(jsonTxt);
+					}
+				} catch (Exception e) {
+				}
 				 
-				*/
+				
  
 				if (responseJson != null && responseJson.has("Irn")) {
 					lIrnNo = responseJson.getString("Irn");
@@ -2053,6 +2069,34 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lStatus = LiteralConstants.SUCCESS;
 				}
 			}
+			
+			//start changes GEMMISC-2905
+			
+			lAdditionalDetails.put("pannumber", lOrder.getPanNumber());
+			final RevenueServiceImpl lRevenueServiceImpl = new RevenueServiceImpl();
+			if(lRevenueServiceImpl.isTDSThresholdreached(lOrder.getPanNumber(), lFinancialYear)) {
+				lAdditionalDetails.put("is_tds_considered", true);
+			}
+			else {
+				lAdditionalDetails.put("is_tds_considered", false);
+			}
+			
+			//this.updateTransactionEinvoiceAdditionalDetails(lContractNumber, "pannumber", lOrder.getPanNumber());
+			//this.updateTransactionEinvoiceAdditionalDetails(lContractNumber, "is_tds_considered", "false");
+			
+			final BigDecimal lTdsThresholdLimit = new BigDecimal(ConfigReader.getProperty("TDS_THRESHOLD_LIMIT")).setScale(2,
+					BigDecimal.ROUND_HALF_EVEN);
+			BigDecimal lAccumulatedAmount = lRevenueServiceImpl.getTDSAccumulatedAmount(lOrder.getPanNumber(), lFinancialYear);
+			lAccumulatedAmount = lAccumulatedAmount.add(txncharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+
+			//for single one
+			if (lAccumulatedAmount.compareTo(lTdsThresholdLimit) >= 0) {
+				lAdditionalDetails.put("is_tds_considered", true);
+				//this.updateTransactionEinvoiceAdditionalDetails(lContractNumber, "is_tds_considered", "true");
+				lRevenueServiceImpl.updateTDSAccumulatedContracts(lOrder.getPanNumber(), lFinancialYear);
+				
+			}
+			//end changes GEMMISC-2905
 			//GEMPRODSUP-38667-Finance-issue start
 			synchronized (this) {
 				if(!isEInvoiceGeneratedFlagExist && !StringUtils.isNotEmpty(isEInvoiceAlreadyExist))
@@ -2069,7 +2113,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					this.insertNewTransactionEinvoiceData(lPaymentId, lContractNumber, lmDataAccessObject, lCreationDate,
 							lSellerDetails.toString(), lSellerAddress.toString(), lTransactionChargeDetails.toString(),
 							lMhInvoiceObject.toString(), responseJson.toString(), lAckNo, lAckDate, lIrnNo, lStatus, lEinvoiceStatus,
-							lSignedQRCode, lFinancialYear, lGemReceiptNumber);
+							lSignedQRCode, lFinancialYear, lGemReceiptNumber,lAdditionalDetails);
 						this.updateOrderAdditionalDetails(lOrder, "isEinvoiceGenerated", true);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "E-invoice generated successfully");
@@ -2087,12 +2131,13 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 		LoggerUtility.printDebugLog(LOGGER, "leaving generateEInvoice :: lResponse :: %s", lResponse);
 		return lResponse;
 	}
-	
+	//start changes 2905
 	public JSONObject insertNewTransactionEinvoiceData(final String pPaymentId, final String pContractNumber,
 			final LMDataAccessObject pLMDataAccessObject,final Date pCreationDate, final String pSellerDetails, final String pBuyerDetails,
 				final String pTransactionChargeDetails, final String pEinvoiceRequest, final String pEinvoiceResponse,
 				final String pAckNo, final String pAckDate, final String pIrnNo, final String pStatus, final String pEInvoiceStatus,
-				final String pSignedQR, final String pFinancialYear, final String lGemReceiptNumber) throws JSONException, SystemException {
+				final String pSignedQR, final String pFinancialYear, final String lGemReceiptNumber, JSONObject lAdditionalDetails) throws JSONException, SystemException {
+		
 			LoggerUtility.printDebugLog(LOGGER, "Entering in insertNewTransactionEinvoiceData : pOrder : %s",
 					pContractNumber);
 			final JSONObject lResponse = new JSONObject();
@@ -2116,6 +2161,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				lQueryParams.add(pSignedQR);
 				lQueryParams.add(pFinancialYear);
 				lQueryParams.add(lGemReceiptNumber);
+				lQueryParams.add(lAdditionalDetails.toString());
+				//end changes 2905
 				final int lResult = pLMDataAccessObject.executeUpdate(lTransactionEinvoiceQuery, lQueryParams);
 				if (lResult == 0) {
 					throw new SystemException("Unable to insert Transaction E-invoice details : " + pContractNumber);
@@ -2763,5 +2810,35 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	/**
 	* GEMPRODSUP-16353-Revenue Policy (Pending Chages) Admin - Start
 	*/
+		
+		//start changes GEMMISC-2905
+		public void updateTransactionEinvoiceAdditionalDetails(final String lContractNumber, final String pKey, final String pValue)
+				throws SystemException {
+			try {
+				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				String lQuery = QueryHelper.getQueryByName("select_einvoice_additional_details_by_contract_no");
+				List<String> lQueryParam = new ArrayList<>();
+				lQueryParam.add(lContractNumber);
+				List<HashMap<String, Object>> iDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+				
+				
+				JSONObject lEinvoiceAdditionalDetails = iDataList.get(0).get("ADDITIONAL_DETAILS") != null
+						? new JSONObject(iDataList.get(0).get("ADDITIONAL_DETAILS").toString())
+						: new JSONObject();
+				lEinvoiceAdditionalDetails.put(pKey, pValue);
+				String lUpdateQueryForAdditionalDetails = QueryHelper.getQueryByName("update_einvoice_additional_details");
+				List<String> lQueryParams = new ArrayList<>();
+				lQueryParams.add(lEinvoiceAdditionalDetails.toString());
+				lQueryParams.add(lContractNumber);
+				int lRowUpdated = lmDataAccessObject.executeUpdate(lUpdateQueryForAdditionalDetails, lQueryParams);
+				if (lRowUpdated == 0) {
+					throw new SystemException("Unable to update transaction einvoice additional details : " + lContractNumber);
+				}
+			} catch (Exception e) {
+				LOGGER.fatal("Exception in updateTransactionEinvoiceAdditionalDetails : ", e);
+				throw new SystemException("Unable to update transaction einvoice additional details", e);
+			}
+		}
+		//end changes GEMMISC-2905
 		
 }

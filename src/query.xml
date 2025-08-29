@@ -1124,11 +1124,13 @@
 		]]>
 	</query>
 	<!-- START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
+	<!-- 2905 -->
 	<query name="insert_einvoice_new">
 	<![CDATA[
-			INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CHALLAN_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`BUYER_DETAILS`,`TRANSACTION_DETAILS`,`EINVOICE_REQUEST_DATA`,`EINVOICE_RESPONSE_DATA`,`ACK_NO`,`ACK_DATE`,`IRN_NO`,`EINVOICE_STATUS`,`STATUS`,`SIGNED_QR_CODE`,`Financial_Year`,`INVOICE_NUMBER`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+			INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CHALLAN_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`BUYER_DETAILS`,`TRANSACTION_DETAILS`,`EINVOICE_REQUEST_DATA`,`EINVOICE_RESPONSE_DATA`,`ACK_NO`,`ACK_DATE`,`IRN_NO`,`EINVOICE_STATUS`,`STATUS`,`SIGNED_QR_CODE`,`Financial_Year`,`INVOICE_NUMBER`,`additional_details`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 		]]>
 	</query>
+	<!-- 2905 -->
 	<query name="select_einvoice_transaction_details">
 	<![CDATA[
 		SELECT CONTRACT_NUMBER, TRANSACTION_DETAILS, INVOICE_NUMBER FROM transaction_einvoice WHERE CONTRACT_NUMBER = ?;
@@ -1139,11 +1141,15 @@
 			update `order` set additional_details = ? where contract_number = ?
 		]]>
 	</query>
+	
+	<!-- start changes for GEMMISC-3828-->
 	<query name="select_contract_number_amc_einvoice_generated">
 	<![CDATA[
-		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ?;
+		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ? and b.buying_mode != "RC";
 	]]>
 	</query>
+	<!-- end changes for GEMMISC-3828-->
+	
 	<query name="select_contract_number_transaction_einvoice_generated">
 	<![CDATA[
 		SELECT a.contract_number FROM transaction_einvoice a INNER JOIN `order` b ON b.contract_number = a.CONTRACT_NUMBER WHERE b.pan_number = ? AND a.Financial_Year = ? AND a.contract_number = ?;
@@ -1214,6 +1220,45 @@
 	</query>
 	
 	<!-- End changes for GEMFMT-2861-->
+	
+	<!-- Start changes for GEMMISC-2905-->
+	<query name="select_einvoice_cumulative_tds">
+	<![CDATA[
+		SELECT sum(JSON_EXTRACT(ADDITIONAL_DETAILS,'$.tc_accumulation')) as accumulatedTcAmount FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=False ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
+	]]>
+	</query>
+	
+	<query name="select_einvoice_cumulative_tds_contracts">
+	<![CDATA[
+		SELECT CONTRACT_NUMBER FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=False ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
+	]]>
+	</query>
+	
+	<query name="select_cumulativetds">
+	<![CDATA[
+		SELECT sum(JSON_EXTRACT(TRANSACTION_DETAILS,'$.TDS_AMOUNT')) as accumulatedTdsAmount FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=False ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
+	]]>
+	</query>
+	
+	<query name="update_einvoice_additional_details">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET `ADDITIONAL_DETAILS` = ? WHERE `CONTRACT_NUMBER` = ?
+	]]>
+	</query>
+	
+	<query name="select_einvoice_additional_details_by_contract_no">
+	<![CDATA[
+		select ADDITIONAL_DETAILS from `transaction_einvoice` where `CONTRACT_NUMBER` = ?
+	]]>
+	</query>
+	
+	<query name="select_countthreshold">
+	<![CDATA[
+		SELECT count(*) as count FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=true ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
+	]]>
+	</query>
+	
+	<!-- End changes for GEMMISC-2905-->
 	
 	
 </queries>

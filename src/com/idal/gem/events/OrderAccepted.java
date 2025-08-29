@@ -124,7 +124,10 @@ public class OrderAccepted implements IWorkflowEvent {
 					&& !lOrder.getAmendment().getAmendment_type().equalsIgnoreCase(WorkflowConstants.AMENDMENT_TYPE_DELIVERY_DATE_EXTENSION)
 					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y") && !isSellerPaidAmc ) ||(  lSeller.getIsCpse().equalsIgnoreCase("1")  && lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1") && !isSellerPaidAmc )) {
 				//end GEMFMT-2838
-			SellerAmcLedgerMaster lSellerAmcLedgerMaster = new SellerAmcLedgerMaster();
+				
+				//start changes for GEMMISC-3828
+				if(!lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
+			    SellerAmcLedgerMaster lSellerAmcLedgerMaster = new SellerAmcLedgerMaster();
 				lSellerAmcLedgerMaster.setOrgId(lOrder.getSeller().getOrganizationId());
 				lSellerAmcLedgerMaster.setPanNumber(lOrder.getSeller().getPanNumber());
 				lSellerAmcLedgerMaster.setContractNumber(lOrder.getContract().getNumber());
@@ -265,6 +268,13 @@ public class OrderAccepted implements IWorkflowEvent {
 				}
 			}
 			// Buyer Rating end
+			}
+			
+			else {
+				logger.debug("Buying mode is RC");
+			}
+			
+			//end GEMFMT-2838
 		} catch (Exception e) {
 			logger.fatal("Exception in orderAccepted : ", e);
 			throw new SystemException("301", e);
