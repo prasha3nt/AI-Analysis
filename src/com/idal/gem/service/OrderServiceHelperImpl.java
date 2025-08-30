@@ -2031,32 +2031,32 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				IUtlityWS iUtlityWS = new UtilityWsImpl();		
 				
 				//GEMPRODSUP-16978 STart
-//				if(!(lBackendDataResult != null && !lBackendDataResult.isEmpty())) {
-//					//GEMPRODSUP-38667-Finance-issue start.
-//					synchronized (this) {
-//						Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
-//								responseCode, responseMessage);
-//						if (null != responseMap) {
-//							responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
-//									? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
-//									: responseJson;
-//						}
-//					}
-//					LoggerUtility.printDebugLog(LOGGER, "Entering in MH Response Because no backend invoice is there ");
-//					//GEMPRODSUP-38667-Finance-issue end.
-//				}
+				if(!(lBackendDataResult != null && !lBackendDataResult.isEmpty())) {
+					//GEMPRODSUP-38667-Finance-issue start.
+					synchronized (this) {
+						Map<String, Object> responseMap = iUtlityWS.retrieveClientResponse(lMhInvoiceObject,
+								responseCode, responseMessage);
+						if (null != responseMap) {
+							responseJson = responseMap.containsKey(WorkflowConstants.RESPONSE)
+									? (JSONObject) responseMap.get(WorkflowConstants.RESPONSE)
+									: responseJson;
+						}
+					}
+					LoggerUtility.printDebugLog(LOGGER, "Entering in MH Response Because no backend invoice is there ");
+					//GEMPRODSUP-38667-Finance-issue end.
+				}
 				//GEMPRODSUP-16978 End
 				
 				
-				try {
-					File f = new File("C:\\Users\\2605988\\git\\gem-fulfillment-api\\file.json");
-					if (f.exists()) {
-						InputStream is = new FileInputStream("C:\\Users\\2605988\\git\\gem-fulfillment-api\\file.json");
-						String jsonTxt = IOUtils.toString(is, "UTF-8");
-						responseJson = new JSONObject(jsonTxt);
-					}
-				} catch (Exception e) {
-				}
+//				try {
+//					File f = new File("C:\\Users\\2605988\\git\\gem-fulfillment-api\\file.json");
+//					if (f.exists()) {
+//						InputStream is = new FileInputStream("C:\\Users\\2605988\\git\\gem-fulfillment-api\\file.json");
+//						String jsonTxt = IOUtils.toString(is, "UTF-8");
+//						responseJson = new JSONObject(jsonTxt);
+//					}
+//				} catch (Exception e) {
+//				}
 				 
 				
  
@@ -2812,7 +2812,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	*/
 		
 		//start changes GEMMISC-2905
-		public void updateTransactionEinvoiceAdditionalDetails(final String lContractNumber, final String pKey, final String pValue)
+		public void updateTransactionEinvoiceAdditionalDetails(final String lContractNumber, final String pKey, final boolean pValue)
 				throws SystemException {
 			try {
 				LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();

@@ -574,7 +574,7 @@ public class RevenueServiceImpl implements IRevenueService {
 			final SellerTdsDetails lSellerTdsDetails = this.isTdsLimitReached(pOrgId, pFinancialYear, lmDataAccessObject,
 					pPanNumber);
 			SellerTdsDetails lTdsDetails = null;
-			if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached()) {
+			//if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached()) {
 				//start changes for GEMMISC-2905
 				
 //				BigDecimal lAccumulatedAmount = this.getAccumulatedAmount(lmDataAccessObject, pPanNumber,
@@ -586,9 +586,9 @@ public class RevenueServiceImpl implements IRevenueService {
 				
 				
 				lAccumulatedAmount = lAccumulatedAmount.add(pBaseAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-				if (lSellerTdsDetails.getId() == null) {
-					lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lAccumulatedAmount)
-							.isThresholdTransaction("1");
+//				if (lSellerTdsDetails.getId() == null) {
+//					lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lAccumulatedAmount)
+//							.isThresholdTransaction("1");
 					if (lAccumulatedAmount.compareTo(lTdsThresholdLimit) == 0
 							|| lAccumulatedAmount.compareTo(lTdsThresholdLimit) > 0) {
 						lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
@@ -613,45 +613,45 @@ public class RevenueServiceImpl implements IRevenueService {
 					else {
 						lSellerTdsLedgerMasterBuilder.isTdsApplicable("0").tdsAmount(lZeroDecimal);
 					}
-				} else {
-					BigDecimal lCurrentAccumulationAmount = lSellerTdsDetails.getCurrentAccumulatedTransactionCharge().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					final BigDecimal lLastAccumulationAmount = lSellerTdsDetails.getLastAccumulatedTransactionCharge()
-							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-					lCurrentAccumulationAmount = lCurrentAccumulationAmount.add(pBaseAmount).setScale(2,
-							BigDecimal.ROUND_HALF_EVEN);
-					if (lCurrentAccumulationAmount.compareTo(lLastAccumulationAmount) == 0
-							|| lCurrentAccumulationAmount.compareTo(lLastAccumulationAmount) > 0) {
-						lSellerTdsDetails.setCurrentAccumulatedTransactionCharge(lCurrentAccumulationAmount);
-						if (lCurrentAccumulationAmount.compareTo(lTdsThresholdLimit) == 0
-								|| lCurrentAccumulationAmount.compareTo(lTdsThresholdLimit) > 0) {
-							lSellerTdsDetails.setLastAccumulatedTransactionCharge(lCurrentAccumulationAmount);
-							lSellerTdsDetails.setIsThresholdPassed("1");
-							lSellerTdsLedgerMasterBuilder.tdsAmount(lCurrentAccumulationAmount.subtract(lLastAccumulationAmount)
-									.multiply(lTdsPercentage)).isTdsApplicable("1");
-						} else {
-							lSellerTdsLedgerMasterBuilder.tdsAmount(lZeroDecimal).isTdsApplicable("0");
-						}
-
-						lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lCurrentAccumulationAmount).isThresholdTransaction("1");
-						
-						if (pPerformInsertion) {
-							this.updateCurrentAndLastAccumulatedAmount(pPanNumber, pFinancialYear, lSellerTdsDetails,
-									lmDataAccessObject);
-						}
-
-					} else {
-						lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
-								.accumulatedTransactionCharge(pBaseAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN))
-								.tdsAmount(pBaseAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN))
-								.isThresholdTransaction("0");
-					}
-				}
-			} else {
-				lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
-						.accumulatedTransactionCharge(pBaseAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN))
-						.tdsAmount(pBaseAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN))
-						.isThresholdTransaction("0");
-			}
+//				} else {
+//					BigDecimal lCurrentAccumulationAmount = lSellerTdsDetails.getCurrentAccumulatedTransactionCharge().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+//					final BigDecimal lLastAccumulationAmount = lSellerTdsDetails.getLastAccumulatedTransactionCharge()
+//							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+//					lCurrentAccumulationAmount = lCurrentAccumulationAmount.add(pBaseAmount).setScale(2,
+//							BigDecimal.ROUND_HALF_EVEN);
+//					if (lCurrentAccumulationAmount.compareTo(lLastAccumulationAmount) == 0
+//							|| lCurrentAccumulationAmount.compareTo(lLastAccumulationAmount) > 0) {
+//						lSellerTdsDetails.setCurrentAccumulatedTransactionCharge(lCurrentAccumulationAmount);
+//						if (lCurrentAccumulationAmount.compareTo(lTdsThresholdLimit) == 0
+//								|| lCurrentAccumulationAmount.compareTo(lTdsThresholdLimit) > 0) {
+//							lSellerTdsDetails.setLastAccumulatedTransactionCharge(lCurrentAccumulationAmount);
+//							lSellerTdsDetails.setIsThresholdPassed("1");
+//							lSellerTdsLedgerMasterBuilder.tdsAmount(lCurrentAccumulationAmount.subtract(lLastAccumulationAmount)
+//									.multiply(lTdsPercentage)).isTdsApplicable("1");
+//						} else {
+//							lSellerTdsLedgerMasterBuilder.tdsAmount(lZeroDecimal).isTdsApplicable("0");
+//						}
+//
+//						lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lCurrentAccumulationAmount).isThresholdTransaction("1");
+//						
+//						if (pPerformInsertion) {
+//							this.updateCurrentAndLastAccumulatedAmount(pPanNumber, pFinancialYear, lSellerTdsDetails,
+//									lmDataAccessObject);
+//						}
+//
+//					} else {
+//						lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
+//								.accumulatedTransactionCharge(pBaseAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN))
+//								.tdsAmount(pBaseAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN))
+//								.isThresholdTransaction("0");
+//					}
+//				}
+//			} else {
+//				lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
+//						.accumulatedTransactionCharge(pBaseAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN))
+//						.tdsAmount(pBaseAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN))
+//						.isThresholdTransaction("0");
+//			}
 
 			if (pPerformInsertion) {
 				lSellerTdsLedgerMasterBuilder.paymentId(pPaymentId);
@@ -1264,7 +1264,7 @@ public class RevenueServiceImpl implements IRevenueService {
 				LOGGER.debug("list for updateTDSAccumulatedContracts  :: nDataList :: " + nDataList);
 				for (int i = 0; i < nDataList.size(); i++) {
 					ohmpl.updateTransactionEinvoiceAdditionalDetails(nDataList.get(i).get("CONTRACT_NUMBER").toString(),
-							"is_tds_considered", "true");
+							"is_tds_considered", true);
 				}
 			}
 		}
