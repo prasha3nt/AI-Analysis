@@ -1151,6 +1151,7 @@ public class OrderServiceImpl implements IOrderService {
 			lAmendedOrder = this.getOrder(pOrder.getAmendment().getAmended_purchase_number());
 		}
 		
+		
 		//start changes for GEMMISC-3828
 		if(pOrder.getBuying_mode().equalsIgnoreCase("RC")) {
 			if (pOrder.getTotal().getValue().compareTo(lTcLimitForFy) > 0) {
@@ -1158,10 +1159,10 @@ public class OrderServiceImpl implements IOrderService {
 				pOrder.setIsTcOrAmcPaymentRequired("Y");
 			}
 		}
-		//end changes for GEMMISC-3828
 				
-		if ((pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) || (!pOrder.getTendertype().isEmpty() && pOrder.getTendertype().equalsIgnoreCase("Single"))) {
-				//start changes GEMFMT-2838
+		else if ((pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) || (!pOrder.getTendertype().isEmpty() && pOrder.getTendertype().equalsIgnoreCase("Single"))) {
+			//end changes for GEMMISC-3828	
+			//start changes GEMFMT-2838
 				BigDecimal lTotalInCurrentFy = new BigDecimal(lIRevenueService.getOrderTotalForCurrentFinancialYear(pSellerPanNumber, lFinancialYear)).add(pOrder.getTotal().getValue());
 				if((!isSellerPaidAmc) && (lTotalInCurrentFy.compareTo(lAmcLimit) > -1))
 				{
