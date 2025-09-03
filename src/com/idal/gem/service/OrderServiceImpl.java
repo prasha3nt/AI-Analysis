@@ -2048,6 +2048,11 @@ public class OrderServiceImpl implements IOrderService {
 						lOrder.setIs_bidEpbg_issuer_Detail_filled(
 								lResultSet.getString("is_bidEpbg_issuer_Detail_filled"));
 					}
+					
+					//end Sahay changes GEMMISC-868
+					if(StringUtils.isNotBlank(lResultSet.getString("tender_type"))) {
+						lOrder.setTendertype(lResultSet.getString("tender_type"));	
+					}
 					String lAmendmentPurchaseNumber = lResultSet.getString("amended_purchase_number");
 					lOrder.setAmendment(new Amendment());
 					lOrder.getAmendment().setAmended_purchase_number(lAmendmentPurchaseNumber);
@@ -3318,7 +3323,7 @@ public class OrderServiceImpl implements IOrderService {
 						lOrder.setPayment_authority_details(
 								new JsonParser().parse(lResultSet.getString("payment_authority_details")));
 					}
-					//end Sahay changes GEMMISC-868
+				
 					
 					Seller lSeller = new Seller();
 					lSeller.setArx_seller_id(lResultSet.getString("arx_seller_id"));
