@@ -775,9 +775,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				rollBackOrders(pSelectQueryParam, true,pFinancialYear);
 				StringBuilder lCPSESelectOrderQuery = new StringBuilder();
 			LoggerUtility.printDebugLog(LOGGER, "Entering in cpse rollback CPSE function :: %s", pSelectQueryParam, pIsContractNumberIncluded,pFinancialYear,LcontractNum);
-			    lCPSESelectOrderQuery.append(
-			    "SELECT O.contract_number FROM `order` O JOIN buyer B ON O.contract_number = B.contract_number JOIN seller S ON O.contract_number =S.contract_number  and B.contract_number= S.contract_number  WHERE JSON_EXTRACT(O.tender_details, '$.tender_type') = 'Single' or (B.is_cpse = 1 AND S.is_cpse = 1) and  O.wfStatus in ('WaitingForSellerPayment','WaitingForEpbgConfirmation') and O.pan_number = ? and O.is_slab_wise_tc_applicable = 'Y'");
-
+			lCPSESelectOrderQuery.append("SELECT O.contract_number  FROM `order` O JOIN buyer B ON O.contract_number = B.contract_number JOIN seller S ON O.contract_number =S.contract_number  AND B.contract_number= S.contract_number  WHERE (O.tender_details LIKE '%\"tender_type\":\"Single\"%' OR (B.is_cpse = 1 AND S.is_cpse = 1)) AND  O.wfStatus IN ('WaitingForSellerPayment', 'WaitingForEpbgConfirmation') AND O.pan_number  = ?  AND O.is_slab_wise_tc_applicable = 'Y'");
 			    
 			    if (pIsContractNumberIncluded) {
 			   lCPSESelectOrderQuery.append(" and O.contract_number != ?");
