@@ -2103,6 +2103,9 @@ public class OrderServiceImpl implements IOrderService {
 						lOrder.setIs_bidEpbg_issuer_Detail_filled(
 								lResultSet.getString("is_bidEpbg_issuer_Detail_filled"));
 					}
+					if(StringUtils.isNotBlank(lResultSet.getString("tender_type"))) {
+						lOrder.setTendertype(lResultSet.getString("tender_type"));	
+					}
 					String lAmendmentPurchaseNumber = lResultSet.getString("amended_purchase_number");
 					lOrder.setAmendment(new Amendment());
 					lOrder.getAmendment().setAmended_purchase_number(lAmendmentPurchaseNumber);
