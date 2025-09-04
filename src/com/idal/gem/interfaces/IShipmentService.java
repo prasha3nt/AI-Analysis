@@ -85,12 +85,14 @@ public interface IShipmentService {
 
 	public Response getPVCDocument(String pShipmentItemId);
 	
+	//excessSettlement
 	public Response getExcessDocument(String pShipmentItemId);
 	
 	public Response getEpfoDocument(String pShipmentItemId);
 
 	public JSONObject checkShahayOrderInvoiceStatus(String pContractNumber) throws JSONException;
 	
+	//excessSettlement
 	//GEMFMT-2836
 	public JSONObject isMaxExcessSettlementReached(String pInputJson) throws JSONException, SystemException;
 	

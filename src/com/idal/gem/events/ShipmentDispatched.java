@@ -508,6 +508,13 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					+ ConfigReader.getProperty("FMT_SELLER_SUPPORTING_DOC_URL")
 					+ lShipment.getEncryptedShipmentNumber();
 			lJsonInvoice.put("seller_supporting_doc_url", lSellerSupportingDocPath);
+			
+			//excessSettlement
+			String lExcessDocPath = ConfigReader.getProperty("FulfilmentBaseURL")
+					+ ConfigReader.getProperty("EXCESS_SETTLEMENT_DOC_URL")
+					+ lShipment.getEncryptedShipmentNumber();
+			lJsonInvoice.put("excess_doc_path", lExcessDocPath);
+			
 			lJsonInvoice.put("invoice_type", lShipment.getInvoice_type());
 			lJsonInvoice.put("service_code", lShipment.getServiceCode());
 			lJsonInvoice.put("billing_start_date", StringUtils.getDateAsString(lShipment.getBillingStartDate()));
@@ -629,6 +636,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lJsonTotalBaseCost.put("currency", lShipmentItem.getTotalBaseCost().getCurrency());
 				lJsonItem.put("total_base_cost", lJsonTotalBaseCost);
 
+				//excessSettlement
 				//GEMFMT-2836 STARTS
 				
 				JSONObject lJsonExcessSettlement = new JSONObject();
@@ -643,7 +651,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				{
 					lJsonExcessSettlement.put("remarks", lShipmentItem.getExcessRemarks());
 				}
-				
+/*				
 				if(null!=lShipmentItem.getExcessDocPath())
 				{
 					IShipmentService lIShipmentService = new ShipmentServiceImpl();
@@ -664,7 +672,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					
 					lJsonExcessSettlement.put("excess_doc_path", lExcessDocPath);
 				}
-				
+*/				
 				if(null!=lShipmentItem.getExcessSettlement())
 				{
 					lJsonExcessSettlement.put("is_excess_settlement_applicable", true);
@@ -677,7 +685,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lJsonItem.put("excess_settlement", lJsonExcessSettlement);
 				
 				//GEMFMT-2836 ENDS
-				
+				//excessSettlement
 				
 				//GEMMISC-3719 STARTS
 				

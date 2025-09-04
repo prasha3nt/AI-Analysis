@@ -726,20 +726,22 @@ public class ShipmentService {
 		}
 	}
 	
+	//excessSettlement
 	@GET
 	@Produces({ "application/pdf" })
-	@Path("sellerExcessDocument/{shipmentitemnumber}")
-	public Response getExcessDocument(@PathParam("shipmentitemnumber") String shipmentItemNumber) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getExcessDocument : %s", shipmentItemNumber);
+	@Path("sellerExcessDocument/{shipmentnumber}")
+	public Response getExcessDocument(@PathParam("shipmentnumber") String shipmentNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getExcessDocument : %s", shipmentNumber);
 		try {
 			IShipmentService lShipmentService = new ShipmentServiceImpl();
-			return lShipmentService.getExcessDocument(shipmentItemNumber);
+			return lShipmentService.getExcessDocument(shipmentNumber);
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getExcessDocument : ", e);
 			ResponseBuilder lResponse = Response.serverError();
 			return lResponse.build();
 		}
 	}
+	//excessSettlement
 	
 	@GET
 	@Produces({ "application/pdf" })
@@ -768,7 +770,7 @@ public class ShipmentService {
 
 	}
 	
-	
+	//excessSettlement
 	//GEMFMT-2836 STARTS
 	@POST
 	@Path("/isMaxExcessSettlementReached")
@@ -800,6 +802,7 @@ public class ShipmentService {
 	
 	
 	//GEMFMT-2836 ENDS
+	//excessSettlement
 
 	//GEMFMT-2148
 	@POST

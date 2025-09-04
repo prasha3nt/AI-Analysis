@@ -129,6 +129,9 @@ public class Shipment extends WFEntity {
 	private Boolean displaySDAC;
 	private String editInvoice;
 	
+	//excessSettlement
+	private String excessDocPath;
+	
 	public Date getVerification_date() {
 		return verification_date;
 	}
@@ -831,6 +834,15 @@ public class Shipment extends WFEntity {
 	public void setEditInvoice(String editInvoice) {
 		this.editInvoice = editInvoice;
 	}
+	//excessSettlement
+	public void setExcessDocPath(String excessDocPath) {
+		this.excessDocPath = excessDocPath;
+	}
+	
+	public String getExcessDocPath() {
+		return excessDocPath;
+	}
+	//excessSettlement
 	
 	@Override
 	public String toString() {
@@ -871,6 +883,6 @@ public class Shipment extends WFEntity {
 				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
 				+ eInvoiceData + ", rejectedReason=" + rejectedReason + ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" 
 				+ indiaPostBookingDetails + ", serviceDeductionDocUrl=" + serviceDeductionDocUrl + ", SDACUrl=" + SDACUrl 
-				+ ", displaySDAC=" + displaySDAC +", claimRefNo=" + claimRefNo +"]";
+				+ ", displaySDAC=" + displaySDAC +", claimRefNo=" + claimRefNo + ", excessDocPath="+ excessDocPath +"]";
 	}
 }

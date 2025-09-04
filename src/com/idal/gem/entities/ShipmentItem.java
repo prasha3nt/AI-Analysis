@@ -76,9 +76,11 @@ public class ShipmentItem extends Entity {
 	private String additionalDetails;
 	private List<Specification> serviceAddOn = new ArrayList<Specification>();
 	private Amount totalBaseCost;
+	//excessSettlement
 	private Amount excessSettlement;
 	private String excessRemarks;
 	private String excessDocPath;
+	//excessSettlement
 	private String epfoDocPath;
 	private String trnn;
 	private Amount cracDeduction;
@@ -92,7 +94,7 @@ public class ShipmentItem extends Entity {
 	private Specification invoicingQuantityParams;
 	private String shipmentItemId;
 	private JsonElement addonPrice;
-	
+	//excessSettlement
 	private JsonElement excessSettlementDetails;
 	private Amount maxTotalBaseCost;
 	private String maxAddonPrice;
@@ -496,7 +498,7 @@ public class ShipmentItem extends Entity {
 	public void setTotalBaseCost(Amount totalBaseCost) {
 		this.totalBaseCost = totalBaseCost;
 	}
-
+	//excessSettlement
 	public void setExcessSettlement(Amount excessSettlement) {
 		this.excessSettlement = excessSettlement;
 	}
@@ -520,7 +522,7 @@ public class ShipmentItem extends Entity {
 	public String getExcessDocPath() {
 		return excessDocPath;
 	}
-	
+	//excessSettlement
 	public void setEpfoDocPath(String epfoDocPath) {
 		this.epfoDocPath = epfoDocPath;
 	}
@@ -625,7 +627,8 @@ public class ShipmentItem extends Entity {
 	public void setAddonPrice(JsonElement addonPrice) {
 		this.addonPrice = addonPrice;
 	}
-
+	
+	//excessSettlement
 	public JsonElement getExcessSettlementDetails() {
 		return excessSettlementDetails;
 	}
@@ -633,6 +636,7 @@ public class ShipmentItem extends Entity {
 	public void setExcessSettlementDetails(JsonElement excessSettlementDetails) {
 		this.excessSettlementDetails = excessSettlementDetails;
 	}
+	//excessSettlement
 	public Amount getMaxTotalBaseCost() {
 		return maxTotalBaseCost;
 	}

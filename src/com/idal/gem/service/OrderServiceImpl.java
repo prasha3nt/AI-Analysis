@@ -997,6 +997,7 @@ public class OrderServiceImpl implements IOrderService {
 					if (itemInput.getAddonPrice() != null)
 						lAdditionalDetailsJson.put("addon_price", new JSONObject(itemInput.getAddonPrice().toString()));
 					
+					//excessSettlement
 					// GEMFMT-2836 Excess Settlement STARTS
 					 
 					if (itemInput.getExcessSettlementDetails() != null) {  
@@ -1011,6 +1012,7 @@ public class OrderServiceImpl implements IOrderService {
 					}
 									
 					// GEMFMT-2836 Excess Settlement Ends
+					//excessSettlement
 					
 					//GEMMISC-3719 STARTS
 					lAdditionalDetailsJson.put("pf_compliance_enabled", itemInput.getPfComplianceEnabled());
@@ -3024,12 +3026,14 @@ public class OrderServiceImpl implements IOrderService {
 							lShipmentItem.setAddonPrice(
 									new JsonParser().parse(additionalDetails.optString("addon_price", "")));
 						
+						//excessSettlement
 						//GEMFMT-2836 Excess Settlement starts
 						if (additionalDetails.has("excess_settlement_details")) {
 							lShipmentItem.setExcessSettlementDetails(
 									new JsonParser().parse(additionalDetails.optString("excess_settlement_details", "")));
 						}
 						//GEMFMT-2836 Excess Settlement ends
+						//excessSettlement
 						
 						//GEMMISC-3719 STARTS
 						if (additionalDetails.has("pf_compliance_enabled")) {

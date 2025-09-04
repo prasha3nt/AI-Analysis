@@ -115,6 +115,7 @@ public class OrderItem extends Entity {
 	private BigDecimal totalBaseCost;
 	@SerializedName("addon_price")
 	private JsonElement addonPrice;
+	//excessSettlement
 	@SerializedName("excess_settlement_details")
 	private JsonElement excessSettlementDetails;
 	private Amount totalBaseCostMax;
@@ -726,7 +727,7 @@ public class OrderItem extends Entity {
 	public void setAddonPrice(JsonElement addonPrice) {
 		this.addonPrice = addonPrice;
 	}
-	
+	//excessSettlement
 	public JsonElement getExcessSettlementDetails() {
 		return excessSettlementDetails;
 	}
