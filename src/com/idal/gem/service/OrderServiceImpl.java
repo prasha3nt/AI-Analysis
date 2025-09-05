@@ -2714,6 +2714,21 @@ public class OrderServiceImpl implements IOrderService {
 					lShipment.setVendorGstinStatus(lResultSet.getString("vendor_gstin_status"));
 					lShipment.setEncryptedShipmentNumber(EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(
 							lResultSet.getString("shipment_number"), ConfigReader.getProperty("FMT_SECRET_KEY"))));
+					
+					String checkIfServices = lResultSet.getString("orderOfferingType");
+					if(checkIfServices.contains("services"))
+					{
+						String sellerTaxInvoiceUrl = ConfigReader.getProperty("FulfilmentBaseURL")
+								+ ConfigReader.getProperty("FMT_SELLER_TAX_INVOICE_URL")
+								+ EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(lResultSet.getString("shipment_number"), ConfigReader.getProperty("FMT_SECRET_KEY")));
+						lShipment.setSellerTaxInvoiceUrl(sellerTaxInvoiceUrl);
+						
+						String lSellerSupportingDocPath = ConfigReader.getProperty("FulfilmentBaseURL")
+								+ ConfigReader.getProperty("FMT_SELLER_SUPPORTING_DOC_URL")
+								+ EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(lResultSet.getString("shipment_number"), ConfigReader.getProperty("FMT_SECRET_KEY")));
+						lShipment.setSellerSupportingDocPath(lSellerSupportingDocPath);
+					}
+					
 					lShipment.setTypeOfTransport(lResultSet.getString("typeOfTransport"));
 					lShipment.setTypeOfPackages(lResultSet.getString("typeOfPackages"));
 					lShipment.setNumberOfPackages(lResultSet.getString("numberOfPackages"));
