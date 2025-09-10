@@ -125,8 +125,18 @@ public class Order extends WFEntity {
 	private boolean isEinvoiceGenerated = false;
 	private String ContractCreatedForAmcEinvoice;
 	private boolean isTransactionChargesPaid = false;
-	
-	// start changes GeMPRODSUP-831 GST capture
+	private String tendertype = "N";
+ 	
+
+	public String getTendertype() {
+		return tendertype;
+	}
+
+	public void setTendertype(String tendertype) {
+		this.tendertype = tendertype;
+	}
+
+			// start changes GeMPRODSUP-831 GST capture
 			private String isGSTAMTEntered = "False";
 
 			public String isGSTAMTEntered() {
