@@ -188,6 +188,9 @@ public class OrderAccepted implements IWorkflowEvent {
 					throw new SystemException("1222", ex);
 				}
 			}
+				else {
+					logger.debug("Buying mode is RC");
+				}
 			
 			// AMC check end
 

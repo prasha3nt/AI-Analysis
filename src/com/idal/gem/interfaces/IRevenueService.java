@@ -49,12 +49,13 @@ public interface IRevenueService {
 
 	public void sendAmcAndTcNotificationToSeller(JSONObject pMailDetailJson, String pPaymentStatus, String pFinancialYear);
 
-	public SellerTdsLedgerMaster sellerTdsLedgerMaster(String pOrgId, String pReferenceNumber, BigDecimal pBaseAmount,
-			String pPanNumber, boolean pPerformInsertion, String pPaymentId, String pFinancialYear, boolean pIsEpbgTransaction) throws SystemException, JSONException;
-
+	public SellerTdsLedgerMaster sellerTdsLedgerMaster(String pOrgId, String pReferenceNumber, BigDecimal pBaseAmount,String pPanNumber, boolean pPerformInsertion, String pPaymentId, String pFinancialYear, boolean pIsEpbgTransaction) throws SystemException, JSONException;
+	// changes for GEMMISC-2905 //String pPanNumber, boolean pPerformInsertion, String pPaymentId, String pFinancialYear, boolean pIsEpbgTransaction) throws SystemException, JSONException;
+	//public SellerTdsLedgerMaster sellerTdsLedgerMaster(String pPanNumber, boolean pPerformInsertion, String pPaymentId, String pFinancialYear, boolean pIsEpbgTransaction) throws SystemException, JSONException;
+	
 	public boolean sellerTdsTransactionStatusHandler(String pOrgId, String pReferenceNumber, String pStatus,
 			String pPaymentId, String pPanNumber, String pFinancialYear) throws SystemException;
-
+	
 	public boolean isTdsUploadPending(String pOrganizationId) throws Exception;
 	
 	public Map<String, BigDecimal> cumulativeTransactionAndTdsCharges(String pPanNumber, String pFinancialYear)

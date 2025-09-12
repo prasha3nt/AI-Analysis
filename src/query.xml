@@ -1124,12 +1124,14 @@
 			SELECT a.contract_number,a.arx_seller_id, a.pan_number, a.createOn, a.acceptanceDate FROM `order` a WHERE NOT EXISTS (SELECT b.CONTRACT_NUMBER FROM transaction_einvoice b WHERE a.contract_number = b.CONTRACT_NUMBER) AND a.organization_id NOT IN (select distinct organization_id from `ot_challan_master`) and  wfStage IN ('OrderAccepted','OrderPlaced') and wfStatus IN ('WaitingForSellerPayment','WaitingForPaymentConfirmation') and (wfAction NOT IN ('paymentSuccessful', 'cancelOrder') OR wfAction IS NULL) and (createOn) >= '2023-08-02 00:00:00'  AND DATEDIFF(now(), a.createOn)
 		]]>
 	</query>
-	<!-- START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
+	<!-- 2905 -->
 	<query name="insert_einvoice_new">
 	<![CDATA[
-			INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CHALLAN_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`BUYER_DETAILS`,`TRANSACTION_DETAILS`,`EINVOICE_REQUEST_DATA`,`EINVOICE_RESPONSE_DATA`,`ACK_NO`,`ACK_DATE`,`IRN_NO`,`EINVOICE_STATUS`,`STATUS`,`SIGNED_QR_CODE`,`Financial_Year`,`INVOICE_NUMBER`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+			INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CHALLAN_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`BUYER_DETAILS`,`TRANSACTION_DETAILS`,`EINVOICE_REQUEST_DATA`,`EINVOICE_RESPONSE_DATA`,`ACK_NO`,`ACK_DATE`,`IRN_NO`,`EINVOICE_STATUS`,`STATUS`,`SIGNED_QR_CODE`,`Financial_Year`,`INVOICE_NUMBER`,`additional_details`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 		]]>
 	</query>
+	<!-- 2905 -->
+	
 	<query name="select_einvoice_transaction_details">
 	<![CDATA[
 		SELECT CONTRACT_NUMBER, TRANSACTION_DETAILS, INVOICE_NUMBER, PAYMENT_ID, SELLER_DETAILS, BUYER_DETAILS, TRANSACTION_DETAILS, EINVOICE_REQUEST_DATA, ADDITIONAL_DETAILS FROM transaction_einvoice WHERE CONTRACT_NUMBER = ?;
@@ -1366,6 +1368,8 @@
 	</query>
 	<!-- END changes for GEMMISC-3543 -->
 	
+
+	
 	<!-- Start changes for GEMMISC-2905-->
 	<query name="select_einvoice_cumulative_tds">
 	<![CDATA[
@@ -1381,10 +1385,29 @@
 	
 	<query name="select_cumulativetds">
 	<![CDATA[
-		SELECT sum(JSON_EXTRACT(TRANSACTION_DETAILS,'$.TDS_AMOUNT')) as accumulatedTdsAmount FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=False ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
+		SELECT sum(JSON_EXTRACT(TRANSACTION_DETAILS,'$.TDS_AMOUNT')) as accumulatedTdsAmount FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=True ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
+	]]>
+	</query>
+	
+	<query name="update_einvoice_additional_details">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET `ADDITIONAL_DETAILS` = ? WHERE `CONTRACT_NUMBER` = ?
+	]]>
+	</query>
+	
+	<query name="select_einvoice_additional_details_by_contract_no">
+	<![CDATA[
+		select ADDITIONAL_DETAILS from `transaction_einvoice` where `CONTRACT_NUMBER` = ?
+	]]>
+	</query>
+	
+	<query name="select_countthreshold">
+	<![CDATA[
+		SELECT count(*) as count FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=true ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
 	]]>
 	</query>
 	
 	<!-- End changes for GEMMISC-2905-->
+
 	
 </queries>
