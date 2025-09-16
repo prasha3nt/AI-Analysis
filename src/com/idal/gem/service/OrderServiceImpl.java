@@ -3356,7 +3356,7 @@ public class OrderServiceImpl implements IOrderService {
 						lOrder.setRemainingExpireDuration("-1");
 					} else {
 						if(null != lOrder.getCreateOn()) {
-							lOrder.setRemainingExpireDuration(this.getRemainingHoursByDate(lOrder.getCreateOn()));
+							lOrder.setRemainingExpireDuration(this.getRemainingHoursByDate(lOrder.getCreateOn(), lResultSet.getString("scope_of_work_document_for_lumpsum_amendment")));
 						}
 					}
 					lOrder.setIsSlabWiseTcApplicable(lResultSet.getString("is_slab_wise_tc_applicable"));
@@ -9774,7 +9774,8 @@ public class OrderServiceImpl implements IOrderService {
 		return String.valueOf(Integer.parseInt(lOrderExpirePeriod.split(" ")[0]) / 24);
 	}
 
-	private String getRemainingHoursByDate(Date pCreateOnDate) {
+	private String getRemainingHoursByDate(Date pCreateOnDate, String Lumpsum) {
+		String safeInput = (Lumpsum==null) ? "":Lumpsum;
 		String lRemainingHours = "-1";
 		Date lCurrentDate = new Date();
 		Date lFinalCancellationDate = DateUtility.addHoursToDate(pCreateOnDate,
@@ -9782,12 +9783,22 @@ public class OrderServiceImpl implements IOrderService {
 		long lDiff = lFinalCancellationDate.getTime() - lCurrentDate.getTime();
 		long lLeftHours = TimeUnit.HOURS.convert(lDiff, TimeUnit.MILLISECONDS);
 		if (lLeftHours > 0) {
-			if (lLeftHours == 1) {
-				lRemainingHours = "Order will be auto accepted by the system in " + lLeftHours + " hour";
-			} else {
-				lRemainingHours = "Order will be auto accepted by the system in " + lLeftHours + " hours";
+			if (safeInput.equalsIgnoreCase("false")) {
+				if (lLeftHours == 1) {
+					lRemainingHours = "Order will be auto accepted by the system in " + lLeftHours + " hour";
+				} else {
+					lRemainingHours = "Order will be auto accepted by the system in " + lLeftHours + " hours";
+				}
 			}
-		}
+			else {
+				if (lLeftHours == 1) {
+					lRemainingHours = "Order will be auto rejected by the system in " + lLeftHours + " hour";
+				} else {
+					lRemainingHours = "Order will be auto rejected by the system in " + lLeftHours + " hours";
+				}
+			}
+				
+			}
 		return lRemainingHours;
 	}
 
