@@ -32,6 +32,8 @@ import com.idal.gem.entities.SellerTdsDetails.SellerTdsDetailsBuilder;
 import com.idal.gem.entities.SellerTdsLedgerMaster;
 import com.idal.gem.entities.SellerTdsLedgerMaster.SellerTdsLedgerMasterBuilder;
 import com.idal.gem.exception.SystemException;
+import com.idal.gem.interfaces.IOrderService;
+import com.idal.gem.interfaces.IOrderServiceHelper;
 import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.tools.ConfigReader;
 import com.idal.gem.tools.LoggerUtility;
@@ -582,24 +584,111 @@ public class RevenueServiceImpl implements IRevenueService {
 				.isActive("1");
 
 		try {
+			IOrderService lOrderService = new OrderServiceImpl();
+			OrderServiceHelperImpl lOrderServiceHelperImpl = new OrderServiceHelperImpl();
+			Order lOrder = lOrderService.getOrder(pReferenceNumber);
+			final RevenueServiceImpl lRevenueServiceImpl = new RevenueServiceImpl();
+			Boolean isTDSThresholdreached = lRevenueServiceImpl.isTDSThresholdreached(lOrder.getPanNumber(), pFinancialYear);
+			JSONObject einvoiceAdditionalDetails = lOrderServiceHelperImpl.getEinvoiceAdditionalDetails(pReferenceNumber);
+			Boolean isTdsLimitReached = false;
+			if(einvoiceAdditionalDetails.has("is_tds_considered")) {
+				isTdsLimitReached = einvoiceAdditionalDetails.optBoolean("is_tds_considered", false);
+			}
+			
 			final SellerTdsDetails lSellerTdsDetails = this.isTdsLimitReached(pOrgId, pFinancialYear, lmDataAccessObject,
 					pPanNumber);
+			
 			SellerTdsDetails lTdsDetails = null;
-			//if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached()) {
-				//start changes for GEMMISC-2905
+			
+			//start changes for GEMMISC-2905
+			BigDecimal lAccumulatedTCAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+			JSONObject isTdsConsideredFalseEinvoiceAdditionalDetails = lOrderServiceHelperImpl.getEinvoiceAdditionalDetailsByPanNumber(lOrder.getPanNumber(), pFinancialYear);
+			Boolean isTdsConsideredTrueReached = lRevenueServiceImpl.isTDSThresholdreached(lOrder.getPanNumber(), pFinancialYear);
+			
+			if(isTdsConsideredFalseEinvoiceAdditionalDetails.has("is_tds_considered") && !isTdsConsideredTrueReached ) {
+				lAccumulatedTCAmount = new BigDecimal(isTdsConsideredFalseEinvoiceAdditionalDetails.optString("tc_accumulation", "0.00"));
+				if(!pPerformInsertion) {
+					lAccumulatedTCAmount = lAccumulatedTCAmount.add(pBaseAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+				} else {
+					lAccumulatedTCAmount = new BigDecimal(einvoiceAdditionalDetails.optString("tc_accumulation", "0.00"));
+				}
 				
-//				BigDecimal lAccumulatedAmount = this.getAccumulatedAmount(lmDataAccessObject, pPanNumber,
-//						pFinancialYear, WorkflowConstants.TDS_PAYMENT_STATUS_PENDING,
-//						WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS, "1");
+				lSellerTdsLedgerMasterBuilder.isThresholdTransaction("1")
+				.accumulatedTransactionCharge(lAccumulatedTCAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 				
-				BigDecimal lAccumulatedAmount = this.getTDSAccumulatedAmount(pPanNumber, pFinancialYear);
-				//end changes for GEMMISC-2905
+				if (lAccumulatedTCAmount.compareTo(lTdsThresholdLimit) == 0
+						|| lAccumulatedTCAmount.compareTo(lTdsThresholdLimit) > 0) {
+					
+					lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
+					.tdsAmount(lAccumulatedTCAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN));
+
+					lTdsDetails = SellerTdsDetails.builder().orgId(pOrgId).panNumber(pPanNumber)
+					.currentAccumulatedTransactionCharge(lAccumulatedTCAmount)
+					.lastAccumulatedTransactionCharge(lAccumulatedTCAmount).isThresholdPassed("1")
+					.isActive("1").tdsFinancialYear(pFinancialYear).build();
+					
+				}else {
+					lSellerTdsLedgerMasterBuilder.isTdsApplicable("0").tdsAmount(lZeroDecimal);
+				}
+			} else if (isTdsConsideredFalseEinvoiceAdditionalDetails.has("is_tds_considered") && isTdsConsideredTrueReached){
 				
+				if(!pPerformInsertion) {
+					lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
+					.accumulatedTransactionCharge(pBaseAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN))
+					.tdsAmount(pBaseAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN))
+					.isThresholdTransaction("0");
+				} else {
+					lAccumulatedTCAmount = new BigDecimal(einvoiceAdditionalDetails.optString("tc_accumulation", "0.00"));
+					Boolean isTDSApplicable = new Boolean (einvoiceAdditionalDetails.getBoolean("is_tds_considered")) ;
+					Boolean is_tds_threshold_passed = new Boolean (einvoiceAdditionalDetails.getBoolean("is_tds_threshold_passed")) ;
+					
+					lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lAccumulatedTCAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					
+					if(!isTDSApplicable) {
+						lSellerTdsLedgerMasterBuilder.isTdsApplicable("0").isThresholdTransaction("1").tdsAmount(lZeroDecimal);
+						
+					} else if(isTDSApplicable) {
+						lSellerTdsLedgerMasterBuilder.isTdsApplicable("1").isThresholdTransaction("0").tdsAmount(lZeroDecimal)
+													 .tdsAmount(lAccumulatedTCAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN));
+						if(is_tds_threshold_passed){
+							lSellerTdsLedgerMasterBuilder.isThresholdTransaction("1");
+							
+							lTdsDetails = SellerTdsDetails.builder().orgId(pOrgId).panNumber(pPanNumber)
+									.currentAccumulatedTransactionCharge(lAccumulatedTCAmount)
+									.lastAccumulatedTransactionCharge(lAccumulatedTCAmount).isThresholdPassed("1")
+									.isActive("1").tdsFinancialYear(pFinancialYear).build();
+							
+						}						
+					}					
+				}
 				
+				lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
+				.accumulatedTransactionCharge(pBaseAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN))
+				.tdsAmount(pBaseAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN))
+				.isThresholdTransaction("0");
+			} else 
+			
+			//END changes for GEMMISC-2905
+			
+			
+			if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached() && 
+					(einvoiceAdditionalDetails.has("is_tds_threshold_passed") || !isTdsConsideredTrueReached)) {
+				
+				BigDecimal lAccumulatedAmount = this.getAccumulatedAmount(lmDataAccessObject, pPanNumber,
+						pFinancialYear, WorkflowConstants.TDS_PAYMENT_STATUS_PENDING,
+						WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS, "1");
 				lAccumulatedAmount = lAccumulatedAmount.add(pBaseAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-//				if (lSellerTdsDetails.getId() == null) {
-//					lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lAccumulatedAmount)
-//							.isThresholdTransaction("1");
+				
+				if(pPerformInsertion) {
+					lAccumulatedAmount = new BigDecimal(einvoiceAdditionalDetails.optString("tc_accumulation", "0.00"));
+					
+				} 
+			
+				
+				
+				if (lSellerTdsDetails.getId() == null ) {
+					lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lAccumulatedAmount)
+							.isThresholdTransaction("1");
 					if (lAccumulatedAmount.compareTo(lTdsThresholdLimit) == 0
 							|| lAccumulatedAmount.compareTo(lTdsThresholdLimit) > 0) {
 						lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
@@ -609,60 +698,48 @@ public class RevenueServiceImpl implements IRevenueService {
 								.currentAccumulatedTransactionCharge(lAccumulatedAmount)
 								.lastAccumulatedTransactionCharge(lAccumulatedAmount).isThresholdPassed("1")
 								.isActive("1").tdsFinancialYear(pFinancialYear).build();
-					} 
-					
-					else if(this.isTDSThresholdreached(pPanNumber, pFinancialYear)){
-						
-						lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
-						.tdsAmount(pBaseAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN));
-
-				lTdsDetails = SellerTdsDetails.builder().orgId(pOrgId).panNumber(pPanNumber)
-						.currentAccumulatedTransactionCharge(pBaseAmount)
-						.lastAccumulatedTransactionCharge(pBaseAmount).isThresholdPassed("1")
-						.isActive("1").tdsFinancialYear(pFinancialYear).build();
-					}
-					else {
+					} else {
 						lSellerTdsLedgerMasterBuilder.isTdsApplicable("0").tdsAmount(lZeroDecimal);
 					}
-//				} else {
-//					BigDecimal lCurrentAccumulationAmount = lSellerTdsDetails.getCurrentAccumulatedTransactionCharge().setScale(2, BigDecimal.ROUND_HALF_EVEN);
-//					final BigDecimal lLastAccumulationAmount = lSellerTdsDetails.getLastAccumulatedTransactionCharge()
-//							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-//					lCurrentAccumulationAmount = lCurrentAccumulationAmount.add(pBaseAmount).setScale(2,
-//							BigDecimal.ROUND_HALF_EVEN);
-//					if (lCurrentAccumulationAmount.compareTo(lLastAccumulationAmount) == 0
-//							|| lCurrentAccumulationAmount.compareTo(lLastAccumulationAmount) > 0) {
-//						lSellerTdsDetails.setCurrentAccumulatedTransactionCharge(lCurrentAccumulationAmount);
-//						if (lCurrentAccumulationAmount.compareTo(lTdsThresholdLimit) == 0
-//								|| lCurrentAccumulationAmount.compareTo(lTdsThresholdLimit) > 0) {
-//							lSellerTdsDetails.setLastAccumulatedTransactionCharge(lCurrentAccumulationAmount);
-//							lSellerTdsDetails.setIsThresholdPassed("1");
-//							lSellerTdsLedgerMasterBuilder.tdsAmount(lCurrentAccumulationAmount.subtract(lLastAccumulationAmount)
-//									.multiply(lTdsPercentage)).isTdsApplicable("1");
-//						} else {
-//							lSellerTdsLedgerMasterBuilder.tdsAmount(lZeroDecimal).isTdsApplicable("0");
-//						}
-//
-//						lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lCurrentAccumulationAmount).isThresholdTransaction("1");
-//						
-//						if (pPerformInsertion) {
-//							this.updateCurrentAndLastAccumulatedAmount(pPanNumber, pFinancialYear, lSellerTdsDetails,
-//									lmDataAccessObject);
-//						}
-//
-//					} else {
-//						lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
-//								.accumulatedTransactionCharge(pBaseAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN))
-//								.tdsAmount(pBaseAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN))
-//								.isThresholdTransaction("0");
-//					}
-//				}
-//			} else {
-//				lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
-//						.accumulatedTransactionCharge(pBaseAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN))
-//						.tdsAmount(pBaseAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN))
-//						.isThresholdTransaction("0");
-//			}
+				} else {
+					BigDecimal lCurrentAccumulationAmount = lSellerTdsDetails.getCurrentAccumulatedTransactionCharge().setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					final BigDecimal lLastAccumulationAmount = lSellerTdsDetails.getLastAccumulatedTransactionCharge()
+							.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					lCurrentAccumulationAmount = lCurrentAccumulationAmount.add(pBaseAmount).setScale(2,
+							BigDecimal.ROUND_HALF_EVEN);
+					if (lCurrentAccumulationAmount.compareTo(lLastAccumulationAmount) == 0
+							|| lCurrentAccumulationAmount.compareTo(lLastAccumulationAmount) > 0) {
+						lSellerTdsDetails.setCurrentAccumulatedTransactionCharge(lCurrentAccumulationAmount);
+						if (lCurrentAccumulationAmount.compareTo(lTdsThresholdLimit) == 0
+								|| lCurrentAccumulationAmount.compareTo(lTdsThresholdLimit) > 0) {
+							lSellerTdsDetails.setLastAccumulatedTransactionCharge(lCurrentAccumulationAmount);
+							lSellerTdsDetails.setIsThresholdPassed("1");
+							lSellerTdsLedgerMasterBuilder.tdsAmount(lCurrentAccumulationAmount.subtract(lLastAccumulationAmount)
+									.multiply(lTdsPercentage)).isTdsApplicable("1");
+						} else {
+							lSellerTdsLedgerMasterBuilder.tdsAmount(lZeroDecimal).isTdsApplicable("0");
+						}
+
+						lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lCurrentAccumulationAmount).isThresholdTransaction("1");
+						
+						if (pPerformInsertion) {
+							this.updateCurrentAndLastAccumulatedAmount(pPanNumber, pFinancialYear, lSellerTdsDetails,
+									lmDataAccessObject);
+						}
+
+					} else {
+						lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
+								.accumulatedTransactionCharge(pBaseAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN))
+								.tdsAmount(pBaseAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN))
+								.isThresholdTransaction("0");
+					}
+				}
+			} else {
+				lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
+						.accumulatedTransactionCharge(pBaseAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN))
+						.tdsAmount(pBaseAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN))
+						.isThresholdTransaction("0");
+			}
 
 			if (pPerformInsertion) {
 				lSellerTdsLedgerMasterBuilder.paymentId(pPaymentId);
@@ -703,7 +780,7 @@ public class RevenueServiceImpl implements IRevenueService {
 		}
 	}
 
-	private BigDecimal getAccumulatedAmount(final LMDataAccessObject pLMDataAccessObject, final String pPanNumber,
+	BigDecimal getAccumulatedAmount(final LMDataAccessObject pLMDataAccessObject, final String pPanNumber,
 			final String pFinancialYear, final String pPaymentStatusPending, final String pPaymentStatusSuccess, final String pActiveStatus) throws SystemException {
 		final String lAccumulatedSellerTdsLedgerQuery = QueryHelper
 				.getQueryByName("select_accumulated_tc_ot_seller_tds_ledger_master");
@@ -767,7 +844,7 @@ public class RevenueServiceImpl implements IRevenueService {
 		return isSellerTdsLedgerMasterCreated;
 	}
 
-	private SellerTdsDetails isTdsLimitReached(final String pOrgId, final String pFinancialYear,
+	SellerTdsDetails isTdsLimitReached(final String pOrgId, final String pFinancialYear,
 			final LMDataAccessObject pLMDataAccessObject, final String pPanNumber) throws SystemException {
 		LoggerUtility.printDebugLog(LOGGER, "Entering in  isTdsLimitReached: pOrgId : %s :pFinancialYear: %s :pPanNumber: %s", pOrgId, pFinancialYear, pPanNumber);
 		final String lSellerTdsDetailsQuery = QueryHelper.getQueryByName("select_ot_seller_tds_details");
@@ -1215,93 +1292,94 @@ public class RevenueServiceImpl implements IRevenueService {
 	//start changes for GEMMISC-2905
 	//isconsidered pan fy tc accumulation
 	
-public BigDecimal getTDSAccumulatedAmount(final String panNumber, final String pFinancialYear)
-		throws SystemException, JSONException {
-	final String lAccumulatedEinvoiceTransactionCharge = QueryHelper
-			.getQueryByName("select_einvoice_cumulative_tds");
-	final List<String> lQueryParams = new ArrayList<>();
-	lQueryParams.add(panNumber);
-	lQueryParams.add(pFinancialYear);
-	final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-	List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAccumulatedEinvoiceTransactionCharge,
-			lQueryParams);
-	BigDecimal lAccumulatedAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
-	if (StringUtils.isNotEmpty(lDataList)) {
-		final HashMap<String, Object> lResultRow = lDataList.get(0);
-		if (lResultRow.get("accumulatedTcAmount") != null) {
-			final String accumulatedAmount = lResultRow.get("accumulatedTcAmount").toString();
-			lAccumulatedAmount = new BigDecimal(accumulatedAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+	public BigDecimal getTDSAccumulatedAmount(final String panNumber, final String pFinancialYear)
+			throws SystemException, JSONException {
+		final String lAccumulatedEinvoiceTransactionCharge = QueryHelper
+				.getQueryByName("select_einvoice_cumulative_tds");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(panNumber);
+		lQueryParams.add(pFinancialYear);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAccumulatedEinvoiceTransactionCharge,
+				lQueryParams);
+		BigDecimal lAccumulatedAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+		if (StringUtils.isNotEmpty(lDataList)) {
+			final HashMap<String, Object> lResultRow = lDataList.get(0);
+			if (lResultRow.get("accumulatedTcAmount") != null) {
+				final String accumulatedAmount = lResultRow.get("accumulatedTcAmount").toString();
+				lAccumulatedAmount = new BigDecimal(accumulatedAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			}
+			lDataList = null;
 		}
-		lDataList = null;
+		return lAccumulatedAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
 	}
-	return lAccumulatedAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-}
-
-public BigDecimal getcumulativeTDS(final String panNumber, final String pFinancialYear)
-		throws SystemException, JSONException {
-	final String lAccumulatedEinvoiceTransactionCharge = QueryHelper
-			.getQueryByName("select_cumulativetds");
-	final List<String> lQueryParams = new ArrayList<>();
-	lQueryParams.add(panNumber);
-	lQueryParams.add(pFinancialYear);
-	final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-	List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAccumulatedEinvoiceTransactionCharge,
-			lQueryParams);
-	BigDecimal lAccumulatedAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
-	if (StringUtils.isNotEmpty(lDataList)) {
-		final HashMap<String, Object> lResultRow = lDataList.get(0);
-		if (lResultRow.get("accumulatedTdsAmount") != null) {
-			final String accumulatedAmount = lResultRow.get("accumulatedTdsAmount").toString();
-			lAccumulatedAmount = new BigDecimal(accumulatedAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-		}
-		lDataList = null;
-	}
-	return lAccumulatedAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-}
-
-public void updateTDSAccumulatedContracts(final String panNumber, final String pFinancialYear)
-		throws SystemException, JSONException {
-	final String lAccumulatedEinvoiceTransactionCharge = QueryHelper
-			.getQueryByName("select_einvoice_cumulative_tds_contracts");
-	final List<String> lQueryParams = new ArrayList<>();
-	lQueryParams.add(panNumber);
-	lQueryParams.add(pFinancialYear);
-	final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-	List<HashMap<String, Object>> nDataList = lmDataAccessObject.fetchValues(lAccumulatedEinvoiceTransactionCharge,
-			lQueryParams);
-	OrderServiceHelperImpl ohmpl = new OrderServiceHelperImpl();
-	if (nDataList != null && !nDataList.isEmpty()) {
-		LOGGER.debug("list for updateTDSAccumulatedContracts  :: nDataList :: " + nDataList);
-		for (int i = 0; i < nDataList.size(); i++) {
-			ohmpl.updateTransactionEinvoiceAdditionalDetails(nDataList.get(i).get("CONTRACT_NUMBER").toString(),
-					"is_tds_considered", true);
-		}
-	}
-}
-
-public boolean isTDSThresholdreached(final String panNumber, final String pFinancialYear)
-		throws SystemException, JSONException {
-	final String lAccumulatedEinvoiceTransactionCharge = QueryHelper
-			.getQueryByName("select_countthreshold");
-	final List<String> lQueryParams = new ArrayList<>();
-	lQueryParams.add(panNumber);
-	lQueryParams.add(pFinancialYear);
-	final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
-	List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAccumulatedEinvoiceTransactionCharge,
-			lQueryParams);
 	
-	if (StringUtils.isNotEmpty(lDataList)) {
-		final HashMap<String, Object> lResultRow = lDataList.get(0);
-		if (lResultRow.get("count") != null) {
-			final int count =Integer.parseInt(lResultRow.get("count").toString());
-			if(count>=1) {
-				return true;
+	public BigDecimal getcumulativeTDS(final String panNumber, final String pFinancialYear)
+			throws SystemException, JSONException {
+		final String lAccumulatedEinvoiceTransactionCharge = QueryHelper
+				.getQueryByName("select_transaction_einvoice_tds_cumulation");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(panNumber);
+		lQueryParams.add(pFinancialYear);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAccumulatedEinvoiceTransactionCharge,
+				lQueryParams);
+		BigDecimal lAccumulatedAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+		if (StringUtils.isNotEmpty(lDataList)) {
+			final HashMap<String, Object> lResultRow = lDataList.get(0);
+			if (lResultRow.get("accumulatedTdsAmount") != null) {
+				final String accumulatedTdsAmount = lResultRow.get("accumulatedTdsAmount").toString();
+				lAccumulatedAmount = new BigDecimal(accumulatedTdsAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+			}
+			lDataList = null;
+		}
+		return lAccumulatedAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+	}
+	
+	public void updateTDSAccumulatedContracts(final String panNumber, final String pFinancialYear)
+			throws SystemException, JSONException {
+		final String lAccumulatedEinvoiceTransactionCharge = QueryHelper
+				.getQueryByName("select_einvoice_cumulative_tds_contracts");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(panNumber);
+		lQueryParams.add(pFinancialYear);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<HashMap<String, Object>> nDataList = lmDataAccessObject.fetchValues(lAccumulatedEinvoiceTransactionCharge,
+				lQueryParams);
+		OrderServiceHelperImpl ohmpl = new OrderServiceHelperImpl();
+		if (nDataList != null && !nDataList.isEmpty()) {
+			LOGGER.debug("list for updateTDSAccumulatedContracts  :: nDataList :: " + nDataList);
+			for (int i = 0; i < nDataList.size(); i++) {
+				ohmpl.updateTransactionEinvoiceAdditionalDetails(nDataList.get(i).get("CONTRACT_NUMBER").toString(),
+						"is_tds_considered", true);
 			}
 		}
-		lDataList = null;
 	}
-	return false;
-}
+	
+	public boolean isTDSThresholdreached(final String panNumber, final String pFinancialYear)
+			throws SystemException, JSONException {
+		final String lAccumulatedEinvoiceTransactionCharge = QueryHelper
+				.getQueryByName("select_countthreshold");
+		final List<String> lQueryParams = new ArrayList<>();
+		lQueryParams.add(panNumber);
+		lQueryParams.add(pFinancialYear);
+		final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		List<HashMap<String, Object>> lDataList = lmDataAccessObject.fetchValues(lAccumulatedEinvoiceTransactionCharge,
+				lQueryParams);
+		
+		if (StringUtils.isNotEmpty(lDataList)) {
+			final HashMap<String, Object> lResultRow = lDataList.get(0);
+			if (lResultRow.get("count") != null) {
+				final int count =Integer.parseInt(lResultRow.get("count").toString());
+				if(count>=1) {
+					return true;
+				}
+			}
+			lDataList = null;
+		}
+		return false;
+	}
+
 	//end changes for GEMMISC-2905
 	
 }

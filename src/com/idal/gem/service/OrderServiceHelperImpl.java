@@ -55,11 +55,13 @@ import com.idal.gem.entities.Buyer;
 import com.idal.gem.entities.Consignee;
 import com.idal.gem.entities.Order;
 import com.idal.gem.entities.Seller;
+import com.idal.gem.entities.SellerTdsDetails;
 import com.idal.gem.entities.Shipment;
 import com.idal.gem.entities.ShipmentItem;
 import com.idal.gem.exception.SystemException;
 import com.idal.gem.interfaces.IOrderService;
 import com.idal.gem.interfaces.IOrderServiceHelper;
+import com.idal.gem.interfaces.IRevenueService;
 import com.idal.gem.interfaces.IShipmentService;
 import com.idal.gem.interfaces.IUtlityWS;
 import com.idal.gem.interfaces.IWorkflowEvent;
@@ -1983,13 +1985,77 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 								.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 				lValueDetails.put("TotInvVal", lEinvoiceTotalTransactionCharge);
 				
-				//GEMMISC-2905
+				//Start of GEMMISC-2905- TDS-accumulation-fix
 				txncharge=new BigDecimal(lNetTransactionDetails.get("TRANSACTION_CHARGE").toString());
 				
 				
-				 
-				lAdditionalDetails.put("tc_accumulation", lNetTransactionDetails.get("TRANSACTION_CHARGE"));
-				 
+				final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+				RevenueServiceImpl lRevenueServiceImpl = new RevenueServiceImpl();
+				OrderServiceHelperImpl lOrderServiceHelperImpl = new OrderServiceHelperImpl();
+				final BigDecimal lTdsThresholdLimit = new BigDecimal(ConfigReader.getProperty("TDS_THRESHOLD_LIMIT")).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+				BigDecimal lAccumulatedTCAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+				
+				final SellerTdsDetails lSellerTdsDetails = lRevenueServiceImpl.isTdsLimitReached(lOrder.getSeller().getOrganizationId(), 
+						DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()), lmDataAccessObject,
+						lOrder.getPanNumber());
+				JSONObject isTdsConsideredFalseEinvoiceAdditionalDetails = lOrderServiceHelperImpl.getEinvoiceAdditionalDetailsByPanNumber(lOrder.getPanNumber(), lFinancialYear);
+				Boolean isTdsConsideredTrueReached = lRevenueServiceImpl.isTDSThresholdreached(lOrder.getPanNumber(), lFinancialYear);
+				
+				if(isTdsConsideredFalseEinvoiceAdditionalDetails.has("is_tds_considered") && !isTdsConsideredTrueReached ) {
+					lAccumulatedTCAmount = new BigDecimal(isTdsConsideredFalseEinvoiceAdditionalDetails.optString("tc_accumulation", "0.00"));
+					lAccumulatedTCAmount = lAccumulatedTCAmount.add(txncharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					
+					if (lAccumulatedTCAmount.compareTo(lTdsThresholdLimit) == 0
+							|| lAccumulatedTCAmount.compareTo(lTdsThresholdLimit) > 0) {
+						lAdditionalDetails.put("base_tc_amount", txncharge);
+						lAdditionalDetails.put("tc_accumulation", lAccumulatedTCAmount);
+						lAdditionalDetails.put("is_tds_considered", true);
+						lAdditionalDetails.put("is_tds_threshold_passed", true);
+						
+					}else {
+						lAdditionalDetails.put("base_tc_amount", txncharge);
+						lAdditionalDetails.put("tc_accumulation", lAccumulatedTCAmount);
+						lAdditionalDetails.put("is_tds_considered", false);
+					}
+				} else if (isTdsConsideredFalseEinvoiceAdditionalDetails.has("is_tds_considered") && isTdsConsideredTrueReached){
+					lAccumulatedTCAmount = txncharge.setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					
+					lAdditionalDetails.put("base_tc_amount", txncharge);
+					lAdditionalDetails.put("tc_accumulation", lAccumulatedTCAmount);
+					lAdditionalDetails.put("is_tds_considered", true);
+				} else if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached()){
+					
+					lAccumulatedTCAmount = lRevenueServiceImpl.getAccumulatedAmount(lmDataAccessObject, lOrder.getPanNumber(),
+							lFinancialYear, WorkflowConstants.TDS_PAYMENT_STATUS_PENDING,
+										WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS, "1");
+					lAccumulatedTCAmount = lAccumulatedTCAmount.add(txncharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
+					
+					if(lSellerTdsDetails.getId() == null) {
+						if (lAccumulatedTCAmount.compareTo(lTdsThresholdLimit) == 0
+								|| lAccumulatedTCAmount.compareTo(lTdsThresholdLimit) > 0) {
+							lAdditionalDetails.put("base_tc_amount", txncharge);
+							lAdditionalDetails.put("tc_accumulation", lAccumulatedTCAmount);
+							lAdditionalDetails.put("is_tds_considered", true);
+							lAdditionalDetails.put("is_tds_threshold_passed", true);
+							
+						}else {
+							lAdditionalDetails.put("base_tc_amount", txncharge);
+							lAdditionalDetails.put("tc_accumulation", lAccumulatedTCAmount);
+							lAdditionalDetails.put("is_tds_considered", false);
+						}
+					}
+					if(isTdsConsideredTrueReached) {
+						lAdditionalDetails.put("base_tc_amount", txncharge);
+						lAdditionalDetails.put("tc_accumulation", txncharge);
+						lAdditionalDetails.put("is_tds_considered", true);
+					}
+				} else {
+					lAdditionalDetails.put("base_tc_amount", txncharge);
+					lAdditionalDetails.put("tc_accumulation", txncharge);
+					lAdditionalDetails.put("is_tds_considered", true);
+				}
+				//End of GEMMISC-2905-TDS-accumulation-fix
+				
 				//this.updateTransactionEinvoiceAdditionalDetails(lContractNumber, "tc_accumulation", lNetTransactionDetails.get("TRANSACTION_CHARGE").toString());
 				
 				/*
@@ -2102,31 +2168,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			}
 			
 			//start changes GEMMISC-2905
-			
-			lAdditionalDetails.put("pannumber", lOrder.getPanNumber());
-			final RevenueServiceImpl lRevenueServiceImpl = new RevenueServiceImpl();
-			if(lRevenueServiceImpl.isTDSThresholdreached(lOrder.getPanNumber(), lFinancialYear)) {
-				lAdditionalDetails.put("is_tds_considered", true);
-			}
-			else {
-				lAdditionalDetails.put("is_tds_considered", false);
-			}
-			
 			//this.updateTransactionEinvoiceAdditionalDetails(lContractNumber, "pannumber", lOrder.getPanNumber());
 			//this.updateTransactionEinvoiceAdditionalDetails(lContractNumber, "is_tds_considered", "false");
+			lAdditionalDetails.put("pannumber", lOrder.getPanNumber());
 			
-			final BigDecimal lTdsThresholdLimit = new BigDecimal(ConfigReader.getProperty("TDS_THRESHOLD_LIMIT")).setScale(2,
-					BigDecimal.ROUND_HALF_EVEN);
-			BigDecimal lAccumulatedAmount = lRevenueServiceImpl.getTDSAccumulatedAmount(lOrder.getPanNumber(), lFinancialYear);
-			lAccumulatedAmount = lAccumulatedAmount.add(txncharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
-
-			//for single one
-			if (lAccumulatedAmount.compareTo(lTdsThresholdLimit) >= 0) {
-				lAdditionalDetails.put("is_tds_considered", true);
-				//this.updateTransactionEinvoiceAdditionalDetails(lContractNumber, "is_tds_considered", "true");
-				lRevenueServiceImpl.updateTDSAccumulatedContracts(lOrder.getPanNumber(), lFinancialYear);
-				
-			}
 			//end changes GEMMISC-2905
 			//GEMPRODSUP-38667-Finance-issue start
 			synchronized (this) {
@@ -3415,6 +3460,29 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				} catch (Exception e) {
 					LOGGER.fatal("Exception in updateTransactionEinvoiceAdditionalDetails : ", e);
 					throw new SystemException("Unable to update transaction einvoice additional details", e);
+				}
+			}
+			
+			public JSONObject getEinvoiceAdditionalDetailsByPanNumber(final String pPanNumber, final String pFinancialYear) throws JSONException, SystemException {
+				LoggerUtility.printDebugLog(LOGGER, "Entering in getEinvoiceAdditionalDetailsByPanNumber : pOrder : %s",
+						pPanNumber, pFinancialYear);
+				JSONObject lEinvoiceAdditionalDetails = new JSONObject();
+				try {
+					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					String lQuery = QueryHelper.getQueryByName("select_einvoice_additional_details_by_pan_no");
+					List<String> lQueryParam = new ArrayList<>();
+					lQueryParam.add(pPanNumber);
+					lQueryParam.add(pFinancialYear);
+					List<HashMap<String, Object>> iDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
+					
+					
+					lEinvoiceAdditionalDetails = iDataList.get(0).get("ADDITIONAL_DETAILS") != null
+							? new JSONObject(iDataList.get(0).get("ADDITIONAL_DETAILS").toString())
+							: new JSONObject();
+					return lEinvoiceAdditionalDetails ;
+				} catch (Exception e) {
+					LOGGER.fatal("Exception in getEinvoiceAdditionalDetailsByPanNumber : ", e);
+					throw new SystemException("Unable to fetch transaction einvoice additional details by pan number", e);
 				}
 			}
 			//end changes GEMMISC-2905
