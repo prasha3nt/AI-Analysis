@@ -1222,6 +1222,126 @@
 	
 	<!-- End changes for GEMFMT-2861-->
 	
+<<<<<<< HEAD
+=======
+	<!-- START changes for GEMFMT-2866-GST-Einvoice redevelopment -->
+	<query name="insert_einvoice_InvoiceNo">
+	<![CDATA[
+			INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CREATION_DATE`,`INVOICE_NUMBER`,`ADDITIONAL_DETAILS`,`TRANSACTION_DETAILS`) VALUES (?,?,?,?,?,?)
+		]]>
+	</query>
+	
+	<query name="update_einvoice_data">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET `SELLER_DETAILS` = ?,`BUYER_DETAILS` = ?, `EINVOICE_REQUEST_DATA` = ?, `Financial_Year` = ? WHERE `CONTRACT_NUMBER` = ?
+	]]>
+	</query>
+	
+	<query name="update_einvoice_gst_response">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET `EINVOICE_RESPONSE_DATA` = ?, `ACK_NO` = ? , `ACK_DATE` = ? , `IRN_NO` = ? , 
+		`EINVOICE_STATUS` = ? , `STATUS` = ? , `SIGNED_QR_CODE` = ? WHERE `CONTRACT_NUMBER` = ? 
+	]]>
+	</query>
+	
+	<query name="update_einvoice_additional_details">
+	<![CDATA[
+		UPDATE `transaction_einvoice` SET `ADDITIONAL_DETAILS` = ? WHERE `CONTRACT_NUMBER` = ?
+	]]>
+	</query>
+	
+	<query name="select_einvoice_additional_details_by_contract_no">
+	<![CDATA[
+		select ADDITIONAL_DETAILS from `transaction_einvoice` where `CONTRACT_NUMBER` = ?
+	]]>
+	</query>
+	
+	<query name="select_orders_with_pending_einvoice_pdf">
+	<![CDATA[
+	    SELECT CONTRACT_NUMBER,TRANSACTION_DETAILS,SELLER_DETAILS,BUYER_DETAILS,CREATION_DATE,INVOICE_NUMBER,EINVOICE_RESPONSE_DATA,PAYMENT_ID FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(additional_details, "$.isEInvoicePDFGenerated")=FALSE ELSE null END AND JSON_VALID(EINVOICE_RESPONSE_DATA) ;
+    ]]>
+	</query>
+	
+	
+	<!-- START changes for GEMFMT-2837 -->
+   <query name="select_orders_Pending_Invoice_Data">
+	<![CDATA[
+		SELECT A.contract_number AS 'Contract Number',  A.createOn AS 'Contract Creation Date', A.end_date AS 'Contract End Date', A.start_date AS 'Contract Start Date',  
+				A.statusCaption AS 'Order Status', CASE WHEN A.buying_mode = 'Tender' THEN 'BID' ELSE A.buying_mode END AS 'Purchase Mode', A.totalvalue AS 'Total Contract Value', 
+			C.billing_cycle AS 'Billing Cycle',
+						 SUM(
+			      DISTINCT  CASE
+			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
+			            THEN 0
+			            ELSE B.totalvalue
+			        END
+			    ) AS 'Invoice Raised Amount',
+			 
+			   A.totalvalue
+			    - SUM(
+			     DISTINCT   CASE
+			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
+			            THEN 0
+			            ELSE B.totalvalue
+			        END
+			    ) AS 'Pending Invoice Amount'
+			 
+			from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
+			INNER JOIN orderitem C ON A.contract_number = C.contract_number  
+			WHERE A.offering_type ='services'  and  A.arx_seller_id = ?
+			GROUP BY A.contract_number, A.arx_seller_id, A.totalvalue, C.billing_cycle;
+	]]>
+	</query>
+	
+	
+	<!-- END changes for GEMFMT-2837 -->
+	
+	
+	<!-- Start changes for GEMMISC-3543 -->
+	
+	
+	<query name="select_orders_Invoice_Data">
+	<![CDATA[
+		SELECT
+		    A.contract_number AS 'Contract Number',
+		    A.end_date AS 'Contract End Date',
+		    A.start_date AS 'Contract Start Date',
+		    A.totalvalue AS 'Total Contract Value',
+		    A.statusCaption AS 'Order Status',
+		    A.buying_mode AS 'Purchase Mode',
+		    C.billing_cycle AS 'Billing Cycle',
+		 	
+		 				 SUM(
+			       DISTINCT CASE
+			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
+			            THEN 0
+			            ELSE B.totalvalue
+			        END
+			    ) AS 'Invoice Raised Amount',
+			 
+			   A.totalvalue
+			    - SUM(
+			     DISTINCT   CASE
+			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
+			            THEN 0
+			            ELSE B.totalvalue
+			        END
+			    ) AS 'Pending Invoice Amount'
+			 
+			from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
+			INNER JOIN orderitem C ON A.contract_number = C.contract_number  
+		 WHERE
+		    A.offering_type = 'services'
+		    AND A.contract_number = ?  
+		GROUP BY 
+			A.contract_number, A.totalvalue, C.billing_cycle, A.end_date, A.start_date, A.wfStatus, A.buying_mode;
+	]]>
+	</query>
+	<!-- END changes for GEMMISC-3543 -->
+	
+
+	
+>>>>>>> ec9043670634276ece072c3c716fd7bf610ea7e4
 	<!-- Start changes for GEMMISC-2905-->
 	<query name="select_einvoice_cumulative_tds">
 	<![CDATA[
