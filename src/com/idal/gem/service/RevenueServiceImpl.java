@@ -640,7 +640,7 @@ public class RevenueServiceImpl implements IRevenueService {
 				} else {
 					lAccumulatedTCAmount = new BigDecimal(einvoiceAdditionalDetails.optString("tc_accumulation", "0.00"));
 					Boolean isTDSApplicable = new Boolean (einvoiceAdditionalDetails.getBoolean("is_tds_considered")) ;
-					Boolean is_tds_threshold_passed = new Boolean (einvoiceAdditionalDetails.getBoolean("is_tds_threshold_passed")) ;
+					//Boolean is_tds_threshold_passed = new Boolean (einvoiceAdditionalDetails.optBoolean("is_tds_threshold_passed", false)) ;
 					
 					lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lAccumulatedTCAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					
@@ -650,7 +650,7 @@ public class RevenueServiceImpl implements IRevenueService {
 					} else if(isTDSApplicable) {
 						lSellerTdsLedgerMasterBuilder.isTdsApplicable("1").isThresholdTransaction("0").tdsAmount(lZeroDecimal)
 													 .tdsAmount(lAccumulatedTCAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN));
-						if(is_tds_threshold_passed){
+						if(einvoiceAdditionalDetails.has("is_tds_threshold_passed")){
 							lSellerTdsLedgerMasterBuilder.isThresholdTransaction("1");
 							
 							lTdsDetails = SellerTdsDetails.builder().orgId(pOrgId).panNumber(pPanNumber)
@@ -661,11 +661,6 @@ public class RevenueServiceImpl implements IRevenueService {
 						}						
 					}					
 				}
-				
-				lSellerTdsLedgerMasterBuilder.isTdsApplicable("1")
-				.accumulatedTransactionCharge(pBaseAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN))
-				.tdsAmount(pBaseAmount.multiply(lTdsPercentage).setScale(2, BigDecimal.ROUND_HALF_EVEN))
-				.isThresholdTransaction("0");
 			} else 
 			
 			//END changes for GEMMISC-2905

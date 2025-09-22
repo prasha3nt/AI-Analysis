@@ -3368,7 +3368,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 	}
 	
 	public JSONObject getEinvoiceAdditionalDetails(final String pContractNumber) throws JSONException, SystemException {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in insertNewTransactionEinvoiceData1 : pOrder : %s",
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getEinvoiceAdditionalDetails : pOrder : %s",
 				pContractNumber);
 		JSONObject lEinvoiceAdditionalDetails = new JSONObject();
 		try {
@@ -3379,14 +3379,16 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			lQueryParam.add(pContractNumber);
 			List<HashMap<String, Object>> iDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
 			
+			if (StringUtils.isNotEmpty(iDataList)) {
 			
 			lEinvoiceAdditionalDetails = iDataList.get(0).get("ADDITIONAL_DETAILS") != null
 					? new JSONObject(iDataList.get(0).get("ADDITIONAL_DETAILS").toString())
 					: new JSONObject();
+			}
 			return lEinvoiceAdditionalDetails ;
 		} catch (Exception e) {
-			LOGGER.fatal("Exception in updateTransactionEinvoiceAdditionalDetails : ", e);
-			throw new SystemException("Unable to update transaction einvoice additional details", e);
+			LOGGER.fatal("Exception in getEinvoiceAdditionalDetails : ", e);
+			throw new SystemException("Unable to Get transaction einvoice additional details", e);
 		}
 	}
 	
@@ -3475,10 +3477,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lQueryParam.add(pFinancialYear);
 					List<HashMap<String, Object>> iDataList = lmDataAccessObject.fetchValues(lQuery, lQueryParam);
 					
-					
+					if (StringUtils.isNotEmpty(iDataList)) {
 					lEinvoiceAdditionalDetails = iDataList.get(0).get("ADDITIONAL_DETAILS") != null
 							? new JSONObject(iDataList.get(0).get("ADDITIONAL_DETAILS").toString())
 							: new JSONObject();
+					}
 					return lEinvoiceAdditionalDetails ;
 				} catch (Exception e) {
 					LOGGER.fatal("Exception in getEinvoiceAdditionalDetailsByPanNumber : ", e);
