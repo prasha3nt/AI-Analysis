@@ -675,8 +675,9 @@ public class RevenueServiceImpl implements IRevenueService {
 				lAccumulatedAmount = lAccumulatedAmount.add(pBaseAmount).setScale(2, BigDecimal.ROUND_HALF_EVEN);
 				
 				if(pPerformInsertion) {
-					lAccumulatedAmount = new BigDecimal(einvoiceAdditionalDetails.optString("tc_accumulation", "0.00"));
-					
+					if(einvoiceAdditionalDetails.has("tc_accumulation")) {
+						lAccumulatedAmount = new BigDecimal(einvoiceAdditionalDetails.optString("tc_accumulation", "0.00"));
+					}
 				} 
 			
 				
