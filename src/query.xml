@@ -1222,8 +1222,8 @@
 	
 	<!-- End changes for GEMFMT-2861-->
 	
-<<<<<<< HEAD
-=======
+
+
 	<!-- START changes for GEMFMT-2866-GST-Einvoice redevelopment -->
 	<query name="insert_einvoice_InvoiceNo">
 	<![CDATA[
@@ -1348,7 +1348,7 @@
 	
 
 	
->>>>>>> ec9043670634276ece072c3c716fd7bf610ea7e4
+
 	<!-- Start changes for GEMMISC-2905-->
 	<query name="select_einvoice_cumulative_tds">
 	<![CDATA[
@@ -1391,7 +1391,7 @@
 		SELECT CONTRACT_NUMBER, ADDITIONAL_DETAILS FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=false ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=? ORDER BY ID DESC LIMIT 1;
 	]]>
 	</query>
-	
+																																	HEADs
 	<query name="select_transaction_einvoice_tds_cumulation">
 	<![CDATA[
 		SELECT sum(JSON_EXTRACT(te.TRANSACTION_DETAILS,'$.TDS_AMOUNT')) as accumulatedTdsAmount FROM transaction_einvoice te INNER JOIN `order` o ON o.contract_number = te.contract_number WHERE o.pan_number = ? and te.Financial_Year = ?;
