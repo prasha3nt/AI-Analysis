@@ -1299,7 +1299,7 @@
 				A.statusCaption AS 'Order Status', CASE WHEN A.buying_mode = 'Tender' THEN 'BID' ELSE A.buying_mode END AS 'Purchase Mode', A.totalvalue AS 'Total Contract Value', 
 			C.billing_cycle AS 'Billing Cycle',
 						 SUM(
-			        CASE
+			      DISTINCT  CASE
 			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
 			            THEN 0
 			            ELSE B.totalvalue
@@ -1308,7 +1308,7 @@
 			 
 			   A.totalvalue
 			    - SUM(
-			        CASE
+			     DISTINCT   CASE
 			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
 			            THEN 0
 			            ELSE B.totalvalue
@@ -1341,7 +1341,7 @@
 		    C.billing_cycle AS 'Billing Cycle',
 		 	
 		 				 SUM(
-			        CASE
+			       DISTINCT CASE
 			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
 			            THEN 0
 			            ELSE B.totalvalue
@@ -1350,7 +1350,7 @@
 			 
 			   A.totalvalue
 			    - SUM(
-			        CASE
+			     DISTINCT   CASE
 			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
 			            THEN 0
 			            ELSE B.totalvalue
