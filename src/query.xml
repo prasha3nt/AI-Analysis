@@ -1048,9 +1048,10 @@
 		SELECT invoice_number FROM oem_payment_transaction WHERE oem_subscription_details_id = ? AND TRANSACTION_STATUS = ? AND tds_amount <> 0 LIMIT 1; 
 	]]>
 	</query>
+	<!--GEMMISC-4280 -->
 	<query name="select_orders_pending_payment">
 	<![CDATA[
-		SELECT contract_number , wfStatus FROM `order` WHERE createOn <= ? AND wfStatus = ?;
+		SELECT contract_number , wfStatus FROM `order` WHERE createOn <= ? AND wfStatus = ? OR (JSON_VALID(additional_details) AND JSON_EXTRACT(additional_details, '$.isEinvoiceGenerated') = true and JSON_EXTRACT(additional_details, '$.isTransactionChargesPaid') != true);
 	]]>
 	</query>
 	<query name="select_shipmentnotification_by_shipmentnumber">
