@@ -1298,10 +1298,10 @@
 	<![CDATA[
 		SELECT A.contract_number AS 'Contract Number',  A.createOn AS 'Contract Creation Date', A.end_date AS 'Contract End Date', A.start_date AS 'Contract Start Date',  
 		CASE
-	        WHEN LOWER(A.statusCaption) = 'Fulfilment in progress' THEN 'In Progress'
-	        WHEN LOWER(A.statusCaption) = 'Order Accepted' THEN 'Contract Received'
-			WHEN LOWER(A.statusCaption) = 'Order Placed' THEN 'Contract Placed'
-			WHEN LOWER(A.statusCaption) = 'Order Cancelled' THEN 'Cancelled'
+	        WHEN A.statusCaption = 'Fulfilment in progress' THEN 'In Progress'
+	        WHEN A.statusCaption = 'Order Accepted' THEN 'Contract Received'
+			WHEN A.statusCaption = 'Order Placed' THEN 'Contract Placed'
+			WHEN A.statusCaption = 'Order Cancelled' THEN 'Cancelled'
 	        ELSE A.statusCaption
 	    END AS 'Order Status',	
 		CASE WHEN A.buying_mode = 'Tender' THEN 'BID' ELSE A.buying_mode END AS 'Purchase Mode', A.totalvalue AS 'Total Contract Value', 
