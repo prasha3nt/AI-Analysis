@@ -2001,6 +2001,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				JSONObject isTdsConsideredFalseEinvoiceAdditionalDetails = lOrderServiceHelperImpl.getEinvoiceAdditionalDetailsByPanNumber(lOrder.getPanNumber(), lFinancialYear);
 				Boolean isTdsConsideredTrueReached = lRevenueServiceImpl.isTDSThresholdreached(lOrder.getPanNumber(), lFinancialYear);
 				
+				
+				if(StringUtils.isNotBlank(lTanNumber)) {
 				if(isTdsConsideredFalseEinvoiceAdditionalDetails.has("is_tds_considered") && !isTdsConsideredTrueReached ) {
 					lAccumulatedTCAmount = new BigDecimal(isTdsConsideredFalseEinvoiceAdditionalDetails.optString("tc_accumulation", "0.00"));
 					lAccumulatedTCAmount = lAccumulatedTCAmount.add(txncharge).setScale(2, BigDecimal.ROUND_HALF_EVEN);
@@ -2053,6 +2055,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lAdditionalDetails.put("base_tc_amount", txncharge);
 					lAdditionalDetails.put("tc_accumulation", txncharge);
 					lAdditionalDetails.put("is_tds_considered", true);
+				}
+				lAdditionalDetails.put("pannumber", lOrder.getPanNumber());
+				lAdditionalDetails.put("tannumber", lTanNumber);
+				} else {
+					lAdditionalDetails.put("tannumber", lTanNumber);
 				}
 				//End of GEMMISC-2905-TDS-accumulation-fix
 				
@@ -2170,7 +2177,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			//start changes GEMMISC-2905
 			//this.updateTransactionEinvoiceAdditionalDetails(lContractNumber, "pannumber", lOrder.getPanNumber());
 			//this.updateTransactionEinvoiceAdditionalDetails(lContractNumber, "is_tds_considered", "false");
-			lAdditionalDetails.put("pannumber", lOrder.getPanNumber());
+			
 			
 			//end changes GEMMISC-2905
 			//GEMPRODSUP-38667-Finance-issue start
