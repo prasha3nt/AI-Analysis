@@ -1268,11 +1268,17 @@
 	<![CDATA[
 		SELECT A.contract_number AS 'Contract Number',  A.createOn AS 'Contract Creation Date', A.end_date AS 'Contract End Date', A.start_date AS 'Contract Start Date',  
 		CASE
-	        WHEN A.statusCaption = 'Fulfilment in progress' THEN 'In Progress'
-	        WHEN A.statusCaption = 'Order Accepted' THEN 'Contract Received'
-			WHEN A.statusCaption = 'Order Placed' THEN 'Contract Placed'
-			WHEN A.statusCaption = 'Order Cancelled' THEN 'Cancelled'
-	        ELSE A.statusCaption
+	        WHEN A.wfStage = 'FullfillmentInProgress' THEN 'In Progress' 
+			WHEN A.wfStage = 'CancellationRequestedByBuyer' THEN 'Cancellation Requested'
+	        WHEN A.wfStage = 'OrderAccepted' THEN 'Contract Received'
+			WHEN A.wfStage = 'OrderPlaced' THEN 'Acceptance Pending'
+			WHEN A.wfStage = 'OrderCancelled' THEN 'Cancelled'
+			WHEN A.wfStage = 'OrderCompleted' THEN 'Completed'
+	        WHEN A.wfStage = 'OrderPaid' THEN 'Payment Completed'
+			WHEN A.wfStage = 'OrderPartialCompleted' THEN 'Order Partial Completed'	        
+			WHEN A.wfStage = 'OrderRejected' THEN 'Contract Rejected'
+			WHEN A.wfStage = 'WaitingForInvoicingPostCancellation' THEN 'Waiting For Invoicing Post Cancellation'
+	        ELSE A.wfStage
 	    END AS 'Order Status',	
 		CASE WHEN A.buying_mode = 'Tender' THEN 'BID' ELSE A.buying_mode END AS 'Purchase Mode', A.totalvalue AS 'Total Contract Value', 
 			C.billing_cycle AS 'Billing Cycle',
