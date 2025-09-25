@@ -1215,5 +1215,46 @@
 	
 	<!-- End changes for GEMFMT-2861-->
 	
+			
+<!-- Start changes for GEMMISC-3543 -->
 	
+	<query name="select_orders_Invoice_Data">
+	<![CDATA[
+		SELECT
+		    A.contract_number AS 'Contract Number',
+		    A.end_date AS 'Contract End Date',
+		    A.start_date AS 'Contract Start Date',
+		    A.totalvalue AS 'Total Contract Value',
+		    A.statusCaption AS 'Order Status',
+		    A.buying_mode AS 'Purchase Mode',
+		    C.billing_cycle AS 'Billing Cycle',
+		 	
+		 				 SUM(
+			       DISTINCT CASE
+			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
+			            THEN 0
+			            ELSE B.totalvalue
+			        END
+			    ) AS 'Invoice Raised Amount',
+			 
+			   A.totalvalue
+			    - SUM(
+			     DISTINCT   CASE
+			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
+			            THEN 0
+			            ELSE B.totalvalue
+			        END
+			    ) AS 'Pending Invoice Amount'
+			 
+			from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
+			INNER JOIN orderitem C ON A.contract_number = C.contract_number  
+		 WHERE
+		    A.offering_type = 'services'
+		    AND A.contract_number = ?  
+		GROUP BY 
+			A.contract_number, A.totalvalue, C.billing_cycle, A.end_date, A.start_date, A.wfStatus, A.buying_mode;
+	]]>
+	</query>
+	
+<!-- END changes for GEMMISC-3543 -->
 </queries>
