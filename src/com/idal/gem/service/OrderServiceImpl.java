@@ -85,6 +85,7 @@ import com.idal.gem.entities.Percent;
 import com.idal.gem.entities.ProRata;
 import com.idal.gem.entities.Seller;
 import com.idal.gem.entities.SellerAmcDetails;
+import com.idal.gem.entities.SellerTdsDetails;
 import com.idal.gem.entities.SellerTdsLedgerMaster;
 import com.idal.gem.entities.ServiceAggregateCycle;
 import com.idal.gem.entities.ServiceBillingCycle;
@@ -6359,10 +6360,45 @@ public class OrderServiceImpl implements IOrderService {
 			Map<String, BigDecimal> lTdsAndTransactionChargeCumulation = lIRevenueService
 					.cumulativeTransactionAndTdsCharges(lOrder.getSeller().getPanNumber(), lFinancialYearWithDate);
 					
-			lPercentage.put("cumulative_tds_amount",
-					lTdsAndTransactionChargeCumulation.get("tds_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
-			lPercentage.put("cumulative_tc_amount",
-					lTdsAndTransactionChargeCumulation.get("tc_amount").setScale(2, BigDecimal.ROUND_HALF_EVEN));
+			// start changes for GEMMISC-2905
+			final LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			RevenueServiceImpl lRevenueServiceImpl = new RevenueServiceImpl();
+			OrderServiceHelperImpl lOrderServiceHelperImpl = new OrderServiceHelperImpl();
+			final BigDecimal lTdsThresholdLimit = new BigDecimal(ConfigReader.getProperty("TDS_THRESHOLD_LIMIT")).setScale(2,BigDecimal.ROUND_HALF_EVEN);
+			BigDecimal lLastAccumulatedTCAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+			BigDecimal lAccumulatedTDSAmount = lRevenueServiceImpl.getcumulativeTDS(lOrder.getPanNumber(), lFinancialYear);
+			final SellerTdsDetails lSellerTdsDetails = lRevenueServiceImpl.isTdsLimitReached(lOrder.getSeller().getOrganizationId(), 
+					DateUtility.getFinancialYearFromDateWithoutDate(lOrder.getCreateOn()), lmDataAccessObject,
+					lOrder.getPanNumber());
+			JSONObject isTdsConsideredFalseEinvoiceLatestRecord = lOrderServiceHelperImpl.getEinvoiceAdditionalDetailsByPanNumber(lOrder.getPanNumber(), lFinancialYear);
+			Boolean isTdsConsideredTrueReached = lRevenueServiceImpl.isTDSThresholdreached(lOrder.getPanNumber(), lFinancialYear);
+			BigDecimal base_tc_amount = lTdsTransactionAmount;
+			BigDecimal lAccumulatedTCAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
+			if(isTdsConsideredFalseEinvoiceLatestRecord.has("is_tds_considered") && !isTdsConsideredTrueReached ) {
+				lLastAccumulatedTCAmount = new BigDecimal(isTdsConsideredFalseEinvoiceLatestRecord.optString("tc_accumulation", "0.00"));
+				//lAccumulatedTCAmount = lAccumulatedTCAmount.add(lLastAccumulatedTCAmount).add(base_tc_amount).setScale(2, BigDecimal.ROUND_HALF_EVEN);)
+				lPercentage.put("cumulative_tc_amount", lLastAccumulatedTCAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+				lPercentage.put("cumulative_tds_amount", new BigDecimal(WorkflowConstants.GEM_ZERO));
+			} else if (isTdsConsideredFalseEinvoiceLatestRecord.has("is_tds_considered") && isTdsConsideredTrueReached){
+				lPercentage.put("cumulative_tc_amount", new BigDecimal(WorkflowConstants.GEM_ZERO));
+				lPercentage.put("cumulative_tds_amount", lAccumulatedTDSAmount);
+			} else if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached()){
+				lLastAccumulatedTCAmount = lRevenueServiceImpl.getAccumulatedAmount(lmDataAccessObject, lOrder.getPanNumber(),
+						lFinancialYear, WorkflowConstants.TDS_PAYMENT_STATUS_PENDING,
+									WorkflowConstants.TDS_PAYMENT_STATUS_SUCCESS, "1");
+				if(lSellerTdsDetails.getId() == null) {
+					lPercentage.put("cumulative_tc_amount", lLastAccumulatedTCAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN));
+					lPercentage.put("cumulative_tds_amount", new BigDecimal(WorkflowConstants.GEM_ZERO));
+				}
+				if(isTdsConsideredTrueReached) {
+					lPercentage.put("cumulative_tc_amount", new BigDecimal(WorkflowConstants.GEM_ZERO));
+					lPercentage.put("cumulative_tds_amount", lAccumulatedTDSAmount);
+				}
+			} else {
+				lPercentage.put("cumulative_tc_amount", new BigDecimal(WorkflowConstants.GEM_ZERO));
+				lPercentage.put("cumulative_tds_amount", lAccumulatedTDSAmount);
+			}
+			// end changes for GEMMISC-2905
 		}else {
 			lPercentage = new JSONObject(lIRevenueService.getTaxPercentageAfterEinvoice(pContractNumber).optString("TRANSACTION_DETAILS"));
 		}

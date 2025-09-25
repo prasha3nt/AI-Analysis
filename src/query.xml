@@ -1124,11 +1124,13 @@
 		]]>
 	</query>
 	<!-- START changes for GenerateAutoEinvoice-CRON - GEMPRODSUP-11897 -->
+	<!-- Start GEMMISC-2905 -->
 	<query name="insert_einvoice_new">
 	<![CDATA[
-			INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CHALLAN_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`BUYER_DETAILS`,`TRANSACTION_DETAILS`,`EINVOICE_REQUEST_DATA`,`EINVOICE_RESPONSE_DATA`,`ACK_NO`,`ACK_DATE`,`IRN_NO`,`EINVOICE_STATUS`,`STATUS`,`SIGNED_QR_CODE`,`Financial_Year`,`INVOICE_NUMBER`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+			INSERT INTO `transaction_einvoice`(`PAYMENT_ID`,`CONTRACT_NUMBER`,`CHALLAN_NUMBER`,`CREATION_DATE`,`SELLER_DETAILS`,`BUYER_DETAILS`,`TRANSACTION_DETAILS`,`EINVOICE_REQUEST_DATA`,`EINVOICE_RESPONSE_DATA`,`ACK_NO`,`ACK_DATE`,`IRN_NO`,`EINVOICE_STATUS`,`STATUS`,`SIGNED_QR_CODE`,`Financial_Year`,`INVOICE_NUMBER`, `additional_details`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 		]]>
 	</query>
+	<!--End GEMMISC-2905 -->
 	<query name="select_einvoice_transaction_details">
 	<![CDATA[
 		SELECT CONTRACT_NUMBER, TRANSACTION_DETAILS, INVOICE_NUMBER FROM transaction_einvoice WHERE CONTRACT_NUMBER = ?;
@@ -1200,20 +1202,49 @@
 	</query>
 	
 	
-	<!-- Start changes for GEMFMT-2861-->
-   <query name="tds_document_not_upload_organization">
+	<!-- Start changes for GEMMISC-2905-->
+	<query name="select_einvoice_cumulative_tds">
 	<![CDATA[
-		select distinct organization_id from ot_seller_tds_ledger_master where tds_certificate_document_path is null and is_active = ? and is_tds_applicable = ? and transaction_status = ?
-	]]>
+			SELECT sum(JSON_EXTRACT(ADDITIONAL_DETAILS,'$.base_tc_amount')) as accumulatedTcAmount FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=False ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
+		]]>
 	</query>
-   
-   <query name="tds_document_not_upload_contractnum">
+	<query name="select_einvoice_cumulative_tds_contracts">
 	<![CDATA[
-		select reference_number from ot_seller_tds_ledger_master where (date(createdOn) < (makedate(YEAR(curdate()), 1) + interval (quarter(curdate()) - 1) * 3 MONTH) OR date(createdOn) >= (makedate(YEAR(curdate()), 1) + interval (quarter(curdate())) * 3 MONTH)) and tds_certificate_document_path is null and organization_id = ? and is_active = ? and is_tds_applicable = ? and transaction_status = ?		
-	]]>
+			SELECT CONTRACT_NUMBER FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=False ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
+		]]>
 	</query>
-	
-	<!-- End changes for GEMFMT-2861-->
+	<query name="select_cumulativetds">
+	<![CDATA[
+			SELECT sum(JSON_EXTRACT(TRANSACTION_DETAILS,'$.TDS_AMOUNT')) as accumulatedTdsAmount FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=True ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
+		]]>
+	</query>
+	<query name="update_einvoice_additional_details">
+	<![CDATA[
+			UPDATE `transaction_einvoice` SET `ADDITIONAL_DETAILS` = ? WHERE `CONTRACT_NUMBER` = ?
+		]]>
+	</query>
+	<query name="select_einvoice_additional_details_by_contract_no">
+	<![CDATA[
+			select ADDITIONAL_DETAILS from `transaction_einvoice` where `CONTRACT_NUMBER` = ?
+		]]>
+	</query>
+	<query name="select_countthreshold">
+	<![CDATA[
+			SELECT count(*) as count FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=true ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=?;
+		]]>
+	</query>
+	<query name="select_einvoice_additional_details_by_pan_no">
+	<![CDATA[
+			SELECT CONTRACT_NUMBER, ADDITIONAL_DETAILS FROM transaction_einvoice where CASE WHEN JSON_VALID(additional_details) THEN JSON_EXTRACT(ADDITIONAL_DETAILS, "$.is_tds_considered")=false ELSE null END and JSON_EXTRACT(ADDITIONAL_DETAILS, "$.pannumber") = ? and Financial_Year=? ORDER BY ID DESC LIMIT 1;
+		]]>
+	</query>
+																																		
+	<query name="select_transaction_einvoice_tds_cumulation">
+	<![CDATA[
+			SELECT sum(JSON_EXTRACT(te.TRANSACTION_DETAILS,'$.TDS_AMOUNT')) as accumulatedTdsAmount FROM transaction_einvoice te INNER JOIN `order` o ON o.contract_number = te.contract_number WHERE o.pan_number = ? and te.Financial_Year = ?;
+		]]>
+	</query>
+	<!-- End changes for GEMMISC-2905-->
 	
 	
 </queries>

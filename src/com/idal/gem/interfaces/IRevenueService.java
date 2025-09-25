@@ -48,10 +48,12 @@ public interface IRevenueService {
 	public JSONObject getAmcAndTransactionChargeDetails(Map<String, Object> pRequestMap) throws JSONException;
 
 	public void sendAmcAndTcNotificationToSeller(JSONObject pMailDetailJson, String pPaymentStatus, String pFinancialYear);
-
+	
+	//Start GEMMISC-2905
 	public SellerTdsLedgerMaster sellerTdsLedgerMaster(String pOrgId, String pReferenceNumber, BigDecimal pBaseAmount,
-			String pPanNumber, boolean pPerformInsertion, String pPaymentId, String pFinancialYear, boolean pIsEpbgTransaction) throws SystemException;
-
+			String pPanNumber, boolean pPerformInsertion, String pPaymentId, String pFinancialYear, boolean pIsEpbgTransaction) throws SystemException, JSONException;
+	//End GEMMISC-2905
+	
 	public boolean sellerTdsTransactionStatusHandler(String pOrgId, String pReferenceNumber, String pStatus,
 			String pPaymentId, String pPanNumber, String pFinancialYear) throws SystemException;
 
