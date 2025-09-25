@@ -164,5 +164,7 @@ public interface IOrderService {
 		public JSONObject cancelOrderPaymentByUser(String pContractNumber) throws SystemException, JSONException, SQLException;
 	/* END changes for Cancel Button Functionality-GEMFMT-2818 */
 		 
-
+	//Start changes for GEMMISC-3543 
+	public JSONObject getInvoiceAmountPerOrder(String contractNumber) throws   SystemException, JSONException;
+	//END changes for GEMMISC-3543  
 }

@@ -126,7 +126,10 @@ public class Order extends WFEntity {
 	private String ContractCreatedForAmcEinvoice;
 	private boolean isTransactionChargesPaid = false;
 	private String tendertype = "N";
- 	
+	// Start changes for GEMMISC-3543
+	private BigDecimal invoiceRaisedAmount;
+	private BigDecimal pendingInvoiceAmount;
+	// END changes for GEMMISC-3543
 
 	public String getTendertype() {
 		return tendertype;
@@ -955,5 +958,23 @@ public class Order extends WFEntity {
 				+ freightIntesive + ", otherDetails=" + otherDetails + ", isUberInvoice=" 
 				+ isUberInvoice + ", cancellationAcceptanceDate=" + cancellationAcceptanceDate +  ", isPartialOrderEligible=" + isPartialOrderEligible + ", sellerPartialCancellationRequestDate=" + sellerPartialCancellationRequestDate + ", isTransactionChargesPaid=" + isTransactionChargesPaid + ", payment_authority_details=" + payment_authority_details + "]";
 	}
+	// Start changes for GEMMISC-3543
+		public BigDecimal getinvoiceRaisedAmount() {
+			return invoiceRaisedAmount;
+		}
+
+		public void setinvoiceRaisedAmount(BigDecimal invoiceRaisedAmount) {
+			this.invoiceRaisedAmount = invoiceRaisedAmount;
+		}
+
+		public BigDecimal getpendingInvoiceAmount() {
+			return pendingInvoiceAmount;
+		}
+
+		public void setpendingInvoiceAmount(BigDecimal pendingInvoiceAmount) {
+			this.pendingInvoiceAmount = pendingInvoiceAmount;
+		}
+
+		// END changes for GEMMISC-3543
 
 }
