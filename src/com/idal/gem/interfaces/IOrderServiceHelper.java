@@ -90,4 +90,11 @@ public interface IOrderServiceHelper {
 	public void rollBackOrdersCPSE(List<String> pSelectQueryParam, boolean pIsContractNumberIncluded,
 			String pFinancialYear, String PContractNumber, String PanNumber) throws Exception;
 	// End GEMFMT-2838 CPSE
+	
+	// Start changes for GEMFMT-2837
+	
+	public JSONObject getPendingInvoiceData(String arxUserId) throws   SystemException, JSONException;
+	
+	public JSONObject getPendingInvoiceDataByContract(String contract_number) throws   SystemException, JSONException;
+	// End changes for GEMFMT-2837
 }

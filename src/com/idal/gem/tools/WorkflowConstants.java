@@ -687,7 +687,9 @@ public class WorkflowConstants {
 	//GEMMISC-2807
 	public static final String Status_ALREADY_PENDING = "ALREADY_PENDING";
 	public static final String Status_CANCELLATION_ALREADY_ACTIONED ="CANCELLATION_ALREADY_ACTIONED";
-	
+	//GEMFMT-2837
+	public static final String ARX_USER_ID = "arx_seller_id";
+	//GEMFMT-2837
 	private WorkflowConstants() {
 
 	}
