@@ -1201,6 +1201,22 @@
 	]]>
 	</query>
 	
+	<!-- Start changes for GEMFMT-2861-->
+   <query name="tds_document_not_upload_organization">
+	<![CDATA[
+		select distinct organization_id from ot_seller_tds_ledger_master where tds_certificate_document_path is null and is_active = ? and is_tds_applicable = ? and transaction_status = ?
+	]]>
+	</query>
+   
+   <query name="tds_document_not_upload_contractnum">
+	<![CDATA[
+		select reference_number from ot_seller_tds_ledger_master where (date(createdOn) < (makedate(YEAR(curdate()), 1) + interval (quarter(curdate()) - 1) * 3 MONTH) OR date(createdOn) >= (makedate(YEAR(curdate()), 1) + interval (quarter(curdate())) * 3 MONTH)) and tds_certificate_document_path is null and organization_id = ? and is_active = ? and is_tds_applicable = ? and transaction_status = ?		
+	]]>
+	</query>
+	
+	<!-- End changes for GEMFMT-2861-->
+	
+	
 	
 	<!-- Start changes for GEMMISC-2905-->
 	<query name="select_einvoice_cumulative_tds">
