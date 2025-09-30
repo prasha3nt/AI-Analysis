@@ -206,7 +206,7 @@ public class OrderService {
 					LOGGER.fatal("JSONException in OrderService getOrder " + e.getMessage());
 				}
 
-				LOGGER.fatal("Exception in getOrder :: ", ex);
+				LOGGER.fatal("Exception in	 getOrder :: ", ex);
 			}
 		}
 		LoggerUtility.printDebugLog(LOGGER, "leaving getOrder :: response :: ");
@@ -215,7 +215,9 @@ public class OrderService {
 		double durationInSeconds = durationInMillis / 1000.0;
 		LOGGER.info("getOrder API end response time: {} ms", endTime);
 		LOGGER.info("getOrder API end response time: {} ms", durationInMillis);
-		LOGGER.info("getOrder API duration: {} seconds", durationInSeconds);	
+		LOGGER.info("getOrder API duration: {} seconds", durationInSeconds);
+		LOGGER.info("getOrder API Response Code", WorkflowConstants.RESPONSE_CODE);
+		LOGGER.info("getOrder API Response Status", WorkflowConstants.RESPONSE_STATUS);
 		return lResponse.toString();
 	}
 
