@@ -583,6 +583,16 @@
 		WHERE `organization_id` = ? and transaction_id = ?
 	]]>
 	</query>
+	<query name="check_cm_seller_restrict_details">
+	<![CDATA[
+	SELECT `user_id`,`seller_id`,`van_no` FROM `cm_seller_restrict` where `seller_id` = ?
+	]]>
+	</query>
+	<query name="insert_cm_seller_consent_log_details">
+	<![CDATA[
+	INSERT INTO cm_seller_consent_log (`seller_id`) VALUES (?)
+	]]>
+	</query>
 	<query name="select_seller_invoice_document_path_by_billing_cycle_id">
 	<![CDATA[
 		select seller_invoice_document_path from service_billing_cycle where billing_cycle_id= ? and is_active = 'Y'
