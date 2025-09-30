@@ -969,6 +969,15 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 
 				JSONObject lInputJson = new JSONObject(pAcountDetails);
 				
+				if(lInputJson.getBoolean("sellerConsent")) {
+					Boolean logCaptured =this.cmSellerConsentLog(lInputJson.getString("sellerId"));
+					if(logCaptured) {
+						if (logger.isDebugEnabled()) {
+							logger.debug("Log Captured In db : " + logCaptured);
+						}
+					}
+				}
+				
 				
 				JSONObject restrictionResponse=this.cmSellerRestrict(lInputJson);
 				if(restrictionResponse != null && WorkflowConstants.SUCCESS.equals(restrictionResponse.optString(WorkflowConstants.RESPONSE_CODE))) {
@@ -1080,10 +1089,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 
 		try {
 			if (StringUtils.isNotBlank(pAcountDetails)) {
-
 				JSONObject lInputJson = new JSONObject(pAcountDetails);
-				
-				
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,WorkflowConstants.THE_ACCOUNT_HAS_BEEN_SUCCESSFUL);
 				
@@ -1108,7 +1114,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 	}
 	
 
-	
+	// GEMMISC-3850 start
 	public JSONObject cmSellerRestrict(JSONObject lInputJson) {
 		
 		JSONObject lResponse = new JSONObject();
@@ -1117,8 +1123,6 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			List<HashMap<String, Object>> resultSet = null;
 			LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
 			String lSelectSellerRestrictDetailsQuery;
-			
-			
 			ISellerRestrictQueryParam = new ArrayList<>();
 			ISellerRestrictQueryParam.add(lInputJson.getString("sellerId"));
 			
@@ -1127,8 +1131,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			if (StringUtils.isNotEmpty(resultSet)) {
 				String restrictedSellerId = resultSet.get(0).get("seller_id").toString();
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
-				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Restricted seller ::: "+restrictedSellerId);
-				
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Please ensure that all outstanding transaction charges / annual milestone charges are paid and no outstanding charges are appearing on your seller dashboard. It may be noted that only upon settlement of these charges, you will be able to withdraw your Caution Money Balance.");
 			}
 
 		}catch (Exception e) {
@@ -1143,8 +1146,26 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		
 		return lResponse;
 	}
+	public boolean cmSellerConsentLog(String sellerId) {
+		if (logger.isDebugEnabled()) {
+			logger.debug("Entering into cmSellerConsentLog : " + sellerId);
+		}
+		try {
+			LMDataAccessObject lMDataAccessObject = new LMDataAccessObject();
+			String lStrCmSellerConsent = QueryHelper.getQueryByName("insert_cm_seller_consent_log_details");
+			List lSellerConsentParamList = new ArrayList();
+			lSellerConsentParamList.add(sellerId);
+			
+			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrCmSellerConsent, lSellerConsentParamList);
+			if(lQueryStatus >0) {
+				return true;
+			}
+		}catch (Exception e) {
+			logger.fatal("Exception in cmSellerConsentLog : ", e);
+		}
+		return false;
+	}
 	// GEMMISC-3580 End
-	
 
 	public JSONObject recalculateThreshold(String pUserDetails) {
 		if (logger.isDebugEnabled()) {
