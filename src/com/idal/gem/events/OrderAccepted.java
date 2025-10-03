@@ -191,7 +191,7 @@ public class OrderAccepted implements IWorkflowEvent {
 				else {
 					logger.debug("Buying mode is RC");
 				}
-			
+			}
 			// AMC check end
 
 			JSONObject lJsonInfiRequest = new JSONObject();
@@ -276,11 +276,7 @@ public class OrderAccepted implements IWorkflowEvent {
 				}
 			}
 			// Buyer Rating end
-			}
 			
-			else {
-				logger.debug("Buying mode is RC");
-			}
 			
 			//end GEMFMT-2838
 		} catch (Exception e) {
