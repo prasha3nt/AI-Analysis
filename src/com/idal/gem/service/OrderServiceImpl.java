@@ -1193,14 +1193,7 @@ public class OrderServiceImpl implements IOrderService {
 			lAmendedOrder = this.getOrder(pOrder.getAmendment().getAmended_purchase_number());
 		}
 		
-		//start changes for GEMMISC-3828
-		if(pOrder.getBuying_mode().equalsIgnoreCase("RC")) {
-			if (pOrder.getTotal().getValue().compareTo(lTcLimitForFy) > 0) {
-						pOrder.setIsTransactionChargesRequired("Y");
-						pOrder.setIsTcOrAmcPaymentRequired("Y");
-			}
-		}
-		//end changes for GEMMISC-3828
+		
 		
 		if ((pIsCpseBuyer.equalsIgnoreCase("1") && pIsCpseSeller.equalsIgnoreCase("1")) || (!pOrder.getTendertype().isEmpty() && pOrder.getTendertype().equalsIgnoreCase("Single"))) {
 			//start changes GEMFMT-2838
@@ -1297,6 +1290,17 @@ public class OrderServiceImpl implements IOrderService {
 			}
 			pOrder.setIsSlabWiseTcApplicable("N");
 		}
+		
+		//start changes for GEMMISC-3828
+		if(pOrder.getBuying_mode().equalsIgnoreCase("RC")) {
+			if (pOrder.getTotal().getValue().compareTo(lTcLimitForFy) > 0) {
+						pOrder.setIsTransactionChargesRequired("Y");
+						pOrder.setIsTcOrAmcPaymentRequired("Y");
+						pOrder.setIsSlabWiseTcApplicable("Y");
+			}
+		}
+		//end changes for GEMMISC-3828
+		
 		LoggerUtility.printDebugLog(LOGGER, "Leaving setAmcTcFalgs: pOrder:: %s", pOrder);
 	}
 
@@ -6043,12 +6047,14 @@ public class OrderServiceImpl implements IOrderService {
 			//start changes for GEMMISC-3828
 			else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
-					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N")
+					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")
 					&& lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
 				if (!((lOrder.getWfStatus().equals("WaitingForSellerPayment"))
 						&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N")
 						&& (lOrder.getSeller().getIsCpse().equalsIgnoreCase("1")
 								&& lOrder.getBuyer().getIsCpse().equalsIgnoreCase("1")))) {
+					
+					LoggerUtility.printDebugLog(LOGGER, "Inside Not restricted for RC : %s :: IsBuyerCpse %s :: BuyingMode %s", lOrder.getSeller().getIsCpse(), lOrder.getBuyer().getIsCpse(), lOrder.getBuying_mode().equalsIgnoreCase("RC"));
 
 					if (lIRevenueService.isPendingTransactionPresent(pContractNumber)) {
 						throw new SystemException(
