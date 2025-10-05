@@ -2001,6 +2001,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				JSONObject isTdsConsideredFalseEinvoiceAdditionalDetails = lOrderServiceHelperImpl.getEinvoiceAdditionalDetailsByPanNumber(lOrder.getPanNumber(), lFinancialYear);
 				Boolean isTdsConsideredTrueReached = lRevenueServiceImpl.isTDSThresholdreached(lOrder.getPanNumber(), lFinancialYear);
 				
+				JSONObject isSoftDeletedEinvoiceDetailsPresent = lOrderServiceHelperImpl.getSoftDeletedEinvoiceAdditionalDetails(lContractNumber);
+				
 				
 				if(StringUtils.isNotBlank(lTanNumber)) {
 				if(isTdsConsideredFalseEinvoiceAdditionalDetails.has("is_tds_considered") && !isTdsConsideredTrueReached ) {
@@ -2025,6 +2027,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lAdditionalDetails.put("base_tc_amount", txncharge);
 					lAdditionalDetails.put("tc_accumulation", lAccumulatedTCAmount);
 					lAdditionalDetails.put("is_tds_considered", true);
+					
+					if(isSoftDeletedEinvoiceDetailsPresent.has("ADDITIONAL_DETAILS")) {
+						lAdditionalDetails = new JSONObject(isSoftDeletedEinvoiceDetailsPresent.optString("ADDITIONAL_DETAILS"));
+					}
 				} else if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached()){
 					
 					lAccumulatedTCAmount = lRevenueServiceImpl.getAccumulatedAmount(lmDataAccessObject, lOrder.getPanNumber(),
@@ -3490,6 +3496,26 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							: new JSONObject();
 					}
 					return lEinvoiceAdditionalDetails ;
+				} catch (Exception e) {
+					LOGGER.fatal("Exception in getEinvoiceAdditionalDetailsByPanNumber : ", e);
+					throw new SystemException("Unable to fetch transaction einvoice additional details by pan number", e);
+				}
+			}
+			
+			public JSONObject getSoftDeletedEinvoiceAdditionalDetails(final String lContractNumber) throws JSONException, SystemException {
+				LoggerUtility.printDebugLog(LOGGER, "Entering in getSoftDeletedEinvoiceAdditionalDetails : pOrder : %s", lContractNumber);
+				JSONObject lEinvoiceDetails = new JSONObject();
+				try {
+					LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+					
+					String lQuery = "select TRANSACTION_DETAILS, ADDITIONAL_DETAILS from `transaction_einvoice` where `CONTRACT_NUMBER` LIKE \"%" + lContractNumber + "%\"";
+					List<HashMap<String, Object>> iDataList = lmDataAccessObject.fetchValues(lQuery, null);
+					
+					if (iDataList != null && StringUtils.isNotEmpty(iDataList) && iDataList.get(0) != null) {
+						lEinvoiceDetails.put("TRANSACTION_DETAILS", iDataList.get(0).get("TRANSACTION_DETAILS").toString());
+						lEinvoiceDetails.put("ADDITIONAL_DETAILS", iDataList.get(0).get("ADDITIONAL_DETAILS").toString());
+					}
+					return lEinvoiceDetails ;
 				} catch (Exception e) {
 					LOGGER.fatal("Exception in getEinvoiceAdditionalDetailsByPanNumber : ", e);
 					throw new SystemException("Unable to fetch transaction einvoice additional details by pan number", e);

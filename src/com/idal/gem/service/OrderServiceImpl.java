@@ -6660,6 +6660,9 @@ public class OrderServiceImpl implements IOrderService {
 			BigDecimal base_tc_amount = lTdsTransactionAmount;
 			BigDecimal lAccumulatedTCAmount = new BigDecimal(WorkflowConstants.GEM_ZERO);
 			
+			JSONObject isSoftDeletedEinvoiceDetailsPresent = lOrderServiceHelperImpl.getSoftDeletedEinvoiceAdditionalDetails(pContractNumber);
+			
+			
 			if(isTdsConsideredFalseEinvoiceLatestRecord.has("is_tds_considered") && !isTdsConsideredTrueReached ) {
 				lLastAccumulatedTCAmount = new BigDecimal(isTdsConsideredFalseEinvoiceLatestRecord.optString("tc_accumulation", "0.00"));
 				
@@ -6670,6 +6673,10 @@ public class OrderServiceImpl implements IOrderService {
 			} else if (isTdsConsideredFalseEinvoiceLatestRecord.has("is_tds_considered") && isTdsConsideredTrueReached){
 				lPercentage.put("cumulative_tc_amount", new BigDecimal(WorkflowConstants.GEM_ZERO));
 				lPercentage.put("cumulative_tds_amount", lAccumulatedTDSAmount);
+				
+				if(isSoftDeletedEinvoiceDetailsPresent.has("TRANSACTION_DETAILS")) {
+					lPercentage = new JSONObject(isSoftDeletedEinvoiceDetailsPresent.optString("TRANSACTION_DETAILS"));
+				}
 				
 			} else if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached()){
 				lLastAccumulatedTCAmount = lRevenueServiceImpl.getAccumulatedAmount(lmDataAccessObject, lOrder.getPanNumber(),
@@ -6686,6 +6693,7 @@ public class OrderServiceImpl implements IOrderService {
 			} else {
 				lPercentage.put("cumulative_tc_amount", new BigDecimal(WorkflowConstants.GEM_ZERO));
 				lPercentage.put("cumulative_tds_amount", lAccumulatedTDSAmount);
+				
 			}
 			// end changes for GEMMISC-2905
 			
