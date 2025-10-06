@@ -184,9 +184,13 @@ public class OrderService {
 					String lStrOrder = StringUtils.convertEntityToJson(lOrder, Order.class);
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 					lResponse.put("data", lStrOrder);
+					LOGGER.info("getOrder API Response Code", "200");
+					LOGGER.info("getOrder API Response Status", WorkflowConstants.SUCCESS);
 				} else {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Order id not found");
+					LOGGER.info("getOrder API Response Code", "404");
+					LOGGER.info("getOrder API Response Status", WorkflowConstants.FAILURE);
 				}
 
 			} catch (SystemException syex) {
@@ -195,6 +199,7 @@ public class OrderService {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in OrderService getOrder " + e.getMessage());
+					LOGGER.info("JSONException in OrderService getOrder: " + e.getMessage());
 				}
 
 				LOGGER.fatal("SystemException in OrderService getOrder :: ", syex);
@@ -204,9 +209,11 @@ public class OrderService {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in OrderService getOrder " + e.getMessage());
+					LOGGER.info("JSONException in OrderService getOrder: " + e.getMessage());
 				}
 
 				LOGGER.fatal("Exception in	 getOrder :: ", ex);
+				LOGGER.info("JSONException in OrderService getOrder: " + ex);
 			}
 		}
 		LoggerUtility.printDebugLog(LOGGER, "leaving getOrder :: response :: ");
@@ -216,8 +223,6 @@ public class OrderService {
 		LOGGER.info("getOrder API end response time: {} ms", endTime);
 		LOGGER.info("getOrder API end response time: {} ms", durationInMillis);
 		LOGGER.info("getOrder API duration: {} seconds", durationInSeconds);
-		LOGGER.info("getOrder API Response Code", WorkflowConstants.RESPONSE_CODE);
-		LOGGER.info("getOrder API Response Status", WorkflowConstants.RESPONSE_STATUS);
 		return lResponse.toString();
 	}
 
@@ -233,20 +238,30 @@ public class OrderService {
 			try {
 				IOrderService orderSrv = new OrderServiceImpl();
 				lResponse = orderSrv.getOrders(pOrderDetails);
+				LOGGER.info("getOrder API Response Code", "200");
+				LOGGER.info("getOrder API Response Status", WorkflowConstants.SUCCESS);
 			} catch (SystemException syex) {
 				LOGGER.fatal("SystemException in getOrders :: ", syex);
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, syex.getMessage());
+					LOGGER.info("getOrder API Response Code", "404");
+					LOGGER.info("getOrder API Response Status", WorkflowConstants.FAILURE);
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in OrderService getOrders " + e.getMessage());
+					LOGGER.info("JSONException in OrderService getOrders: " + e.getMessage());
+					LOGGER.info("getOrder API Response Status", WorkflowConstants.FAILURE);
 				}
 			} catch (Exception ex) {
 				try {
 					lResponse.put(WorkflowConstants.RESPONSE_CODE, "FAIL");
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, ex.getMessage());
+					LOGGER.info("getOrder API Response Code", "404");
+					LOGGER.info("getOrder API Response Status", WorkflowConstants.FAILURE);
 				} catch (JSONException e) {
 					LOGGER.fatal("JSONException in OrderService getOrders " + e.getMessage());
+					LOGGER.info("JSONException in OrderService getOrders: " + e.getMessage());
+					LOGGER.info("getOrder API Response Status", WorkflowConstants.FAILURE);
 				}
 				LOGGER.fatal("Exception in getOrder :: ", ex);
 			}
