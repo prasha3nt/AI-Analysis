@@ -1290,24 +1290,24 @@
 			WHEN A.wfStage = 'WaitingForInvoicingPostCancellation' THEN 'Waiting For Invoicing Post Cancellation'
 	        ELSE A.wfStage
 	    END AS 'Order Status',	
-		CASE WHEN A.buying_mode = 'Tender' THEN 'BID' ELSE A.buying_mode END AS 'Purchase Mode', A.totalvalue AS 'Total Contract Value', 
+		CASE WHEN A.buying_mode = 'Tender' THEN 'BID' ELSE A.buying_mode END AS 'Purchase Mode', ROUND (A.totalvalue , 2) AS 'Total Contract Value', 
 			C.billing_cycle AS 'Billing Cycle',
-						 SUM(
+			ROUND(SUM(
 			      DISTINCT  CASE
 			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
 			            THEN 0
 			            ELSE B.totalvalue
 			        END
-			    ) AS 'Invoice Raised Amount',
+			    ),2) AS 'Invoice Raised Amount',
 			 
-			   A.totalvalue
+			   ROUND(A.totalvalue
 			    - SUM(
 			     DISTINCT   CASE
 			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
 			            THEN 0
 			            ELSE B.totalvalue
 			        END
-			    ) AS 'Pending Invoice Amount'
+			    ),2) AS 'Pending Invoice Amount'
 			 
 			from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
 			INNER JOIN orderitem C ON A.contract_number = C.contract_number  
@@ -1329,27 +1329,26 @@
 		    A.contract_number AS 'Contract Number',
 		    A.end_date AS 'Contract End Date',
 		    A.start_date AS 'Contract Start Date',
-		    A.totalvalue AS 'Total Contract Value',
+		    ROUND(A.totalvalue,2) AS 'Total Contract Value',
 		    A.statusCaption AS 'Order Status',
 		    A.buying_mode AS 'Purchase Mode',
 		    C.billing_cycle AS 'Billing Cycle',
-		 	
-		 				 SUM(
+		 	ROUND(SUM(
 			       DISTINCT CASE
 			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
 			            THEN 0
 			            ELSE B.totalvalue
 			        END
-			    ) AS 'Invoice Raised Amount',
+			    ),2) AS 'Invoice Raised Amount',
 			 
-			   A.totalvalue
+			   ROUND(A.totalvalue
 			    - SUM(
 			     DISTINCT   CASE
 			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
 			            THEN 0
 			            ELSE B.totalvalue
 			        END
-			    ) AS 'Pending Invoice Amount'
+			    ),2) AS 'Pending Invoice Amount'
 			 
 			from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
 			INNER JOIN orderitem C ON A.contract_number = C.contract_number  
