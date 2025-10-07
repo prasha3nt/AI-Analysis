@@ -2003,7 +2003,6 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				
 				JSONObject isSoftDeletedEinvoiceDetailsPresent = lOrderServiceHelperImpl.getSoftDeletedEinvoiceAdditionalDetails(lContractNumber);
 				
-				
 				if(StringUtils.isNotBlank(lTanNumber)) {
 				if(isTdsConsideredFalseEinvoiceAdditionalDetails.has("is_tds_considered") && !isTdsConsideredTrueReached ) {
 					lAccumulatedTCAmount = new BigDecimal(isTdsConsideredFalseEinvoiceAdditionalDetails.optString("tc_accumulation", "0.00"));
@@ -2031,6 +2030,7 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					if(isSoftDeletedEinvoiceDetailsPresent.has("ADDITIONAL_DETAILS")) {
 						lAdditionalDetails = new JSONObject(isSoftDeletedEinvoiceDetailsPresent.optString("ADDITIONAL_DETAILS"));
 					}
+					
 				} else if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached()){
 					
 					lAccumulatedTCAmount = lRevenueServiceImpl.getAccumulatedAmount(lmDataAccessObject, lOrder.getPanNumber(),

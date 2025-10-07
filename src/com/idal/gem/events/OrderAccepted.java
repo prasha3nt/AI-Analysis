@@ -130,7 +130,6 @@ public class OrderAccepted implements IWorkflowEvent {
 				//start changes for GEMMISC-3828
 				if(!lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
 					
-				
 				SellerAmcLedgerMaster lSellerAmcLedgerMaster = new SellerAmcLedgerMaster();
 				lSellerAmcLedgerMaster.setOrgId(lOrder.getSeller().getOrganizationId());
 				lSellerAmcLedgerMaster.setPanNumber(lOrder.getSeller().getPanNumber());
@@ -276,7 +275,6 @@ public class OrderAccepted implements IWorkflowEvent {
 				}
 			}
 			// Buyer Rating end
-			
 			
 			//end GEMFMT-2838
 		} catch (Exception e) {

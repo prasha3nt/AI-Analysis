@@ -1291,8 +1291,10 @@ public class OrderServiceImpl implements IOrderService {
 			pOrder.setIsSlabWiseTcApplicable("N");
 		}
 		
+		
 		//start changes for GEMMISC-3828
 		if(pOrder.getBuying_mode().equalsIgnoreCase("RC")) {
+			
 			if (pOrder.getTotal().getValue().compareTo(lTcLimitForFy) > 0) {
 						pOrder.setIsTransactionChargesRequired("Y");
 						pOrder.setIsTcOrAmcPaymentRequired("Y");
@@ -6047,7 +6049,7 @@ public class OrderServiceImpl implements IOrderService {
 			//start changes for GEMMISC-3828
 			else if ((lOrder.getWfStatus().equals("WaitingForSellerPayment")
 					|| lOrder.getWfStatus().equals("WaitingForEpbgConfirmation"))
-					&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")
+				&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("Y")
 					&& lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
 				if (!((lOrder.getWfStatus().equals("WaitingForSellerPayment"))
 						&& lOrder.getIsSlabWiseTcApplicable().equalsIgnoreCase("N")
@@ -6662,7 +6664,6 @@ public class OrderServiceImpl implements IOrderService {
 			
 			JSONObject isSoftDeletedEinvoiceDetailsPresent = lOrderServiceHelperImpl.getSoftDeletedEinvoiceAdditionalDetails(pContractNumber);
 			
-			
 			if(isTdsConsideredFalseEinvoiceLatestRecord.has("is_tds_considered") && !isTdsConsideredTrueReached ) {
 				lLastAccumulatedTCAmount = new BigDecimal(isTdsConsideredFalseEinvoiceLatestRecord.optString("tc_accumulation", "0.00"));
 				
@@ -6677,6 +6678,7 @@ public class OrderServiceImpl implements IOrderService {
 				if(isSoftDeletedEinvoiceDetailsPresent.has("TRANSACTION_DETAILS")) {
 					lPercentage = new JSONObject(isSoftDeletedEinvoiceDetailsPresent.optString("TRANSACTION_DETAILS"));
 				}
+				
 				
 			} else if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached()){
 				lLastAccumulatedTCAmount = lRevenueServiceImpl.getAccumulatedAmount(lmDataAccessObject, lOrder.getPanNumber(),
