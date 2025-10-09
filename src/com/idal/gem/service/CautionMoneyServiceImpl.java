@@ -958,7 +958,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 				
 				// GEMMISC-3850- start
 				if(lInputJson.getBoolean("sellerConsent")) {
-					Boolean logCaptured =this.cmSellerConsentLog(lInputJson.getString("sellerId"));
+					Boolean logCaptured =this.cmSellerConsentLog(lInputJson.getString("sellerId"),lInputJson.getString("userId"));
 					if(logCaptured) {
 						if (logger.isDebugEnabled()) {
 							logger.debug("Log Captured In db : " + logCaptured);
@@ -1099,7 +1099,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 		
 		return lResponse;
 	}
-	public boolean cmSellerConsentLog(String sellerId) {
+	public boolean cmSellerConsentLog(String sellerId, String userId) {
 		if (logger.isDebugEnabled()) {
 			logger.debug("Entering into cmSellerConsentLog : " + sellerId);
 		}
@@ -1108,6 +1108,7 @@ public class CautionMoneyServiceImpl implements ICautionMoneyService {
 			String lStrCmSellerConsent = QueryHelper.getQueryByName("insert_cm_seller_consent_log_details");
 			List lSellerConsentParamList = new ArrayList();
 			lSellerConsentParamList.add(sellerId);
+			lSellerConsentParamList.add(userId);
 			
 			int lQueryStatus = lMDataAccessObject.executeUpdate(lStrCmSellerConsent, lSellerConsentParamList);
 			if(lQueryStatus >0) {
