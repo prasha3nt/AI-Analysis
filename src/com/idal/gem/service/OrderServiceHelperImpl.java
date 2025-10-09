@@ -738,7 +738,9 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 				String pContractNumber = lMap.get("contract_number").toString();
 				IOrderService lIOrderService = new OrderServiceImpl();
 				Order lOrder = lIOrderService.getOrder(pContractNumber);
-				if (!lOrder.isEinvoiceGenerated()) {
+				//Start changes of GEMMISC-3828-RC changes
+				if (!lOrder.isEinvoiceGenerated() && !lOrder.getBuying_mode().equalsIgnoreCase("RC")) {
+				//end changes of GEMMISC-3828-RC changes	
 					lUpdateQueryParam = new ArrayList<>();
 					lUpdateQueryParam.add(WfStageConstants.ORDER_ACCEPTED);
 					lUpdateQueryParam.add(WfStatusConstants.ORDER_ACCEPTED);
@@ -1967,7 +1969,8 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 						lOrder.getPanNumber());
 				JSONObject isTdsConsideredFalseEinvoiceAdditionalDetails = lOrderServiceHelperImpl.getEinvoiceAdditionalDetailsByPanNumber(lOrder.getPanNumber(), lFinancialYear);
 				Boolean isTdsConsideredTrueReached = lRevenueServiceImpl.isTDSThresholdreached(lOrder.getPanNumber(), lFinancialYear);
-
+				JSONObject isSoftDeletedEinvoiceDetailsPresent = lOrderServiceHelperImpl.getSoftDeletedEinvoiceAdditionalDetails(lContractNumber);
+				
 				if(StringUtils.isNotBlank(lTanNumber)) {
 				if(isTdsConsideredFalseEinvoiceAdditionalDetails.has("is_tds_considered") && !isTdsConsideredTrueReached ) {
 					lAccumulatedTCAmount = new BigDecimal(isTdsConsideredFalseEinvoiceAdditionalDetails.optString("tc_accumulation", "0.00"));
@@ -1988,6 +1991,10 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 					lAdditionalDetails.put("base_tc_amount", txncharge);
 					lAdditionalDetails.put("tc_accumulation", lAccumulatedTCAmount);
 					lAdditionalDetails.put("is_tds_considered", true);
+					
+					if(isSoftDeletedEinvoiceDetailsPresent.has("ADDITIONAL_DETAILS")) {
+						lAdditionalDetails = new JSONObject(isSoftDeletedEinvoiceDetailsPresent.optString("ADDITIONAL_DETAILS"));
+					}
 				} else if (!(boolean)lSellerTdsDetails.getIsTdsLimitReached()){
 					lAccumulatedTCAmount = lRevenueServiceImpl.getAccumulatedAmount(lmDataAccessObject, lOrder.getPanNumber(),
 							lFinancialYear, WorkflowConstants.TDS_PAYMENT_STATUS_PENDING,
@@ -3145,6 +3152,27 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 			throw new SystemException("Unable to Get transaction einvoice additional details", e);
 		}
 	}
+	
+	public JSONObject getSoftDeletedEinvoiceAdditionalDetails(final String lContractNumber) throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getSoftDeletedEinvoiceAdditionalDetails : pOrder : %s", lContractNumber);
+		JSONObject lEinvoiceDetails = new JSONObject();
+		try {
+			LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+			
+			String lQuery = "select TRANSACTION_DETAILS, ADDITIONAL_DETAILS from `transaction_einvoice` where `CONTRACT_NUMBER` LIKE \"%" + lContractNumber + "%\"";
+			List<HashMap<String, Object>> iDataList = lmDataAccessObject.fetchValues(lQuery, null);
+			
+			if (iDataList != null && StringUtils.isNotEmpty(iDataList) && iDataList.get(0) != null) {
+				lEinvoiceDetails.put("TRANSACTION_DETAILS", iDataList.get(0).get("TRANSACTION_DETAILS").toString());
+				lEinvoiceDetails.put("ADDITIONAL_DETAILS", iDataList.get(0).get("ADDITIONAL_DETAILS").toString());
+			}
+			return lEinvoiceDetails ;
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in getEinvoiceAdditionalDetailsByPanNumber : ", e);
+			throw new SystemException("Unable to fetch soft deleted transaction einvoice additional details by contract number", e);
+		}
+	}
+
 	//end changes GEMMISC-2905
 		
 }
