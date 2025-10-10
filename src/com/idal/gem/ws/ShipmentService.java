@@ -726,6 +726,21 @@ public class ShipmentService {
 		}
 	}
 	
+	@GET
+	@Produces({ "application/pdf" })
+	@Path("sellerSVCDocument/{shipmentitemnumber}")
+	public Response getSVCDocument(@PathParam("shipmentitemnumber") String shipmentItemNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getSVCDocument : %s", shipmentItemNumber);
+		try {
+			IShipmentService lShipmentService = new ShipmentServiceImpl();
+			return lShipmentService.getSVCDocument(shipmentItemNumber);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in getSVCDocument : ", e);
+			ResponseBuilder lResponse = Response.serverError();
+			return lResponse.build();
+		}
+	}
+	
 	//excessSettlement
 	@GET
 	@Produces({ "application/pdf" })

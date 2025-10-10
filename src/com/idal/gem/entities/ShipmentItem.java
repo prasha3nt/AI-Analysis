@@ -108,6 +108,9 @@ public class ShipmentItem extends Entity {
 	private boolean isOfflineItem = false;
 	private Uber uber;
 	
+	@SerializedName("svc_document_path")
+	private String svcDocumentPath;
+	
 	@SerializedName("pf_compliance_enabled")
 	private boolean pfComplianceEnabled;
 
@@ -716,6 +719,13 @@ public class ShipmentItem extends Entity {
 	public void setPfComplianceEnabled(boolean pfComplianceEnabled) {
 		this.pfComplianceEnabled = pfComplianceEnabled;
 	}
+	public String getSvcDocumentPath() {
+		return svcDocumentPath;
+	}
+
+	public void setSvcDocumentPath(String svcDocumentPath) {
+		this.svcDocumentPath = svcDocumentPath;
+	}
 
 	@Override
 	public String toString() {
@@ -747,6 +757,6 @@ public class ShipmentItem extends Entity {
 				+ pvcDocumentName + ", encryptedShipmentItemId=" + encryptedShipmentItemId + ", isOfflineItem="
 				+ isOfflineItem + ", uber=" + uber + ", excessSettlementDetails=" + excessSettlementDetails + ", excessSettlement="
 				+ excessSettlement +", excessRemarks=" + excessRemarks+ ", pfComplianceEnabled=" + pfComplianceEnabled 
-				+ ", epfoDocPath=" + epfoDocPath + ", trnn=" + trnn + "]";
+				+ ", epfoDocPath=" + epfoDocPath + ", trnn=" + trnn + ", svcDocumentPath=" +svcDocumentPath + "]";
 	}
 }

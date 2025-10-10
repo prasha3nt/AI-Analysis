@@ -85,6 +85,8 @@ public interface IShipmentService {
 
 	public Response getPVCDocument(String pShipmentItemId);
 	
+	public Response getSVCDocument(String pShipmentItemId);
+	
 	//excessSettlement
 	public Response getExcessDocument(String pShipmentItemId);
 	
