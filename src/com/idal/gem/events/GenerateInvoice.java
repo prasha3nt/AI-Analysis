@@ -331,7 +331,12 @@ public class GenerateInvoice implements IWorkflowEvent {
 				if (StringUtils.isNotBlank(lShipmentItem.getPvcDocumentPath())) {
 					itemPricePerUnit = lShipmentItem.getUnitPrice().getValue().setScale(3, BigDecimal.ROUND_HALF_EVEN);
 					itemJson.put(WorkflowConstants.DESCRIPTION, lOrderItem.getTitle() + " (PVC applicable)");
-				} else {
+				}
+				else if (StringUtils.isNotBlank(lShipmentItem.getSvcDocumentPath())) {
+					itemPricePerUnit = lShipmentItem.getUnitPrice().getValue().setScale(3, BigDecimal.ROUND_HALF_EVEN);
+					itemJson.put(WorkflowConstants.DESCRIPTION, lOrderItem.getTitle() + " (SVC applicable)");
+				}
+				else {
 					itemJson.put(WorkflowConstants.DESCRIPTION, lOrderItem.getTitle());
 				}
 				BigDecimal itemCGST = lShipmentItem.getCGST().setScale(3, BigDecimal.ROUND_HALF_EVEN);

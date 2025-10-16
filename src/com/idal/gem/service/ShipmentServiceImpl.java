@@ -558,6 +558,8 @@ public class ShipmentServiceImpl implements IShipmentService {
 						lShipmentItem.setShipmentItemId(lShipmentItemServiceExtraParam.optString("shipmentItemId"));
 						lShipmentItem
 								.setPvcDocumentPath(lShipmentItemServiceExtraParam.optString("pvc_document_path", ""));
+						lShipmentItem
+								.setSvcDocumentPath(lShipmentItemServiceExtraParam.optString("svc_document_path", ""));
 						lShipmentItem.setEncryptedShipmentItemId(EncryptionUtility.doBase64Encode(AESUtility
 								.doEncrypt(lShipmentItem.getItemId(), ConfigReader.getProperty("FMT_SECRET_KEY"))));
 					}
@@ -734,13 +736,21 @@ public class ShipmentServiceImpl implements IShipmentService {
 				final List<OrderItem> lOrderItemsList = lDbOrder.getOrder_items();
 				for (final ShipmentItem lShippedItem : lShippedItemList) {
 					for (final OrderItem lOrderitem : lOrderItemsList) {
-						if (lShippedItem.getOrder_item_id().equalsIgnoreCase(lOrderitem.getItemId())
-								&& !lOrderitem.isPvcEnable() && (lShippedItem.getUnitPrice().getValue()
-										.compareTo(lOrderitem.getUnitPrice().getValue()) != 0)) {
-							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
-							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "You can't change value of unit price");
-							return lResponse;
+						if(StringUtils.isNotBlank(lShippedItem.getSvcDocumentPath()))
+						{
+							continue;
 						}
+						else
+						{
+							if (lShippedItem.getOrder_item_id().equalsIgnoreCase(lOrderitem.getItemId())
+									&& !lOrderitem.isPvcEnable() && (lShippedItem.getUnitPrice().getValue()
+											.compareTo(lOrderitem.getUnitPrice().getValue()) != 0)) {
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "You can't change value of unit price");
+								return lResponse;
+							}
+						}
+
 					}
 				}	
 				if (!lInvoiceType.equalsIgnoreCase("RECTIFICATION") && lInvoiceNoCount > 0) {
@@ -834,7 +844,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 						if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath())) {
 							shipmentItemTotalValue = pShipment.getShipment_items().get(i).getUnitPrice().getValue()
 									.multiply(pShipment.getShipment_items().get(i).getQuantity());
-						} else {
+						} else if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getSvcDocumentPath())) {
+							shipmentItemTotalValue = pShipment.getShipment_items().get(i).getUnitPrice().getValue()
+									.multiply(pShipment.getShipment_items().get(i).getQuantity());
+						}
+						else {
 							shipmentItemTotalValue = lDbListParentShipmentItem.get(j).getUnitPrice().getValue()
 									.multiply(pShipment.getShipment_items().get(i).getQuantity());
 						}
@@ -876,7 +890,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 									"Dispatched quantity can not be more than ordered quantity");
 							systemException.addException(systemExceptionStatus);
 						}
-						if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath())) {
+						if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath()) || StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getSvcDocumentPath())) {
 							BigDecimal lMinUnitPrice = new BigDecimal(WorkflowConstants.GEM_ZERO);
 							lMinUnitPrice = lDbListParentShipmentItem.get(j).getUnitPrice().getValue()
 									.divide(new BigDecimal(2));
@@ -1120,6 +1134,11 @@ public class ShipmentServiceImpl implements IShipmentService {
 				if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentName()))
 					lAdditionalDetails.put("pvc_document_name",
 							pShipment.getShipment_items().get(i).getPvcDocumentName());
+				
+				if (StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getSvcDocumentPath()))
+					lAdditionalDetails.put("svc_document_path",
+							pShipment.getShipment_items().get(i).getSvcDocumentPath());
+				
 				pShipment.getShipment_items().get(i).setAdditionalDetails(lAdditionalDetails.toString());
 				lShipmentItem.add(lAdditionalDetails.toString());
 				//GEMFMT-1787
@@ -4450,6 +4469,49 @@ public class ShipmentServiceImpl implements IShipmentService {
 		lResponse = Response.status(404);
 		return lResponse.build();
 	}
+	
+	@Override
+	public Response getSVCDocument(String pShipmentItemId) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Entering in getSVCDocument : " + pShipmentItemId);
+		}
+		ResponseBuilder lResponse;
+		LMDataAccessObject lmDataAccessObject = new LMDataAccessObject();
+		try {
+			String lShipmentItemNumber = AESUtility.doDecrypt(EncryptionUtility.doBase64Decode(pShipmentItemId),
+					ConfigReader.getProperty("FMT_SECRET_KEY"));
+			String lSVCDocumentQuery = QueryHelper.getQueryByName("select_additional_details_by_shipment_item_id");
+			List<String> lSVCDocumentQueryParam = new ArrayList<>();
+			lSVCDocumentQueryParam.add(lShipmentItemNumber);
+			List<HashMap<String, Object>> lSVCDocumentDataList = lmDataAccessObject.fetchValues(lSVCDocumentQuery,
+					lSVCDocumentQueryParam);
+			if (StringUtils.isNotEmpty(lSVCDocumentDataList)) {
+				HashMap<String, Object> lSVCDocumentData = lSVCDocumentDataList.get(0);
+				if (lSVCDocumentData.get("additional_details") != null) {
+					String lSVCRequestDocPath = "";
+					JSONObject lSVCDocumentJson = new JSONObject(lSVCDocumentData.get("additional_details").toString());
+					if (lSVCDocumentJson.has("svc_document_path"))
+						lSVCRequestDocPath = lSVCDocumentJson.getString("svc_document_path");
+					if (StringUtils.isNotBlank(lSVCRequestDocPath)) {
+						File lPdfFile = new File(lSVCRequestDocPath);
+						boolean isFileExists = lPdfFile.exists();
+						if (isFileExists) {
+							lResponse = Response.ok((Object) lPdfFile);
+							lResponse.header("Content-Disposition", "attachment; " + lPdfFile);
+							return lResponse.build();
+						}
+					}
+				}
+			}
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in getSVCDocument :: ", e);
+			lResponse = Response.serverError();
+			return lResponse.build();
+		}
+		lResponse = Response.status(404);
+		return lResponse.build();
+	}
+
 	
 	@Override
 	public JSONObject checkShahayOrderInvoiceStatus(String pOrderDetails) throws JSONException {
