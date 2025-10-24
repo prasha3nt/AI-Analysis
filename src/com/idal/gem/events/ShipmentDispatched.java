@@ -259,7 +259,6 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lJsonTotalAmount.put("value", lShipment.getTotal().getValue());
 				lJsonTotalAmount.put("currency", lShipment.getTotal().getCurrency());
 				lJsonInvoice.put("amount", lJsonTotalAmount);
-				lJsonInfiRequest.put("invoice", lJsonInvoice);
 
 				JSONArray lJsonArrayItems = new JSONArray();
 				List<ShipmentItem> lpShipmentItems = lShipment.getShipment_items();
@@ -378,8 +377,6 @@ public class ShipmentDispatched implements IWorkflowEvent {
 						List<ShipmentItem> lDbShipmentItems = lDbParentShipment.getShipment_items();
 						for (ShipmentItem lDbShipmentItem : lDbShipmentItems) {
 							if (lShipmentItem.getOrder_item_id().equalsIgnoreCase(lDbShipmentItem.getOrder_item_id())) {
-								originalUnitPrice.put("value", lDbShipmentItem.getUnitPrice().getValue());
-								originalUnitPrice.put("currency", lDbShipmentItem.getUnitPrice().getCurrency());
 								lShipmentItem.setEncryptedShipmentItemId(EncryptionUtility
 										.doBase64Encode(AESUtility.doEncrypt(lDbShipmentItem.getItemId(),
 												ConfigReader.getProperty("FMT_SECRET_KEY"))));
@@ -394,12 +391,24 @@ public class ShipmentDispatched implements IWorkflowEvent {
 						svcUnitPrice.put("value", lShipmentItem.getUnitPrice().getValue());
 						svcUnitPrice.put("currency", lShipmentItem.getUnitPrice().getCurrency());
 						lJsonItem.put("svc_unit_price", svcUnitPrice);
-						lJsonItem.put("original_unit_price",originalUnitPrice);
+						
+						Shipment lDbParentOfParentShipment = lIShipmentService.getShipmentByNumber(lShipment.getParentShipmentNumber());
+						List<ShipmentItem> lDbParentShipmentItems = lDbParentOfParentShipment.getShipment_items();
+						for (ShipmentItem lDbParentShipmentItem : lDbParentShipmentItems) {
+							if (lShipmentItem.getOrder_item_id().equalsIgnoreCase(lDbParentShipmentItem.getOrder_item_id())) {
+								originalUnitPrice.put("value", lDbParentShipmentItem.getUnitPrice().getValue());
+								originalUnitPrice.put("currency", lDbParentShipmentItem.getUnitPrice().getCurrency());
+								lJsonItem.put("original_unit_price",originalUnitPrice);
+								break;
+							}
+						}
 						hasSvcAppliedFlag=true;
 					}
 					//GEMMISC-4589 ENDS
 					lJsonArrayItems.put(lJsonItem);
 				}
+				lJsonInvoice.put("svc_applicable", hasSvcAppliedFlag);
+				lJsonInfiRequest.put("invoice", lJsonInvoice);
 				lJsonInfiRequest.put("items", lJsonArrayItems);
 				lJsonInfiRequest.put("svc_applicable", hasSvcAppliedFlag);
 
