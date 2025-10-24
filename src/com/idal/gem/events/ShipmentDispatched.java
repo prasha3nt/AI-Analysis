@@ -202,6 +202,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				}
 
 				JSONObject lJsonInfiRequest = new JSONObject();
+				boolean hasSvcAppliedFlag= false;
 				lJsonInfiRequest.put("contract_number", lShipment.getOrder_number());
 				lJsonInfiRequest.put("consignee_post_id", lShipment.getPost_id());
 				lJsonInfiRequest.put("shipment_id", lShipment.getNumber());
@@ -371,11 +372,14 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					}
 					//GEMMISC-4589 STARTS
 					if (StringUtils.isNotBlank(lShipmentItem.getSvcDocumentPath())) {
+						JSONObject originalUnitPrice = new JSONObject();
 						IShipmentService lIShipmentService = new ShipmentServiceImpl();
 						Shipment lDbParentShipment = lIShipmentService.getShipmentByNumber(lShipment.getNumber());
 						List<ShipmentItem> lDbShipmentItems = lDbParentShipment.getShipment_items();
 						for (ShipmentItem lDbShipmentItem : lDbShipmentItems) {
 							if (lShipmentItem.getOrder_item_id().equalsIgnoreCase(lDbShipmentItem.getOrder_item_id())) {
+								originalUnitPrice.put("value", lDbShipmentItem.getUnitPrice().getValue());
+								originalUnitPrice.put("currency", lDbShipmentItem.getUnitPrice().getCurrency());
 								lShipmentItem.setEncryptedShipmentItemId(EncryptionUtility
 										.doBase64Encode(AESUtility.doEncrypt(lDbShipmentItem.getItemId(),
 												ConfigReader.getProperty("FMT_SECRET_KEY"))));
@@ -390,11 +394,14 @@ public class ShipmentDispatched implements IWorkflowEvent {
 						svcUnitPrice.put("value", lShipmentItem.getUnitPrice().getValue());
 						svcUnitPrice.put("currency", lShipmentItem.getUnitPrice().getCurrency());
 						lJsonItem.put("svc_unit_price", svcUnitPrice);
+						lJsonItem.put("original_unit_price",originalUnitPrice);
+						hasSvcAppliedFlag=true;
 					}
 					//GEMMISC-4589 ENDS
 					lJsonArrayItems.put(lJsonItem);
 				}
 				lJsonInfiRequest.put("items", lJsonArrayItems);
+				lJsonInfiRequest.put("svc_applicable", hasSvcAppliedFlag);
 
 				JSONObject lJsonDispatchDetail = new JSONObject();
 				if (lShipment.getShipping_agent() != null)
