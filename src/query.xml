@@ -1318,7 +1318,7 @@
         DISTINCT CASE
             WHEN B.service_accepted_data LIKE '%"is_rejected":true%' THEN 0
             ELSE B.totalvalue
-        END ), 2) < 1
+        END ), 2) > 1
 	]]>
 	</query>
 	
