@@ -744,12 +744,12 @@ public class ShipmentService {
 	//excessSettlement
 	@GET
 	@Produces({ "application/pdf" })
-	@Path("sellerExcessDocument/{shipmentnumber}")
-	public Response getExcessDocument(@PathParam("shipmentnumber") String shipmentNumber) {
-		LoggerUtility.printDebugLog(LOGGER, "Entering in getExcessDocument : %s", shipmentNumber);
+	@Path("sellerExcessDocument/{shipmentitemnumber}")
+	public Response getExcessDocument(@PathParam("shipmentitemnumber") String shipmentItemNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getExcessDocument : %s", shipmentItemNumber);
 		try {
 			IShipmentService lShipmentService = new ShipmentServiceImpl();
-			return lShipmentService.getExcessDocument(shipmentNumber);
+			return lShipmentService.getExcessDocument(shipmentItemNumber);
 		} catch (Exception e) {
 			LOGGER.fatal("Exception in getExcessDocument : ", e);
 			ResponseBuilder lResponse = Response.serverError();

@@ -549,11 +549,11 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			lJsonInvoice.put("seller_supporting_doc_url", lSellerSupportingDocPath);
 			
 			//excessSettlement
-			String lExcessDocPath = ConfigReader.getProperty("FulfilmentBaseURL")
-					+ ConfigReader.getProperty("EXCESS_SETTLEMENT_DOC_URL")
-					+ lShipment.getEncryptedShipmentNumber();
-			lJsonInvoice.put("excess_doc_path", lExcessDocPath);
-			
+//			String lExcessDocPath = ConfigReader.getProperty("FulfilmentBaseURL")
+//					+ ConfigReader.getProperty("EXCESS_SETTLEMENT_DOC_URL")
+//					+ lShipment.getEncryptedShipmentNumber();
+//			lJsonInvoice.put("excess_doc_path", lExcessDocPath);
+
 			lJsonInvoice.put("invoice_type", lShipment.getInvoice_type());
 			lJsonInvoice.put("service_code", lShipment.getServiceCode());
 			lJsonInvoice.put("billing_start_date", StringUtils.getDateAsString(lShipment.getBillingStartDate()));
@@ -690,7 +690,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				{
 					lJsonExcessSettlement.put("remarks", lShipmentItem.getExcessRemarks());
 				}
-/*				
+				
 				if(null!=lShipmentItem.getExcessDocPath())
 				{
 					IShipmentService lIShipmentService = new ShipmentServiceImpl();
@@ -711,7 +711,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					
 					lJsonExcessSettlement.put("excess_doc_path", lExcessDocPath);
 				}
-*/				
+				
 				if(null!=lShipmentItem.getExcessSettlement())
 				{
 					lJsonExcessSettlement.put("is_excess_settlement_applicable", true);

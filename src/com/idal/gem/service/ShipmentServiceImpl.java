@@ -2956,10 +2956,10 @@ public class ShipmentServiceImpl implements IShipmentService {
 			lJsonObject.put("service_code", pShipment.getServiceCode());
 			lJsonObject.put("service_invoice_support_document_path", pShipment.getServiceInvoiceSupportDocumentPath());
 			lJsonObject.put("service_invoice_support_document_name", pShipment.getServiceInvoiceSupportDocumentName());
-			if(null != pShipment.getExcessDocPath())
-			{
-				lJsonObject.put("excess_doc_path", pShipment.getExcessDocPath());
-			}
+//			if(null != pShipment.getExcessDocPath())
+//			{
+//				lJsonObject.put("excess_doc_path", pShipment.getExcessDocPath());
+//			}
 			lJsonObject.put("amount_before_deduction", lTotalBeforeDeduction);
 			if (StringUtils.isNotBlank(pShipment.getPlaceOfSupplyState())) {
 				String[] placeOfSupply = pShipment.getPlaceOfSupplyState().split(" / ");
@@ -3077,7 +3077,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 					lJsonExcessSettlement.put("value", pShipment.getShipment_items().get(i).getExcessSettlement().getValue());
 					lJsonExcessSettlement.put("currency", pShipment.getShipment_items().get(i).getExcessSettlement().getCurrency());
 					lJsonExcessSettlement.put("remarks", pShipment.getShipment_items().get(i).getExcessRemarks());
-					//lJsonExcessSettlement.put("excess_doc_path", pShipment.getShipment_items().get(i).getExcessDocPath());
+					lJsonExcessSettlement.put("excess_doc_path", pShipment.getShipment_items().get(i).getExcessDocPath());
 					lJsonObject1.put("excess_settlement", lJsonExcessSettlement);
 				}
 				// GEMFMT-2836 ENDS
@@ -4650,8 +4650,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 	}
 	
 	
-	
-/*
+	//excessSettlement
 	
 	@Override
 	public Response getExcessDocument(String pShipmentItemId) {
@@ -4704,8 +4703,9 @@ public class ShipmentServiceImpl implements IShipmentService {
 		return lResponse.build();
 	}
 
-*/
 	//excessSettlement
+	
+/*
 	@Override
 	public Response getExcessDocument(String pShipmentNumber) {
 		if (LOGGER.isDebugEnabled()) {
@@ -4748,8 +4748,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 		lResponse = Response.status(404);
 		return lResponse.build();
 	}
-
-	//excessSettlement
+*/
 	
 	@Override
 	public Response getEpfoDocument(String pShipmentItemId) {
