@@ -549,10 +549,10 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			lJsonInvoice.put("seller_supporting_doc_url", lSellerSupportingDocPath);
 			
 			//excessSettlement
-//			String lExcessDocPath = ConfigReader.getProperty("FulfilmentBaseURL")
-//					+ ConfigReader.getProperty("EXCESS_SETTLEMENT_DOC_URL")
-//					+ lShipment.getEncryptedShipmentNumber();
-//			lJsonInvoice.put("excess_doc_path", lExcessDocPath);
+			String lExcessDocPath = ConfigReader.getProperty("FulfilmentBaseURL")
+					+ ConfigReader.getProperty("EXCESS_SETTLEMENT_DOC_URL")
+					+ lShipment.getEncryptedShipmentNumber();
+			lJsonInvoice.put("excess_doc_path", lExcessDocPath);
 
 			lJsonInvoice.put("invoice_type", lShipment.getInvoice_type());
 			lJsonInvoice.put("service_code", lShipment.getServiceCode());
@@ -691,26 +691,26 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					lJsonExcessSettlement.put("remarks", lShipmentItem.getExcessRemarks());
 				}
 				
-				if(null!=lShipmentItem.getExcessDocPath())
-				{
-					IShipmentService lIShipmentService = new ShipmentServiceImpl();
-					Shipment lDbParentShipment = lIShipmentService.getShipmentByNumber(lShipment.getNumber());
-					List<ShipmentItem> lDbShipmentItems = lDbParentShipment.getShipment_items();
-					for (ShipmentItem lDbShipmentItem : lDbShipmentItems) {
-						if (lShipmentItem.getOrder_item_id().equalsIgnoreCase(lDbShipmentItem.getOrder_item_id())) {
-							lShipmentItem.setEncryptedShipmentItemId(EncryptionUtility
-									.doBase64Encode(AESUtility.doEncrypt(lDbShipmentItem.getItemId(),
-											ConfigReader.getProperty("FMT_SECRET_KEY"))));
-							break;
-						}
-					}
-					
-					String lExcessDocPath = ConfigReader.getProperty("FulfilmentBaseURL")
-							+ ConfigReader.getProperty("EXCESS_SETTLEMENT_DOC_URL")
-							+ lShipmentItem.getEncryptedShipmentItemId();
-					
-					lJsonExcessSettlement.put("excess_doc_path", lExcessDocPath);
-				}
+//				if(null!=lShipmentItem.getExcessDocPath())
+//				{
+//					IShipmentService lIShipmentService = new ShipmentServiceImpl();
+//					Shipment lDbParentShipment = lIShipmentService.getShipmentByNumber(lShipment.getNumber());
+//					List<ShipmentItem> lDbShipmentItems = lDbParentShipment.getShipment_items();
+//					for (ShipmentItem lDbShipmentItem : lDbShipmentItems) {
+//						if (lShipmentItem.getOrder_item_id().equalsIgnoreCase(lDbShipmentItem.getOrder_item_id())) {
+//							lShipmentItem.setEncryptedShipmentItemId(EncryptionUtility
+//									.doBase64Encode(AESUtility.doEncrypt(lDbShipmentItem.getItemId(),
+//											ConfigReader.getProperty("FMT_SECRET_KEY"))));
+//							break;
+//						}
+//					}
+//					
+//					String lExcessDocPath = ConfigReader.getProperty("FulfilmentBaseURL")
+//							+ ConfigReader.getProperty("EXCESS_SETTLEMENT_DOC_URL")
+//							+ lShipmentItem.getEncryptedShipmentItemId();
+//					
+//					lJsonExcessSettlement.put("excess_doc_path", lExcessDocPath);
+//				}
 				
 				if(null!=lShipmentItem.getExcessSettlement())
 				{
