@@ -1246,29 +1246,35 @@
 			WHEN A.wfStage = 'WaitingForInvoicingPostCancellation' THEN 'Waiting For Invoicing Post Cancellation'
 	        ELSE A.wfStage
 	    END AS 'Order Status',	
-		CASE WHEN A.buying_mode = 'Tender' THEN 'BID' ELSE A.buying_mode END AS 'Purchase Mode', A.totalvalue AS 'Total Contract Value', 
+		CASE WHEN A.buying_mode = 'Tender' THEN 'BID' ELSE A.buying_mode END AS 'Purchase Mode', ROUND (A.totalvalue , 2) AS 'Total Contract Value', 
 			C.billing_cycle AS 'Billing Cycle',
-						 SUM(
+			ROUND(SUM(
 			      DISTINCT  CASE
 			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
 			            THEN 0
 			            ELSE B.totalvalue
 			        END
-			    ) AS 'Invoice Raised Amount',
+			    ),2) AS 'Invoice Raised Amount',
 			 
-			   A.totalvalue
+			   ROUND(A.totalvalue
 			    - SUM(
 			     DISTINCT   CASE
 			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
 			            THEN 0
 			            ELSE B.totalvalue
 			        END
-			    ) AS 'Pending Invoice Amount'
+			    ),2) AS 'Pending Invoice Amount'
 			 
 			from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
 			INNER JOIN orderitem C ON A.contract_number = C.contract_number  
 			WHERE A.offering_type ='services'  and  A.arx_seller_id = ?
-			GROUP BY A.contract_number, A.arx_seller_id, A.totalvalue, C.billing_cycle;
+			GROUP BY A.contract_number, A.arx_seller_id, A.totalvalue, C.billing_cycle
+			HAVING
+    		ROUND(A.totalvalue - SUM(
+        DISTINCT CASE
+            WHEN B.service_accepted_data LIKE '%"is_rejected":true%' THEN 0
+            ELSE B.totalvalue
+        END ), 2) > 1
 	]]>
 	</query>
 	<!-- END changes for GEMFMT-2837 -->
