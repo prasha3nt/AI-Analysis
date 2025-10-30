@@ -871,9 +871,16 @@ public class GenerateInvoice implements IWorkflowEvent {
 				//GEMFMT-2836 STARTS
 
 				if (lShipmentItem.getExcessSettlement() != null)
+				{
 					itemJson.put("additionalCharges",(lShipmentItem.getExcessSettlement().getValue().setScale(3, BigDecimal.ROUND_HALF_EVEN).toString()));
+				    itemJson.put("remarks", lShipmentItem.getExcessRemarks());
+
+				}
 				else
+				{
 					itemJson.put("additionalCharges", "");
+
+				}
 				
 				//GEMFMT-2836 ENDS
 				

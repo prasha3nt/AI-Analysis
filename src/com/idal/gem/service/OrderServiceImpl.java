@@ -2762,9 +2762,24 @@ public class OrderServiceImpl implements IOrderService {
 						} else {
 							lShipment.setDisplayEsignDocuments(Boolean.FALSE);
 						}
+						if (StringUtils.isNotBlank(additionalDetails.optString("excess_doc_path")))
+						{
+							String lExcessDocPath = ConfigReader.getProperty("FulfilmentBaseURL")
+									+ ConfigReader.getProperty("EXCESS_SETTLEMENT_DOC_URL")
+									+ EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(lResultSet.getString("shipment_number"), ConfigReader.getProperty("FMT_SECRET_KEY")));
+
+							lShipment.setExcessDocPath(lExcessDocPath);
+						}
+						else
+						{
+							lShipment.setExcessDocPath("");
+						}
+						
 					} else {
 						lShipment.setDisplayEwayBillDocument(Boolean.FALSE);
 						lShipment.setDisplayEsignDocuments(Boolean.FALSE);
+						lShipment.setExcessDocPath("");
+
 					}
 					if (lOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
 							&& StringUtils.isNotBlank(lResultSet.getString("shipment_additional_details"))) {
