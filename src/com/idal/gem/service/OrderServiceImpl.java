@@ -2769,16 +2769,20 @@ public class OrderServiceImpl implements IOrderService {
 									+ EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(lResultSet.getString("shipment_number"), ConfigReader.getProperty("FMT_SECRET_KEY")));
 
 							lShipment.setExcessDocPath(lExcessDocPath);
+							lShipment.setDisplayExcessDocument(true);
 						}
 						else
 						{
 							lShipment.setExcessDocPath("");
+							lShipment.setDisplayExcessDocument(false);
 						}
 						
 					} else {
 						lShipment.setDisplayEwayBillDocument(Boolean.FALSE);
 						lShipment.setDisplayEsignDocuments(Boolean.FALSE);
 						lShipment.setExcessDocPath("");
+						lShipment.setDisplayExcessDocument(false);
+
 
 					}
 					if (lOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)

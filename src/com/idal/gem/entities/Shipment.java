@@ -133,6 +133,11 @@ public class Shipment extends WFEntity {
 	private String sellerSupportingDocPath;
 	private String sellerTaxInvoiceUrl;	
 	
+	//excessSettlement
+	private Boolean displayExcessDocument;
+	private String excessDocPath;
+
+	
 	public String getSellerSupportingDocPath() {
 		return sellerSupportingDocPath;
 	}
@@ -151,8 +156,7 @@ public class Shipment extends WFEntity {
 
 	//GEMMSIC-4072 END
 	
-	//excessSettlement
-	private String excessDocPath;
+
 	
 	public Date getVerification_date() {
 		return verification_date;
@@ -864,6 +868,14 @@ public class Shipment extends WFEntity {
 	public String getExcessDocPath() {
 		return excessDocPath;
 	}
+	
+	public Boolean getDisplayExcessDocument() {
+		return displayExcessDocument;
+	}
+
+	public void setDisplayExcessDocument(Boolean displayExcessDocument) {
+		this.displayExcessDocument = displayExcessDocument;
+	}
 	//excessSettlement
 	
 	@Override
@@ -906,6 +918,9 @@ public class Shipment extends WFEntity {
 				+ eInvoiceData + ", rejectedReason=" + rejectedReason + ", invoiceStatus=" + invoiceStatus + ", indiaPostBookingDetails=" 
 				+ indiaPostBookingDetails + ", serviceDeductionDocUrl=" + serviceDeductionDocUrl + ", SDACUrl=" + SDACUrl 
 				+ ", displaySDAC=" + displaySDAC +", claimRefNo=" + claimRefNo + ", excessDocPath="+ excessDocPath 
-				+ ", sellerTaxInvoiceUrl=" + sellerTaxInvoiceUrl + ", sellerSupportingDocPath=" + sellerSupportingDocPath +"]";
+				+ ", displayExcessDocument=" + displayExcessDocument + ", sellerTaxInvoiceUrl=" + sellerTaxInvoiceUrl 
+				+ ", sellerSupportingDocPath=" + sellerSupportingDocPath +"]";
 	}
+
+
 }
