@@ -879,6 +879,7 @@ public class GenerateInvoice implements IWorkflowEvent {
 				else
 				{
 					itemJson.put("additionalCharges", "");
+				    itemJson.put("remarks", "");
 
 				}
 				
