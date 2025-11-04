@@ -44,7 +44,7 @@ public class Order extends WFEntity {
 	private Date deliveryDate;
 	private List<String> paymentMethodsUsed = new ArrayList<String>();
 	private Amount shippingCharge;
-	private int totalQuantity;
+	private long totalQuantity;
 	private String buying_mode;
 	private List<OrderItem> order_items = new ArrayList<OrderItem>();
 	private int ddoId;
@@ -344,11 +344,11 @@ public class Order extends WFEntity {
 		this.shippingCharge = shippingCharge;
 	}
 
-	public int getTotalQuantity() {
+	public long getTotalQuantity() {
 		return totalQuantity;
 	}
 
-	public void setTotalQuantity(int totalQuantity) {
+	public void setTotalQuantity(long totalQuantity) {
 		this.totalQuantity = totalQuantity;
 	}
 
