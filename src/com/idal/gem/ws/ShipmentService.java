@@ -726,6 +726,23 @@ public class ShipmentService {
 		}
 	}
 	
+	//excessSettlement
+	@GET
+	@Produces({ "application/pdf" })
+	@Path("sellerExcessDocument/{shipmentnumber}")
+	public Response getExcessDocument(@PathParam("shipmentnumber") String shipmentNumber) {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in getExcessDocument : %s", shipmentNumber);
+		try {
+			IShipmentService lShipmentService = new ShipmentServiceImpl();
+			return lShipmentService.getExcessDocument(shipmentNumber);
+		} catch (Exception e) {
+			LOGGER.fatal("Exception in getExcessDocument : ", e);
+			ResponseBuilder lResponse = Response.serverError();
+			return lResponse.build();
+		}
+	}
+	//excessSettlement
+	
 	@GET
 	@Produces({ "application/pdf" })
 	@Path("sellerSVCDocument/{shipmentitemnumber}")
@@ -753,6 +770,35 @@ public class ShipmentService {
 
 	}
 
+	//excessSettlement
+	@POST
+	@Path("/isMaxExcessSettlementReached")
+	public String isMaxExcessSettlementReached(String pInputJson) throws JSONException, SystemException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in isMaxExcessSettlementReached :: pInputJson :: %s", pInputJson);
+		JSONObject lResponse = new JSONObject();
+		try {
+			if (StringUtils.isNotBlank(pInputJson)) {
+				IShipmentService iShipmentService = new ShipmentServiceImpl();
+				lResponse = iShipmentService.isMaxExcessSettlementReached(pInputJson);
+			} else {
+				lResponse.put(WorkflowConstants.RESPONSE_STATUS, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+			}
+
+		} catch (Exception ex) {
+			try {
+				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+				lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Invalid input parameter");
+			} catch (JSONException e) {
+				LOGGER.fatal("JSONException in ShipmentService isMaxExcessSettlementReached " + e.getMessage());
+			}
+			LOGGER.fatal("Exception in ShipmentService isMaxExcessSettlementReached:: ", ex);
+		}
+
+		return lResponse.toString();
+	}
+	//excessSettlement
+	
 	//GEMFMT-2148
 	@POST
 	@Path("/isMaxBaseTotalCostReached")

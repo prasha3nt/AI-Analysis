@@ -1229,97 +1229,108 @@
 	</query>
 	
 	<!-- End changes for GEMFMT-2861-->
-		<!-- START changes for GEMFMT-2837 -->
+	
+	
+	   <!-- START changes for GEMFMT-2837 -->
    <query name="select_orders_Pending_Invoice_Data">
-	<![CDATA[
-		SELECT A.contract_number AS 'Contract Number',  A.createOn AS 'Contract Creation Date', A.end_date AS 'Contract End Date', A.start_date AS 'Contract Start Date',  
-		CASE
-	        WHEN A.wfStage = 'FullfillmentInProgress' THEN 'In Progress' 
-			WHEN A.wfStage = 'CancellationRequestedByBuyer' THEN 'Cancellation Requested'
-	        WHEN A.wfStage = 'OrderAccepted' THEN 'Contract Received'
-			WHEN A.wfStage = 'OrderPlaced' THEN 'Acceptance Pending'
-			WHEN A.wfStage = 'OrderCancelled' THEN 'Cancelled'
-			WHEN A.wfStage = 'OrderCompleted' THEN 'Completed'
-	        WHEN A.wfStage = 'OrderPaid' THEN 'Payment Completed'
-			WHEN A.wfStage = 'OrderPartialCompleted' THEN 'Order Partial Completed'	        
-			WHEN A.wfStage = 'OrderRejected' THEN 'Contract Rejected'
-			WHEN A.wfStage = 'WaitingForInvoicingPostCancellation' THEN 'Waiting For Invoicing Post Cancellation'
-	        ELSE A.wfStage
-	    END AS 'Order Status',	
-		CASE WHEN A.buying_mode = 'Tender' THEN 'BID' ELSE A.buying_mode END AS 'Purchase Mode', ROUND (A.totalvalue , 2) AS 'Total Contract Value', 
-			C.billing_cycle AS 'Billing Cycle',
-			ROUND(SUM(
-			      DISTINCT  CASE
-			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
-			            THEN 0
-			            ELSE B.totalvalue
-			        END
-			    ),2) AS 'Invoice Raised Amount',
-			 
-			   ROUND(A.totalvalue
-			    - SUM(
-			     DISTINCT   CASE
-			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
-			            THEN 0
-			            ELSE B.totalvalue
-			        END
-			    ),2) AS 'Pending Invoice Amount'
-			 
-			from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
-			INNER JOIN orderitem C ON A.contract_number = C.contract_number  
-			WHERE A.offering_type ='services'  and  A.arx_seller_id = ?
-			GROUP BY A.contract_number, A.arx_seller_id, A.totalvalue, C.billing_cycle
-			HAVING
-    		ROUND(A.totalvalue - SUM(
-        DISTINCT CASE
-            WHEN B.service_accepted_data LIKE '%"is_rejected":true%' THEN 0
-            ELSE B.totalvalue
-        END ), 2) > 1
-	]]>
-	</query>
-	<!-- END changes for GEMFMT-2837 -->
-	
-	<!-- Start changes for GEMMISC-3543 -->
-	
-	<query name="select_orders_Invoice_Data">
-	<![CDATA[
-		SELECT
-		    A.contract_number AS 'Contract Number',
-		    A.end_date AS 'Contract End Date',
-		    A.start_date AS 'Contract Start Date',
-		    A.totalvalue AS 'Total Contract Value',
-		    A.statusCaption AS 'Order Status',
-		    A.buying_mode AS 'Purchase Mode',
-		    C.billing_cycle AS 'Billing Cycle',
-		 	
-		 				 SUM(
-			       DISTINCT CASE
-			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
-			            THEN 0
-			            ELSE B.totalvalue
-			        END
-			    ) AS 'Invoice Raised Amount',
-			 
-			   A.totalvalue
-			    - SUM(
-			     DISTINCT   CASE
-			            WHEN B.service_accepted_data LIKE '%"is_rejected":true%'
-			            THEN 0
-			            ELSE B.totalvalue
-			        END
-			    ) AS 'Pending Invoice Amount'
-			 
-			from `order` A INNER JOIN shipment B ON A.contract_number = B.contract_number  
-			INNER JOIN orderitem C ON A.contract_number = C.contract_number  
-		 WHERE
-		    A.offering_type = 'services'
-		    AND A.contract_number = ?  
-		GROUP BY 
-			A.contract_number, A.totalvalue, C.billing_cycle, A.end_date, A.start_date, A.wfStatus, A.buying_mode;
-	]]>
-	</query>
-	
-	<!-- END changes for GEMMISC-3543 -->
+    <![CDATA[
+     SELECT *
+            FROM (
+                SELECT 
+                    A.contract_number AS 'Contract Number',
+                    A.createOn AS 'Contract Creation Date',
+                       A.end_date AS 'Contract End Date',
+                       A.start_date AS 'Contract Start Date',
+                    
+                    CASE
+                        WHEN A.wfStage = 'FullfillmentInProgress' THEN 'In Progress' 
+                        WHEN A.wfStage = 'CancellationRequestedByBuyer' THEN 'Cancellation Requested'
+                        WHEN A.wfStage = 'OrderAccepted' THEN 'Contract Received'
+                        WHEN A.wfStage = 'OrderPlaced' THEN 'Acceptance Pending'
+                        WHEN A.wfStage = 'OrderCancelled' THEN 'Cancelled'
+                        WHEN A.wfStage = 'OrderCompleted' THEN 'Completed'
+                        WHEN A.wfStage = 'OrderPaid' THEN 'Payment Completed'
+                        WHEN A.wfStage = 'OrderPartialCompleted' THEN 'Order Partial Completed'
+                        WHEN A.wfStage = 'OrderRejected' THEN 'Contract Rejected'
+                        WHEN A.wfStage = 'WaitingForInvoicingPostCancellation' THEN 'Waiting For Invoicing Post Cancellation'
+                        ELSE A.wfStage
+                    END AS 'Order Status',
+            
+                    CASE WHEN A.buying_mode = 'Tender' THEN 'BID' ELSE A.buying_mode END AS 'Purchase Mode',
+                    ROUND(A.totalvalue, 2) AS 'Total Contract Value',
+                    C.billing_cycle AS 'Billing Cycle',
+                    ROUND(IFNULL(S.invoice_raised_amount, 0), 2) AS 'Invoice Raised Amount',
+                    ROUND(A.totalvalue - IFNULL(S.invoice_raised_amount, 0), 2) AS 'Pending Invoice Amount'
+            
+                FROM `order` A
+                LEFT JOIN (
+                    SELECT 
+                        contract_number,
+                        SUM(
+                            CASE
+                                WHEN service_accepted_data NOT LIKE '%"is_rejected":true%'
+                                THEN totalvalue
+                                ELSE 0
+                            END
+                        ) AS invoice_raised_amount
+                    FROM shipment
+                    GROUP BY contract_number
+                ) S ON A.contract_number = S.contract_number
+            
+                LEFT JOIN (
+                    SELECT contract_number, MAX(billing_cycle) AS billing_cycle
+                    FROM orderitem
+                    GROUP BY contract_number
+                ) C ON A.contract_number = C.contract_number
+            
+                WHERE A.offering_type = 'services'
+                  AND A.arx_seller_id = ?
+            ) AS T
+            WHERE T.`Pending Invoice Amount` > 1;
+    ]]>
+    </query>
+    
+    
+    <!-- END changes for GEMFMT-2837 -->
+    
+    
+    <!-- Start changes for GEMMISC-3543 -->
+    
+    
+    <query name="select_orders_Invoice_Data">
+    <![CDATA[
+        SELECT
+            A.contract_number AS Contract_Number,
+            A.start_date AS Contract_Start_Date,
+            A.end_date AS Contract_End_Date,
+            A.totalvalue AS Total_Contract_Value,
+            A.statusCaption AS Order_Status,
+            A.buying_mode AS Purchase_Mode,
+            C.billing_cycle AS Billing_Cycle,
+            COALESCE(S.invoice_raised_amount, 0) AS Invoice_Raised_Amount,
+            A.totalvalue - COALESCE(S.invoice_raised_amount, 0) AS Pending_Invoice_Amount
+        FROM `order` A
+        LEFT JOIN (
+            SELECT 
+                contract_number,
+                SUM(totalvalue) AS invoice_raised_amount
+            FROM shipment
+            WHERE contract_number = ?  
+              AND service_accepted_data NOT LIKE '%"is_rejected":true%'
+            GROUP BY contract_number
+        ) S ON A.contract_number = S.contract_number
+        LEFT JOIN (
+            SELECT contract_number, MAX(billing_cycle) AS billing_cycle
+            FROM orderitem
+            WHERE contract_number = ? 
+            GROUP BY contract_number
+        ) C ON A.contract_number = C.contract_number
+        WHERE A.offering_type = 'services'
+          AND A.contract_number = ?;
+    ]]>
+    </query>
+    <!-- END changes for GEMMISC-3543 -->
+
 	
 	<!-- Start changes for GEMMISC-2905-->
 	<query name="select_einvoice_cumulative_tds">

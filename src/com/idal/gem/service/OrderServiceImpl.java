@@ -975,6 +975,22 @@ public class OrderServiceImpl implements IOrderService {
 					}
 					if (itemInput.getAddonPrice() != null)
 						lAdditionalDetailsJson.put("addon_price", new JSONObject(itemInput.getAddonPrice().toString()));
+					//excessSettlement
+					// GEMFMT-2836 Excess Settlement STARTS
+					 
+					if (itemInput.getExcessSettlementDetails() != null) {  
+						JSONObject serviceParams = new JSONObject(itemInput.getService_params().toString());
+						JSONObject excessSettlement = new JSONObject(itemInput.getExcessSettlementDetails().toString());
+						Double lSetValue;
+						lSetValue = ((excessSettlement.getDouble("excess_settlement_percentage")) / 100)
+								* (serviceParams.getJSONObject("estimated_total").getDouble("value"));
+						
+						itemInput.getExcessSettlementDetails().getAsJsonObject().addProperty("excess_settlement_value", lSetValue);
+						lAdditionalDetailsJson.put("excess_settlement_details", new JSONObject(itemInput.getExcessSettlementDetails().toString()));
+					}
+									
+					// GEMFMT-2836 Excess Settlement Ends
+					//excessSettlement
 					lShipmentItem.add(lAdditionalDetailsJson.toString());
 					lListShipmentItem.add(lShipmentItem);
 
@@ -2706,9 +2722,27 @@ public class OrderServiceImpl implements IOrderService {
 						} else {
 							lShipment.setDisplayEsignDocuments(Boolean.FALSE);
 						}
+						//excessSettlement
+						if (StringUtils.isNotBlank(additionalDetails.optString("excess_doc_path")))
+						{
+							String lExcessDocPath = ConfigReader.getProperty("FulfilmentBaseURL")
+									+ ConfigReader.getProperty("EXCESS_SETTLEMENT_DOC_URL")
+									+ EncryptionUtility.doBase64Encode(AESUtility.doEncrypt(lResultSet.getString("shipment_number"), ConfigReader.getProperty("FMT_SECRET_KEY")));
+
+							lShipment.setExcessDocPath(lExcessDocPath);
+							lShipment.setDisplayExcessDocument(true);
+						}
+						else
+						{
+							lShipment.setExcessDocPath("");
+							lShipment.setDisplayExcessDocument(false);
+						}
+						
 					} else {
 						lShipment.setDisplayEwayBillDocument(Boolean.FALSE);
 						lShipment.setDisplayEsignDocuments(Boolean.FALSE);
+						lShipment.setExcessDocPath("");
+						lShipment.setDisplayExcessDocument(false);
 					}
 					if (lOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)
 							&& StringUtils.isNotBlank(lResultSet.getString("shipment_additional_details"))) {
@@ -2983,6 +3017,13 @@ public class OrderServiceImpl implements IOrderService {
 						if (additionalDetails.has("addon_price"))
 							lShipmentItem.setAddonPrice(
 									new JsonParser().parse(additionalDetails.optString("addon_price", "")));
+						
+						//excessSettlement
+						if (additionalDetails.has("excess_settlement_details")) {
+							lShipmentItem.setExcessSettlementDetails(
+									new JsonParser().parse(additionalDetails.optString("excess_settlement_details", "")));
+						}
+						//excessSettlement
 					}
 					if (StringUtils.isNotBlank(lResultSet.getString("shipment_item_service_accepted_data"))) {
 						JSONObject lServiceShipmentItemAcceptedData = new JSONObject(
@@ -10605,6 +10646,8 @@ public class OrderServiceImpl implements IOrderService {
 					String pendingInvoiceData = QueryHelper.getQueryByName("select_orders_Invoice_Data");
 					List<String> lQueryParamBackend = new ArrayList<>();
 					SimpleDateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd");
+					lQueryParamBackend.add(lcontractNumber);
+					lQueryParamBackend.add(lcontractNumber);
 					lQueryParamBackend.add(lcontractNumber);
 					List<HashMap<String, Object>> pendingInvoiceResult = lAccessObject
 							.fetchValues(pendingInvoiceData.toString(), lQueryParamBackend);

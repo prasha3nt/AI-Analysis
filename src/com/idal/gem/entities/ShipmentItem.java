@@ -75,6 +75,11 @@ public class ShipmentItem extends Entity {
 	private String additionalDetails;
 	private List<Specification> serviceAddOn = new ArrayList<Specification>();
 	private Amount totalBaseCost;
+	//excessSettlement
+	private Amount excessSettlement;
+	private String excessRemarks;
+	private JsonElement excessSettlementDetails;
+	//excessSettlement
 	private Amount cracDeduction;
 	private Specification outputData;
 	private Specification invoiceType;
@@ -487,6 +492,32 @@ public class ShipmentItem extends Entity {
 	public void setTotalBaseCost(Amount totalBaseCost) {
 		this.totalBaseCost = totalBaseCost;
 	}
+	
+	//excessSettlement
+	public void setExcessSettlement(Amount excessSettlement) {
+		this.excessSettlement = excessSettlement;
+	}
+	
+	public Amount getExcessSettlement() {
+		return excessSettlement;
+	}
+	
+	public void setExcessRemarks(String excessRemarks) {
+		this.excessRemarks = excessRemarks;
+	}
+	
+	public String getExcessRemarks() {
+		return excessRemarks;
+	}
+	
+	public JsonElement getExcessSettlementDetails() {
+		return excessSettlementDetails;
+	}
+
+	public void setExcessSettlementDetails(JsonElement excessSettlementDetails) {
+		this.excessSettlementDetails = excessSettlementDetails;
+	}
+	//excessSettlement
 
 	public Amount getCracDeduction() {
 		return cracDeduction;
@@ -684,6 +715,7 @@ public class ShipmentItem extends Entity {
 				+ maxTotalBaseCost + ", maxAddonPrice=" + maxAddonPrice + ", directFreightIntensive="
 				+ directFreightIntensive + ", pvcDocumentPath=" + pvcDocumentPath + ", pvcDocumentName="
 				+ pvcDocumentName + ", encryptedShipmentItemId=" + encryptedShipmentItemId + ", isOfflineItem="
-				+ isOfflineItem + ", uber=" + uber + ", svcDocumentPath=" + svcDocumentPath + "]";
+				+ isOfflineItem + ", uber=" + uber + ", svcDocumentPath=" + svcDocumentPath + ", excessSettlementDetails=" 
+				+ excessSettlementDetails + ", excessSettlement=" + excessSettlement +", excessRemarks=" + excessRemarks+ "]";
 	}
 }

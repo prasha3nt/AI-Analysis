@@ -91,6 +91,10 @@ public interface IShipmentService {
 	
 	//GEMFMT-2148
 	public JSONObject isMaxBaseTotalCostReached(String pInputJson) throws JSONException, SystemException;
+	
+	//excessSettlement
+	public Response getExcessDocument(String pShipmentNumber);
+	public JSONObject isMaxExcessSettlementReached(String pInputJson) throws JSONException, SystemException;
 
 	// GEMFMT-1787
 	public JSONObject isMaxInvoiceAmountReached(String pInputJson) throws JSONException, SystemException;

@@ -130,6 +130,10 @@ public class Shipment extends WFEntity {
 	//GEMMISC-3373 ENDS
 	private String editInvoice;
 	
+	//excessSettlement
+	private Boolean displayExcessDocument;
+	private String excessDocPath;
+	
 	//GEMMSIC-4072
 		private String sellerSupportingDocPath;
 		private String sellerTaxInvoiceUrl;	
@@ -850,6 +854,25 @@ public class Shipment extends WFEntity {
 		this.editInvoice = editInvoice;
 	}
 	
+	//excessSettlement
+	public void setExcessDocPath(String excessDocPath) {
+		this.excessDocPath = excessDocPath;
+	}
+	
+	public String getExcessDocPath() {
+		return excessDocPath;
+	}
+	
+	public Boolean getDisplayExcessDocument() {
+		return displayExcessDocument;
+	}
+
+	public void setDisplayExcessDocument(Boolean displayExcessDocument) {
+		this.displayExcessDocument = displayExcessDocument;
+	}
+	//excessSettlement
+	
+	
 	@Override
 	public String toString() {
 		return "Shipment [number=" + number + ", consignee_arx_id=" + consignee_arx_id + ", post_id=" + post_id
@@ -889,7 +912,7 @@ public class Shipment extends WFEntity {
 				+ ", isIctVariant=" + isIctVariant + ", declarationType=" + declarationType + ", eInvoiceData="
 				+ eInvoiceData + ", rejectedReason=" + rejectedReason + ", invoiceStatus=" + invoiceStatus 
 				+ ", indiaPostBookingDetails=" + indiaPostBookingDetails + ", SDACUrl=" + SDACUrl + ", displaySDAC=" 
-				+ displaySDAC + ", claimRefNo=" + claimRefNo 
-				+ ", sellerTaxInvoiceUrl=" + sellerTaxInvoiceUrl + ", sellerSupportingDocPath=" + sellerSupportingDocPath +"]";
+				+ displaySDAC + ", claimRefNo=" + claimRefNo + ", sellerTaxInvoiceUrl=" + sellerTaxInvoiceUrl + ", sellerSupportingDocPath=" 
+				+ sellerSupportingDocPath + ", excessDocPath="+ excessDocPath + ", displayExcessDocument=" + displayExcessDocument +"]";
 	}
 }
