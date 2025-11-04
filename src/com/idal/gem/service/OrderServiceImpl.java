@@ -10858,6 +10858,8 @@ public class OrderServiceImpl implements IOrderService {
 						List<String> lQueryParamBackend = new ArrayList<>();
 						SimpleDateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd");
 						lQueryParamBackend.add(lcontractNumber);
+						lQueryParamBackend.add(lcontractNumber);
+						lQueryParamBackend.add(lcontractNumber);
 						List<HashMap<String, Object>> pendingInvoiceResult = lAccessObject
 								.fetchValues(pendingInvoiceData.toString(), lQueryParamBackend);
 						LoggerUtility.printDebugLog(LOGGER, "eInvoiceResult %s", pendingInvoiceResult);
