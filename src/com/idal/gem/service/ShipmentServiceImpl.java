@@ -863,7 +863,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 
 						shipmentTotalPrice = shipmentTotalPrice.add(shipmentItemTotalValue);
 						isValidOrderItem = true;
-						if (!StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath())) {
+						if (!StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getPvcDocumentPath()) && !StringUtils.isNotBlank(pShipment.getShipment_items().get(i).getSvcDocumentPath())) {
 							pShipment.getShipment_items().get(i).setUnitPrice(new Amount());
 							pShipment.getShipment_items().get(i).getUnitPrice()
 									.setValue(lDbListParentShipmentItem.get(j).getUnitPrice().getValue());

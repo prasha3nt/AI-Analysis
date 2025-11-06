@@ -933,7 +933,7 @@ public class OrderServiceImpl implements IOrderService {
 					OrderItem itemInput = consignees.get(i).getOrder_items().get(j);
 					OrderItem lOrderItemDetail = lOrderItems.get(itemInput.getItemId());
 					Amount lItemUnitPrice = lOrderItemDetail.getUnitPrice();
-					int lShipmentItemQuantity = itemInput.getQuantity();
+					long lShipmentItemQuantity = itemInput.getQuantity();
 					String lHSNCode = lOrderItemDetail.getHsn_code();
 					BigDecimal lShipmentItemTotalPrice = lItemUnitPrice.getValue()
 							.multiply(new BigDecimal(lShipmentItemQuantity));
@@ -2257,9 +2257,9 @@ public class OrderServiceImpl implements IOrderService {
 					lOrderItem.setWebSellingPrice(new Amount());
 					lOrderItem.getWebSellingPrice().setValue(lResultSet.getBigDecimal("webSellingPriceValue"));
 					lOrderItem.getWebSellingPrice().setCurrency(lResultSet.getString("webSellingPriceCurrency"));
-					lOrderItem.setQuantity(lResultSet.getInt("quantity"));
+					lOrderItem.setQuantity(lResultSet.getLong("quantity"));
 
-					int lOrderQuantity = lOrder.getTotalQuantity();
+					long lOrderQuantity = lOrder.getTotalQuantity();
 					lOrderQuantity = lOrderQuantity + lOrderItem.getQuantity();
 					lOrder.setTotalQuantity(lOrderQuantity);
 
@@ -3491,8 +3491,8 @@ public class OrderServiceImpl implements IOrderService {
 						lOrderItem.setWebSellingPrice(new Amount());
 						lOrderItem.getWebSellingPrice().setValue(lResultSet.getBigDecimal("webSellingPriceValue"));
 						lOrderItem.getWebSellingPrice().setCurrency(lResultSet.getString("webSellingPriceCurrency"));
-						lOrderItem.setQuantity(lResultSet.getInt("quantity"));
-						int lOrderQuantity = lOrder.getTotalQuantity();
+						lOrderItem.setQuantity(lResultSet.getLong("quantity"));
+						long lOrderQuantity = lOrder.getTotalQuantity();
 						lOrderQuantity = lOrderQuantity + lOrderItem.getQuantity();
 						lOrder.setTotalQuantity(lOrderQuantity);
 						lOrderItem.setPromotions(StringUtils.getListFrmComaSepString(lResultSet.getString("promotions")));
