@@ -10867,12 +10867,12 @@ public class OrderServiceImpl implements IOrderService {
 							for (int i = 0; i <= pendingInvoiceResult.size()-1; i++) {
 								BigDecimal invoice_RaisedAmt = BigDecimal.ZERO;
 								BigDecimal pending_Amt = BigDecimal.ZERO;
-								if(pendingInvoiceResult.get(i).get("Contract Number")!=null) {
-									String contract_number = (String) pendingInvoiceResult.get(i).get("Contract Number");
-									String billingCycle = (String) pendingInvoiceResult.get(i).get("Billing Cycle");
-									BigDecimal contract_Amount = new BigDecimal(pendingInvoiceResult.get(i).get("Total Contract Value").toString());
-									invoice_RaisedAmt = new BigDecimal(pendingInvoiceResult.get(i).get("Invoice Raised Amount").toString());
-									pending_Amt = new BigDecimal(pendingInvoiceResult.get(i).get("Pending Invoice Amount").toString());
+								if(pendingInvoiceResult.get(i).get("Contract_Number")!=null) {
+									String contract_number = (String) pendingInvoiceResult.get(i).get("Contract_Number");
+									String billingCycle = (String) pendingInvoiceResult.get(i).get("Billing_Cycle");
+									BigDecimal contract_Amount = new BigDecimal(pendingInvoiceResult.get(i).get("Total_Contract_Value").toString());
+									invoice_RaisedAmt = new BigDecimal(pendingInvoiceResult.get(i).get("Invoice_Raised_Amount").toString());
+									pending_Amt = new BigDecimal(pendingInvoiceResult.get(i).get("Pending_Invoice_Amount").toString());
 									
 									try {
 										data.put("contractNumber", contract_number);
