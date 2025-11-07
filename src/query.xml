@@ -1310,7 +1310,7 @@
 			            contract_number,
 			            SUM(
 			                CASE
-			                    WHEN service_accepted_data NOT LIKE '%"is_rejected":true%'
+			                    WHEN (service_accepted_data NOT LIKE '%"is_rejected":true%' OR service_accepted_data IS NULL)
 			                    THEN totalvalue
 			                    ELSE 0
 			                END
@@ -1358,7 +1358,7 @@
 		        SUM(totalvalue) AS invoice_raised_amount
 		    FROM shipment
 		    WHERE contract_number = ?  
-		      AND service_accepted_data NOT LIKE '%"is_rejected":true%'
+		      AND (service_accepted_data NOT LIKE '%"is_rejected":true%' OR service_accepted_data IS NULL)
 		    GROUP BY contract_number
 		) S ON A.contract_number = S.contract_number
 		LEFT JOIN (
