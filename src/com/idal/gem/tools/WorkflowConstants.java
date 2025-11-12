@@ -57,6 +57,7 @@ public class WorkflowConstants {
 	public static final String GEMORDER_STAGE_ORDER_COMPLETED = "OrderCompleted";
 	public static final String GEMORDER_STAGE_ORDER_PAID = "OrderPaid";
 	public static final String GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS = "FullfillmentInProgress";
+	public static final String GEMORDER_STAGE_ORDER_WaitingForEpbgConfirmation = "WaitingForEpbgConfirmation";
 	public static final String ORDER_STATUS_WAITING_FOR_SELLER_CONFIRMATION = "WaitingForSellerConfirmation";
 	public static final String ORDER_STAGE_CONTRACT_CHANGE_REQUESTED = "ContractChangeRequested";
 	public static final String ORDER_STATUS_CONTRACT_CHANGE_REQUESTED = "ContractChangeRequested";

@@ -8195,13 +8195,64 @@ public class OrderServiceImpl implements IOrderService {
 
 						}
 
+					} 
+				
+				//changes of GEMMISC-4631
+				
+				else if ((lDbOrder.getWfStage()
+						.equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
+						&& lDbOrder.getWfStatus()
+								.equals(WorkflowConstants.GEMORDER_STAGE_ORDER_WaitingForEpbgConfirmation))) {
+					if (lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS)) {
+						List<Consignee> consigneesList = lDbOrder.getConsignees();
+						Date lMaxDeliveryDate = null;
+						for (Consignee consignee : consigneesList) {
+							Shipment parentShipment = consignee.getParentShipment();
+							List<ShipmentItem> parentShipmentItemList = parentShipment.getShipment_items();
+							for (ShipmentItem parentShipmentItem : parentShipmentItemList) {
+								if (lMaxDeliveryDate == null) {
+									lMaxDeliveryDate = parentShipmentItem.getExpected_delivery_date();
+								} else if (lMaxDeliveryDate
+										.compareTo(parentShipmentItem.getExpected_delivery_date()) < 0) {
+									lMaxDeliveryDate = parentShipmentItem.getExpected_delivery_date();
+								}
+							}
+						}
+						Calendar cal = Calendar.getInstance();
+						cal.setTime(lMaxDeliveryDate);
+						// cal.add(Calendar.DATE, Integer.valueOf(lDaysReuired));
+						Long itemExpectedDeliveryDate = cal.getTimeInMillis();
+						Long currentDateTime = new Date().getTime();
+						if (currentDateTime > itemExpectedDeliveryDate) {
+							lDbOrder.setRejectionReason(pRejectionReason);
+							lDbOrder.setBuyerCancellationrequestDate(new Date());
+							lResponse = cancelOrder(lDbOrder);
+							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
+							MailNotificationUtility.orderCancelledByBuyerMailToSeller(lDbOrder);
+							return lResponse;
+						} else {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+									"Buyer is not allowed to cancel the order in this stage.");
+							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
+						}
 					} else {
 						lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
 						lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 								"Buyer is not allowed to cancel the order in this stage.");
 						lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
 					}
-				} else if ((lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1)
+				}
+				}
+				
+				
+				
+				//End of GEMMISC-4631
+				
+				
+				
+				
+				else if ((lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 1)
 						|| lDbOrder.getTotal().getValue().compareTo(new BigDecimal(lTransactionCutChargeLimit)) == 0) {
 					// --------------Case1 greater
 					// for goods
@@ -8226,6 +8277,66 @@ public class OrderServiceImpl implements IOrderService {
 							}
 						}
 					}
+					
+					
+					//changes of GEMMISC-4631 for more than 30L
+					
+					else if ((lDbOrder.getWfStage()
+							.equals(WorkflowConstants.GEMORDER_STAGE_ORDER_PLACED)
+							&& lDbOrder.getWfStatus()
+									.equals(WorkflowConstants.GEMORDER_STAGE_ORDER_WaitingForEpbgConfirmation))) {
+						if (lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_GOODS)) {
+							List<Consignee> consigneesList = lDbOrder.getConsignees();
+							Date lMaxDeliveryDate = null;
+							for (Consignee consignee : consigneesList) {
+								Shipment parentShipment = consignee.getParentShipment();
+								List<ShipmentItem> parentShipmentItemList = parentShipment.getShipment_items();
+								for (ShipmentItem parentShipmentItem : parentShipmentItemList) {
+									if (lMaxDeliveryDate == null) {
+										lMaxDeliveryDate = parentShipmentItem.getExpected_delivery_date();
+									} else if (lMaxDeliveryDate
+											.compareTo(parentShipmentItem.getExpected_delivery_date()) < 0) {
+										lMaxDeliveryDate = parentShipmentItem.getExpected_delivery_date();
+									}
+								}
+							}
+							Calendar cal = Calendar.getInstance();
+							cal.setTime(lMaxDeliveryDate);
+							// cal.add(Calendar.DATE, Integer.valueOf(lDaysReuired));
+							Long itemExpectedDeliveryDate = cal.getTimeInMillis();
+							Long currentDateTime = new Date().getTime();
+							if (currentDateTime > itemExpectedDeliveryDate) {
+								lDbOrder.setRejectionReason(pRejectionReason);
+								lDbOrder.setBuyerCancellationrequestDate(new Date());
+								lResponse = cancelOrder(lDbOrder);
+								lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
+								MailNotificationUtility.orderCancelledByBuyerMailToSeller(lDbOrder);
+								return lResponse;
+							} 
+							 else {
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											"Buyer is not allowed to cancel the order in this stage.");
+									lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
+								}
+						
+						} else {
+							lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+									"Buyer is not allowed to cancel the order in this stage.");
+							lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
+						}
+					}
+					
+					
+					
+					
+					//End of GEMMISC-4631
+					
+					
+					
+					
+					
 					// for services
 					else if ((lDbOrder.getWfStatus().equals(WorkflowConstants.ORDER_STATUS_WAITING_FOR_SELLER_PAYMENT)
 							&& lDbOrder.getOffering_type()
@@ -8503,10 +8614,10 @@ public class OrderServiceImpl implements IOrderService {
 					lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
 							"Buyer is not allowed to cancel the order in this stage.");
 					lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_FAIL);
-				}
+				
 				
 			
-			}
+				}}
 		} catch (JSONException e) {
 			try {
 				lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
