@@ -2052,10 +2052,11 @@ public class OrderServiceHelperImpl implements IOrderServiceHelper {
 							lAdditionalDetails.put("is_tds_considered", false);
 						}
 					}
-					if(isTdsConsideredTrueReached) {
+					if (isTdsConsideredTrueReached) {
 						lAdditionalDetails.put("base_tc_amount", txncharge);
 						lAdditionalDetails.put("tc_accumulation", txncharge);
 						lAdditionalDetails.put("is_tds_considered", true);
+						lAdditionalDetails.remove("is_tds_threshold_passed");
 					}
 				} else {
 					lAdditionalDetails.put("base_tc_amount", txncharge);

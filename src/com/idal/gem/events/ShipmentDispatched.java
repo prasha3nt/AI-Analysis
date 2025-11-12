@@ -547,13 +547,6 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					+ ConfigReader.getProperty("FMT_SELLER_SUPPORTING_DOC_URL")
 					+ lShipment.getEncryptedShipmentNumber();
 			lJsonInvoice.put("seller_supporting_doc_url", lSellerSupportingDocPath);
-			
-			//excessSettlement
-			String lExcessDocPath = ConfigReader.getProperty("FulfilmentBaseURL")
-					+ ConfigReader.getProperty("EXCESS_SETTLEMENT_DOC_URL")
-					+ lShipment.getEncryptedShipmentNumber();
-			lJsonInvoice.put("excess_doc_path", lExcessDocPath);
-
 			lJsonInvoice.put("invoice_type", lShipment.getInvoice_type());
 			lJsonInvoice.put("service_code", lShipment.getServiceCode());
 			lJsonInvoice.put("billing_start_date", StringUtils.getDateAsString(lShipment.getBillingStartDate()));
@@ -586,7 +579,8 @@ public class ShipmentDispatched implements IWorkflowEvent {
 			lTotalBeforeDeduction.put("value", lShipment.getTotalBeforeDeduction().getValue());
 			lJsonInvoice.put("amount_before_deduction", lTotalBeforeDeduction);
 
-			lJsonInfiRequest.put("invoice", lJsonInvoice);
+			
+			boolean isExcessApplicable=false;
 
 			JSONArray lJsonArrayItems = new JSONArray();
 			List<ShipmentItem> lpShipmentItems = lShipment.getShipment_items();
@@ -684,6 +678,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				{
 					lJsonExcessSettlement.put("value", lShipmentItem.getExcessSettlement().getValue());
 					lJsonExcessSettlement.put("currency", lShipmentItem.getExcessSettlement().getCurrency());
+					isExcessApplicable= true;
 				}
 
 				if(null!=lShipmentItem.getExcessRemarks())
@@ -852,6 +847,16 @@ public class ShipmentDispatched implements IWorkflowEvent {
 
 				lJsonArrayItems.put(lJsonItem);
 			}
+			
+			if(isExcessApplicable)
+			{
+				String lExcessDocPath = ConfigReader.getProperty("FulfilmentBaseURL")
+						+ ConfigReader.getProperty("EXCESS_SETTLEMENT_DOC_URL")
+						+ lShipment.getEncryptedShipmentNumber();
+				lJsonInvoice.put("excess_doc_path", lExcessDocPath);
+			}
+			lJsonInvoice.put("excess_applicable", isExcessApplicable);
+			lJsonInfiRequest.put("invoice", lJsonInvoice);
 			lJsonInfiRequest.put("items", lJsonArrayItems);
 
 			JSONObject lBillingAddress = new JSONObject(lShipment.getBillingAddress());
