@@ -621,7 +621,8 @@ public class RevenueServiceImpl implements IRevenueService {
 					.isThresholdTransaction("0");
 				} else {
 					lAccumulatedTCAmount = new BigDecimal(einvoiceAdditionalDetails.optString("tc_accumulation", "0.00"));
-					Boolean isTDSApplicable = new Boolean (einvoiceAdditionalDetails.getBoolean("is_tds_considered")) ;
+					//Boolean isTDSApplicable = new Boolean (einvoiceAdditionalDetails.getBoolean("is_tds_considered")) ;
+					  Boolean isTDSApplicable = new Boolean (einvoiceAdditionalDetails.optBoolean("is_tds_considered", false)) ;
 					//Boolean is_tds_threshold_passed = new Boolean (einvoiceAdditionalDetails.optBoolean("is_tds_threshold_passed", false)) ;
 					lSellerTdsLedgerMasterBuilder.accumulatedTransactionCharge(lAccumulatedTCAmount.setScale(2, BigDecimal.ROUND_HALF_EVEN));
 					if(!isTDSApplicable) {
