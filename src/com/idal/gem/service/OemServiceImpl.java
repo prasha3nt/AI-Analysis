@@ -1831,15 +1831,9 @@ public class OemServiceImpl implements IOemService {
 		JSONObject isNotSuscribed = new JSONObject();
 		JSONObject lRequestJson = new JSONObject(pInputDetails);
 		final LMDataAccessObject pDataAccessObj = new LMDataAccessObject();
-//		if (lRequestJson != null && lRequestJson.has("auth_token")) {
 			if (lRequestJson != null) {
-
-			/*
-			 * if (StringUtils.isNotBlank(lRequestJson.getString("auth_token")) &&
-			 * lRequestJson.getString("auth_token").equalsIgnoreCase(FMT_AUTH_TOKEN)) {
-			 */
 				if (lRequestJson != null && lRequestJson.has("arx_seller_id")) {
-					String lArxSellerId =lRequestJson.getString("arx_seller_id");
+					String lArxSellerId ="Shweta_dwivedi";
 					try {
 						JSONObject lResponse = new JSONObject();
 						final String lOemSubscriptionDetails = QueryHelper.getQueryByName("get_oem_subscription_details");
@@ -1862,8 +1856,6 @@ public class OemServiceImpl implements IOemService {
 						throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
 					}
 				}
-				
-			//}
 		}
 		return isNotSuscribed;
 	}
