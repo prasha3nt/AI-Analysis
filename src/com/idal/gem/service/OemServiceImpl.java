@@ -1823,4 +1823,40 @@ public class OemServiceImpl implements IOemService {
 		}
 		return lJsonArray;
 	}
+	
+	
+	@Override
+	public JSONObject hasNoOemSubscription(String pInputDetails) throws SystemException,JSONException {
+		LoggerUtility.printDebugLog(LOGGER,	"Entering in hasNoOemSubscription : pInputDetails  : %s",pInputDetails);
+		JSONObject isNotSuscribed = new JSONObject();
+		JSONObject lRequestJson = new JSONObject(pInputDetails);
+		final LMDataAccessObject pDataAccessObj = new LMDataAccessObject();
+			if (lRequestJson != null) {
+				if (lRequestJson != null && lRequestJson.has("arx_seller_id")) {
+					String lArxSellerId ="Shweta_dwivedi";
+					try {
+						JSONObject lResponse = new JSONObject();
+						final String lOemSubscriptionDetails = QueryHelper.getQueryByName("get_oem_subscription_details");
+						List<String> lInputParam = new ArrayList<>();
+						lInputParam.add(lArxSellerId);
+						lInputParam.add("Y");
+						final List<HashMap<String, Object>> lDataList = pDataAccessObj.fetchValues(lOemSubscriptionDetails,lInputParam);
+						if ( lDataList == null || lDataList.isEmpty()) {
+							isNotSuscribed.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+							isNotSuscribed.put("isNotSuscribedFlag",true);
+						}
+						else {
+							isNotSuscribed.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+							isNotSuscribed.put("isNotSuscribedFlag",false);
+						}
+					} catch (Exception e) {
+						isNotSuscribed.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+						isNotSuscribed.put("isNotSuscribedFlag",false); 
+						LOGGER.fatal("Exception in hasNoOemSubscription : ", e);
+						throw new SystemException(MessageConstants.SYS_GEN_EXCEPTION, e);
+					}
+				}
+		}
+		return isNotSuscribed;
+	}
 }

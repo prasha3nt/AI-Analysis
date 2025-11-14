@@ -256,5 +256,23 @@ public class OemService {
 		return lResponse.toString();
 	}
 	/* OEM Automation GEMFMT-1945 */
+	
+	
+	/**
+	 * BusinessCockpit Trial Version
+	 * @param pRequestData
+	 * @return isNotSuscribedFlag with ResponseCode
+	 * @throws SystemException
+	 * @throws JSONException
+	 */
+	@POST
+	@Path("/hasNoOemSubscription")
+	public String hasNoOemSubscription(String pRequestData) throws SystemException, JSONException {
+		LoggerUtility.printDebugLog(LOGGER, "Entering in hasNoOemSubscription %s", pRequestData);
+		IOemService lIOemService = new OemServiceImpl();
+		JSONObject lResponse = lIOemService.hasNoOemSubscription(pRequestData);
+		LoggerUtility.printDebugLog(LOGGER, "leaving hasNoOemSubscription with response: %s", lResponse);
+		return lResponse.toString();
+	}
 
 }

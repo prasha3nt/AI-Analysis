@@ -56,5 +56,7 @@ public interface IOemService {
 	public JSONObject insertOemEinvoiceData(OemSubscriptionDetails pOemSubscriptionDetails) throws JSONException, SystemException;
 
 	JSONObject getOemSubscriptionPaymentDetails(String pInputDetails) throws SystemException, JSONException;
+	
+	public JSONObject hasNoOemSubscription(String pRequestData) throws SystemException,JSONException;
 
 }
