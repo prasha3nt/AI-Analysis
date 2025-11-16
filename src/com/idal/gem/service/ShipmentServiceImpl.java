@@ -2235,7 +2235,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 							if (lDeliverySlot.getConsigneeArxId().equals(pShipment.getConsignee_arx_id())
 									&& (lShippedItem.getDeliverySlotId().isEmpty()
 											|| lShippedItem.getDeliverySlotId() == null)) {
-/*								SystemException systemException = new SystemException("100", "");
+								SystemException systemException = new SystemException("100", "");
 								systemException.addException(new SystemException("1253", new Throwable()));
 								if (systemException.getMessage() != null) {
 									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
@@ -2243,7 +2243,7 @@ public class ShipmentServiceImpl implements IShipmentService {
 											(SystemException.getListException(systemException).getJSONObject(0).get("message").toString()));
 									return lResponse;
 								}
-*/							}
+							}
 						}
 					}
 				}

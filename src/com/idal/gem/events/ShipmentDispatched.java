@@ -202,6 +202,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				}
 
 				JSONObject lJsonInfiRequest = new JSONObject();
+				boolean hasSvcAppliedFlag= false;
 				lJsonInfiRequest.put("contract_number", lShipment.getOrder_number());
 				lJsonInfiRequest.put("consignee_post_id", lShipment.getPost_id());
 				lJsonInfiRequest.put("shipment_id", lShipment.getNumber());
@@ -258,7 +259,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 				lJsonTotalAmount.put("value", lShipment.getTotal().getValue());
 				lJsonTotalAmount.put("currency", lShipment.getTotal().getCurrency());
 				lJsonInvoice.put("amount", lJsonTotalAmount);
-				lJsonInfiRequest.put("invoice", lJsonInvoice);
+				//lJsonInfiRequest.put("invoice", lJsonInvoice); //GEMMISC-4886
 
 				JSONArray lJsonArrayItems = new JSONArray();
 				List<ShipmentItem> lpShipmentItems = lShipment.getShipment_items();
@@ -370,6 +371,7 @@ public class ShipmentDispatched implements IWorkflowEvent {
 					}
 					//GEMMISC-4589 STARTS
 					if (StringUtils.isNotBlank(lShipmentItem.getSvcDocumentPath())) {
+						JSONObject originalUnitPrice = new JSONObject();
 						IShipmentService lIShipmentService = new ShipmentServiceImpl();
 						Shipment lDbParentShipment = lIShipmentService.getShipmentByNumber(lShipment.getNumber());
 						List<ShipmentItem> lDbShipmentItems = lDbParentShipment.getShipment_items();
@@ -389,10 +391,24 @@ public class ShipmentDispatched implements IWorkflowEvent {
 						svcUnitPrice.put("value", lShipmentItem.getUnitPrice().getValue());
 						svcUnitPrice.put("currency", lShipmentItem.getUnitPrice().getCurrency());
 						lJsonItem.put("svc_unit_price", svcUnitPrice);
+						
+						Shipment lDbParentOfParentShipment = lIShipmentService.getShipmentByNumber(lShipment.getParentShipmentNumber());
+						List<ShipmentItem> lDbParentShipmentItems = lDbParentOfParentShipment.getShipment_items();
+						for (ShipmentItem lDbParentShipmentItem : lDbParentShipmentItems) {
+							if (lShipmentItem.getOrder_item_id().equalsIgnoreCase(lDbParentShipmentItem.getOrder_item_id())) {
+								originalUnitPrice.put("value", lDbParentShipmentItem.getUnitPrice().getValue());
+								originalUnitPrice.put("currency", lDbParentShipmentItem.getUnitPrice().getCurrency());
+								lJsonItem.put("original_unit_price",originalUnitPrice);
+								break;
+							}
+						}
+						hasSvcAppliedFlag=true;
 					}
 					//GEMMISC-4589 ENDS
 					lJsonArrayItems.put(lJsonItem);
 				}
+				lJsonInvoice.put("svc_applicable", hasSvcAppliedFlag);
+				lJsonInfiRequest.put("invoice", lJsonInvoice);
 				lJsonInfiRequest.put("items", lJsonArrayItems);
 
 				JSONObject lJsonDispatchDetail = new JSONObject();
