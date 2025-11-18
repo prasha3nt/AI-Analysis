@@ -761,10 +761,11 @@ public class OrderService {
 					String rejectionReason = inputJSON.optString("rejection_reason");
 					if (inputJSON.has("new_contract_end_date") && inputJSON.get("new_contract_end_date") != null) {
 						lnewContractEndDate = inputJSON.getString("new_contract_end_date");
+					}
 					IOrderService orderService = new OrderServiceImpl();
 					lResponse = orderService.orderCancellationBuyerRequest(contractNumber, rejectionReason,
 							lnewContractEndDate, pOrderNuber);
-				}}
+				}
 			}
 		} catch (Exception exception) {
 			try {

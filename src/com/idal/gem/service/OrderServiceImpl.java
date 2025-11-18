@@ -7497,6 +7497,10 @@ public class OrderServiceImpl implements IOrderService {
 						try
 						{
 							Long contractEndDate = lDbOrder.getContract().getEnd_date().getTime();
+							if(!StringUtils.isEmpty(lnewContractEndDate))
+							{
+								contractEndDate=StringUtils.getDateFromString(lnewContractEndDate).getTime();
+							}
 							Long currentDateTime = new Date().getTime();
 							
 							if((contractEndDate<currentDateTime) && lDbOrder.isPartialOrderEligible()) 
