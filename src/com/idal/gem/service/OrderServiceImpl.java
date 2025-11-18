@@ -7493,6 +7493,53 @@ public class OrderServiceImpl implements IOrderService {
 				//end changes GEMMISC-2807
 				
 				if (lDbOrder.getOffering_type().equalsIgnoreCase(WorkflowConstants.ORDER_OFFERING_TYPE_SERVICES)) {
+					
+						try
+						{
+							Long contractEndDate = lDbOrder.getContract().getEnd_date().getTime();
+							Long currentDateTime = new Date().getTime();
+							
+							if((contractEndDate<currentDateTime) && lDbOrder.isPartialOrderEligible()) 
+							{
+								if((lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS) && lDbOrder.getWfStatus().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS)))
+								{
+									lDbOrder.setWfAction(WorkflowConstants.WFACTION_ORDER_PARTIAL_COMPLETED);
+									lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
+									lResponse.put(WorkflowConstants.RESPONSE_MESSAGE,
+											LiteralConstants.MSG_ORDER_MODIFIED_SUCCESSFULLY);
+									if (!StringUtils.isEmpty(pRejectionReason))
+									{
+										lDbOrder.setRejectionReason(pRejectionReason);
+									}
+									lDbOrder.setBuyerCancellationrequestDate(new Date());
+									updateAndRoute(lDbOrder);
+									lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.SUCCESS);
+								}
+								else
+								{
+									lDbOrder.setRejectionReason(pRejectionReason);
+									lDbOrder.setBuyerCancellationrequestDate(new Date());
+									lResponse = cancelOrder(lDbOrder);
+									lResponse.put(WorkflowConstants.ORDER_STATUS, WorkflowConstants.STATUS_SUCCESS);
+									MailNotificationUtility.orderCancelledByBuyerMailToSeller(lDbOrder);
+
+								}
+								return lResponse;
+							}
+						}
+						catch (Exception exception)
+						{
+							LOGGER.fatal("Exception while cancel order :: ", exception);
+							try {
+								lResponse.put(WorkflowConstants.RESPONSE_CODE, WorkflowConstants.FAILURE);
+								lResponse.put(WorkflowConstants.RESPONSE_MESSAGE, "Failure while cancel order");
+								return lResponse;
+							} catch (JSONException jsonException) {
+								LOGGER.fatal("Exception While parsing to failure response into jsonObject :: ",
+										jsonException);
+							}
+						}
+					
 					if(lDbOrder.isUberInvoice()){
 						try {
 							lDbOrder.setRejectionReason(pRejectionReason);
@@ -7515,6 +7562,7 @@ public class OrderServiceImpl implements IOrderService {
 							}
 						}
 					}
+					
 					else if (pAmendmentDetailsJSON.has("is_buyer_rejected")
 							&& !pAmendmentDetailsJSON.isNull("is_buyer_rejected")) {
 						boolean lIsBuyerRejected = pAmendmentDetailsJSON.getBoolean("is_buyer_rejected");
