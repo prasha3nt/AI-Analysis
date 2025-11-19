@@ -7503,7 +7503,7 @@ public class OrderServiceImpl implements IOrderService {
 							}
 							Long currentDateTime = new Date().getTime();
 							
-							if((contractEndDate<currentDateTime) && lDbOrder.isPartialOrderEligible()) 
+							if((contractEndDate<currentDateTime)) 
 							{
 								if((lDbOrder.getWfStage().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS) && lDbOrder.getWfStatus().equals(WorkflowConstants.GEMORDER_STAGE_ORDER_FULFILLMENTINPROGRESS)))
 								{
